@@ -1,5 +1,10 @@
 Route8_Frlg_MapScripts::
+	map_script MAP_SCRIPT_ON_RETURN_TO_FIELD, Route8_OnReturnToField
 	.byte 0
+
+Route8_OnReturnToField:
+	callnative RestoreChangedBerryPlots
+	end
 
 Route8_EventScript_UndergroundPathSign::
 	msgbox Route8_Text_UndergroundPathSign, MSGBOX_SIGN

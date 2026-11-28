@@ -199,6 +199,7 @@ is clean; keep it that way.
 | [`DexNavHudFrames.lua`](#dexnavhudframeslua) | fresh new game | DexNav's search HUD on a Hoenn, Kanto and Johto route with five Options frame types and four weathers: its frame tiles (0x223..) and palette 13 hold the ROM art, the message box and selected-frame tiles and palettes 14/15 stay untouched, and a sign, a walk and the Start menu leave BG0 clean. |
 | [`HofKantoFrames.lua`](#hofkantoframeslua) | fresh new game | The Kanto Hall of Fame trainer panel with all 20 Options frame types (three under a mash): the frame tiles and palette 14 in VRAM are that frame's ROM art, the panel uses them with its text on palette 15; then the Viridian PC's Hall of Fame viewer. |
 | [`BagPartyStates.lua`](#bagpartystateslua) | fresh new game | The SwSh Bag's party slot art with a held item, a fainted Pokemon, an Egg, poison, paralysis and sleep at three and six members, through Potion > Use and Give target walks: every slot's BG2 pixels and palettes read back exact. |
+| [`DexNavFogGrass.lua`](#dexnavfoggrasslua) | fresh new game | DexNav's shaking grass under clear weather, horizontal fog and diagonal fog, by day and by night: the drawn 16x16 target cell's mean colour stays within 20 of the same cell with the sprite hidden (#739). |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -5106,3 +5107,19 @@ the target down and back up through every slot and cancels. At each stop BG2 is 
 as in `BagPartyFrames.lua`: occupied slots are the rounded silhouette on palette 0, the target on
 palette 2, everything else the untouched diagonal. Each stop is screenshotted for the HP bar, status,
 held-item and egg icons.
+
+### `DexNavFogGrass.lua`
+
+A DexNav search shakes one grass tile with an opaque 16x16 sprite (`FLDEFF_SHAKING_GRASS`). Fog is drawn
+by full-screen sprites, opaque everywhere, that the hardware blends with the background; field sprites
+draw in front of them, so the fog never reaches the shaking grass. Before #739 it was palette-blended
+toward a fixed pale green (12/16 by evening and night) in horizontal fog and not at all in diagonal fog,
+and it shared general_1 with the tall grass rustle, which loads it unfogged. On Route 101's grass, with
+clear weather, horizontal fog and diagonal fog at 12:30, 18:30 (horizontal only) and 22:30, R starts a
+search (retried until the grass shakes on screen clear of the HUD and the player), the suite reads the
+target cell's mean colour from the framebuffer (`client.screenshotImage`), moves the sprite off screen
+for three frames and reads the same cell again, which then shows the grass metatile under the weather.
+Each channel must agree within 20 (8-bit units). Clear weather is the control (worst 4). Against the
+parent ROM the five fog cases fail: horizontal fog by day 27, evening 34, night 112 (the pale square),
+diagonal fog by day 104 and night 42 (an unfogged dark tile); with the fix the worst is 12.
+`PW_DFG_ONLY=<text>` picks cases.

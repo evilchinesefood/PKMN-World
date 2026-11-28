@@ -20,6 +20,7 @@
 #include "constants/rgb.h"
 #include "constants/songs.h"
 #include "constants/species.h"
+#include "constants/weather.h"
 
 #define OBJ_EVENT_PAL_TAG_NONE 0x11FF // duplicate of define in event_object_movement.c
 #define PAL_TAG_REFLECTION_OFFSET 0x0800 // reflection tag value is paletteTag + 0x0800
@@ -499,6 +500,27 @@ static u32 LoadGrassFieldEffectPalette(s16 x, s16 y, bool8 allowFog)
     u32 paletteNum = LoadSpritePalette(GetGrassFieldEffectPalette(x, y));
     SetPaletteColorMapType(paletteNum + 16, COLOR_MAP_DARK_CONTRAST);
     UpdateSpritePaletteWithWeather(paletteNum, allowFog);
+    return paletteNum;
+}
+
+// DexNav's shaking grass is an opaque grass tile drawn in front of the fog sprites, so the fog that
+// covers the grass around it never reaches it. In fog it takes a palette slot of its own (the tall
+// grass rustle loads general_1 unfogged) blended the way the fog blends the background.
+static u32 LoadShakingGrassPalette(s16 x, s16 y)
+{
+    struct SpritePalette palette = *GetGrassFieldEffectPalette(x, y);
+    u32 paletteNum;
+
+    if (gWeatherPtr->currWeather != WEATHER_FOG_HORIZONTAL && gWeatherPtr->currWeather != WEATHER_FOG_DIAGONAL)
+        return LoadGrassFieldEffectPalette(x, y, TRUE);
+    palette.tag = FLDEFF_PAL_TAG_FOGGED_GRASS;
+    paletteNum = LoadSpritePalette(&palette);
+    if (paletteNum >= 16)
+        return LoadGrassFieldEffectPalette(x, y, TRUE);
+    LoadPalette(palette.data, OBJ_PLTT_ID(paletteNum), PLTT_SIZE_4BPP); // green or frosty, as this tile needs
+    SetPaletteColorMapType(paletteNum + 16, COLOR_MAP_DARK_CONTRAST);
+    UpdateSpritePaletteWithWeather(paletteNum, FALSE);
+    BlendGroundSpritePaletteWithFog(paletteNum);
     return paletteNum;
 }
 
@@ -1194,7 +1216,7 @@ void UpdateHotSpringsWaterFieldEffect(struct Sprite *sprite)
 u32 FldEff_ShakingGrass(void)
 {
     u8 spriteId;
-    u32 paletteNum = LoadGrassFieldEffectPalette(gFieldEffectArguments[0], gFieldEffectArguments[1], TRUE);
+    u32 paletteNum = LoadShakingGrassPalette(gFieldEffectArguments[0], gFieldEffectArguments[1]);
 
     SetSpritePosToOffsetMapCoords((s16 *)&gFieldEffectArguments[0], (s16 *)&gFieldEffectArguments[1], 8, 8);
     spriteId = CreateSpriteAtEndUnchecked(gFieldEffectObjectTemplatePointers[FLDEFFOBJ_UNUSED_GRASS], gFieldEffectArguments[0], gFieldEffectArguments[1], gFieldEffectArguments[2]);

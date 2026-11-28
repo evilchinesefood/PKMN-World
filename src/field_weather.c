@@ -915,6 +915,47 @@ void UpdateSpritePaletteWithWeather(u8 spritePaletteIndex, bool8 allowFog)
     }
 }
 
+// Fog is drawn by full-screen sprites, opaque everywhere, that the hardware blends with the
+// background: each channel becomes (fog * EVA + background * EVB) / 16. A sprite drawn in front of
+// them is never fogged, so an opaque ground sprite (DexNav's shaking grass) stands out from the
+// fogged ground around it. This blends such a sprite's faded palette the same way, with the fog
+// colour averaged over the palette entries the fog art uses. It does nothing without fog or mid-fade.
+#define FOG_ART_COLORS ((1 << 4) | (1 << 5) | (1 << 6) | (1 << 7) | (1 << 8) | (1 << 12) | (1 << 13) | (1 << 14) | (1 << 15))
+
+void BlendGroundSpritePaletteWithFog(u8 spritePaletteIndex)
+{
+    const u16 *fog = &gPlttBufferFaded[OBJ_PLTT_ID(gWeatherPtr->contrastColorMapSpritePalIndex)];
+    u16 *pal = &gPlttBufferFaded[OBJ_PLTT_ID(spritePaletteIndex)];
+    u32 eva = gWeatherPtr->currBlendEVA, evb = gWeatherPtr->currBlendEVB;
+    u32 i, n = 0, r = 0, g = 0, b = 0;
+
+    if ((gWeatherPtr->currWeather != WEATHER_FOG_HORIZONTAL && gWeatherPtr->currWeather != WEATHER_FOG_DIAGONAL)
+     || gWeatherPtr->palProcessingState == WEATHER_PAL_STATE_SCREEN_FADING_IN
+     || gWeatherPtr->palProcessingState == WEATHER_PAL_STATE_SCREEN_FADING_OUT)
+        return;
+    for (i = 0; i < 16; i++)
+    {
+        if (FOG_ART_COLORS & (1 << i))
+        {
+            r += GET_R(fog[i]);
+            g += GET_G(fog[i]);
+            b += GET_B(fog[i]);
+            n++;
+        }
+    }
+    r = r * eva / n;
+    g = g * eva / n;
+    b = b * eva / n;
+    for (i = 1; i < 16; i++)
+    {
+        pal[i] = RGB(min(31, (r + GET_R(pal[i]) * evb) / 16),
+                     min(31, (g + GET_G(pal[i]) * evb) / 16),
+                     min(31, (b + GET_B(pal[i]) * evb) / 16));
+    }
+}
+
+#undef FOG_ART_COLORS
+
 void ApplyWeatherColorMapToPals(u8 startPalIndex, u8 numPalettes)
 {
     ApplyColorMap(startPalIndex, numPalettes, gWeatherPtr->colorMapIndex);

@@ -19,7 +19,7 @@
 -- battle again WITHOUT seeding any level-ups and requires that the box does NOT appear -- so a
 -- version of this that always returned WAIT_PRESS would fail the control.
 --
--- The levels are SEEDED rather than earned. gLevelUpStartLevels[] is written by Cmd_getexp when a
+-- The trainer victory uses seeded levels. The capture cases earn EXP from actual throws. gLevelUpStartLevels[] is written by Cmd_getexp when a
 -- slot first levels and read only at the end of the battle, so poking it mid-battle exercises the
 -- identical path without needing to out-level a debug trainer. What is under test here is the box
 -- -- that the EXP maths fills the array is covered by test/battle/exp.c.
@@ -51,7 +51,7 @@ local function state() return F.r8(S.sLevelUpSummaryState) end
 -- RenderText regenerates it only for an in-string colour code -- never when it resumes a printer.
 -- B_WIN_MSG types a character per frame out of RunTextPrinters, so any window printed while it is
 -- still typing repaints every remaining glyph in that other window's colours. The summary box
--- prints on background TEXT_DYNAMIC_COLOR_5 = 14, which is its own dark fill in palette 5 but a
+-- formerly printed on background TEXT_DYNAMIC_COLOR_5 = 14, which was its dark fill in palette 5 but a
 -- muddy red in B_WIN_MSG's palette 0: drawing the box after starting the message left the "Y"
 -- correct and put a red block behind "our team grew stronger!". Hence the box goes up first.
 --
@@ -140,10 +140,14 @@ end
 -- byte GetMonData(MON_DATA_LEVEL) returns, so writing it is enough for what the box draws.
 local function fillPartyForLayoutCheck()
   local src = S.gParties
+  local names = {"ATLAS", "MAPLE", "CLOVER", "BASIL", "RIVER"}
   for slot = 1, PARTY_SIZE - 1 do
     local dst = src + slot * S.Pokemon.size
     for off = 0, S.Pokemon.size - 1 do F.w8(dst + off, F.r8(src + off)) end
     F.w8(dst + S.Pokemon.level, 100 - slot * 9)
+    local name = names[slot]
+    for i = 1, #name do F.w8(dst + 8 + i - 1, 0xBB + name:byte(i) - string.byte("A")) end
+    F.w8(dst + 8 + #name, 0xFF)
   end
   F.w8(S.gPartiesCount, PARTY_SIZE)
 end
@@ -155,7 +159,7 @@ end
 -- Force the battle to finish and watch the stage machine. Presses A to page through the win texts,
 -- but NEVER while the box is up -- checking the state immediately before each press is what stops
 -- the run from dismissing the very thing it is trying to observe.
-local function endBattleAndWatch(wantBox, tag)
+local function endBattleAndWatch(tag)
   F.w8(S.gBattleOutcome, B_OUTCOME_WON)
   local sawBox, baseline = false, nil
   -- Single-frame polling, where the old loop idled 16 at a time: the baseline has to be taken
@@ -186,6 +190,143 @@ local function returnToField(tag)
   return false
 end
 
+-- Sample the displayed BG1 tile, honoring the tilemap palette and the actual character base.
+-- These colours and the transparent outer row come from the default SwSh party frame.
+local function summaryPixel(x, y)
+  local ctrl = F.r16(REG_BG0CNT + 2)
+  local map = VRAM + ((ctrl >> 8) & 31) * 0x800
+  local entry = F.r16(map + 2 * (y // 8 * 32 + x // 8))
+  local tile = VRAM + ((ctrl >> 2) & 3) * 0x4000 + (entry & 0x3FF) * 32
+  local col, row = x % 8, y % 8
+  if entry & 0x400 ~= 0 then col = 7 - col end
+  if entry & 0x800 ~= 0 then row = 7 - row end
+  local nibble = (F.r8(tile + row * 4 + col // 2) >> (4 * (col % 2))) & 15
+  if nibble == 0 then return -1 end
+  return F.r16(0x05000000 + 2 * ((entry >> 12) * 16 + nibble))
+end
+
+local function checkPanel(tag)
+  -- All four edges and the blank space after the first nickname must match the artwork.
+  local samples = {{160,24,-1},{160,25,0x6F7B},{160,26,0x7FFF},
+                   {113,65,0x6F7B},{114,65,0x7FFF},{238,65,0x6F7B},
+                   {160,117,0x6F7B},{160,118,0x56B5},{160,119,-1},{188,44,0x7FFF},{80,128,-1}}
+  local bad = {}
+  for _,v in ipairs(samples) do
+    local actual = summaryPixel(v[1], v[2])
+    if actual ~= v[3] then bad[#bad+1] = string.format("(%d,%d)=%04X/%04X", v[1],v[2],actual,v[3]) end
+  end
+  F.check(tag .. ": white party panel and four frame edges", #bad == 0, table.concat(bad, " "))
+end
+
+-- Drive ordinary event commands on a fresh game: give a level-one Magikarp and a Master Ball,
+-- then start a scripted wild encounter. The capture itself, EXP, registration and nickname
+-- screens all run normally. The second capture exercises an already registered species.
+local function runFieldScript(bytes)
+  local addr = S.gStringVar4 + 960
+  for i,b in ipairs(bytes) do F.w8(addr + i - 1,b) end
+  F.w8(S.sGlobalScriptContext, 0)
+  F.w8(S.sGlobalScriptContext + 1, 1)
+  F.w32(S.sGlobalScriptContext + 4, 0)
+  F.w32(S.sGlobalScriptContext + S.ScriptCtx.scriptPtr, addr)
+  F.w8(S.sGlobalScriptContextStatus, 0)
+end
+
+-- Compare the exact rendered name and both levels when the level earner moves to a box.
+local function firstRowPixels()
+  local window = S.gWindows + 26 * S.Window.stride -- B_WIN_LEVEL_UP_SUMMARY
+  local tiles = F.r32(window + S.Window.tileData)
+  local width = F.r8(window + S.Window.width)
+  local row = {}
+  for y = 0, 12 do
+    for tile = 0, width - 1 do
+      row[#row + 1] = F.r32(tiles + (y // 8 * width + tile) * 32 + (y % 8) * 4)
+    end
+  end
+  return table.concat(row, ",")
+end
+
+local referenceRow
+local function catchAndCheck(tag, acceptNickname, fullParty, swapLead)
+  for off = 0, PARTY_SIZE * S.Pokemon.size - 4, 4 do F.w32(S.gParties + off, 0) end
+  F.w8(S.gPartiesCount, 0)
+  local fn = S.ScrCmd_createmon | 1
+  local speciesMagikarp, speciesPidgey, masterBall = 129, 16, 4
+  runFieldScript({0x23,fn & 255,(fn >> 8) & 255,(fn >> 16) & 255,fn >> 24,0,6,speciesMagikarp,0,1,0,0,0,0,0,
+                  0x44,masterBall,0,1,0,0x02})
+  F.idle(45)
+  if fullParty then
+    for slot = 1, PARTY_SIZE - 1 do
+      for off = 0, S.Pokemon.size - 4, 4 do
+        F.w32(S.gParties + slot * S.Pokemon.size + off, F.r32(S.gParties + off))
+      end
+    end
+    F.w8(S.gPartiesCount, PARTY_SIZE)
+  end
+  F.w16(S.gLastThrownBall, masterBall)
+  F.w16(S.gBallToDisplay, masterBall)
+  local flagByte = F.sb1() + S.SaveBlock1.flags + 0x948 // 8
+  F.w8(flagByte,F.r8(flagByte) | 3) -- FLAG_SYS_POKEMON_GET and FLAG_SYS_POKEDEX_GET
+  local opt = F.sb2() + S.SaveBlock2.ratesU16
+  F.w16(opt, F.r16(opt) & ~(1 << 5)) -- Nicknames enabled.
+  runFieldScript({0xB6,speciesPidgey,0,10,0,0,0,0,0,0,0,0xB7,0x02})
+  local threw, named, choseLead = false, false, false
+  for i = 1, 6000 do
+    if threw and state() == ST_WAIT_PRESS then break end
+    if F.reportCrash(tag) then break end
+    if i % 16 == 0 then
+      local action = false
+      local cb = F.r32(S.gBattlerControllerFuncs) & ~1
+      for _, fn in ipairs(S.ActionInputFunctions) do if cb == fn then action = true end end
+      if F.cb2() == S.BattleMainCB2 and action and F.r8(S.gLastUsedBallMenuPresent) ~= 0 then
+        F.press("R",2)
+        threw = true
+      elseif swapLead and not choseLead and F.cb2() == S.CB2_UpdatePartyMenu then
+        F.idle(40)
+        for _ = 1, 12 do
+          if F.rs8(S.gPartyMenu + 9) == 0 then break end
+          F.press("Up", 2); F.idle(16)
+        end
+        F.press("A", 2); F.idle(40); F.press("A", 2); F.idle(40)
+        choseLead = true
+      elseif F.cb2() == S.CB2_NamingScreen then
+        named = true
+        F.press(i % 32 == 0 and "Start" or "A",2)
+      elseif threw then
+        F.press(acceptNickname and "A" or "B", 2)
+      else
+        F.press("A",2)
+      end
+    end
+    F.idle(1)
+  end
+  local shown = state() == ST_WAIT_PRESS and F.outcome() == 7
+  F.check(tag .. ": caught and earned levels", shown and F.r8(S.gLevelUpStartLevels) == 1
+    and F.r8(S.gParties + S.Pokemon.level) > 1, "state=" .. state() .. " outcome=" .. F.outcome())
+  F.check(tag .. ": nickname choice respected", named == acceptNickname, "entered=" .. tostring(named))
+  if shown then
+    F.idle(90)
+    F.shot(tag .. "_box")
+    checkPanel(tag)
+    if swapLead then
+      local leadLevel = F.r8(S.gParties + S.Pokemon.level)
+      F.check(tag .. ": level-ten catch replaced the lead and did not inherit its evolution bit",
+        choseLead and leadLevel == 10 and F.r8(S.gLeveledUpInBattle) & 1 == 0, "lead level=" .. leadLevel)
+      F.check(tag .. ": summary still shows the boxed Magikarp's earned levels", firstRowPixels() == referenceRow)
+    elseif not referenceRow then
+      referenceRow = firstRowPixels()
+    end
+    F.press("B",2)
+    F.check(tag .. ": field control after capture", returnToField(tag))
+    if fullParty then
+      F.check(tag .. ": all six members present back on the field", F.r8(S.gPartiesCount) == PARTY_SIZE,
+        "party count=" .. F.r8(S.gPartiesCount))
+    end
+  else
+    F.shot(tag .. "_missing")
+  end
+  return shown
+end
+
 F.run(function()
   if not F.boot(100) then F.check("boot to overworld", false); F.finish(); return end
 
@@ -208,8 +349,10 @@ F.run(function()
     "count=" .. F.r8(S.gPartiesCount))
   seedLevelUps(PARTY_SIZE)
 
-  local sawBox, baseline = endBattleAndWatch(true, "seeded")
+  local sawBox, baseline = endBattleAndWatch("seeded")
   F.check("the summary box comes up and waits for a press", sawBox, "state=" .. state())
+
+  if sawBox then checkPanel("victory") end
 
   -- Still on WAIT_PRESS here, message fully typed, nothing dismissed yet -- the one frame where
   -- the line can be read. Index 15 must be present as well, or a check that read the wrong
@@ -245,9 +388,14 @@ F.run(function()
   -- path, only difference is that nothing levelled.
   F.check("a second debug battle started", startDebugBattle("control"))
   clearLevelUps()
-  local sawBoxAgain = endBattleAndWatch(false, "control")
+  local sawBoxAgain = endBattleAndWatch("control")
   F.check("no summary box when nothing levelled up", not sawBoxAgain, "state=" .. state())
   F.check("field control returns without a summary", returnToField("control"))
 
+  if catchAndCheck("new_capture", false) and catchAndCheck("repeat_capture", true) then
+    if catchAndCheck("full_party_capture", false, true) then
+      catchAndCheck("box_levelled_lead", true, true, true)
+    end
+  end
   F.finish()
 end)

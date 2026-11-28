@@ -20,9 +20,9 @@ No engine upgrade, configuration rename, extra pockets, status/level fade, compa
 
 ## Graphics and memory ownership
 
-`verify_assets.py` compares ten unchanged donor Bag files and the PC sheet byte for byte. It also reproduces these adaptations without writing files:
+`verify_assets.py` compares nine unchanged donor Bag files and the PC sheet byte for byte. It also reproduces these adaptations without writing files:
 
-- Party frame: keep columns 0, 1, 2, 3, 6 and 7 of the donor's eight-column map. Preserve World's icon, HP and status positions.
+- Party frame: narrow the donor’s eight-column rounded slot to six columns, then composite its silhouette onto the Bag diagonal at each slot’s map coordinates. Two party-only edge tiles supply the new intersections. World’s icon, HP and status positions are preserved.
 - Partner cue: extract World's original ten cue tiles and remap old black/white indices 4/9 to 5/4. This preserves the existing control hint instead of interpreting old tile IDs in the new sheet.
 - Wallpaper maps: retain every low 12-bit tile/flip value and change only palette 1 to 2. All 20 results also match the pinned donor. IDs, artwork, box count and save values are unchanged.
 

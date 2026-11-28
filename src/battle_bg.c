@@ -319,12 +319,12 @@ static const struct WindowTemplate sStandardBattleWindowTemplates[] =
     },
     [B_WIN_YESNO] = {
         .bg = 0,
-        .tilemapLeft = 26,
+        .tilemapLeft = 25,
         .tilemapTop = 9,
-        .width = 3,
+        .width = 4,
         .height = 4,
-        .paletteNum = 5,
-        .baseBlock = 0x0100,
+        .paletteNum = BATTLE_MENU_TEXT_PALETTE,
+        .baseBlock = BATTLE_MENU_FRAME_TILE + 9,
     },
     [B_WIN_LEVEL_UP_BOX] = {
         .bg = 1,
@@ -605,12 +605,12 @@ static const struct WindowTemplate sKantoTutorialBattleWindowTemplates[] =
     },
     [B_WIN_YESNO] = {
         .bg = 0,
-        .tilemapLeft = 26,
+        .tilemapLeft = 25,
         .tilemapTop = 9,
-        .width = 3,
+        .width = 4,
         .height = 4,
-        .paletteNum = 5,
-        .baseBlock = 0x0100,
+        .paletteNum = BATTLE_MENU_TEXT_PALETTE,
+        .baseBlock = BATTLE_MENU_FRAME_TILE + 9,
     },
     [B_WIN_LEVEL_UP_BOX] = {
         .bg = 1,
@@ -900,12 +900,12 @@ static const struct WindowTemplate sBattleArenaWindowTemplates[] =
     },
     [B_WIN_YESNO] = {
         .bg = 0,
-        .tilemapLeft = 26,
+        .tilemapLeft = 25,
         .tilemapTop = 9,
-        .width = 3,
+        .width = 4,
         .height = 4,
-        .paletteNum = 5,
-        .baseBlock = 0x0100,
+        .paletteNum = BATTLE_MENU_TEXT_PALETTE,
+        .baseBlock = BATTLE_MENU_FRAME_TILE + 9,
     },
     [B_WIN_LEVEL_UP_BOX] = {
         .bg = 1,
@@ -931,7 +931,7 @@ static const struct WindowTemplate sBattleArenaWindowTemplates[] =
         .tilemapTop = 1,
         .width = 8,
         .height = 2,
-        .paletteNum = 5,
+        .paletteNum = BATTLE_MENU_TEXT_PALETTE,
         .baseBlock = 0x0100,
     },
     [ARENA_WIN_VS] = {
@@ -940,7 +940,7 @@ static const struct WindowTemplate sBattleArenaWindowTemplates[] =
         .tilemapTop = 1,
         .width = 2,
         .height = 2,
-        .paletteNum = 5,
+        .paletteNum = BATTLE_MENU_TEXT_PALETTE,
         .baseBlock = 0x0110,
     },
     [ARENA_WIN_OPPONENT_NAME] = {
@@ -949,7 +949,7 @@ static const struct WindowTemplate sBattleArenaWindowTemplates[] =
         .tilemapTop = 1,
         .width = 8,
         .height = 2,
-        .paletteNum = 5,
+        .paletteNum = BATTLE_MENU_TEXT_PALETTE,
         .baseBlock = 0x0114,
     },
     [ARENA_WIN_MIND] = {
@@ -958,7 +958,7 @@ static const struct WindowTemplate sBattleArenaWindowTemplates[] =
         .tilemapTop = 4,
         .width = 6,
         .height = 2,
-        .paletteNum = 5,
+        .paletteNum = BATTLE_MENU_TEXT_PALETTE,
         .baseBlock = 0x0124,
     },
     [ARENA_WIN_SKILL] = {
@@ -967,7 +967,7 @@ static const struct WindowTemplate sBattleArenaWindowTemplates[] =
         .tilemapTop = 6,
         .width = 6,
         .height = 2,
-        .paletteNum = 5,
+        .paletteNum = BATTLE_MENU_TEXT_PALETTE,
         .baseBlock = 0x0130,
     },
     [ARENA_WIN_BODY] = {
@@ -976,7 +976,7 @@ static const struct WindowTemplate sBattleArenaWindowTemplates[] =
         .tilemapTop = 8,
         .width = 6,
         .height = 2,
-        .paletteNum = 5,
+        .paletteNum = BATTLE_MENU_TEXT_PALETTE,
         .baseBlock = 0x013c,
     },
     [ARENA_WIN_JUDGMENT_TITLE] = {
@@ -985,7 +985,7 @@ static const struct WindowTemplate sBattleArenaWindowTemplates[] =
         .tilemapTop = 11,
         .width = 14,
         .height = 2,
-        .paletteNum = 5,
+        .paletteNum = BATTLE_MENU_TEXT_PALETTE,
         .baseBlock = 0x0148,
     },
     [ARENA_WIN_JUDGMENT_TEXT] = {

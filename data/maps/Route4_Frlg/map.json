@@ -122,8 +122,8 @@
     {
       "type": "object",
       "graphics_id": "OBJ_EVENT_GFX_BERRY_TREE",
-      "x": 88,
-      "y": 16,
+      "x": 92,
+      "y": 17,
       "elevation": 3,
       "movement_type": "MOVEMENT_TYPE_BERRY_TREE_GROWTH",
       "movement_range_x": 0,

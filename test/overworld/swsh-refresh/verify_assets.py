@@ -20,13 +20,34 @@ def blob(repo, rev, path):
 def check(path, expected):
     assert (root / path).read_bytes() == expected, path
 
-for name in ('tiles.png', 'bg2.bin', 'bg3.bin', 'contest_hearts.png', 'frame_money.bin',
+for name in ('bg2.bin', 'bg3.bin', 'contest_hearts.png', 'frame_money.bin',
              'frame_price.bin', 'hm.png', 'select_button.png', 'pocket_arrows.png', 'money.png'):
     path = 'graphics/bag/swsh/' + name
     check(path, blob(a.donor, bag, path))
-path = 'graphics/bag/swsh/party_slots.bin'
-wide = blob(a.donor, bag, path)
-check(path, bytes(wide[row * 8 + col] for row in range(18) for col in (0, 1, 2, 3, 6, 7)))
+# Composite the donor's rounded slot over the diagonal at each actual World position.
+# Cropping two interior columns from every donor row also shifted its painted background.
+sheet_path = 'graphics/bag/swsh/tiles.png'
+donor_sheet = Image.open(io.BytesIO(blob(a.donor, bag, sheet_path)))
+sheet = Image.open(root / sheet_path)
+assert sheet.getpalette() == donor_sheet.getpalette() and sheet.size == donor_sheet.size
+
+def tile(sheet, index):
+    x, y = index % 16 * 8, index // 16 * 8
+    return sheet.crop((x, y, x + 8, y + 8)).tobytes()
+
+party_tiles = (root / 'graphics/bag/swsh/party_slots.bin').read_bytes()
+assert len(party_tiles) == 18 * 6
+slot = blob(a.donor, bag, 'graphics/bag/swsh/party_slots.bin')
+bg = struct.unpack('<1024H', (root / 'graphics/bag/swsh/bg2.bin').read_bytes())
+for row in range(18):
+    for col, donor_col in enumerate((0, 1, 2, 3, 6, 7)):
+        frame = tile(donor_sheet, slot[(row % 3) * 8 + donor_col])
+        backdrop = tile(donor_sheet, bg[(1 + row) * 32 + 1 + col])
+        expected = bytes(f or b for f, b in zip(frame, backdrop))
+        assert tile(sheet, party_tiles[row * 6 + col]) == expected, (row, col)
+for index in range(256):
+    if index not in (0xD9, 0xDA):  # the two recomposed party-only edge tiles
+        assert tile(sheet, index) == tile(donor_sheet, index), index
 
 # Preserve World's existing partner cue while adopting the new sheet's black/white indices.
 old = Image.open(io.BytesIO(blob(root, a.base, 'graphics/bag/swsh/tiles.png')))
@@ -49,4 +70,4 @@ for file in wallpapers:
     assert all(tile >> 12 == 1 for tile in old), path
     check(path, struct.pack('<1024H', *(tile & 0x0FFF | 0x2000 for tile in old)))
     check(path, blob(a.donor, pc, path))
-print('PASS: 10 exact Bag assets, adapted six-column party frame, preserved World partner cue, exact PC sheet, 20 palette-only wallpaper remaps')
+print('PASS: 9 exact Bag assets, aligned six-column party frame, preserved World partner cue, exact PC sheet, 20 palette-only wallpaper remaps')

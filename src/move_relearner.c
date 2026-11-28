@@ -74,6 +74,7 @@ static EWRAM_DATA struct
     u8 moveDisplayArrowTask;
     u16 scrollOffset;
     u8 categoryIconSpriteId;
+    bool8 confirmationActive;
 } *sMoveRelearnerStruct = {0};
 
 static EWRAM_DATA struct {
@@ -368,7 +369,6 @@ static void CB2_InitLearnMove_Basic(void)
         break;
     case 4:
         ShowTeachMoveText();
-        MoveRelearnerShowHideHearts(GetCurrentSelectedMove());
         SetBackdropFromColor(RGB_BLACK);
         BeginNormalPaletteFade(PALETTES_ALL, -2, 16, 0, RGB_BLACK);
         gMain.state++;
@@ -483,6 +483,8 @@ static void FreeMoveRelearnerResources(void)
 
 static void UIAskConfirmation(void)
 {
+    sMoveRelearnerStruct->confirmationActive = TRUE;
+    MoveRelearnerShowHideHearts(GetCurrentSelectedMove());
     MoveRelearnerCreateYesNoMenu();
 }
 
@@ -576,7 +578,11 @@ static void Task_MoveRelearner_Quit(u8 taskId)
 
 static void Task_MoveRelearner_Giveup_Answer(u8 taskId)
 {
-    switch (Menu_ProcessInputNoWrapClearOnChoose())
+    s32 answer = Menu_ProcessInputNoWrapClearOnChoose();
+    if (answer == MENU_B_PRESSED && (gRelearnMode == RELEARN_MODE_PSS_PAGE_BATTLE_MOVES || gRelearnMode == RELEARN_MODE_PSS_PAGE_CONTEST_MOVES))
+        answer = 0; // B again leaves the summary relearner.
+
+    switch (answer)
     {
     case 0: // Yes
         if (gRelearnMode == RELEARN_MODE_SCRIPT)
@@ -599,7 +605,7 @@ static void Task_MoveRelearner_Giveup_Prompt(u8 taskId)
     if (IsTextPrinterActiveOnWindow(RELEARNERWIN_MSG))
         return;
 
-    MoveRelearnerCreateYesNoMenu();
+    UIAskConfirmation();
     gTasks[taskId].func = Task_MoveRelearner_Giveup_Answer;
 }
 
@@ -680,6 +686,8 @@ static s32 GetCurrentSelectedMove(void)
 
 static void ShowTeachMoveText(void)
 {
+    sMoveRelearnerStruct->confirmationActive = FALSE;
+    MoveRelearnerShowHideHearts(GetCurrentSelectedMove());
     StringExpandPlaceholders(gStringVar4, gText_TeachWhichMoveToPkmn);
     FillWindowPixelBuffer(RELEARNERWIN_MSG, 0x11);
     AddTextPrinterParameterized(RELEARNERWIN_MSG, FONT_NORMAL, gStringVar4, 0, 1, 0, NULL);
@@ -770,7 +778,7 @@ void MoveRelearnerShowHideHearts(s32 move)
     u16 numHearts;
     u16 i;
 
-    if (gTasks[sMoveRelearnerStruct->mainTask].tCategory == BATTLE_INFO || move == LIST_CANCEL)
+    if (sMoveRelearnerStruct->confirmationActive || gTasks[sMoveRelearnerStruct->mainTask].tCategory == BATTLE_INFO || move == LIST_CANCEL)
     {
         for (i = 0; i < 16; i++)
             gSprites[sMoveRelearnerStruct->heartSpriteIds[i]].invisible = TRUE;

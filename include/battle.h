@@ -747,6 +747,12 @@ struct BattleStruct
     u8 intimidateActivated:1;
     u8 allowPartingShot:1;
     u8 adrenalineOrbActivated:1; // prevents looping after an adrenaline stat changed
+    // A full-party catch can box one levelled Pokémon before the post-battle summary.
+    struct {
+        u8 nickname[POKEMON_NAME_LENGTH + 1];
+        u8 slot;
+        u8 level; // Zero when no levelled Pokémon was boxed.
+    } boxedLevelUp;
 };
 
 struct AiBattleData

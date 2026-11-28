@@ -1,5 +1,10 @@
 Route3_Frlg_MapScripts::
+	map_script MAP_SCRIPT_ON_RETURN_TO_FIELD, Route3_OnReturnToField
 	.byte 0
+
+Route3_OnReturnToField:
+	callnative RestoreChangedBerryPlots
+	end
 
 Route3_EventScript_Youngster::
 	msgbox Route3_Text_TunnelFromCeruleanTiring, MSGBOX_NPC

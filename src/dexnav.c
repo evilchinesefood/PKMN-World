@@ -423,6 +423,11 @@ static void DrawDexNavSearchMonIcon(enum Species species, u8 *dst, bool8 owned)
         sDexNavSearchDataPtr->ownedIconSpriteId = CreateSprite(&sOwnedIconTemplate, SPECIES_ICON_X + 6, GetSearchWindowY() + 4, 0);
 }
 
+// The field owns tiles 0..8 at STD_WINDOW_BASE_TILE_NUM for the selected menu
+// frame. The search HUD uses a dedicated nine-tile frame and palette.
+#define DEXNAV_SEARCH_FRAME_TILE (STD_WINDOW_BASE_TILE_NUM + 9)
+#define DEXNAV_SEARCH_PALETTE 13
+
 static void AddSearchWindow(u8 width)
 {
     struct WindowTemplate template;
@@ -431,16 +436,10 @@ static void AddSearchWindow(u8 width)
     if (sDexNavSearchDataPtr->tileY > (gSaveBlock1Ptr->pos.y + 7))
         y = 1;  //draw at top if chosen tile is below
 
-    LoadDexNavWindowGfx(sDexNavSearchDataPtr->windowId, 0x1d5, 14 * 16);
-
-    SetWindowTemplateFields(&template, 0, 1, y, width, 3, 14, 8);
-
+    SetWindowTemplateFields(&template, 0, 1, y, width, 3, DEXNAV_SEARCH_PALETTE, 8);
     sDexNavSearchDataPtr->windowId = AddWindow(&template);
-    FillWindowPixelBuffer(sDexNavSearchDataPtr->windowId, PIXEL_FILL(1));
-    PutWindowTilemap(sDexNavSearchDataPtr->windowId);
-    CopyWindowToVram(sDexNavSearchDataPtr->windowId, 3);
-
-    DrawStdFrameWithCustomTileAndPalette(sDexNavSearchDataPtr->windowId, TRUE, STD_WINDOW_BASE_TILE_NUM, 14);
+    LoadDexNavWindowGfx(sDexNavSearchDataPtr->windowId, DEXNAV_SEARCH_FRAME_TILE, BG_PLTT_ID(DEXNAV_SEARCH_PALETTE));
+    DrawStdFrameWithCustomTileAndPalette(sDexNavSearchDataPtr->windowId, TRUE, DEXNAV_SEARCH_FRAME_TILE, DEXNAV_SEARCH_PALETTE);
 }
 
 #define WINDOW_COL_0        (SPECIES_ICON_X + 4)

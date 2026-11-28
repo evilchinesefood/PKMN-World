@@ -79,6 +79,7 @@ WANT = [
     "sRoomType",
     # ArenaJudgeStress.lua: the referee's judgment and its two losing branches (battle_scripts_1.s).
     "BattleScript_ArenaDoJudgment", "BattleScript_ArenaJudgmentPlayerLoses", "BattleScript_ArenaJudgmentDraw",
+    "sWindowFrames",  # Compare the visible scorecard with the selected frame art.
     # ExchangeCornerPurchases.lua / MasterRankMuseum.lua: the scrollable prize list, the decoration
     # inventories, the contest's move-select task and the contest and painting screens.
     "ScrollableMultichoice_ProcessInput", "gDecorationInventories", "Task_HandleMoveSelectInput",
@@ -120,6 +121,7 @@ WANT = [
     "ViridianCity_School_EventScript_ChooseBlackboardTopic", "Task_HandleMultichoiceGridInput",
     # RelearnerLongLearnset.lua reads the relearner's list and its cursor.
     "sMoveRelearnerStruct", "sMoveRelearnerScrollState",
+    "Task_MoveRelearner_HandleInput", "Task_MoveRelearner_Giveup_Answer", "Task_MoveRelearner_LearnMove", "gRelearnMode",
     # HatchMetLocation.lua counts the turns an OHKO takes to see a traded Pokemon disobey.
     "gBattleTurnCounter",
     # ResortGorgeousRequest.lua reads a requested species' enabled bit, base form and dex number.

@@ -142,6 +142,33 @@ local function steerBattle(f, judge)
   F.press("A", 2)
 end
 
+-- Compare all nine frame tiles and their visible palette with the fresh game's default art.
+-- Sample the center away from the score text, which lives in separate BG0 windows.
+local function checkArenaFrame(tag)
+  local control = F.r16(0x04000008)
+  local map = 0x06000000 + ((control >> 8) & 31) * 0x800
+  local tiles = 0x06000000 + ((control >> 2) & 3) * 0x4000
+  local expectedTiles = F.r32(S.sWindowFrames)
+  local expectedPalette = F.r32(S.sWindowFrames + 4)
+  local samples = {{5,0}, {10,0}, {24,0}, {5,6}, {7,6}, {24,6}, {5,13}, {10,13}, {24,13}}
+  for i, xy in ipairs(samples) do
+    local entry = F.r16(map + 2 * (xy[2] * 32 + xy[1]))
+    local tile = tiles + (entry & 0x3FF) * 32
+    local palette = 0x05000000 + (entry >> 12) * 32
+    for offset = 0, 28, 4 do
+      if F.r32(tile + offset) ~= F.r32(expectedTiles + (i - 1) * 32 + offset) then
+        return F.check(tag .. ": referee frame art", false, "tile " .. i)
+      end
+    end
+    for color = 1, 15 do
+      if F.r16(palette + color * 2) ~= F.r16(expectedPalette + color * 2) then
+        return F.check(tag .. ": referee frame palette", false, "color " .. color)
+      end
+    end
+  end
+  F.check(tag .. ": referee frame art and palette", true)
+end
+
 local function softReset(tag)
   F.shot("reset_" .. tag)
   for _ = 1, 10 do joypad.set({ A = true, B = true, Start = true, Select = true }); emu.frameadvance() end
@@ -246,6 +273,7 @@ local function runCase(c, base)
         end
         -- The window holds all six marks once Task state 7 has run (gBattleCommunication[0] == 8).
         if judging and judgeShots < 2 and F.r8(S.gBattleCommunication) == 8 then
+          if judgeShots == 0 then checkArenaFrame(tag) end
           judgeShots = judgeShots + 1; F.shot(tag .. "_judgment")
         end
       end

@@ -2,12 +2,19 @@
 
 Route25_Frlg_MapScripts::
 	map_script MAP_SCRIPT_ON_TRANSITION, Route25_Frlg_OnTransition
+	map_script MAP_SCRIPT_ON_RETURN_TO_FIELD, Route25_OnReturnToField
 	.byte 0
+
+Route25_OnReturnToField:
+	call_if_unset FLAG_ROUTE25_SECOND_SITRUS_INITIALIZED, Route25_EventScript_SeedSecondSitrus
+	callnative RestoreChangedBerryPlots
+	end
 
 @ Suicune spawns only after the JOHTO Hall of Fame. Its caught Pokédex flag is
 @ the durable completion marker. FLAG_FOUGHT_SUICUNE means the current encounter
 @ was resolved; the Hall of Fame helper clears it only when Suicune was not caught.
 Route25_Frlg_OnTransition::
+	call_if_unset FLAG_ROUTE25_SECOND_SITRUS_INITIALIZED, Route25_EventScript_SeedSecondSitrus
 	getcaughtmon SPECIES_SUICUNE
 	goto_if_eq VAR_RESULT, TRUE, Route25_EventScript_HideCaughtSuicune
 	goto_if_set FLAG_FOUGHT_SUICUNE, Route25_EventScript_HideSuicune

@@ -137,15 +137,11 @@ EventScript_ResetAllBerries::
 	setberrytree BERRY_TREE_JOHTO_LEPPA_4,      BERRY_ID_LEPPA,  BERRY_STAGE_BERRIES
 	setberrytree BERRY_TREE_JOHTO_LUM_2,        BERRY_ID_LUM,    BERRY_STAGE_BERRIES
 
-	@ Kanto (issue #104). FRLG shipped no berry trees, so Kanto grew nothing at all. Twelve new
-	@ trees, one per major route, on dedicated slots 101-112. Weighted to Cheri and Persim
-	@ because Kurt's Friend Ball and Level Ball need them and Persim still grows nowhere but
-	@ Hoenn; the remaining four give Kanto its own Sitrus and the only Lum outside Johto.
-	setberrytree BERRY_TREE_KANTO_CHERI_1,   BERRY_ID_CHERI,  BERRY_STAGE_BERRIES  @ Route 1
+	@ Older saves initialize the second Route 6 and Route 25 plots on first visit.
 	setberrytree BERRY_TREE_KANTO_PERSIM_1,  BERRY_ID_PERSIM, BERRY_STAGE_BERRIES  @ Route 3
 	setberrytree BERRY_TREE_KANTO_CHERI_2,   BERRY_ID_CHERI,  BERRY_STAGE_BERRIES  @ Route 4
-	setberrytree BERRY_TREE_KANTO_PERSIM_2,  BERRY_ID_PERSIM, BERRY_STAGE_BERRIES  @ Route 5
 	setberrytree BERRY_TREE_KANTO_CHERI_3,   BERRY_ID_CHERI,  BERRY_STAGE_BERRIES  @ Route 6
+	call Route6_EventScript_SeedSecondCheri
 	setberrytree BERRY_TREE_KANTO_PERSIM_3,  BERRY_ID_PERSIM, BERRY_STAGE_BERRIES  @ Route 7
 	setberrytree BERRY_TREE_KANTO_CHERI_4,   BERRY_ID_CHERI,  BERRY_STAGE_BERRIES  @ Route 8
 	setberrytree BERRY_TREE_KANTO_PERSIM_4,  BERRY_ID_PERSIM, BERRY_STAGE_BERRIES  @ Route 11
@@ -153,6 +149,17 @@ EventScript_ResetAllBerries::
 	setberrytree BERRY_TREE_KANTO_LUM_1,     BERRY_ID_LUM,    BERRY_STAGE_BERRIES  @ Route 16
 	setberrytree BERRY_TREE_KANTO_LUM_2,     BERRY_ID_LUM,    BERRY_STAGE_BERRIES  @ Route 24
 	setberrytree BERRY_TREE_KANTO_SITRUS_2,  BERRY_ID_SITRUS, BERRY_STAGE_BERRIES  @ Route 25
+	call Route25_EventScript_SeedSecondSitrus
+	return
+
+Route6_EventScript_SeedSecondCheri::
+	setberrytree BERRY_TREE_KANTO_CHERI_5, BERRY_ID_CHERI, BERRY_STAGE_BERRIES
+	setflag FLAG_ROUTE6_SECOND_CHERI_INITIALIZED
+	return
+
+Route25_EventScript_SeedSecondSitrus::
+	setberrytree BERRY_TREE_KANTO_SITRUS_3, BERRY_ID_SITRUS, BERRY_STAGE_BERRIES
+	setflag FLAG_ROUTE25_SECOND_SITRUS_INITIALIZED
 	return
 
 EventScript_ResetAllMapFlags::

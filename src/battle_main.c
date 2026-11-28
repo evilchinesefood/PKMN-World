@@ -57,12 +57,13 @@
 #include "sprite.h"
 #include "string_util.h"
 #include "strings.h"
-#include "battle_script_commands.h" // HandleBattleWindow / WINDOW_BG1, for the level-up summary
-#include "menu.h"                   // AddTextPrinterParameterized3, same
+#include "battle_script_commands.h"
+#include "menu.h"
 #include "task.h"
 #include "test/battle.h"
 #include "test_runner.h"
 #include "text.h"
+#include "text_window.h"
 #include "trainer_pools.h"
 #include "trig.h"
 #include "tv.h"
@@ -2491,10 +2492,8 @@ static void AskRecordBattle(void)
     case STATE_PRINT_YES_NO:
         if (!IsTextPrinterActiveOnWindow(B_WIN_MSG))
         {
-            HandleBattleWindow(YESNOBOX_X_Y, 0);
-            BattlePutTextOnWindow(gText_BattleYesNoChoice, B_WIN_YESNO);
             gBattleCommunication[CURSOR_POSITION] = 1;
-            BattleCreateYesNoCursorAt(1);
+            BattleShowYesNoMenu(1);
             gBattleCommunication[MULTIUSE_STATE]++;
         }
         break;
@@ -2505,9 +2504,8 @@ static void AskRecordBattle(void)
             {
                 // Moved cursor onto Yes
                 PlaySE(SE_SELECT);
-                BattleDestroyYesNoCursorAt(gBattleCommunication[CURSOR_POSITION]);
                 gBattleCommunication[CURSOR_POSITION] = 0;
-                BattleCreateYesNoCursorAt(0);
+                BattleSetYesNoCursor(0);
             }
         }
         else if (JOY_NEW(DPAD_DOWN))
@@ -2516,9 +2514,8 @@ static void AskRecordBattle(void)
             {
                 // Moved cursor onto No
                 PlaySE(SE_SELECT);
-                BattleDestroyYesNoCursorAt(gBattleCommunication[CURSOR_POSITION]);
                 gBattleCommunication[CURSOR_POSITION] = 1;
-                BattleCreateYesNoCursorAt(1);
+                BattleSetYesNoCursor(1);
             }
         }
         else if (JOY_NEW(A_BUTTON))
@@ -2527,7 +2524,7 @@ static void AskRecordBattle(void)
             if (gBattleCommunication[CURSOR_POSITION] == 0)
             {
                 // Selected Yes
-                HandleBattleWindow(YESNOBOX_X_Y, WINDOW_CLEAR);
+                BattleHideYesNoMenu();
                 gBattleCommunication[1] = MoveRecordedBattleToSaveData();
                 gBattleCommunication[MULTIUSE_STATE] = STATE_RECORD_YES;
             }
@@ -2546,7 +2543,7 @@ static void AskRecordBattle(void)
     case STATE_RECORD_NO:
         if (IsLinkTaskFinished() == TRUE)
         {
-            HandleBattleWindow(YESNOBOX_X_Y, WINDOW_CLEAR);
+            BattleHideYesNoMenu();
             if (gMain.anyLinkBattlerHasFrontierPass)
             {
                 // Other battlers may be recording, wait for them
@@ -5564,6 +5561,9 @@ static void HandleEndTurn_MonFled(void)
 // reveal, both of which are free now that drawlvlupbox is never called. See B_WIN_LEVEL_UP_SUMMARY.
 #define SUMMARY_ROW_HEIGHT 13
 #define SUMMARY_LEVELS_X   72
+// Immediately after the 14 x 10 summary tiles starting at BG1 tile 0x100.
+#define SUMMARY_FRAME_TILE 0x18C
+#define SUMMARY_FRAME_PALETTE 6 // Old level-up banner palette, free at battle end.
 
 static const u8 sText_YourTeamGrewStronger[] = _("Your team grew stronger!");
 static const u8 sText_LevelArrow[] = { CHAR_RIGHT_ARROW, EOS };
@@ -5605,32 +5605,37 @@ static bool32 ShouldShowLevelUpSummary(void)
 static void DrawLevelUpSummaryWindow(void)
 {
     u8 text[POKEMON_NAME_LENGTH + 1];
-    u8 numbers[4];
-    u8 color[3];
+    u8 numbers[3 + 1 + 1]; // Three digits, arrow and EOS.
+    static const u8 color[] = {TEXT_COLOR_WHITE, TEXT_COLOR_DARK_GRAY, TEXT_COLOR_LIGHT_GRAY};
     u32 i, row = 0;
 
-    color[0] = TEXT_DYNAMIC_COLOR_5; // background
-    color[1] = TEXT_DYNAMIC_COLOR_4; // foreground
-    color[2] = TEXT_DYNAMIC_COLOR_6; // shadow
-
-    FillWindowPixelBuffer(B_WIN_LEVEL_UP_SUMMARY, PIXEL_FILL(TEXT_DYNAMIC_COLOR_5));
+    // Capture registration and nickname screens can replace the battle graphics. Install the
+    // same frame and text palette as the SwSh party stats window when the summary opens.
+    LoadUserWindowBorderGfx(B_WIN_LEVEL_UP_SUMMARY, SUMMARY_FRAME_TILE, BG_PLTT_ID(SUMMARY_FRAME_PALETTE));
+    LoadPalette(GetOverworldTextboxPalettePtr(), BG_PLTT_ID(GetWindowAttribute(B_WIN_LEVEL_UP_SUMMARY, WINDOW_PALETTE_NUM)), PLTT_SIZE_4BPP);
+    DrawStdFrameWithCustomTileAndPalette(B_WIN_LEVEL_UP_SUMMARY, FALSE, SUMMARY_FRAME_TILE, SUMMARY_FRAME_PALETTE);
 
     for (i = 0; i < PARTY_SIZE; i++)
     {
-        u32 y;
+        struct Pokemon *mon = &gParties[B_TRAINER_PLAYER][i];
+        u32 y, level;
 
-        // A slot can only carry a start level if it levelled, which implies it exists -- but the
-        // species check keeps a stale byte from ever printing a garbage nickname out of an empty
-        // slot, and bounds the loop to what the box can actually hold.
-        if (gLevelUpStartLevels[i] == 0
-         || GetMonData(&gParties[B_TRAINER_PLAYER][i], MON_DATA_SPECIES_OR_EGG) == SPECIES_NONE
-         || row >= PARTY_SIZE)
+        if (gLevelUpStartLevels[i] == 0)
             continue;
 
+        if (gBattleStruct->boxedLevelUp.level != 0 && gBattleStruct->boxedLevelUp.slot == i)
+        {
+            StringCopy(text, gBattleStruct->boxedLevelUp.nickname);
+            level = gBattleStruct->boxedLevelUp.level;
+        }
+        else
+        {
+            if (GetMonData(mon, MON_DATA_SPECIES_OR_EGG) == SPECIES_NONE)
+                continue;
+            GetMonNickname(mon, text);
+            level = GetMonData(mon, MON_DATA_LEVEL);
+        }
         y = SUMMARY_ROW_HEIGHT * row;
-
-        GetMonData(&gParties[B_TRAINER_PLAYER][i], MON_DATA_NICKNAME, text);
-        StringGet_Nickname(text);
         AddTextPrinterParameterized3(B_WIN_LEVEL_UP_SUMMARY, FONT_SMALL, 0, y, color, TEXT_SKIP_DRAW, text);
 
         // "25{RIGHT_ARROW}26" built by hand -- the level a slot came into the battle on, then the
@@ -5639,13 +5644,12 @@ static void DrawLevelUpSummaryWindow(void)
         StringAppend(numbers, sText_LevelArrow);
         AddTextPrinterParameterized3(B_WIN_LEVEL_UP_SUMMARY, FONT_SMALL, SUMMARY_LEVELS_X, y, color, TEXT_SKIP_DRAW, numbers);
 
-        ConvertIntToDecimalStringN(numbers, GetMonData(&gParties[B_TRAINER_PLAYER][i], MON_DATA_LEVEL), STR_CONV_MODE_LEFT_ALIGN, 3);
+        ConvertIntToDecimalStringN(numbers, level, STR_CONV_MODE_LEFT_ALIGN, 3);
         AddTextPrinterParameterized3(B_WIN_LEVEL_UP_SUMMARY, FONT_SMALL, SUMMARY_LEVELS_X + 24, y, color, TEXT_SKIP_DRAW, numbers);
 
         row++;
     }
 
-    PutWindowTilemap(B_WIN_LEVEL_UP_SUMMARY);
     CopyWindowToVram(B_WIN_LEVEL_UP_SUMMARY, COPYWIN_FULL);
 }
 
@@ -5663,31 +5667,25 @@ static bool32 RunLevelUpSummary(void)
         // Same reveal the level-up box used: park BG1 off-view, draw into it, then scroll it in.
         gBattle_BG1_X = 0;
         gBattle_BG1_Y = 256;
+        // The caught Pokémon slides to the middle after registration. Objects win ties
+        // against BG1, so let the opaque panel cover it while leaving the sprite visible outside.
+        if (gBattleOutcome == B_OUTCOME_CAUGHT)
+        {
+            u32 spriteId = gBattlerSpriteIds[GetCatchingBattler()];
+            if (spriteId < MAX_SPRITES && gSprites[spriteId].inUse && gSprites[spriteId].oam.priority == 0)
+                gSprites[spriteId].oam.priority = 1;
+        }
         SetBgAttribute(0, BG_ATTR_PRIORITY, 1);
         SetBgAttribute(1, BG_ATTR_PRIORITY, 0);
         ShowBg(0);
         ShowBg(1);
         // Rows 3..14. It has to stop short of row 15, where B_WIN_MSG starts -- BG1 sits above
         // BG0 while the box is up, so a taller frame silently covers the "grew stronger!" text.
-        HandleBattleWindow(14, 3, 29, 14, WINDOW_BG1);
         DrawLevelUpSummaryWindow();
         sLevelUpSummaryState = LVLUP_SUMMARY_DRAW;
         return TRUE;
     case LVLUP_SUMMARY_DRAW:
-        // THE BOX IS DRAWN FIRST AND THE MESSAGE SECOND, AND THAT ORDER IS LOAD-BEARING.
-        // AddTextPrinter (text.c) bakes the printer's colours into one *global* table,
-        // sFontHalfRowLookupTable, and RenderText only ever regenerates it for an in-string colour
-        // code -- never when it resumes a different printer. B_WIN_MSG types a character per frame
-        // from RunTextPrinters, so any AddTextPrinter issued while it is still typing repaints
-        // every remaining glyph in that other window's colours. DrawLevelUpSummaryWindow prints on
-        // background index 14, which is the box's own dark fill in palette 5 but a muddy red in
-        // B_WIN_MSG's palette 0: printing the message first left "Y" correct and put a red block
-        // behind "our team grew stronger!". Nothing else prints text between here and the press,
-        // so with the message going up last its colours are the ones left in the table.
-        //
-        // Printed straight into the message window rather than through the battle script's
-        // printstring: this runs after the controllers are gone, and the text carries no \p, so it
-        // sits there without demanding a press of its own. One A press dismisses text and box both.
+        // Start the typewriter last. Its font colour lookup table is shared with the party rows.
         StringCopy(gDisplayedStringBattle, sText_YourTeamGrewStronger);
         BattlePutTextOnWindow(gDisplayedStringBattle, B_WIN_MSG);
         sLevelUpSummaryState = LVLUP_SUMMARY_WAIT_DRAW;
@@ -5703,8 +5701,7 @@ static bool32 RunLevelUpSummary(void)
         if (gMain.newKeys != 0)
         {
             PlaySE(SE_SELECT);
-            HandleBattleWindow(14, 3, 29, 14, WINDOW_BG1 | WINDOW_CLEAR);
-            ClearWindowTilemap(B_WIN_LEVEL_UP_SUMMARY);
+            ClearStdWindowAndFrameToTransparent(B_WIN_LEVEL_UP_SUMMARY, FALSE);
             CopyWindowToVram(B_WIN_LEVEL_UP_SUMMARY, COPYWIN_MAP);
             sLevelUpSummaryState = LVLUP_SUMMARY_CLOSE;
         }

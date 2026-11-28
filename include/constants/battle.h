@@ -686,6 +686,11 @@ enum BattleEnvironments
 #define B_WIN_TYPE_ARENA          1
 #define B_WIN_TYPE_KANTO_TUTORIAL 2
 
+// BG0 tiles after the battle move description, outside the BW action and move panels.
+#define BATTLE_MENU_FRAME_TILE 0x3C0
+#define BATTLE_MENU_FRAME_PALETTE 15
+#define BATTLE_MENU_TEXT_PALETTE 14
+
 // Window Ids for sStandardBattleWindowTemplates / sBattleArenaWindowTemplates
 #define B_WIN_MSG                 0
 #define B_WIN_ACTION_PROMPT       1 // "What will {x} do?"

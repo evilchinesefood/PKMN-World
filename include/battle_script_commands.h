@@ -7,9 +7,6 @@
 #define WINDOW_CLEAR (1 << 0)
 #define WINDOW_BG1   (1 << 7)
 
-// Arguments for 'xStart, yStart, xEnd, yEnd' in HandleBattleWindow
-#define YESNOBOX_X_Y 24, 8, 29, 13
-
 struct StatFractions
 {
     u8 dividend;
@@ -30,8 +27,9 @@ bool32 NoAliveMonsForPlayer(void);
 bool32 NoAliveMonsForEitherParty(void);
 void SetMoveEffect(enum BattlerId battlerAtk, enum BattlerId effectBattler, enum MoveEffect moveEffect, const u8 *battleScript, enum SetMoveEffectFlags effectFlags);
 bool32 CanBattlerSwitch(enum BattlerId battlerId);
-void BattleDestroyYesNoCursorAt(u8 cursorPosition);
-void BattleCreateYesNoCursorAt(u8 cursorPosition);
+void BattleShowYesNoMenu(u8 cursorPosition);
+void BattleSetYesNoCursor(u8 cursorPosition);
+void BattleHideYesNoMenu(void);
 void BufferMoveToLearnIntoBattleTextBuff2(void);
 void HandleBattleWindow(u8 xStart, u8 yStart, u8 xEnd, u8 yEnd, u8 flags);
 bool8 UproarWakeUpCheck(enum BattlerId battler);

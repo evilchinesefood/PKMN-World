@@ -2576,6 +2576,30 @@ void BerryTreeTimeUpdate(s32 minutes)
     }
 }
 
+// Continue can replay trees at old map coordinates or omit a newly added
+// plot. Reconcile only changed berry templates and their visible objects.
+void RestoreChangedBerryPlots(struct ScriptContext *ctx)
+{
+    bool32 changed = FALSE;
+    for (u32 i = 0; i < gMapHeader.events->objectEventCount; i++)
+    {
+        const struct ObjectEventTemplate *plot = &gMapHeader.events->objectEvents[i];
+        struct ObjectEventTemplate *saved = &gSaveBlock1Ptr->objectEventTemplates[i];
+
+        if (plot->movementType != MOVEMENT_TYPE_BERRY_TREE_GROWTH)
+            continue;
+        if (saved->localId == plot->localId && saved->x == plot->x && saved->y == plot->y)
+            continue;
+
+        *saved = *plot;
+        TryMoveObjectEventToMapCoords(plot->localId, gSaveBlock1Ptr->location.mapNum,
+                                      gSaveBlock1Ptr->location.mapGroup, plot->x, plot->y);
+        changed = TRUE;
+    }
+    if (changed)
+        TrySpawnObjectEvents(0, 0);
+}
+
 void PlantBerryTree(u8 id, enum BerryId berry, u8 stage, bool8 allowGrowth)
 {
     struct BerryTree *tree = GetBerryTreeInfo(id);

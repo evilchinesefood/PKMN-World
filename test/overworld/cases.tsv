@@ -27,6 +27,7 @@ LevelUpSummary	lua/LevelUpSummary.lua	fresh	0	required
 DoorAnimsRegistered	lua/DoorAnimsRegistered.lua	fresh	0	required
 JohtoVictoryRoadTiles	lua/JohtoVictoryRoadTiles.lua	fresh	0	required
 JohtoBerrySlots	lua/JohtoBerrySlots.lua	fresh	0	required
+KantoBerrySites	lua/KantoBerrySites.lua	fresh	0	required
 AzaleaGymRide	lua/AzaleaGymRide.lua	fresh	0	required
 DayCareFlowers	lua/DayCareFlowers.lua	fresh	0	required
 DaycareFullPartyEgg	lua/DaycareFullPartyEgg.lua	fresh	0	required
@@ -153,6 +154,7 @@ NamedGiftFullParty	lua/NamedGiftFullParty.lua	fresh	0	required
 JohtoNightLights	lua/JohtoNightLights.lua	fresh	0	required
 EvoMoveLearnChord	lua/EvoMoveLearnChord.lua	fresh	0	required
 BagSortChord	lua/BagSortChord.lua	fresh	0	required
+BagPartyFrames	lua/BagPartyFrames.lua	fresh	0	required
 JohtoTilesetArt	lua/JohtoTilesetArt.lua	fresh	0	required
 MtSilverEscape	lua/MtSilverEscape.lua	fresh	0	required
 TravelSaveContinue	lua/TravelSaveContinue.lua	fresh	0	required
@@ -359,3 +361,4 @@ MirageOddPaths	lua/MirageOddPaths.lua	fresh	0	required
 VsSeekerRematch	lua/VsSeekerRematch.lua	fresh	0	required
 MatchCallRematch	lua/MatchCallRematch.lua	fresh	0	required
 LeaderRematchRegions	lua/LeaderRematchRegions.lua	fresh	0	required
+SummaryRelearnPrompts	lua/SummaryRelearnPrompts.lua	fresh	0	required

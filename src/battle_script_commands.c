@@ -20,6 +20,9 @@
 #include "battle_controllers.h"
 #include "battle_interface.h"
 #include "text.h"
+#include "text_window.h"
+#include "strings.h"
+#include "menu.h"
 #include "sound.h"
 #include "pokedex.h"
 #include "recorded_battle.h"
@@ -5636,33 +5639,29 @@ static void Cmd_yesnoboxlearnmove(void)
     switch (gBattleScripting.learnMoveState)
     {
     case 0:
-        HandleBattleWindow(YESNOBOX_X_Y, 0);
-        BattlePutTextOnWindow(gText_BattleYesNoChoice, B_WIN_YESNO);
         gBattleScripting.learnMoveState++;
         gBattleCommunication[CURSOR_POSITION] = 0;
-        BattleCreateYesNoCursorAt(0);
+        BattleShowYesNoMenu(0);
         break;
     case 1:
         if (JOY_NEW(DPAD_UP) && gBattleCommunication[CURSOR_POSITION] != 0)
         {
             PlaySE(SE_SELECT);
-            BattleDestroyYesNoCursorAt(gBattleCommunication[CURSOR_POSITION]);
             gBattleCommunication[CURSOR_POSITION] = 0;
-            BattleCreateYesNoCursorAt(0);
+            BattleSetYesNoCursor(0);
         }
         if (JOY_NEW(DPAD_DOWN) && gBattleCommunication[CURSOR_POSITION] == 0)
         {
             PlaySE(SE_SELECT);
-            BattleDestroyYesNoCursorAt(gBattleCommunication[CURSOR_POSITION]);
             gBattleCommunication[CURSOR_POSITION] = 1;
-            BattleCreateYesNoCursorAt(1);
+            BattleSetYesNoCursor(1);
         }
         if (JOY_NEW(A_BUTTON))
         {
             PlaySE(SE_SELECT);
             if (gBattleCommunication[1] == 0)
             {
-                HandleBattleWindow(YESNOBOX_X_Y, WINDOW_CLEAR);
+                BattleHideYesNoMenu();
                 BeginNormalPaletteFade(PALETTES_ALL, 0, 0, 16, RGB_BLACK);
                 gBattleScripting.learnMoveState++;
             }
@@ -5733,7 +5732,7 @@ static void Cmd_yesnoboxlearnmove(void)
         }
         break;
     case 5:
-        HandleBattleWindow(YESNOBOX_X_Y, WINDOW_CLEAR);
+        BattleHideYesNoMenu();
         gBattlescriptCurrInstr = cmd->nextInstr;
         break;
     case 6:
@@ -5752,26 +5751,22 @@ static void Cmd_yesnoboxstoplearningmove(void)
     switch (gBattleScripting.learnMoveState)
     {
     case 0:
-        HandleBattleWindow(YESNOBOX_X_Y, 0);
-        BattlePutTextOnWindow(gText_BattleYesNoChoice, B_WIN_YESNO);
         gBattleScripting.learnMoveState++;
         gBattleCommunication[CURSOR_POSITION] = 0;
-        BattleCreateYesNoCursorAt(0);
+        BattleShowYesNoMenu(0);
         break;
     case 1:
         if (JOY_NEW(DPAD_UP) && gBattleCommunication[CURSOR_POSITION] != 0)
         {
             PlaySE(SE_SELECT);
-            BattleDestroyYesNoCursorAt(gBattleCommunication[CURSOR_POSITION]);
             gBattleCommunication[CURSOR_POSITION] = 0;
-            BattleCreateYesNoCursorAt(0);
+            BattleSetYesNoCursor(0);
         }
         if (JOY_NEW(DPAD_DOWN) && gBattleCommunication[CURSOR_POSITION] == 0)
         {
             PlaySE(SE_SELECT);
-            BattleDestroyYesNoCursorAt(gBattleCommunication[CURSOR_POSITION]);
             gBattleCommunication[CURSOR_POSITION] = 1;
-            BattleCreateYesNoCursorAt(1);
+            BattleSetYesNoCursor(1);
         }
         if (JOY_NEW(A_BUTTON))
         {
@@ -5782,13 +5777,13 @@ static void Cmd_yesnoboxstoplearningmove(void)
             else
                 gBattlescriptCurrInstr = cmd->nextInstr;
 
-            HandleBattleWindow(YESNOBOX_X_Y, WINDOW_CLEAR);
+            BattleHideYesNoMenu();
         }
         else if (JOY_NEW(B_BUTTON))
         {
             PlaySE(SE_SELECT);
             gBattlescriptCurrInstr = cmd->noInstr;
-            HandleBattleWindow(YESNOBOX_X_Y, WINDOW_CLEAR);
+            BattleHideYesNoMenu();
         }
         break;
     }
@@ -6132,38 +6127,34 @@ static void Cmd_yesnobox(void)
     switch (gBattleCommunication[0])
     {
     case 0:
-        HandleBattleWindow(YESNOBOX_X_Y, 0);
-        BattlePutTextOnWindow(gText_BattleYesNoChoice, B_WIN_YESNO);
         gBattleCommunication[0]++;
         gBattleCommunication[CURSOR_POSITION] = 0;
-        BattleCreateYesNoCursorAt(0);
+        BattleShowYesNoMenu(0);
         break;
     case 1:
         if (JOY_NEW(DPAD_UP) && gBattleCommunication[CURSOR_POSITION] != 0)
         {
             PlaySE(SE_SELECT);
-            BattleDestroyYesNoCursorAt(gBattleCommunication[CURSOR_POSITION]);
             gBattleCommunication[CURSOR_POSITION] = 0;
-            BattleCreateYesNoCursorAt(0);
+            BattleSetYesNoCursor(0);
         }
         if (JOY_NEW(DPAD_DOWN) && gBattleCommunication[CURSOR_POSITION] == 0)
         {
             PlaySE(SE_SELECT);
-            BattleDestroyYesNoCursorAt(gBattleCommunication[CURSOR_POSITION]);
             gBattleCommunication[CURSOR_POSITION] = 1;
-            BattleCreateYesNoCursorAt(1);
+            BattleSetYesNoCursor(1);
         }
         if (JOY_NEW(B_BUTTON))
         {
             gBattleCommunication[CURSOR_POSITION] = 1;
             PlaySE(SE_SELECT);
-            HandleBattleWindow(YESNOBOX_X_Y, WINDOW_CLEAR);
+            BattleHideYesNoMenu();
             gBattlescriptCurrInstr = cmd->nextInstr;
         }
         else if (JOY_NEW(A_BUTTON))
         {
             PlaySE(SE_SELECT);
-            HandleBattleWindow(YESNOBOX_X_Y, WINDOW_CLEAR);
+            BattleHideYesNoMenu();
             gBattlescriptCurrInstr = cmd->nextInstr;
         }
         break;
@@ -10188,30 +10179,27 @@ static void Cmd_givecaughtmon(void)
         }
         break;
     case GIVECAUGHTMON_ASK_ADD_TO_PARTY:
-        HandleBattleWindow(YESNOBOX_X_Y, 0);
-        BattlePutTextOnWindow(gText_BattleYesNoChoice, B_WIN_YESNO);
         gBattleCommunication[MULTIUSE_STATE] = GIVECAUGHTMON_HANDLE_INPUT;
         gBattleCommunication[CURSOR_POSITION] = 0;
-        BattleCreateYesNoCursorAt(0);
+        BattleShowYesNoMenu(0);
         break;
     case GIVECAUGHTMON_HANDLE_INPUT:
         if (JOY_NEW(DPAD_UP) && gBattleCommunication[CURSOR_POSITION] != 0)
         {
             PlaySE(SE_SELECT);
-            BattleDestroyYesNoCursorAt(gBattleCommunication[CURSOR_POSITION]);
             gBattleCommunication[CURSOR_POSITION] = 0;
-            BattleCreateYesNoCursorAt(0);
+            BattleSetYesNoCursor(0);
         }
         if (JOY_NEW(DPAD_DOWN) && gBattleCommunication[CURSOR_POSITION] == 0)
         {
             PlaySE(SE_SELECT);
-            BattleDestroyYesNoCursorAt(gBattleCommunication[CURSOR_POSITION]);
             gBattleCommunication[CURSOR_POSITION] = 1;
-            BattleCreateYesNoCursorAt(1);
+            BattleSetYesNoCursor(1);
         }
         if (JOY_NEW(A_BUTTON))
         {
             PlaySE(SE_SELECT);
+            BattleHideYesNoMenu();
             if (gBattleCommunication[CURSOR_POSITION] == 0)
             {
                 gBattleCommunication[MULTIUSE_STATE] = GIVECAUGHTMON_DO_CHOOSE_MON;
@@ -10224,6 +10212,7 @@ static void Cmd_givecaughtmon(void)
         else if (JOY_NEW(B_BUTTON))
         {
             PlaySE(SE_SELECT);
+            BattleHideYesNoMenu();
             gBattleCommunication[MULTIUSE_STATE] = GIVECAUGHTMON_GIVE_AND_SHOW_MSG;
         }
         break;
@@ -10253,6 +10242,13 @@ static void Cmd_givecaughtmon(void)
                 {
                     GetMonNickname(&gParties[B_TRAINER_PLAYER][gSelectedMonPartyId], gStringVar2);
                     StringCopy(gStringVar1, GetBoxNamePtr(VarGet(VAR_PC_BOX_TO_SEND_MON)));
+                    if (gLevelUpStartLevels[gSelectedMonPartyId] != 0)
+                    {
+                        gBattleStruct->boxedLevelUp.slot = gSelectedMonPartyId;
+                        gBattleStruct->boxedLevelUp.level = GetMonData(&gParties[B_TRAINER_PLAYER][gSelectedMonPartyId], MON_DATA_LEVEL);
+                        StringCopy(gBattleStruct->boxedLevelUp.nickname, gStringVar2);
+                    }
+                    gLeveledUpInBattle &= ~(1u << gSelectedMonPartyId);
                     ZeroMonData(&gParties[B_TRAINER_PLAYER][gSelectedMonPartyId]);
                     gBattleStruct->itemLost[B_TRAINER_PLAYER][gSelectedMonPartyId].originalItem = ITEM_NONE;
                     gBattleCommunication[MULTISTRING_CHOOSER] = B_MSG_SWAPPED_INTO_PARTY;
@@ -10403,70 +10399,67 @@ static void Cmd_displaydexinfo(void)
     }
 }
 
+// Battle backgrounds can be rebuilt after the Pokédex, naming or party screens. Install
+// the selected party frame and its separate text palette when the overlay actually opens.
+static void LoadBattleMenuFrame(u8 bg, u16 tile)
+{
+    LoadUserWindowBorderGfxOnBg(bg, tile, BG_PLTT_ID(BATTLE_MENU_FRAME_PALETTE));
+    LoadPalette(GetOverworldTextboxPalettePtr(), BG_PLTT_ID(BATTLE_MENU_TEXT_PALETTE), PLTT_SIZE_4BPP);
+}
+
 void HandleBattleWindow(u8 xStart, u8 yStart, u8 xEnd, u8 yEnd, u8 flags)
 {
-    s32 destY, destX, bgId;
-    u16 var = 0;
+    u8 bg = (flags & WINDOW_BG1) ? 1 : 0;
+    // The BG1 stats box and BG2 name banner share a character block through tile 0x191.
+    u16 tile = bg == 1 ? 0x192 : BATTLE_MENU_FRAME_TILE;
 
-    for (destY = yStart; destY <= yEnd; destY++)
+    if (flags & WINDOW_CLEAR)
     {
-        for (destX = xStart; destX <= xEnd; destX++)
+        FillBgTilemapBufferRect(bg, 0, xStart, yStart, xEnd - xStart + 1, yEnd - yStart + 1, 0);
+        return;
+    }
+
+    LoadBattleMenuFrame(bg, tile);
+    for (u32 y = yStart; y <= yEnd; y++)
+    {
+        u32 row = y == yStart ? 0 : y == yEnd ? 2 : 1;
+        for (u32 x = xStart; x <= xEnd; x++)
         {
-            if (destY == yStart)
-            {
-                if (destX == xStart)
-                    var = 0x1022;
-                else if (destX == xEnd)
-                    var = 0x1024;
-                else
-                    var = 0x1023;
-            }
-            else if (destY == yEnd)
-            {
-                if (destX == xStart)
-                    var = 0x1028;
-                else if (destX == xEnd)
-                    var = 0x102A;
-                else
-                    var = 0x1029;
-            }
-            else
-            {
-                if (destX == xStart)
-                    var = 0x1025;
-                else if (destX == xEnd)
-                    var = 0x1027;
-                else
-                    var = 0x1026;
-            }
-
-            if (flags & WINDOW_CLEAR)
-                var = 0;
-
-            bgId = (flags & WINDOW_BG1) ? 1 : 0;
-            CopyToBgTilemapBufferRect_ChangePalette(bgId, &var, destX, destY, 1, 1, 0x11);
+            u32 column = x == xStart ? 0 : x == xEnd ? 2 : 1;
+            FillBgTilemapBufferRect(bg, tile + row * 3 + column, x, y, 1, 1, BATTLE_MENU_FRAME_PALETTE);
         }
     }
 }
 
-void BattleCreateYesNoCursorAt(u8 cursorPosition)
+static void DrawBattleYesNoCursor(u8 cursorPosition)
 {
-    u16 src[2];
-    src[0] = 1;
-    src[1] = 2;
-
-    CopyToBgTilemapBufferRect_ChangePalette(0, src, 0x19, 9 + (2 * cursorPosition), 1, 2, 0x11);
-    CopyBgTilemapBufferToVram(0);
+    u8 height = GetFontAttribute(FONT_NORMAL, FONTATTR_MAX_LETTER_HEIGHT);
+    AddTextPrinterParameterized(B_WIN_YESNO, FONT_NORMAL, gText_SelectorArrow3, 0,
+                                1 + height * cursorPosition, TEXT_SKIP_DRAW, NULL);
 }
 
-void BattleDestroyYesNoCursorAt(u8 cursorPosition)
+void BattleShowYesNoMenu(u8 cursorPosition)
 {
-    u16 src[2];
-    src[0] = 0x1016;
-    src[1] = 0x1016;
+    LoadBattleMenuFrame(0, BATTLE_MENU_FRAME_TILE);
+    DrawStdFrameWithCustomTileAndPalette(B_WIN_YESNO, FALSE, BATTLE_MENU_FRAME_TILE, BATTLE_MENU_FRAME_PALETTE);
+    AddTextPrinterParameterized(B_WIN_YESNO, FONT_NORMAL, gText_YesNo,
+                                GetMenuCursorDimensionByFont(FONT_NORMAL, 0), 1, TEXT_SKIP_DRAW, NULL);
+    DrawBattleYesNoCursor(cursorPosition);
+    CopyWindowToVram(B_WIN_YESNO, COPYWIN_FULL);
+}
 
-    CopyToBgTilemapBufferRect_ChangePalette(0, src, 0x19, 9 + (2 * cursorPosition), 1, 2, 0x11);
-    CopyBgTilemapBufferToVram(0);
+void BattleSetYesNoCursor(u8 cursorPosition)
+{
+    FillWindowPixelRect(B_WIN_YESNO, PIXEL_FILL(TEXT_COLOR_WHITE), 0, 0,
+                        GetMenuCursorDimensionByFont(FONT_NORMAL, 0), 4 * TILE_HEIGHT);
+    DrawBattleYesNoCursor(cursorPosition);
+    CopyWindowToVram(B_WIN_YESNO, COPYWIN_GFX);
+}
+
+void BattleHideYesNoMenu(void)
+{
+    ClearStdWindowAndFrameToTransparent(B_WIN_YESNO, FALSE);
+    CopyWindowToVram(B_WIN_YESNO, COPYWIN_MAP);
 }
 
 static void Cmd_trygivecaughtmonnick(void)
@@ -10483,30 +10476,27 @@ static void Cmd_trygivecaughtmonnick(void)
             gBattleCommunication[MULTIUSE_STATE] = 4;
             break;
         }
-        HandleBattleWindow(YESNOBOX_X_Y, 0);
-        BattlePutTextOnWindow(gText_BattleYesNoChoice, B_WIN_YESNO);
         gBattleCommunication[MULTIUSE_STATE]++;
         gBattleCommunication[CURSOR_POSITION] = 0;
-        BattleCreateYesNoCursorAt(0);
+        BattleShowYesNoMenu(0);
         break;
     case 1:
         if (JOY_NEW(DPAD_UP) && gBattleCommunication[CURSOR_POSITION] != 0)
         {
             PlaySE(SE_SELECT);
-            BattleDestroyYesNoCursorAt(gBattleCommunication[CURSOR_POSITION]);
             gBattleCommunication[CURSOR_POSITION] = 0;
-            BattleCreateYesNoCursorAt(0);
+            BattleSetYesNoCursor(0);
         }
         if (JOY_NEW(DPAD_DOWN) && gBattleCommunication[CURSOR_POSITION] == 0)
         {
             PlaySE(SE_SELECT);
-            BattleDestroyYesNoCursorAt(gBattleCommunication[CURSOR_POSITION]);
             gBattleCommunication[CURSOR_POSITION] = 1;
-            BattleCreateYesNoCursorAt(1);
+            BattleSetYesNoCursor(1);
         }
         if (JOY_NEW(A_BUTTON))
         {
             PlaySE(SE_SELECT);
+            BattleHideYesNoMenu();
             if (gBattleCommunication[CURSOR_POSITION] == 0)
             {
                 gBattleCommunication[MULTIUSE_STATE]++;
@@ -10520,6 +10510,7 @@ static void Cmd_trygivecaughtmonnick(void)
         else if (JOY_NEW(B_BUTTON))
         {
             PlaySE(SE_SELECT);
+            BattleHideYesNoMenu();
             gBattleCommunication[MULTIUSE_STATE] = 4;
         }
         break;
@@ -10529,7 +10520,10 @@ static void Cmd_trygivecaughtmonnick(void)
             struct Pokemon *caughtMon = GetBattlerMon(gBattlerTarget);
             GetMonData(caughtMon, MON_DATA_NICKNAME, gBattleStruct->caughtMonNick);
             CloseMainBattleScreen();
-            MainCallback callback = CalculatePlayerPartyCount() == PARTY_SIZE ? ReshowBlankBattleScreenAfterMenu : BattleMainCB2;
+            // The naming screen freed every battle window. Rebuild them if the player
+            // still has a party swap or a level-up summary to see after naming the catch.
+            MainCallback callback = (CalculatePlayerPartyCount() == PARTY_SIZE || gLeveledUpInBattle != 0)
+                ? ReshowBlankBattleScreenAfterMenu : BattleMainCB2;
 
             DoNamingScreen(NAMING_SCREEN_CAUGHT_MON, gBattleStruct->caughtMonNick,
                            GetMonData(caughtMon, MON_DATA_SPECIES),

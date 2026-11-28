@@ -87,6 +87,9 @@ WANT = [
     "sWindowFrames",  # Compare the visible scorecard with the selected frame art.
     # DexNavHudFrames.lua compares the search HUD's VRAM frame and palette with the ROM art.
     "gTextWindowFrame1_Gfx", "sTextWindowDexNavFrame",
+    # BattleYesNoFrames.lua: the battle Yes/No box's text palette and BG0 scroll, so it can tell the
+    # box is on screen and compare it with what was loaded.
+    "gMessageBox_Pal", "gBattle_BG0_Y", "gBattle_BG1_Y", "gBattle_BG2_Y",
     # ExchangeCornerPurchases.lua / MasterRankMuseum.lua: the scrollable prize list, the decoration
     # inventories, the contest's move-select task and the contest and painting screens.
     "ScrollableMultichoice_ProcessInput", "gDecorationInventories", "Task_HandleMoveSelectInput",

@@ -1687,7 +1687,7 @@ static void PlayerHandleYesNoInput(enum BattlerId battler)
 
         BtlController_Complete(battler);
     }
-    if (JOY_NEW(B_BUTTON))
+    else if (JOY_NEW(B_BUTTON))
     {
         BattleHideYesNoMenu();
         PlaySE(SE_SELECT);

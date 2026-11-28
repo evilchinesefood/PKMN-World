@@ -108,6 +108,7 @@ is clean; keep it that way.
 | [`BnetTerminal1F.lua`](#bnetterminal1flua) | fresh new game | The Battle Net wall terminal on one map per placement row, and the BP payout invariants. |
 | [`LevelUpSummary.lua`](#levelupsummarylua) | fresh new game | The post-battle "Your team grew stronger!" box, which `make check` cannot reach by construction. |
 | [`CatchSummaryStress.lua`](#catchsummarystresslua) | fresh new game | The catch flow into the level-up summary with real input: Pokedex page, nickname, naming screen, full-party swap of every kind, PC with one free slot, evolutions, doubles, 23 ball types and seeded mashes, with party and PC decoded every case. |
+| [`BattleYesNoFrames.lua`](#battleyesnoframeslua) | fresh new game | The framed battle Yes/No box at every offline site (learn move and its summary round trip, evolution after battle and from a Rare Candy, nickname, full-party swap, a wild double, Shift switch, forfeit), read out of VRAM under any Options frame and mashed. |
 | [`EvolutionMashStress.lua`](#evolutionmashstresslua) | fresh new game | Every evolution path (after battle, cancel, forget-move prompt, Shedinja, chains, whiteout, stone, Rare Candy, soft reset) mashed without a crash, strand or corrupt party. |
 | [`EconomyStress.lua`](#economystresslua) | fresh new game | The wallet at 0 and at the cap: mart buys and sells at their edges, buy-list mashing, trainer prizes, whiteouts at every Money Loss rate, and the Game Corner coin desk. |
 | [`DoorAnimsRegistered.lua`](#dooranimsregisteredlua) | fresh new game | Animated doors really resolve a `sDoorAnimGraphicsTable` row on the seventeen maps whose tilesets borrow another tileset's door metatile. |
@@ -308,6 +309,41 @@ The post-battle level-up box. Level-ups are silent during a fight now — `Cmd_g
 ### `CatchSummaryStress.lua`
 
 Stress pass 11 on `5fac7e7f4d`'s catch changes: `Cmd_givecaughtmon` recording a boxed levelled Pokemon in `gBattleStruct->boxedLevelUp` and clearing its `gLeveledUpInBattle` bit, `DrawLevelUpSummaryWindow` printing that record, `Cmd_trygivecaughtmonnick` rebuilding the screen when the party is full or anything levelled, the naming screen returning to its own callback, and `Pokedex_CreateCaughtMonSprite` repointing `gBattlerSpriteIds[GetCatchingBattler()]` at the registration sprite whose priority `RunLevelUpSummary` lowers. Every case starts a real wild battle from an EWRAM script and throws with the R last-ball shortcut; setup only builds the party, the PC, the bag and option bits, and the catch EXP, prompts, naming screen and party screen are all real input. The prompts are told apart by the battle-script command under `gBattlescriptCurrInstr` (found through `gBattleScriptingCommandsTable`), so the nickname and swap answers are independent. Each case checks: the summary's row count from the window buffer (a row prints when its 13-pixel band holds ink, and only palette indices 1 to 3 may appear); for swaps, each row byte for byte against a control case with the same party that answered No (so a boxed Pokemon prints its own name and levels and the catch never appears with the wrong level); the caught battler's sprite slot at the summary is free or still a `gMultiuseSpriteTemplate` picture, and after a Pokedex page or a rebuilt screen it is the one visible sprite at the centre with priority at least 1; evolutions run (Magikarp 19 to 20 with a non-levelled member swapped) and do not run for a catch dropped into a boxed evolver's slot (a level-60 Pidgey stays Pidgey); field control returns; every party slot decodes with a valid checksum; and a census of every party and PC personality grows by exactly the catch, with no duplicate and no lost member. Cases cover a party below six and full, one, two and six members levelled (`FLAG_QOL_SHARED_EXP`), new and owned species, nickname yes and no, swapping the lead, a middle slot, the last slot, a levelled and a non-levelled member, No, a PC with one free slot both ways, the lead switched out first so battle order differs from party order at the swap (party menu slot 0 is party slot 3), a move-learn prompt during the catch EXP, wild doubles (left knocked out, right caught, including a full-party swap), 22 other ball types on owned species with no Pokedex page and no rebuilt screen (the path where the sprite slot is stale), Instant text, several window frames, and six seeded mashes with free outcomes. Measured against the parent `5fac7e7f4d^`, it fails the boxed rows (rows 0, 2 and 5 differ), the boxed evolver (`species=17`, the caught Pidgey evolved), the missing window after naming with a party below six, and a sprite slot reused by a leftover naming-screen sprite; it passes 410/410 on `5fac7e7f4d` in about 141,000 frames. Safari Zone and Bug-Catching Contest catches grant no EXP, so the summary never runs there and their naming callback is unchanged; `BATTLE_TYPE_RECORDED` skips the catch commands. `PW_CATCH_ONLY=<text>` runs a subset, `PW_CATCH_SEED=<n>` reseeds the mashes and `PW_CATCH_TRACE=<n>` logs the driver every n frames.
+### `BattleYesNoFrames.lua`
+
+The battle Yes/No box that 5fac7e7f4d rebuilt as a framed window (`B_WIN_YESNO` on BG0 at tile
+0x3C9 in palette 14, the selected Options frame at 0x3C0 in palette 15; `BattleShowYesNoMenu`,
+`BattleSetYesNoCursor`, `BattleHideYesNoMenu`). Every prompt is reached through the game's own flow
+from a fresh game: a Bulbasaur levelled by a real Swift KO of a wild Lv. 30 Chansey (Poison Powder,
+Sleep Powder and Seed Bomb in battle, then Seed Bomb again in the after-battle evolution scene),
+Master Ball catches of the same Chansey (catch EXP prompts, then the nickname prompt, then with a
+full party the add-to-party prompt and the party screen, answered both ways), a scripted wild
+double with two learners, the hub leader simulation in Shift style (each "Will you switch?" prompt,
+including Yes into the party screen and back) and forfeited from Run with A and B on the same frame
+on Yes (`PlayerHandleYesNoBox`), and Rare Candies from the bag that evolve an Ivysaur into a Venusaur
+asking for Petal Blizzard. Whenever the box is on screen the suite reads it out of VRAM: the 6x6
+tilemap block (frame tiles and palette 15, window tiles and palette 14, no flips), the nine frame
+tiles and palette 15 against the selected frame's art, palette 14 against `gMessageBox_Pal`, the
+window pixels (only colours 1 to 3, both answers inked, exactly one cursor on the row the game's
+state holds, and the same pixels every time a row is shown again), no other BG0 cell on tiles
+0x3C0-0x3D8, no BG1 or BG2 cell on the same VRAM through char block 1, nothing else on screen in
+palettes 14 or 15, and `B_WIN_MSG` holding only its own colours. The frame art must be in VRAM on
+the first frame the tilemap shows the box, and after the answer the block must go blank on some
+frame before anything else is drawn there (every frame is sampled, since with Instant text the next
+prompt is up a few frames later). Up and Down are mashed on every box, one press possibly on the
+frame it first shows. **Two harness traps:** a blind A that pages text answers a box drawn that
+frame, before its tilemap reaches VRAM, so the driver also checks the window's pixel buffer (filled
+when drawn, zeroed when hidden) before pressing A; and a box that reopens within a few frames of
+closing has to be told apart by the blank frame between them. `P_ASK_MOVE_CONFIRMATION` is FALSE,
+so `Cmd_yesnoboxstoplearningmove` and the evolution scene's "stop learning?" are never reached; the
+Frontier Pass record prompt (`AskRecordBattle`) ends a link battle only and the Kanto tutorial
+window set differs from the standard one only by `B_WIN_OAK_OLD_MAN`, so neither is played here.
+`PW_YN_FRAME=<0..19>` picks the Options frame, `PW_YN_SEED=<n>` the mash (and, unless
+`PW_YN_TEXT=<0..3>` is given, the text speed), `PW_YN_ONLY=<text>` the scenarios, `PW_YN_TRACE=1`
+logs the drive, and `PW_YN_TAMPER=1` is the control: it plants a stray BG0 cell on a box tile, a
+wrong frame colour and a foreign colour in `B_WIN_MSG` before each inspection, and every inspection
+fails (measured: `frame pal color 3 BG0 (0,0) uses box tile 3C5 B_WIN_MSG recoloured idx2=8`).
+All twenty frames pass on 5fac7e7f4d, 239 to 264 checks each.
 
 ### `EvolutionMashStress.lua`
 
@@ -3181,6 +3217,9 @@ to the battles won, Battle Points only for a won challenge, the follower back, a
 judgment per battle on average. Measured **29/29** (one run: 7 wins with 12 judgments and 4 draws;
 7 wins at Instant text; a weak run of 3 wins, one lost judgment, then a lost battle); no defect
 found, and the screenshots show the SwSh referee box and the restored battle box intact.
+`PW_FRAME=<0..19>` (read by `frontier_facility.lua`) sets the Options frame before the challenge and
+compares the referee's judgment frame with that frame's art; frames 0 and 7 at Instant text, 12/12
+each.
 
 ### `FrontierFollowerChoice.lua`
 

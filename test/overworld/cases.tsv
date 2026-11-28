@@ -368,3 +368,4 @@ RelearnerHeartsMash	lua/RelearnerHeartsMash.lua	fresh	0	required
 DexNavHudFrames	lua/DexNavHudFrames.lua	fresh	0	required
 HofKantoFrames	lua/HofKantoFrames.lua	fresh	0	required
 BagPartyStates	lua/BagPartyStates.lua	fresh	0	required
+BattleYesNoFrames	lua/BattleYesNoFrames.lua	fresh	0	required

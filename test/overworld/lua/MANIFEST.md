@@ -125,6 +125,7 @@ is clean; keep it that way.
 | [`JohtoHeadbuttTrees.lua`](#johtoheadbutttreeslua) | fresh new game | A Johto tree answers A: the small-tree refusal without the Headbutt flag or a Pokemon that could know Headbutt, then "used Headbutt!" and a wild battle from the map's Headbutt table. |
 | [`JohtoViridianIndigoTiles.lua`](#johtoviridianindigotileslua) | fresh new game | Route 28, Route 26 North and the Johto Indigo Plateau draw pokemonHnS's art, and their window glass is blue by day and amber at night. |
 | [`JohtoBerrySlots.lua`](#johtoberryslotslua) | fresh new game | Nine Johto berry trees no longer share save slots with nine other Johto trees. |
+| [`KantoBerryOldSaves.lua`](#kantoberryoldsaveslua) | fresh new game | A save made beside a Kanto berry tree before the 5fac7e7f4d revision, resumed by Continue: every moved tree answers on its new tile and nothing stays on the old one, the added Route 6 and Route 25 plots appear, each harvest empties only its own slot, and a second save, reload and map change agree. |
 | [`AzaleaGymRide.lua`](#azaleagymridelua) | fresh new game | Azalea Gym Ariados ride carriers are species graphics, not a generic Lass. |
 | [`DayCareFlowers.lua`](#daycareflowerslua) | fresh new game | Route 34 Day Care and Goldenrod Flower Shop flower tiles actually animate. |
 | [`DaycareFullPartyEgg.lua`](#daycarefullpartyegglua) | fresh new game | A Route 34 daycare egg with a full party of 6 does not overwrite slot 5. |
@@ -444,6 +445,23 @@ reads `SaveBlock1.berryTrees[]` after a new game: slots 113-121 hold the right b
 `BERRY_STAGE_BERRIES` (those indices were never written on the pre-fix ROM), and the total number
 of seeded slots equals the number of `setberrytree` lines — so a future collision anywhere, not
 just these nine, drops the count.
+
+### `KantoBerryOldSaves.lua`
+
+Commit 5fac7e7f4d moved ten Kanto berry trees, retired the Route 1 and Route 5 plots and added a
+second plot on Routes 6 and 25. A Continue replays the saved object templates and live objects, so
+a save made on one of those routes before the revision still carries the old tiles until the map
+reloads. For each moved route the suite warps to the tile a player of the parent ROM most likely
+saved on (the one they picked the old tree from, which is the new tree's own tile on Routes 6, 7,
+8 and 24), writes the parent ROM's layout with the game's own `setobjectxyperm`/`setobjectxy`
+(old tile in the template and the live object; no template, object, slot or init flag for an
+added plot), saves from the Start menu, soft resets and continues. After the Continue the template
+and live object must sit on the revised tile with nothing on the old one, A from each approach tile
+must talk to the tree, harvesting must change only that tree's slot, and the same must hold after a
+second save and Continue and after leaving and re-entering the map. Before the Route 4, 7, 8, 16 and
+24 hooks the tree stayed in the tree wall on its old tile and A at the new plot did nothing until
+the player changed maps (issue #737). `PW_CASE=<map>` runs one route; `PW_MAP=<map>` with a save
+argument resumes a real parent-ROM save instead (`PW_PATHS`, `PW_HARVEST` as in the case table).
 
 ### `AzaleaGymRide.lua`
 

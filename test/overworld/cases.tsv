@@ -28,6 +28,7 @@ DoorAnimsRegistered	lua/DoorAnimsRegistered.lua	fresh	0	required
 JohtoVictoryRoadTiles	lua/JohtoVictoryRoadTiles.lua	fresh	0	required
 JohtoBerrySlots	lua/JohtoBerrySlots.lua	fresh	0	required
 KantoBerrySites	lua/KantoBerrySites.lua	fresh	0	required
+KantoBerryOldSaves	lua/KantoBerryOldSaves.lua	fresh	0	required
 AzaleaGymRide	lua/AzaleaGymRide.lua	fresh	0	required
 DayCareFlowers	lua/DayCareFlowers.lua	fresh	0	required
 DaycareFullPartyEgg	lua/DaycareFullPartyEgg.lua	fresh	0	required

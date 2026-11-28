@@ -247,6 +247,8 @@ WANT = [
     # clipping sprites by template.
     "gFieldEffectObjectTemplate_TallGrass", "gFieldEffectObjectTemplate_JumpTallGrass",
     "gFieldEffectObjectTemplate_UnusedGrass", "sSpriteTemplate_CutGrass",
+    # DexNavFogGrass.lua places the shaking grass on screen to read its drawn pixels.
+    "gSpriteCoordOffsetX", "gSpriteCoordOffsetY",
     "CB2_InitTitleScreen", "CB2_InitMainMenu", "CB2_MainMenu", "MainCB2_Intro",
     "Task_DisplayMainMenu", "Task_HandleMainMenuInput", "gSaveFileStatus", "gSaveVersionRefusal",
     # SaveGateStress.lua: the main menu's save-error window and the flash slot layout it forges.

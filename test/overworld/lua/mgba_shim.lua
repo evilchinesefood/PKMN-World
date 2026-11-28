@@ -161,6 +161,9 @@ client = {
   -- Headless already runs unthrottled; there is no frame limiter to raise.
   speedmode   = function() end,
   screenshot  = function(path) core:screenshot(path) end,
+  -- The current frame as an mGBA image (image:getPixel(x, y) returns 0xRRGGBB), for suites that
+  -- check drawn colours rather than palette RAM.
+  screenshotImage = function() return core:screenshotToImage() end,
   reboot_core = function() core:reset() end,
   exit        = function(code) finish(code) end,
   -- Whole-machine checkpoints, including battery save data, for suites long enough to resume.

@@ -24,6 +24,7 @@ OlivineShockWave	lua/OlivineShockWave.lua	fresh	0	required
 SSAquaKantoCrossing	lua/SSAquaKantoCrossing.lua	fresh	0	required
 BnetTerminal1F	lua/BnetTerminal1F.lua	fresh	0	required
 LevelUpSummary	lua/LevelUpSummary.lua	fresh	0	required
+CatchSummaryStress	lua/CatchSummaryStress.lua	fresh	0	required
 DoorAnimsRegistered	lua/DoorAnimsRegistered.lua	fresh	0	required
 JohtoVictoryRoadTiles	lua/JohtoVictoryRoadTiles.lua	fresh	0	required
 JohtoBerrySlots	lua/JohtoBerrySlots.lua	fresh	0	required

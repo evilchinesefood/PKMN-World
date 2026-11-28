@@ -73,6 +73,11 @@ WANT = [
     # tell "the box is up and waiting for A" apart from "the box never appeared", since the whole
     # thing is drawn straight to VRAM and leaves no other observable.
     "gLevelUpStartLevels", "sLevelUpSummaryState",
+    # CatchSummaryStress.lua: the caught battler's sprite slot, the battle struct (boxedLevelUp),
+    # the ball's target, and the catch commands, found through the command table so a suite can
+    # tell the nickname prompt from the full-party swap prompt.
+    "gBattlerSpriteIds", "gBattleStruct", "gBattlerTarget", "gMultiuseSpriteTemplate",
+    "gBattleScriptingCommandsTable", "Cmd_trygivecaughtmonnick", "Cmd_givecaughtmon", "Cmd_displaydexinfo",
     # FrontierFacilityStress.lua: the Battle Factory rental and swap screens and the Dome tourney tree.
     "CB2_SelectScreen", "Swap_CB2", "CB2_TourneyTree",
     # PikeChallengeStress.lua: the room type the last Battle Pike door chose (battle_pike.c).

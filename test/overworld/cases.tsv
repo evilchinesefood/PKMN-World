@@ -362,3 +362,4 @@ VsSeekerRematch	lua/VsSeekerRematch.lua	fresh	0	required
 MatchCallRematch	lua/MatchCallRematch.lua	fresh	0	required
 LeaderRematchRegions	lua/LeaderRematchRegions.lua	fresh	0	required
 SummaryRelearnPrompts	lua/SummaryRelearnPrompts.lua	fresh	0	required
+BattleYesNoFrames	lua/BattleYesNoFrames.lua	fresh	0	required

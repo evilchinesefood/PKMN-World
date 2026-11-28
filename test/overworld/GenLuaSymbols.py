@@ -80,6 +80,9 @@ WANT = [
     # ArenaJudgeStress.lua: the referee's judgment and its two losing branches (battle_scripts_1.s).
     "BattleScript_ArenaDoJudgment", "BattleScript_ArenaJudgmentPlayerLoses", "BattleScript_ArenaJudgmentDraw",
     "sWindowFrames",  # Compare the visible scorecard with the selected frame art.
+    # BattleYesNoFrames.lua: the battle Yes/No box's text palette and BG0 scroll, so it can tell the
+    # box is on screen and compare it with what was loaded.
+    "gMessageBox_Pal", "gBattle_BG0_Y", "gBattle_BG1_Y", "gBattle_BG2_Y",
     # ExchangeCornerPurchases.lua / MasterRankMuseum.lua: the scrollable prize list, the decoration
     # inventories, the contest's move-select task and the contest and painting screens.
     "ScrollableMultichoice_ProcessInput", "gDecorationInventories", "Task_HandleMoveSelectInput",

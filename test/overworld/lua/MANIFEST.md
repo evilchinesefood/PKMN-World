@@ -107,6 +107,7 @@ is clean; keep it that way.
 | [`SSAquaKantoCrossing.lua`](#ssaquakantocrossinglua) | fresh new game | The S.S. Aqua Kanto crossing in both directions, plus the persisted ferry departure record. |
 | [`BnetTerminal1F.lua`](#bnetterminal1flua) | fresh new game | The Battle Net wall terminal on one map per placement row, and the BP payout invariants. |
 | [`LevelUpSummary.lua`](#levelupsummarylua) | fresh new game | The post-battle "Your team grew stronger!" box, which `make check` cannot reach by construction. |
+| [`BattleYesNoFrames.lua`](#battleyesnoframeslua) | fresh new game | The framed battle Yes/No box at every offline site (learn move and its summary round trip, evolution after battle and from a Rare Candy, nickname, full-party swap, a wild double, Shift switch, forfeit), read out of VRAM under any Options frame and mashed. |
 | [`EvolutionMashStress.lua`](#evolutionmashstresslua) | fresh new game | Every evolution path (after battle, cancel, forget-move prompt, Shedinja, chains, whiteout, stone, Rare Candy, soft reset) mashed without a crash, strand or corrupt party. |
 | [`EconomyStress.lua`](#economystresslua) | fresh new game | The wallet at 0 and at the cap: mart buys and sells at their edges, buy-list mashing, trainer prizes, whiteouts at every Money Loss rate, and the Game Corner coin desk. |
 | [`DoorAnimsRegistered.lua`](#dooranimsregisteredlua) | fresh new game | Animated doors really resolve a `sDoorAnimGraphicsTable` row on the seventeen maps whose tilesets borrow another tileset's door metatile. |
@@ -298,6 +299,42 @@ The Battle Net wall terminal (issue #59), on one map per distinct row of the iss
 ### `LevelUpSummary.lua`
 
 The post-battle level-up box. Level-ups are silent during a fight now — `Cmd_getexp` calls `BattleScript_LevelUpQuiet`, which drops the `MUS_LEVEL_UP` fanfare, `STRINGID_PKMNGREWTOLV` and `drawlvlupbox` (three button presses and an ~80-frame unskippable stall per mon per level, because `STRINGID_PKMNGREWTOLV` ends in `{WAIT_SE}` and `sound.c:42` gives that fanfare 80 frames) — so this box is the *only* thing that now reports what happened. If it fails to appear, every level-up in the game becomes invisible. **`make check` cannot cover this, by construction:** `ShouldShowLevelUpSummary()` returns FALSE when `gTestRunnerEnabled`, because the box waits on `gMain.newKeys` and would otherwise hang every one of the ~5500 battle tests forever. An emulator is the only thing that can execute this path. **What discriminates:** `sLevelUpSummaryState` (exported for this suite) only reaches `WAIT_PRESS` if the gate passed *and* the window drew *and* the DMA copy finished *and* BG1 scrolled into view, so asserting it fails against a build where the hook never runs rather than passing vacuously — and the run then fights the **same battle again with nothing levelled** and requires the box does NOT appear, which a stubbed-TRUE implementation would fail. Levels are **seeded** into `gLevelUpStartLevels[]` rather than earned: that array is written by `Cmd_getexp` when a slot first levels and read only at the end of the battle, so poking it mid-battle exercises the identical path without having to out-level a debug trainer — that the EXP maths fills it is `test/battle/exp.c`'s job, not this one. The suite also **clones party slot 0 across all six slots** with differing `Pokemon.level` bytes before the first battle, because the debug trainer's player party is a single Pokémon and a one-row box cannot show a column drifting, a row running off the bottom, or a nickname colliding with the numbers. **★ Three traps it paid for:** the box was first placed at rows 8–17 and B_WIN_MSG lives at rows 15–18 — BG1 sits above BG0 while the box is up, so the frame silently covered the "Your team grew stronger!" line; it now stops at row 14. And screenshotting the frame `WAIT_PRESS` is first observed catches the message window mid-typewriter and makes a correct box look truncated, so the shot idles 90 frames first. And the third is what the suite's last three assertions now guard: `AddTextPrinter` bakes the printer's colours into one **global** table, `sFontHalfRowLookupTable` (`src/text.c:496`), and `RenderText` regenerates it only for an in-string colour code — never when it resumes a printer. `B_WIN_MSG` types a character per frame out of `RunTextPrinters`, so drawing the box *after* starting the message repainted every glyph but the first in the box's colours: background `TEXT_DYNAMIC_COLOR_5` = 14, which is the box's own dark fill in palette 5 but a **red** in `B_WIN_MSG`'s palette 0. The box is therefore drawn first and the message printed last. The assertions read the message window's tiles **straight out of VRAM** — bg, width, height and `baseBlock` off `gWindows[0].window`, char base off that BG's own `BGxCNT`, nothing assumed. **The vacuity hole this had to be shaped around, found in review and then measured:** `B_WIN_MSG` is never blank at that moment, because the battle-end script has just printed into it — so a build with `BattlePutTextOnWindow` **deleted outright** still shows foreground glyphs and legal colours, and an earlier version of this check (index 14 absent, index 15 present) passed against exactly that ROM. Presence of text proves nothing here. The fix is a **baseline**: the window is digested at the frame the state machine leaves `INIT` — box up, summary not yet printed, which the new ordering guarantees — and again once the line has typed out, and the two must differ. That is why the watch loop polls every frame instead of every sixteenth: `DRAW` is one frame wide. The colour half then rejects **every** index outside 1/6/15 rather than 14 alone, because the pre-fix build stained the glyphs themselves with 13 as well. **Discrimination measured against two deliberately broken ROMs, each caught by a different assertion:** with the ordering reverted → `illegal idx13=269 idx14=1184` fails while the other two pass; with the `BattlePutTextOnWindow` call removed → `baseline=0xB7E524D1 final=0xB7E524D1` fails while the other two pass. The box borrows the VRAM (`baseBlock 0x100` on BG1) that `B_WIN_LEVEL_UP_BOX` and `B_WIN_LEVEL_UP_BANNER` used to hold — 146 tiles that are provably free precisely *because* `drawlvlupbox` is no longer called.
+
+### `BattleYesNoFrames.lua`
+
+The battle Yes/No box that 5fac7e7f4d rebuilt as a framed window (`B_WIN_YESNO` on BG0 at tile
+0x3C9 in palette 14, the selected Options frame at 0x3C0 in palette 15; `BattleShowYesNoMenu`,
+`BattleSetYesNoCursor`, `BattleHideYesNoMenu`). Every prompt is reached through the game's own flow
+from a fresh game: a Bulbasaur levelled by a real Swift KO of a wild Lv. 30 Chansey (Poison Powder,
+Sleep Powder and Seed Bomb in battle, then Seed Bomb again in the after-battle evolution scene),
+Master Ball catches of the same Chansey (catch EXP prompts, then the nickname prompt, then with a
+full party the add-to-party prompt and the party screen, answered both ways), a scripted wild
+double with two learners, the hub leader simulation in Shift style (each "Will you switch?" prompt,
+including Yes into the party screen and back) and forfeited from Run with A and B on the same frame
+on Yes (`PlayerHandleYesNoBox`), and Rare Candies from the bag that evolve an Ivysaur into a Venusaur
+asking for Petal Blizzard. Whenever the box is on screen the suite reads it out of VRAM: the 6x6
+tilemap block (frame tiles and palette 15, window tiles and palette 14, no flips), the nine frame
+tiles and palette 15 against the selected frame's art, palette 14 against `gMessageBox_Pal`, the
+window pixels (only colours 1 to 3, both answers inked, exactly one cursor on the row the game's
+state holds, and the same pixels every time a row is shown again), no other BG0 cell on tiles
+0x3C0-0x3D8, no BG1 or BG2 cell on the same VRAM through char block 1, nothing else on screen in
+palettes 14 or 15, and `B_WIN_MSG` holding only its own colours. The frame art must be in VRAM on
+the first frame the tilemap shows the box, and after the answer the block must go blank on some
+frame before anything else is drawn there (every frame is sampled, since with Instant text the next
+prompt is up a few frames later). Up and Down are mashed on every box, one press possibly on the
+frame it first shows. **Two harness traps:** a blind A that pages text answers a box drawn that
+frame, before its tilemap reaches VRAM, so the driver also checks the window's pixel buffer (filled
+when drawn, zeroed when hidden) before pressing A; and a box that reopens within a few frames of
+closing has to be told apart by the blank frame between them. `P_ASK_MOVE_CONFIRMATION` is FALSE,
+so `Cmd_yesnoboxstoplearningmove` and the evolution scene's "stop learning?" are never reached; the
+Frontier Pass record prompt (`AskRecordBattle`) ends a link battle only and the Kanto tutorial
+window set differs from the standard one only by `B_WIN_OAK_OLD_MAN`, so neither is played here.
+`PW_YN_FRAME=<0..19>` picks the Options frame, `PW_YN_SEED=<n>` the mash (and, unless
+`PW_YN_TEXT=<0..3>` is given, the text speed), `PW_YN_ONLY=<text>` the scenarios, `PW_YN_TRACE=1`
+logs the drive, and `PW_YN_TAMPER=1` is the control: it plants a stray BG0 cell on a box tile, a
+wrong frame colour and a foreign colour in `B_WIN_MSG` before each inspection, and every inspection
+fails (measured: `frame pal color 3 BG0 (0,0) uses box tile 3C5 B_WIN_MSG recoloured idx2=8`).
+All twenty frames pass on 5fac7e7f4d, 239 to 264 checks each.
 
 ### `EvolutionMashStress.lua`
 
@@ -3154,6 +3191,9 @@ to the battles won, Battle Points only for a won challenge, the follower back, a
 judgment per battle on average. Measured **29/29** (one run: 7 wins with 12 judgments and 4 draws;
 7 wins at Instant text; a weak run of 3 wins, one lost judgment, then a lost battle); no defect
 found, and the screenshots show the SwSh referee box and the restored battle box intact.
+`PW_FRAME=<0..19>` (read by `frontier_facility.lua`) sets the Options frame before the challenge and
+compares the referee's judgment frame with that frame's art; frames 0 and 7 at Instant text, 12/12
+each.
 
 ### `FrontierFollowerChoice.lua`
 

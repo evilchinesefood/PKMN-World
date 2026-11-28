@@ -80,6 +80,8 @@ WANT = [
     # ArenaJudgeStress.lua: the referee's judgment and its two losing branches (battle_scripts_1.s).
     "BattleScript_ArenaDoJudgment", "BattleScript_ArenaJudgmentPlayerLoses", "BattleScript_ArenaJudgmentDraw",
     "sWindowFrames",  # Compare the visible scorecard with the selected frame art.
+    # DexNavHudFrames.lua compares the search HUD's VRAM frame and palette with the ROM art.
+    "gTextWindowFrame1_Gfx", "sTextWindowDexNavFrame",
     # ExchangeCornerPurchases.lua / MasterRankMuseum.lua: the scrollable prize list, the decoration
     # inventories, the contest's move-select task and the contest and painting screens.
     "ScrollableMultichoice_ProcessInput", "gDecorationInventories", "Task_HandleMoveSelectInput",

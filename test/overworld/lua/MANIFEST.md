@@ -193,6 +193,10 @@ is clean; keep it that way.
 | [`RefuseOldSave.lua`](#refuseoldsavelua) | `fixtures/v3.srm`, `fixtures/v13.srm` | The historical v3 and outgoing v13 saves are refused at load. |
 | [`TrimmedJohtoScenes.lua`](#trimmedjohtosceneslua) | fresh new game | The hub Curator, Mr. Pokemon's egg scene, Olivine's ticket woman, the S.S. Aqua cabin bed and the Safari Zone Gate incense clerk under seeded mashes, after 5ac8745870 cut their dead branches. |
 | [`SaveGateStress.lua`](#savegatestresslua) | fresh new game | Forged flash images (older, newer, damaged) each get their own main menu verdict, and NEW GAME over a refused cart replaces it cleanly, power cuts included. |
+| [`RelearnerHeartsMash.lua`](#relearnerheartsmashlua) | fresh new game | The move relearner's contest hearts checked every frame under seeded mashes of the summary relearner (both pages, the forget-move screen) and the Fallarbor, Blackthorn and Two Island relearners: none on the battle page or under a Yes/No, all 16 for a contest-page move, never stale; two Bs leave the summary relearner, B at a scripted give-up keeps the list. |
+| [`DexNavHudFrames.lua`](#dexnavhudframeslua) | fresh new game | DexNav's search HUD on a Hoenn, Kanto and Johto route with five Options frame types and four weathers: its frame tiles (0x223..) and palette 13 hold the ROM art, the message box and selected-frame tiles and palettes 14/15 stay untouched, and a sign, a walk and the Start menu leave BG0 clean. |
+| [`HofKantoFrames.lua`](#hofkantoframeslua) | fresh new game | The Kanto Hall of Fame trainer panel with all 20 Options frame types (three under a mash): the frame tiles and palette 14 in VRAM are that frame's ROM art, the panel uses them with its text on palette 15; then the Viridian PC's Hall of Fame viewer. |
+| [`BagPartyStates.lua`](#bagpartystateslua) | fresh new game | The SwSh Bag's party slot art with a held item, a fainted Pokemon, an Egg, poison, paralysis and sleep at three and six members, through Potion > Use and Give target walks: every slot's BG2 pixels and palettes read back exact. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -4995,3 +4999,66 @@ and still not Falkner's; the Johto championship opens Falkner's, and Roxanne's s
 three-region champion. Prompts are answered explicitly and texts paged with a seeded mix of A and B
 (`PW_SEED`, default 6151); `PW_INSTANT=1` sets Instant text. Coverage, no defect found: 43/43 on the
 unfixed and fixed ROMs, and 43/43 at Instant text, seed 31337 and a night clock.
+
+### `RelearnerHeartsMash.lua`
+
+The move relearner hides its contest hearts while a Yes/No is up, because the box (BG0 22..26 x
+8..11 plus its frame) sits over the heart sprites (x 200..232, y 52..76), and shows them again on the
+list (5fac7e7f4d). `SummaryRelearnPrompts.lua` walks each prompt once from the summary pages; this
+suite holds the rule on every frame (`monitor()`, called from its own frame stepper) while seeded
+streams of A, B, Start, Select, L, R and the D-pad run through the list, the teach prompt, the
+replacement and stop-learning prompts, the give-up prompt and the forget-move summary, from the
+summary relearner and from the scripted relearners in Fallarbor (storage chooser), Blackthorn and Two
+Island (party chooser), talking to them again after each lesson until six visits. Oracle, read from
+the relearner's main task: no visible heart on the battle page in any state; none while the give-up
+task runs or `LearnMove` waits on `PROMPT_BEFORE_LEARNING_2`, `ASK_REPLACEMENT_3` or
+`REFUSE_REPLACE_3`; on the list all 16 for a move on the contest page and none on Cancel; and the 16
+heart animations for a move are the same every time the list shows it. Deterministic steps first:
+two Bs leave the summary relearner for the summary, a Magikarp with nothing to relearn opens no
+relearner from its moves page, B at a scripted give-up prompt answers No and keeps the list, and the
+stop-learning prompt after B in the forget-move screen hides the hearts. Every section also checks no
+crash screen, a running frame counter, control back in the field and the same Pokemon in the party.
+Against the parent ROM (`5fac7e7f4d^`) it scores 35/50 (`hearts under a Yes/No -- vis=16 state=3
+cat=1`, and the give-up, teach, replacement and stop prompts in all three houses). `PW_RHM_SEED`,
+`PW_RHM_ONLY`, `PW_RHM_FRAMES` and `PW_RHM_TRACE` tune it.
+
+### `DexNavHudFrames.lua`
+
+DexNav's search HUD draws its frame at `STD_WINDOW_BASE_TILE_NUM + 9` (0x223..0x22B) with BG palette
+13 (5fac7e7f4d); before, it used the selected frame's tiles and palette 14. On Hoenn Route 101, Kanto
+Route 1 and Johto Route 29, with frame types 0, 1, 7, 13 and 19 and no weather, rain, horizontal fog,
+sandstorm and snow, R starts a search with real input (retrying when the search bails) and the suite
+reads VRAM and palette RAM: the HUD's corners are tile 0x223/0x225 on palette 13, those nine tiles and
+palette 13 are `gTextWindowFrame1_Gfx` and `sTextWindowDexNavFrame`, the message box tiles, the
+selected frame's tiles and palettes 14 and 15 are byte-for-byte what they were before the search, and
+the selected frame still matches `sWindowFrames[type]`. The search then meets the sign above the
+start tile, read 1 to 90 frames after R (the search ends, the HUD is gone and BG0 matches its
+pre-search tilemap, tile 0 counting as empty whatever its palette), a two-step walk (the HUD holds)
+and the Start menu (the search ends, BG0 clean). The Start menu leaves its own colours in palettes 14
+and 15 and a sign reloads them, so each comparison uses a snapshot taken after the same last window.
+Run it again with `--rtc` at night: palette 13 is outside `PALETTES_MAP`, so the HUD keeps its colours
+under the tint. Against the parent ROM the frame, tile and palette 13 checks fail (118/157 on Hoenn).
+`PW_DNH_ONLY=<text>` picks routes.
+
+### `HofKantoFrames.lua`
+
+The Kanto Hall of Fame's trainer panel now draws `SetStandardWindowBorderStyle` (tiles 0x21A, palette
+14) with its text on `DLG_WINDOW_PALETTE_NUM`, relying on `InitTextBoxGfxAndPrinters` to have loaded
+the player's frame (5fac7e7f4d). `HofCreditsMash.lua` checks one tilemap entry for the default frame.
+Here a savestate taken in the hub with the debug party is reloaded for each of the 20 frame types; the
+room's own script runs the induction (frame types 3, 11 and 17 under a seeded mash), and when the
+panel appears BG0 tiles 0x21A..0x222 and palette 14 must equal `sWindowFrames[type]`, the corners and
+edges must use them on palette 14 and the interior palette 15. After the last induction it continues
+and opens HALL OF FAME at the Viridian Center PC with real input. Against the parent ROM it scores
+24/33 (the panel used tiles 0x21D on palette 13). `PW_HKF_TYPES=a,b,...` and `PW_HKF_SEED` tune it.
+
+### `BagPartyStates.lua`
+
+The SwSh Bag's party slot art (`graphics/bag/swsh/party_slots.bin`, `tiles.png`, changed in
+5fac7e7f4d) under the states the panel decorates: a Pikachu holding an Oran Berry, a fainted
+Bulbasaur, a Charmander Egg, then a poisoned, a paralysed and a sleeping member holding a Potion. At
+three and at six members it opens the Bag with real input, then Potion > Use and Potion > Give, walks
+the target down and back up through every slot and cancels. At each stop BG2 is read back from VRAM
+as in `BagPartyFrames.lua`: occupied slots are the rounded silhouette on palette 0, the target on
+palette 2, everything else the untouched diagonal. Each stop is screenshotted for the HP bar, status,
+held-item and egg icons.

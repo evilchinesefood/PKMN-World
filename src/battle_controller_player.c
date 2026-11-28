@@ -1666,20 +1666,18 @@ static void PlayerHandleYesNoInput(enum BattlerId battler)
     if (JOY_NEW(DPAD_UP) && gMultiUsePlayerCursor != 0)
     {
         PlaySE(SE_SELECT);
-        BattleDestroyYesNoCursorAt(gMultiUsePlayerCursor);
         gMultiUsePlayerCursor = 0;
-        BattleCreateYesNoCursorAt(0);
+        BattleSetYesNoCursor(0);
     }
     if (JOY_NEW(DPAD_DOWN) && gMultiUsePlayerCursor == 0)
     {
         PlaySE(SE_SELECT);
-        BattleDestroyYesNoCursorAt(gMultiUsePlayerCursor);
         gMultiUsePlayerCursor = 1;
-        BattleCreateYesNoCursorAt(1);
+        BattleSetYesNoCursor(1);
     }
     if (JOY_NEW(A_BUTTON))
     {
-        HandleBattleWindow(YESNOBOX_X_Y, WINDOW_CLEAR);
+        BattleHideYesNoMenu();
         PlaySE(SE_SELECT);
 
         if (gMultiUsePlayerCursor != 0)
@@ -1689,9 +1687,9 @@ static void PlayerHandleYesNoInput(enum BattlerId battler)
 
         BtlController_Complete(battler);
     }
-    if (JOY_NEW(B_BUTTON))
+    else if (JOY_NEW(B_BUTTON))
     {
-        HandleBattleWindow(YESNOBOX_X_Y, WINDOW_CLEAR);
+        BattleHideYesNoMenu();
         PlaySE(SE_SELECT);
         BtlController_Complete(battler);
     }
@@ -2132,10 +2130,8 @@ static void PlayerHandleYesNoBox(enum BattlerId battler)
 {
     if (IsOnPlayerSide(battler))
     {
-        HandleBattleWindow(YESNOBOX_X_Y, 0);
-        BattlePutTextOnWindow(gText_BattleYesNoChoice, B_WIN_YESNO);
         gMultiUsePlayerCursor = 1;
-        BattleCreateYesNoCursorAt(1);
+        BattleShowYesNoMenu(1);
         gBattlerControllerFuncs[battler] = PlayerHandleYesNoInput;
     }
     else

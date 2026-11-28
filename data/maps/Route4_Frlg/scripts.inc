@@ -1,5 +1,10 @@
 Route4_Frlg_MapScripts::
+	map_script MAP_SCRIPT_ON_RETURN_TO_FIELD, Route4_OnReturnToField
 	.byte 0
+
+Route4_OnReturnToField:
+	callnative RestoreChangedBerryPlots
+	end
 
 Route4_EventScript_Unused::
 	end

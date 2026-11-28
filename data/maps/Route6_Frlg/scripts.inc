@@ -1,5 +1,16 @@
 Route6_Frlg_MapScripts::
+	map_script MAP_SCRIPT_ON_TRANSITION, Route6_OnTransition
+	map_script MAP_SCRIPT_ON_RETURN_TO_FIELD, Route6_OnReturnToField
 	.byte 0
+
+Route6_OnTransition:
+	call_if_unset FLAG_ROUTE6_SECOND_CHERI_INITIALIZED, Route6_EventScript_SeedSecondCheri
+	end
+
+Route6_OnReturnToField:
+	call_if_unset FLAG_ROUTE6_SECOND_CHERI_INITIALIZED, Route6_EventScript_SeedSecondCheri
+	callnative RestoreChangedBerryPlots
+	end
 
 Route6_EventScript_UndergroundPathSign::
 	msgbox Route6_Text_UndergroundPathSign, MSGBOX_SIGN

@@ -107,6 +107,8 @@ is clean; keep it that way.
 | [`SSAquaKantoCrossing.lua`](#ssaquakantocrossinglua) | fresh new game | The S.S. Aqua Kanto crossing in both directions, plus the persisted ferry departure record. |
 | [`BnetTerminal1F.lua`](#bnetterminal1flua) | fresh new game | The Battle Net wall terminal on one map per placement row, and the BP payout invariants. |
 | [`LevelUpSummary.lua`](#levelupsummarylua) | fresh new game | The post-battle "Your team grew stronger!" box, which `make check` cannot reach by construction. |
+| [`CatchSummaryStress.lua`](#catchsummarystresslua) | fresh new game | The catch flow into the level-up summary with real input: Pokedex page, nickname, naming screen, full-party swap of every kind, PC with one free slot, evolutions, doubles, 23 ball types and seeded mashes, with party and PC decoded every case. |
+| [`BattleYesNoFrames.lua`](#battleyesnoframeslua) | fresh new game | The framed battle Yes/No box at every offline site (learn move and its summary round trip, evolution after battle and from a Rare Candy, nickname, full-party swap, a wild double, Shift switch, forfeit), read out of VRAM under any Options frame and mashed. |
 | [`EvolutionMashStress.lua`](#evolutionmashstresslua) | fresh new game | Every evolution path (after battle, cancel, forget-move prompt, Shedinja, chains, whiteout, stone, Rare Candy, soft reset) mashed without a crash, strand or corrupt party. |
 | [`EconomyStress.lua`](#economystresslua) | fresh new game | The wallet at 0 and at the cap: mart buys and sells at their edges, buy-list mashing, trainer prizes, whiteouts at every Money Loss rate, and the Game Corner coin desk. |
 | [`DoorAnimsRegistered.lua`](#dooranimsregisteredlua) | fresh new game | Animated doors really resolve a `sDoorAnimGraphicsTable` row on the seventeen maps whose tilesets borrow another tileset's door metatile. |
@@ -125,6 +127,7 @@ is clean; keep it that way.
 | [`JohtoHeadbuttTrees.lua`](#johtoheadbutttreeslua) | fresh new game | A Johto tree answers A: the small-tree refusal without the Headbutt flag or a Pokemon that could know Headbutt, then "used Headbutt!" and a wild battle from the map's Headbutt table. |
 | [`JohtoViridianIndigoTiles.lua`](#johtoviridianindigotileslua) | fresh new game | Route 28, Route 26 North and the Johto Indigo Plateau draw pokemonHnS's art, and their window glass is blue by day and amber at night. |
 | [`JohtoBerrySlots.lua`](#johtoberryslotslua) | fresh new game | Nine Johto berry trees no longer share save slots with nine other Johto trees. |
+| [`KantoBerryOldSaves.lua`](#kantoberryoldsaveslua) | fresh new game | A save made beside a Kanto berry tree before the 5fac7e7f4d revision, resumed by Continue: every moved tree answers on its new tile and nothing stays on the old one, the added Route 6 and Route 25 plots appear, each harvest empties only its own slot, and a second save, reload and map change agree. |
 | [`AzaleaGymRide.lua`](#azaleagymridelua) | fresh new game | Azalea Gym Ariados ride carriers are species graphics, not a generic Lass. |
 | [`DayCareFlowers.lua`](#daycareflowerslua) | fresh new game | Route 34 Day Care and Goldenrod Flower Shop flower tiles actually animate. |
 | [`DaycareFullPartyEgg.lua`](#daycarefullpartyegglua) | fresh new game | A Route 34 daycare egg with a full party of 6 does not overwrite slot 5. |
@@ -192,6 +195,10 @@ is clean; keep it that way.
 | [`RefuseOldSave.lua`](#refuseoldsavelua) | `fixtures/v3.srm`, `fixtures/v13.srm` | The historical v3 and outgoing v13 saves are refused at load. |
 | [`TrimmedJohtoScenes.lua`](#trimmedjohtosceneslua) | fresh new game | The hub Curator, Mr. Pokemon's egg scene, Olivine's ticket woman, the S.S. Aqua cabin bed and the Safari Zone Gate incense clerk under seeded mashes, after 5ac8745870 cut their dead branches. |
 | [`SaveGateStress.lua`](#savegatestresslua) | fresh new game | Forged flash images (older, newer, damaged) each get their own main menu verdict, and NEW GAME over a refused cart replaces it cleanly, power cuts included. |
+| [`RelearnerHeartsMash.lua`](#relearnerheartsmashlua) | fresh new game | The move relearner's contest hearts checked every frame under seeded mashes of the summary relearner (both pages, the forget-move screen) and the Fallarbor, Blackthorn and Two Island relearners: none on the battle page or under a Yes/No, all 16 for a contest-page move, never stale; two Bs leave the summary relearner, B at a scripted give-up keeps the list. |
+| [`DexNavHudFrames.lua`](#dexnavhudframeslua) | fresh new game | DexNav's search HUD on a Hoenn, Kanto and Johto route with five Options frame types and four weathers: its frame tiles (0x223..) and palette 13 hold the ROM art, the message box and selected-frame tiles and palettes 14/15 stay untouched, and a sign, a walk and the Start menu leave BG0 clean. |
+| [`HofKantoFrames.lua`](#hofkantoframeslua) | fresh new game | The Kanto Hall of Fame trainer panel with all 20 Options frame types (three under a mash): the frame tiles and palette 14 in VRAM are that frame's ROM art, the panel uses them with its text on palette 15; then the Viridian PC's Hall of Fame viewer. |
+| [`BagPartyStates.lua`](#bagpartystateslua) | fresh new game | The SwSh Bag's party slot art with a held item, a fainted Pokemon, an Egg, poison, paralysis and sleep at three and six members, through Potion > Use and Give target walks: every slot's BG2 pixels and palettes read back exact. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -298,6 +305,45 @@ The Battle Net wall terminal (issue #59), on one map per distinct row of the iss
 ### `LevelUpSummary.lua`
 
 The post-battle level-up box. Level-ups are silent during a fight now — `Cmd_getexp` calls `BattleScript_LevelUpQuiet`, which drops the `MUS_LEVEL_UP` fanfare, `STRINGID_PKMNGREWTOLV` and `drawlvlupbox` (three button presses and an ~80-frame unskippable stall per mon per level, because `STRINGID_PKMNGREWTOLV` ends in `{WAIT_SE}` and `sound.c:42` gives that fanfare 80 frames) — so this box is the *only* thing that now reports what happened. If it fails to appear, every level-up in the game becomes invisible. **`make check` cannot cover this, by construction:** `ShouldShowLevelUpSummary()` returns FALSE when `gTestRunnerEnabled`, because the box waits on `gMain.newKeys` and would otherwise hang every one of the ~5500 battle tests forever. An emulator is the only thing that can execute this path. **What discriminates:** `sLevelUpSummaryState` (exported for this suite) only reaches `WAIT_PRESS` if the gate passed *and* the window drew *and* the DMA copy finished *and* BG1 scrolled into view, so asserting it fails against a build where the hook never runs rather than passing vacuously — and the run then fights the **same battle again with nothing levelled** and requires the box does NOT appear, which a stubbed-TRUE implementation would fail. Levels are **seeded** into `gLevelUpStartLevels[]` rather than earned: that array is written by `Cmd_getexp` when a slot first levels and read only at the end of the battle, so poking it mid-battle exercises the identical path without having to out-level a debug trainer — that the EXP maths fills it is `test/battle/exp.c`'s job, not this one. The suite also **clones party slot 0 across all six slots** with differing `Pokemon.level` bytes before the first battle, because the debug trainer's player party is a single Pokémon and a one-row box cannot show a column drifting, a row running off the bottom, or a nickname colliding with the numbers. **★ Three traps it paid for:** the box was first placed at rows 8–17 and B_WIN_MSG lives at rows 15–18 — BG1 sits above BG0 while the box is up, so the frame silently covered the "Your team grew stronger!" line; it now stops at row 14. And screenshotting the frame `WAIT_PRESS` is first observed catches the message window mid-typewriter and makes a correct box look truncated, so the shot idles 90 frames first. And the third is what the suite's last three assertions now guard: `AddTextPrinter` bakes the printer's colours into one **global** table, `sFontHalfRowLookupTable` (`src/text.c:496`), and `RenderText` regenerates it only for an in-string colour code — never when it resumes a printer. `B_WIN_MSG` types a character per frame out of `RunTextPrinters`, so drawing the box *after* starting the message repainted every glyph but the first in the box's colours: background `TEXT_DYNAMIC_COLOR_5` = 14, which is the box's own dark fill in palette 5 but a **red** in `B_WIN_MSG`'s palette 0. The box is therefore drawn first and the message printed last. The assertions read the message window's tiles **straight out of VRAM** — bg, width, height and `baseBlock` off `gWindows[0].window`, char base off that BG's own `BGxCNT`, nothing assumed. **The vacuity hole this had to be shaped around, found in review and then measured:** `B_WIN_MSG` is never blank at that moment, because the battle-end script has just printed into it — so a build with `BattlePutTextOnWindow` **deleted outright** still shows foreground glyphs and legal colours, and an earlier version of this check (index 14 absent, index 15 present) passed against exactly that ROM. Presence of text proves nothing here. The fix is a **baseline**: the window is digested at the frame the state machine leaves `INIT` — box up, summary not yet printed, which the new ordering guarantees — and again once the line has typed out, and the two must differ. That is why the watch loop polls every frame instead of every sixteenth: `DRAW` is one frame wide. The colour half then rejects **every** index outside 1/6/15 rather than 14 alone, because the pre-fix build stained the glyphs themselves with 13 as well. **Discrimination measured against two deliberately broken ROMs, each caught by a different assertion:** with the ordering reverted → `illegal idx13=269 idx14=1184` fails while the other two pass; with the `BattlePutTextOnWindow` call removed → `baseline=0xB7E524D1 final=0xB7E524D1` fails while the other two pass. The box borrows the VRAM (`baseBlock 0x100` on BG1) that `B_WIN_LEVEL_UP_BOX` and `B_WIN_LEVEL_UP_BANNER` used to hold — 146 tiles that are provably free precisely *because* `drawlvlupbox` is no longer called.
+
+### `CatchSummaryStress.lua`
+
+Stress pass 11 on `5fac7e7f4d`'s catch changes: `Cmd_givecaughtmon` recording a boxed levelled Pokemon in `gBattleStruct->boxedLevelUp` and clearing its `gLeveledUpInBattle` bit, `DrawLevelUpSummaryWindow` printing that record, `Cmd_trygivecaughtmonnick` rebuilding the screen when the party is full or anything levelled, the naming screen returning to its own callback, and `Pokedex_CreateCaughtMonSprite` repointing `gBattlerSpriteIds[GetCatchingBattler()]` at the registration sprite whose priority `RunLevelUpSummary` lowers. Every case starts a real wild battle from an EWRAM script and throws with the R last-ball shortcut; setup only builds the party, the PC, the bag and option bits, and the catch EXP, prompts, naming screen and party screen are all real input. The prompts are told apart by the battle-script command under `gBattlescriptCurrInstr` (found through `gBattleScriptingCommandsTable`), so the nickname and swap answers are independent. Each case checks: the summary's row count from the window buffer (a row prints when its 13-pixel band holds ink, and only palette indices 1 to 3 may appear); for swaps, each row byte for byte against a control case with the same party that answered No (so a boxed Pokemon prints its own name and levels and the catch never appears with the wrong level); the caught battler's sprite slot at the summary is free or still a `gMultiuseSpriteTemplate` picture, and after a Pokedex page or a rebuilt screen it is the one visible sprite at the centre with priority at least 1; evolutions run (Magikarp 19 to 20 with a non-levelled member swapped) and do not run for a catch dropped into a boxed evolver's slot (a level-60 Pidgey stays Pidgey); field control returns; every party slot decodes with a valid checksum; and a census of every party and PC personality grows by exactly the catch, with no duplicate and no lost member. Cases cover a party below six and full, one, two and six members levelled (`FLAG_QOL_SHARED_EXP`), new and owned species, nickname yes and no, swapping the lead, a middle slot, the last slot, a levelled and a non-levelled member, No, a PC with one free slot both ways, the lead switched out first so battle order differs from party order at the swap (party menu slot 0 is party slot 3), a move-learn prompt during the catch EXP, wild doubles (left knocked out, right caught, including a full-party swap), 22 other ball types on owned species with no Pokedex page and no rebuilt screen (the path where the sprite slot is stale), Instant text, several window frames, and six seeded mashes with free outcomes. Measured against the parent `5fac7e7f4d^`, it fails the boxed rows (rows 0, 2 and 5 differ), the boxed evolver (`species=17`, the caught Pidgey evolved), the missing window after naming with a party below six, and a sprite slot reused by a leftover naming-screen sprite; it passes 410/410 on `5fac7e7f4d` in about 141,000 frames. Safari Zone and Bug-Catching Contest catches grant no EXP, so the summary never runs there and their naming callback is unchanged; `BATTLE_TYPE_RECORDED` skips the catch commands. `PW_CATCH_ONLY=<text>` runs a subset, `PW_CATCH_SEED=<n>` reseeds the mashes and `PW_CATCH_TRACE=<n>` logs the driver every n frames.
+### `BattleYesNoFrames.lua`
+
+The battle Yes/No box that 5fac7e7f4d rebuilt as a framed window (`B_WIN_YESNO` on BG0 at tile
+0x3C9 in palette 14, the selected Options frame at 0x3C0 in palette 15; `BattleShowYesNoMenu`,
+`BattleSetYesNoCursor`, `BattleHideYesNoMenu`). Every prompt is reached through the game's own flow
+from a fresh game: a Bulbasaur levelled by a real Swift KO of a wild Lv. 30 Chansey (Poison Powder,
+Sleep Powder and Seed Bomb in battle, then Seed Bomb again in the after-battle evolution scene),
+Master Ball catches of the same Chansey (catch EXP prompts, then the nickname prompt, then with a
+full party the add-to-party prompt and the party screen, answered both ways), a scripted wild
+double with two learners, the hub leader simulation in Shift style (each "Will you switch?" prompt,
+including Yes into the party screen and back) and forfeited from Run with A and B on the same frame
+on Yes (`PlayerHandleYesNoBox`), and Rare Candies from the bag that evolve an Ivysaur into a Venusaur
+asking for Petal Blizzard. Whenever the box is on screen the suite reads it out of VRAM: the 6x6
+tilemap block (frame tiles and palette 15, window tiles and palette 14, no flips), the nine frame
+tiles and palette 15 against the selected frame's art, palette 14 against `gMessageBox_Pal`, the
+window pixels (only colours 1 to 3, both answers inked, exactly one cursor on the row the game's
+state holds, and the same pixels every time a row is shown again), no other BG0 cell on tiles
+0x3C0-0x3D8, no BG1 or BG2 cell on the same VRAM through char block 1, nothing else on screen in
+palettes 14 or 15, and `B_WIN_MSG` holding only its own colours. The frame art must be in VRAM on
+the first frame the tilemap shows the box, and after the answer the block must go blank on some
+frame before anything else is drawn there (every frame is sampled, since with Instant text the next
+prompt is up a few frames later). Up and Down are mashed on every box, one press possibly on the
+frame it first shows. **Two harness traps:** a blind A that pages text answers a box drawn that
+frame, before its tilemap reaches VRAM, so the driver also checks the window's pixel buffer (filled
+when drawn, zeroed when hidden) before pressing A; and a box that reopens within a few frames of
+closing has to be told apart by the blank frame between them. `P_ASK_MOVE_CONFIRMATION` is FALSE,
+so `Cmd_yesnoboxstoplearningmove` and the evolution scene's "stop learning?" are never reached; the
+Frontier Pass record prompt (`AskRecordBattle`) ends a link battle only and the Kanto tutorial
+window set differs from the standard one only by `B_WIN_OAK_OLD_MAN`, so neither is played here.
+`PW_YN_FRAME=<0..19>` picks the Options frame, `PW_YN_SEED=<n>` the mash (and, unless
+`PW_YN_TEXT=<0..3>` is given, the text speed), `PW_YN_ONLY=<text>` the scenarios, `PW_YN_TRACE=1`
+logs the drive, and `PW_YN_TAMPER=1` is the control: it plants a stray BG0 cell on a box tile, a
+wrong frame colour and a foreign colour in `B_WIN_MSG` before each inspection, and every inspection
+fails (measured: `frame pal color 3 BG0 (0,0) uses box tile 3C5 B_WIN_MSG recoloured idx2=8`).
+All twenty frames pass on 5fac7e7f4d, 239 to 264 checks each.
 
 ### `EvolutionMashStress.lua`
 
@@ -444,6 +490,23 @@ reads `SaveBlock1.berryTrees[]` after a new game: slots 113-121 hold the right b
 `BERRY_STAGE_BERRIES` (those indices were never written on the pre-fix ROM), and the total number
 of seeded slots equals the number of `setberrytree` lines — so a future collision anywhere, not
 just these nine, drops the count.
+
+### `KantoBerryOldSaves.lua`
+
+Commit 5fac7e7f4d moved ten Kanto berry trees, retired the Route 1 and Route 5 plots and added a
+second plot on Routes 6 and 25. A Continue replays the saved object templates and live objects, so
+a save made on one of those routes before the revision still carries the old tiles until the map
+reloads. For each moved route the suite warps to the tile a player of the parent ROM most likely
+saved on (the one they picked the old tree from, which is the new tree's own tile on Routes 6, 7,
+8 and 24), writes the parent ROM's layout with the game's own `setobjectxyperm`/`setobjectxy`
+(old tile in the template and the live object; no template, object, slot or init flag for an
+added plot), saves from the Start menu, soft resets and continues. After the Continue the template
+and live object must sit on the revised tile with nothing on the old one, A from each approach tile
+must talk to the tree, harvesting must change only that tree's slot, and the same must hold after a
+second save and Continue and after leaving and re-entering the map. Before the Route 4, 7, 8, 16 and
+24 hooks the tree stayed in the tree wall on its old tile and A at the new plot did nothing until
+the player changed maps (issue #737). `PW_CASE=<map>` runs one route; `PW_MAP=<map>` with a save
+argument resumes a real parent-ROM save instead (`PW_PATHS`, `PW_HARVEST` as in the case table).
 
 ### `AzaleaGymRide.lua`
 
@@ -3154,6 +3217,9 @@ to the battles won, Battle Points only for a won challenge, the follower back, a
 judgment per battle on average. Measured **29/29** (one run: 7 wins with 12 judgments and 4 draws;
 7 wins at Instant text; a weak run of 3 wins, one lost judgment, then a lost battle); no defect
 found, and the screenshots show the SwSh referee box and the restored battle box intact.
+`PW_FRAME=<0..19>` (read by `frontier_facility.lua`) sets the Options frame before the challenge and
+compares the referee's judgment frame with that frame's art; frames 0 and 7 at Instant text, 12/12
+each.
 
 ### `FrontierFollowerChoice.lua`
 
@@ -4977,3 +5043,66 @@ and still not Falkner's; the Johto championship opens Falkner's, and Roxanne's s
 three-region champion. Prompts are answered explicitly and texts paged with a seeded mix of A and B
 (`PW_SEED`, default 6151); `PW_INSTANT=1` sets Instant text. Coverage, no defect found: 43/43 on the
 unfixed and fixed ROMs, and 43/43 at Instant text, seed 31337 and a night clock.
+
+### `RelearnerHeartsMash.lua`
+
+The move relearner hides its contest hearts while a Yes/No is up, because the box (BG0 22..26 x
+8..11 plus its frame) sits over the heart sprites (x 200..232, y 52..76), and shows them again on the
+list (5fac7e7f4d). `SummaryRelearnPrompts.lua` walks each prompt once from the summary pages; this
+suite holds the rule on every frame (`monitor()`, called from its own frame stepper) while seeded
+streams of A, B, Start, Select, L, R and the D-pad run through the list, the teach prompt, the
+replacement and stop-learning prompts, the give-up prompt and the forget-move summary, from the
+summary relearner and from the scripted relearners in Fallarbor (storage chooser), Blackthorn and Two
+Island (party chooser), talking to them again after each lesson until six visits. Oracle, read from
+the relearner's main task: no visible heart on the battle page in any state; none while the give-up
+task runs or `LearnMove` waits on `PROMPT_BEFORE_LEARNING_2`, `ASK_REPLACEMENT_3` or
+`REFUSE_REPLACE_3`; on the list all 16 for a move on the contest page and none on Cancel; and the 16
+heart animations for a move are the same every time the list shows it. Deterministic steps first:
+two Bs leave the summary relearner for the summary, a Magikarp with nothing to relearn opens no
+relearner from its moves page, B at a scripted give-up prompt answers No and keeps the list, and the
+stop-learning prompt after B in the forget-move screen hides the hearts. Every section also checks no
+crash screen, a running frame counter, control back in the field and the same Pokemon in the party.
+Against the parent ROM (`5fac7e7f4d^`) it scores 35/50 (`hearts under a Yes/No -- vis=16 state=3
+cat=1`, and the give-up, teach, replacement and stop prompts in all three houses). `PW_RHM_SEED`,
+`PW_RHM_ONLY`, `PW_RHM_FRAMES` and `PW_RHM_TRACE` tune it.
+
+### `DexNavHudFrames.lua`
+
+DexNav's search HUD draws its frame at `STD_WINDOW_BASE_TILE_NUM + 9` (0x223..0x22B) with BG palette
+13 (5fac7e7f4d); before, it used the selected frame's tiles and palette 14. On Hoenn Route 101, Kanto
+Route 1 and Johto Route 29, with frame types 0, 1, 7, 13 and 19 and no weather, rain, horizontal fog,
+sandstorm and snow, R starts a search with real input (retrying when the search bails) and the suite
+reads VRAM and palette RAM: the HUD's corners are tile 0x223/0x225 on palette 13, those nine tiles and
+palette 13 are `gTextWindowFrame1_Gfx` and `sTextWindowDexNavFrame`, the message box tiles, the
+selected frame's tiles and palettes 14 and 15 are byte-for-byte what they were before the search, and
+the selected frame still matches `sWindowFrames[type]`. The search then meets the sign above the
+start tile, read 1 to 90 frames after R (the search ends, the HUD is gone and BG0 matches its
+pre-search tilemap, tile 0 counting as empty whatever its palette), a two-step walk (the HUD holds)
+and the Start menu (the search ends, BG0 clean). The Start menu leaves its own colours in palettes 14
+and 15 and a sign reloads them, so each comparison uses a snapshot taken after the same last window.
+Run it again with `--rtc` at night: palette 13 is outside `PALETTES_MAP`, so the HUD keeps its colours
+under the tint. Against the parent ROM the frame, tile and palette 13 checks fail (118/157 on Hoenn).
+`PW_DNH_ONLY=<text>` picks routes.
+
+### `HofKantoFrames.lua`
+
+The Kanto Hall of Fame's trainer panel now draws `SetStandardWindowBorderStyle` (tiles 0x21A, palette
+14) with its text on `DLG_WINDOW_PALETTE_NUM`, relying on `InitTextBoxGfxAndPrinters` to have loaded
+the player's frame (5fac7e7f4d). `HofCreditsMash.lua` checks one tilemap entry for the default frame.
+Here a savestate taken in the hub with the debug party is reloaded for each of the 20 frame types; the
+room's own script runs the induction (frame types 3, 11 and 17 under a seeded mash), and when the
+panel appears BG0 tiles 0x21A..0x222 and palette 14 must equal `sWindowFrames[type]`, the corners and
+edges must use them on palette 14 and the interior palette 15. After the last induction it continues
+and opens HALL OF FAME at the Viridian Center PC with real input. Against the parent ROM it scores
+24/33 (the panel used tiles 0x21D on palette 13). `PW_HKF_TYPES=a,b,...` and `PW_HKF_SEED` tune it.
+
+### `BagPartyStates.lua`
+
+The SwSh Bag's party slot art (`graphics/bag/swsh/party_slots.bin`, `tiles.png`, changed in
+5fac7e7f4d) under the states the panel decorates: a Pikachu holding an Oran Berry, a fainted
+Bulbasaur, a Charmander Egg, then a poisoned, a paralysed and a sleeping member holding a Potion. At
+three and at six members it opens the Bag with real input, then Potion > Use and Potion > Give, walks
+the target down and back up through every slot and cancels. At each stop BG2 is read back from VRAM
+as in `BagPartyFrames.lua`: occupied slots are the rounded silhouette on palette 0, the target on
+palette 2, everything else the untouched diagonal. Each stop is screenshotted for the HP bar, status,
+held-item and egg icons.

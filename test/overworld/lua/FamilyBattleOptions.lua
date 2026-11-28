@@ -2,6 +2,7 @@ local here=(debug.getinfo(1,"S").source:sub(2)):match("^(.*[/\\])") or ""
 package.path=here.."?.lua;"..package.path
 local S=require("symbols")
 local F=require("lib").new(S,"FamilyBattleOptions")
+local useBlueFrame = os.getenv("PW_ALTERNATE_FRAME") == "1"
 local function tap(k) F.press(k,2);F.idle(12) end
 local function flag(n)
  local a=F.sb1()+S.SaveBlock1.flags+n//8
@@ -70,6 +71,62 @@ local function testBag()
  F.check("Potion healed twenty HP",peak>=before+20,"before="..before.." peak="..peak)
  return awaitAction()
 end
+-- Read a BG0 pixel from the displayed 4bpp tile and palette, including tile flips.
+local function promptPixel(x, y)
+ local ctrl = F.r16(0x04000008)
+ local map = 0x06000000 + ((ctrl >> 8) & 31) * 0x800
+ local entry = F.r16(map + 2 * ((y // 8) * 32 + x // 8))
+ local tile = 0x06000000 + ((ctrl >> 2) & 3) * 0x4000 + (entry & 0x3FF) * 32
+ local col = (x % 8) ~ (entry & 0x400 ~= 0 and 7 or 0)
+ local row = (y % 8) ~ (entry & 0x800 ~= 0 and 7 or 0)
+ local index = (F.r8(tile + row * 4 + col // 2) >> (4 * (col % 2))) & 15
+ if index == 0 then return -1 end
+ return F.r16(0x05000000 + 2 * ((entry >> 12) * 16 + index))
+end
+
+local function checkFrame(tag)
+ -- Top edge of the selected artwork: default SwSh white or the blue third frame.
+ local outline = useBlueFrame and 0x2909 or 0x6F7B
+ local highlight = useBlueFrame and 0x7A6C or 0x7FFF
+ F.check(tag .. " shows the selected frame", promptPixel(216, 64) == -1
+    and promptPixel(216, 65) == outline and promptPixel(216, 66) == highlight
+    and promptPixel(228, 86) == 0x7FFF)
+end
+
+local function checkCursor(tag, selectedRow)
+ local ink = {0, 0}
+ for row = 0, 1 do
+  for y = 73 + row * 16, 86 + row * 16 do
+   for x = 200, 207 do
+    if promptPixel(x, y) ~= 0x7FFF then ink[row + 1] = ink[row + 1] + 1 end
+   end
+  end
+ end
+ F.check(tag .. " draws exactly one cursor", ink[selectedRow + 1] > 0 and ink[2 - selectedRow] == 0)
+end
+
+-- Both options must stay readable over the battlefield, including while moving the cursor.
+local function inspectSwitchMenu()
+ F.idle(4) -- let the tilemap and palette reach VRAM
+ checkFrame("Switch prompt")
+ checkCursor("Default Yes", 0)
+ F.shot("shift_yes")
+ local state = F.out .. "shift_prompt.ss"
+ client.savestate(state)
+ tap("Down")
+ F.check("Down highlights No", F.r8(S.gBattleCommunication + 1) == 1)
+ checkCursor("Moved to No", 1)
+ F.shot("shift_no")
+ tap("Up")
+ F.check("Up highlights Yes", F.r8(S.gBattleCommunication + 1) == 0)
+ tap("A")
+ F.idle(180)
+ F.check("Yes opens the party chooser", F.cb2() == S.CB2_UpdatePartyMenu)
+ client.loadstate(state)
+ F.idle(2)
+ tap("B")
+end
+
 local function knockout(style)
  local opponent=F.r16(S.gBattlerPartyIndexes+2)
  F.w16(S.gBattleMons+S.BattlePokemon.moves,129)
@@ -83,10 +140,12 @@ local function knockout(style)
  for i=1,1800 do
   local shown=text()
   if shown:find("Will you switch") then
-   if not sawPrompt then F.shot("shift_prompt") end
-   sawPrompt=true
-   F.idle(30)
-   F.press("B",2);F.idle(30)
+   local script = F.r32(S.gBattlescriptCurrInstr)
+   -- B_SCR_OP_YESNOBOX, after the draw state has run.
+   if not sawPrompt and F.r8(script) == 0x61 and F.r8(S.gBattleCommunication) == 1 then
+    sawPrompt=true
+    inspectSwitchMenu()
+   end
   elseif F.r16(S.gBattlerPartyIndexes+2)~=opponent and actionReady() then break
   elseif i%20==0 then F.press("A",2) end
   F.idle(1)
@@ -122,6 +181,7 @@ local function testForfeit()
   F.press("A",2);F.idle(12)
  end
  if not F.check("forfeit reaches real confirmation",confirmation) then return end
+ F.idle(4);checkFrame("Forfeit prompt");checkCursor("Default No", 1);F.shot("forfeit_no")
  tap("Up");tap("A")
  local displayed=false
  for i=1,600 do
@@ -137,6 +197,10 @@ local function testForfeit()
 end
 F.run(function()
  if not F.boot(100) then F.check("boot",false);F.finish();return end
+ if useBlueFrame then
+  local options = F.sb2() + S.SaveBlock2.optionsU16
+  F.w16(options, (F.r16(options) & ~(31 << 3)) | (2 << 3))
+ end
  giveMon(3,7,5);giveMon(0,0,1);flag(0xA4A)
  for id=0x94F,0x956 do flag(id) end
  F.w8(F.sb2()+S.SaveBlock2.currentRegion,3);F.w32(S.gCurrentRegion,3)

@@ -938,11 +938,9 @@ static void Task_EvolutionScene(u8 taskId)
         case MVSTATE_PRINT_YES_NO:
             if (!IsTextPrinterActiveOnWindow(0) && !IsSEPlaying())
             {
-                HandleBattleWindow(YESNOBOX_X_Y, 0);
-                BattlePutTextOnWindow(gText_BattleYesNoChoice, B_WIN_YESNO);
                 gTasks[taskId].tLearnMoveState++;
                 sEvoCursorPos = 0;
-                BattleCreateYesNoCursorAt(0);
+                BattleShowYesNoMenu(0);
             }
             break;
         case MVSTATE_HANDLE_YES_NO:
@@ -953,21 +951,19 @@ static void Task_EvolutionScene(u8 taskId)
             {
                 // Moved onto YES
                 PlaySE(SE_SELECT);
-                BattleDestroyYesNoCursorAt(sEvoCursorPos);
                 sEvoCursorPos = 0;
-                BattleCreateYesNoCursorAt(0);
+                BattleSetYesNoCursor(0);
             }
             if (JOY_NEW(DPAD_DOWN) && sEvoCursorPos == 0)
             {
                 // Moved onto NO
                 PlaySE(SE_SELECT);
-                BattleDestroyYesNoCursorAt(sEvoCursorPos);
                 sEvoCursorPos = 1;
-                BattleCreateYesNoCursorAt(1);
+                BattleSetYesNoCursor(1);
             }
             if (JOY_NEW(A_BUTTON))
             {
-                HandleBattleWindow(YESNOBOX_X_Y, WINDOW_CLEAR);
+                BattleHideYesNoMenu();
                 PlaySE(SE_SELECT);
 
                 if (sEvoCursorPos != 0)
@@ -986,7 +982,7 @@ static void Task_EvolutionScene(u8 taskId)
             else if (JOY_NEW(B_BUTTON))
             {
                 // Equivalent to selecting NO
-                HandleBattleWindow(YESNOBOX_X_Y, WINDOW_CLEAR);
+                BattleHideYesNoMenu();
                 PlaySE(SE_SELECT);
                 gTasks[taskId].tLearnMoveState = gTasks[taskId].tLearnMoveNoState;
             }

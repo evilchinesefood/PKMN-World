@@ -118,7 +118,7 @@ static const struct WindowTemplate sWindowTemplate = {
     .tilemapTop = 2,
     .width = 17,
     .height = 6,
-    .paletteNum = 13,
+    .paletteNum = DLG_WINDOW_PALETTE_NUM,
     .baseBlock = 0x001
 };
 
@@ -597,7 +597,6 @@ static void Task_Hof_SpawnPlayerPic(u8 taskId)
     ShowBg(3);
     gTasks[taskId].data[4] = CreateEquippedOutfitTrainerSprite(0x78, 0x48, 6, 0xFFFF);
     AddWindow(&sWindowTemplate);
-    LoadStdWindowGfx(1, 0x21D, BG_PLTT_ID(13));
     gTasks[taskId].data[3] = 120;
     gTasks[taskId].func = Task_Hof_WaitAndPrintPlayerInfo;
 }
@@ -1022,7 +1021,7 @@ static void HallOfFame_PrintPlayerInfo(u8 unused1, u8 unused2)
 
     FillWindowPixelBuffer(1, PIXEL_FILL(1));
     PutWindowTilemap(1);
-    DrawStdFrameWithCustomTileAndPalette(1, FALSE, 0x21D, 13);
+    SetStandardWindowBorderStyle(1, FALSE);
     AddTextPrinterParameterized4(1, FONT_NORMAL, 4, 3, 0, 0, sTextColors[1], 0, gText_Name);
 
     AddTextPrinterParameterized3(1, FONT_NORMAL, textWidth - GetStringWidth(FONT_NORMAL, gSaveBlock2Ptr->playerName, 0), 3, sTextColors[1], 0, gSaveBlock2Ptr->playerName);

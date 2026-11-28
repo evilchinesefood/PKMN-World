@@ -142,6 +142,35 @@ local function steerBattle(f, judge)
   F.press("A", 2)
 end
 
+-- Compare all nine frame tiles and their visible palette with the selected Options frame's art
+-- (PW_FRAME=<0..19> picks it; default is the fresh game's frame 0). Sample the center away from
+-- the score text, which lives in separate BG0 windows.
+local frameType = tonumber(os.getenv("PW_FRAME") or "0")
+local function checkArenaFrame(tag)
+  local control = F.r16(0x04000008)
+  local map = 0x06000000 + ((control >> 8) & 31) * 0x800
+  local tiles = 0x06000000 + ((control >> 2) & 3) * 0x4000
+  local expectedTiles = F.r32(S.sWindowFrames + frameType * 8)
+  local expectedPalette = F.r32(S.sWindowFrames + frameType * 8 + 4)
+  local samples = {{5,0}, {10,0}, {24,0}, {5,6}, {7,6}, {24,6}, {5,13}, {10,13}, {24,13}}
+  for i, xy in ipairs(samples) do
+    local entry = F.r16(map + 2 * (xy[2] * 32 + xy[1]))
+    local tile = tiles + (entry & 0x3FF) * 32
+    local palette = 0x05000000 + (entry >> 12) * 32
+    for offset = 0, 28, 4 do
+      if F.r32(tile + offset) ~= F.r32(expectedTiles + (i - 1) * 32 + offset) then
+        return F.check(tag .. ": referee frame art", false, "tile " .. i)
+      end
+    end
+    for color = 1, 15 do
+      if F.r16(palette + color * 2) ~= F.r16(expectedPalette + color * 2) then
+        return F.check(tag .. ": referee frame palette", false, "color " .. color)
+      end
+    end
+  end
+  F.check(tag .. ": referee frame art and palette", true)
+end
+
 local function softReset(tag)
   F.shot("reset_" .. tag)
   for _ = 1, 10 do joypad.set({ A = true, B = true, Start = true, Select = true }); emu.frameadvance() end
@@ -246,6 +275,7 @@ local function runCase(c, base)
         end
         -- The window holds all six marks once Task state 7 has run (gBattleCommunication[0] == 8).
         if judging and judgeShots < 2 and F.r8(S.gBattleCommunication) == 8 then
+          if judgeShots == 0 then checkArenaFrame(tag) end
           judgeShots = judgeShots + 1; F.shot(tag .. "_judgment")
         end
       end
@@ -358,6 +388,10 @@ F.run(function()
   assert(F.boot(100), "Fresh game did not boot")
   giveMon(6, { 53, 89, 0, 0 }); giveMon(9, { 57, 58, 0, 0 }); giveMon(3, { 202, 89, 0, 0 }); giveMon(25, { 85, 0, 0, 0 })
   F.check("four Pokemon in the party", F.r8(S.gPartiesCount) == 4, "n=" .. F.r8(S.gPartiesCount))
+  if frameType ~= 0 then
+    local options = F.sb2() + S.SaveBlock2.optionsU16
+    F.w16(options, (F.r16(options) & ~(31 << 3)) | (frameType << 3))
+  end
   local base = F.out .. suiteName .. "_base.ss"
   client.savestate(base)
   local only = os.getenv("PW_CASE")

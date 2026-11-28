@@ -2,7 +2,12 @@ Route16_Frlg_MapScripts::
 	map_script MAP_SCRIPT_ON_RESUME, Route16_OnResume
 	map_script MAP_SCRIPT_ON_TRANSITION, Route16_OnTransition
 	map_script MAP_SCRIPT_ON_WARP_INTO_MAP_TABLE, Route16_OnWarp
+	map_script MAP_SCRIPT_ON_RETURN_TO_FIELD, Route16_OnReturnToField
 	.byte 0
+
+Route16_OnReturnToField:
+	callnative RestoreChangedBerryPlots
+	end
 
 Route16_OnResume::
 	call_if_set FLAG_SYS_CTRL_OBJ_DELETE, Route16_EventScript_RemoveSnorlax

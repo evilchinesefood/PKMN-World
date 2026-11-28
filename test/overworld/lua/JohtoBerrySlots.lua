@@ -89,14 +89,13 @@ local KEPT = {
   { slot = 100, berry = BERRY_ID_LUM    },
 }
 
--- BERRY_TREES_COUNT (include/constants/berry.h). Sizes berryTrees[]; 122-127 are the remaining
+-- BERRY_TREES_COUNT (include/constants/berry.h). Sizes berryTrees[]; 125-127 are the remaining
 -- budget and must stay untouched by the seeding.
 local BERRY_TREES_COUNT = 128
-local RESERVE_FIRST = 122
+local RESERVE_FIRST = 125
 
--- Number of `setberrytree` lines in data/scripts/new_game.inc (103 before this fix, +9 for the
--- reclaimed slots). Layer 2 compares the seeded-slot count against this; keep it in step when a
--- tree is added, or the suite reports a collision that is really just a stale constant.
+-- Number of setberrytree commands in data/scripts/new_game.inc. Keep it in step with
+-- additions so a smaller seeded-slot count identifies a collision.
 local SEEDED_LINES = 112
 
 local function treeAt(i)
@@ -146,8 +145,13 @@ F.run(function()
                   .. "an index with another tree instead of owning one", seeded, SEEDED_LINES,
                   SEEDED_LINES - seeded))
 
-  F.check("slots 122-127 are still unspent reserve", #reserveUsed == 0,
-    #reserveUsed == 0 and "6 slots remain" or ("seeded: " .. table.concat(reserveUsed, ",")))
+  for _, slot in ipairs({101, 104, 122}) do
+    local id, stage = treeAt(slot)
+    F.check("retired Kanto slot " .. slot .. " is empty on a fresh game", id == 0 and stage == 0)
+  end
+
+  F.check("slots 125-127 are still unspent reserve", #reserveUsed == 0,
+    #reserveUsed == 0 and "3 slots remain" or ("seeded: " .. table.concat(reserveUsed, ",")))
 
   F.finish()
 end)

@@ -117,6 +117,21 @@ local function mashToFrontEnd(tag, budget, softResetAt)
   local f, nextCrashCheck, nextShot = 0, 600, 2000
   while f < budget do
     local c = cb2()
+    if tag == "kanto" and not seen.trainerPanel then
+      -- Kanto's trainer details occupy (2,2)-(18,7) on BG0, screenblock 31.
+      -- The contiguous top corners identify the panel independently of which frame it uses.
+      local tilemap = 0x06000000 + 31 * 0x800
+      local first = F.r16(tilemap + (32 + 1) * 2)
+      local last = F.r16(tilemap + (32 + 19) * 2)
+      local interior = F.r16(tilemap + (2 * 32 + 2) * 2)
+      if isHof(c) and (interior & 0x3FF) == 1 and first ~= 0 and last == first + 2 then
+        seen.trainerPanel = true
+        F.shot("kanto_trainer_panel")
+        F.check("Kanto trainer panel uses the selected standard frame", first == 0xE21A,
+          string.format("top left=%04X", first))
+        F.check("Kanto trainer text uses the separate dialogue palette", (interior >> 12) == 15)
+      end
+    end
     if isHof(c) then
       seen.hofStart = seen.hofStart or f
       seen.hof = true
@@ -191,6 +206,7 @@ local function induct(c)
   local n = F.r8(S.gPartiesCount)
   F.shot(c.tag .. "_hof_room")
   local seen = mashToFrontEnd(c.tag, c.budget, c.softResetAt)
+  if c.tag == "kanto" then F.check("Kanto trainer panel appeared", seen.trainerPanel) end
   F.L(string.format("  %s: hof=%s (%d frames) credits=%s frontEnd=%08X after %d frames",
     c.tag, tostring(seen.hof), seen.hofFrames, tostring(seen.credits), seen.frontEnd or 0, seen.frames))
   F.check(c.tag .. ": the Hall of Fame screen ran", seen.hof)

@@ -73,12 +73,23 @@ WANT = [
     # tell "the box is up and waiting for A" apart from "the box never appeared", since the whole
     # thing is drawn straight to VRAM and leaves no other observable.
     "gLevelUpStartLevels", "sLevelUpSummaryState",
+    # CatchSummaryStress.lua: the caught battler's sprite slot, the battle struct (boxedLevelUp),
+    # the ball's target, and the catch commands, found through the command table so a suite can
+    # tell the nickname prompt from the full-party swap prompt.
+    "gBattlerSpriteIds", "gBattleStruct", "gBattlerTarget", "gMultiuseSpriteTemplate",
+    "gBattleScriptingCommandsTable", "Cmd_trygivecaughtmonnick", "Cmd_givecaughtmon", "Cmd_displaydexinfo",
     # FrontierFacilityStress.lua: the Battle Factory rental and swap screens and the Dome tourney tree.
     "CB2_SelectScreen", "Swap_CB2", "CB2_TourneyTree",
     # PikeChallengeStress.lua: the room type the last Battle Pike door chose (battle_pike.c).
     "sRoomType",
     # ArenaJudgeStress.lua: the referee's judgment and its two losing branches (battle_scripts_1.s).
     "BattleScript_ArenaDoJudgment", "BattleScript_ArenaJudgmentPlayerLoses", "BattleScript_ArenaJudgmentDraw",
+    "sWindowFrames",  # Compare the visible scorecard with the selected frame art.
+    # DexNavHudFrames.lua compares the search HUD's VRAM frame and palette with the ROM art.
+    "gTextWindowFrame1_Gfx", "sTextWindowDexNavFrame",
+    # BattleYesNoFrames.lua: the battle Yes/No box's text palette and BG0 scroll, so it can tell the
+    # box is on screen and compare it with what was loaded.
+    "gMessageBox_Pal", "gBattle_BG0_Y", "gBattle_BG1_Y", "gBattle_BG2_Y",
     # ExchangeCornerPurchases.lua / MasterRankMuseum.lua: the scrollable prize list, the decoration
     # inventories, the contest's move-select task and the contest and painting screens.
     "ScrollableMultichoice_ProcessInput", "gDecorationInventories", "Task_HandleMoveSelectInput",
@@ -120,6 +131,7 @@ WANT = [
     "ViridianCity_School_EventScript_ChooseBlackboardTopic", "Task_HandleMultichoiceGridInput",
     # RelearnerLongLearnset.lua reads the relearner's list and its cursor.
     "sMoveRelearnerStruct", "sMoveRelearnerScrollState",
+    "Task_MoveRelearner_HandleInput", "Task_MoveRelearner_Giveup_Answer", "Task_MoveRelearner_LearnMove", "gRelearnMode",
     # HatchMetLocation.lua counts the turns an OHKO takes to see a traded Pokemon disobey.
     "gBattleTurnCounter",
     # ResortGorgeousRequest.lua reads a requested species' enabled bit, base form and dex number.

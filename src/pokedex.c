@@ -1,5 +1,6 @@
 #include "global.h"
 #include "player_outfit.h"
+#include "battle.h"
 #include "battle_main.h"
 #include "battle_script_commands.h"
 #include "bg.h"
@@ -4072,6 +4073,8 @@ u32 Pokedex_CreateCaughtMonSprite(enum Species species, s32 x, s32 y)
 
     SetMultiuseSpriteTemplateToPokemon(species, GetCatchingBattler());
     spriteId = CreateSprite(&gMultiuseSpriteTemplate, x, y, 0);
+    // The registration sprite becomes the caught battler shown back on the battle screen.
+    gBattlerSpriteIds[GetCatchingBattler()] = spriteId;
     gSprites[spriteId].oam.priority = 0;
     gSprites[spriteId].callback = SpriteCallbackDummy;
     return spriteId;

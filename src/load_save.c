@@ -390,6 +390,12 @@ void LoadObjectEvents(void)
         if (gObjectEvents[i].spriteId != 127)
             gObjectEvents[i].graphicsId &= 0xFF;
         gObjectEvents[i].spriteId = 0;
+        // Old saves may contain live objects for retired berry plots.
+        if (gObjectEvents[i].movementType == MOVEMENT_TYPE_BERRY_TREE_GROWTH
+         && (gObjectEvents[i].trainerRange_berryTreeId == BERRY_TREE_RETIRED_ROUTE1
+          || gObjectEvents[i].trainerRange_berryTreeId == BERRY_TREE_RETIRED_ROUTE5_WEST
+          || gObjectEvents[i].trainerRange_berryTreeId == BERRY_TREE_RETIRED_ROUTE5_EAST))
+            gObjectEvents[i].active = FALSE;
         // Try to restore saved inactive follower
         if (gObjectEvents[i].localId == OBJ_EVENT_ID_FOLLOWER &&
             !gObjectEvents[i].active &&

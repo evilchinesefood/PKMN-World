@@ -1,5 +1,10 @@
 Route24_Frlg_MapScripts::
+	map_script MAP_SCRIPT_ON_RETURN_TO_FIELD, Route24_OnReturnToField
 	.byte 0
+
+Route24_OnReturnToField:
+	callnative RestoreChangedBerryPlots
+	end
 
 Route24_EventScript_Rocket::
 	lock

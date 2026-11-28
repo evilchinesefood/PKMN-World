@@ -350,6 +350,17 @@ F.run(function()
     F.check("DexNav search started with R", searching,
       string.format("flag=%s ptr=%08X", tostring(flag(FLAG_SYS_DEXNAV_SEARCHING)), F.r32(S.sDexNavSearchDataPtr)))
     if searching then
+      -- The search HUD is either at the top or bottom of BG0. A matching
+      -- pair of corner entries checks both the tile allocation and palette.
+      local bg0cnt = F.r16(S.sGpuRegBuffer + 8)
+      local tilemap = 0x06000000 + ((bg0cnt >> 8) & 31) * 0x800
+      local framed = false
+      for _, row in ipairs({0, 15}) do
+        local top = tilemap + row * 32 * 2
+        if F.r16(top) == 0xD223 and F.r16(top + 29 * 2) == 0xD225 then framed = true end
+      end
+      F.check("DexNav draws the search HUD with its own frame and palette", framed)
+      F.shot("dexnav_search_hud")
       visit("DexNav search", nil, { windows = true, objects = true })
       F.check("DexNav: the search ended when the Start menu opened", not flag(FLAG_SYS_DEXNAV_SEARCHING) and F.r32(S.sDexNavSearchDataPtr) == 0,
         string.format("flag=%s ptr=%08X", tostring(flag(FLAG_SYS_DEXNAV_SEARCHING)), F.r32(S.sDexNavSearchDataPtr)))

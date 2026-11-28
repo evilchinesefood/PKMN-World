@@ -1,5 +1,10 @@
 Route13_Frlg_MapScripts::
+	map_script MAP_SCRIPT_ON_RETURN_TO_FIELD, Route13_OnReturnToField
 	.byte 0
+
+Route13_OnReturnToField:
+	callnative RestoreChangedBerryPlots
+	end
 
 Route13_EventScript_TrainerTips1::
 	msgbox Route13_Text_LookToLeftOfThatPost, MSGBOX_SIGN

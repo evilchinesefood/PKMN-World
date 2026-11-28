@@ -1,5 +1,10 @@
 Route11_Frlg_MapScripts::
+	map_script MAP_SCRIPT_ON_RETURN_TO_FIELD, Route11_OnReturnToField
 	.byte 0
+
+Route11_OnReturnToField:
+	callnative RestoreChangedBerryPlots
+	end
 
 Route11_EventScript_DiglettsCaveSign::
 	msgbox Route11_Text_DiglettsCave, MSGBOX_SIGN

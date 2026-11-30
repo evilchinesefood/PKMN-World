@@ -572,4 +572,10 @@
 // so holding it cannot tell his first talk from a repeat.
 #define FLAG_GOT_RADIO_TOWER_CARD_KEY               FLAG_JOHTO_SLICE(0x25f)
 
+// A fallen boulder stays off B1F and becomes a fixed stop on the B2F ice.
+#define FLAG_ICE_PATH_BOULDER_1_DROPPED             FLAG_JOHTO_SLICE(0x260)
+#define FLAG_ICE_PATH_BOULDER_2_DROPPED             FLAG_JOHTO_SLICE(0x261)
+#define FLAG_ICE_PATH_BOULDER_3_DROPPED             FLAG_JOHTO_SLICE(0x262)
+#define FLAG_ICE_PATH_BOULDER_4_DROPPED             FLAG_JOHTO_SLICE(0x263)
+
 #endif // GUARD_CONSTANTS_JOHTO_FLAGS_H

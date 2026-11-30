@@ -68,8 +68,8 @@
     },
     {
       "graphics_id": "OBJ_EVENT_GFX_ITEM_BALL",
-      "x": 26,
-      "y": 5,
+      "x": 7,
+      "y": 20,
       "elevation": 0,
       "movement_type": "MOVEMENT_TYPE_NONE",
       "movement_range_x": 0,
@@ -82,8 +82,8 @@
   ],
   "warp_events": [
     {
-      "x": 7,
-      "y": 21,
+      "x": 26,
+      "y": 6,
       "elevation": 0,
       "dest_map": "MAP_ICE_PATH_B1F",
       "dest_warp_id": "2"
@@ -96,11 +96,32 @@
       "dest_warp_id": "0"
     },
     {
-      "x": 16,
-      "y": 16,
+      "x": 12,
+      "y": 11,
       "elevation": 0,
       "dest_map": "MAP_ICE_PATH_B1F",
       "dest_warp_id": "4"
+    },
+    {
+      "x": 11,
+      "y": 19,
+      "elevation": 0,
+      "dest_map": "MAP_ICE_PATH_B1F",
+      "dest_warp_id": "5"
+    },
+    {
+      "x": 19,
+      "y": 6,
+      "elevation": 0,
+      "dest_map": "MAP_ICE_PATH_B1F",
+      "dest_warp_id": "6"
+    },
+    {
+      "x": 20,
+      "y": 19,
+      "elevation": 0,
+      "dest_map": "MAP_ICE_PATH_B1F",
+      "dest_warp_id": "7"
     }
   ],
   "coord_events": [

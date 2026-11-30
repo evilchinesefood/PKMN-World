@@ -1,9 +1,22 @@
 .set LOCALID_GOLDENROD_CITY_TRAIN_STATION_ATTENDANT, 1
 .set LOCALID_GOLDENROD_CITY_TRAIN_STATION_TRAIN, 7
+.set BLOCK_STATION_SIGNAL_GO, 0x400 | 0x3F9  @ Preserve the gate post's collision bits.
 
 GoldenrodCity_TrainStation_MapScripts::
+	map_script MAP_SCRIPT_ON_LOAD, GoldenrodCity_TrainStation_OnLoad
 	map_script MAP_SCRIPT_ON_FRAME_TABLE, GoldenrodCity_TrainStation_OnFrame
 	.byte 0
+
+GoldenrodCity_TrainStation_OnLoad::
+	goto_if_ge VAR_GOLDENROD_CITY_STATE, 10, GoldenrodCity_TrainStation_SetSignalsGo
+	checkitem ITEM_PASS
+	goto_if_eq VAR_RESULT, TRUE, GoldenrodCity_TrainStation_SetSignalsGo
+	end
+
+GoldenrodCity_TrainStation_SetSignalsGo:
+	setmetatile 15, 20, BLOCK_STATION_SIGNAL_GO, FALSE
+	setmetatile 17, 20, BLOCK_STATION_SIGNAL_GO, FALSE
+	end
 
 GoldenrodCity_TrainStation_OnFrame::
 	map_script_2 VAR_TRAIN, 1, GoldenrodCity_TrainStation_EventScript_ExitTrain
@@ -30,6 +43,8 @@ GoldenrodCity_TrainStation_EventScript_Attendant2::
 
 
 GoldenrodCity_TrainStation_EventScript_BoardTrain::
+	msgbox GoldenrodMagnetTrainStation_Text_BoardForHub, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, GoldenrodCity_TrainStation_EventScript_Stay
 	callnative RegionalTravel_ScrCaptureDeparture
 	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_RegionalDepartureRefused
 	msgbox GoldenrodMagnetTrainStation_Text_OfficerRightThisWay, MSGBOX_DEFAULT
@@ -66,6 +81,11 @@ GoldenrodCity_TrainStation_EventScript_BoardTrain::
 	delay 60
 	warp MAP_REGION_HUB, 0
 	waitstate
+	end
+
+GoldenrodCity_TrainStation_EventScript_Stay:
+	closemessage
+	release
 	end
 
 GoldenrodCity_TrainStation_EventScript_ExitTrain::
@@ -339,6 +359,10 @@ GoldenrodMagnetTrainStation_Text_OfficerTrainHasntComeIn:
     .string "I know! I'll carry the passengers\n"
     .string "on my back!\p"
     .string "That won't work.$"
+
+GoldenrodMagnetTrainStation_Text_BoardForHub:
+	.string "Board the MAGNET TRAIN to the\n"
+	.string "WORLD TRANSIT HUB?$"
 
 GoldenrodMagnetTrainStation_Text_OfficerRightThisWay:
     .string "May I see your rail PASS, please?\p"

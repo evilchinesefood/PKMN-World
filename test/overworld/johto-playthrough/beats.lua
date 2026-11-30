@@ -471,12 +471,11 @@ return function(F, N, C, log)
     assert(N.travel('IcePath_1F'), 'Route 44 to the Ice Path door')
   end, function() return at('IcePath_1F') end)
 
-  -- 1F west -> B1F, where the puzzle-skip sign (10,21) warps to (15,12) beside the hole at (16,12).
+  -- The B1F sign explains Strength and offers to take the player to the central B2F ladder.
   beat('ice_path_b1f', function()
     fieldMoves()
     assert(N.travel('IcePath_B1F'))
-    assert(N.talkFrom(9, 21, 4))          -- "skip this puzzle?" -> yes
-    assert(N.takeWarp(16, 12))            -- fall to B2F (16,16)
+    assert(N.talkFrom(8, 19, 2))          -- accept the skip to B2F (16,16)
   end, function() return at('IcePath_B2F') end)
 
   beat('ice_path_lower', function()

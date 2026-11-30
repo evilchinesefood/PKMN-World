@@ -87,9 +87,6 @@ REVIEWED = {
     "sEeveeOtName": "Bill's Eevee in Goldenrod, as in pokemonHnS",
     "sText_Steven": "the Lilycove Fan Club's trainer names",
     "src/map_name_popup.c:GetPopUpMapName:CELADON DEPT": "the popup of Kanto's Celadon Dept. Store maps",
-    "sText_TrainerCardHoenn": "badge page labels; the card's page is the region whose badges it shows",
-    "sText_TrainerCardJohto": "badge page labels; the card's page is the region whose badges it shows",
-    "sText_TrainerCardKanto": "badge page labels; the card's page is the region whose badges it shows",
 }
 
 # Files whose every string is shown by one region only, or is not narration.

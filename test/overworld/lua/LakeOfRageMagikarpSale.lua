@@ -124,7 +124,7 @@ local function inPartyMenu() return F.cb2() == (S.CB2_UpdatePartyMenu & ~1) end
 local function scriptDone() return F.r8(S.sGlobalScriptContextStatus) == CONTEXT_SHUTDOWN end
 
 -- Talk to the fisherman, answer Yes, pick party slot `slot`, then clear every message.
-local function sell(slot, tag)
+local function sell(slot, tag, declineOffer)
   if not F.leg(FISHER_APPROACH[1], FISHER_APPROACH[2]) then F.check(tag .. ": reached the fisherman", false); return end
   F.face("Up"); F.press("A", 2); F.idle(40)
   local picked = false
@@ -139,6 +139,7 @@ local function sell(slot, tag)
       picked = F.rs8(S.gPartyMenu + PARTY_MENU_SLOT) == slot
       F.press("A", 2); F.idle(90)
       F.shot(tag:gsub("%W", "_") .. "_answer")
+      if declineOffer then F.press("Down", 2); F.idle(15); F.press("A", 2); F.idle(50) end
     elseif F.ow() and scriptDone() then
       break
     else
@@ -186,6 +187,9 @@ F.run(function()
     F.check(tag .. ": setup", giveMon(SPECIES_MAGIKARP, 20) and giveEgg(SPECIES_BULBASAUR)
       and giveMon(SPECIES_BULBASAUR, 20) and count() == 3)
     local money = F.money()
+    local personality = F.r32(party(0))
+    sell(0, "decline regular offer", true)
+    F.check("declining 2,000 keeps the same Magikarp and money", F.r32(party(0)) == personality and count() == 3 and F.money() == money)
     sell(0, tag)
     F.check(tag .. ": the Magikarp was sold", count() == 2 and not hasMagikarp(), string.format("count=%d", count()))
     F.check(tag .. ": 2,000 was paid", F.money() == money + 2000, string.format("%d -> %d", money, F.money()))
@@ -204,6 +208,16 @@ F.run(function()
     F.check(tag .. ": the Magikarp was sold", count() == 2, string.format("count=%d", count()))
     F.check(tag .. ": its letter was freed", F.r16(mail(0) + 32) == 0, "mail[0].itemId=" .. F.r16(mail(0) + 32))
     F.check(tag .. ": 2,000 was paid", F.money() == money + 2000, string.format("%d -> %d", money, F.money()))
+  end
+
+  do
+    clearParty()
+    F.check("premium sale setup", giveMon(SPECIES_MAGIKARP, 100) and giveMon(SPECIES_BULBASAUR, 20))
+    local money, personality = F.money(), F.r32(party(0))
+    sell(0, "decline premium offer", true)
+    F.check("declining 100,000 keeps the same Magikarp and money", count() == 2 and F.r32(party(0)) == personality and F.money() == money)
+    sell(0, "accept premium offer")
+    F.check("premium sale removes one Magikarp and pays 100,000", count() == 1 and not hasMagikarp() and F.money() == money + 100000)
   end
 
   F.check("no crash", not F.reportCrash("end"))

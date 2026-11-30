@@ -479,9 +479,9 @@ F.run(function()
   F.shot("vermilion_pier")
 
   if inCity then
-    -- Leave the ferry branch, cross the deck, and climb the ramp to the city.
-    F.check("C: the landing tile connects to the city on foot",
-      F.route({ { 34, 30 }, { 36, 30 }, { 36, 19 } }, "upThePier"))
+    -- Use the eastern plank lane where the old timber barrier narrowed the ramp.
+    F.check("C: the full width of the bridge connects the ferry landing to town",
+      F.route({ { 34, 30 }, { 37, 30 }, { 37, 25 }, { 36, 25 }, { 36, 19 } }, "upThePier"))
     F.check("C: walked back down to the berth",
       F.route({ { 36, 30 }, { 24, 30 }, { 24, 32 } }, "downThePier"))
     -- The pier sailor is at (24,33), directly south. VAR_MAP_SCENE_VERMILION_CITY is 0 on this

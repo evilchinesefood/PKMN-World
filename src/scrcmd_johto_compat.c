@@ -12,6 +12,7 @@
 #include "move.h"
 #include "daycare.h"
 #include "mail.h"
+#include "money.h"
 #include "international_string_util.h"
 #include "constants/characters.h"
 #include "constants/johto_compat.h"
@@ -542,49 +543,50 @@ void ScrCmd_setwildbattleshiny_Compat(struct ScriptContext *ctx)
     SetMonData(&gParties[B_TRAINER_OPPONENT_A][0], MON_DATA_IS_SHINY, &isShiny);
 }
 
-// HnS `removegenericmon <species>` (Lake of Rage Magikarp-length house): removes the party
-// mon at slot VAR_0x8004 if it matches <species>, reporting via gSpecialVar_Result. Ported
-// from HnS scrcmd.c; MON_SATISFACTORY/MON_UNSATISFACTORY/MON_LAST_HEALTHY are the result codes
-// (2/1/3, include/constants/johto_compat_ids.h) inlined since the target lacks those constants.
-// It keeps the rules every other removal follows (the PC, removenamedmon): an Egg is not its
-// species, the last healthy non-Egg party member stays, and a Mail holder's letter is freed.
+static u16 AppraisePartyMon(u16 slot, u16 targetSpecies)
+{
+    if (slot >= PARTY_SIZE)
+        return FALSE;
+
+    struct Pokemon *mon = &gPlayerParty[slot];
+    u16 species = GetMonData(mon, MON_DATA_SPECIES_OR_EGG, NULL);
+    if (species == SPECIES_NONE || species != targetSpecies)
+        return FALSE;
+    if (CountPartyAliveNonEggMonsExcept(slot) == 0)
+        return MON_LAST_HEALTHY;
+    if (species == SPECIES_MAGIKARP && GetMonData(mon, MON_DATA_LEVEL, NULL) == 100)
+        return MON_SATISFACTORY;
+    return MON_UNSATISFACTORY;
+}
+
+void LakeOfRage_AppraiseMagikarp(struct ScriptContext *ctx)
+{
+    u32 quote = AppraisePartyMon(gSpecialVar_0x8004, SPECIES_MAGIKARP);
+    gSpecialVar_Result = quote;
+    if (quote == MON_SATISFACTORY || quote == MON_UNSATISFACTORY)
+    {
+        u32 price = quote == MON_SATISFACTORY ? MAGIKARP_PREMIUM_PRICE : MAGIKARP_REGULAR_PRICE;
+        u32 balance = GetMoney(&gSaveBlock1Ptr->money);
+        u32 space = MAX_MONEY - min(balance, MAX_MONEY);
+        if (space < price)
+        {
+            ConvertIntToDecimalStringN(gStringVar1, space, STR_CONV_MODE_LEFT_ALIGN, MAX_MONEY_DIGITS);
+            gSpecialVar_Result = MON_OFFER_WALLET_LIMIT;
+        }
+    }
+}
+
 void ScrCmd_removegenericmon_Compat(struct ScriptContext *ctx)
 {
-    u16 targetSpecies = ScriptReadHalfword(ctx);
-    u8 monIndex = VarGet(VAR_0x8004);
-    u32 result;
-
-    if (monIndex >= PARTY_SIZE)
+    u16 slot = gSpecialVar_0x8004;
+    gSpecialVar_Result = AppraisePartyMon(slot, ScriptReadHalfword(ctx));
+    if (gSpecialVar_Result == MON_SATISFACTORY || gSpecialVar_Result == MON_UNSATISFACTORY)
     {
-        gSpecialVar_Result = FALSE;
-        return;
+        TakeMailFromMon(&gPlayerParty[slot]);
+        ZeroMonData(&gPlayerParty[slot]);
+        CompactPartySlots();
+        CalculatePlayerPartyCount();
     }
-
-    struct Pokemon *mon = &gPlayerParty[monIndex];
-    u16 species = GetMonData(mon, MON_DATA_SPECIES_OR_EGG, NULL);
-
-    if (species == SPECIES_NONE || species != targetSpecies)
-    {
-        gSpecialVar_Result = FALSE;
-        return;
-    }
-
-    if (CountPartyAliveNonEggMonsExcept(monIndex) == 0)
-    {
-        gSpecialVar_Result = 3; // MON_LAST_HEALTHY
-        return;
-    }
-
-    if (species == SPECIES_MAGIKARP && GetMonData(mon, MON_DATA_LEVEL, NULL) == 100)
-        result = 2; // MON_SATISFACTORY
-    else
-        result = 1; // MON_UNSATISFACTORY
-
-    TakeMailFromMon(mon);
-    ZeroMonData(mon);
-    CompactPartySlots();
-    CalculatePlayerPartyCount(); // CompactPartySlots does not maintain the count
-    gSpecialVar_Result = result;
 }
 
 // === Safari Zone area (region merge) ===

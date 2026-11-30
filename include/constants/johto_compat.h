@@ -1,6 +1,14 @@
 #ifndef GUARD_CONSTANTS_JOHTO_COMPAT_H
 #define GUARD_CONSTANTS_JOHTO_COMPAT_H
 
+#define MON_UNSATISFACTORY   1
+#define MON_SATISFACTORY     2
+#define MON_LAST_HEALTHY     3  // removegenericmon refused: no other healthy non-Egg party member
+
+#define MON_OFFER_WALLET_LIMIT 4
+#define MAGIKARP_REGULAR_PRICE 2000
+#define MAGIKARP_PREMIUM_PRICE 100000
+
 // Region merge (Johto port): aliases for HnS symbols the expansion lacks, mapped to
 // the nearest target equivalents so Johto scripts link. Cosmetic remaps (movement
 // labels, multichoice) — refine in the Stage-4 content pass.

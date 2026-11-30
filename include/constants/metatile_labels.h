@@ -122,6 +122,9 @@
 #define METATILE_BuildingFrlg_PCOn   0x063
 
 // gTileset_Cave
+// Nine resident clues in wild encounter table order, starting with Zubat.
+#define METATILE_Cave_AlteringCaveFirstClue             0x39E
+#define METATILE_RockTunnel_AlteringCaveFirstClue       0x318
 #define METATILE_Cave_CrackedFloor                       0x22F
 #define METATILE_Cave_CrackedFloor_Hole                  0x206
 #define METATILE_Cave_EntranceCover                      0x229

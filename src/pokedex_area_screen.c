@@ -535,7 +535,7 @@ static bool8 MapHasSpecies(const struct WildEncounterTypes *encounterTypes, u32 
     const struct WildEncounterTypes *fallback = &encounterTypes[OW_TIME_OF_DAY_FALLBACK];
 
     // If this is a header for Altering Cave, skip it if it's not the current Altering Cave encounter set
-    if (headerSectionId == MAPSEC_ALTERING_CAVE)
+    if (headerSectionId == MAPSEC_ALTERING_CAVE || headerSectionId == MAPSEC_ALTERING_CAVE_FRLG)
     {
         sPokedexAreaScreen->alteringCaveCounter++;
         if (sPokedexAreaScreen->alteringCaveCounter != sPokedexAreaScreen->alteringCaveId + 1)

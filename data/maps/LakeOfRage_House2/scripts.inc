@@ -22,6 +22,8 @@ LakeOfRage_House2_EventScript_FisherFirstMeeting::
 LakeOfRage_House2_EventScript_FisherAfterRockets::
 	goto_if_eq VAR_LAKE_OF_RAGE_FISHERMAN, 2, LakeOfRage_House2_EventScript_FisherAnotherMagikarp
 	msgbox LakeOfRage_House2_Text_WorldsLargest, MSGBOX_DEFAULT
+
+LakeOfRage_House2_EventScript_FisherAnotherMagikarp::
 	msgbox LakeOfRage_House2_Text_ForMe, MSGBOX_YESNO
 	goto_if_eq VAR_RESULT, FALSE, LakeOfRage_House2_EventScript_FisherNo
 	getpartysize
@@ -30,13 +32,28 @@ LakeOfRage_House2_EventScript_FisherAfterRockets::
 	waitstate
 	lock
 	showmoneybox 0, 0
-	copyvar VAR_0x800A, VAR_0x8004
 	goto_if_eq VAR_0x8004, PARTY_NOTHING_CHOSEN, LakeOfRage_House2_EventScript_FisherNoMoneyBox
-	removegenericmon SPECIES_MAGIKARP
+	callnative LakeOfRage_AppraiseMagikarp
 	goto_if_eq VAR_RESULT, FALSE, LakeOfRage_House2_EventScript_FisherNotMagikarp
 	goto_if_eq VAR_RESULT, MON_LAST_HEALTHY, LakeOfRage_House2_EventScript_FisherLastHealthy
+	goto_if_eq VAR_RESULT, MON_OFFER_WALLET_LIMIT, LakeOfRage_House2_EventScript_WalletLimit
+	goto_if_eq VAR_RESULT, MON_SATISFACTORY, LakeOfRage_House2_EventScript_PremiumOffer
+	msgbox LakeOfRage_House2_Text_RegularOffer, MSGBOX_YESNO
+	goto LakeOfRage_House2_EventScript_ConfirmSale
+
+LakeOfRage_House2_EventScript_WalletLimit::
+	msgbox LakeOfRage_House2_Text_WalletLimit, MSGBOX_YESNO
+	goto LakeOfRage_House2_EventScript_ConfirmSale
+
+LakeOfRage_House2_EventScript_PremiumOffer::
+	msgbox LakeOfRage_House2_Text_PremiumOffer, MSGBOX_YESNO
+
+LakeOfRage_House2_EventScript_ConfirmSale::
+	goto_if_eq VAR_RESULT, NO, LakeOfRage_House2_EventScript_FisherNoMoneyBox
+	removegenericmon SPECIES_MAGIKARP
 	goto_if_eq VAR_RESULT, MON_SATISFACTORY, LakeOfRage_House2_EventScript_FisherSatisfied
 	goto_if_eq VAR_RESULT, MON_UNSATISFACTORY, LakeOfRage_House2_EventScript_FisherSmallMagikarp
+	goto LakeOfRage_House2_EventScript_FisherNoMoneyBox
 
 LakeOfRage_House2_EventScript_FisherNo::
 	msgbox LakeOfRage_House2_Text_Refused, MSGBOX_DEFAULT
@@ -68,7 +85,7 @@ LakeOfRage_House2_EventScript_FisherNotMagikarp::
 LakeOfRage_House2_EventScript_FisherSmallMagikarp::
 	setvar VAR_LAKE_OF_RAGE_FISHERMAN, 2
 	msgbox LakeOfRage_House2_Text_TooShort, MSGBOX_DEFAULT
-	addmoney 2000
+	addmoney MAGIKARP_REGULAR_PRICE
 	updatemoneybox
 	playse SE_SHOP
 	waitse
@@ -76,23 +93,6 @@ LakeOfRage_House2_EventScript_FisherSmallMagikarp::
 	closemessage
 	release
 	end
-
-LakeOfRage_House2_EventScript_FisherAnotherMagikarp::
-	msgbox LakeOfRage_House2_Text_ForMe, MSGBOX_YESNO
-	goto_if_eq VAR_RESULT, FALSE, LakeOfRage_House2_EventScript_FisherNo
-	getpartysize
-	goto_if_eq VAR_RESULT, 1, LakeOfRage_House2_EventScript_LastMon
-	special ChoosePartyMon
-	waitstate
-	lock
-	showmoneybox 0, 0
-	copyvar VAR_0x800A, VAR_0x8004
-	goto_if_eq VAR_0x8004, PARTY_NOTHING_CHOSEN, LakeOfRage_House2_EventScript_FisherNoMoneyBox
-	removegenericmon SPECIES_MAGIKARP
-	goto_if_eq VAR_RESULT, FALSE, LakeOfRage_House2_EventScript_FisherNotMagikarp
-	goto_if_eq VAR_RESULT, MON_LAST_HEALTHY, LakeOfRage_House2_EventScript_FisherLastHealthy
-	goto_if_eq VAR_RESULT, MON_SATISFACTORY, LakeOfRage_House2_EventScript_FisherSatisfied
-	goto_if_eq VAR_RESULT, MON_UNSATISFACTORY, LakeOfRage_House2_EventScript_FisherSmallMagikarp
 
 LakeOfRage_House2_EventScript_LastMon::
 	msgbox LakeOfRage_House2_Text_LastMon, MSGBOX_DEFAULT
@@ -103,7 +103,7 @@ LakeOfRage_House2_EventScript_LastMon::
 LakeOfRage_House2_EventScript_FisherSatisfied::
 	setvar VAR_LAKE_OF_RAGE_FISHERMAN, 2
 	msgbox LakeOfRage_House2_Text_BigPayout, MSGBOX_DEFAULT
-	addmoney 100000
+	addmoney MAGIKARP_PREMIUM_PRICE
 	updatemoneybox
 	playse SE_SHOP
 	waitse
@@ -162,3 +162,15 @@ LakeOfRage_House2_Text_NotMagikarp:
 LakeOfRage_House2_Text_Refused:
     .string "Oh… So you didn't get one good\n"
     .string "enough to show me? Maybe next time.$"
+
+LakeOfRage_House2_Text_RegularOffer:
+	.string "Sell this MAGIKARP for ¥2,000?\n"
+	.string "It will leave your party.$"
+
+LakeOfRage_House2_Text_PremiumOffer:
+	.string "Sell this MAGIKARP for ¥100,000?\n"
+	.string "It will leave your party.$"
+
+LakeOfRage_House2_Text_WalletLimit:
+	.string "Your wallet can fit ¥{STR_VAR_1}.\n"
+	.string "Sell this MAGIKARP anyway?$"

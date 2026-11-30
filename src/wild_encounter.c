@@ -460,8 +460,8 @@ u16 GetCurrentMapWildMonHeaderId(void)
              && !FlagGet(FLAG_SYS_UNLOCKED_TANOBY_RUINS))
                 return HEADER_NONE;
 
-            if (gSaveBlock1Ptr->location.mapGroup == MAP_GROUP(MAP_ALTERING_CAVE) &&
-                gSaveBlock1Ptr->location.mapNum == MAP_NUM(MAP_ALTERING_CAVE))
+            if ((wildHeader->mapGroup == MAP_GROUP(MAP_ALTERING_CAVE) && wildHeader->mapNum == MAP_NUM(MAP_ALTERING_CAVE))
+             || (wildHeader->mapGroup == MAP_GROUP(MAP_SIX_ISLAND_ALTERING_CAVE) && wildHeader->mapNum == MAP_NUM(MAP_SIX_ISLAND_ALTERING_CAVE)))
             {
                 u16 alteringCaveId = VarGet(VAR_ALTERING_CAVE_WILD_SET);
                 if (alteringCaveId >= NUM_ALTERING_CAVE_TABLES)

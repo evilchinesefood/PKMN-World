@@ -9,7 +9,7 @@ local labs = {
   {name = "Oak",   group = 38, map = 3, left = 1,  row = 5, display = 1,  idle = 0x2B3, lit = 0x32F},
   {name = "Elm",   group = 76, map = 0, left = 1,  row = 2, display = 1,  idle = 0x2DC, lit = 0x358},
   {name = "Birch", group = 1,  map = 4, left = 10, row = 7, display = 10, idle = 0x21C, lit = 0x29E},
-  {name = "Alph",  group = 79, map = 3, left = 8,  row = 2, display = 9,  idle = 0x2B4, lit = 0x359},
+  {name = "Alph",  group = 79, map = 3, left = 8,  row = 2, display = 8,  idle = 0x2B3, lit = 0x359},
 }
 
 local function free()

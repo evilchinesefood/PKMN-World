@@ -10,7 +10,7 @@ RuinsOfAlph_Lab_OnLoad:
 	end
 
 RuinsOfAlph_Lab_LightHealingMachine:
-	setmetatile 9, 2, METATILE_HouseLab_AlphHealerLit, TRUE
+	setmetatile 8, 2, METATILE_HouseLab_AlphHealerLit, TRUE
 	return
 
 RuinsOfAlph_Lab_OnTransition:

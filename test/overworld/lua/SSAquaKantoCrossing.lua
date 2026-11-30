@@ -473,23 +473,15 @@ F.run(function()
   F.idle(60)
   local cx, cy = F.pos()
   F.check("C: terminal door reaches VERMILION CITY", inCity, ("grp=%d map=%d"):format(F.grp(), F.mapn()))
-  -- Issue #68 moved warp 10 off the inert plank at (24,32) and onto a real door:
-  -- METATILE_VermilionCity_Door at (26,29), the front of the port building now standing on the
-  -- pier's north edge. That makes the exit a door animation — Task_ExitDoor puts the player on
-  -- the door tile and walks them one step SOUTH — so the landing tile is the apron below it.
-  F.check("C: landed on the port apron at (26,30)", inCity and cx == 26 and cy == 30,
+  -- The indoor north exit lands on the eastern pier's south-arrow warp.
+  F.check("C: landed on the eastern ferry landing at (34,32)", inCity and cx == 34 and cy == 32,
     ("(%d,%d)"):format(cx, cy))
   F.shot("vermilion_pier")
 
   if inCity then
-    -- The landing tile has to be part of the CITY, not an island, and the walk has to leave the
-    -- pier to prove it: east along the deck to the foot of the ramp at x=36, up the ramp and off
-    -- the quay onto grass at (36,19). That route is also the invariant the blockdata edit rests
-    -- on — the terminal narrows the deck to the single row y=30 across x=25..28, so this is the
-    -- only lane left between the ramp and the S.S.ANNE walkway, and a stamp one row lower would
-    -- have severed the harbour from the city with nothing else noticing.
-    F.check("C: the landing tile connects to the city on foot",
-      F.route({ { 36, 30 }, { 36, 19 } }, "upThePier"))
+    -- Use the eastern plank lane where the old timber barrier narrowed the ramp.
+    F.check("C: the full width of the bridge connects the ferry landing to town",
+      F.route({ { 34, 30 }, { 37, 30 }, { 37, 25 }, { 36, 25 }, { 36, 19 } }, "upThePier"))
     F.check("C: walked back down to the berth",
       F.route({ { 36, 30 }, { 24, 30 }, { 24, 32 } }, "downThePier"))
     -- The pier sailor is at (24,33), directly south. VAR_MAP_SCENE_VERMILION_CITY is 0 on this
@@ -518,12 +510,10 @@ F.run(function()
     F.check("C: the pier sailor still answers (a box opened)", talked)
     F.check("C: and hands control back rather than dead-ending", freed)
 
-    -- The headline of #68: the door is two-way. Walk back to the apron and north into it. Two
-    -- waypoints, not one: route() is a greedy x-then-y walk, so leaving the berth eastwards first
-    -- would try (25,32), which is elevation-1 water beside the walkway — the step is refused, so
-    -- leg() reports BLOCKED rather than the player swimming off. Climb the walkway, then go east.
-    F.check("C: walked back to the port door", F.route({ { 24, 30 }, { 26, 30 } }, "toCityPortDoor"))
-    F.step("Up")
+    -- Stay on the deck until the branch, then walk south to its arrow.
+    F.check("C: walked back to the ferry landing",
+      F.route({ { 24, 30 }, { 34, 30 }, { 34, 32 } }, "toCityPortDoor"))
+    F.step("Down")
     local backInside = false
     for _ = 1, 400 do
       if F.grp() == GRP_VERM_INDOOR and F.mapn() == MAP_VERM_PORT then backInside = true; break end
@@ -658,11 +648,7 @@ F.run(function()
   F.check("G: debug party published a count", F.r8(S.gPartiesCount) > 0,
     "count=" .. F.r8(S.gPartiesCount))
 
-  -- The debug warp lands in the CITY, not the terminal, and the terminal is entered on foot.
-  -- This used to be F.warpTo(GRP_VERM_INDOOR, MAP_VERM_PORT, warp 0) — a stand-in for the door
-  -- issue #68 added, and the only way back in while the terminal was arrival-only. Warp 10 IS
-  -- that door now, so the warp puts the player on the apron in front of it and the rest is walked.
-  --
+  -- Warp to the same outdoor landing used by the terminal's exit, then enter on foot.
   -- ★ The warp-id spinner is NOT three digits, unlike the group and map ones above it.
   -- DebugAction_Util_Warp_SelectWarp (src/debug.c) handles only DPAD_UP/DOWN and never touches
   -- tDigit, so Left/Right are dead keys there and every Up is worth exactly 1 (clamped at 10).
@@ -670,19 +656,17 @@ F.run(function()
   -- and warpTo() cannot catch that, because its success test is group+map only and warp 1 is on
   -- the same map. Hence (0,0,10), and hence the landing tile is asserted below rather than trusted.
   local onPier = F.warpTo(0, 3, 7, 0, 0, 5, 0, 0, 10, GRP_KANTO_TOWNS, MAP_VERM_CITY, "vermpier")
-  F.idle(90)  -- warp 10 is a door, so let Task_ExitDoor finish walking the player out first
+  F.idle(90)
   local gx, gy = F.pos()
-  F.check("G: back on the VERMILION port apron at (26,30)", onPier and gx == 26 and gy == 30,
+  F.check("G: back on the VERMILION ferry landing at (34,32)", onPier and gx == 34 and gy == 32,
     ("(%d,%d)"):format(gx, gy))
   local atPort = false
-  if onPier and gx == 26 and gy == 30 then
-    -- The follower spawns hidden under the player and emerges on the first step. Step SIDEWAYS
-    -- here: the apron's south neighbour (26,31) is the pier's water lip and its north neighbour
-    -- is the door itself, so a vertical step is either a no-op or an early warp.
-    F.step("Left")
-    F.check("G: the follower is out", followerOut(), describeFollower())
-    F.check("G: walked back to the port door", F.route({ { 26, 30 } }, "toPortDoorG"))
+  if onPier and gx == 34 and gy == 32 then
+    -- Step up the ferry branch to reveal the follower before re-entering.
     F.step("Up")
+    F.check("G: the follower is out", followerOut(), describeFollower())
+    F.check("G: walked back to the ferry landing", F.route({ { 34, 32 } }, "toPortDoorG"))
+    F.step("Down")
     for _ = 1, 400 do
       if F.grp() == GRP_VERM_INDOOR and F.mapn() == MAP_VERM_PORT then atPort = true; break end
       F.idle(10)

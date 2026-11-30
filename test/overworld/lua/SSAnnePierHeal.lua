@@ -204,11 +204,26 @@ local function departure()
   F.check("departure scene does not heal",hp()==1,string.format("hp=%d/%d",hp(),maxHp()))
 end
 
+-- Walk with only the D-pad. A dialogue or an active gangway blocks this round trip.
+local function revisitHarbor()
+  F.press("Down", 360)
+  F.idle(45)
+  local x, y = F.pos()
+  local atPierEnd = mapIs(SS_ANNE_EXTERIOR[1], SS_ANNE_EXTERIOR[2]) and x == 32 and y == 14
+  F.check("walk from town to the end of the empty pier", atPierEnd, where())
+  F.shot("empty_harbor")
+  F.press("Up", 300)
+  F.idle(45)
+  local returned = atPierEnd and mapIs(VERMILION[1], VERMILION[2]) and getVar(VAR_MAP_SCENE_VERMILION_CITY) == 3
+  F.check("walk back into Vermilion after departure", returned, where())
+end
+
 F.run(function()
   local ok=setup()
   F.check("setup has a Hub Pass, an S.S. Ticket and one Pokemon",ok,where())
   if not ok then F.finish();return end
   boarding()
   departure()
+  revisitHarbor()
   F.finish()
 end)

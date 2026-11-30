@@ -5,35 +5,51 @@ CinnabarIsland_Frlg_MapScripts::
 
 CinnabarIsland_OnTransition::
 	setworldmapflag FLAG_WORLD_MAP_CINNABAR_ISLAND
+	call CinnabarIsland_EventScript_UpdateMooredBoat
 	call CinnabarIsland_EventScript_CheckUnlockGym
 	call_if_eq VAR_MAP_SCENE_CINNABAR_ISLAND, 1, CinnabarIsland_EventScript_ReadyObjectsSailToOneIsland
 	call_if_eq VAR_MAP_SCENE_CINNABAR_ISLAND, 3, CinnabarIsland_EventScript_ReadyObjectsReturnFromSeviiIslands
 	call_if_eq VAR_MAP_SCENE_CINNABAR_ISLAND_2, 1, CinnabarIsland_EventScript_ReadyObjectsSailToOneIslandFromPokeCenter
 	end
 
+@ Bill summons this boat himself during the first pickup. Both shore maps
+@ use the pass in the bag to restore the berth on later visits.
+CinnabarIsland_EventScript_UpdateMooredBoat::
+	setflag FLAG_HIDE_CINNABAR_SEAGALLOP
+	goto_if_eq VAR_MAP_SCENE_CINNABAR_ISLAND, 1, CinnabarIsland_EventScript_FinishBoatCheck
+	goto_if_eq VAR_MAP_SCENE_CINNABAR_ISLAND_2, 1, CinnabarIsland_EventScript_FinishBoatCheck
+	checkitem ITEM_TRI_PASS
+	goto_if_eq VAR_RESULT, TRUE, CinnabarIsland_EventScript_ShowMooredBoat
+	checkitem ITEM_RAINBOW_PASS
+	goto_if_eq VAR_RESULT, FALSE, CinnabarIsland_EventScript_FinishBoatCheck
+CinnabarIsland_EventScript_ShowMooredBoat::
+	clearflag FLAG_HIDE_CINNABAR_SEAGALLOP
+CinnabarIsland_EventScript_FinishBoatCheck::
+	return
+
 CinnabarIsland_EventScript_ReadyObjectsSailToOneIslandFromPokeCenter::
 	savebgm MUS_RG_FOLLOW_ME
 	setflag FLAG_TEMP_2
 	setobjectxyperm LOCALID_CINNABAR_BILL, 15, 12
 	setobjectmovementtype LOCALID_CINNABAR_BILL, MOVEMENT_TYPE_FACE_LEFT
-	setobjectxyperm LOCALID_CINNABAR_SEAGALLOP, 30, 12
+	setobjectxyperm LOCALID_CINNABAR_SEAGALLOP, 30, 8
 	return
 
 CinnabarIsland_EventScript_ReadyObjectsSailToOneIsland::
 	getplayerxy VAR_0x8004, VAR_0x8005
-	goto_if_ge VAR_0x8004, 18, CinnabarIsland_EventScript_MoveSeagallopDown
+	goto_if_ge VAR_0x8004, 18, CinnabarIsland_EventScript_StageIncomingBoat
 	setflag FLAG_TEMP_2
 	setobjectxyperm LOCALID_CINNABAR_BILL, 18, 12
 	setobjectmovementtype LOCALID_CINNABAR_BILL, MOVEMENT_TYPE_FACE_UP
-	setobjectxyperm LOCALID_CINNABAR_SEAGALLOP, 30, 12
+	setobjectxyperm LOCALID_CINNABAR_SEAGALLOP, 30, 8
 	return
 
-CinnabarIsland_EventScript_MoveSeagallopDown::
+CinnabarIsland_EventScript_StageIncomingBoat::
 	setobjectxyperm LOCALID_CINNABAR_SEAGALLOP, 30, 8
 	return
 
 CinnabarIsland_EventScript_ReadyObjectsReturnFromSeviiIslands::
-	setobjectxyperm LOCALID_CINNABAR_BILL, 21, 8
+	setobjectxyperm LOCALID_CINNABAR_BILL, 23, 10
 	setobjectmovementtype LOCALID_CINNABAR_BILL, MOVEMENT_TYPE_FACE_UP
 	return
 
@@ -77,12 +93,12 @@ CinnabarIsland_EventScript_ReturnFromSeviiIslands::
 	end
 
 CinnabarIsland_Movement_BillExit::
+	walk_left
+	walk_left
 	walk_down
 	walk_down
-	walk_down
-	walk_down
-	walk_down
-	walk_down
+	walk_left
+	walk_left
 	step_end
 
 CinnabarIsland_EventScript_BillScene::
@@ -140,6 +156,8 @@ CinnabarIsland_EventScript_DeclineSailToOneIsland::
 	removeobject LOCALID_CINNABAR_BILL
 	setvar VAR_MAP_SCENE_CINNABAR_ISLAND, 2
 	clearflag FLAG_HIDE_CINNABAR_POKECENTER_BILL
+	setobjectxyperm LOCALID_CINNABAR_SEAGALLOP, 25, 8
+	call CinnabarIsland_EventScript_UpdateMooredBoat
 	releaseall
 	end
 
@@ -189,14 +207,16 @@ CinnabarIsland_Movement_BillReEnterPokeCenter::
 
 @ Can be triggered outside, or after talking to Bill in the poke center
 CinnabarIsland_EventScript_SailToOneIsland::
-	call_if_set FLAG_TEMP_2, CinnabarIsland_EventScript_ApproachShore
+	call_if_unset FLAG_TEMP_2, CinnabarIsland_EventScript_ApproachDockFromGym
+	call_if_set FLAG_TEMP_2, CinnabarIsland_EventScript_ApproachDockFromPokeCenter
 	addobject LOCALID_CINNABAR_SEAGALLOP
-	call_if_unset FLAG_TEMP_2, CinnabarIsland_EventScript_BoatArrive
-	call_if_set FLAG_TEMP_2, CinnabarIsland_EventScript_BoatArriveExitedPokeCenter
+	applymovement LOCALID_CINNABAR_SEAGALLOP, CinnabarIsland_Movement_BoatArrive
+	waitmovement 0
 	msgbox CinnabarIsland_Text_MyPalsBoatArrived
 	closemessage
-	call_if_unset FLAG_TEMP_2, CinnabarIsland_EventScript_BoardBoat
-	call_if_set FLAG_TEMP_2, CinnabarIsland_EventScript_BoardBoatExitedPokeCenter
+	applymovement LOCALID_CINNABAR_BILL, CinnabarIsland_Movement_BillBoardBoat
+	applymovement LOCALID_PLAYER, CinnabarIsland_Movement_PlayerBoardBoat
+	waitmovement 0
 	setvar VAR_MAP_SCENE_CINNABAR_ISLAND, 2
 	removeobject LOCALID_CINNABAR_BILL
 	delay 40
@@ -207,32 +227,15 @@ CinnabarIsland_EventScript_SailToOneIsland::
 	goto EventScript_SetSail
 	end
 
-CinnabarIsland_EventScript_ApproachShore::
-	applymovement LOCALID_CINNABAR_BILL, CinnabarIsland_Movement_ApproachShore
-	applymovement LOCALID_PLAYER, CinnabarIsland_Movement_ApproachShore
+CinnabarIsland_EventScript_ApproachDockFromGym::
+	applymovement LOCALID_CINNABAR_BILL, CinnabarIsland_Movement_BillApproachDockFromGym
+	applymovement LOCALID_PLAYER, CinnabarIsland_Movement_PlayerApproachDockFromGym
 	waitmovement 0
 	return
 
-CinnabarIsland_EventScript_BoatArrive::
-	applymovement LOCALID_CINNABAR_BILL, CinnabarIsland_Movement_BillFaceBoat
-	applymovement LOCALID_CINNABAR_SEAGALLOP, CinnabarIsland_Movement_BoatArrive
-	waitmovement 0
-	return
-
-CinnabarIsland_EventScript_BoatArriveExitedPokeCenter::
-	applymovement LOCALID_CINNABAR_SEAGALLOP, CinnabarIsland_Movement_BoatArrive
-	waitmovement 0
-	return
-
-CinnabarIsland_EventScript_BoardBoat::
-	applymovement LOCALID_CINNABAR_BILL, CinnabarIsland_Movement_BillBoardBoat
-	applymovement LOCALID_PLAYER, CinnabarIsland_Movement_PlayerBoardBoat
-	waitmovement 0
-	return
-
-CinnabarIsland_EventScript_BoardBoatExitedPokeCenter::
-	applymovement LOCALID_CINNABAR_BILL, CinnabarIsland_Movement_BillBoardBoatFromShore
-	applymovement LOCALID_PLAYER, CinnabarIsland_Movement_PlayerBoardBoatFromShore
+CinnabarIsland_EventScript_ApproachDockFromPokeCenter::
+	applymovement LOCALID_CINNABAR_BILL, CinnabarIsland_Movement_BillApproachDockFromPokeCenter
+	applymovement LOCALID_PLAYER, CinnabarIsland_Movement_PlayerApproachDockFromPokeCenter
 	waitmovement 0
 	return
 
@@ -246,15 +249,6 @@ CinnabarIsland_Movement_BoatArrive::
 	walk_slow_left
 	step_end
 
-CinnabarIsland_Movement_BillBoardBoat::
-	walk_right
-	walk_down
-	walk_down
-	walk_right
-	delay_4
-	set_invisible
-	step_end
-
 CinnabarIsland_Movement_BillApproachPlayer1::
 	walk_up
 	step_end
@@ -265,44 +259,62 @@ CinnabarIsland_Movement_BillApproachPlayer2::
 	walk_left
 	step_end
 
-CinnabarIsland_Movement_BillFaceBoat::
-	delay_16
-	delay_16
-	delay_8
+CinnabarIsland_Movement_BillApproachDockFromGym::
+	walk_right
+	walk_down
+	walk_down
+	walk_down
+	walk_right
+	step_end
+
+CinnabarIsland_Movement_PlayerApproachDockFromGym::
+	walk_down
+	walk_right
+	walk_down
+	walk_down
+	walk_down
 	walk_in_place_faster_right
 	step_end
 
-CinnabarIsland_Movement_ApproachShore::
+CinnabarIsland_Movement_BillApproachDockFromPokeCenter::
 	walk_right
 	walk_right
 	walk_right
 	walk_right
 	walk_right
+	walk_right
+	walk_up
+	walk_up
+	walk_up
 	walk_right
 	step_end
 
-CinnabarIsland_Movement_BillBoardBoatFromShore::
+CinnabarIsland_Movement_PlayerApproachDockFromPokeCenter::
 	walk_right
+	walk_right
+	walk_right
+	walk_right
+	walk_right
+	walk_right
+	walk_right
+	walk_up
+	walk_up
+	walk_up
+	walk_in_place_faster_right
+	step_end
+
+CinnabarIsland_Movement_BillBoardBoat::
+	walk_right
+	walk_in_place_faster_up
 	delay_4
 	set_invisible
 	step_end
 
 CinnabarIsland_Movement_PlayerBoardBoat::
-	walk_down
+	delay_16
 	walk_right
-	walk_down
-	walk_down
-	walk_in_place_faster_right
-	delay_4
 	walk_right
-	delay_4
-	set_invisible
-	step_end
-
-CinnabarIsland_Movement_PlayerBoardBoatFromShore::
-	walk_right
-	delay_4
-	walk_right
+	walk_in_place_faster_up
 	delay_4
 	set_invisible
 	step_end

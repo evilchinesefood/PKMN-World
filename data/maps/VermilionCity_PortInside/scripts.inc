@@ -3,14 +3,9 @@
 @ tileset), so the layout is a copy of LAYOUT_OLIVINE_CITY_PORT_INSIDE: a one-tile berth
 @ corridor at x=8 running y=15..17 up into the hall (y=10..14) and out the north door at (8,9).
 @
-@ Issue #68 made that door two-way. It was arrival-only when this map shipped: VERMILION CITY is
-@ an FRLG map whose harbour is the Seagallop pier, and there was no port-building doorway
-@ metatile placed on it to warp back in through — warp 10 over there was an inert arrival anchor
-@ sitting on an ordinary walkable plank, so everyone in this hall was one visit long. #68 built
-@ the terminal onto the pier's north edge (data/layouts/VermilionCity_Frlg/map.bin, x=25..28
-@ y=26..29 — the standard Vermilion house block, with METATILE_VermilionCity_Door at (26,29))
-@ and re-pointed warp 10 at that door. Walking out lands on the apron at (26,30); walking north
-@ into the door comes back here.
+@ The north door returns to Vermilion City's eastern ferry landing. City warp 10
+@ is the south-facing arrow at (34,32). Walk north from the landing to the main
+@ pier or press south from the arrow to re-enter the hall.
 @
 @ That is why this hall's sailor is now the ONLY S.S.AQUA departure desk in Kanto. The return
 @ leg used to be duplicated onto the pier sailor (VermilionCity_EventScript_FerrySailor) purely

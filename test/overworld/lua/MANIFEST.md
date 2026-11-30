@@ -3574,6 +3574,10 @@ name "can learn CUT". Measured **4/8** on the unfixed ROM and **8/8** fixed. Rou
 (HM moves "can't" be forgotten, against `P_CAN_FORGET_HIDDEN_MOVE`) has no warp to reach him;
 `ValidateConfigRules.py` covers his line.
 
+### `RibbonTitles.lua`
+
+Preview, cancel, equip, and clear an earned ribbon title in the party summary. A wild double battle checks both equipped titles, including a 12-character nickname with the Artist Ribbon.
+
 ### `SummaryNoDynamaxRow.lua`
 
 Dynamax and Terastal are off in this Gen 1-3 game (`B_FLAG_DYNAMAX_BATTLE 0`, no Dynamax Band,
@@ -5128,3 +5132,7 @@ Each channel must agree within 20 (8-bit units). Clear weather is the control (w
 parent ROM the five fog cases fail: horizontal fog by day 27, evening 34, night 112 (the pale square),
 diagonal fog by day 104 and night 42 (an unfogged dark tile); with the fix the worst is 12.
 `PW_DFG_ONLY=<text>` picks cases.
+
+### `BoxRibbonTitles.lua`
+
+Opens the Viridian, Violet, and Oldale Pokémon Center PCs and uses Withdraw → Summary to clear and equip a boxed Pokémon's earned Champion title. Checks the boxed record, party lead, and Hoenn PokéNav and Match Call flags in each region.

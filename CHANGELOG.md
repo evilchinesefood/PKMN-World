@@ -5,7 +5,11 @@ All notable player-facing changes. For the full feature reference see
 
 ## Unreleased
 
+**Save format v15 loads v14 saves.** Existing Pokémon start with no ribbon title. Once saved in v15, that save requires a v15-compatible ROM.
+
 ### Battles
+
+- **Choose an earned ribbon title** (#663). On the Info page of a party or boxed Pokémon’s Summary, press A to preview its titles. Select one to use it in battle introductions, or choose No title to use its nickname alone.
 
 - **Weather indicator** (#661). While you choose an action, a small tab at the top of the battle screen shows the active weather: rain, heavy rain, sun, harsh sun, sandstorm, hail, snow, fog or strong winds. It slides away when the turn starts and shows nothing when weather is absent or suppressed by Cloud Nine or Air Lock.
 

@@ -31,7 +31,7 @@ F.run(function()
   F.check("old layout was refused as TOO_OLD", F.r8(S.gSaveVersionRefusal) == 1,
     "reason=" .. F.r8(S.gSaveVersionRefusal))
   F.check("new game uses the current clean-save format", F.r8(sb2 + S.SaveBlock2.saveVersion) ==
-    S.SAVE_FORMAT_VERSION and S.SAVE_FORMAT_LAYOUT_MIN == S.SAVE_FORMAT_VERSION)
+    S.SAVE_FORMAT_VERSION and S.SAVE_FORMAT_LAYOUT_MIN <= S.SAVE_FORMAT_VERSION)
 
   -- Cross-check on the reshaped side. A half-loaded legacy save is exactly the failure mode the
   -- gate exists to prevent, and its signature is garbage in the shifted region banks. On a fresh

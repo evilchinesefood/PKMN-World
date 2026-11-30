@@ -317,6 +317,8 @@ Credits per that branch's README:
 
 ### Additional feature branches
 
+- **Kobazco and Syreldar** — earned-ribbon battle titles, adapted for Pokémon World’s Summary screen and regional teams. [Upstream ribbon titles](https://github.com/rh-hideout/pokeemerald-expansion/pull/10722).
+
 - **ghoulslash** — **NPC followers** (`follow_me`), **obtained-item descriptions**,
   and **saveblock cleansing** (in addition to the FireRed quest-menu port credited
   under the Quests system above).

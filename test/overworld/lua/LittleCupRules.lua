@@ -14,6 +14,7 @@
 local here = (debug.getinfo(1, "S").source:sub(2)):match("^(.*[/\\])") or ""
 package.path = here .. "?.lua;" .. package.path
 local S = require("symbols")
+local title = require("fixtures.facility_title")
 local F = require("lib").new(S, "LittleCupRules")
 
 local CONTEXT_RUNNING, CONTEXT_SHUTDOWN = 0, 2
@@ -217,6 +218,16 @@ local function case(tag, build, expect)
   local ok, err = pcall(function()
     clearParty()
     build()
+    local original, titledSlot
+    if expect == "accepted" then
+      for i = 0, count() - 1 do
+        if not isEgg(i) then
+          titledSlot = S.gParties + i * MON
+          original = title.equip(F, S, titledSlot)
+          break
+        end
+      end
+    end
     local before, levels, n = partyHash(), partyLevels(), count()
     F.L("  party levels " .. levels)
     local bp0 = F.bp()
@@ -231,6 +242,8 @@ local function case(tag, build, expect)
       F.check(tag .. ": no BP", F.bp() == bp0, F.bp() .. " vs " .. bp0)
     else
       F.check(tag .. ": a sim battle starts and is won", result == "won", result)
+      F.check(tag .. ": original Champion and its selected title returned",
+        original and title.isOriginalChampion(F, S, titledSlot, original))
       local all5 = opp and #opp == 3
       for _, lv in ipairs(opp or {}) do if lv ~= 5 then all5 = false end end
       F.check(tag .. ": three level 5 opponents", all5, opp and table.concat(opp, ",") or "-")

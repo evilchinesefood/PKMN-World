@@ -2858,6 +2858,10 @@ again, reading every line the message box prints. Setup is warps and the Magikar
 talks, the Yes/No and the party menu are real input. Found by `AuditHnsPortSymbols.py --source frlg`
 and its special triage. **Discrimination:** unfixed 30/39, fixed 39/39.
 
+### `LabHealingStations.lua`
+
+Checks both front tiles at Oak, Elm, Birch and the Ruins of Alph. On a fresh game it stages one damaged, paralyzed companion and walks up to each station with the first-Pokémon flag clear and set. It checks the display tile and its collision, HP, status and returned control. Each run captures the idle and lit states in all four labs.
+
 ### `StarterIndexPerRegion.lua`
 
 Oak's lab, Elm's lab and Birch's bag all wrote one shared `VAR_STARTER_MON`, and each region's rival

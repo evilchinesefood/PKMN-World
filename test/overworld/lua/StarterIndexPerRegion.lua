@@ -31,6 +31,12 @@ local function flagSet(id)
   if id >= 0x6000 and id < 0x6400 then base, offset = F.sb3() + S.SaveBlock3.johtoFlags, id - 0x6000 end
   return (F.r8(base + offset // 8) & (1 << (offset % 8))) ~= 0
 end
+local function labDisplay(x, y)
+  local width = F.r32(S.gBackupMapLayout + S.BackupMapLayout.width)
+  local grid = F.r32(S.gBackupMapLayout + S.BackupMapLayout.map)
+  local offset = S.BackupMapLayout.mapOffset
+  return F.r16(grid + 2 * ((y + offset) * width + x + offset)) & 0x3FF
+end
 -- Species from the encrypted growth substruct of a struct Pokemon.
 local function species(address)
   local pid, otid = F.r32(address), F.r32(address + 4)
@@ -156,7 +162,9 @@ F.run(function()
   drain()
   F.check("Oak's starter scene opens", getVar(VAR_OAK_LAB) == 2 and mapIs(38, 3), where() .. " lab=" .. getVar(VAR_OAK_LAB))
 
+  F.check("Oak's healing station is idle before the player's first starter", labDisplay(1, 5) == 0x2B3)
   local took = takeBall(10, "charmander", function() return getVar(VAR_OAK_LAB) == 3 end)
+  F.check("Oak's healing station lights without leaving the lab", labDisplay(1, 5) == 0x32F)
   F.shot("kanto_after_pick")
   F.check("Oak's lab: Charmander taken, Blue's battle still pending", took and partyLead() == 4,
     "lab=" .. getVar(VAR_OAK_LAB) .. " lead=" .. name(partyLead()))
@@ -180,6 +188,7 @@ F.run(function()
   end
   F.check("Elm's intro offers the starters", getVar(VAR_ELM_LAB) == 1, where() .. " lab=" .. getVar(VAR_ELM_LAB))
   local chose = takeBall(9, "cyndaquil", function() return flagSet(FLAG_JOHTO_STARTER_CHOSEN) end)
+  F.check("Elm's healing station is active after choosing Cyndaquil", labDisplay(1, 2) == 0x358)
   F.shot("johto_after_pick")
   F.check("Elm's lab: Cyndaquil taken", chose and partyLead() == 155,
     "chosen=" .. tostring(flagSet(FLAG_JOHTO_STARTER_CHOSEN)) .. " lead=" .. name(partyLead()))

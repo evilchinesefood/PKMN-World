@@ -110,7 +110,7 @@
       "y": 2,
       "elevation": 0,
       "player_facing_dir": "BG_EVENT_PLAYER_FACING_ANY",
-      "script": "NewBarkTown_Lab_EventScript_HealingMachine1"
+      "script": "Common_EventScript_LabHealingMachine"
     },
     {
       "type": "sign",
@@ -118,7 +118,7 @@
       "y": 2,
       "elevation": 0,
       "player_facing_dir": "BG_EVENT_PLAYER_FACING_ANY",
-      "script": "NewBarkTown_Lab_EventScript_HealingMachine1"
+      "script": "Common_EventScript_LabHealingMachine"
     },
     {
       "type": "sign",

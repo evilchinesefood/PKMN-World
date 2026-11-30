@@ -1477,6 +1477,19 @@ Common_EventScript_PlayGymBadgeFanfare::
 	waitfanfare
 	return
 
+Common_EventScript_LabHealingMachine::
+	lock
+	goto_if_set FLAG_SYS_POKEMON_GET, Common_EventScript_UseLabHealingMachine
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_SeriousLookingMachine, MSGBOX_SIGN
+	closemessage
+	release
+	end
+
+Common_EventScript_UseLabHealingMachine::
+	call Common_EventScript_OutOfCenterPartyHeal
+	release
+	end
+
 Common_EventScript_OutOfCenterPartyHeal::
 	fadescreenswapbuffers FADE_TO_BLACK
 	playfanfare MUS_HEAL

@@ -1,8 +1,17 @@
 LittlerootTown_ProfessorBirchsLab_MapScripts::
+	map_script MAP_SCRIPT_ON_LOAD, LittlerootTown_ProfessorBirchsLab_OnLoad
 	map_script MAP_SCRIPT_ON_TRANSITION, LittlerootTown_ProfessorBirchsLab_OnTransition
 	map_script MAP_SCRIPT_ON_WARP_INTO_MAP_TABLE, LittlerootTown_ProfessorBirchsLab_OnWarp
 	map_script MAP_SCRIPT_ON_FRAME_TABLE, LittlerootTown_ProfessorBirchsLab_OnFrame
 	.byte 0
+
+LittlerootTown_ProfessorBirchsLab_OnLoad:
+	call_if_set FLAG_SYS_POKEMON_GET, LittlerootTown_ProfessorBirchsLab_LightHealingMachine
+	end
+
+LittlerootTown_ProfessorBirchsLab_LightHealingMachine:
+	setmetatile 10, 7, METATILE_Lab_BirchHealerLit, TRUE
+	return
 
 	@ State descriptions for VAR_DEX_UPGRADE_JOHTO_STARTER_STATE
 	@ 1: Beat Elite Four, Dex upgrade ready

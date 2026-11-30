@@ -5,9 +5,18 @@
 .set PLAYER_STARTER_SPECIES,  VAR_TEMP_2
 
 NewBarkTown_Lab_MapScripts::
+	map_script MAP_SCRIPT_ON_LOAD, NewBarkTown_Lab_OnLoad
 	map_script MAP_SCRIPT_ON_TRANSITION, NewBarkTown_Lab_OnTransition
 	map_script MAP_SCRIPT_ON_FRAME_TABLE, NewBarkTown_Lab_OnFrame
 	.byte 0
+
+NewBarkTown_Lab_OnLoad:
+	call_if_set FLAG_SYS_POKEMON_GET, NewBarkTown_Lab_LightHealingMachine
+	end
+
+NewBarkTown_Lab_LightHealingMachine:
+	setmetatile 1, 2, METATILE_HouseLab_ElmHealerLit, TRUE
+	return
 
 NewBarkTown_Lab_OnTransition::
 	@ Region merge: keep the police-episode cop hidden on normal entries. The
@@ -248,6 +257,8 @@ NewBarkTown_Lab_EventScript_ChoseStarter::
 	goto_if_eq VAR_TEMP_6, MON_CANT_GIVE, Common_EventScript_NoMoreRoomForPokemon
 	removeobject VAR_LAST_TALKED
 	setflag FLAG_SYS_POKEMON_GET
+	call NewBarkTown_Lab_LightHealingMachine
+	special DrawWholeMapView
 	setflag FLAG_JOHTO_STARTER_CHOSEN
 	playfanfare MUS_OBTAIN_ITEM
 	bufferspeciesname STR_VAR_1, PLAYER_STARTER_SPECIES
@@ -308,21 +319,6 @@ CopNewBarkTown_Lab_EventScript_ElmState2::
 	closemessage
 	release
 	end
-
-NewBarkTown_Lab_EventScript_HealingMachine1::
-	lock
-	goto_if_set FLAG_SYS_POKEMON_GET, NewBarkTown_Lab_EventScript_HealingMachine2
-	msgbox LittlerootTown_ProfessorBirchsLab_Text_SeriousLookingMachine, MSGBOX_SIGN
-	closemessage
-	release
-	end
-
-NewBarkTown_Lab_EventScript_HealingMachine2::
-	call Common_EventScript_OutOfCenterPartyHeal
-	release
-	end
-
-
 
 NewBarkTown_Lab_EventScript_TriggerAideGivePotion::
 	lock

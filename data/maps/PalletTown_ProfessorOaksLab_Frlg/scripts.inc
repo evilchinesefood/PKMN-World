@@ -6,10 +6,19 @@
 .equ SHOWED_OAK_COMPLETE_DEX, FLAG_TEMP_2
 
 PalletTown_ProfessorOaksLab_Frlg_MapScripts::
+	map_script MAP_SCRIPT_ON_LOAD, PalletTown_ProfessorOaksLab_OnLoad
 	map_script MAP_SCRIPT_ON_TRANSITION, PalletTown_ProfessorOaksLab_OnTransition
 	map_script MAP_SCRIPT_ON_WARP_INTO_MAP_TABLE, PalletTown_ProfessorOaksLab_OnWarp
 	map_script MAP_SCRIPT_ON_FRAME_TABLE, PalletTown_ProfessorOaksLab_OnFrame
 	.byte 0
+
+PalletTown_ProfessorOaksLab_OnLoad:
+	call_if_set FLAG_SYS_POKEMON_GET, PalletTown_ProfessorOaksLab_LightHealingMachine
+	end
+
+PalletTown_ProfessorOaksLab_LightHealingMachine:
+	setmetatile 1, 5, METATILE_LabFrlg_OakHealerLit, TRUE
+	return
 
 PalletTown_ProfessorOaksLab_OnTransition::
 	setflag FLAG_VISITED_OAKS_LAB
@@ -1161,6 +1170,8 @@ PalletTown_ProfessorOaksLab_EventScript_ChoseStarter::
 	goto_if_eq VAR_TEMP_6, MON_CANT_GIVE, Common_EventScript_NoMoreRoomForPokemon
 	removeobject VAR_LAST_TALKED
 	setflag FLAG_SYS_POKEMON_GET
+	call PalletTown_ProfessorOaksLab_LightHealingMachine
+	special DrawWholeMapView
 	setflag FLAG_PALLET_LADY_NOT_BLOCKING_SIGN
 	copyvar VAR_STARTER_MON_FRLG, PLAYER_STARTER_NUM
 	bufferspeciesname STR_VAR_1, PLAYER_STARTER_SPECIES

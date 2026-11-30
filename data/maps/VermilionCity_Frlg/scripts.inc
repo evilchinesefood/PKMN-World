@@ -88,7 +88,7 @@ VermilionCity_Text_FerryToHub:
 @ leg had to live somewhere the player could still reach. That is what forced the two desks to
 @ present differently: the terminal berth has a gangway and a boat sprite so it runs the full
 @ walk-aboard cutscene, out here there was neither, so the SAME voyage was a silent hop. The
-@ terminal now has a door on this map (warp 10, the port building at x=25..28 y=26..29), so
+@ terminal now has a door on this map (warp 10, the eastern ferry landing at (34,32)), so
 @ there is one departure desk again and this one points at it.
 @
 @ Note what this must NOT become: a dead end. A handoff that ends here would re-open the #65 trap
@@ -120,8 +120,8 @@ VermilionCity_EventScript_FerryAquaAtTerminal::
 	end
 
 VermilionCity_Text_AquaBooksAtTerminal:
-	.string "FAST SHIP S.S.AQUA? She berths in\n"
-	.string "the PORT TERMINAL, up the pier.\p"
+	.string "For the S.S.AQUA, head east along\n"
+	.string "the pier to the PORT TERMINAL.\p"
 	.string "Ask at the desk inside and they'll\n"
 	.string "book your crossing to OLIVINE.$"
 
@@ -240,28 +240,21 @@ Vermilion_EventScript_Unused::
 	release
 	end
 
-VermilionCity_EventScript_CheckTicketLeft::
-	lockall
-	goto VermilionCity_EventScript_CheckTicket
-	end
-
-VermilionCity_EventScript_CheckTicketRight::
-	lockall
-	goto VermilionCity_EventScript_CheckTicket
-	end
-
 VermilionCity_EventScript_ExitedTicketCheck::
 	lockall
 	setvar VAR_VERMILION_CITY_TICKET_CHECK_TRIGGER, 0
 	releaseall
 	end
 
-VermilionCity_EventScript_CheckTicket::
+@ After the S.S. Anne sails the dock is public; ferry bookings are still handled by the sailor.
+VermilionCity_EventScript_CheckTicketLeft::
+VermilionCity_EventScript_CheckTicketRight::
+	goto_if_eq VAR_MAP_SCENE_VERMILION_CITY, 3, VermilionCity_EventScript_OpenPier
+	lockall
 	textcolor NPC_TEXT_COLOR_MALE
 	applymovement LOCALID_VERMILION_FERRY_SAILOR, Common_Movement_WalkInPlaceFasterLeft
 	applymovement LOCALID_PLAYER, Common_Movement_WalkInPlaceFasterRight
 	waitmovement 0
-	goto_if_eq VAR_MAP_SCENE_VERMILION_CITY, 3, VermilionCity_EventScript_CheckSeagallopPresentTrigger
 	msgbox VermilionCity_Text_DoYouHaveATicket
 	goto_if_unset FLAG_GOT_SS_TICKET, VermilionCity_EventScript_DontHaveSSTicket
 	msgbox VermilionCity_Text_FlashedSSTicket
@@ -275,13 +268,7 @@ VermilionCity_EventScript_DontHaveSSTicket::
 	goto VermilionCity_EventScript_WalkUpPier
 	end
 
-VermilionCity_EventScript_CheckSeagallopPresentTrigger::
-	setvar VAR_0x8004, SEAGALLOP_VERMILION_CITY
-	goto_if_ge VAR_MAP_SCENE_ONE_ISLAND_POKEMON_CENTER_1F, 5, VermilionCity_EventScript_ChooseSeagallopDestRainbowPass
-	goto_if_ge VAR_MAP_SCENE_ONE_ISLAND_POKEMON_CENTER_1F, 1, VermilionCity_EventScript_ChooseSeagallopDestTriPass
-	msgbox VermilionCity_Text_TheShipSetSail
-	closemessage
-	goto VermilionCity_EventScript_WalkUpPier
+VermilionCity_EventScript_OpenPier::
 	end
 
 VermilionCity_EventScript_Sailor::

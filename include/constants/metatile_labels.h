@@ -1063,6 +1063,7 @@
 
 // Other
 #define METATILE_GeneralFrlg_CalmWater               0x12B
+#define METATILE_GeneralFrlg_DockPlanks              0x1C1
 #define METATILE_GeneralFrlg_Door                    0x03D
 #define METATILE_GeneralFrlg_Plain_Grass             0x00D
 #define METATILE_GeneralFrlg_Plain_Mowed             0x001

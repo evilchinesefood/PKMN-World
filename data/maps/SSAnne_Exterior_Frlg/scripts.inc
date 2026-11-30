@@ -1,7 +1,17 @@
 SSAnne_Exterior_Frlg_MapScripts::
+	map_script MAP_SCRIPT_ON_LOAD, SSAnne_Exterior_OnLoad
 	map_script MAP_SCRIPT_ON_TRANSITION, SSAnne_Exterior_OnTransition
 	map_script MAP_SCRIPT_ON_FRAME_TABLE, SSAnne_Exterior_OnFrame
 	.byte 0
+
+SSAnne_Exterior_OnLoad::
+	goto_if_eq VAR_MAP_SCENE_VERMILION_CITY, 3, SSAnne_Exterior_EmptyBerth
+	end
+
+SSAnne_Exterior_EmptyBerth::
+	setflag FLAG_HIDE_SS_ANNE
+	setmetatile 32, 14, METATILE_GeneralFrlg_DockPlanks, FALSE
+	end
 
 SSAnne_Exterior_OnTransition::
 	setworldmapflag FLAG_WORLD_MAP_SSANNE_EXTERIOR

@@ -247,6 +247,7 @@ TrickHouseRewards	lua/TrickHouseRewards.lua	fresh	0	required
 MirageTowerCollapse	lua/MirageTowerCollapse.lua	fresh	0	required
 HoennRegiPuzzles	lua/HoennRegiPuzzles.lua	fresh	0	required
 AbandonedShipScanner	lua/AbandonedShipScanner.lua	fresh	0	required
+AlteringCaveResidents	lua/AlteringCaveResidents.lua	fresh	0	required
 CinnabarFerryMooring	lua/CinnabarFerryMooring.lua	fresh	0	required
 CinnabarFossilNeedsFossil	lua/CinnabarFossilNeedsFossil.lua	fresh	0	required
 PcOwnerName	lua/PcOwnerName.lua	fresh	0	required

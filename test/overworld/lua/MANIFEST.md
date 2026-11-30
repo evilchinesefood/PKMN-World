@@ -104,6 +104,7 @@ is clean; keep it that way.
 | [`OlivineHarborBoard.lua`](#olivineharborboardlua) | fresh new game | The OLIVINE board's BATTLE FRONTIER row now demands the S.S. TICKET. |
 | [`OlivineSeaBorder.lua`](#olivineseaborderlua) | fresh new game | Olivine's south-west and south-east sea corners, which no connection covers, draw sea rather than the old forest border, including after swimming in from Route 40. |
 | [`JohtoSealedSea.lua`](#johtosealedsealua) | fresh new game | The uncovered sea corners of Cherrygrove, Route 26 and Route 34 stay off screen: the rocks and fences that seal them block real input, and no reachable view holds an undefined cell. |
+| [`AlteringCaveResidents.lua`](#alteringcaveresidentslua) | fresh new game | Habitat traces and wild encounters in both Altering Caves. |
 | [`CinnabarFerryMooring.lua`](#cinnabarferrymooringlua) | fresh new game | Cinnabar and Route 20 share one ferry after either Sevii pass. |
 | [`SSAquaKantoCrossing.lua`](#ssaquakantocrossinglua) | fresh new game | The S.S. Aqua Kanto crossing in both directions, plus the persisted ferry departure record. |
 | [`BnetTerminal1F.lua`](#bnetterminal1flua) | fresh new game | The Battle Net wall terminal on one map per placement row, and the BP payout invariants. |
@@ -3142,6 +3143,10 @@ without the key and then with it: the key is used up, the door stays unlocked af
 reloads, and the player walks into the storage room. At the Slateport harbor Stern is offered the
 Scanner with a full Items pocket (refused, Scanner kept), then with room (DEEP SEA TOOTH received,
 Scanner gone), then talked to again (nothing traded twice). Measured **13/13**; no defect found.
+### `AlteringCaveResidents.lua`
+
+Stages each Mystery Gift encounter index and the fallback, examines the rock at each cave entrance, and uses Sweet Scent to identify the resident in battle.
+
 ### `CinnabarFerryMooring.lua`
 
 After Bill’s first trip, the suite walks across the dock in both directions with neither pass, the Tri-Pass alone, and the Rainbow Pass alone. It counts every active and visible Seagallop and checks the original Cinnabar object identity at the berth on each map. A constructed pre-dock save places the hidden ferry template at its original (23,7) coordinates with the Tri-Pass in the bag. The suite saves in-game, reboots, and checks the restored mooring immediately after Continue.

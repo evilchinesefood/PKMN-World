@@ -2400,6 +2400,23 @@ static void FieldCB_FadeTryShowMapPopup(void)
     FieldCB_WarpExitFadeFromBlack();
 }
 
+// An older save on this shore can contain the previous dock tiles, boat and
+// object templates. Re-enter the saved position once to refresh all three.
+static bool32 SavedCinnabarBerthNeedsReload(void)
+{
+    if (gMapHeader.mapLayoutId != LAYOUT_CINNABAR_ISLAND && gMapHeader.mapLayoutId != LAYOUT_ROUTE20)
+        return FALSE;
+
+    for (u32 i = 0; i < gMapHeader.events->objectEventCount; i++)
+    {
+        const struct ObjectEventTemplate *current = &gMapHeader.events->objectEvents[i];
+        const struct ObjectEventTemplate *saved = &gSaveBlock1Ptr->objectEventTemplates[i];
+        if (current->graphicsId == OBJ_EVENT_GFX_SEAGALLOP)
+            return saved->graphicsId != current->graphicsId || saved->x != current->x || saved->y != current->y;
+    }
+    return FALSE;
+}
+
 void CB2_ContinueSavedGame(void)
 {
     u8 trainerHillMapId;
@@ -2459,6 +2476,13 @@ void CB2_ContinueSavedGame(void)
         SetWarpDestinationToContinueGameWarp();
         WarpIntoMap();
         TryPutTodaysRivalTrainerOnAir();
+        SetMainCallback2(CB2_LoadMap);
+    }
+    else if (SavedCinnabarBerthNeedsReload())
+    {
+        ResetInitialPlayerAvatarState();
+        TryPutTodaysRivalTrainerOnAir();
+        gFieldCallback = FieldCB_FadeTryShowMapPopup;
         SetMainCallback2(CB2_LoadMap);
     }
     else

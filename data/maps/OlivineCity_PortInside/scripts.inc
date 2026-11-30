@@ -118,6 +118,82 @@ OlivinePort_EventScript_Youngster::
 	msgbox OlivinePort_Text_Youngster, MSGBOX_NPC
 	end
 
+@ The jetty notice only reads credentials. The sailor handles boarding and records the voyage.
+.macro olivine_departure_notice destination:req, ticket:req, routeFlag=0
+	bufferstring STR_VAR_1, \destination
+	bufferitemname STR_VAR_2, \ticket
+	bufferstring STR_VAR_3, OlivinePort_Text_TicketNeeded
+	checkitem \ticket
+	goto_if_eq VAR_RESULT, FALSE, .LshowNotice\@
+	.if \routeFlag
+	bufferstring STR_VAR_3, OlivinePort_Text_RouteClosed
+	goto_if_unset \routeFlag, .LshowNotice\@
+	.endif
+	bufferstring STR_VAR_3, OlivinePort_Text_TicketReady
+.LshowNotice\@:
+	msgbox OlivinePort_Text_DepartureStatus, MSGBOX_DEFAULT
+.endm
+
+OlivinePort_EventScript_DeparturesNotice::
+	lockall
+	goto_if_ge VAR_SSAQUA_STATE, 7, OlivinePort_EventScript_RegularDepartures
+	goto_if_lt VAR_NEWBARKTOWN_LABSTATE, 11, OlivinePort_EventScript_AwaitingClearance
+	olivine_departure_notice OlivinePort_Text_MaidenDestination, ITEM_SS_TICKET
+	releaseall
+	end
+
+OlivinePort_EventScript_AwaitingClearance:
+	msgbox OlivinePort_Text_AwaitingClearance, MSGBOX_DEFAULT
+	releaseall
+	end
+
+OlivinePort_EventScript_RegularDepartures:
+	msgbox OlivinePort_Text_VermilionDeparture, MSGBOX_DEFAULT
+	olivine_departure_notice OlivinePort_Text_SouthernDestination, ITEM_EON_TICKET, FLAG_ENABLE_SHIP_SOUTHERN_ISLAND
+	olivine_departure_notice OlivinePort_Text_BirthDestination, ITEM_AURORA_TICKET, FLAG_ENABLE_SHIP_BIRTH_ISLAND
+	olivine_departure_notice OlivinePort_Text_FarawayDestination, ITEM_OLD_SEA_MAP, FLAG_ENABLE_SHIP_FARAWAY_ISLAND
+	olivine_departure_notice OlivinePort_Text_FrontierDestination, ITEM_SS_TICKET
+	releaseall
+	end
+
+.purgem olivine_departure_notice
+
+OlivinePort_Text_AwaitingClearance:
+	.string "First sailing: Vermilion City.\n"
+	.string "Awaiting clearance from Prof. Elm.$"
+
+OlivinePort_Text_MaidenDestination:
+	.string "Maiden voyage: Vermilion City.$"
+
+OlivinePort_Text_VermilionDeparture:
+	.string "Olivine departures\n"
+	.string "Vermilion City: ready to sail.$"
+
+OlivinePort_Text_SouthernDestination:
+	.string "Southern Island$"
+
+OlivinePort_Text_BirthDestination:
+	.string "Birth Island$"
+
+OlivinePort_Text_FarawayDestination:
+	.string "Faraway Island$"
+
+OlivinePort_Text_FrontierDestination:
+	.string "Battle Frontier$"
+
+OlivinePort_Text_DepartureStatus:
+	.string "{STR_VAR_1}\n"
+	.string "{STR_VAR_2}{STR_VAR_3}$"
+
+OlivinePort_Text_TicketNeeded:
+	.string " needed.$"
+
+OlivinePort_Text_RouteClosed:
+	.string " held. Route closed.$"
+
+OlivinePort_Text_TicketReady:
+	.string ": ready to sail.$"
+
 OlivinePort_EventScript_Sailor::
 	lock
 	faceplayer

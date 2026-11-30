@@ -520,7 +520,15 @@
 #define METATILE_PokemonCenter_Floor_ShadowTop           0x21E
 #define METATILE_PokemonCenter_Floor_ShadowTop_Alt       0x2DC
 
+// gTileset_GoldenrodCity_TrainStation
+#define METATILE_GoldenrodStation_StoppedSignal                         0x3F8
+
+// gTileset_PortIndoor
+#define METATILE_PortIndoor_DeparturesBoard                             0x3A2
+
 // gTileset_PokemonCenterFrlg
+#define METATILE_PokemonCenterFrlg_FirstGateSign                        0x382
+#define METATILE_PokemonCenterFrlg_LastGateSign                         0x38D
 #define METATILE_PokemonCenterFrlg_CableClubDoor                         0x2DE
 #define METATILE_PokemonCenterFrlg_CounterBarrier                        0x2F9
 #define METATILE_PokemonCenterFrlg_Escalator_BottomNextRail_Normal       0x2D0

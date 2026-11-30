@@ -19,6 +19,7 @@
 #include "constants/rgb.h"
 #include "constants/layouts.h"
 #include "constants/metatile_behaviors.h"
+#include "constants/metatile_labels.h"
 #include "constants/metatile_behaviors_frlg.h"
 #include "wild_encounter.h"
 
@@ -940,8 +941,28 @@ void MapGridSetMetatileImpassabilityAt(s32 x, s32 y, bool32 impassable)
     }
 }
 
+// An older save can cover a new sign with the former wall, rail or gate post.
+// Keep the authored tile. The station then applies its current service signal on load.
+static bool32 IsTransitSign(u16 metatile)
+{
+    switch (gMapHeader.mapLayoutId)
+    {
+    case LAYOUT_REGION_HUB:
+        return metatile >= METATILE_PokemonCenterFrlg_FirstGateSign && metatile <= METATILE_PokemonCenterFrlg_LastGateSign;
+    case LAYOUT_OLIVINE_CITY_PORT_INSIDE:
+        return metatile == METATILE_PortIndoor_DeparturesBoard;
+    case LAYOUT_GOLDENROD_CITY_TRAIN_STATION:
+        return metatile == METATILE_GoldenrodStation_StoppedSignal;
+    default:
+        return FALSE;
+    }
+}
+
 static bool8 SkipCopyingMetatileFromSavedMap(u16 *mapBlock, u16 mapWidth, u8 yMode)
 {
+    if (IsTransitSign(UNPACK_METATILE(*mapBlock)))
+        return TRUE;
+
     if (yMode == 0xFF)
         return FALSE;
 

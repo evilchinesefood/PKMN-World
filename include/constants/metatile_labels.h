@@ -1084,6 +1084,12 @@
 #define METATILE_RSMossdeepGym_Switch_Down           0x239
 #define METATILE_RSMossdeepGym_Switch_Up             0x238
 
+// Active displays on the regional lab healing machines.
+#define METATILE_HouseLab_ElmHealerLit          0x358
+#define METATILE_HouseLab_AlphHealerLit         0x359
+#define METATILE_LabFrlg_OakHealerLit           0x32F
+#define METATILE_Lab_BirchHealerLit             0x29E
+
 // Region merge (Johto port): metatile labels used by Johto starting-area scripts.
 // gTileset_House_Lab (the New Bark lab broken window after the theft).
 #define METATILE_R26_21_Broken_Window                0x32B

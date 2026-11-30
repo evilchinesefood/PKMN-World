@@ -1,8 +1,17 @@
 .set LOCALID_RUINS_LAB_SCIENTIST, 3
 
 RuinsOfAlph_Lab_MapScripts::
+	map_script MAP_SCRIPT_ON_LOAD, RuinsOfAlph_Lab_OnLoad
 	map_script MAP_SCRIPT_ON_TRANSITION, RuinsOfAlph_Lab_OnTransition
 	.byte 0
+
+RuinsOfAlph_Lab_OnLoad:
+	call_if_set FLAG_SYS_POKEMON_GET, RuinsOfAlph_Lab_LightHealingMachine
+	end
+
+RuinsOfAlph_Lab_LightHealingMachine:
+	setmetatile 9, 2, METATILE_HouseLab_AlphHealerLit, TRUE
+	return
 
 RuinsOfAlph_Lab_OnTransition:
 	call_if_eq VAR_ALPH_FOSSIL_STATE, 1, RuinsOfAlph_Lab_EventScript_SetFossilReady

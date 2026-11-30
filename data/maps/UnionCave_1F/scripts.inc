@@ -46,7 +46,21 @@ UnionCave_1F_EventScript_HikerDaniel::
 
 UnionCave_1F_EventScript_FirebreatherBill::
 	trainerbattle_single TRAINER_BILL, UnionCave_1F_Text_FirebreatherBillSeen, UnionCave_1F_Text_FirebreatherBillBeaten
-	msgbox UnionCave_1F_Text_FirebreatherBillAfter, MSGBOX_AUTOCLOSE
+	goto_if_set FLAG_CAUGHT_UNION_CAVE_LAPRAS, UnionCave_1F_EventScript_BillQuiet
+	specialvar VAR_RESULT, ScriptGetDayOfWeek
+	turnobject VAR_LAST_TALKED, DIR_EAST
+	goto_if_ne VAR_RESULT, WEEKDAY_FRI, UnionCave_1F_EventScript_BillFridayHint
+	playmoncry SPECIES_LAPRAS, CRY_MODE_ENCOUNTER
+	waitmoncry
+	msgbox UnionCave_1F_Text_BillHearsLapras, MSGBOX_AUTOCLOSE
+	end
+
+UnionCave_1F_EventScript_BillFridayHint::
+	msgbox UnionCave_1F_Text_BillFridayHint, MSGBOX_AUTOCLOSE
+	end
+
+UnionCave_1F_EventScript_BillQuiet::
+	msgbox UnionCave_1F_Text_BillQuiet, MSGBOX_AUTOCLOSE
 	end
 
 UnionCave_1F_EventScript_FirebreatherRay::
@@ -116,9 +130,17 @@ UnionCave_1F_Text_FirebreatherBillSeen:
 UnionCave_1F_Text_FirebreatherBillBeaten:
 	.string "I flamed out!$"
 
-UnionCave_1F_Text_FirebreatherBillAfter:
-	.string "On weekends, you can hear strange\n"
-	.string "roars from deep in the cave.$"
+UnionCave_1F_Text_BillFridayHint:
+	.string "On Fridays, I hear a cry from\n"
+	.string "the water below.$"
+
+UnionCave_1F_Text_BillHearsLapras:
+	.string "Hear that low cry? It's coming\n"
+	.string "from the water below!$"
+
+UnionCave_1F_Text_BillQuiet:
+	.string "These days, all I hear down\n"
+	.string "there is dripping water.$"
 
 UnionCave_1F_Text_FirebreatherRaySeen:
 	.string "If it's light, a cave isn't scary.\p"

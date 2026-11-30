@@ -9,12 +9,37 @@ MahoganyHideout_B1F_MapScripts::
 
 MahoganyHideout_B1F_OnLoad::
 	setflag FLAG_HIDE_ROCKETHIDEOUT_ROCKETS
+	call MahoganyHideout_B1F_UpdateCameraPanel
 	call_if_eq VAR_ROCKET_HIDEOUT_STATUE_1, 2, MahoganyHideout_B1F_EventScript_SetStatue1
 	call_if_eq VAR_ROCKET_HIDEOUT_STATUE_2, 2, MahoganyHideout_B1F_EventScript_SetStatue2
 	call_if_eq VAR_ROCKET_HIDEOUT_STATUE_3, 2, MahoganyHideout_B1F_EventScript_SetStatue3
 	call_if_eq VAR_ROCKET_HIDEOUT_STATUE_4, 2, MahoganyHideout_B1F_EventScript_SetStatue4
 	call_if_eq VAR_ROCKET_HIDEOUT_STATUE_5, 2, MahoganyHideout_B1F_EventScript_SetStatue5
 	end
+
+@ Each panel cell contains one or two lamps. A cleared camera (state 2)
+@ contributes no light; the remaining states keep its lamp on.
+MahoganyHideout_B1F_UpdateCameraPanel::
+	setvar VAR_0x8008, METATILE_GoldenrodUndergroundRocket_PanelLeftDark
+	call_if_ne VAR_ROCKET_HIDEOUT_STATUE_1, 2, MahoganyHideout_B1F_LightFirstLamp
+	call_if_ne VAR_ROCKET_HIDEOUT_STATUE_2, 2, MahoganyHideout_B1F_LightSecondLamp
+	setmetatile 37, 14, VAR_0x8008, TRUE
+	setvar VAR_0x8008, METATILE_GoldenrodUndergroundRocket_PanelMiddleDark
+	call_if_ne VAR_ROCKET_HIDEOUT_STATUE_3, 2, MahoganyHideout_B1F_LightFirstLamp
+	call_if_ne VAR_ROCKET_HIDEOUT_STATUE_4, 2, MahoganyHideout_B1F_LightSecondLamp
+	setmetatile 38, 14, VAR_0x8008, TRUE
+	setvar VAR_0x8008, METATILE_GoldenrodUndergroundRocket_PanelRightDark
+	call_if_ne VAR_ROCKET_HIDEOUT_STATUE_5, 2, MahoganyHideout_B1F_LightFirstLamp
+	setmetatile 39, 14, VAR_0x8008, TRUE
+	return
+
+MahoganyHideout_B1F_LightFirstLamp::
+	addvar VAR_0x8008, 1
+	return
+
+MahoganyHideout_B1F_LightSecondLamp::
+	addvar VAR_0x8008, 2
+	return
 
 MahoganyHideout_B1F_EventScript_SetStatue1::
 	setmetatile 45, 1, 0x2A9, TRUE
@@ -84,6 +109,7 @@ MahoganyHideout_B1F_Trigger_Statue1::
 	removeobject VAR_TEMP_0
 	fadescreenswapbuffers FADE_FROM_BLACK
 	setmetatile 45, 1, 0x2A9, TRUE
+	call MahoganyHideout_B1F_UpdateCameraPanel
 	special DrawWholeMapView
 	release
 	end	
@@ -105,6 +131,7 @@ MahoganyHideout_B1F_Trigger_Statue2::
 	removeobject VAR_TEMP_0
 	fadescreenswapbuffers FADE_FROM_BLACK
 	setmetatile 24, 1, 0x2A9, TRUE
+	call MahoganyHideout_B1F_UpdateCameraPanel
 	special DrawWholeMapView
 	release
 	end	
@@ -126,6 +153,7 @@ MahoganyHideout_B1F_Trigger_Statue3::
 	removeobject VAR_TEMP_0
 	fadescreenswapbuffers FADE_FROM_BLACK
 	setmetatile 45, 6, 0x2A9, TRUE
+	call MahoganyHideout_B1F_UpdateCameraPanel
 	special DrawWholeMapView
 	release
 	end	
@@ -147,6 +175,7 @@ MahoganyHideout_B1F_Trigger_Statue4::
 	removeobject VAR_TEMP_0
 	fadescreenswapbuffers FADE_FROM_BLACK
 	setmetatile 45, 19, 0x2A9, TRUE
+	call MahoganyHideout_B1F_UpdateCameraPanel
 	special DrawWholeMapView
 	release
 	end	
@@ -168,6 +197,7 @@ MahoganyHideout_B1F_Trigger_Statue5::
 	removeobject VAR_TEMP_0
 	fadescreenswapbuffers FADE_FROM_BLACK
 	setmetatile 27, 19, 0x2A9, TRUE
+	call MahoganyHideout_B1F_UpdateCameraPanel
 	special DrawWholeMapView
 	release
 	end	
@@ -328,8 +358,7 @@ MahoganyHideout_B1F_EventScript_DummyPanel::
 
 MahoganyHideout_B1F_EventScript_Switch::
 	lock
-	goto_if_set FLAG_ROCKETHIDEOUT_SWITCH, MahoganyHideout_B1F_EventScript_TurnOffSwitch
-	msgbox MahoganyHideout_B1F_Text_SecretSwitch, MSGBOX_DEFAULT
+	goto_if_set FLAG_ROCKETHIDEOUT_SWITCH, MahoganyHideout_B1F_EventScript_RearmCameras
 	setvar VAR_ROCKET_HIDEOUT_STATUE_1, 2
 	setvar VAR_ROCKET_HIDEOUT_STATUE_2, 2
 	setvar VAR_ROCKET_HIDEOUT_STATUE_3, 2
@@ -340,13 +369,14 @@ MahoganyHideout_B1F_EventScript_Switch::
 	setmetatile 45, 6, 0x2A9, TRUE
 	setmetatile 45, 19, 0x2A9, TRUE
 	setmetatile 27, 19, 0x2A9, TRUE
+	call MahoganyHideout_B1F_UpdateCameraPanel
 	special DrawWholeMapView
 	setflag FLAG_ROCKETHIDEOUT_SWITCH
+	msgbox MahoganyHideout_B1F_Text_AlarmsOff, MSGBOX_DEFAULT
 	release
 	end
 
-MahoganyHideout_B1F_EventScript_TurnOffSwitch::
-	msgbox MahoganyHideout_B1F_Text_SwitchOff, MSGBOX_DEFAULT
+MahoganyHideout_B1F_EventScript_RearmCameras::
 	setvar VAR_ROCKET_HIDEOUT_STATUE_1, 0
 	setvar VAR_ROCKET_HIDEOUT_STATUE_2, 0
 	setvar VAR_ROCKET_HIDEOUT_STATUE_3, 0
@@ -357,16 +387,20 @@ MahoganyHideout_B1F_EventScript_TurnOffSwitch::
 	setmetatile 45, 6, 0x2A8, TRUE
 	setmetatile 45, 19, 0x2A8, TRUE
 	setmetatile 27, 19, 0x2A8, TRUE
+	call MahoganyHideout_B1F_UpdateCameraPanel
 	special DrawWholeMapView
 	clearflag FLAG_ROCKETHIDEOUT_SWITCH
+	msgbox MahoganyHideout_B1F_Text_AlarmsArmed, MSGBOX_DEFAULT
 	release
 	end
 
 MahoganyHideout_B1F_Text_NothingThere:
 	.string "A strange panel… Nothing here.$"
 
-MahoganyHideout_B1F_Text_SecretSwitch:
-    .string "A secret switch! Better press it.$"
+MahoganyHideout_B1F_Text_AlarmsOff:
+	.string "A secret switch!\n"
+	.string "All five statue alarms are off.$"
 
-MahoganyHideout_B1F_Text_SwitchOff:
-    .string "The switch is turned off.$"
+MahoganyHideout_B1F_Text_AlarmsArmed:
+	.string "Security system online.\n"
+	.string "All five statue alarms are armed.$"

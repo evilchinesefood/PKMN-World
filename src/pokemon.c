@@ -1,4 +1,5 @@
 #include "global.h"
+#include "ribbon_title.h"
 #include "special_pokemon.h"
 #include "malloc.h"
 #include "apprentice.h"
@@ -725,6 +726,9 @@ static const u32 sCompressedStatuses[] =
 // 1) remove new items until ITEMS_COUNT is 1023, the max value that will fit in 10 bits.
 // 2) change heldItem:10 to heldItem:11 AND change the below assert for ITEMS_COUNT to check for (1 << 11).
 // 3) repurpose IDs from other items that aren't being used, like ITEM_GOLD_TEETH or ITEM_SS_TICKET until ITEMS_COUNT equals 1023, the max value that will fit in 10 bits.
+
+STATIC_ASSERT(RIBBON_TITLE_COUNT < (1 << 4), AssignedTitleMustFitBoxHeader);
+STATIC_ASSERT(2 * (((2 * 255 + MAX_PER_STAT_IVS + 255 / 4) * MAX_LEVEL) / 100 + MAX_LEVEL + 10) < (1 << 12), DynamaxHPDoesNotFitBoxHeader);
 
 UNUSED static const struct BoxPokemon sBoxPokemonConstantsFit =
 {
@@ -2058,6 +2062,9 @@ u32 GetBoxMonData3(struct BoxPokemon *boxMon, s32 field, u8 *data)
     s32 i;
     u32 retVal = 0;
 
+    if (field == MON_DATA_ASSIGNED_TITLE)
+        return boxMon->assignedTitleLow | (boxMon->assignedTitleBit2 << 2) | (boxMon->assignedTitleBit3 << 3);
+
     // Any field greater than MON_DATA_ENCRYPT_SEPARATOR is encrypted and must be treated as such
     if (field > MON_DATA_ENCRYPT_SEPARATOR)
     {
@@ -2618,6 +2625,19 @@ void SetMonData(struct Pokemon *mon, s32 field, const void *dataArg)
 void SetBoxMonData(struct BoxPokemon *boxMon, s32 field, const void *dataArg)
 {
     const u8 *data = dataArg;
+
+    // The selection is in the box header. Validate the ribbon before decrypting
+    // any substruct: GetRibbonTitle reads the ribbon through GetBoxMonData.
+    if (field == MON_DATA_ASSIGNED_TITLE)
+    {
+        u8 title = *data;
+        if (title != 0 && GetRibbonTitle(boxMon, title) == NULL)
+            title = 0;
+        boxMon->assignedTitleLow = title;
+        boxMon->assignedTitleBit2 = title >> 2;
+        boxMon->assignedTitleBit3 = title >> 3;
+        return;
+    }
 
     if (field > MON_DATA_ENCRYPT_SEPARATOR)
     {

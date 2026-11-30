@@ -145,11 +145,21 @@ local function talkToRegistrar()
         rx, ry = F.rs16(a + S.ObjectEvent.x) - 7, F.rs16(a + S.ObjectEvent.y) - 7
       end
     end
-    if rx and F.route({ { 11, 16 }, { rx, 16 }, { rx, ry + 1 } }, "registrar") then
-      F.w16(S.gSpecialVar_LastTalked, 0)
-      F.face("Up"); F.press("A", 2); F.idle(30)
-      if F.r16(S.gSpecialVar_LastTalked) == REGISTRAR and F.r8(S.sGlobalScriptContextStatus) ~= 2 then return true end
-      for _ = 1, 6 do F.press("B", 2); F.idle(30) end
+    if rx then
+      -- The registrar wanders. Approach his current tile again after each step.
+      local x, y = F.pos()
+      local dx, dy = rx - x, ry - y
+      local horizontal = dx < 0 and "Left" or "Right"
+      local vertical = dy < 0 and "Up" or "Down"
+      if math.abs(dx) + math.abs(dy) == 1 then
+        F.w16(S.gSpecialVar_LastTalked, 0)
+        F.face(dx == 0 and vertical or horizontal)
+        F.press("A", 2); F.idle(30)
+        if F.r16(S.gSpecialVar_LastTalked) == REGISTRAR and F.r8(S.sGlobalScriptContextStatus) ~= 2 then return true end
+        for _ = 1, 6 do F.press("B", 2); F.idle(30) end
+      elseif dx == 0 or not F.step(horizontal) then
+        if dy ~= 0 then F.step(vertical) end
+      end
     end
     F.idle(40)
   end

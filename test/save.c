@@ -119,7 +119,8 @@ TEST("Save version refusal distinguishes intact older layouts from damaged slots
     const u8 flagMask = 1u << (FLAG_QOL_SHARED_EXP % 8);
     u32 version = 3, fault = INTACT, expected = SAVE_STATUS_EMPTY, reason = SAVE_VERSION_REFUSAL_TOO_OLD;
     PARAMETRIZE { }
-    PARAMETRIZE { version = SAVE_FORMAT_VERSION - 1; }
+    PARAMETRIZE { version = SAVE_FORMAT_LAYOUT_MIN - 1; }
+    PARAMETRIZE { version = SAVE_FORMAT_LAYOUT_MIN; expected = SAVE_STATUS_OK; reason = SAVE_VERSION_REFUSAL_NONE; }
     PARAMETRIZE { version = SAVE_FORMAT_VERSION + 1; reason = SAVE_VERSION_REFUSAL_TOO_NEW; }
     PARAMETRIZE { version = SAVE_FORMAT_VERSION; expected = SAVE_STATUS_OK; reason = SAVE_VERSION_REFUSAL_NONE; }
     PARAMETRIZE { fault = MIXED_COUNTER; expected = SAVE_STATUS_CORRUPT; reason = SAVE_VERSION_REFUSAL_NONE; }
@@ -168,4 +169,73 @@ TEST("Save version refusal distinguishes intact older layouts from damaged slots
     if (reason != SAVE_VERSION_REFUSAL_NONE || expected == SAVE_STATUS_OK)
         EXPECT_EQ(gSaveBlock1Ptr->flags[FLAG_QOL_SHARED_EXP / 8] & flagMask,
                   expected == SAVE_STATUS_OK ? flagMask : 0);
+}
+
+TEST("Ribbon titles migrate v14 party, PC, fusion and daycare records")
+{
+    struct Pokemon mon;
+    struct BoxPokemon *records[] = {
+        &GetSavedPlayerPartyMon(PARTY_SIZE - 1)->box,
+        GetBoxedMonPtr(TOTAL_BOXES_COUNT - 1, IN_BOX_COUNT - 1),
+        &gPokemonStoragePtr->fusions[MAX_FUSION_STORAGE - 1].box,
+        &gSaveBlock1Ptr->daycare.mons[DAYCARE_MON_COUNT - 1].mon,
+        &gSaveBlock3Ptr->region.route5DayCareMon.mon,
+    };
+
+    if (!gFlashMemoryPresent)
+        CheckForFlashMemory();
+    ASSUME(gFlashMemoryPresent);
+    ClearSaveData();
+    CreateMon(&mon, SPECIES_CHANSEY, 100, 12345, OTID_STRUCT_PRESET(54321));
+    SetMonData(&mon, MON_DATA_NICKNAME, COMPOUND_STRING("ABCDEFGHIJKL"));
+    SetMonData(&mon, MON_DATA_WORLD_RIBBON, &(u8){TRUE});
+    SetMonData(&mon, MON_DATA_REGIONAL_ID, &(u32){0xFFFFF});
+    mon.hp -= 99;
+    SetBoxMonData(&mon.box, MON_DATA_HP_LOST, &(u16){99});
+    struct BoxPokemon expected = mon.box;
+
+    // Write the v14 header by byte offset: the two unused bits were unspecified.
+    // Also seed both upper hpLost bits to detect migration missing a container.
+    ((u8 *)&mon.box)[0x13] |= 0x80;
+    ((u8 *)&mon.box)[0x1F] |= 0xB0;
+    for (u32 i = 1; i < ARRAY_COUNT(records); i++)
+        *records[i] = mon.box;
+    gParties[B_TRAINER_PLAYER][PARTY_SIZE - 1] = mon;
+    gSaveBlock2Ptr->saveVersion = 14;
+    ASSUME(TrySavingData(SAVE_NORMAL) == SAVE_STATUS_OK);
+    EXPECT_EQ(LoadGameSave(SAVE_NORMAL), SAVE_STATUS_OK);
+    EXPECT_EQ(gSaveBlock2Ptr->saveVersion, 15);
+    EXPECT(VerifyRegionSaveChecksum());
+    for (u32 i = 0; i < ARRAY_COUNT(records); i++)
+    {
+        EXPECT_EQ(GetBoxMonData(records[i], MON_DATA_ASSIGNED_TITLE), 0);
+        EXPECT_EQ(memcmp(records[i], &expected, sizeof(expected)), 0);
+    }
+}
+
+TEST("Ribbon titles set and clear on a boxed Pokemon across a flash reload")
+{
+    u8 selected;
+    struct Pokemon mon;
+    PARAMETRIZE { selected = 12; }
+    PARAMETRIZE { selected = 0; }
+    if (!gFlashMemoryPresent)
+        CheckForFlashMemory();
+    ASSUME(gFlashMemoryPresent);
+    ClearSaveData();
+    gSaveBlock2Ptr->saveVersion = SAVE_FORMAT_VERSION;
+    CreateMon(&mon, SPECIES_CHANSEY, 20, 12345, OTID_STRUCT_PRESET(54321));
+    SetMonData(&mon, MON_DATA_WORLD_RIBBON, &(u8){TRUE});
+    SetMonData(&mon, MON_DATA_REGIONAL_ID, &(u32){0xFFFFF});
+    struct BoxPokemon *pc = GetBoxedMonPtr(0, 0);
+    *pc = mon.box;
+    SetBoxMonData(pc, MON_DATA_ASSIGNED_TITLE, &(u8){12});
+    if (!selected)
+        SetBoxMonData(pc, MON_DATA_ASSIGNED_TITLE, &selected);
+    ASSUME(TrySavingData(SAVE_NORMAL) == SAVE_STATUS_OK);
+    *pc = (struct BoxPokemon){};
+    EXPECT_EQ(LoadGameSave(SAVE_NORMAL), SAVE_STATUS_OK);
+    EXPECT_EQ(GetBoxMonData(pc, MON_DATA_ASSIGNED_TITLE), selected);
+    SetBoxMonData(pc, MON_DATA_ASSIGNED_TITLE, &(u8){0});
+    EXPECT_EQ(memcmp(pc, &mon.box, sizeof(mon.box)), 0);
 }

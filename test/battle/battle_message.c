@@ -1,18 +1,28 @@
 #include "global.h"
+#include "battle_message.h"
+#include "string_util.h"
+#include "constants/characters.h"
 #include "test/battle.h"
 
 SINGLE_BATTLE_TEST("Battle Message: Send-in message depends on foe HP")
 {
     u32 hp;
+    bool32 titled = FALSE;
 
     PARAMETRIZE { hp = 100; }
     PARAMETRIZE { hp = 69; }
     PARAMETRIZE { hp = 39; }
     PARAMETRIZE { hp = 9; }
+    PARAMETRIZE { hp = 9; titled = TRUE; }
     GIVEN {
         PLAYER(SPECIES_WOBBUFFET);
         PLAYER(SPECIES_WYNAUT);
         OPPONENT(SPECIES_WOBBUFFET) { HP(hp); MaxHP(100); }
+        if (titled) {
+            SetMonData(&PLAYER_PARTY[1], MON_DATA_NICKNAME, COMPOUND_STRING("WILLOWBRANCH"));
+            SetMonData(&PLAYER_PARTY[1], MON_DATA_ARTIST_RIBBON, &(u8){TRUE});
+            SetMonData(&PLAYER_PARTY[1], MON_DATA_ASSIGNED_TITLE, &(u8){4});
+        }
     } WHEN {
         TURN { SWITCH(player, 1); }
     } SCENE {
@@ -22,6 +32,8 @@ SINGLE_BATTLE_TEST("Battle Message: Send-in message depends on foe HP")
             MESSAGE("You're in charge, Wynaut!");
         else if (hp > 9)
             MESSAGE("Go for it, Wynaut!");
+        else if (titled)
+            MESSAGE("It's weak! Get 'em, WILLOWBRANCH the Model for Paintings!");
         else
             MESSAGE("Your opponent's weak! Get 'em, Wynaut!");
     }
@@ -301,3 +313,76 @@ TO_DO_BATTLE_TEST("Battle Message: Switch-out message changes based on condition
             MESSAGE("Wynaut, good! Come back!");
     }
 }*/
+
+SINGLE_BATTLE_TEST("Battle Message: Ribbon titles identify the player lead and its voluntary or forced replacement")
+{
+    bool32 faint = FALSE, lostRibbon = FALSE;
+    PARAMETRIZE { }
+    PARAMETRIZE { faint = TRUE; }
+    PARAMETRIZE { lostRibbon = TRUE; }
+    GIVEN {
+        PLAYER(SPECIES_GASTLY) { HP(1); }
+        PLAYER(SPECIES_HAUNTER);
+        OPPONENT(SPECIES_WOBBUFFET);
+        SetMonData(&PLAYER_PARTY[0], MON_DATA_CHAMPION_RIBBON, &(u8){TRUE});
+        SetMonData(&PLAYER_PARTY[0], MON_DATA_ASSIGNED_TITLE, &(u8){1});
+        SetMonData(&PLAYER_PARTY[1], MON_DATA_WINNING_RIBBON, &(u8){TRUE});
+        SetMonData(&PLAYER_PARTY[1], MON_DATA_ASSIGNED_TITLE, &(u8){2});
+        if (lostRibbon)
+            SetMonData(&PLAYER_PARTY[1], MON_DATA_WINNING_RIBBON, &(u8){FALSE});
+    } WHEN {
+        if (faint) {
+            TURN { MOVE(player, MOVE_CELEBRATE); MOVE(opponent, MOVE_PSYCHIC); SEND_OUT(player, 1); }
+        } else {
+            TURN { SWITCH(player, 1); }
+        }
+    } SCENE {
+        MESSAGE("Go! Gastly the Champion!");
+        if (faint)
+            MESSAGE("Gastly fainted!");
+        if (lostRibbon)
+            MESSAGE("Go! Haunter!");
+        else
+            MESSAGE("Go! Haunter the Veteran!");
+    }
+}
+
+DOUBLE_BATTLE_TEST("Battle Message: Ribbon titles use both player slots and wrap a long double send-out")
+{
+    GIVEN {
+        PLAYER(SPECIES_GASTLY);
+        PLAYER(SPECIES_HAUNTER);
+        OPPONENT(SPECIES_WOBBUFFET);
+        OPPONENT(SPECIES_WYNAUT);
+        SetMonData(&PLAYER_PARTY[0], MON_DATA_NICKNAME, COMPOUND_STRING("MMMMMMMMMMMM"));
+        SetMonData(&PLAYER_PARTY[0], MON_DATA_ARTIST_RIBBON, &(u8){TRUE});
+        SetMonData(&PLAYER_PARTY[0], MON_DATA_ASSIGNED_TITLE, &(u8){4});
+        SetMonData(&PLAYER_PARTY[1], MON_DATA_WORLD_RIBBON, &(u8){TRUE});
+        SetMonData(&PLAYER_PARTY[1], MON_DATA_ASSIGNED_TITLE, &(u8){12});
+        SetMonData(&OPPONENT_PARTY[0], MON_DATA_ARTIST_RIBBON, &(u8){TRUE});
+        SetMonData(&OPPONENT_PARTY[0], MON_DATA_ASSIGNED_TITLE, &(u8){4});
+    } WHEN {
+        TURN {}
+    } SCENE {
+        MESSAGE("2 sent out Wobbuffet and Wynaut!");
+        MESSAGE("Go! MMMMMMMMMMMM the Model for Paintings and Haunter the World Conqueror!");
+    }
+}
+
+TEST("Battle Message: Placeholder expansion fits the supplied buffer including EOS")
+{
+    static const u8 expected[] = _("A Champion!");
+    u8 buffer[sizeof(expected) + 1];
+    for (u32 capacity = 0; capacity <= sizeof(expected); capacity++)
+    {
+        memset(buffer, 0x55, sizeof(buffer));
+        StringCopy(gStringVar1, COMPOUND_STRING("Champion"));
+        EXPECT_EQ(BattleStringExpandPlaceholders(COMPOUND_STRING("A {B_COPY_VAR_1}!"), buffer, capacity), capacity);
+        EXPECT_EQ(buffer[capacity], 0x55);
+        if (capacity != 0)
+        {
+            EXPECT_EQ(buffer[capacity - 1], EOS);
+            EXPECT_EQ(memcmp(buffer, expected, capacity - 1), 0);
+        }
+    }
+}

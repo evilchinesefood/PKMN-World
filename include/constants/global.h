@@ -4,7 +4,8 @@
 // v14 requires a new game. LoadGameSave reads saveVersion at its fixed SaveBlock2
 // offset before using the current layout. Sector checksums alone cannot detect
 // an incompatible layout when a sector's checked size stays the same.
-#define SAVE_FORMAT_VERSION 14
+// v15 initializes ribbon titles in existing v14 box headers on load.
+#define SAVE_FORMAT_VERSION 15
 #define SAVE_FORMAT_LAYOUT_MIN 14
 
 // Define TRUE/FALSE as cpp integer constants so that #if guards in config headers

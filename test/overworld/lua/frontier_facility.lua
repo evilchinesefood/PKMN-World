@@ -8,6 +8,7 @@ local S = require("symbols")
 local F = require("lib").new(S, suiteName)
 
 local rentals = require("frontier_rentals")
+local title = require("fixtures.facility_title")
 local FRONTIER = 26
 local STATUS = S.SaveBlock2.frontierChallengeStatus
 local CHALLENGE_STATUS_PAUSED = 2
@@ -198,6 +199,8 @@ local function runCase(c, base)
   end
   assert(F.warpTo(0, 2, 6, fac.digits[1], fac.digits[2], fac.digits[3], 0, 0, 0, FRONTIER, fac.map, tag), "lobby warp failed")
   F.idle(60)
+  local original
+  if c.checkTitles then original = title.equip(F, S, S.gParties) end
   local party0 = partyBytes()
   local follower0 = follower()
   F.L(string.format("  %s: followerSlot=%d follower gfx=%s", tag, F.r8(F.sb2() + S.SaveBlock2.followerSlot),
@@ -246,13 +249,25 @@ local function runCase(c, base)
       else F.idle(90); F.shot(tag .. "_tree"); F.press("B", 2); F.idle(60) end
     elseif inPartyMenu() and not inB then
       pickMons(2)
-    elseif inPartyMenu() and c.judge then
-      F.press(partyKey(), 2); F.idle(20)
     elseif inPartyMenu() then
-      F.idle(60); F.press("Down", 2); F.idle(30); F.press("A", 2); F.idle(40); F.press("A", 2); F.idle(60)
+      F.press(partyKey(), 2); F.idle(20)
     elseif inBattle() then
       if not inB then
         inB, battles = true, battles + 1
+        if original then
+          local ids = {}
+          local rentalsOnly = true
+          for i = 0, 2 do
+            local mon = S.gParties + i * S.Pokemon.size
+            ids[i + 1] = title.id(F, mon)
+            if (F.r8(mon + 19) & 2) == 0 or (F.r32(mon) == original.pid and F.r32(mon + 4) == original.ot) then
+              rentalsOnly = false
+            end
+          end
+          F.check(tag .. ": all active rentals have no title in battle " .. battles,
+            rentalsOnly and ids[1] == 0 and ids[2] == 0 and ids[3] == 0,
+            table.concat(ids, ","))
+        end
         -- factory_swapmons runs after the swap screen closes, so look at the party in the next battle.
         if swapped and not swapped.after then
           local t = {}
@@ -335,6 +350,10 @@ local function runCase(c, base)
   F.check(tag .. ": the party is byte-identical to the one that entered", partyBytes() == party0,
     "now " .. personalities())
   F.check(tag .. ": frontier status cleared", status == 0, "status=" .. status)
+  if original then
+    F.check(tag .. ": original Champion and its selected title returned",
+      title.isOriginalChampion(F, S, S.gParties, original))
+  end
   if fac.factory then
     F.check(tag .. ": three rentals replaced the party", rented ~= nil and not rented:find(string.format("%08X", F.r32(S.gParties)), 1, true),
       tostring(rented))

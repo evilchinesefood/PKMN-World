@@ -416,8 +416,30 @@ void CopyPartyAndObjectsToSave(void)
     StampRegionSaveChecksum();
 }
 
+// All persistent full Pokémon records live in these containers. Temporary
+// party copies inherit the migrated header; CreateBoxMon zeroes new records.
+static void MigrateV14RibbonTitles(void)
+{
+    const u8 none = 0;
+    for (u32 i = 0; i < PARTY_SIZE; i++)
+        SetBoxMonData(&GetSavedPlayerPartyMon(i)->box, MON_DATA_ASSIGNED_TITLE, &none);
+    for (u32 box = 0; box < TOTAL_BOXES_COUNT; box++)
+        for (u32 slot = 0; slot < IN_BOX_COUNT; slot++)
+            SetBoxMonData(GetBoxedMonPtr(box, slot), MON_DATA_ASSIGNED_TITLE, &none);
+    for (u32 i = 0; i < MAX_FUSION_STORAGE; i++)
+        SetBoxMonData(&gPokemonStoragePtr->fusions[i].box, MON_DATA_ASSIGNED_TITLE, &none);
+    for (u32 i = 0; i < DAYCARE_MON_COUNT; i++)
+        SetBoxMonData(&gSaveBlock1Ptr->daycare.mons[i].mon, MON_DATA_ASSIGNED_TITLE, &none);
+    SetBoxMonData(&gSaveBlock3Ptr->region.route5DayCareMon.mon, MON_DATA_ASSIGNED_TITLE, &none);
+    if (!gRegionSaveCorrupt)
+        StampRegionSaveChecksum();
+    gSaveBlock2Ptr->saveVersion = 15;
+}
+
 void CopyPartyAndObjectsFromSave(void)
 {
+    if (gSaveBlock2Ptr->saveVersion == 14)
+        MigrateV14RibbonTitles();
     LoadPlayerParty();
     LoadObjectEvents();
 }

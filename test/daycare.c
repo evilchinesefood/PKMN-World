@@ -312,3 +312,18 @@ TEST("(Daycare) StorePokemonInDaycare rejects out-of-range mailId")
     EXPECT_EQ(gSaveBlock1Ptr->daycare.mons[0].mail.message.itemId, ITEM_NONE);
     EXPECT_EQ(GetBoxMonData(&gSaveBlock1Ptr->daycare.mons[0].mon, MON_DATA_HELD_ITEM), ITEM_NONE);
 }
+
+TEST("(Daycare) An earned ribbon title stays with the parent when an egg is bred")
+{
+    ZeroPlayerPartyMons();
+    RUN_OVERWORLD_SCRIPT(
+        givemon SPECIES_PIKACHU, 20, gender=MON_MALE;
+        givemon SPECIES_PIKACHU, 20, gender=MON_FEMALE;
+    );
+    SetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_ARTIST_RIBBON, &(u8){TRUE});
+    SetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_ASSIGNED_TITLE, &(u8){4});
+    STORE_IN_DAYCARE_AND_GET_EGG();
+    EXPECT_EQ(GetBoxMonData(&gSaveBlock1Ptr->daycare.mons[0].mon, MON_DATA_ASSIGNED_TITLE), 4);
+    EXPECT_EQ(GetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_SPECIES), SPECIES_PICHU);
+    EXPECT_EQ(GetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_ASSIGNED_TITLE), 0);
+}

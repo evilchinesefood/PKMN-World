@@ -1,4 +1,5 @@
 #include "global.h"
+#include "ribbon_title.h"
 #include "main.h"
 #include "battle.h"
 #include "battle_anim.h"
@@ -333,6 +334,7 @@ static void CreateGigantamaxSprite(void);
 static void PrintButtonIcon(u8, u8, u32, u32);
 static u8 GetButtonTextOffset(u8 buttonType);
 static void PrintTextOnWindowWithFont(u8, const u8 *, u8, u8, u8, u8, u32);
+static void PrintTextOnWindowToFitPx_WithFont(u8, const u8 *, u8, u8, u8, u8, u32, u32);
 static void PrintMovesPagePrompt(void);
 static void RefreshRelearnModePrompt(void);
 static void ClearMovesPagePrompt(void);
@@ -441,6 +443,8 @@ static void TrySetInfoPageIcons(void);
 static void RunMonAnimTimer(void);
 static bool32 ShouldShowMoveRelearner(void);
 static bool32 ShouldShowRename(void);
+static bool32 CanChooseRibbonTitle(void);
+static void OpenRibbonTitleSelector(u8 taskId);
 static void ShowCancelOrRenamePrompt(void);
 static void CB2_ReturnToSummaryScreenFromNamingScreen(void);
 static void CB2_PssChangePokemonNickname(void);
@@ -675,12 +679,12 @@ static const struct WindowTemplate sSummaryTemplate[] =
 {
     [PSS_LABEL_WINDOW_PROMPT_CANCEL] = {
         .bg = 0,
-        .tilemapLeft = 21,
+        .tilemapLeft = 19,
         .tilemapTop = 18,
-        .width = 9,
+        .width = 11,
         .height = 2,
         .paletteNum = 2,
-        .baseBlock = 1,
+        .baseBlock = 481,
     },
     [PSS_LABEL_WINDOW_PROMPT_SWITCH] = {
         .bg = 0,
@@ -2680,7 +2684,9 @@ static void Task_HandleInput(u8 taskId)
         }
         else if (JOY_NEW(A_BUTTON))
         {
-            if (sMonSummaryScreen->currPageIndex == PSS_PAGE_BATTLE_MOVES
+            if (sMonSummaryScreen->currPageIndex == PSS_PAGE_INFO && CanChooseRibbonTitle())
+                OpenRibbonTitleSelector(taskId);
+            else if (sMonSummaryScreen->currPageIndex == PSS_PAGE_BATTLE_MOVES
                 || sMonSummaryScreen->currPageIndex == PSS_PAGE_CONTEST_MOVES)
             {
                 PlaySE(SE_SELECT);
@@ -2784,6 +2790,92 @@ static struct BoxPokemon *GetCurrentBoxmon(void)
     if (sMonSummaryScreen->isBoxMon)
         return &sMonSummaryScreen->monList.boxMons[sMonSummaryScreen->curMonIndex];
     return &sMonSummaryScreen->monList.mons[sMonSummaryScreen->curMonIndex].box;
+}
+
+static bool32 CanChooseRibbonTitle(void)
+{
+    if (!sMonSummaryScreen->summary.ribbonCount || sMonSummaryScreen->summary.isEgg || gMain.inBattle
+     || InBattleFactory() || InSlateportBattleTent())
+        return FALSE;
+    if (sMonSummaryScreen->mode != SUMMARY_MODE_BOX
+     && (sMonSummaryScreen->mode != SUMMARY_MODE_NORMAL
+      || sMonSummaryScreen->monList.mons != gParties[B_TRAINER_PLAYER]))
+        return FALSE;
+
+    for (u32 id = 1; id <= RIBBON_TITLE_COUNT; id++)
+        if (GetRibbonTitle(GetCurrentBoxmon(), id))
+            return TRUE;
+    return FALSE;
+}
+
+static void DrawRibbonTitlePreview(u8 id)
+{
+    struct BoxPokemon *mon = GetCurrentBoxmon();
+    const u8 *suffix = GetRibbonTitle(mon, id);
+    u8 equipped = GetBoxMonData(mon, MON_DATA_ASSIGNED_TITLE);
+    u8 window = sMonSummaryScreen->windowIds[PSS_DATA_WINDOW_INFO_ITEM];
+
+    if (!GetRibbonTitle(mon, equipped))
+        equipped = 0;
+    FillWindowPixelBuffer(window, PIXEL_FILL(3));
+    PrintTextOnWindowWithFont(window, id == equipped ? COMPOUND_STRING("Current title") : COMPOUND_STRING("Preview"), 3, 0, 0, 0, FONT_SMALL);
+    GetMonNickname(&sMonSummaryScreen->currentMon, gStringVar1);
+    PrintTextOnWindowWithFont(window, gStringVar1, 3, 13, 0, 0, FONT_SMALL);
+    PrintTextOnWindowToFitPx_WithFont(window, suffix ? suffix : COMPOUND_STRING("No title"), 3, 26, 0, 0, FONT_SMALL, 138);
+    PrintTextOnWindowWithFont(window, COMPOUND_STRING("{LEFT_ARROW}{RIGHT_ARROW} Choose   A Set   B Back"), 3, 40, 0, 0, FONT_SMALL);
+}
+
+static void Task_ChooseRibbonTitle(u8 taskId)
+{
+    struct BoxPokemon *mon = GetCurrentBoxmon();
+    u8 id = gTasks[taskId].data[4];
+
+    if (JOY_NEW(B_BUTTON))
+    {
+        FillWindowPixelBuffer(sMonSummaryScreen->windowIds[PSS_DATA_WINDOW_INFO_ITEM], PIXEL_FILL(0));
+        PrintHeldItemInfo();
+        PutWindowTilemap(PSS_LABEL_WINDOW_PROMPT_CANCEL);
+        ScheduleBgCopyTilemapToVram(0);
+        if (sMonSummaryScreen->spriteIds[SPRITE_ARR_ID_ITEM] != SPRITE_NONE)
+            SetSpriteInvisibility(SPRITE_ARR_ID_ITEM, FALSE);
+        gTasks[taskId].func = Task_HandleInput;
+    }
+    else if (JOY_NEW(A_BUTTON))
+    {
+        SetBoxMonData(mon, MON_DATA_ASSIGNED_TITLE, &id);
+        DrawRibbonTitlePreview(id);
+    }
+    else if (JOY_NEW(DPAD_LEFT | DPAD_RIGHT))
+    {
+        do
+        {
+            if (JOY_NEW(DPAD_LEFT))
+                id = id ? id - 1 : RIBBON_TITLE_COUNT;
+            else
+                id = id == RIBBON_TITLE_COUNT ? 0 : id + 1;
+        } while (id && !GetRibbonTitle(mon, id));
+        gTasks[taskId].data[4] = id;
+        DrawRibbonTitlePreview(id);
+    }
+    else
+        return;
+    PlaySE(SE_SELECT);
+}
+
+static void OpenRibbonTitleSelector(u8 taskId)
+{
+    struct BoxPokemon *mon = GetCurrentBoxmon();
+    u8 id = GetBoxMonData(mon, MON_DATA_ASSIGNED_TITLE);
+    if (!GetRibbonTitle(mon, id))
+        id = 0;
+    gTasks[taskId].data[4] = id;
+    if (sMonSummaryScreen->spriteIds[SPRITE_ARR_ID_ITEM] != SPRITE_NONE)
+        SetSpriteInvisibility(SPRITE_ARR_ID_ITEM, TRUE);
+    ClearWindowTilemap(PSS_LABEL_WINDOW_PROMPT_CANCEL);
+    ScheduleBgCopyTilemapToVram(0);
+    DrawRibbonTitlePreview(id);
+    PlaySE(SE_SELECT);
+    gTasks[taskId].func = Task_ChooseRibbonTitle;
 }
 
 static bool32 HasAnyRelearnableMoves(enum MoveRelearnerStates state)
@@ -2943,12 +3035,8 @@ static void Task_ChangeSummaryMon(u8 taskId)
         {
             ScheduleBgCopyTilemapToVram(2);
 
-            if (P_SUMMARY_SCREEN_RENAME)
-            {
-                FillWindowPixelBuffer(PSS_LABEL_WINDOW_PROMPT_CANCEL, PIXEL_FILL(0));
-                ShowCancelOrRenamePrompt();
-                PutWindowTilemap(PSS_LABEL_WINDOW_PROMPT_CANCEL);
-            }
+            ShowCancelOrRenamePrompt();
+            PutWindowTilemap(PSS_LABEL_WINDOW_PROMPT_CANCEL);
             RefreshInfoPageItemTilemap();
             CreateHeldItemSprite();
         }
@@ -6750,10 +6838,13 @@ static inline bool32 ShouldShowRename(void)
 
 static void ShowCancelOrRenamePrompt(void)
 {
+    FillWindowPixelBuffer(PSS_LABEL_WINDOW_PROMPT_CANCEL, PIXEL_FILL(0));
+    if (CanChooseRibbonTitle())
+        PrintRightAlignedPrompt(PSS_LABEL_WINDOW_PROMPT_CANCEL, BUTTON_A, COMPOUND_STRING("Title"), 28, 1);
     if (ShouldShowRename())
-        PrintRightAlignedPrompt(PSS_LABEL_WINDOW_PROMPT_CANCEL, BUTTON_START, sText_Rename, 68, 1);
+        PrintRightAlignedPrompt(PSS_LABEL_WINDOW_PROMPT_CANCEL, BUTTON_START, sText_Rename, 84, 1);
     else
-        PrintRightAlignedPrompt(PSS_LABEL_WINDOW_PROMPT_CANCEL, BUTTON_B, sText_Cancel, 68, 1);
+        PrintRightAlignedPrompt(PSS_LABEL_WINDOW_PROMPT_CANCEL, BUTTON_B, sText_Cancel, 84, 1);
 }
 
 static void CB2_ReturnToSummaryScreenFromNamingScreen(void)

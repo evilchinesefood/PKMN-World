@@ -173,6 +173,8 @@ TEST("Regional travel recalls latest shared individual after evolution training 
     mon = MakePartyMon(0, SPECIES_PIKACHU);
     ASSUME(RegionalTravel_RecordDeparture(REGION_KANTO));
     ASSUME(RegionalTravel_RecordDeparture(REGION_JOHTO));
+    SetMonData(mon, MON_DATA_ARTIST_RIBBON, &(u8){TRUE});
+    SetMonData(mon, MON_DATA_ASSIGNED_TITLE, &(u8){4});
     SetMonData(mon, MON_DATA_SPECIES, &species);
     SetMonData(mon, MON_DATA_NICKNAME, name);
     SetMonData(mon, MON_DATA_MOVE1, &move);
@@ -185,6 +187,7 @@ TEST("Regional travel recalls latest shared individual after evolution training 
     BoxPartyMon(0, 8, 17);
     MakePartyMon(0, SPECIES_BULBASAUR);
     EXPECT_EQ(RegionalTravel_Commit(&request), REGIONAL_TRAVEL_OK);
+    EXPECT_EQ(GetMonData(mon, MON_DATA_ASSIGNED_TITLE), 4);
     EXPECT_EQ(GetMonData(mon, MON_DATA_SPECIES), SPECIES_RAICHU);
     EXPECT_EQ(GetMonData(mon, MON_DATA_MOVE1), MOVE_THUNDERBOLT);
     EXPECT_EQ(GetMonData(mon, MON_DATA_HELD_ITEM), ITEM_MAGNET);
@@ -401,6 +404,9 @@ TEST("Regional travel keep-current validates usability without healing or storag
     MakePartyMon(0, SPECIES_PIKACHU);
     SetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_HP, &hp);
     SetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_STATUS, &status);
+    SetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_WORLD_RIBBON, &(u8){TRUE});
+    SetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_ASSIGNED_TITLE, &(u8){12});
+    EXPECT_EQ(GetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_ASSIGNED_TITLE), 12);
     gSaveBlock2Ptr->followerSlot = 1;
     beforeParty = gParties[B_TRAINER_PLAYER][0];
     boxesBefore = HashBytes(0, gPokemonStoragePtr, sizeof(*gPokemonStoragePtr));
@@ -564,10 +570,14 @@ TEST("Regional travel split evolution preserves Ninjask memory and assigns Shedi
     ASSUME(RegionalTravel_RecordDeparture(REGION_JOHTO));
     ASSUME(AddBagItem(ITEM_POKE_BALL, 1));
     SetMonData(original, MON_DATA_SPECIES, &species);
+    SetMonData(original, MON_DATA_WORLD_RIBBON, &(u8){TRUE});
+    SetMonData(original, MON_DATA_ASSIGNED_TITLE, &(u8){12});
     TestCreateShedinja(SPECIES_NINCADA, SPECIES_NINJASK, original);
     EXPECT_EQ(gPartiesCount[B_TRAINER_PLAYER], 2);
     EXPECT_EQ(GetMonData(original, MON_DATA_SPECIES), SPECIES_NINJASK);
     EXPECT_EQ(MonId(original), 1);
+    EXPECT_EQ(GetMonData(original, MON_DATA_ASSIGNED_TITLE), 12);
+    EXPECT_EQ(GetMonData(&gParties[B_TRAINER_PLAYER][1], MON_DATA_ASSIGNED_TITLE), 0);
     EXPECT_EQ(GetMonData(&gParties[B_TRAINER_PLAYER][1], MON_DATA_SPECIES), SPECIES_SHEDINJA);
     EXPECT_EQ(MonId(&gParties[B_TRAINER_PLAYER][1]), 0);
     EXPECT(RegionalTravel_RecordDeparture(REGION_KANTO));

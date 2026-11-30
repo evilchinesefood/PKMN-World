@@ -986,12 +986,19 @@ static void PrintRegionLabelOnCard(void)
     if (sData->isLink)
         return; // link cards show only the partner's Hoenn badges; no page label
     // Sits just right of the card art's "BADGES" caption, same spot for all regions.
-    FillWindowPixelRect(WIN_CARD_TEXT, PIXEL_FILL(0), 61, 101, 120, 15);
+    FillWindowPixelRect(WIN_CARD_TEXT, PIXEL_FILL(0), 61, 101, 216 - 61, 15);
     AddTextPrinterParameterized3(WIN_CARD_TEXT, FONT_NORMAL, x, 101, sTrainerCardTextColors, TEXT_SKIP_DRAW, left);
     x += leftWidth + 4;
     AddTextPrinterParameterized3(WIN_CARD_TEXT, FONT_NORMAL, x, 101, sTrainerCardTextColors, TEXT_SKIP_DRAW, region);
     x += regionWidth + 4;
     AddTextPrinterParameterized3(WIN_CARD_TEXT, FONT_NORMAL, x, 101, sTrainerCardTextColors, TEXT_SKIP_DRAW, right);
+
+    if (IsRegionChampion(sCardRegions[sData->badgePage]))
+    {
+        const u8 *champion = COMPOUND_STRING("CHAMPION");
+        AddTextPrinterParameterized3(WIN_CARD_TEXT, FONT_SMALL, GetStringRightAlignXOffset(FONT_SMALL, champion, 216),
+                                     101, sTrainerCardStatColors, TEXT_SKIP_DRAW, champion);
+    }
 }
 
 static void InitGpuRegs(void)

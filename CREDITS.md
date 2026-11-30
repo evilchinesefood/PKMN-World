@@ -113,7 +113,8 @@ lines out of several hundred.
 - **The Pokémon Heart & Soul development team and contributors** — authors of the
   Johto maps, scripts, data, engine pieces, and trainer portrait art this port is built from, including
   the Ruins of Alph sliding-puzzle engine, the National Park Bug-Catching Contest
-  engine, and the Johto roamer routes.
+  engine, and the Johto roamer routes. The Ice Path Strength puzzle uses their
+  [v2.0.6 B1F and B2F layouts](https://github.com/PokemonHnS-Development/pokehns-expansion/tree/Release-v2.0.6/data/layouts).
   - **Lil Dill** — HnS lead developer and game director.
   - **TixoRebel**, **InfiniteBacon42**, **Exclsior**, **Phantonomy**, **DaniRainbow** —
     HnS developers.

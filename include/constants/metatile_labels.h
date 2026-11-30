@@ -121,6 +121,9 @@
 #define METATILE_BuildingFrlg_PCOff  0x062
 #define METATILE_BuildingFrlg_PCOn   0x063
 
+// gTileset_Cave_Ice
+#define METATILE_IcePath_FrozenBoulder                   0x33F
+
 // gTileset_Cave
 // Nine resident clues in wild encounter table order, starting with Zubat.
 #define METATILE_Cave_AlteringCaveFirstClue             0x39E

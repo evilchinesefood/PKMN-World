@@ -2417,6 +2417,42 @@ static bool32 SavedCinnabarBerthNeedsReload(void)
     return FALSE;
 }
 
+// A save inside the old Ice Path still contains the bike room's object templates and
+// viewport. Reload that room once. The lower half of B1F already used the new layout.
+static bool32 RefreshSavedIcePath(void)
+{
+    u16 markerFlag;
+
+    switch (gMapHeader.mapLayoutId)
+    {
+    case LAYOUT_ICE_PATH_B1F:
+        markerFlag = FLAG_ICE_PATH_BOULDER_1_DROPPED;
+        break;
+    case LAYOUT_ICE_PATH_B2F:
+        markerFlag = FLAG_ITEM_ICEPATH3_CARBOS;
+        break;
+    default:
+        return FALSE;
+    }
+
+    for (u32 i = 0; i < gMapHeader.events->objectEventCount; i++)
+    {
+        const struct ObjectEventTemplate *current = &gMapHeader.events->objectEvents[i];
+        const struct ObjectEventTemplate *saved = &gSaveBlock1Ptr->objectEventTemplates[i];
+        if (current->flagId != markerFlag)
+            continue;
+        if (saved->flagId == markerFlag
+         && (gMapHeader.mapLayoutId == LAYOUT_ICE_PATH_B1F || (saved->x == current->x && saved->y == current->y)))
+            return FALSE;
+        if (gMapHeader.mapLayoutId == LAYOUT_ICE_PATH_B1F && gSaveBlock1Ptr->pos.y < 25)
+            gSaveBlock1Ptr->pos = (struct Coords16){8, 20};
+        if (gMapHeader.mapLayoutId == LAYOUT_ICE_PATH_B2F)
+            gSaveBlock1Ptr->pos = (struct Coords16){16, 16}; // Onward ladder, including saves past the old puzzle.
+        return TRUE;
+    }
+    return FALSE;
+}
+
 void CB2_ContinueSavedGame(void)
 {
     u8 trainerHillMapId;
@@ -2478,7 +2514,7 @@ void CB2_ContinueSavedGame(void)
         TryPutTodaysRivalTrainerOnAir();
         SetMainCallback2(CB2_LoadMap);
     }
-    else if (SavedCinnabarBerthNeedsReload())
+    else if (SavedCinnabarBerthNeedsReload() || RefreshSavedIcePath())
     {
         ResetInitialPlayerAvatarState();
         TryPutTodaysRivalTrainerOnAir();

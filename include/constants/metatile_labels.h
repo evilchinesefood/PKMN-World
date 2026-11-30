@@ -467,6 +467,11 @@
 #define METATILE_Petalburg_Door_Littleroot  0x248
 #define METATILE_Petalburg_Door_Oldale      0x287
 
+// gTileset_GoldenrodUndergroundRocket
+#define METATILE_GoldenrodUndergroundRocket_PanelLeftDark    0x295
+#define METATILE_GoldenrodUndergroundRocket_PanelMiddleDark  0x299
+#define METATILE_GoldenrodUndergroundRocket_PanelRightDark   0x29D
+
 // gTileset_PetalburgGym
 #define METATILE_PetalburgGym_Door                0x224
 #define METATILE_PetalburgGym_RoomEntrance_Left   0x210

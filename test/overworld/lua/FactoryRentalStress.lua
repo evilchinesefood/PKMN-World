@@ -10,6 +10,6 @@ local here = (debug.getinfo(1, "S").source:sub(2)):match("^(.*[/\\])") or ""
 package.path = here .. "?.lua;" .. package.path
 
 require("frontier_facility")("FactoryRentalStress", {
-  { name = "factory_rest", fac = "factory", mode = "rest" },
-  { name = "factory_reset_on_swap", fac = "factory", mode = "reset" },
+  { name = "factory_rest", fac = "factory", checkTitles = true, mode = "rest" },
+  { name = "factory_reset_on_swap", fac = "factory", checkTitles = true, mode = "reset" },
 })

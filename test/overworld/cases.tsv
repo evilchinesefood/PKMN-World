@@ -276,6 +276,7 @@ SageLiAfterHoennFlash	lua/SageLiAfterHoennFlash.lua	fresh	0	required
 BadgeSpeechRules	lua/BadgeSpeechRules.lua	fresh	0	required
 FieldPoisonText	lua/FieldPoisonText.lua	fresh	0	required
 HmTmRulesText	lua/HmTmRulesText.lua	fresh	0	required
+RibbonTitles	lua/RibbonTitles.lua	fresh	0	required
 SummaryNoDynamaxRow	lua/SummaryNoDynamaxRow.lua	fresh	0	required
 ExchangeCornerPurchases	lua/ExchangeCornerPurchases.lua	fresh	0	required
 GymPuzzleSaveContinue	lua/GymPuzzleSaveContinue.lua	fresh	0	required
@@ -372,3 +373,4 @@ HofKantoFrames	lua/HofKantoFrames.lua	fresh	0	required
 BagPartyStates	lua/BagPartyStates.lua	fresh	0	required
 BattleYesNoFrames	lua/BattleYesNoFrames.lua	fresh	0	required
 DexNavFogGrass	lua/DexNavFogGrass.lua	fresh	0	required
+BoxRibbonTitles	lua/BoxRibbonTitles.lua	fresh	0	required

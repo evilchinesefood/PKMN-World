@@ -19,6 +19,7 @@
 #include "menu.h"
 #include "palette.h"
 #include "recorded_battle.h"
+#include "ribbon_title.h"
 #include "string_util.h"
 #include "strings.h"
 #include "test_runner.h"
@@ -110,15 +111,18 @@ static const u8 sText_LinkTrainerSentOutTwoPkmn[] = _("{B_LINK_OPPONENT1_NAME} s
 static const u8 sText_TwoLinkTrainersIntroSendOutPkmn[] = _("{B_LINK_OPPONENT1_NAME} sent out {B_LINK_OPPONENT_MON1_NAME}! {B_LINK_OPPONENT2_NAME} sent out {B_LINK_OPPONENT_MON2_NAME}!");
 static const u8 sText_LinkTrainerSentOutPkmn2[] = _("{B_LINK_OPPONENT1_NAME} sent out {B_LINK_OPPONENT_MON2_NAME}!");
 static const u8 sText_LinkTrainerMultiSentOutPkmn[] = _("{B_LINK_SCR_TRAINER_NAME} sent out {B_BUFF1}!");
-static const u8 sText_GoPkmn[] = _("Go! {B_PLAYER_MON1_NAME}!");
-static const u8 sText_GoTwoPkmn[] = _("Go! {B_PLAYER_MON1_NAME} and {B_PLAYER_MON2_NAME}!");
-static const u8 sText_GoPkmn2[] = _("Go! {B_BUFF1}!");
-static const u8 sText_DoItPkmn[] = _("You're in charge, {B_BUFF1}!");
-static const u8 sText_GoForItPkmn[] = _("Go for it, {B_BUFF1}!");
+static const u8 sText_GoPkmn[] = _("Go! {B_PLAYER_MON1_TITLE}!");
+static const u8 sText_GoTwoPkmn[] = _("Go! {B_PLAYER_MON1_TITLE} and {B_PLAYER_MON2_TITLE}!");
+static const u8 sText_GoPkmn2[] = _("Go! {B_SCR_ACTIVE_TITLE}!");
+static const u8 sText_DoItPkmn[] = _("You're in charge, {B_SCR_ACTIVE_TITLE}!");
+static const u8 sText_GoForItPkmn[] = _("Go for it, {B_SCR_ACTIVE_TITLE}!");
 static const u8 sText_JustALittleMorePkmn[] = _("Just a little more! Hang in there, {B_BUFF1}!"); //currently unused, will require code changes
-static const u8 sText_YourFoesWeakGetEmPkmn[] = _("Your opponent's weak! Get 'em, {B_BUFF1}!");
-static const u8 sText_LinkPartnerSentOutPkmn1GoPkmn[] = _("{B_LINK_PARTNER_NAME} sent out {B_LINK_PLAYER_MON1_NAME}! Go, {B_LINK_PLAYER_MON2_NAME}!");
-static const u8 sText_LinkPartnerSentOutPkmn2GoPkmn[] = _("{B_LINK_PARTNER_NAME} sent out {B_LINK_PLAYER_MON2_NAME}! Go, {B_LINK_PLAYER_MON1_NAME}!");
+static const u8 sText_YourFoesWeakGetEmPkmn[] = _("Your opponent's weak! Get 'em, {B_SCR_ACTIVE_TITLE}!");
+static const u8 sText_WeakFoeTitled[] = _("It's weak! Get 'em, {B_SCR_ACTIVE_TITLE}!");
+static const u8 sText_LinkPartnerSentOutPkmn1GoPkmn[] = _("{B_LINK_PARTNER_NAME} sent out {B_LINK_PLAYER_MON1_NAME}! Go, {B_PLAYER_MON2_TITLE}!");
+static const u8 sText_LinkPartnerSentOutPkmn1GoPkmnPaged[] = _("{B_LINK_PARTNER_NAME} sent out {B_LINK_PLAYER_MON1_NAME}!\pGo, {B_PLAYER_MON2_TITLE}!");
+static const u8 sText_LinkPartnerSentOutPkmn2GoPkmn[] = _("{B_LINK_PARTNER_NAME} sent out {B_LINK_PLAYER_MON2_NAME}! Go, {B_PLAYER_MON1_TITLE}!");
+static const u8 sText_LinkPartnerSentOutPkmn2GoPkmnPaged[] = _("{B_LINK_PARTNER_NAME} sent out {B_LINK_PLAYER_MON2_NAME}!\pGo, {B_PLAYER_MON1_TITLE}!");
 static const u8 sText_LinkPartnerSentOutPkmn1[] = _("{B_LINK_PARTNER_NAME} sent out {B_BUFF1}!");
 static const u8 sText_LinkPartnerSentOutPkmn2[] = _("{B_LINK_PARTNER_NAME} sent out {B_BUFF1}!");
 static const u8 sText_LinkPartnerWithdrewPkmn1[] = _("{B_LINK_PARTNER_NAME} withdrew {B_LINK_PLAYER_MON1_NAME}!");
@@ -1528,8 +1532,10 @@ const u8 gText_Judgment[] = _("{B_BUFF1}{CLEAR 13}Judgment{CLEAR 13}{B_BUFF2}");
 static const u8 sText_TwoTrainersSentPkmn[] = _("{B_TRAINER1_NAME_WITH_CLASS} sent out {B_OPPONENT_MON1_NAME}!\p{B_TRAINER2_NAME_WITH_CLASS} sent out {B_OPPONENT_MON2_NAME}!");
 static const u8 sText_Trainer2SentOutPkmn[] = _("{B_TRAINER2_NAME_WITH_CLASS} sent out {B_BUFF1}!");
 static const u8 sText_TwoTrainersWantToBattle[] = _("You are challenged by {B_TRAINER1_NAME_WITH_CLASS} and {B_TRAINER2_NAME_WITH_CLASS}!\p");
-static const u8 sText_InGamePartnerSentOutZGoN[] = _("{B_PARTNER_NAME_WITH_CLASS} sent out {B_PLAYER_MON2_NAME}! Go, {B_PLAYER_MON1_NAME}!");
-static const u8 sText_InGamePartnerSentOutNGoZ[] = _("{B_PARTNER_NAME_WITH_CLASS} sent out {B_PLAYER_MON1_NAME}! Go, {B_PLAYER_MON2_NAME}!");
+static const u8 sText_InGamePartnerSentOutZGoN[] = _("{B_PARTNER_NAME_WITH_CLASS} sent out {B_PLAYER_MON2_NAME}! Go, {B_PLAYER_MON1_TITLE}!");
+static const u8 sText_InGamePartnerSentOutZGoNPaged[] = _("{B_PARTNER_NAME_WITH_CLASS} sent out {B_PLAYER_MON2_NAME}!\pGo, {B_PLAYER_MON1_TITLE}!");
+static const u8 sText_InGamePartnerSentOutNGoZ[] = _("{B_PARTNER_NAME_WITH_CLASS} sent out {B_PLAYER_MON1_NAME}! Go, {B_PLAYER_MON2_TITLE}!");
+static const u8 sText_InGamePartnerSentOutNGoZPaged[] = _("{B_PARTNER_NAME_WITH_CLASS} sent out {B_PLAYER_MON1_NAME}!\pGo, {B_PLAYER_MON2_TITLE}!");
 static const u8 sText_InGamePartnerSentOutPkmn1[] = _("{B_PARTNER_NAME_WITH_CLASS} sent out {B_PLAYER_MON1_NAME}!");
 static const u8 sText_InGamePartnerSentOutPkmn2[] = _("{B_PARTNER_NAME_WITH_CLASS} sent out {B_PLAYER_MON2_NAME}!");
 static const u8 sText_InGamePartnerWithdrewPkmn1[] = _("{B_PARTNER_NAME_WITH_CLASS} withdrew {B_PLAYER_MON1_NAME}!");
@@ -2319,10 +2325,24 @@ static const u8 sRecordedBattleTextSpeeds[] =
     [OPTIONS_TEXT_SPEED_INSTANT] = 1,
 };
 
+static struct Pokemon *GetDisplayedMon(enum BattlerId battler)
+{
+    struct Pokemon *illusion = GetIllusionMonPtr(battler);
+    return illusion != NULL ? illusion : GetBattlerMon(battler);
+}
+
+static bool32 BattlerHasRibbonTitle(enum BattlerId battler)
+{
+    struct Pokemon *mon = GetDisplayedMon(battler);
+    return GetRibbonTitle(&mon->box, GetMonData(mon, MON_DATA_ASSIGNED_TITLE)) != NULL;
+}
+
 void BufferStringBattle(enum StringID stringID, enum BattlerId battler)
 {
     s32 i;
     const u8 *stringPtr = NULL;
+    const u8 *pagedIntro = NULL;
+    enum BattlerPosition playerPosition = B_POSITION_PLAYER_LEFT;
 
     gBattleMsgDataPtr = (struct BattleMsgData *)(&gBattleResources->bufferA[battler][4]);
     gLastUsedItem = gBattleMsgDataPtr->lastItem;
@@ -2423,16 +2443,30 @@ void BufferStringBattle(enum StringID stringID, enum BattlerId battler)
                 if (gBattleTypeFlags & BATTLE_TYPE_MULTI && (gBattleTypeFlags & BATTLE_TYPE_RECORDED_LINK || gBattleTypeFlags & BATTLE_TYPE_LINK))
                 {
                     if (BattlerIsPlayer(battler))
-                        stringPtr = sText_LinkPartnerSentOutPkmn2GoPkmn; // Player is on left
+                    {
+                        stringPtr = sText_LinkPartnerSentOutPkmn2GoPkmn;
+                        pagedIntro = sText_LinkPartnerSentOutPkmn2GoPkmnPaged;
+                    }
                     else
-                        stringPtr = sText_LinkPartnerSentOutPkmn1GoPkmn; // Link Partner on left
+                    {
+                        stringPtr = sText_LinkPartnerSentOutPkmn1GoPkmn;
+                        pagedIntro = sText_LinkPartnerSentOutPkmn1GoPkmnPaged;
+                        playerPosition = B_POSITION_PLAYER_RIGHT;
+                    }
                 }
                 else if (gBattleTypeFlags & BATTLE_TYPE_INGAME_PARTNER)
                 {
                     if (BattlerIsPlayer(battler) && (battler & BIT_FLANK) == B_FLANK_LEFT)
-                        stringPtr = sText_InGamePartnerSentOutZGoN; // Player is on left
+                    {
+                        stringPtr = sText_InGamePartnerSentOutZGoN;
+                        pagedIntro = sText_InGamePartnerSentOutZGoNPaged;
+                    }
                     else
-                        stringPtr = sText_InGamePartnerSentOutNGoZ; // Partner on left
+                    {
+                        stringPtr = sText_InGamePartnerSentOutNGoZ;
+                        pagedIntro = sText_InGamePartnerSentOutNGoZPaged;
+                        playerPosition = B_POSITION_PLAYER_RIGHT;
+                    }
                 }
                 else
                 {
@@ -2555,7 +2589,7 @@ void BufferStringBattle(enum StringID stringID, enum BattlerId battler)
                 else if (*(&gBattleStruct->hpScale) == 2)
                     stringPtr = sText_GoForItPkmn;
                 else
-                    stringPtr = sText_YourFoesWeakGetEmPkmn;
+                    stringPtr = BattlerHasRibbonTitle(gBattleScripting.battler) ? sText_WeakFoeTitled : sText_YourFoesWeakGetEmPkmn;
             }
             else if (BattlerIsPartner(gBattleScripting.battler)) // Link or Ingame Partner
             {
@@ -2585,7 +2619,7 @@ void BufferStringBattle(enum StringID stringID, enum BattlerId battler)
                 else if (*(&gBattleStruct->hpScale) == 2)
                     stringPtr = sText_GoForItPkmn;
                 else
-                    stringPtr = sText_YourFoesWeakGetEmPkmn;
+                    stringPtr = BattlerHasRibbonTitle(gBattleScripting.battler) ? sText_WeakFoeTitled : sText_YourFoesWeakGetEmPkmn;
             }
             else if (BattlerIsPartner(gBattleScripting.battler)) // Link or Ingame Partner
             {
@@ -2715,6 +2749,11 @@ void BufferStringBattle(enum StringID stringID, enum BattlerId battler)
     }
 
     BattleStringExpandPlaceholdersToDisplayedString(stringPtr);
+
+    // Keep short partner introductions together. Page long titled ones between speakers.
+    if (pagedIntro != NULL && CountLineBreaks(gDisplayedStringBattle) >= BATTLE_MSG_MAX_LINES
+        && BattlerHasRibbonTitle(GetBattlerAtPosition(playerPosition)))
+        BattleStringExpandPlaceholdersToDisplayedString(pagedIntro);
 }
 
 u32 BattleStringExpandPlaceholdersToDisplayedString(const u8 *src)
@@ -2764,15 +2803,12 @@ static const u8 *TryGetStatusString(u8 *src)
     return NULL;
 }
 
-static void GetBattlerNick(enum BattlerId battler, u8 *dst)
+static struct Pokemon *GetBattlerNick(enum BattlerId battler, u8 *dst)
 {
-    struct Pokemon *illusionMon = GetIllusionMonPtr(battler);
-    struct Pokemon *mon = GetBattlerMon(battler);
-
-    if (illusionMon != NULL)
-        mon = illusionMon;
+    struct Pokemon *mon = GetDisplayedMon(battler);
     GetMonData(mon, MON_DATA_NICKNAME, dst);
     StringGet_Nickname(dst);
+    return mon;
 }
 
 #define HANDLE_NICKNAME_STRING_CASE(battler)                            \
@@ -2782,7 +2818,7 @@ static void GetBattlerNick(enum BattlerId battler, u8 *dst)
             toCpy = sText_FoePkmnPrefix;                                \
         else                                                            \
             toCpy = sText_WildPkmnPrefix;                               \
-        while (*toCpy != EOS)                                           \
+        while (*toCpy != EOS && dstID + 1 < dstSize)                    \
         {                                                               \
             dst[dstID] = *toCpy;                                        \
             dstID++;                                                    \
@@ -2799,7 +2835,7 @@ static void GetBattlerNick(enum BattlerId battler, u8 *dst)
             toCpy = sText_FoePkmnPrefixLower;                           \
         else                                                            \
             toCpy = sText_WildPkmnPrefixLower;                          \
-        while (*toCpy != EOS)                                           \
+        while (*toCpy != EOS && dstID + 1 < dstSize)                    \
         {                                                               \
             dst[dstID] = *toCpy;                                        \
             dstID++;                                                    \
@@ -2989,6 +3025,9 @@ u32 BattleStringExpandPlaceholders(const u8 *src, u8 *dst, u32 dstSize)
     else
         multiplayerId = GetMultiplayerId();
 
+    if (dstSize == 0)
+        return 0;
+
     // Clear destination first
     while (dstID < dstSize)
     {
@@ -2997,7 +3036,7 @@ u32 BattleStringExpandPlaceholders(const u8 *src, u8 *dst, u32 dstSize)
     }
 
     dstID = 0;
-    while (*src != EOS)
+    while (*src != EOS && dstID + 1 < dstSize)
     {
         toCpy = NULL;
 
@@ -3008,6 +3047,7 @@ u32 BattleStringExpandPlaceholders(const u8 *src, u8 *dst, u32 dstSize)
             u32 nameLength = 0;
             const u8 *classString;
             const u8 *nameString;
+            const u8 *title = NULL;
             switch (*src)
             {
             case B_TXT_BUFF1:
@@ -3054,6 +3094,21 @@ u32 BattleStringExpandPlaceholders(const u8 *src, u8 *dst, u32 dstSize)
             case B_TXT_COPY_VAR_3:
                 toCpy = gStringVar3;
                 break;
+            case B_TXT_PLAYER_MON1_TITLE:
+            case B_TXT_PLAYER_MON2_TITLE:
+            case B_TXT_SCR_ACTIVE_TITLE:
+            {
+                enum BattlerId battler = gBattleScripting.battler;
+                if (*src == B_TXT_PLAYER_MON1_TITLE)
+                    battler = GetBattlerAtPosition(B_POSITION_PLAYER_LEFT);
+                else if (*src == B_TXT_PLAYER_MON2_TITLE)
+                    battler = GetBattlerAtPosition(B_POSITION_PLAYER_RIGHT);
+
+                struct Pokemon *mon = GetBattlerNick(battler, text);
+                title = GetRibbonTitle(&mon->box, GetMonData(mon, MON_DATA_ASSIGNED_TITLE));
+                toCpy = text;
+                break;
+            }
             case B_TXT_PLAYER_MON1_NAME: // first player poke name
                 GetBattlerNick(GetBattlerAtPosition(B_POSITION_PLAYER_LEFT), text);
                 toCpy = text;
@@ -3282,7 +3337,7 @@ u32 BattleStringExpandPlaceholders(const u8 *src, u8 *dst, u32 dstSize)
                         toCpy = sText_FoePkmnPrefix;
                     else
                         toCpy = sText_WildPkmnPrefix;
-                    while (*toCpy != EOS)
+                    while (*toCpy != EOS && dstID + 1 < dstSize)
                     {
                         dst[dstID] = *toCpy;
                         dstID++;
@@ -3557,7 +3612,7 @@ u32 BattleStringExpandPlaceholders(const u8 *src, u8 *dst, u32 dstSize)
 
             if (toCpy != NULL)
             {
-                while (*toCpy != EOS)
+                while (*toCpy != EOS && dstID + 1 < dstSize)
                 {
                     if (*toCpy == CHAR_SPACE)
                         dst[dstID] = CHAR_NBSP;
@@ -3568,8 +3623,16 @@ u32 BattleStringExpandPlaceholders(const u8 *src, u8 *dst, u32 dstSize)
                 }
             }
 
-            if (*src == B_TXT_TRAINER1_LOSE_TEXT || *src == B_TXT_TRAINER2_LOSE_TEXT
-                || *src == B_TXT_TRAINER1_WIN_TEXT || *src == B_TXT_TRAINER2_WIN_TEXT)
+            // Keep title words breakable when both names share the BW text box.
+            if (title != NULL && dstID + 1 < dstSize)
+            {
+                dst[dstID++] = CHAR_SPACE;
+                while (*title != EOS && dstID + 1 < dstSize)
+                    dst[dstID++] = *title++;
+            }
+
+            if (dstID + 2 < dstSize && (*src == B_TXT_TRAINER1_LOSE_TEXT || *src == B_TXT_TRAINER2_LOSE_TEXT
+                || *src == B_TXT_TRAINER1_WIN_TEXT || *src == B_TXT_TRAINER2_WIN_TEXT))
             {
                 dst[dstID] = EXT_CTRL_CODE_BEGIN;
                 dstID++;
@@ -3585,7 +3648,7 @@ u32 BattleStringExpandPlaceholders(const u8 *src, u8 *dst, u32 dstSize)
         src++;
     }
 
-    dst[dstID] = *src;
+    dst[dstID] = EOS;
     dstID++;
 
     BreakStringAutomatic(dst, BATTLE_MSG_MAX_WIDTH, BATTLE_MSG_MAX_LINES, fontId, SHOW_SCROLL_PROMPT);

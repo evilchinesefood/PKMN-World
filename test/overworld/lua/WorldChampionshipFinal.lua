@@ -35,12 +35,13 @@ local function var(id) return F.r16(F.sb1() + S.SaveBlock1.vars + (id - 0x4000) 
 local SCRIPT_BUF = S.gStringVar4 + 960
 local function le16(t, v) t[#t + 1] = v & 0xFF; t[#t + 1] = (v >> 8) & 0xFF end
 local function le32(t, v) le16(t, v & 0xFFFF); le16(t, (v >> 16) & 0xFFFF) end
-local function giveMon(species, moves)
+local function giveMon(species, item, move)
   local b = { 0x23 }; le32(b, S.ScrCmd_createmon | 1)
   b[#b + 1] = 0; b[#b + 1] = 6
   le16(b, species); le16(b, 50)
-  le32(b, (1 << 17) | (1 << 18) | (1 << 19) | (1 << 20))
-  for i = 1, 4 do le16(b, moves[i] or 0) end
+  le32(b, (1 << 0) | (1 << 17) | (1 << 18) | (1 << 19) | (1 << 20))
+  le16(b, item)
+  le16(b, move); le16(b, 0); le16(b, 0); le16(b, 0)
   b[#b + 1] = 0x02
   for i, v in ipairs(b) do F.w8(SCRIPT_BUF + i - 1, v) end
   F.w8(S.sGlobalScriptContext, 0)
@@ -129,10 +130,6 @@ local function steerBattle(f)
   local mx = F.r16(a + S.BattlePokemon.maxHP)
   if F.r16(a + S.BattlePokemon.hp) > 0 and mx > 0 then F.w16(a + S.BattlePokemon.hp, mx) end
   if f % 20 ~= 0 then F.idle(1); return end
-  if (F.r32(S.gBattlerControllerFuncs) & ~1) == (S.HandleInputChooseMove & ~1) then
-    F.press("Left", 2); F.idle(4)
-    if (f // 20) % 2 == 1 then F.press("Right", 2); F.idle(4) end
-  end
   F.press("A", 2)
 end
 
@@ -220,7 +217,13 @@ end
 
 F.run(function()
   assert(F.boot(100), "Fresh game did not boot")
-  giveMon(6, { 53, 89 }); giveMon(9, { 57, 58 }); giveMon(3, { 202, 89 })
+  -- All three can learn Aerial Ace. It hits every type and ignores accuracy and evasion.
+  -- Choice Scarf lets Ninjask hit first before opponents can confuse it or knock it out.
+  local AERIAL_ACE = 332
+  local CHOICE_SCARF = 444
+  giveMon(291, CHOICE_SCARF, AERIAL_ACE) -- Ninjask
+  giveMon(169, 0, AERIAL_ACE)            -- Crobat
+  giveMon(6, 0, AERIAL_ACE)              -- Charizard
   F.check("three Pokemon in the party", F.r8(S.gPartiesCount) == 3, "n=" .. F.r8(S.gPartiesCount))
   assert(F.warpTo(0, 2, 6, 0, 1, 8, 0, 0, 0, LOBBY_G, LOBBY_M, "dome"), "Dome warp failed")
   F.idle(60)

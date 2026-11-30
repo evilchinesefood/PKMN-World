@@ -234,7 +234,6 @@ SHARED_STATE_OK = {
     "FLAG_JOHTO_CHAMPION": "read by the hub and the other regions on purpose",
     "VAR_DIFFICULTY": "synced to the active region in SetCurrentRegion",
     "VAR_OBJ_GFX_ID_0": "dynamic object sprite, written before each spawn",
-    "VAR_ICE_STEP_COUNT": "cracked-ice step counter, reset by each puzzle map on entry",
     "VAR_SAFARI_ZONE_STATE": "safari session state, reset with the session",
     "FLAG_GOOD_LUCK_SAFARI_ZONE": "per-session attendant line, cleared at each safari entrance",
     "VAR_FERRY_DEPARTURE": "set by the harbor you board at, read on that voyage",

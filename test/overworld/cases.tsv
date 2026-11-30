@@ -113,6 +113,7 @@ BrineyRespawnShore	lua/BrineyRespawnShore.lua	fresh	0	required
 RegionalRecallMail	lua/RegionalRecallMail.lua	fresh	0	required
 BrineyEastArrival	lua/BrineyEastArrival.lua	fresh	0	required
 JohtoGoldenrodArrival	lua/JohtoGoldenrodArrival.lua	fresh	0	required
+GoldenrodTrainBoarding	lua/GoldenrodTrainBoarding.lua	fresh	0	required
 SSAnnePierHeal	lua/SSAnnePierHeal.lua	fresh	0	required
 HubPassEliteFour	lua/HubPassEliteFour.lua	fresh	0	required
 PayDayMoneyText	lua/PayDayMoneyText.lua	fresh	0	required

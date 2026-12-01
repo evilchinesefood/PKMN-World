@@ -630,6 +630,10 @@
 #define METATILE_SeafoamIslands_IceHole       0x35B
 #define METATILE_SeafoamIslands_SlidingIce    0x34B
 #define METATILE_SeafoamIslands_UncrackedIce  0x359
+#define METATILE_SeafoamIslands_BoulderGaugeNone  0x378
+#define METATILE_SeafoamIslands_BoulderGaugeLeft  0x379
+#define METATILE_SeafoamIslands_BoulderGaugeRight 0x37A
+#define METATILE_SeafoamIslands_BoulderGaugeBoth  0x37B
 
 // gTileset_SecretBase
 #define METATILE_SecretBase_AttractMat_BottomLeft       0x313

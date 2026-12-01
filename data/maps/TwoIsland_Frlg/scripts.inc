@@ -222,6 +222,10 @@ TwoIsland_EventScript_FastCurrentSign::
 	msgbox TwoIsland_Text_DangerFastCurrent, MSGBOX_SIGN
 	end
 
+TwoIsland_EventScript_MoveManiacSign::
+	msgbox TwoIsland_Text_MoveManiacSign, MSGBOX_SIGN
+	end
+
 TwoIsland_Text_IslandSign::
 	.string "TWO ISLAND\n"
 	.string "Boon Island for Two$"
@@ -308,3 +312,8 @@ TwoIsland_Text_HaveYouTriedJumpingGame::
 	.string "Did you know that?\n"
 	.string "Boing!$"
 
+TwoIsland_Text_MoveManiacSign::
+	.string "MOVE MANIAC'S HOUSE\n"
+	.string "Relearns a move for a fee.\p"
+	.string "Fee: 1 BIG MUSHROOM\n"
+	.string "or 2 TINYMUSHROOMS.$"

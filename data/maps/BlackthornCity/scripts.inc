@@ -248,7 +248,11 @@ BlackthornGymSignText:
 	.string "The Blessed User of Dragon POKéMON$"
 
 BlackthornCity_Text_MoveDeletersHouseSign:
-	.string "MOVE BROS' HOUSE$"
+	.string "MOVE BROS' HOUSE\p"
+	.string "Left: MOVE DELETER\n"
+	.string "Forgets a move for free.\p"
+	.string "Right: MOVE TUTOR\n"
+	.string "Relearns a move for 1 HEART SCALE.$"
 
 BlackthornCity_Text_DragonDenSign:
 	.string "DRAGON'S DEN AHEAD$"

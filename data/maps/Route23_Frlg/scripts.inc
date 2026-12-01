@@ -131,3 +131,58 @@ Route23_Text_VictoryRoadGateSign::
 	.string "VICTORY ROAD GATE -\n"
 	.string "POKéMON LEAGUE$"
 
+Route23_EventScript_CascadeBadgePlaque::
+	msgbox Route23_Text_CascadeBadgePlaque, MSGBOX_SIGN
+	end
+
+Route23_EventScript_ThunderBadgePlaque::
+	msgbox Route23_Text_ThunderBadgePlaque, MSGBOX_SIGN
+	end
+
+Route23_EventScript_RainbowBadgePlaque::
+	msgbox Route23_Text_RainbowBadgePlaque, MSGBOX_SIGN
+	end
+
+Route23_EventScript_SoulBadgePlaque::
+	msgbox Route23_Text_SoulBadgePlaque, MSGBOX_SIGN
+	end
+
+Route23_EventScript_MarshBadgePlaque::
+	msgbox Route23_Text_MarshBadgePlaque, MSGBOX_SIGN
+	end
+
+Route23_EventScript_VolcanoBadgePlaque::
+	msgbox Route23_Text_VolcanoBadgePlaque, MSGBOX_SIGN
+	end
+
+Route23_EventScript_EarthBadgePlaque::
+	msgbox Route23_Text_EarthBadgePlaque, MSGBOX_SIGN
+	end
+
+Route23_Text_CascadeBadgePlaque::
+	.string "A stone plaque bears the mark\n"
+	.string "of the CASCADEBADGE.$"
+
+Route23_Text_ThunderBadgePlaque::
+	.string "A stone plaque bears the mark\n"
+	.string "of the THUNDERBADGE.$"
+
+Route23_Text_RainbowBadgePlaque::
+	.string "A stone plaque bears the mark\n"
+	.string "of the RAINBOWBADGE.$"
+
+Route23_Text_SoulBadgePlaque::
+	.string "A stone plaque bears the mark\n"
+	.string "of the SOULBADGE.$"
+
+Route23_Text_MarshBadgePlaque::
+	.string "A stone plaque bears the mark\n"
+	.string "of the MARSHBADGE.$"
+
+Route23_Text_VolcanoBadgePlaque::
+	.string "A stone plaque bears the mark\n"
+	.string "of the VOLCANOBADGE.$"
+
+Route23_Text_EarthBadgePlaque::
+	.string "A stone plaque bears the mark\n"
+	.string "of the EARTHBADGE.$"

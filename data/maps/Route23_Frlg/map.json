@@ -631,6 +631,102 @@
       "elevation": 0,
       "player_facing_dir": "BG_EVENT_PLAYER_FACING_ANY",
       "script": "Route23_EventScript_VictoryRoadGateSign"
+    },
+    {
+      "type": "sign",
+      "x": 12,
+      "y": 149,
+      "elevation": 0,
+      "player_facing_dir": "BG_EVENT_PLAYER_FACING_NORTH",
+      "script": "Route23_EventScript_CascadeBadgePlaque"
+    },
+    {
+      "type": "sign",
+      "x": 16,
+      "y": 149,
+      "elevation": 0,
+      "player_facing_dir": "BG_EVENT_PLAYER_FACING_NORTH",
+      "script": "Route23_EventScript_CascadeBadgePlaque"
+    },
+    {
+      "type": "sign",
+      "x": 5,
+      "y": 140,
+      "elevation": 0,
+      "player_facing_dir": "BG_EVENT_PLAYER_FACING_NORTH",
+      "script": "Route23_EventScript_ThunderBadgePlaque"
+    },
+    {
+      "type": "sign",
+      "x": 9,
+      "y": 140,
+      "elevation": 0,
+      "player_facing_dir": "BG_EVENT_PLAYER_FACING_NORTH",
+      "script": "Route23_EventScript_ThunderBadgePlaque"
+    },
+    {
+      "type": "sign",
+      "x": 11,
+      "y": 123,
+      "elevation": 0,
+      "player_facing_dir": "BG_EVENT_PLAYER_FACING_NORTH",
+      "script": "Route23_EventScript_RainbowBadgePlaque"
+    },
+    {
+      "type": "sign",
+      "x": 15,
+      "y": 123,
+      "elevation": 0,
+      "player_facing_dir": "BG_EVENT_PLAYER_FACING_NORTH",
+      "script": "Route23_EventScript_RainbowBadgePlaque"
+    },
+    {
+      "type": "sign",
+      "x": 12,
+      "y": 112,
+      "elevation": 0,
+      "player_facing_dir": "BG_EVENT_PLAYER_FACING_ANY",
+      "script": "Route23_EventScript_SoulBadgePlaque"
+    },
+    {
+      "type": "sign",
+      "x": 6,
+      "y": 94,
+      "elevation": 0,
+      "player_facing_dir": "BG_EVENT_PLAYER_FACING_ANY",
+      "script": "Route23_EventScript_MarshBadgePlaque"
+    },
+    {
+      "type": "sign",
+      "x": 11,
+      "y": 61,
+      "elevation": 0,
+      "player_facing_dir": "BG_EVENT_PLAYER_FACING_NORTH",
+      "script": "Route23_EventScript_VolcanoBadgePlaque"
+    },
+    {
+      "type": "sign",
+      "x": 15,
+      "y": 61,
+      "elevation": 0,
+      "player_facing_dir": "BG_EVENT_PLAYER_FACING_NORTH",
+      "script": "Route23_EventScript_VolcanoBadgePlaque"
+    },
+    {
+      "type": "sign",
+      "x": 3,
+      "y": 35,
+      "elevation": 0,
+      "player_facing_dir": "BG_EVENT_PLAYER_FACING_NORTH",
+      "script": "Route23_EventScript_EarthBadgePlaque"
+    },
+    {
+      "type": "sign",
+      "x": 7,
+      "y": 35,
+      "elevation": 0,
+      "player_facing_dir": "BG_EVENT_PLAYER_FACING_NORTH",
+      "script": "Route23_EventScript_EarthBadgePlaque"
     }
   ]
 }

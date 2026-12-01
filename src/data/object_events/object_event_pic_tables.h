@@ -2758,6 +2758,14 @@ static const struct SpriteFrameImage sPicTable_FossilFrlg[] = {
     overworld_frame(gObjectEventPic_FossilFrlg, 2, 2, 0),
 };
 
+static const struct SpriteFrameImage sPicTable_DomeFossil[] = {
+    overworld_frame(gObjectEventPic_DomeFossil, 2, 2, 0),
+};
+
+static const struct SpriteFrameImage sPicTable_HelixFossil[] = {
+    overworld_frame(gObjectEventPic_HelixFossil, 2, 2, 0),
+};
+
 static const struct SpriteFrameImage sPicTable_Ruby[] = {
     overworld_frame(gObjectEventPic_Ruby, 2, 2, 0),
 };

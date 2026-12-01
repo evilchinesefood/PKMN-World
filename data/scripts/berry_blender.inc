@@ -236,6 +236,7 @@ BerryBlender_Text_DontHaveAnyBerriesNoneToSpare:
 
 BerryBlender_EventScript_BerryBlender1::
 	lockall
+	msgbox BerryBlender_Text_BlenderForTwo, MSGBOX_DEFAULT
 	goto_if_unset FLAG_HIDE_LILYCOVE_CONTEST_HALL_BLEND_MASTER, BerryBlender_EventScript_BlendMasterPresent
 	setvar NUM_OPPONENTS, 1
 	applymovement LOCALID_BLEND_MASTER, BerryBlender_Movement_BlendLeaderWalkInPlace
@@ -315,6 +316,7 @@ BerryBlender_EventScript_Blender1NoCase:
 
 BerryBlender_EventScript_BerryBlender2::
 	lockall
+	msgbox BerryBlender_Text_BlenderForThree, MSGBOX_DEFAULT
 	setvar NUM_OPPONENTS, 2
 	applymovement LOCALID_CONTEST_LOBBY_BLENDER_2_PARTICIPANT, Common_Movement_FaceOriginalDirection
 	applymovement LOCALID_CONTEST_LOBBY_BLENDER_2_LEADER, BerryBlender_Movement_BlendLeaderWalkInPlace
@@ -373,6 +375,7 @@ BerryBlender_EventScript_Blender2NoCase:
 
 BerryBlender_EventScript_BerryBlender3::
 	lockall
+	msgbox BerryBlender_Text_BlenderForFour, MSGBOX_DEFAULT
 	setvar VAR_0x8008, LOCALID_CONTEST_LOBBY_BLENDER_3_LEADER
 	setvar NUM_OPPONENTS, 3
 	applymovement LOCALID_CONTEST_LOBBY_BLENDER_3_PARTICIPANT_1, Common_Movement_FaceOriginalDirection
@@ -543,8 +546,21 @@ BerryBlender_EventScript_BerryBlenderLink::
 	end
 
 BerryBlender_Text_LinkBlenderOutOfService:
-	.string "The BERRY BLENDER for link blending\n"
-	.string "is out of service. Sorry!$"
+	.string "A dust cover hides the BERRY BLENDER\n"
+	.string "for link blending.\p"
+	.string "It is out of service. Sorry!$"
+
+BerryBlender_Text_BlenderForTwo:
+	.string "BERRY BLENDER for 2\n"
+	.string "You and one partner.$"
+
+BerryBlender_Text_BlenderForThree:
+	.string "BERRY BLENDER for 3\n"
+	.string "You and two partners.$"
+
+BerryBlender_Text_BlenderForFour:
+	.string "BERRY BLENDER for 4\n"
+	.string "You and three partners.$"
 
 BerryBlender_EventScript_LinkBlenderSaveGame:
 	msgbox BerryBlender_Text_SaveGameBeforeBerryBlenderLink, MSGBOX_YESNO

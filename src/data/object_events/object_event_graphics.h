@@ -623,6 +623,7 @@ const u32 gObjectEventPic_BreakableRockFrlg[] = INCGFX_U32("graphics/object_even
 const u16 gObjectEventPic_PushableBoulderFrlg[] = INCGFX_U16("graphics/object_events/pics/misc/pushable_boulder_frlg.png", ".4bpp");
 const u32 gObjectEventPic_FossilFrlg[] = INCGFX_U32("graphics/object_events/pics/misc/fossil_frlg.png", ".4bpp");
 const u32 gObjectEventPic_DomeFossil[] = INCGFX_U32("graphics/object_events/pics/misc/dome_fossil.png", ".4bpp");
+const u32 gObjectEventPic_CozmoMeteorite[] = INCGFX_U32("graphics/object_events/pics/misc/cozmo_meteorite.png", ".4bpp");
 const u32 gObjectEventPic_HelixFossil[] = INCGFX_U32("graphics/object_events/pics/misc/helix_fossil.png", ".4bpp");
 const u32 gObjectEventPic_FishingSignOld[] = INCGFX_U32("graphics/object_events/pics/misc/fishing_sign_old.png", ".4bpp");
 const u32 gObjectEventPic_FishingSignGood[] = INCGFX_U32("graphics/object_events/pics/misc/fishing_sign_good.png", ".4bpp");

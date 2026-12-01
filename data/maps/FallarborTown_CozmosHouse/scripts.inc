@@ -1,5 +1,16 @@
 FallarborTown_CozmosHouse_MapScripts::
+	map_script MAP_SCRIPT_ON_TRANSITION, FallarborTown_CozmosHouse_OnTransition
 	.byte 0
+
+@ The METEORITE sits on the table only once COZMO has traded TM RETURN for it.
+FallarborTown_CozmosHouse_OnTransition::
+	goto_if_set FLAG_RECEIVED_TM_RETURN, Common_EventScript_NopReturn
+	setflag FLAG_TEMP_3
+	end
+
+FallarborTown_CozmosHouse_EventScript_Meteorite::
+	msgbox FallarborTown_CozmosHouse_Text_MeteoriteOnTable, MSGBOX_SIGN
+	end
 
 FallarborTown_CozmosHouse_EventScript_ProfCozmo::
 	lock
@@ -21,6 +32,8 @@ FallarborTown_CozmosHouse_EventScript_PlayerHasMeteorite::
 	setvar VAR_0x8004, ITEM_METEORITE
 	call Common_EventScript_PlayerHandedOverTheItem
 	setflag FLAG_RECEIVED_TM_RETURN
+	clearflag FLAG_TEMP_3
+	addobject LOCALID_COZMO_METEORITE
 	msgbox FallarborTown_CozmosHouse_Text_ReallyGoingToHelpMyResearch, MSGBOX_DEFAULT
 	release
 	end
@@ -116,3 +129,7 @@ FallarborTown_CozmosHouse_Text_CozmoIsSoHappy:
 	.string "Look at PROF. COZMO…\n"
 	.string "He's so happy! I think it's cute.$"
 
+FallarborTown_CozmosHouse_Text_MeteoriteOnTable:
+	.string "It's the METEORITE from MT. CHIMNEY.\p"
+	.string "PROF. COZMO keeps it within reach\n"
+	.string "of his notes.$"

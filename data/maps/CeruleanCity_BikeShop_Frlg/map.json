@@ -106,7 +106,7 @@
       "y": 5,
       "elevation": 0,
       "player_facing_dir": "BG_EVENT_PLAYER_FACING_ANY",
-      "script": "CeruleanCity_BikeShop_EventScript_Bicycle"
+      "script": "CeruleanCity_BikeShop_EventScript_TaggedBicycle"
     },
     {
       "type": "sign",

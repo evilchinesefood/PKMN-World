@@ -321,6 +321,14 @@
 #define METATILE_General_YellowCaveOpen        0x1A9
 
 // gTileset_GenericBuilding
+#define METATILE_GenericBuilding_HallPainting_Scream_Top 0x36C
+#define METATILE_GenericBuilding_HallPainting_Scream_Bottom 0x36D
+#define METATILE_GenericBuilding_HallPainting_Smile_Top 0x374
+#define METATILE_GenericBuilding_HallPainting_Smile_Bottom 0x375
+#define METATILE_GenericBuilding_HallPainting_Last_Top 0x3E1
+#define METATILE_GenericBuilding_HallPainting_Last_Bottom 0x3E2
+#define METATILE_GenericBuilding_HallPainting_Birth_Top 0x3E9
+#define METATILE_GenericBuilding_HallPainting_Birth_Bottom 0x3EA
 #define METATILE_GenericBuilding_TableEdge               0x2F1
 #define METATILE_GenericBuilding_TrickHouse_Door_Closed  0x21B
 #define METATILE_GenericBuilding_TrickHouse_Stairs_Down  0x219

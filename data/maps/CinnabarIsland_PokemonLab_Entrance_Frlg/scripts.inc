@@ -26,8 +26,8 @@ CinnabarIsland_PokemonLab_Entrance_EventScript_RAndDRoomSign::
 	msgbox CinnabarIsland_PokemonLab_Entrance_Text_RAndDRoomSign, MSGBOX_SIGN
 	end
 
-CinnabarIsland_PokemonLab_Entrance_EventScript_TestingRoomSign::
-	msgbox CinnabarIsland_PokemonLab_Entrance_Text_TestingRoomSign, MSGBOX_SIGN
+CinnabarIsland_PokemonLab_Entrance_EventScript_FossilRoomSign::
+	msgbox CinnabarIsland_PokemonLab_Entrance_Text_FossilRoomSign, MSGBOX_SIGN
 	end
 
 CinnabarIsland_Gym_Text_PhotoOfBlaineAndFuji::
@@ -54,7 +54,9 @@ CinnabarIsland_PokemonLab_Entrance_Text_RAndDRoomSign::
 	.string "POKéMON LAB\n"
 	.string "R & D Room$"
 
-CinnabarIsland_PokemonLab_Entrance_Text_TestingRoomSign::
+CinnabarIsland_PokemonLab_Entrance_Text_FossilRoomSign::
 	.string "POKéMON LAB\n"
-	.string "Testing Room$"
+	.string "Fossil Restoration\p"
+	.string "Accepted: HELIX FOSSIL,\n"
+	.string "DOME FOSSIL, OLD AMBER$"
 

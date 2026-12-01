@@ -201,6 +201,18 @@
 
 // gTileset_Facility
 #define METATILE_Facility_DataPad                       0x3E4
+#define METATILE_Facility_DraftingTable_Bare_Tile0  0x382
+#define METATILE_Facility_DraftingTable_Bare_Tile1  0x39E
+#define METATILE_Facility_DraftingTable_Bare_Tile2  0x39F
+#define METATILE_Facility_DraftingTable_Bare_Tile3  0x3A2
+#define METATILE_Facility_DraftingTable_Hull_Tile0  0x3AA
+#define METATILE_Facility_DraftingTable_Hull_Tile1  0x3AF
+#define METATILE_Facility_DraftingTable_Hull_Tile2  0x3B0
+#define METATILE_Facility_DraftingTable_Hull_Tile3  0x3B1
+#define METATILE_Facility_DraftingTable_Ferry_Tile0 0x3D5
+#define METATILE_Facility_DraftingTable_Ferry_Tile1 0x3EB
+#define METATILE_Facility_DraftingTable_Ferry_Tile2 0x3EC
+#define METATILE_Facility_DraftingTable_Ferry_Tile3 0x3F7
 #define METATILE_Facility_NewMauvilleDoor_Closed_Tile0  0x314
 #define METATILE_Facility_NewMauvilleDoor_Closed_Tile1  0x315
 #define METATILE_Facility_NewMauvilleDoor_Closed_Tile2  0x316

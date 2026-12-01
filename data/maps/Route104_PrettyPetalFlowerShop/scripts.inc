@@ -101,3 +101,15 @@ Route104_PrettyPetalFlowerShop_EventScript_AlreadyReceivedBerry::
 	msgbox Route104_PrettyPetalFlowerShop_Text_MachineMixesBerries, MSGBOX_DEFAULT
 	release
 	end
+
+Route104_PrettyPetalFlowerShop_EventScript_BerryChart::
+	msgbox Route104_PrettyPetalFlowerShop_Text_BerryChart, MSGBOX_SIGN
+	end
+
+Route104_PrettyPetalFlowerShop_Text_BerryChart:
+	.string "PLANT: Set a BERRY in soft, loamy\n"
+	.string "soil. It will soon sprout.\p"
+	.string "WATER: Use the WAILMER PAIL while\n"
+	.string "the plant is growing.\p"
+	.string "HARVEST: Pick the BERRIES after it\n"
+	.string "flowers, then plant one again.$"

@@ -327,3 +327,11 @@ OlivineCity_Text_LighthouseSign:
 
 OlivineCity_Text_Machoke:
 	.string "MACHOKE: CHO!$"
+
+OlivineCity_EventScript_RodHouseSign::
+	msgbox OlivineCity_Text_RodHouseSign, MSGBOX_SIGN
+	end
+
+OlivineCity_Text_RodHouseSign:
+	.string "FISHING GURU'S HOUSE\n"
+	.string "Anglers get the GOOD ROD here.$"

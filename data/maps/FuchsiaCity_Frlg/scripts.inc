@@ -268,3 +268,10 @@ FuchsiaCity_Text_MyFatherIsGymLeader::
 	.string "I'm training to use POISON POKéMON\n"
 	.string "as well as my father.$"
 
+FuchsiaCity_EventScript_RodHouseSign::
+	msgbox FuchsiaCity_Text_RodHouseSign, MSGBOX_SIGN
+	end
+
+FuchsiaCity_Text_RodHouseSign::
+	.string "FISHING GURU'S BROTHER\n"
+	.string "Anglers get the GOOD ROD here.$"

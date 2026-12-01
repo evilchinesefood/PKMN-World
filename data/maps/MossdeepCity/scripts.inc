@@ -426,3 +426,10 @@ MossdeepCity_Text_SootopolisNewGymLeader:
 	.string "People tell me the new LEADER once\n"
 	.string "mentored WALLACE.$"
 
+MossdeepCity_EventScript_RodHouseSign::
+	msgbox MossdeepCity_Text_RodHouseSign, MSGBOX_SIGN
+	end
+
+MossdeepCity_Text_RodHouseSign:
+	.string "FISHERMAN'S HOUSE\n"
+	.string "Anglers get the SUPER ROD here.$"

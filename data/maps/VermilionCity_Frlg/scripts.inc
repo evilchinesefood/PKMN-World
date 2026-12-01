@@ -452,3 +452,10 @@ VermilionCity_Text_Route2AideHasPackageForYou::
 	.string "If you're in the ROUTE 2 area,\n"
 	.string "please look for him.$"
 
+VermilionCity_EventScript_RodHouseSign::
+	msgbox VermilionCity_Text_RodHouseSign, MSGBOX_SIGN
+	end
+
+VermilionCity_Text_RodHouseSign::
+	.string "FISHING GURU'S HOUSE\n"
+	.string "Anglers get the OLD ROD here.$"

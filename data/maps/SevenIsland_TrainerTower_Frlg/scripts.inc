@@ -41,8 +41,12 @@ SevenIsland_TrainerTower_Text_RodettePostBattle::
 
 SevenIsland_TrainerTower_Text_TrainerTowerSign::
 	.string "TRAINER TOWER ENTRANCE\n"
-	.string "Rise to the Challenge, TRAINERS!$"
+	.string "Course closed for renovations.\p"
+	.string "The lobby's healing counter and\n"
+	.string "shop remain open.$"
 
 SevenIsland_TrainerTower_Text_TrainerTowerAhead::
-	.string "TRAINER TOWER AHEAD$"
-
+	.string "TRAINER TOWER AHEAD\n"
+	.string "Course closed for renovations.\p"
+	.string "Healing and shopping are still\n"
+	.string "available in the lobby.$"

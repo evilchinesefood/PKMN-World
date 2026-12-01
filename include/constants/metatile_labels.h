@@ -351,6 +351,8 @@
 #define METATILE_Lavaridge_LavaField            0x271
 #define METATILE_Lavaridge_NormalGrass          0x206
 #define METATILE_Lavaridge_RockWall             0x274
+#define METATILE_Lavaridge_RockWall_SeamLeft    0x3BB
+#define METATILE_Lavaridge_RockWall_SeamRight   0x3BC
 
 // gTileset_LavenderTown
 #define METATILE_LavenderTown_Door  0x2A2

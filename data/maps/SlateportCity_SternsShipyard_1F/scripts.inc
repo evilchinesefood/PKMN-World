@@ -1,5 +1,32 @@
 SlateportCity_SternsShipyard_1F_MapScripts::
+	map_script MAP_SCRIPT_ON_LOAD, SlateportCity_SternsShipyard_1F_OnLoad
 	.byte 0
+
+@ DOCK's drafting table follows his dialogue: bare until the DEVON GOODS reach STERN, the layout's
+@ rough sketch after that, a hull drawing once BRINEY joins, and the finished ferry for a champion.
+SlateportCity_SternsShipyard_1F_OnLoad::
+	goto_if_set FLAG_HOENN_CHAMPION, SlateportCity_SternsShipyard_1F_EventScript_SetFerryPlans
+	goto_if_set FLAG_BADGE07_GET, SlateportCity_SternsShipyard_1F_EventScript_SetHullPlans
+	goto_if_set FLAG_DELIVERED_DEVON_GOODS, Common_EventScript_NopReturn
+	setmetatile 4, 6, METATILE_Facility_DraftingTable_Bare_Tile0, TRUE
+	setmetatile 5, 6, METATILE_Facility_DraftingTable_Bare_Tile1, TRUE
+	setmetatile 4, 7, METATILE_Facility_DraftingTable_Bare_Tile2, TRUE
+	setmetatile 5, 7, METATILE_Facility_DraftingTable_Bare_Tile3, TRUE
+	end
+
+SlateportCity_SternsShipyard_1F_EventScript_SetHullPlans::
+	setmetatile 4, 6, METATILE_Facility_DraftingTable_Hull_Tile0, TRUE
+	setmetatile 5, 6, METATILE_Facility_DraftingTable_Hull_Tile1, TRUE
+	setmetatile 4, 7, METATILE_Facility_DraftingTable_Hull_Tile2, TRUE
+	setmetatile 5, 7, METATILE_Facility_DraftingTable_Hull_Tile3, TRUE
+	end
+
+SlateportCity_SternsShipyard_1F_EventScript_SetFerryPlans::
+	setmetatile 4, 6, METATILE_Facility_DraftingTable_Ferry_Tile0, TRUE
+	setmetatile 5, 6, METATILE_Facility_DraftingTable_Ferry_Tile1, TRUE
+	setmetatile 4, 7, METATILE_Facility_DraftingTable_Ferry_Tile2, TRUE
+	setmetatile 5, 7, METATILE_Facility_DraftingTable_Ferry_Tile3, TRUE
+	end
 
 SlateportCity_SternsShipyard_1F_EventScript_Dock::
 	lockall

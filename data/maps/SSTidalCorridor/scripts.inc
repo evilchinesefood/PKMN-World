@@ -327,7 +327,8 @@ SSTidalCorridor_Text_Cabin1:
 	.string "Cabin 1$"
 
 SSTidalCorridor_Text_Cabin2:
-	.string "Cabin 2$"
+	.string "Cabin 2\n"
+	.string "Your cabin. Rest in the bed to heal.$"
 
 SSTidalCorridor_Text_Cabin3:
 	.string "Cabin 3$"

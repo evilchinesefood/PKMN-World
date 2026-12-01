@@ -197,3 +197,11 @@ SSAqua_1F_Text_SailorDoorArrived:
 
 SSAqua_1F_Text_GoAshorePrompt:
     .string "Would you like to go ashore?$"
+
+SSAqua_1F_EventScript_PlayersCabinSign::
+	msgbox SSAqua_1F_Text_PlayersCabinSign, MSGBOX_SIGN
+	end
+
+SSAqua_1F_Text_PlayersCabinSign:
+	.string "YOUR CABIN\n"
+	.string "Rest in the bed to heal.$"

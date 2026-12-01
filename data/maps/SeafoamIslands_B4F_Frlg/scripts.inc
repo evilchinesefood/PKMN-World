@@ -44,6 +44,7 @@ SeafoamIslands_B4F_EventScript_ShowArticuno::
 	return
 
 SeafoamIslands_B4F_OnLoad::
+	call SeafoamIslands_B4F_EventScript_SetBoulderGauge
 	setvar NUM_BOULDERS_PRESENT, 0
 	call_if_unset FLAG_HIDE_SEAFOAM_B4F_BOULDER_1, SeafoamIslands_B4F_EventScript_AddBoulderPresent
 	call_if_unset FLAG_HIDE_SEAFOAM_B4F_BOULDER_2, SeafoamIslands_B4F_EventScript_AddBoulderPresent
@@ -54,6 +55,26 @@ SeafoamIslands_B4F_EventScript_SetCalmWaterNearStairs::
 	setmetatile 12, 14, METATILE_GeneralFrlg_CalmWater, 0
 	setmetatile 13, 14, METATILE_GeneralFrlg_CalmWater, 0
 	end
+
+@ The hint sign has one socket per boulder. Boulder 1 lands on the left.
+SeafoamIslands_B4F_EventScript_SetBoulderGauge::
+	goto_if_set FLAG_HIDE_SEAFOAM_B4F_BOULDER_1, SeafoamIslands_B4F_EventScript_SetGaugeLeftEmpty
+	goto_if_set FLAG_HIDE_SEAFOAM_B4F_BOULDER_2, SeafoamIslands_B4F_EventScript_SetGaugeLeftOnly
+	setmetatile 14, 18, METATILE_SeafoamIslands_BoulderGaugeBoth, TRUE
+	return
+
+SeafoamIslands_B4F_EventScript_SetGaugeLeftEmpty::
+	goto_if_set FLAG_HIDE_SEAFOAM_B4F_BOULDER_2, SeafoamIslands_B4F_EventScript_SetGaugeNone
+	setmetatile 14, 18, METATILE_SeafoamIslands_BoulderGaugeRight, TRUE
+	return
+
+SeafoamIslands_B4F_EventScript_SetGaugeLeftOnly::
+	setmetatile 14, 18, METATILE_SeafoamIslands_BoulderGaugeLeft, TRUE
+	return
+
+SeafoamIslands_B4F_EventScript_SetGaugeNone::
+	setmetatile 14, 18, METATILE_SeafoamIslands_BoulderGaugeNone, TRUE
+	return
 
 SeafoamIslands_B4F_OnWarp::
 	map_script_2 VAR_MAP_SCENE_SEAFOAM_ISLANDS_B4F, 1, SeafoamIslands_B4F_EventScript_WarpInOnCurrent
@@ -185,11 +206,31 @@ SeafoamIslands_B4F_EventScript_RanFromArticuno::
 	end
 
 SeafoamIslands_B4F_EventScript_BoulderHintSign::
+	goto_if_set FLAG_HIDE_SEAFOAM_B4F_BOULDER_1, SeafoamIslands_B4F_EventScript_HintSignLeftEmpty
+	goto_if_set FLAG_HIDE_SEAFOAM_B4F_BOULDER_2, SeafoamIslands_B4F_EventScript_HintSignLeftOnly
+	msgbox SeafoamIslands_B4F_Text_BothBouldersSet, MSGBOX_SIGN
+	end
+
+SeafoamIslands_B4F_EventScript_HintSignLeftEmpty::
+	goto_if_set FLAG_HIDE_SEAFOAM_B4F_BOULDER_2, SeafoamIslands_B4F_EventScript_HintSignNone
+	msgbox SeafoamIslands_B4F_Text_RightBoulderSet, MSGBOX_SIGN
+	end
+
+SeafoamIslands_B4F_EventScript_HintSignLeftOnly::
+	msgbox SeafoamIslands_B4F_Text_LeftBoulderSet, MSGBOX_SIGN
+	end
+
+SeafoamIslands_B4F_EventScript_HintSignNone::
 	msgbox SeafoamIslands_B4F_Text_BouldersMightChangeWaterFlow, MSGBOX_SIGN
 	end
 
 SeafoamIslands_B4F_EventScript_FastCurrentSign::
+	goto_if_set FLAG_STOPPED_SEAFOAM_B4F_CURRENT, SeafoamIslands_B4F_EventScript_CalmCurrentSign
 	msgbox SeafoamIslands_B4F_Text_DangerFastCurrent, MSGBOX_SIGN
+	end
+
+SeafoamIslands_B4F_EventScript_CalmCurrentSign::
+	msgbox SeafoamIslands_B4F_Text_CurrentHasCalmed, MSGBOX_SIGN
 	end
 
 Text_RockSlideTeach::
@@ -215,9 +256,33 @@ Text_RockSlideTaught::
 
 SeafoamIslands_B4F_Text_BouldersMightChangeWaterFlow::
 	.string "Hint: Boulders might change the\n"
-	.string "flow of water.$"
+	.string "flow of water.\p"
+	.string "LEFT socket: empty\n"
+	.string "RIGHT socket: empty$"
+
+SeafoamIslands_B4F_Text_LeftBoulderSet::
+	.string "Hint: Boulders might change the\n"
+	.string "flow of water.\p"
+	.string "LEFT socket: boulder set\n"
+	.string "RIGHT socket: empty$"
+
+SeafoamIslands_B4F_Text_RightBoulderSet::
+	.string "Hint: Boulders might change the\n"
+	.string "flow of water.\p"
+	.string "LEFT socket: empty\n"
+	.string "RIGHT socket: boulder set$"
+
+SeafoamIslands_B4F_Text_BothBouldersSet::
+	.string "LEFT socket: boulder set\n"
+	.string "RIGHT socket: boulder set\p"
+	.string "The current has stopped.$"
 
 SeafoamIslands_B4F_Text_DangerFastCurrent::
 	.string "DANGER\n"
 	.string "Fast current!$"
+
+SeafoamIslands_B4F_Text_CurrentHasCalmed::
+	.string "NOTICE\n"
+	.string "The boulders stopped the current.\p"
+	.string "The water here is calm.$"
 

@@ -336,6 +336,8 @@ extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_CuttableTre
 extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_BreakableRockFrlg;
 extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_PushableBoulderFrlg;
 extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_FossilFrlg;
+extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_DomeFossil;
+extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_HelixFossil;
 extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_Ruby;
 extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_Sapphire;
 extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_OldAmber;
@@ -840,6 +842,8 @@ const struct ObjectEventGraphicsInfo *const gObjectEventGraphicsInfoPointers[NUM
     [OBJ_EVENT_GFX_FIREBREATHER]             = &gObjectEventGraphicsInfo_Firebreather,
     [OBJ_EVENT_GFX_SAGE]                     = &gObjectEventGraphicsInfo_Sage,
     [OBJ_EVENT_GFX_WHIRLPOOL]                = &gObjectEventGraphicsInfo_Whirlpool,
+    [OBJ_EVENT_GFX_DOME_FOSSIL]              = &gObjectEventGraphicsInfo_DomeFossil,
+    [OBJ_EVENT_GFX_HELIX_FOSSIL]             = &gObjectEventGraphicsInfo_HelixFossil,
 };
 
 const struct ObjectEventGraphicsInfo *const gMauvilleOldManGraphicsInfoPointers[] = {

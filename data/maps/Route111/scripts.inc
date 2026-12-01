@@ -361,7 +361,17 @@ Route111_EventScript_RouteSignMauville::
 	end
 
 Route111_EventScript_WinstrateHouseSign::
+	goto_if_set FLAG_RECEIVED_MACHO_BRACE, Route111_EventScript_WinstrateHouseSignPrizeTaken
+	goto_if_defeated TRAINER_VICKY, Route111_EventScript_WinstrateHouseSignPrizeWaiting
 	msgbox Route111_Text_WinstrateHouseSign, MSGBOX_SIGN
+	end
+
+Route111_EventScript_WinstrateHouseSignPrizeWaiting::
+	msgbox Route111_Text_WinstrateHouseSignPrizeWaiting, MSGBOX_SIGN
+	end
+
+Route111_EventScript_WinstrateHouseSignPrizeTaken::
+	msgbox Route111_Text_WinstrateHouseSignPrizeTaken, MSGBOX_SIGN
 	end
 
 Route111_EventScript_RouteSign112::
@@ -641,7 +651,21 @@ Route111_Text_RouteSignMauville:
 
 Route111_Text_WinstrateHouseSign:
 	.string "“Our family's hearts beat as one!”\n"
-	.string "THE WINSTRATE'S HOUSE$"
+	.string "THE WINSTRATE'S HOUSE\p"
+	.string "CHALLENGE: Beat all four of us\n"
+	.string "in a row to earn a prize.$"
+
+Route111_Text_WinstrateHouseSignPrizeWaiting:
+	.string "THE WINSTRATE'S HOUSE\n"
+	.string "“You beat all four of us!”\p"
+	.string "VICTORIA is holding your prize,\n"
+	.string "a MACHO BRACE. Come inside.$"
+
+Route111_Text_WinstrateHouseSignPrizeTaken:
+	.string "“Our family's hearts beat as one!”\n"
+	.string "THE WINSTRATE'S HOUSE\p"
+	.string "CHALLENGE won.\n"
+	.string "The MACHO BRACE has been awarded.$"
 
 Route111_Text_RouteSign112:
 	.string "ROUTE 111\n"

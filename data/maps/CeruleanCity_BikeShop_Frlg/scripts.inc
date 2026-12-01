@@ -71,6 +71,20 @@ CeruleanCity_BikeShop_EventScript_Bicycle::
 	msgbox CeruleanCity_BikeShop_Text_ShinyNewBicycle, MSGBOX_SIGN
 	end
 
+CeruleanCity_BikeShop_EventScript_TaggedBicycle::
+	goto_if_set FLAG_GOT_BICYCLE, CeruleanCity_BikeShop_EventScript_TagAfterRedemption
+	goto_if_set FLAG_GOT_BIKE_VOUCHER, CeruleanCity_BikeShop_EventScript_TagWithVoucher
+	msgbox CeruleanCity_BikeShop_Text_TagFanClubLead, MSGBOX_SIGN
+	end
+
+CeruleanCity_BikeShop_EventScript_TagWithVoucher::
+	msgbox CeruleanCity_BikeShop_Text_TagShowVoucherToClerk, MSGBOX_SIGN
+	end
+
+CeruleanCity_BikeShop_EventScript_TagAfterRedemption::
+	msgbox CeruleanCity_BikeShop_Text_TagCyclingRoad, MSGBOX_SIGN
+	end
+
 CeruleanCity_BikeShop_Text_WelcomeToBikeShop::
 	.string "Hi!\n"
 	.string "Welcome to our BIKE SHOP.\p"
@@ -122,3 +136,21 @@ CeruleanCity_BikeShop_Text_WowYourBikeIsCool::
 CeruleanCity_BikeShop_Text_ShinyNewBicycle::
 	.string "A shiny new BICYCLE!$"
 
+CeruleanCity_BikeShop_Text_TagFanClubLead::
+	.string "A shiny new BICYCLE!\n"
+	.string "There's a tag on the handlebars.\p"
+	.string "“BIKE VOUCHERS accepted here.\n"
+	.string "Ask the FAN CLUB CHAIRMAN\l"
+	.string "in VERMILION CITY for one.”$"
+
+CeruleanCity_BikeShop_Text_TagShowVoucherToClerk::
+	.string "A shiny new BICYCLE!\n"
+	.string "There's a tag on the handlebars.\p"
+	.string "“Got a BIKE VOUCHER?\n"
+	.string "Show it to the clerk.”$"
+
+CeruleanCity_BikeShop_Text_TagCyclingRoad::
+	.string "A shiny new BICYCLE!\n"
+	.string "There's a tag on the handlebars.\p"
+	.string "“Voucher redeemed. Thank you!\n"
+	.string "Try your BICYCLE on CYCLING ROAD.”$"

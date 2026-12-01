@@ -29,7 +29,14 @@ JaggedPass_EventScript_SetWeatherAsh::
 
 JaggedPass_OnLoad:
 	goto_if_le VAR_JAGGED_PASS_STATE, 1, JaggedPass_EventScript_ConcealHideoutEntrance
+	call JaggedPass_EventScript_SetSplitSeam
 	end
+
+@ The boulder the MAGMA EMBLEM broke leaves a cracked seam and rock chips beside the opening.
+JaggedPass_EventScript_SetSplitSeam::
+	setmetatile 15, 18, METATILE_Lavaridge_RockWall_SeamLeft, TRUE
+	setmetatile 17, 18, METATILE_Lavaridge_RockWall_SeamRight, TRUE
+	return
 
 JaggedPass_EventScript_ConcealHideoutEntrance::
 	setmetatile 16, 17, METATILE_Lavaridge_RockWall, TRUE
@@ -55,6 +62,7 @@ JaggedPass_EventScript_OpenMagmaHideout::
 	playse SE_EFFECTIVE
 	setmetatile 16, 17, METATILE_Lavaridge_CaveEntrance_Top, TRUE
 	setmetatile 16, 18, METATILE_Lavaridge_CaveEntrance_Bottom, FALSE
+	call JaggedPass_EventScript_SetSplitSeam
 	special DrawWholeMapView
 	delay 30
 	setvar VAR_JAGGED_PASS_STATE, 2

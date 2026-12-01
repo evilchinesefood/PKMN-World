@@ -1,5 +1,12 @@
 SixIsland_WaterPath_House1_Frlg_MapScripts::
+	map_script MAP_SCRIPT_ON_LOAD, SixIsland_WaterPath_House1_OnLoad
 	.byte 0
+
+@ The layout is shared with the Route 12 fishing house, so the beetle chart is drawn here.
+SixIsland_WaterPath_House1_OnLoad::
+	setmetatile 9, 0, METATILE_GenericBuilding2_BeetleChartTop, TRUE
+	setmetatile 9, 1, METATILE_GenericBuilding2_BeetleChartBottom, TRUE
+	end
 
 SixIsland_WaterPath_House1_EventScript_Beauty::
 	lock
@@ -62,6 +69,7 @@ SixIsland_WaterPath_House1_EventScript_NoRoomForNestBall::
 
 SixIsland_WaterPath_House1_EventScript_SizeRecord::
 	lockall
+	msgbox SixIsland_WaterPath_House1_Text_HeracrossFieldGuide
 	goto_if_set FLAG_GOT_NEST_BALL_FROM_WATER_PATH_HOUSE_1, SixIsland_WaterPath_House1_EventScript_SizeRecordNonEmpty
 	msgbox SixIsland_WaterPath_House1_Text_BlankChartOfSomeSort
 	releaseall
@@ -115,11 +123,16 @@ SixIsland_WaterPath_House1_Text_YourBagIsFull::
 	.string "My reward won't fit.$"
 
 SixIsland_WaterPath_House1_Text_BiggestHeracrossIsXSize::
-	.string "The biggest HERACROSS that I have\n"
-	.string "ever seen measured so far is:\p"
-	.string "{STR_VAR_3}!$"
+	.string "RECORD: The biggest HERACROSS\n"
+	.string "measured so far is {STR_VAR_3}!$"
 
 SixIsland_WaterPath_House1_Text_BlankChartOfSomeSort::
-	.string "It's a blank chart of some sort.\p"
-	.string "It has spaces for writing in\n"
-	.string "records of some kind.$"
+	.string "RECORD: No HERACROSS has been\n"
+	.string "measured yet.$"
+
+SixIsland_WaterPath_House1_Text_HeracrossFieldGuide::
+	.string "HERACROSS FIELD GUIDE\p"
+	.string "Wild HERACROSS live in\n"
+	.string "PATTERN BUSH, along GREEN PATH.\p"
+	.string "Show one to the collector here\n"
+	.string "to register its size.$"

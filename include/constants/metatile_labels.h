@@ -118,6 +118,10 @@
 #define METATILE_Building_TV_On   0x003
 
 // gTileset_BuildingFrlg
+// gTileset_GenericBuilding2
+#define METATILE_GenericBuilding2_BeetleChartTop    0x338
+#define METATILE_GenericBuilding2_BeetleChartBottom 0x339
+
 #define METATILE_BuildingFrlg_PCOff  0x062
 #define METATILE_BuildingFrlg_PCOn   0x063
 

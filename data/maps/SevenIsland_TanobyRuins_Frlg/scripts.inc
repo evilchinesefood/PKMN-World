@@ -53,3 +53,59 @@ SevenIsland_TanobyRuins_Text_CliffordPostBattle::
 	.string "on your own…\p"
 	.string "Yes, you certainly are quite the\n"
 	.string "extraordinary person, indeed.$"
+
+SevenIsland_TanobyRuins_EventScript_MoneanNameplate::
+	msgbox SevenIsland_TanobyRuins_Text_MoneanNameplate, MSGBOX_SIGN
+	end
+
+SevenIsland_TanobyRuins_EventScript_LiptooNameplate::
+	msgbox SevenIsland_TanobyRuins_Text_LiptooNameplate, MSGBOX_SIGN
+	end
+
+SevenIsland_TanobyRuins_EventScript_WeepthNameplate::
+	msgbox SevenIsland_TanobyRuins_Text_WeepthNameplate, MSGBOX_SIGN
+	end
+
+SevenIsland_TanobyRuins_EventScript_DilfordNameplate::
+	msgbox SevenIsland_TanobyRuins_Text_DilfordNameplate, MSGBOX_SIGN
+	end
+
+SevenIsland_TanobyRuins_EventScript_ScufibNameplate::
+	msgbox SevenIsland_TanobyRuins_Text_ScufibNameplate, MSGBOX_SIGN
+	end
+
+SevenIsland_TanobyRuins_EventScript_RixyNameplate::
+	msgbox SevenIsland_TanobyRuins_Text_RixyNameplate, MSGBOX_SIGN
+	end
+
+SevenIsland_TanobyRuins_EventScript_ViapoisNameplate::
+	msgbox SevenIsland_TanobyRuins_Text_ViapoisNameplate, MSGBOX_SIGN
+	end
+
+SevenIsland_TanobyRuins_Text_MoneanNameplate::
+	.string "CHAMBER I\n"
+	.string "MONEAN CHAMBER$"
+
+SevenIsland_TanobyRuins_Text_LiptooNameplate::
+	.string "CHAMBER II\n"
+	.string "LIPTOO CHAMBER$"
+
+SevenIsland_TanobyRuins_Text_WeepthNameplate::
+	.string "CHAMBER III\n"
+	.string "WEEPTH CHAMBER$"
+
+SevenIsland_TanobyRuins_Text_DilfordNameplate::
+	.string "CHAMBER IV\n"
+	.string "DILFORD CHAMBER$"
+
+SevenIsland_TanobyRuins_Text_ScufibNameplate::
+	.string "CHAMBER V\n"
+	.string "SCUFIB CHAMBER$"
+
+SevenIsland_TanobyRuins_Text_RixyNameplate::
+	.string "CHAMBER VI\n"
+	.string "RIXY CHAMBER$"
+
+SevenIsland_TanobyRuins_Text_ViapoisNameplate::
+	.string "CHAMBER VII\n"
+	.string "VIAPOIS CHAMBER$"

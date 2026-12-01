@@ -1,5 +1,16 @@
 SaffronCity_CopycatsHouse_2F_Frlg_MapScripts::
+	map_script MAP_SCRIPT_ON_TRANSITION, SaffronCity_CopycatsHouse_2F_OnTransition
 	.byte 0
+
+@ The gifted doll joins the shelf only after a completed MIMIC lesson.
+SaffronCity_CopycatsHouse_2F_OnTransition::
+	goto_if_set FLAG_COPYCAT_KEPT_CLEFAIRY_DOLL, Common_EventScript_NopReturn
+	setflag FLAG_TEMP_1
+	end
+
+SaffronCity_CopycatsHouse_2F_EventScript_GiftedDoll::
+	msgbox SaffronCity_CopycatsHouse_2F_Text_GiftedDoll, MSGBOX_NPC
+	end
 
 SaffronCity_CopycatsHouse_2F_EventScript_Doduo::
 	lock
@@ -105,6 +116,10 @@ SaffronCity_CopycatsHouse_2F_Text_Doduo::
 SaffronCity_CopycatsHouse_2F_Text_RareMonOnlyDoll::
 	.string "This is a rare POKéMON!\n"
 	.string "Huh? It's only a doll!$"
+
+SaffronCity_CopycatsHouse_2F_Text_GiftedDoll::
+	.string "It's the POKé DOLL you gave COPYCAT!\n"
+	.string "She kept it right beside JIGGLYPUFF.$"
 
 SaffronCity_CopycatsHouse_2F_Text_MarioWearingABucket::
 	.string "A game with MARIO wearing a bucket\n"

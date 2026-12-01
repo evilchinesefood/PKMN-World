@@ -55,7 +55,7 @@
 #define FLAG_RETIRED_ROUTE5_SECOND_PERSIM_INITIALIZED 0x25 // Reserved for older saves
 #define FLAG_ROUTE6_SECOND_CHERI_INITIALIZED 0x26
 #define FLAG_ROUTE25_SECOND_SITRUS_INITIALIZED 0x27
-#define FLAG_UNUSED_0x028    0x28 // Unused Flag
+#define FLAG_COPYCAT_KEPT_CLEFAIRY_DOLL 0x28 // Copycat taught MIMIC for a POKé DOLL and keeps it on her shelf. Was FLAG_UNUSED_0x028.
 #define FLAG_UNUSED_0x029    0x29 // Unused Flag
 #define FLAG_UNUSED_0x02A    0x2A // Unused Flag
 #define FLAG_UNUSED_0x02B    0x2B // Unused Flag

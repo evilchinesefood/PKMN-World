@@ -294,6 +294,7 @@ EventScript_MimicTutor::
 	faceplayer
 	goto_if_eq VAR_RESULT, 0, EventScript_MimicDeclined
 	removeitem ITEM_POKE_DOLL
+	setflag FLAG_COPYCAT_KEPT_CLEFAIRY_DOLL
 	goto EventScript_MimicTaught
 	end
 

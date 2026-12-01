@@ -337,6 +337,7 @@ extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_BreakableRo
 extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_PushableBoulderFrlg;
 extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_FossilFrlg;
 extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_DomeFossil;
+extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_CozmoMeteorite;
 extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_HelixFossil;
 extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_FishingSignOld;
 extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_FishingSignGood;
@@ -846,6 +847,7 @@ const struct ObjectEventGraphicsInfo *const gObjectEventGraphicsInfoPointers[NUM
     [OBJ_EVENT_GFX_SAGE]                     = &gObjectEventGraphicsInfo_Sage,
     [OBJ_EVENT_GFX_WHIRLPOOL]                = &gObjectEventGraphicsInfo_Whirlpool,
     [OBJ_EVENT_GFX_DOME_FOSSIL]              = &gObjectEventGraphicsInfo_DomeFossil,
+    [OBJ_EVENT_GFX_COZMO_METEORITE]              = &gObjectEventGraphicsInfo_CozmoMeteorite,
     [OBJ_EVENT_GFX_HELIX_FOSSIL]             = &gObjectEventGraphicsInfo_HelixFossil,
     [OBJ_EVENT_GFX_FISHING_SIGN_OLD] = &gObjectEventGraphicsInfo_FishingSignOld,
     [OBJ_EVENT_GFX_FISHING_SIGN_GOOD] = &gObjectEventGraphicsInfo_FishingSignGood,

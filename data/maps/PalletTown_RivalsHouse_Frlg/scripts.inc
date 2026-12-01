@@ -2,12 +2,44 @@
 
 PalletTown_RivalsHouse_Frlg_MapScripts::
 	map_script MAP_SCRIPT_ON_TRANSITION, PalletTown_RivalsHouse_OnTransition
+	map_script MAP_SCRIPT_ON_LOAD, PalletTown_RivalsHouse_OnLoad
 	.byte 0
 
 PalletTown_RivalsHouse_OnTransition::
 	call_if_lt VAR_MAP_SCENE_PALLET_TOWN_RIVALS_HOUSE, 2, PalletTown_RivalsHouse_EventScript_MoveDaisyToTable
 	call_if_ge VAR_MAP_SCENE_PALLET_TOWN_RIVALS_HOUSE, 2, PalletTown_RivalsHouse_EventScript_AlreadyReceivedTownMap
 	end
+
+@ The brush lies out only while DAISY offers grooming: TOWN MAP handed over and a Hall of Fame entry.
+PalletTown_RivalsHouse_OnLoad::
+	goto_if_lt VAR_MAP_SCENE_PALLET_TOWN_RIVALS_HOUSE, 2, Common_EventScript_NopReturn
+	goto_if_unset FLAG_SYS_GAME_CLEAR, Common_EventScript_NopReturn
+	setmetatile 7, 4, METATILE_GenericBuilding2_TableGroomingBrush, TRUE
+	end
+
+PalletTown_RivalsHouse_EventScript_GroomingBrush::
+	goto_if_lt VAR_MAP_SCENE_PALLET_TOWN_RIVALS_HOUSE, 2, Common_EventScript_NopReturn
+	goto_if_unset FLAG_SYS_GAME_CLEAR, Common_EventScript_NopReturn
+	goto_if_ge VAR_MASSAGE_COOLDOWN_STEP_COUNTER, 500, PalletTown_RivalsHouse_EventScript_GroomingBrushReady
+	setvar VAR_0x8004, 500
+	subvar VAR_0x8004, VAR_MASSAGE_COOLDOWN_STEP_COUNTER
+	buffernumberstring STR_VAR_1, VAR_0x8004
+	msgbox PalletTown_RivalsHouse_Text_BrushStillDrying, MSGBOX_SIGN
+	end
+
+PalletTown_RivalsHouse_EventScript_GroomingBrushReady::
+	msgbox PalletTown_RivalsHouse_Text_BrushReady, MSGBOX_SIGN
+	end
+
+PalletTown_RivalsHouse_Text_BrushStillDrying::
+	.string "It's DAISY's grooming brush.\n"
+	.string "The bristles are still damp.\p"
+	.string "Steps until it dries: {STR_VAR_1}$"
+
+PalletTown_RivalsHouse_Text_BrushReady::
+	.string "It's DAISY's grooming brush.\p"
+	.string "It's clean, dry, and ready for the\n"
+	.string "next POKéMON.$"
 
 PalletTown_RivalsHouse_EventScript_MoveDaisyToTable::
 	setobjectmovementtype LOCALID_DAISY, MOVEMENT_TYPE_FACE_RIGHT

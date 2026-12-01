@@ -290,24 +290,39 @@ LilycoveCity_LilycoveMuseum_2F_Text_HonorToHaveYouVisit:
 	.string "visit with us.$"
 
 LilycoveCity_LilycoveMuseum_2F_Text_ItsPinkPictureFrame:
-	.string "It's a picture frame with pink-colored\n"
-	.string "adornments.$"
+	.string "It's an empty frame with a pink\n"
+	.string "CUTE ribbon.\p"
+	.string "The artist paints MASTER RANK\n"
+	.string "CUTE CONTEST winners in the lobby\l"
+	.string "of LILYCOVE's CONTEST HALL.$"
 
 LilycoveCity_LilycoveMuseum_2F_Text_ItsYellowPictureFrame:
-	.string "It's a picture frame with\n"
-	.string "yellow-colored adornments.$"
+	.string "It's an empty frame with a yellow\n"
+	.string "TOUGH ribbon.\p"
+	.string "The artist paints MASTER RANK\n"
+	.string "TOUGH CONTEST winners in the lobby\l"
+	.string "of LILYCOVE's CONTEST HALL.$"
 
 LilycoveCity_LilycoveMuseum_2F_Text_ItsBluePictureFrame:
-	.string "It's a picture frame with\n"
-	.string "blue-colored adornments.$"
+	.string "It's an empty frame with a blue\n"
+	.string "BEAUTY ribbon.\p"
+	.string "The artist paints MASTER RANK\n"
+	.string "BEAUTY CONTEST winners in the lobby\l"
+	.string "of LILYCOVE's CONTEST HALL.$"
 
 LilycoveCity_LilycoveMuseum_2F_Text_ItsRedPictureFrame:
-	.string "It's a picture frame with\n"
-	.string "red-colored adornments.$"
+	.string "It's an empty frame with a red\n"
+	.string "COOL ribbon.\p"
+	.string "The artist paints MASTER RANK\n"
+	.string "COOL CONTEST winners in the lobby\l"
+	.string "of LILYCOVE's CONTEST HALL.$"
 
 LilycoveCity_LilycoveMuseum_2F_Text_ItsGreenPictureFrame:
-	.string "It's a picture frame with\n"
-	.string "green-colored adornments.$"
+	.string "It's an empty frame with a green\n"
+	.string "SMART ribbon.\p"
+	.string "The artist paints MASTER RANK\n"
+	.string "SMART CONTEST winners in the lobby\l"
+	.string "of LILYCOVE's CONTEST HALL.$"
 
 LilycoveCity_LilycoveMuseum_2F_Text_ItsPaintingOfPokemon:
 	.string "It's a painting of POKéMON.$"

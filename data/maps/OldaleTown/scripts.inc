@@ -210,6 +210,15 @@ OldaleTown_EventScript_BlockedPath::
 	releaseall
 	end
 
+OldaleTown_EventScript_Bootprints::
+	goto_if_set FLAG_ADVENTURE_STARTED, OldaleTown_EventScript_BootprintsExplained
+	msgbox OldaleTown_Text_FaintTracks, MSGBOX_SIGN
+	end
+
+OldaleTown_EventScript_BootprintsExplained::
+	msgbox OldaleTown_Text_InvestigatorsBootprints, MSGBOX_SIGN
+	end
+
 OldaleTown_EventScript_NotBlockingPath::
 	msgbox OldaleTown_Text_FinishedSketchingFootprints, MSGBOX_DEFAULT
 	release
@@ -368,6 +377,17 @@ OldaleTown_Text_WaitDontComeInHere:
 	.string "a rare POKéMON!\p"
 	.string "Wait until I finish sketching\n"
 	.string "them, okay?$"
+
+OldaleTown_Text_FaintTracks:
+	.string "Faint tracks are pressed into the\n"
+	.string "grass.\p"
+	.string "Each one ends in a square heel…\n"
+	.string "They look a lot like bootprints.$"
+
+OldaleTown_Text_InvestigatorsBootprints:
+	.string "Bootprints with a square heel.\p"
+	.string "The investigator's boots would fit\n"
+	.string "them exactly.$"
 
 OldaleTown_Text_DiscoveredFootprints:
 	.string "I just discovered the footprints of\n"

@@ -50,6 +50,27 @@ ThreeIsland_DunsparceTunnel_EventScript_ProspectorAlreadyGaveNugget::
 	release
 	end
 
+ThreeIsland_DunsparceTunnel_EventScript_GoldVein::
+	goto_if_set FLAG_HIDDEN_ITEM_THREE_ISLAND_DUNSPARCE_TUNNEL_NUGGET, ThreeIsland_DunsparceTunnel_EventScript_GoldVeinPicked
+	msgbox ThreeIsland_DunsparceTunnel_Text_GoldVein, MSGBOX_SIGN
+	end
+
+ThreeIsland_DunsparceTunnel_EventScript_GoldVeinPicked::
+	msgbox ThreeIsland_DunsparceTunnel_Text_GoldVeinPicked, MSGBOX_SIGN
+	end
+
+ThreeIsland_DunsparceTunnel_Text_GoldVein::
+	.string "A vein of gold glints in the freshly\n"
+	.string "dug rock.\p"
+	.string "It dips behind the boulder at the\n"
+	.string "foot of the wall.$"
+
+ThreeIsland_DunsparceTunnel_Text_GoldVeinPicked::
+	.string "A vein of gold glints in the freshly\n"
+	.string "dug rock.\p"
+	.string "The seam behind the boulder has\n"
+	.string "been picked clean.$"
+
 ThreeIsland_DunsparceTunnel_Text_ProspectingForGold::
 	.string "Hey, there!\n"
 	.string "How's it going?\p"

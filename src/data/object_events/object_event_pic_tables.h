@@ -2766,6 +2766,18 @@ static const struct SpriteFrameImage sPicTable_HelixFossil[] = {
     overworld_frame(gObjectEventPic_HelixFossil, 2, 2, 0),
 };
 
+static const struct SpriteFrameImage sPicTable_FishingSignOld[] = {
+    overworld_frame(gObjectEventPic_FishingSignOld, 2, 2, 0),
+};
+
+static const struct SpriteFrameImage sPicTable_FishingSignGood[] = {
+    overworld_frame(gObjectEventPic_FishingSignGood, 2, 2, 0),
+};
+
+static const struct SpriteFrameImage sPicTable_FishingSignSuper[] = {
+    overworld_frame(gObjectEventPic_FishingSignSuper, 2, 2, 0),
+};
+
 static const struct SpriteFrameImage sPicTable_Ruby[] = {
     overworld_frame(gObjectEventPic_Ruby, 2, 2, 0),
 };

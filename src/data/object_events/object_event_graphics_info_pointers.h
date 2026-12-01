@@ -338,6 +338,9 @@ extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_PushableBou
 extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_FossilFrlg;
 extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_DomeFossil;
 extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_HelixFossil;
+extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_FishingSignOld;
+extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_FishingSignGood;
+extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_FishingSignSuper;
 extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_Ruby;
 extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_Sapphire;
 extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_OldAmber;
@@ -844,6 +847,9 @@ const struct ObjectEventGraphicsInfo *const gObjectEventGraphicsInfoPointers[NUM
     [OBJ_EVENT_GFX_WHIRLPOOL]                = &gObjectEventGraphicsInfo_Whirlpool,
     [OBJ_EVENT_GFX_DOME_FOSSIL]              = &gObjectEventGraphicsInfo_DomeFossil,
     [OBJ_EVENT_GFX_HELIX_FOSSIL]             = &gObjectEventGraphicsInfo_HelixFossil,
+    [OBJ_EVENT_GFX_FISHING_SIGN_OLD] = &gObjectEventGraphicsInfo_FishingSignOld,
+    [OBJ_EVENT_GFX_FISHING_SIGN_GOOD] = &gObjectEventGraphicsInfo_FishingSignGood,
+    [OBJ_EVENT_GFX_FISHING_SIGN_SUPER] = &gObjectEventGraphicsInfo_FishingSignSuper,
 };
 
 const struct ObjectEventGraphicsInfo *const gMauvilleOldManGraphicsInfoPointers[] = {

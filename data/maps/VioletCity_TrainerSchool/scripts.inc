@@ -55,10 +55,29 @@ VioletCity_TrainerSchool_EventScript_Twin::
 
 VioletCity_TrainerSchool_EventScript_BlackBoard::
 	lock
-	msgbox VioletCity_TrainerSchool_Text_Blackboard, MSGBOX_DEFAULT
+VioletCity_TrainerSchool_EventScript_ChooseLesson::
+	message VioletCity_TrainerSchool_Text_Blackboard
+	waitmessage
+	multichoice 0, 0, MULTI_VIOLET_SCHOOL_BLACKBOARD, FALSE
+	switch VAR_RESULT
+	case 0, VioletCity_TrainerSchool_EventScript_CutLesson
+	case 1, VioletCity_TrainerSchool_EventScript_RockSmashLesson
+	case 2, VioletCity_TrainerSchool_EventScript_SurfLesson
 	closemessage
 	release
 	end
+
+VioletCity_TrainerSchool_EventScript_CutLesson::
+	msgbox VioletCity_TrainerSchool_Text_CutLesson, MSGBOX_DEFAULT
+	goto VioletCity_TrainerSchool_EventScript_ChooseLesson
+
+VioletCity_TrainerSchool_EventScript_RockSmashLesson::
+	msgbox VioletCity_TrainerSchool_Text_RockSmashLesson, MSGBOX_DEFAULT
+	goto VioletCity_TrainerSchool_EventScript_ChooseLesson
+
+VioletCity_TrainerSchool_EventScript_SurfLesson::
+	msgbox VioletCity_TrainerSchool_Text_SurfLesson, MSGBOX_DEFAULT
+	goto VioletCity_TrainerSchool_EventScript_ChooseLesson
 
 VioletCity_TrainerSchool_Text_Twin:
 	.string "I'm not a GBA kid, but I love\n"
@@ -127,10 +146,26 @@ VioletCity_TrainerSchool_Text_Youngster2:
 	.string "more challenging journey ahead.$"
 
 VioletCity_TrainerSchool_Text_Blackboard:
-	.string "The blackboard describes\n"
-	.string "POKéMON HM moves.\p"
-	.string "HMs, once unlocked, don't need to\n"
-	.string "be taught to be used.$"
+	.string "The blackboard shows three\n"
+	.string "obstacles. Which one?$"
+
+VioletCity_TrainerSchool_Text_CutLesson:
+	.string "A small tree blocks the path.\n"
+	.string "CUT chops it down.\p"
+	.string "In JOHTO, CUT works once you earn\n"
+	.string "the HIVEBADGE in AZALEA TOWN.$"
+
+VioletCity_TrainerSchool_Text_RockSmashLesson:
+	.string "A cracked rock blocks the path.\n"
+	.string "ROCK SMASH breaks it.\p"
+	.string "In JOHTO, ROCK SMASH works once you\n"
+	.string "earn the ZEPHYRBADGE in VIOLET CITY.$"
+
+VioletCity_TrainerSchool_Text_SurfLesson:
+	.string "Water blocks the path.\n"
+	.string "SURF carries you across.\p"
+	.string "In JOHTO, SURF works once you earn\n"
+	.string "the FOGBADGE in ECRUTEAK CITY.$"
 
 VioletCity_TrainerSchool_Text_Notebook3:
 	.string "People who catch and use\n"

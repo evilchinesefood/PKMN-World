@@ -1378,6 +1378,13 @@ static const struct MenuAction MultichoiceList_BnetLeaderK2[] =
     {COMPOUND_STRING("Back")},    {gText_Exit},
 };
 
+static const struct MenuAction sMultichoiceList_VioletSchoolBlackboard[] = {
+    {COMPOUND_STRING("SMALL TREE")},
+    {COMPOUND_STRING("CRACKED ROCK")},
+    {COMPOUND_STRING("WATER")},
+    {COMPOUND_STRING("CLOSE")},
+};
+
 static const struct MultichoiceListStruct sMultichoiceLists[] =
 {
     [MULTI_BRINEY_ON_DEWFORD]          = MULTICHOICE(MultichoiceList_BrineyOnDewford),
@@ -1572,6 +1579,7 @@ static const struct MultichoiceListStruct sMultichoiceLists[] =
     [MULTI_REGIONAL_ARRIVAL] = MULTICHOICE(MultichoiceList_RegionalArrival),
     [MULTI_JOHTO_FOSSIL] = MULTICHOICE(MultichoiceList_JohtoFossil),
     [MULTI_TRAINER_SCHOOL_WHITEBOARD] = MULTICHOICE(MultichoiceList_TrainerSchoolWhiteboard),
+    [MULTI_VIOLET_SCHOOL_BLACKBOARD]                   = MULTICHOICE(sMultichoiceList_VioletSchoolBlackboard),
 };
 
 const u8 *const gStdStrings[] =

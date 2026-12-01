@@ -1129,6 +1129,12 @@
 #define METATILE_CianwoodSafariGate_Cianwood 0x29A // gTileset_CianwoodCity
 #define METATILE_Olivine_6_Door              0x312 // gTileset_OlivineCity
 #define METATILE_Ecruteak_City_Door          0x333 // gTileset_Ecruteak_City
+
+// gTileset_EcruteakTheater
+#define METATILE_EcruteakTheater_PanelWaveLeft   0x398
+#define METATILE_EcruteakTheater_PanelWaveRight  0x399
+#define METATILE_EcruteakTheater_PanelTowerLeft  0x39A
+#define METATILE_EcruteakTheater_PanelTowerRight 0x39B
 #define METATILE_CaveDragonsDen_Door         0x2FF // gTileset_Cave_DragonsDen
 #define METATILE_Blackthorn_Door             0x291 // gTileset_Blackthorn
 #define METATILE_SafariZoneJohto_Safari      0x2D2 // gTileset_SafariZoneJohto

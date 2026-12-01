@@ -10,7 +10,28 @@
 
 EcruteakCity_Theater_MapScripts::
 	map_script MAP_SCRIPT_ON_TRANSITION, EcruteakCity_Theater_OnTransition
+	map_script MAP_SCRIPT_ON_LOAD, EcruteakCity_Theater_OnLoad
 	.byte 0
+
+EcruteakCity_Theater_OnLoad::
+	call_if_eq VAR_ECRUTEAK_CITY_THEATER, 7, EcruteakCity_Theater_EventScript_SetDestinationPanels
+	end
+
+@ While the troupe is away the flower panels show where it went.
+EcruteakCity_Theater_EventScript_SetDestinationPanels::
+	goto_if_eq VAR_LUGIA_OR_HOOH, 1, EcruteakCity_Theater_EventScript_SetWavePanels
+	goto_if_eq VAR_LUGIA_OR_HOOH, 2, EcruteakCity_Theater_EventScript_SetTowerPanels
+	return
+
+EcruteakCity_Theater_EventScript_SetWavePanels::
+	setmetatile 10, 8, METATILE_EcruteakTheater_PanelWaveLeft, TRUE
+	setmetatile 11, 8, METATILE_EcruteakTheater_PanelWaveRight, TRUE
+	return
+
+EcruteakCity_Theater_EventScript_SetTowerPanels::
+	setmetatile 10, 8, METATILE_EcruteakTheater_PanelTowerLeft, TRUE
+	setmetatile 11, 8, METATILE_EcruteakTheater_PanelTowerRight, TRUE
+	return
 
 EcruteakCity_Theater_OnTransition::
 	call_if_eq VAR_ECRUTEAK_CITY_THEATER, 1, EcruteakCity_Theater_MapScript_SetRocketSceneActive
@@ -384,6 +405,7 @@ EcruteakCity_Theater_EventScript_GirlDuringRocket::
 
 EcruteakCity_Theater_EventScript_FancyPanel::
 	lock
+	goto_if_eq VAR_ECRUTEAK_CITY_THEATER, 7, EcruteakCity_Theater_EventScript_DestinationPanel
 	msgbox EcruteakCity_Theater_Text_FancyPanel, MSGBOX_DEFAULT
 	closemessage
 	release
@@ -486,6 +508,33 @@ EcruteakCity_Theater_Text_Girl:
 	.string "The KIMONO GIRLS are my big\n"
 	.string "sisters! I'll be like them one\l"
 	.string "day!$"
+
+EcruteakCity_Theater_EventScript_DestinationPanel::
+	call_if_eq VAR_LUGIA_OR_HOOH, 1, EcruteakCity_Theater_EventScript_WavePanelText
+	call_if_eq VAR_LUGIA_OR_HOOH, 2, EcruteakCity_Theater_EventScript_TowerPanelText
+	closemessage
+	release
+	end
+
+EcruteakCity_Theater_EventScript_WavePanelText::
+	msgbox EcruteakCity_Theater_Text_WavePanel, MSGBOX_DEFAULT
+	return
+
+EcruteakCity_Theater_EventScript_TowerPanelText::
+	msgbox EcruteakCity_Theater_Text_TowerPanel, MSGBOX_DEFAULT
+	return
+
+EcruteakCity_Theater_Text_WavePanel:
+	.string "The flowers are arranged into\n"
+	.string "a rolling wave.\p"
+	.string "ZUKI's troupe is waiting at\n"
+	.string "the WHIRL ISLANDS.$"
+
+EcruteakCity_Theater_Text_TowerPanel:
+	.string "The flowers are arranged into\n"
+	.string "a tall tower.\p"
+	.string "ZUKI's troupe is waiting at\n"
+	.string "the TIN TOWER.$"
 
 EcruteakCity_Theater_Text_GirlBefore:
 	.string "I like that funny dance!$"
@@ -823,6 +872,8 @@ EcruteakCity_Theater_EventScript_Lugia::
 
 	removeobject LOCALID_ECRUTEAK_SISTER
 	playse SE_EXIT
+	call EcruteakCity_Theater_EventScript_SetDestinationPanels
+	special DrawWholeMapView
 	delay 120
 	fadescreenswapbuffers FADE_FROM_BLACK
 	clearflag FLAG_HIDE_WHIRL_ISLANDS_KIMONO_GIRLS
@@ -869,6 +920,8 @@ EcruteakCity_Theater_EventScript_Hooh::
 
 	removeobject LOCALID_ECRUTEAK_SISTER
 	playse SE_EXIT
+	call EcruteakCity_Theater_EventScript_SetDestinationPanels
+	special DrawWholeMapView
 	delay 120
 	fadescreenswapbuffers FADE_FROM_BLACK
 

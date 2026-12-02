@@ -3,7 +3,17 @@
 
 Route25_SeaCottage_Frlg_MapScripts::
 	map_script MAP_SCRIPT_ON_TRANSITION, Route25_SeaCottage_OnTransition
+	map_script MAP_SCRIPT_ON_LOAD, Route25_SeaCottage_OnLoad
 	.byte 0
+
+@ The monitor shows an Eevee while the archive is open for browsing
+Route25_SeaCottage_OnLoad::
+	call_if_set RETURN_AFTER_SS_TICKET, Route25_SeaCottage_EventScript_SetMonitorArchive
+	end
+
+Route25_SeaCottage_EventScript_SetMonitorArchive::
+	setmetatile 4, 5, METATILE_SeaCottage_PC_Archive, TRUE
+	return
 
 Route25_SeaCottage_OnTransition::
 	call_if_unset FLAG_HELPED_BILL_IN_SEA_COTTAGE, Route25_SeaCottage_EventScript_HideClefairyBill
@@ -162,6 +172,8 @@ Route25_SeaCottage_EventScript_RunCellSeparator::
 	closemessage
 	clearflag BILL_IN_TELEPORTER
 	setflag FLAG_HELPED_BILL_IN_SEA_COTTAGE
+	setmetatile 4, 5, METATILE_SeaCottage_PC_CellSeparator_A, TRUE
+	special DrawWholeMapView
 	special SpawnCameraObject
 	applymovement LOCALID_CAMERA, Route25_SeaCottage_Movement_CameraPanToTeleporters
 	waitmovement 0
@@ -188,6 +200,8 @@ Route25_SeaCottage_EventScript_RunCellSeparator::
 	call Route25_SeaCottage_EventScript_PlayTeleporterBeepSE
 	call Route25_SeaCottage_EventScript_PlayTeleporterBeepSE
 	call Route25_SeaCottage_EventScript_PlayTeleporterBeepSE
+	setmetatile 4, 5, METATILE_SeaCottage_PC, TRUE
+	special DrawWholeMapView
 	opendoor 3, 3
 	waitdooranim
 	fadeinbgm 0
@@ -209,10 +223,16 @@ Route25_SeaCottage_EventScript_RunCellSeparator::
 	releaseall
 	end
 
+@ The cell indicator on the monitor blinks with each beep
 Route25_SeaCottage_EventScript_PlayTeleporterBeepSE::
+	setmetatile 4, 5, METATILE_SeaCottage_PC_CellSeparator_B, TRUE
+	special DrawWholeMapView
 	playse SE_BALL
 	waitse
-	delay 20
+	delay 10
+	setmetatile 4, 5, METATILE_SeaCottage_PC_CellSeparator_A, TRUE
+	special DrawWholeMapView
+	delay 10
 	return
 
 Route25_SeaCottage_Movement_CameraPanToTeleporters::

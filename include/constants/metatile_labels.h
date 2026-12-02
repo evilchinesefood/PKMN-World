@@ -734,6 +734,10 @@
 #define METATILE_SaffronCity_SilphCoDoor  0x2BC
 
 // gTileset_SeaCottage
+#define METATILE_SeaCottage_PC                           0x2A5
+#define METATILE_SeaCottage_PC_Archive                   0x2B1
+#define METATILE_SeaCottage_PC_CellSeparator_A           0x280
+#define METATILE_SeaCottage_PC_CellSeparator_B           0x294
 #define METATILE_SeaCottage_Teleporter_CableBall_Bottom  0x2BA
 #define METATILE_SeaCottage_Teleporter_CableBall_Top     0x2B9
 #define METATILE_SeaCottage_Teleporter_Cable_Bottom      0x2B4

@@ -3524,16 +3524,18 @@ static void DestroyOverviewCardSprites(struct BattleInfoCard *card)
         card->monIconSpriteId = SPRITE_NONE;
     }
 
+    // These sprites are built from a template copy that lives on the creator's stack,
+    // so their sheets are freed by tag here, not through the sprite's template pointer.
     if (card->gimmickSpriteId != SPRITE_NONE)
     {
-        DestroySpriteAndFreeResources(&gSprites[card->gimmickSpriteId]);
-        card->gimmickSpriteId = SPRITE_NONE;
+        DestroySpriteById(&card->gimmickSpriteId);
+        FreeSpriteTilesByTag(B_INFO_OVERVIEW_GIMMICK_TILE_TAG_BASE + card->battler);
     }
 
     if (card->hpBarSpriteId != SPRITE_NONE)
     {
-        DestroySpriteAndFreeResources(&gSprites[card->hpBarSpriteId]);
-        card->hpBarSpriteId = SPRITE_NONE;
+        DestroySpriteById(&card->hpBarSpriteId);
+        FreeSpriteTilesByTag(B_INFO_HP_BAR_TILE_TAG_BASE + card->battler);
     }
 }
 

@@ -26,7 +26,8 @@ struct PokeblockFeeder
     /*0x08*/ struct Pokeblock pokeblock;
 };
 
-#define NUM_POKEBLOCK_FEEDERS 10
+// One entry per feeder tile in the six areas. ValidateSafariFeeders.py checks the count.
+#define NUM_POKEBLOCK_FEEDERS 11
 
 extern const u8 SafariZone_EventScript_TimesUp[];
 extern const u8 SafariZone_EventScript_RetirePrompt[];

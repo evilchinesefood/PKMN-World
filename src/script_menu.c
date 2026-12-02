@@ -998,6 +998,26 @@ static bool8 IsPicboxClosed(void)
         return FALSE;
 }
 
+// The museum's fossil plates show the species in sepia, in the same box as showmonpic.
+bool8 OpenMuseumFossilPic(void)
+{
+    u8 taskId;
+    u32 palOffset;
+
+    if (!ScriptMenu_ShowPokemonPic(gSpecialVar_0x8004, gSpecialVar_0x8005, gSpecialVar_0x8006))
+        return FALSE;
+    taskId = FindTaskIdByFunc(Task_PokemonPicWindow);
+    palOffset = OBJ_PLTT_ID(gSprites[gTasks[taskId].tMonSpriteId].oam.paletteNum);
+    TintPalette_SepiaTone(&gPlttBufferUnfaded[palOffset], 16);
+    CpuCopy16(&gPlttBufferUnfaded[palOffset], &gPlttBufferFaded[palOffset], PLTT_SIZE_4BPP);
+    return TRUE;
+}
+
+bool8 CloseMuseumFossilPic(void)
+{
+    return ScriptMenu_HidePokemonPic() != NULL;
+}
+
 #undef tState
 #undef tMonSpecies
 #undef tMonSpriteId
@@ -1142,51 +1162,6 @@ int ScriptMenu_AdjustLeftCoordFromWidth(int left, int width)
     }
 
     return adjustedLeft;
-}
-
-// FRLG
-#define FOSSIL_PIC_PAL_NUM  13
-
-bool8 OpenMuseumFossilPic(void)
-{
-    // u8 spriteId;
-    // u8 taskId;
-    // if (QL_AvoidDisplay(QL_DestroyAbortedDisplay) == TRUE)
-    //     return TRUE;
-    // if (FindTaskIdByFunc(Task_WaitMuseumFossilPic) != TASK_NONE)
-    //     return FALSE;
-    // if (gSpecialVar_0x8004 == SPECIES_KABUTOPS)
-    // {
-    //     LoadSpriteSheets(sMuseumKabutopsSprSheets);
-    //     LoadPalette(sMuseumKabutopsSprPalette, OBJ_PLTT_ID(FOSSIL_PIC_PAL_NUM), sizeof(sMuseumKabutopsSprPalette));
-    // }
-    // else if (gSpecialVar_0x8004 == SPECIES_AERODACTYL)
-    // {
-    //     LoadSpriteSheets(sMuseumAerodactylSprSheets);
-    //     LoadPalette(sMuseumAerodactylSprPalette, OBJ_PLTT_ID(FOSSIL_PIC_PAL_NUM), sizeof(sMuseumAerodactylSprPalette));
-    // }
-    // else
-    // {
-    //     return FALSE;
-    // }
-    // spriteId = CreateSprite(&sMuseumFossilSprTemplate, gSpecialVar_0x8005 * 8 + 40, gSpecialVar_0x8006 * 8 + 40, 0);
-    // gSprites[spriteId].oam.paletteNum = FOSSIL_PIC_PAL_NUM;
-    // taskId = CreateTask(Task_WaitMuseumFossilPic, 80);
-    // gTasks[taskId].tWindowId = CreateWindowFromRect(gSpecialVar_0x8005, gSpecialVar_0x8006, 8, 8);
-    // gTasks[taskId].tState = 0;
-    // gTasks[taskId].tSpriteId = spriteId;
-    // SetStandardWindowBorderStyle(gTasks[taskId].tWindowId, TRUE);
-    // ScheduleBgCopyTilemapToVram(0);
-    return TRUE;
-}
-
-bool8 CloseMuseumFossilPic(void)
-{
-    // u8 taskId = FindTaskIdByFunc(Task_WaitMuseumFossilPic);
-    // if (taskId == TASK_NONE)
-    //     return FALSE;
-    // gTasks[taskId].tState++;
-    return TRUE;
 }
 
 static const u8 sText_Other[] = _("OTHER");

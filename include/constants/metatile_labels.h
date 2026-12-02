@@ -209,6 +209,9 @@
 
 // gTileset_DepartmentStore
 #define METATILE_DepartmentStore_ElevatorDoor  0x28D
+#define METATILE_DepartmentStore_RoofTable_FreshWater 0x376
+#define METATILE_DepartmentStore_RoofTable_SodaPop    0x377
+#define METATILE_DepartmentStore_RoofTable_Lemonade   0x378
 
 // gTileset_Dewford
 #define METATILE_Dewford_Door              0x225

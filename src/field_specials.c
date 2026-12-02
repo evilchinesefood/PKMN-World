@@ -22,6 +22,8 @@
 #include "graphics.h"
 #include "international_string_util.h"
 #include "item.h"
+#include "pokeball.h"
+#include "battle_main.h"
 #include "item_icon.h"
 #include "item_menu.h"
 #include "link.h"
@@ -6038,4 +6040,23 @@ void IlexForest_SetFarfetchdTracks(void)
 void IlexForest_DrawFarfetchdTracks(void)
 {
     IlexForest_PaintTracks(VarGet(VAR_ILEX_FOREST_FARFETCHD_TRACKS), TRUE);
+}
+
+// Writes the affinity types of the Ball item in VAR_0x8009 to STR_VAR_2, as "Rock, Ground and Steel".
+void BufferBallAffinityTypes(void)
+{
+    const enum Type *types = GetBallAffinityTypes(ItemIdToBallId(gSpecialVar_0x8009));
+    u8 *end = gStringVar2;
+    u32 count = 0;
+
+    while (count < MAX_BALL_AFFINITY_TYPES && types[count] != TYPE_NONE)
+        count++;
+
+    *end = EOS;
+    for (u32 i = 0; i < count; i++)
+    {
+        if (i > 0)
+            end = StringCopy(end, (i == count - 1) ? COMPOUND_STRING(" and ") : COMPOUND_STRING(", "));
+        end = StringCopy(end, gTypesInfo[types[i]].name);
+    }
 }

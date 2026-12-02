@@ -9944,6 +9944,30 @@ static u32 GetBattleMonCatchRate(struct BattlePokemon *battleMon)
     return gSpeciesInfo[species].catchRate;
 }
 
+static u32 ApplyBallToOdds(u32 odds, s32 catchRate, u32 maxHP, const struct BallData *ball)
+{
+    catchRate += ball->flatBonus;
+    if (catchRate <= 0)
+        catchRate = catchRate + ball->flatBonus;
+
+    odds = odds * catchRate / (maxHP * 3);
+    return odds * ball->multiplier / ball->divider;
+}
+
+static bool32 BallHasAffinityForBattler(enum PokeBall ballId, u32 battler)
+{
+    const enum Type *affinity = GetBallAffinityTypes(ballId);
+    enum Type types[3];
+
+    GetBattlerTypes(battler, FALSE, types);
+    for (u32 i = 0; i < MAX_BALL_AFFINITY_TYPES && affinity[i] != TYPE_NONE; i++)
+    {
+        if (types[0] == affinity[i] || types[1] == affinity[i] || types[2] == affinity[i])
+            return TRUE;
+    }
+    return FALSE;
+}
+
 static u32 ComputeCaptureOdds(u32 wildMonBattler, u32 playerBattler)
 {
     struct BallData ball;
@@ -9952,7 +9976,7 @@ static u32 ComputeCaptureOdds(u32 wildMonBattler, u32 playerBattler)
     if (ball.guaranteedCapture)
         return CAPTURE_GUARANTEED;
     struct BattlePokemon *battleMon = &gBattleMons[wildMonBattler];
-    u32 odds = (battleMon->maxHP * 3 -  battleMon->hp * 2);
+    u32 hpFactor = (battleMon->maxHP * 3 -  battleMon->hp * 2);
     s32 catchRate;
 
     if (gBattleTypeFlags & BATTLE_TYPE_SAFARI)
@@ -9960,12 +9984,18 @@ static u32 ComputeCaptureOdds(u32 wildMonBattler, u32 playerBattler)
     else
         catchRate = GetBattleMonCatchRate(battleMon);
 
-    catchRate += ball.flatBonus;
-    if (catchRate <= 0)
-        catchRate = catchRate + ball.flatBonus;
+    u32 odds = ApplyBallToOdds(hpFactor, catchRate, battleMon->maxHP, &ball);
 
-    odds = odds * catchRate / (battleMon->maxHP * 3);
-    odds = odds * ball.multiplier / ball.divider;
+    // A type affinity is a second, separate calculation. The throw uses the better of the two,
+    // so the affinity never stacks with the Ball's own effect and never lowers it.
+    if (!gSpeciesInfo[battleMon->species].isUltraBeast
+     && BallHasAffinityForBattler(ItemIdToBallId(gLastUsedItem), wildMonBattler))
+    {
+        static const struct BallData sAffinityBall = {.multiplier = 400, .divider = 100};
+        u32 affinityOdds = ApplyBallToOdds(hpFactor, catchRate, battleMon->maxHP, &sAffinityBall);
+        if (affinityOdds > odds)
+            odds = affinityOdds;
+    }
 
     u8 badgeCount = 0;
     for (u32 i = 0; i < NUM_BADGES; i++)

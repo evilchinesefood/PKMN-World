@@ -34,4 +34,7 @@ void LoadBallGfx(enum PokeBall ballId);
 void FreeBallGfx(enum PokeBall ballId);
 enum PokeBall ItemIdToBallId(u32 ballItem);
 
+#define MAX_BALL_AFFINITY_TYPES 3
+const enum Type *GetBallAffinityTypes(enum PokeBall ballId);
+
 #endif // GUARD_POKEBALL_H

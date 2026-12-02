@@ -14,6 +14,8 @@ SafariZone_West_EventScript_TrainerTips::
 	end
 
 SafariZone_West_EventScript_AreaSign::
+	specialvar VAR_RESULT, GetSafariZoneStepsRemaining
+	buffernumberstring STR_VAR_1, VAR_RESULT
 	msgbox SafariZone_West_Text_AreaSign, MSGBOX_SIGN
 	end
 
@@ -35,5 +37,7 @@ SafariZone_West_Text_SearchForSecretHouse::
 
 SafariZone_West_Text_AreaSign::
 	.string "AREA 3\n"
-	.string "EAST: CENTER AREA$"
+	.string "EAST: CENTER AREA\p"
+	.string "NORTH: AREA 2\n"
+	.string "Steps left: {STR_VAR_1}$"
 

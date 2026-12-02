@@ -10,6 +10,8 @@ SafariZone_North_EventScript_TrainerTips1::
 	end
 
 SafariZone_North_EventScript_AreaSign::
+	specialvar VAR_RESULT, GetSafariZoneStepsRemaining
+	buffernumberstring STR_VAR_1, VAR_RESULT
 	msgbox SafariZone_North_Text_Area2, MSGBOX_SIGN
 	end
 
@@ -29,7 +31,11 @@ SafariZone_North_Text_SecretHouseStillAhead::
 	.string "The SECRET HOUSE is still ahead.$"
 
 SafariZone_North_Text_Area2::
-	.string "AREA 2$"
+	.string "AREA 2\n"
+	.string "SOUTH: CENTER AREA\p"
+	.string "SOUTHWEST: AREA 3\n"
+	.string "EAST: AREA 1\p"
+	.string "Steps left: {STR_VAR_1}$"
 
 SafariZone_North_Text_ZigzagThroughTallGrass::
 	.string "TRAINER TIPS\p"

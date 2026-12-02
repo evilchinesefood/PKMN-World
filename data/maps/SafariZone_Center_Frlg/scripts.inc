@@ -15,6 +15,8 @@ SafariZone_Center_EventScript_TrainerTips::
 	end
 
 SafariZone_Center_EventScript_AreaSign::
+	specialvar VAR_RESULT, GetSafariZoneStepsRemaining
+	buffernumberstring STR_VAR_1, VAR_RESULT
 	msgbox SafariZone_Center_Text_CenterArea, MSGBOX_SIGN
 	end
 
@@ -27,5 +29,10 @@ SafariZone_Center_Text_PressStartToCheckTime::
 	.string "remaining time.$"
 
 SafariZone_Center_Text_CenterArea::
-	.string "CENTER AREA$"
+	.string "CENTER AREA\n"
+	.string "NORTH: AREA 2\p"
+	.string "WEST: AREA 3\n"
+	.string "EAST: AREA 1\p"
+	.string "SOUTH: ENTRANCE GATE\n"
+	.string "Steps left: {STR_VAR_1}$"
 

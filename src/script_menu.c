@@ -1025,6 +1025,53 @@ bool8 CloseMuseumFossilPic(void)
 #undef tWindowY
 #undef tWindowId
 
+// A picture seen through binoculars or a telescope. VAR_0x8004 picks the view.
+static const u16 sScopeView_Pal[] = INCBIN_U16("graphics/scope_view/island.gbapal");
+static const u8 sScopeView_Island[] = INCBIN_U8("graphics/scope_view/island.4bpp");
+
+static const u8 *const sScopeViews[] =
+{
+    [SCOPE_VIEW_ISLAND] = sScopeView_Island,
+};
+
+#define SCOPE_VIEW_WIDTH  12
+#define SCOPE_VIEW_HEIGHT 7
+
+static EWRAM_DATA u8 sScopeViewOpen = FALSE;
+static EWRAM_DATA u8 sScopeViewWindowId = 0;
+
+bool8 OpenScopeView(void)
+{
+    struct WindowTemplate template;
+    u8 windowId;
+
+    if (sScopeViewOpen || gSpecialVar_0x8004 >= ARRAY_COUNT(sScopeViews))
+        return FALSE;
+
+    template = CreateWindowTemplate(0, 9, 3, SCOPE_VIEW_WIDTH, SCOPE_VIEW_HEIGHT, 13, 100);
+    windowId = AddWindow(&template);
+    if (windowId == WINDOW_NONE)
+        return FALSE;
+
+    LoadPalette(sScopeView_Pal, BG_PLTT_ID(13), PLTT_SIZE_4BPP);
+    SetStandardWindowBorderStyle(windowId, FALSE);
+    CopyToWindowPixelBuffer(windowId, sScopeViews[gSpecialVar_0x8004], SCOPE_VIEW_WIDTH * SCOPE_VIEW_HEIGHT * TILE_SIZE_4BPP, 0);
+    CopyWindowToVram(windowId, COPYWIN_FULL);
+    sScopeViewWindowId = windowId;
+    sScopeViewOpen = TRUE;
+    return TRUE;
+}
+
+bool8 CloseScopeView(void)
+{
+    if (!sScopeViewOpen)
+        return FALSE;
+
+    ClearToTransparentAndRemoveWindow(sScopeViewWindowId);
+    sScopeViewOpen = FALSE;
+    return TRUE;
+}
+
 u8 CreateWindowFromRect(u8 x, u8 y, u8 width, u8 height)
 {
     struct WindowTemplate template = CreateWindowTemplate(0, x + 1, y + 1, width, height, 15, 100);

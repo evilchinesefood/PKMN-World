@@ -3,8 +3,22 @@ MtPyre_Summit_MapScripts::
 	.byte 0
 
 MtPyre_Summit_OnTransition:
+	@ The orbs rest on the altar only after Archie and Maxie bring them back
+	call_if_lt VAR_MT_PYRE_STATE, 3, MtPyre_Summit_EventScript_HideOrbs
 	call_if_eq VAR_MT_PYRE_STATE, 2, MtPyre_Summit_EventScript_SetArchieMaxiePositions
 	end
+
+MtPyre_Summit_EventScript_HideOrbs::
+	setflag FLAG_TEMP_1
+	return
+
+MtPyre_Summit_EventScript_Orbs::
+	msgbox MtPyre_Summit_Text_OrbsRestOnAltar, MSGBOX_SIGN
+	end
+
+MtPyre_Summit_Text_OrbsRestOnAltar:
+	.string "The RED ORB and the BLUE ORB rest\n"
+	.string "on the altar once more.$"
 
 MtPyre_Summit_EventScript_SetArchieMaxiePositions::
 	setobjectxyperm LOCALID_MT_PYRE_SUMMIT_MAXIE, 23, 6
@@ -223,6 +237,10 @@ MtPyre_Summit_EventScript_ArchieMaxieReturnOrbs::
 	removeobject LOCALID_MT_PYRE_SUMMIT_ARCHIE
 	removeobject LOCALID_MT_PYRE_SUMMIT_MAXIE
 	setvar VAR_MT_PYRE_STATE, 3
+	clearflag FLAG_TEMP_1
+	addobject LOCALID_MT_PYRE_SUMMIT_RED_ORB
+	addobject LOCALID_MT_PYRE_SUMMIT_BLUE_ORB
+	playse SE_PIN
 	releaseall
 	end
 

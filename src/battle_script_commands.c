@@ -76,6 +76,7 @@
 #include "test/battle.h"
 #include "battle_util.h"
 #include "constants/pokemon.h"
+#include "mom_savings.h"
 #include "config/battle.h"
 #include "data/battle_move_effects.h"
 #include "test/battle.h"
@@ -5869,7 +5870,11 @@ static void Cmd_getmoneyreward(void)
         money = GetTrainerMoneyToGive(TRAINER_BATTLE_PARAM.opponentA);
         if (gBattleTypeFlags & BATTLE_TYPE_TWO_OPPONENTS)
             money += GetTrainerMoneyToGive(TRAINER_BATTLE_PARAM.opponentB);
-        AddMoney(&gSaveBlock1Ptr->money, money);
+
+        u32 sentHome = MomSavings_TakeShareOfWinnings(money);
+        AddMoney(&gSaveBlock1Ptr->money, money - sentHome);
+        PREPARE_WORD_NUMBER_BUFFER(gBattleTextBuff2, 6, sentHome);
+        gBattleCommunication[MULTISTRING_CHOOSER] = (sentHome != 0);
     }
     else
     {

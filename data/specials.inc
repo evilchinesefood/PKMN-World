@@ -714,3 +714,7 @@ gSpecials::
 	def_special IlexForest_DrawFarfetchdTracks
 	def_special OpenScopeView
 	def_special CloseScopeView
+	def_special MomSavings_BufferBalance
+	def_special MomSavings_CheckTransfer
+	def_special MomSavings_OpenDepositInput, waitstate=1
+	def_special MomSavings_OpenWithdrawInput, waitstate=1

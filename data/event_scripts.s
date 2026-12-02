@@ -4,6 +4,7 @@
 #include "constants/global.h"
 #include "constants/sliding_puzzles.h"
 #include "constants/johto_compat.h"
+#include "constants/mom_savings.h"
 #include "constants/apprentice.h"
 #include "constants/apricorn_tree.h"
 #include "constants/battle.h"

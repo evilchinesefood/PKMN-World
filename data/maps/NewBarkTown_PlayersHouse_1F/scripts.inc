@@ -49,10 +49,194 @@ NewBarkTown_PlayersHouse_1F_MomEventScript_GoodLuck::
 	end
 
 
+@ Once the account has been offered, Mom asks what the player needs. REST is her old
+@ heal-the-party talk, unchanged.
 NewBarkTown_PlayersHouse_1F_EventScript_Mom_Regular::
-	call PlayersHouse_1F_EventScript_MomHealsParty
+	goto_if_unset FLAG_MOM_SAVINGS_OFFERED, NewBarkTown_PlayersHouse_1F_EventScript_MomOffersSavings
+	message NewBarkTown_PlayersHouse_1F_Text_MomWhatDoYouNeed
+	waitmessage
+	dynmultichoice 0, 0, FALSE, 3, 0, DYN_MULTICHOICE_CB_NONE, NewBarkTown_PlayersHouse_1F_Text_OptRest, NewBarkTown_PlayersHouse_1F_Text_OptSavings, NewBarkTown_PlayersHouse_1F_Text_OptNothing
+	goto_if_eq VAR_RESULT, 0, PlayersHouse_1F_EventScript_MomHealsParty
+	goto_if_eq VAR_RESULT, 1, NewBarkTown_PlayersHouse_1F_EventScript_MomSavingsMenu
+	closemessage
 	release
 	end
+
+NewBarkTown_PlayersHouse_1F_EventScript_MomOffersSavings::
+	buffernumberstring STR_VAR_1, MOM_SAVINGS_SHARE_PERCENT
+	msgbox NewBarkTown_PlayersHouse_1F_Text_MomSavingsOffer, MSGBOX_YESNO
+	setflag FLAG_MOM_SAVINGS_OFFERED
+	goto_if_eq VAR_RESULT, NO, NewBarkTown_PlayersHouse_1F_EventScript_MomSavingsDeclined
+	setflag FLAG_MOM_SAVINGS_ON
+	msgbox NewBarkTown_PlayersHouse_1F_Text_MomSavingsStarted, MSGBOX_DEFAULT
+	goto NewBarkTown_PlayersHouse_1F_EventScript_Mom_Regular
+
+NewBarkTown_PlayersHouse_1F_EventScript_MomSavingsDeclined::
+	msgbox NewBarkTown_PlayersHouse_1F_Text_MomSavingsDeclined, MSGBOX_DEFAULT
+	goto NewBarkTown_PlayersHouse_1F_EventScript_Mom_Regular
+
+NewBarkTown_PlayersHouse_1F_EventScript_MomSavingsMenu::
+	special MomSavings_BufferBalance
+	message NewBarkTown_PlayersHouse_1F_Text_MomHolding
+	waitmessage
+	goto_if_set FLAG_MOM_SAVINGS_ON, NewBarkTown_PlayersHouse_1F_EventScript_MomSavingsMenuOn
+	dynmultichoice 0, 0, FALSE, 4, 0, DYN_MULTICHOICE_CB_NONE, NewBarkTown_PlayersHouse_1F_Text_OptDeposit, NewBarkTown_PlayersHouse_1F_Text_OptWithdraw, NewBarkTown_PlayersHouse_1F_Text_OptStartSaving, NewBarkTown_PlayersHouse_1F_Text_OptExit
+	goto NewBarkTown_PlayersHouse_1F_EventScript_MomSavingsChoice
+
+NewBarkTown_PlayersHouse_1F_EventScript_MomSavingsMenuOn::
+	dynmultichoice 0, 0, FALSE, 4, 0, DYN_MULTICHOICE_CB_NONE, NewBarkTown_PlayersHouse_1F_Text_OptDeposit, NewBarkTown_PlayersHouse_1F_Text_OptWithdraw, NewBarkTown_PlayersHouse_1F_Text_OptStopSaving, NewBarkTown_PlayersHouse_1F_Text_OptExit
+NewBarkTown_PlayersHouse_1F_EventScript_MomSavingsChoice::
+	goto_if_eq VAR_RESULT, 0, NewBarkTown_PlayersHouse_1F_EventScript_MomDeposit
+	goto_if_eq VAR_RESULT, 1, NewBarkTown_PlayersHouse_1F_EventScript_MomWithdraw
+	goto_if_eq VAR_RESULT, 2, NewBarkTown_PlayersHouse_1F_EventScript_MomToggleSaving
+	msgbox NewBarkTown_PlayersHouse_1F_Text_MomTakeCare, MSGBOX_DEFAULT
+	release
+	end
+
+NewBarkTown_PlayersHouse_1F_EventScript_MomDeposit::
+	setvar VAR_0x8004, FALSE
+	special MomSavings_CheckTransfer
+	goto_if_eq VAR_RESULT, MOM_TRANSFER_SOURCE_EMPTY, NewBarkTown_PlayersHouse_1F_EventScript_MomNothingToDeposit
+	goto_if_eq VAR_RESULT, MOM_TRANSFER_DEST_FULL, NewBarkTown_PlayersHouse_1F_EventScript_MomAccountFull
+	message NewBarkTown_PlayersHouse_1F_Text_MomHowMuchDeposit
+	waitmessage
+	showmoneybox 0, 0
+	special MomSavings_OpenDepositInput
+	hidemoneybox
+	goto_if_eq VAR_RESULT, FALSE, NewBarkTown_PlayersHouse_1F_EventScript_MomSavingsMenu
+	msgbox NewBarkTown_PlayersHouse_1F_Text_MomDeposited, MSGBOX_DEFAULT
+	goto NewBarkTown_PlayersHouse_1F_EventScript_MomSavingsMenu
+
+NewBarkTown_PlayersHouse_1F_EventScript_MomWithdraw::
+	setvar VAR_0x8004, TRUE
+	special MomSavings_CheckTransfer
+	goto_if_eq VAR_RESULT, MOM_TRANSFER_SOURCE_EMPTY, NewBarkTown_PlayersHouse_1F_EventScript_MomNothingToWithdraw
+	goto_if_eq VAR_RESULT, MOM_TRANSFER_DEST_FULL, NewBarkTown_PlayersHouse_1F_EventScript_MomWalletFull
+	message NewBarkTown_PlayersHouse_1F_Text_MomHowMuchWithdraw
+	waitmessage
+	showmoneybox 0, 0
+	special MomSavings_OpenWithdrawInput
+	hidemoneybox
+	goto_if_eq VAR_RESULT, FALSE, NewBarkTown_PlayersHouse_1F_EventScript_MomSavingsMenu
+	msgbox NewBarkTown_PlayersHouse_1F_Text_MomWithdrew, MSGBOX_DEFAULT
+	goto NewBarkTown_PlayersHouse_1F_EventScript_MomSavingsMenu
+
+NewBarkTown_PlayersHouse_1F_EventScript_MomNothingToDeposit::
+	msgbox NewBarkTown_PlayersHouse_1F_Text_MomNothingToDeposit, MSGBOX_DEFAULT
+	goto NewBarkTown_PlayersHouse_1F_EventScript_MomSavingsMenu
+
+NewBarkTown_PlayersHouse_1F_EventScript_MomAccountFull::
+	msgbox NewBarkTown_PlayersHouse_1F_Text_MomAccountFull, MSGBOX_DEFAULT
+	goto NewBarkTown_PlayersHouse_1F_EventScript_MomSavingsMenu
+
+NewBarkTown_PlayersHouse_1F_EventScript_MomNothingToWithdraw::
+	msgbox NewBarkTown_PlayersHouse_1F_Text_MomNothingToWithdraw, MSGBOX_DEFAULT
+	goto NewBarkTown_PlayersHouse_1F_EventScript_MomSavingsMenu
+
+NewBarkTown_PlayersHouse_1F_EventScript_MomWalletFull::
+	msgbox NewBarkTown_PlayersHouse_1F_Text_MomWalletFull, MSGBOX_DEFAULT
+	goto NewBarkTown_PlayersHouse_1F_EventScript_MomSavingsMenu
+
+NewBarkTown_PlayersHouse_1F_EventScript_MomToggleSaving::
+	goto_if_set FLAG_MOM_SAVINGS_ON, NewBarkTown_PlayersHouse_1F_EventScript_MomStopSaving
+	buffernumberstring STR_VAR_1, MOM_SAVINGS_SHARE_PERCENT
+	msgbox NewBarkTown_PlayersHouse_1F_Text_MomStartSavingAsk, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, NewBarkTown_PlayersHouse_1F_EventScript_MomSavingsMenu
+	setflag FLAG_MOM_SAVINGS_ON
+	msgbox NewBarkTown_PlayersHouse_1F_Text_MomSavingsStarted, MSGBOX_DEFAULT
+	goto NewBarkTown_PlayersHouse_1F_EventScript_MomSavingsMenu
+
+NewBarkTown_PlayersHouse_1F_EventScript_MomStopSaving::
+	msgbox NewBarkTown_PlayersHouse_1F_Text_MomStopSavingAsk, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, NewBarkTown_PlayersHouse_1F_EventScript_MomSavingsMenu
+	clearflag FLAG_MOM_SAVINGS_ON
+	msgbox NewBarkTown_PlayersHouse_1F_Text_MomSavingsStopped, MSGBOX_DEFAULT
+	goto NewBarkTown_PlayersHouse_1F_EventScript_MomSavingsMenu
+
+NewBarkTown_PlayersHouse_1F_Text_OptRest:
+	.string "REST$"
+NewBarkTown_PlayersHouse_1F_Text_OptSavings:
+	.string "SAVINGS$"
+NewBarkTown_PlayersHouse_1F_Text_OptNothing:
+	.string "NOTHING$"
+NewBarkTown_PlayersHouse_1F_Text_OptDeposit:
+	.string "DEPOSIT$"
+NewBarkTown_PlayersHouse_1F_Text_OptWithdraw:
+	.string "WITHDRAW$"
+NewBarkTown_PlayersHouse_1F_Text_OptStartSaving:
+	.string "START SAVING$"
+NewBarkTown_PlayersHouse_1F_Text_OptStopSaving:
+	.string "STOP SAVING$"
+NewBarkTown_PlayersHouse_1F_Text_OptExit:
+	.string "EXIT$"
+
+NewBarkTown_PlayersHouse_1F_Text_MomWhatDoYouNeed:
+	.string "MOM: What do you need, honey?$"
+
+NewBarkTown_PlayersHouse_1F_Text_MomSavingsOffer:
+	.string "MOM: {PLAYER}, shall I look after\n"
+	.string "some of your money for you?\p"
+	.string "I would put aside {STR_VAR_1}% of the prize\n"
+	.string "money you win from TRAINERS.\p"
+	.string "You can collect it, add to it, or\n"
+	.string "stop whenever you like.\p"
+	.string "Shall I start saving for you?$"
+
+NewBarkTown_PlayersHouse_1F_Text_MomSavingsStarted:
+	.string "MOM: Then {STR_VAR_1}% of your prize money\n"
+	.string "comes home to me from now on.$"
+
+NewBarkTown_PlayersHouse_1F_Text_MomSavingsDeclined:
+	.string "MOM: That's fine, honey.\n"
+	.string "Just ask if you change your mind.$"
+
+NewBarkTown_PlayersHouse_1F_Text_MomHolding:
+	.string "MOM: I'm holding ¥{STR_VAR_1} for you.$"
+
+NewBarkTown_PlayersHouse_1F_Text_MomHowMuchDeposit:
+	.string "MOM: How much shall I keep?$"
+
+NewBarkTown_PlayersHouse_1F_Text_MomHowMuchWithdraw:
+	.string "MOM: How much do you need?$"
+
+NewBarkTown_PlayersHouse_1F_Text_MomDeposited:
+	.string "MOM: ¥{STR_VAR_1}. It's safe with me.$"
+
+NewBarkTown_PlayersHouse_1F_Text_MomWithdrew:
+	.string "MOM: Here you are, ¥{STR_VAR_1}.\n"
+	.string "Spend it wisely!$"
+
+NewBarkTown_PlayersHouse_1F_Text_MomNothingToDeposit:
+	.string "MOM: You don't have any money on\n"
+	.string "you right now, honey.$"
+
+NewBarkTown_PlayersHouse_1F_Text_MomAccountFull:
+	.string "MOM: I can't keep any more than\n"
+	.string "this for you, honey.$"
+
+NewBarkTown_PlayersHouse_1F_Text_MomNothingToWithdraw:
+	.string "MOM: I'm not holding any money\n"
+	.string "for you yet, honey.$"
+
+NewBarkTown_PlayersHouse_1F_Text_MomWalletFull:
+	.string "MOM: Your wallet can't hold any\n"
+	.string "more, honey.$"
+
+NewBarkTown_PlayersHouse_1F_Text_MomStartSavingAsk:
+	.string "MOM: Shall I put aside {STR_VAR_1}% of the\n"
+	.string "prize money you win from TRAINERS?$"
+
+NewBarkTown_PlayersHouse_1F_Text_MomStopSavingAsk:
+	.string "MOM: Shall I stop putting your prize\n"
+	.string "money aside?\p"
+	.string "What I'm holding stays here for you.$"
+
+NewBarkTown_PlayersHouse_1F_Text_MomSavingsStopped:
+	.string "MOM: All right. Your prize money is\n"
+	.string "all yours from now on.$"
+
+NewBarkTown_PlayersHouse_1F_Text_MomTakeCare:
+	.string "MOM: Take care, honey!$"
 
 NewBarkTown_PlayersHouse_1F_EventScript_MomsIntroTrigger1::
 	lock

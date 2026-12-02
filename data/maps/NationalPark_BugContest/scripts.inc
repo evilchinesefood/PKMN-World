@@ -12,9 +12,34 @@
 
 
 NationalPark_BugContest_MapScripts::
+	map_script MAP_SCRIPT_ON_LOAD, NationalPark_BugContest_OnLoad
 	map_script MAP_SCRIPT_ON_TRANSITION, NationalPark_BugContest_OnTransition
 	map_script MAP_SCRIPT_ON_FRAME_TABLE, NationalPark_BugContest_OnFrame
 	.byte 0
+
+@ The judging lineup stands in tall grass. A mat under each trainer and catch keeps the five
+@ pairs readable, and only for the ceremony.
+NationalPark_BugContest_OnLoad::
+	call_if_eq VAR_BUG_CONTEST_STATE, 3, NationalPark_BugContest_EventScript_LayJudgingMats
+	end
+
+NationalPark_BugContest_EventScript_LayJudgingMats::
+	setmetatile 16, 28, METATILE_NationalPark_JudgingMat_Top, FALSE
+	setmetatile 16, 29, METATILE_NationalPark_JudgingMat_Middle, FALSE
+	setmetatile 16, 30, METATILE_NationalPark_JudgingMat_Bottom, FALSE
+	setmetatile 18, 28, METATILE_NationalPark_JudgingMat_Top, FALSE
+	setmetatile 18, 29, METATILE_NationalPark_JudgingMat_Middle, FALSE
+	setmetatile 18, 30, METATILE_NationalPark_JudgingMat_Bottom, FALSE
+	setmetatile 20, 28, METATILE_NationalPark_JudgingMat_Top, FALSE
+	setmetatile 20, 29, METATILE_NationalPark_JudgingMat_Middle, FALSE
+	setmetatile 20, 30, METATILE_NationalPark_JudgingMat_Bottom, FALSE
+	setmetatile 22, 28, METATILE_NationalPark_JudgingMat_Top, FALSE
+	setmetatile 22, 29, METATILE_NationalPark_JudgingMat_Middle, FALSE
+	setmetatile 22, 30, METATILE_NationalPark_JudgingMat_Bottom, FALSE
+	setmetatile 24, 28, METATILE_NationalPark_JudgingMat_Top, FALSE
+	setmetatile 24, 29, METATILE_NationalPark_JudgingMat_Middle, FALSE
+	setmetatile 24, 30, METATILE_NationalPark_JudgingMat_Bottom, FALSE
+	return
 
 NationalPark_BugContest_OnTransition::
 	setflag FLAG_TEMP_1

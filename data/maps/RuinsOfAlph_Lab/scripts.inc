@@ -7,7 +7,23 @@ RuinsOfAlph_Lab_MapScripts::
 
 RuinsOfAlph_Lab_OnLoad:
 	call_if_set FLAG_SYS_POKEMON_GET, RuinsOfAlph_Lab_LightHealingMachine
+	call_if_eq VAR_ALPH_FOSSIL_STATE, 1, RuinsOfAlph_Lab_EventScript_SetReviverProcessing
+	call_if_eq VAR_ALPH_FOSSIL_STATE, 2, RuinsOfAlph_Lab_EventScript_SetReviverReady
 	end
+
+@ The reviver follows this lab's own queue: unlit when idle (the layout), amber while a fossil
+@ is inside, green once the POKéMON is ready.
+RuinsOfAlph_Lab_EventScript_SetReviverProcessing::
+	setmetatile 7, 0, METATILE_HouseLab_AlphReviver_Processing, TRUE
+	return
+
+RuinsOfAlph_Lab_EventScript_SetReviverReady::
+	setmetatile 7, 0, METATILE_HouseLab_AlphReviver_Ready, TRUE
+	return
+
+RuinsOfAlph_Lab_EventScript_SetReviverIdle::
+	setmetatile 7, 0, METATILE_HouseLab_AlphReviver_Idle, TRUE
+	return
 
 RuinsOfAlph_Lab_LightHealingMachine:
 	setmetatile 8, 2, METATILE_HouseLab_AlphHealerLit, TRUE
@@ -101,6 +117,8 @@ RuinsOfAlph_Lab_EventScript_GiveRootFossil::
 	msgbox RuinsOfAlph_Lab_Text_HandedFossilToResearcher, MSGBOX_DEFAULT
 	removeitem ITEM_ROOT_FOSSIL
 	setvar VAR_ALPH_FOSSIL_STATE, 1
+	call RuinsOfAlph_Lab_EventScript_SetReviverProcessing
+	special DrawWholeMapView
 	setvar VAR_ALPH_WHICH_FOSSIL, 1
 	release
 	end
@@ -130,6 +148,8 @@ RuinsOfAlph_Lab_EventScript_GiveClawFossil::
 	msgbox RuinsOfAlph_Lab_Text_HandedFossilToResearcher, MSGBOX_DEFAULT
 	removeitem ITEM_CLAW_FOSSIL
 	setvar VAR_ALPH_FOSSIL_STATE, 1
+	call RuinsOfAlph_Lab_EventScript_SetReviverProcessing
+	special DrawWholeMapView
 	setvar VAR_ALPH_WHICH_FOSSIL, 2
 	release
 	end
@@ -159,6 +179,8 @@ RuinsOfAlph_Lab_EventScript_GiveHelixFossil::
 	msgbox RuinsOfAlph_Lab_Text_HandedFossilToResearcher, MSGBOX_DEFAULT
 	removeitem ITEM_HELIX_FOSSIL
 	setvar VAR_ALPH_FOSSIL_STATE, 1
+	call RuinsOfAlph_Lab_EventScript_SetReviverProcessing
+	special DrawWholeMapView
 	setvar VAR_ALPH_WHICH_FOSSIL, 3
 	release
 	end
@@ -188,6 +210,8 @@ RuinsOfAlph_Lab_EventScript_GiveDomeFossil::
 	msgbox RuinsOfAlph_Lab_Text_HandedFossilToResearcher, MSGBOX_DEFAULT
 	removeitem ITEM_DOME_FOSSIL
 	setvar VAR_ALPH_FOSSIL_STATE, 1
+	call RuinsOfAlph_Lab_EventScript_SetReviverProcessing
+	special DrawWholeMapView
 	setvar VAR_ALPH_WHICH_FOSSIL, 4
 	release
 	end
@@ -217,6 +241,8 @@ RuinsOfAlph_Lab_EventScript_GiveOldAmber::
 	msgbox RuinsOfAlph_Lab_Text_HandedFossilToResearcher, MSGBOX_DEFAULT
 	removeitem ITEM_OLD_AMBER
 	setvar VAR_ALPH_FOSSIL_STATE, 1
+	call RuinsOfAlph_Lab_EventScript_SetReviverProcessing
+	special DrawWholeMapView
 	setvar VAR_ALPH_WHICH_FOSSIL, 5
 	release
 	end
@@ -315,6 +341,8 @@ RuinsOfAlph_Lab_EventScript_ReceivedLileepFanfare::
 
 RuinsOfAlph_Lab_EventScript_FinishReceivingLileep::
 	setvar VAR_ALPH_FOSSIL_STATE, 0
+	call RuinsOfAlph_Lab_EventScript_SetReviverIdle
+	special DrawWholeMapView
 	setflag FLAG_RECEIVED_REVIVED_FOSSIL_MON
 	release
 	end
@@ -360,6 +388,8 @@ RuinsOfAlph_Lab_EventScript_ReceivedAnorithFanfare::
 
 RuinsOfAlph_Lab_EventScript_FinishReceivingAnorith::
 	setvar VAR_ALPH_FOSSIL_STATE, 0
+	call RuinsOfAlph_Lab_EventScript_SetReviverIdle
+	special DrawWholeMapView
 	setflag FLAG_RECEIVED_REVIVED_FOSSIL_MON
 	release
 	end
@@ -405,6 +435,8 @@ RuinsOfAlph_Lab_EventScript_ReceivedOmanyteFanfare::
 
 RuinsOfAlph_Lab_EventScript_FinishReceivingOmanyte::
 	setvar VAR_ALPH_FOSSIL_STATE, 0
+	call RuinsOfAlph_Lab_EventScript_SetReviverIdle
+	special DrawWholeMapView
 	setflag FLAG_RECEIVED_REVIVED_FOSSIL_MON
 	release
 	end
@@ -459,6 +491,8 @@ RuinsOfAlph_Lab_EventScript_ReceivedKabutoFanfare::
 
 RuinsOfAlph_Lab_EventScript_FinishReceivingKabuto::
 	setvar VAR_ALPH_FOSSIL_STATE, 0
+	call RuinsOfAlph_Lab_EventScript_SetReviverIdle
+	special DrawWholeMapView
 	setflag FLAG_RECEIVED_REVIVED_FOSSIL_MON
 	release
 	end
@@ -504,6 +538,8 @@ RuinsOfAlph_Lab_EventScript_ReceivedAeroFanfare::
 
 RuinsOfAlph_Lab_EventScript_FinishReceivingAero::
 	setvar VAR_ALPH_FOSSIL_STATE, 0
+	call RuinsOfAlph_Lab_EventScript_SetReviverIdle
+	special DrawWholeMapView
 	setflag FLAG_RECEIVED_REVIVED_FOSSIL_MON
 	release
 	end

@@ -3,6 +3,56 @@
 FiveIsland_ResortGorgeous_House_Frlg_MapScripts::
 	.byte 0
 
+@ Reading the card never samples a request, so the species, step budget and reward stay as they are.
+FiveIsland_ResortGorgeous_House_EventScript_WishCard::
+	lockall
+	goto_if_eq VAR_RESORT_GORGEOUS_REQUESTED_MON, 0xFFFF, FiveIsland_ResortGorgeous_House_EventScript_WishCardExpired
+	goto_if_eq VAR_RESORT_GORGEOUS_REQUESTED_MON, SPECIES_NONE, FiveIsland_ResortGorgeous_House_EventScript_WishCardBlank
+	bufferspeciesname STR_VAR_1, VAR_RESORT_GORGEOUS_REQUESTED_MON
+	setvar VAR_0x8005, 250
+	subvar VAR_0x8005, VAR_RESORT_GOREGEOUS_STEP_COUNTER
+	buffernumberstring STR_VAR_2, VAR_0x8005
+	showmonpic VAR_RESORT_GORGEOUS_REQUESTED_MON, 10, 3
+	msgbox FiveIsland_ResortGorgeous_House_Text_WishCardActive
+	hidemonpic
+	releaseall
+	end
+
+FiveIsland_ResortGorgeous_House_EventScript_WishCardBlank::
+	goto_if_set SHOWN_REQUESTED_MON, FiveIsland_ResortGorgeous_House_EventScript_WishCardGranted
+	msgbox FiveIsland_ResortGorgeous_House_Text_WishCardBlank
+	releaseall
+	end
+
+FiveIsland_ResortGorgeous_House_EventScript_WishCardGranted::
+	msgbox FiveIsland_ResortGorgeous_House_Text_WishCardGranted
+	releaseall
+	end
+
+FiveIsland_ResortGorgeous_House_EventScript_WishCardExpired::
+	msgbox FiveIsland_ResortGorgeous_House_Text_WishCardExpired
+	releaseall
+	end
+
+FiveIsland_ResortGorgeous_House_Text_WishCardActive::
+	.string "SELPHY's wish card.\n"
+	.string "It shows a darling {STR_VAR_1}.\p"
+	.string "She will wait {STR_VAR_2} more steps.$"
+
+FiveIsland_ResortGorgeous_House_Text_WishCardBlank::
+	.string "SELPHY's wish card.\n"
+	.string "Nothing is drawn on it yet.$"
+
+FiveIsland_ResortGorgeous_House_Text_WishCardGranted::
+	.string "SELPHY's wish card.\n"
+	.string "The wish came true, so the card has\l"
+	.string "been wiped clean.$"
+
+FiveIsland_ResortGorgeous_House_Text_WishCardExpired::
+	.string "SELPHY's wish card.\n"
+	.string "She tired of waiting, so the card has\l"
+	.string "been wiped clean.$"
+
 FiveIsland_ResortGorgeous_House_EventScript_Selphy::
 	lock
 	faceplayer

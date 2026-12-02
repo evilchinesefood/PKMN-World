@@ -35607,3 +35607,15 @@ gBattleAnimGeneral_DynamaxGrowth:: @ PORTED FROM CFRU
 	createvisualtask AnimTask_DynamaxGrowth, 5, 1, 0
 	waitforvisualfinish
 	end
+
+@ A short shield flash and shake on the Pokémon that blocked a move. The script plays it on the
+@ protected battler, so that battler is both the animation's attacker and its target.
+gBattleAnimGeneral_ProtectedItself::
+	monbg ANIM_ATK_PARTNER
+	splitbgprio ANIM_ATTACKER
+	playsewithpan SE_ICE_STAIRS, SOUND_PAN_ATTACKER
+	createsprite gProtectSpriteTemplate, ANIM_ATTACKER, 2, 24, 0, 8
+	createvisualtask AnimTask_ShakeMon2, 2, ANIM_ATTACKER, 2, 0, 8, 1
+	waitforvisualfinish
+	clearmonbg ANIM_ATK_PARTNER
+	end

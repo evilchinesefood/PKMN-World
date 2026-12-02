@@ -11141,5 +11141,5 @@ bool32 ShouldOfferVictoryCatch(enum BattlerId battler)
     return IsVictoryCatch()
         && gBattleStruct->victoryCatchState == VICTORY_CATCH_START
         && !IsOnPlayerSide(battler)
-        && IsBattlerAlive(GetBattlerAtPosition(B_POSITION_PLAYER_LEFT)); // A double knockout is not a win
+        && !NoAliveMonsForPlayer(); // Losing the last Pokémon in the same turn is not a win
 }

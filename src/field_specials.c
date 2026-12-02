@@ -1003,6 +1003,41 @@ u16 GetWeekCount(void)
     return weekCount;
 }
 
+// Mossdeep Space Center 1F: the four wall displays above the launch scientist show the same
+// weekly total he quotes, one digit per window from (6,0)-(6,1) to (9,0)-(9,1).
+#define LAUNCH_TALLY_X 6
+#define LAUNCH_TALLY_DIGITS 4
+static const u16 sLaunchDigitMetatiles[10][2] =
+{
+    {METATILE_Facility_LaunchDigit0_Top, METATILE_Facility_LaunchDigit0_Bottom},
+    {METATILE_Facility_LaunchDigit1_Top, METATILE_Facility_LaunchDigit1_Bottom},
+    {METATILE_Facility_LaunchDigit2_Top, METATILE_Facility_LaunchDigit2_Bottom},
+    {METATILE_Facility_LaunchDigit3_Top, METATILE_Facility_LaunchDigit3_Bottom},
+    {METATILE_Facility_LaunchDigit4_Top, METATILE_Facility_LaunchDigit4_Bottom},
+    {METATILE_Facility_LaunchDigit5_Top, METATILE_Facility_LaunchDigit5_Bottom},
+    {METATILE_Facility_LaunchDigit6_Top, METATILE_Facility_LaunchDigit6_Bottom},
+    {METATILE_Facility_LaunchDigit7_Top, METATILE_Facility_LaunchDigit7_Bottom},
+    {METATILE_Facility_LaunchDigit8_Top, METATILE_Facility_LaunchDigit8_Bottom},
+    {METATILE_Facility_LaunchDigit9_Top, METATILE_Facility_LaunchDigit9_Bottom},
+};
+
+void DrawSpaceCenterLaunchTally(void)
+{
+    u32 i;
+    u32 count;
+
+    RtcCalcLocalTime();
+    count = GetWeekCount();
+    for (i = 0; i < LAUNCH_TALLY_DIGITS; i++)
+    {
+        s32 x = LAUNCH_TALLY_X + LAUNCH_TALLY_DIGITS - 1 - i + MAP_OFFSET;
+
+        MapGridSetMetatileIdAt(x, MAP_OFFSET, sLaunchDigitMetatiles[count % 10][0] | MAPGRID_IMPASSABLE);
+        MapGridSetMetatileIdAt(x, MAP_OFFSET + 1, sLaunchDigitMetatiles[count % 10][1] | MAPGRID_IMPASSABLE);
+        count /= 10;
+    }
+}
+
 u8 GetLeadMonFriendshipScore(void)
 {
     return GetMonFriendshipScore(&gParties[B_TRAINER_PLAYER][GetLeadMonIndex()]);

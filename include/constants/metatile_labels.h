@@ -203,6 +203,28 @@
 
 // gTileset_Facility
 #define METATILE_Facility_DataPad                       0x3E4
+#define METATILE_Facility_LaunchDigit0_Top     0x273
+#define METATILE_Facility_LaunchDigit0_Bottom  0x274
+#define METATILE_Facility_LaunchDigit1_Top     0x275
+#define METATILE_Facility_LaunchDigit1_Bottom  0x27A
+#define METATILE_Facility_LaunchDigit2_Top     0x27B
+#define METATILE_Facility_LaunchDigit2_Bottom  0x27C
+#define METATILE_Facility_LaunchDigit3_Top     0x27D
+#define METATILE_Facility_LaunchDigit3_Bottom  0x280
+#define METATILE_Facility_LaunchDigit4_Top     0x281
+#define METATILE_Facility_LaunchDigit4_Bottom  0x284
+#define METATILE_Facility_LaunchDigit5_Top     0x287
+#define METATILE_Facility_LaunchDigit5_Bottom  0x28B
+#define METATILE_Facility_LaunchDigit6_Top     0x28F
+#define METATILE_Facility_LaunchDigit6_Bottom  0x292
+#define METATILE_Facility_LaunchDigit7_Top     0x293
+#define METATILE_Facility_LaunchDigit7_Bottom  0x294
+#define METATILE_Facility_LaunchDigit8_Top     0x298
+#define METATILE_Facility_LaunchDigit8_Bottom  0x29A
+#define METATILE_Facility_LaunchDigit9_Top     0x29B
+#define METATILE_Facility_LaunchDigit9_Bottom  0x29C
+#define METATILE_Facility_LaunchRocket_Top     0x29E
+#define METATILE_Facility_LaunchRocket_Bottom  0x29F
 #define METATILE_Facility_FossilReviver_Idle           0x261
 #define METATILE_Facility_FossilReviver_Processing     0x271
 #define METATILE_Facility_FossilReviver_Ready          0x272

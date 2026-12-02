@@ -13,6 +13,18 @@ ShoalCave_LowTideEntranceRoom_Text_BringMe4ShoalSaltAndShells:
 	.string "You can get those ingredients\n"
 	.string "every day.$"
 
+ShoalCave_LowTideEntranceRoom_Text_HighTideAdvice:
+	.string "The tide's in right now, so the\n"
+	.string "SHOAL SHELLS are what you can reach.\p"
+	.string "Low tide starts at 3 AM and 3 PM.\n"
+	.string "Come back then for the SHOAL SALT.$"
+
+ShoalCave_LowTideEntranceRoom_Text_LowTideAdvice:
+	.string "The tide's out right now, so the\n"
+	.string "SHOAL SALT is what you can reach.\p"
+	.string "High tide starts at 9 AM and 9 PM.\n"
+	.string "Come back then for the SHOAL SHELLS.$"
+
 ShoalCave_LowTideEntranceRoom_Text_WouldYouLikeShellBell:
 	.string "Oh, hey! SHOAL SALT and SHOAL SHELLS!\n"
 	.string "And enough of them, too!\p"

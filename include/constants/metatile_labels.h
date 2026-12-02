@@ -129,6 +129,21 @@
 #define METATILE_BuildingFrlg_PCOff  0x062
 #define METATILE_BuildingFrlg_PCOn   0x063
 
+// gTileset_BerryForest
+#define METATILE_BerryForest_Ripe_Cheri                   0x2AB
+#define METATILE_BerryForest_Ripe_Chesto                  0x2AC
+#define METATILE_BerryForest_Ripe_Pecha                   0x2AD
+#define METATILE_BerryForest_Ripe_Rawst                   0x2AE
+#define METATILE_BerryForest_Ripe_Aspear                  0x2AF
+#define METATILE_BerryForest_Ripe_Oran                    0x2B0
+#define METATILE_BerryForest_Ripe_Persim                  0x2B1
+#define METATILE_BerryForest_Ripe_Lum                     0x2B2
+#define METATILE_BerryForest_Ripe_Razz                    0x2B3
+#define METATILE_BerryForest_Ripe_Bluk                    0x2B4
+#define METATILE_BerryForest_Ripe_Nanab                   0x2B5
+#define METATILE_BerryForest_Ripe_Wepear                  0x2B6
+#define METATILE_BerryForest_Ripe_Pinap                   0x2B7
+
 // gTileset_Cave_Frlg
 #define METATILE_CaveFrlg_Rock                0x282
 #define METATILE_CaveFrlg_Rock_TinyMushrooms  0x32A
@@ -1170,6 +1185,7 @@
 #define METATILE_ViridianForest_HugeTreeTopMiddle_Mowed  0x281
 
 // Other
+#define METATILE_GeneralFrlg_BerrySite               0x0C2
 #define METATILE_GeneralFrlg_CalmWater               0x12B
 #define METATILE_GeneralFrlg_DockPlanks              0x1C1
 #define METATILE_GeneralFrlg_Door                    0x03D

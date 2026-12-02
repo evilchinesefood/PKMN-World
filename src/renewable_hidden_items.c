@@ -316,6 +316,19 @@ static const struct HarvestMarker sHarvestMarkers[] =
 {
     {MAP_MT_MOON_B1F, ITEM_TINY_MUSHROOM, METATILE_CaveFrlg_Rock, METATILE_CaveFrlg_Rock_TinyMushrooms},
     {MAP_MT_MOON_B1F, ITEM_BIG_MUSHROOM,  METATILE_CaveFrlg_Rock, METATILE_CaveFrlg_Rock_BigMushrooms},
+    {MAP_THREE_ISLAND_BERRY_FOREST, ITEM_CHERI_BERRY, METATILE_GeneralFrlg_BerrySite, METATILE_BerryForest_Ripe_Cheri},
+    {MAP_THREE_ISLAND_BERRY_FOREST, ITEM_CHESTO_BERRY, METATILE_GeneralFrlg_BerrySite, METATILE_BerryForest_Ripe_Chesto},
+    {MAP_THREE_ISLAND_BERRY_FOREST, ITEM_PECHA_BERRY, METATILE_GeneralFrlg_BerrySite, METATILE_BerryForest_Ripe_Pecha},
+    {MAP_THREE_ISLAND_BERRY_FOREST, ITEM_RAWST_BERRY, METATILE_GeneralFrlg_BerrySite, METATILE_BerryForest_Ripe_Rawst},
+    {MAP_THREE_ISLAND_BERRY_FOREST, ITEM_ASPEAR_BERRY, METATILE_GeneralFrlg_BerrySite, METATILE_BerryForest_Ripe_Aspear},
+    {MAP_THREE_ISLAND_BERRY_FOREST, ITEM_ORAN_BERRY, METATILE_GeneralFrlg_BerrySite, METATILE_BerryForest_Ripe_Oran},
+    {MAP_THREE_ISLAND_BERRY_FOREST, ITEM_PERSIM_BERRY, METATILE_GeneralFrlg_BerrySite, METATILE_BerryForest_Ripe_Persim},
+    {MAP_THREE_ISLAND_BERRY_FOREST, ITEM_LUM_BERRY, METATILE_GeneralFrlg_BerrySite, METATILE_BerryForest_Ripe_Lum},
+    {MAP_THREE_ISLAND_BERRY_FOREST, ITEM_RAZZ_BERRY, METATILE_GeneralFrlg_BerrySite, METATILE_BerryForest_Ripe_Razz},
+    {MAP_THREE_ISLAND_BERRY_FOREST, ITEM_BLUK_BERRY, METATILE_GeneralFrlg_BerrySite, METATILE_BerryForest_Ripe_Bluk},
+    {MAP_THREE_ISLAND_BERRY_FOREST, ITEM_NANAB_BERRY, METATILE_GeneralFrlg_BerrySite, METATILE_BerryForest_Ripe_Nanab},
+    {MAP_THREE_ISLAND_BERRY_FOREST, ITEM_WEPEAR_BERRY, METATILE_GeneralFrlg_BerrySite, METATILE_BerryForest_Ripe_Wepear},
+    {MAP_THREE_ISLAND_BERRY_FOREST, ITEM_PINAP_BERRY, METATILE_GeneralFrlg_BerrySite, METATILE_BerryForest_Ripe_Pinap},
 };
 
 // Returns TRUE if any tile changed. The map view is not redrawn here.

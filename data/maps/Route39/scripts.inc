@@ -2,7 +2,32 @@
 .set LOCALID_R39_BAOBA, 2
 
 Route39_MapScripts::
+	map_script MAP_SCRIPT_ON_LOAD, Route39_OnLoad
 	.byte 0
+
+Route39_OnLoad::
+	call_if_eq VAR_ROUTE39_BARN, 5, Route39_EventScript_OpenDairyHatch
+	end
+
+Route39_EventScript_OpenDairyHatch::
+	setmetatile 22, 15, METATILE_Route38Farmland_DairyHatch_Open, TRUE
+	return
+
+Route39_EventScript_DairyHatch::
+	lock
+	goto_if_lt VAR_ROUTE39_BARN, 5, Route39_EventScript_DairyHatchShut
+	goto Route39_FarmHouse_EventScript_FarmerMSale
+
+Route39_EventScript_DairyHatchShut::
+	msgbox Route39_Text_DairyHatchShut, MSGBOX_DEFAULT
+	release
+	end
+
+Route39_Text_DairyHatchShut:
+	.string "The hatch is shuttered.\p"
+	.string "A note is pinned to it.\p"
+	.string "“No MOOMOO MILK today.\n"
+	.string "Our MILTANK is feelin' poorly.”$"
 
 Route39_EventScript_Item_TM::
 	finditem ITEM_TM_BRICK_BREAK

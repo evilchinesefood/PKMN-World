@@ -1025,6 +1025,8 @@
 #define METATILE_SilphCo_HideoutElevatorDoor            0x2AB
 #define METATILE_SilphCo_HideoutFloor                   0x281
 #define METATILE_SilphCo_HideoutFloor_ShadeFull         0x282
+#define METATILE_SilphCo_HideoutLock_Closed             0x3EB
+#define METATILE_SilphCo_HideoutLock_Open               0x3EC
 #define METATILE_SilphCo_HorizontalBarrier_BottomLeft   0x3B8
 #define METATILE_SilphCo_HorizontalBarrier_BottomRight  0x3B9
 #define METATILE_SilphCo_HorizontalBarrier_TopLeft      0x3B0

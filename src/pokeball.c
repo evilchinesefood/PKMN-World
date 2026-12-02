@@ -1447,3 +1447,24 @@ enum PokeBall ItemIdToBallId(u32 ballItem)
 
     return secondaryId;
 }
+
+// Kurt's Balls catch these types at the affinity rate when that beats the Ball's own effect.
+// Kurt's menu reads the same table, so the types he names are the types that count.
+static const enum Type sBallAffinityTypes[POKEBALL_COUNT][MAX_BALL_AFFINITY_TYPES] =
+{
+    [BALL_LEVEL]  = {TYPE_NORMAL, TYPE_FLYING, TYPE_ICE},
+    [BALL_LURE]   = {TYPE_WATER, TYPE_DRAGON},
+    [BALL_MOON]   = {TYPE_DARK, TYPE_GHOST, TYPE_POISON},
+    [BALL_FRIEND] = {TYPE_BUG, TYPE_GRASS},
+    [BALL_LOVE]   = {TYPE_FAIRY, TYPE_PSYCHIC},
+    [BALL_HEAVY]  = {TYPE_ROCK, TYPE_GROUND, TYPE_STEEL},
+    [BALL_FAST]   = {TYPE_ELECTRIC, TYPE_FIGHTING, TYPE_FIRE},
+};
+
+// Returns MAX_BALL_AFFINITY_TYPES entries, padded with TYPE_NONE.
+const enum Type *GetBallAffinityTypes(enum PokeBall ballId)
+{
+    if (ballId >= POKEBALL_COUNT)
+        ballId = BALL_STRANGE;
+    return sBallAffinityTypes[ballId];
+}

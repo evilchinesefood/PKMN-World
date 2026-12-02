@@ -1,5 +1,89 @@
 SSTidalRooms_MapScripts::
+	map_script MAP_SCRIPT_ON_LOAD, SSTidalRooms_OnLoad
 	.byte 0
+
+SSTidalRooms_OnLoad:
+	call SSTidalRooms_EventScript_SetVoyageChart
+	end
+
+@ The chart in Cabin 2 is drawn with no ship. This places the ship marker for the current stage.
+SSTidalRooms_EventScript_SetVoyageChart::
+	switch VAR_SS_TIDAL_STATE
+	case SS_TIDAL_DEPART_SLATEPORT, SSTidalRooms_EventScript_ChartShipNearSlateport
+	case SS_TIDAL_HALFWAY_LILYCOVE, SSTidalRooms_EventScript_ChartShipMidway
+	case SS_TIDAL_LAND_LILYCOVE, SSTidalRooms_EventScript_ChartShipAtLilycove
+	case SS_TIDAL_DEPART_LILYCOVE, SSTidalRooms_EventScript_ChartShipNearLilycove
+	case SS_TIDAL_HALFWAY_SLATEPORT, SSTidalRooms_EventScript_ChartShipMidway
+	case SS_TIDAL_LAND_SLATEPORT, SSTidalRooms_EventScript_ChartShipAtSlateport
+	return
+
+SSTidalRooms_EventScript_ChartShipAtSlateport::
+	setmetatile 12, 10, METATILE_InsideShip_VoyageChart_Left_Port, TRUE
+	setmetatile 13, 10, METATILE_InsideShip_VoyageChart_Right, TRUE
+	return
+
+SSTidalRooms_EventScript_ChartShipNearSlateport::
+	setmetatile 12, 10, METATILE_InsideShip_VoyageChart_Left_Quarter, TRUE
+	setmetatile 13, 10, METATILE_InsideShip_VoyageChart_Right, TRUE
+	return
+
+SSTidalRooms_EventScript_ChartShipMidway::
+	setmetatile 12, 10, METATILE_InsideShip_VoyageChart_Left_Middle, TRUE
+	setmetatile 13, 10, METATILE_InsideShip_VoyageChart_Right_Middle, TRUE
+	return
+
+SSTidalRooms_EventScript_ChartShipNearLilycove::
+	setmetatile 12, 10, METATILE_InsideShip_VoyageChart_Left, TRUE
+	setmetatile 13, 10, METATILE_InsideShip_VoyageChart_Right_Quarter, TRUE
+	return
+
+SSTidalRooms_EventScript_ChartShipAtLilycove::
+	setmetatile 12, 10, METATILE_InsideShip_VoyageChart_Left, TRUE
+	setmetatile 13, 10, METATILE_InsideShip_VoyageChart_Right_Port, TRUE
+	return
+
+SSTidalRooms_EventScript_VoyageChart::
+	lockall
+	switch VAR_SS_TIDAL_STATE
+	case SS_TIDAL_DEPART_SLATEPORT, SSTidalRooms_EventScript_ChartLeftSlateport
+	case SS_TIDAL_HALFWAY_LILYCOVE, SSTidalRooms_EventScript_ChartHalfwayToLilycove
+	case SS_TIDAL_LAND_LILYCOVE, SSTidalRooms_EventScript_ChartDockedLilycove
+	case SS_TIDAL_DEPART_LILYCOVE, SSTidalRooms_EventScript_ChartLeftLilycove
+	case SS_TIDAL_HALFWAY_SLATEPORT, SSTidalRooms_EventScript_ChartHalfwayToSlateport
+	case SS_TIDAL_LAND_SLATEPORT, SSTidalRooms_EventScript_ChartDockedSlateport
+	msgbox SSTidalRooms_Text_ChartNoVoyage, MSGBOX_DEFAULT
+	releaseall
+	end
+
+SSTidalRooms_EventScript_ChartLeftSlateport::
+	msgbox SSTidalRooms_Text_ChartLeftSlateport, MSGBOX_DEFAULT
+	releaseall
+	end
+
+SSTidalRooms_EventScript_ChartHalfwayToLilycove::
+	msgbox SSTidalRooms_Text_ChartHalfwayToLilycove, MSGBOX_DEFAULT
+	releaseall
+	end
+
+SSTidalRooms_EventScript_ChartDockedLilycove::
+	msgbox SSTidalRooms_Text_ChartDockedLilycove, MSGBOX_DEFAULT
+	releaseall
+	end
+
+SSTidalRooms_EventScript_ChartLeftLilycove::
+	msgbox SSTidalRooms_Text_ChartLeftLilycove, MSGBOX_DEFAULT
+	releaseall
+	end
+
+SSTidalRooms_EventScript_ChartHalfwayToSlateport::
+	msgbox SSTidalRooms_Text_ChartHalfwayToSlateport, MSGBOX_DEFAULT
+	releaseall
+	end
+
+SSTidalRooms_EventScript_ChartDockedSlateport::
+	msgbox SSTidalRooms_Text_ChartDockedSlateport, MSGBOX_DEFAULT
+	releaseall
+	end
 
 SSTidalRooms_EventScript_SnatchGiver::
 	lock
@@ -24,6 +108,8 @@ SSTidalRooms_EventScript_Bed::
 	closemessage
 	call Common_EventScript_OutOfCenterPartyHeal
 	call SSTidalRooms_EventScript_ProgessCruiseAfterBed
+	call SSTidalRooms_EventScript_SetVoyageChart
+	special DrawWholeMapView
 	releaseall
 	end
 
@@ -61,6 +147,40 @@ SSTidalRooms_EventScript_Naomi::
 	trainerbattle_single TRAINER_NAOMI, SSTidalRooms_Text_NaomiIntro, SSTidalRooms_Text_NaomiDefeat
 	msgbox SSTidalRooms_Text_NaomiPostBattle, MSGBOX_AUTOCLOSE
 	end
+
+SSTidalRooms_Text_ChartLeftSlateport:
+	.string "S.S. TIDAL voyage chart.\p"
+	.string "Sailing east to LILYCOVE CITY.\n"
+	.string "The ship has just left SLATEPORT.$"
+
+SSTidalRooms_Text_ChartHalfwayToLilycove:
+	.string "S.S. TIDAL voyage chart.\p"
+	.string "Sailing east to LILYCOVE CITY.\n"
+	.string "The ship is halfway there.$"
+
+SSTidalRooms_Text_ChartDockedLilycove:
+	.string "S.S. TIDAL voyage chart.\p"
+	.string "Destination: LILYCOVE CITY.\n"
+	.string "The ship is docked in port.$"
+
+SSTidalRooms_Text_ChartLeftLilycove:
+	.string "S.S. TIDAL voyage chart.\p"
+	.string "Sailing west to SLATEPORT CITY.\n"
+	.string "The ship has just left LILYCOVE.$"
+
+SSTidalRooms_Text_ChartHalfwayToSlateport:
+	.string "S.S. TIDAL voyage chart.\p"
+	.string "Sailing west to SLATEPORT CITY.\n"
+	.string "The ship is halfway there.$"
+
+SSTidalRooms_Text_ChartDockedSlateport:
+	.string "S.S. TIDAL voyage chart.\p"
+	.string "Destination: SLATEPORT CITY.\n"
+	.string "The ship is docked in port.$"
+
+SSTidalRooms_Text_ChartNoVoyage:
+	.string "S.S. TIDAL voyage chart.\p"
+	.string "No voyage is marked on it.$"
 
 SSTidalRooms_Text_TakeRestOnBed:
 	.string "There's a bed…\n"

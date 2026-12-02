@@ -53,6 +53,7 @@ CHECKS = (
     ("ValidateBattleScenes.py",),
     ("ValidateFrostyGrass.py",),
     ("ValidateCutGrass.py",),
+    ("ValidateSafariFeeders.py",),
 )
 
 

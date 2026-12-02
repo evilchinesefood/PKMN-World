@@ -23,10 +23,28 @@ PewterCity_Museum_2F_EventScript_BaldingMan::
 
 PewterCity_Museum_2F_EventScript_SpaceShuttle::
 	msgbox PewterCity_Museum_1F_Text_SpaceShuttle, MSGBOX_SIGN
+	goto_if_eq VAR_PEWTER_MUSEUM_DETECTIVE, 2, PewterCity_Museum_2F_EventScript_SolvedSecondClue
 	end
 
 PewterCity_Museum_2F_EventScript_MoonStone::
 	msgbox PewterCity_Museum_1F_Text_MeteoriteThatFellOnMtMoon, MSGBOX_SIGN
+	goto_if_eq VAR_PEWTER_MUSEUM_DETECTIVE, 3, PewterCity_Museum_2F_EventScript_SolvedThirdClue
+	end
+
+PewterCity_Museum_2F_EventScript_SolvedSecondClue::
+	lockall
+	playse SE_SUCCESS
+	msgbox PewterCity_Museum_2F_Text_SolvedSecondClue
+	setvar VAR_PEWTER_MUSEUM_DETECTIVE, 3
+	releaseall
+	end
+
+PewterCity_Museum_2F_EventScript_SolvedThirdClue::
+	lockall
+	playse SE_SUCCESS
+	msgbox PewterCity_Museum_2F_Text_SolvedThirdClue
+	setvar VAR_PEWTER_MUSEUM_DETECTIVE, 4
+	releaseall
 	end
 
 Text_SeismicTossTeach::
@@ -83,3 +101,14 @@ PewterCity_Museum_1F_Text_MeteoriteThatFellOnMtMoon::
 	.string "A meteorite that fell on MT. MOON.\n"
 	.string "It is thought to be a MOON STONE.$"
 
+PewterCity_Museum_2F_Text_SolvedSecondClue::
+	.string "{PLAYER} solved the second clue!\p"
+	.string "Next clue:\p"
+	.string "“This rock fell from the sky onto\n"
+	.string "a mountain. What do scientists\l"
+	.string "think it is?”$"
+
+PewterCity_Museum_2F_Text_SolvedThirdClue::
+	.string "{PLAYER} solved the final clue!\p"
+	.string "Go back to the docent on\n"
+	.string "the first floor.$"

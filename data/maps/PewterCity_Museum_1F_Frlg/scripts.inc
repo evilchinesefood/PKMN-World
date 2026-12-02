@@ -173,8 +173,76 @@ PewterCity_Museum_1F_EventScript_AerodactylFossil::
 	setvar VAR_0x8006, 3
 	special OpenMuseumFossilPic
 	msgbox PewterCity_Museum_1F_Text_AerodactylFossil
+	call_if_eq VAR_PEWTER_MUSEUM_DETECTIVE, 1, PewterCity_Museum_1F_EventScript_SolvedFirstClue
 	special CloseMuseumFossilPic
 	releaseall
+	end
+
+PewterCity_Museum_1F_EventScript_SolvedFirstClue::
+	playse SE_SUCCESS
+	msgbox PewterCity_Museum_1F_Text_SolvedFirstClue
+	setvar VAR_PEWTER_MUSEUM_DETECTIVE, 2
+	return
+
+@ Detective trail. VAR_PEWTER_MUSEUM_DETECTIVE: 0 not started, 1-3 current clue, 4 all found, 5 certificate awarded.
+PewterCity_Museum_1F_EventScript_Docent::
+	lock
+	faceplayer
+	switch VAR_PEWTER_MUSEUM_DETECTIVE
+	case 0, PewterCity_Museum_1F_EventScript_DocentInvite
+	case 1, PewterCity_Museum_1F_EventScript_DocentClue1
+	case 2, PewterCity_Museum_1F_EventScript_DocentClue2
+	case 3, PewterCity_Museum_1F_EventScript_DocentClue3
+	case 4, PewterCity_Museum_1F_EventScript_DocentAward
+	msgbox PewterCity_Museum_1F_Text_SeeCertificateAgain, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, PewterCity_Museum_1F_EventScript_DocentComeAgain
+	msgbox PewterCity_Museum_1F_Text_Certificate
+	release
+	end
+
+PewterCity_Museum_1F_EventScript_DocentInvite::
+	msgbox PewterCity_Museum_1F_Text_DocentInvite, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, PewterCity_Museum_1F_EventScript_DocentDeclined
+	setvar VAR_PEWTER_MUSEUM_DETECTIVE, 1
+	msgbox PewterCity_Museum_1F_Text_DocentStart
+	release
+	end
+
+PewterCity_Museum_1F_EventScript_DocentDeclined::
+	msgbox PewterCity_Museum_1F_Text_DocentDeclined
+	release
+	end
+
+PewterCity_Museum_1F_EventScript_DocentClue1::
+	msgbox PewterCity_Museum_1F_Text_DocentClue1
+	release
+	end
+
+PewterCity_Museum_1F_EventScript_DocentClue2::
+	msgbox PewterCity_Museum_1F_Text_DocentClue2
+	release
+	end
+
+PewterCity_Museum_1F_EventScript_DocentClue3::
+	msgbox PewterCity_Museum_1F_Text_DocentClue3
+	release
+	end
+
+PewterCity_Museum_1F_EventScript_DocentAward::
+	msgbox PewterCity_Museum_1F_Text_DocentAllFound
+	playfanfare MUS_LEVEL_UP
+	message PewterCity_Museum_1F_Text_Certificate
+	waitmessage
+	waitfanfare
+	waitbuttonpress
+	setvar VAR_PEWTER_MUSEUM_DETECTIVE, 5
+	msgbox PewterCity_Museum_1F_Text_DocentCongratulations
+	release
+	end
+
+PewterCity_Museum_1F_EventScript_DocentComeAgain::
+	msgbox PewterCity_Museum_1F_Text_DocentComeAgain
+	release
 	end
 
 PewterCity_Museum_1F_EventScript_KabutopsFossil::
@@ -271,3 +339,72 @@ PewterCity_Museum_1F_Text_KabutopsFossil::
 	.string "KABUTOPS Fossil\n"
 	.string "A primitive and rare POKéMON.$"
 
+PewterCity_Museum_1F_Text_DocentInvite::
+	.string "I'm the museum docent.\p"
+	.string "We have a mystery for young\n"
+	.string "detectives. Three clues, and each\l"
+	.string "one points to an exhibit.\p"
+	.string "Would you like to try it?$"
+
+PewterCity_Museum_1F_Text_DocentDeclined::
+	.string "That's quite all right.\n"
+	.string "The mystery will keep.$"
+
+PewterCity_Museum_1F_Text_DocentStart::
+	.string "Wonderful! Read the exhibit that\n"
+	.string "answers each clue.\p"
+	.string "Your first clue:\p"
+	.string "“Which POKéMON flew long before\n"
+	.string "people built airplanes?”$"
+
+PewterCity_Museum_1F_Text_DocentClue1::
+	.string "Your first clue again:\p"
+	.string "“Which POKéMON flew long before\n"
+	.string "people built airplanes?”\p"
+	.string "Hint: Its fossil is on this floor.$"
+
+PewterCity_Museum_1F_Text_DocentClue2::
+	.string "Your second clue again:\p"
+	.string "“People built this to fly higher\n"
+	.string "than the clouds. Find it upstairs.”\p"
+	.string "Hint: It is the largest exhibit\n"
+	.string "on the second floor.$"
+
+PewterCity_Museum_1F_Text_DocentClue3::
+	.string "Your third clue again:\p"
+	.string "“This rock fell from the sky onto\n"
+	.string "a mountain. What do scientists\l"
+	.string "think it is?”\p"
+	.string "Hint: It is in a glass case\n"
+	.string "upstairs.$"
+
+PewterCity_Museum_1F_Text_SolvedFirstClue::
+	.string "{PLAYER} solved the first clue!\p"
+	.string "Next clue:\p"
+	.string "“People built this to fly higher\n"
+	.string "than the clouds. Find it upstairs.”$"
+
+PewterCity_Museum_1F_Text_DocentAllFound::
+	.string "You solved all three clues!\p"
+	.string "A flier, a flying machine, and\n"
+	.string "a rock that fell from the sky.\p"
+	.string "You have earned this.$"
+
+PewterCity_Museum_1F_Text_Certificate::
+	.string "JUNIOR MUSEUM DETECTIVE\n"
+	.string "Awarded to {PLAYER}\p"
+	.string "for solving the mystery of the sky\n"
+	.string "at the PEWTER MUSEUM OF SCIENCE.$"
+
+PewterCity_Museum_1F_Text_DocentCongratulations::
+	.string "Congratulations, detective!\p"
+	.string "I keep the certificate on file.\n"
+	.string "Ask me to see it any time.$"
+
+PewterCity_Museum_1F_Text_SeeCertificateAgain::
+	.string "Welcome back, detective!\p"
+	.string "Would you like to see your\n"
+	.string "certificate again?$"
+
+PewterCity_Museum_1F_Text_DocentComeAgain::
+	.string "Enjoy the exhibits!$"

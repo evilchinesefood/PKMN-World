@@ -99,7 +99,7 @@
 #define VAR_POKELOT_RND1                                 0x404B
 #define VAR_POKELOT_RND2                                 0x404C
 #define VAR_POKELOT_PRIZE_PLACE                          0x404D
-#define VAR_UNUSED_0x404E                                0x404E // Unused Var
+#define VAR_PEWTER_MUSEUM_DETECTIVE                      0x404E // Pewter Museum detective trail: 0 not started, 1-3 current clue, 4 all found, 5 certificate awarded. Was VAR_UNUSED_0x404E.
 #define VAR_LOTAD_SIZE_RECORD                            0x404F
 #define VAR_LITTLEROOT_TOWN_STATE                        0x4050
 #define VAR_OLDALE_TOWN_STATE                            0x4051

@@ -343,6 +343,7 @@ struct PokedexListItem
     u16 dexNum;
     u16 seen:1;
     u16 owned:1;
+    u16 collapsed:1; // An unseen row standing in for a run of skipped unseen entries.
     enum Species species;
 };
 
@@ -2580,6 +2581,8 @@ static void CreatePokedexList(u8 dexMode, u8 order)
     s16 i;
 
     sPokedexView->pokemonListCount = 0;
+    for (i = 0; i < NATIONAL_DEX_COUNT; i++)
+        sPokedexView->pokedexList[i].collapsed = FALSE;
 
     switch (dexMode)
     {
@@ -2605,38 +2608,46 @@ static void CreatePokedexList(u8 dexMode, u8 order)
     switch (order)
     {
     case ORDER_NUMERICAL:
-        if (temp_isHoennDex)
+    {
+        s32 count = 0;
+        bool32 prevSeen = FALSE, anySeen = FALSE;
+
+        for (i = 0; i < temp_dexCount; i++)
         {
-            for (i = 0; i < temp_dexCount; i++)
+            bool32 seen, nextSeen = FALSE, keep;
+
+            temp_dexNum = temp_isHoennDex ? RegionalToNationalOrder(i + 1) : i + 1;
+            seen = GetSetPokedexFlag(temp_dexNum, FLAG_GET_SEEN);
+            if (i + 1 < temp_dexCount)
+                nextSeen = GetSetPokedexFlag(temp_isHoennDex ? RegionalToNationalOrder(i + 2) : i + 2, FLAG_GET_SEEN);
+
+            if (seen)
+                keep = TRUE;
+            else if (P_SKIP_POKEDEX_GAPS == DONT_SKIP_GAPS)
+                keep = temp_isHoennDex || anySeen;
+            else if (P_SKIP_POKEDEX_GAPS == SKIP_GAPS_EXCEPT_ONE)
+                keep = prevSeen;
+            else if (P_SKIP_POKEDEX_GAPS == SKIP_GAPS_EXCEPT_BEFORE_AFTER)
+                keep = anySeen && (prevSeen || nextSeen);
+            else
+                keep = FALSE;
+
+            if (keep)
             {
-                temp_dexNum = RegionalToNationalOrder(i + 1);
-                sPokedexView->pokedexList[i].dexNum = temp_dexNum;
-                sPokedexView->pokedexList[i].seen = GetSetPokedexFlag(temp_dexNum, FLAG_GET_SEEN);
-                sPokedexView->pokedexList[i].owned = GetSetPokedexFlag(temp_dexNum, FLAG_GET_CAUGHT);
-                if (sPokedexView->pokedexList[i].seen)
-                    sPokedexView->pokemonListCount = i + 1;
+                sPokedexView->pokedexList[count].dexNum = temp_dexNum;
+                sPokedexView->pokedexList[count].seen = seen;
+                sPokedexView->pokedexList[count].owned = GetSetPokedexFlag(temp_dexNum, FLAG_GET_CAUGHT);
+                sPokedexView->pokedexList[count].collapsed = (P_SKIP_POKEDEX_GAPS == SKIP_GAPS_EXCEPT_ONE && !seen && !nextSeen);
+                count++;
+                if (seen)
+                    sPokedexView->pokemonListCount = count;
             }
-        }
-        else
-        {
-            s16 r5, r10;
-            for (i = 0, r5 = 0, r10 = 0; i < temp_dexCount; i++)
-            {
-                temp_dexNum = i + 1;
-                if (GetSetPokedexFlag(temp_dexNum, FLAG_GET_SEEN))
-                    r10 = 1;
-                if (r10)
-                {
-                    sPokedexView->pokedexList[r5].dexNum = temp_dexNum;
-                    sPokedexView->pokedexList[r5].seen = GetSetPokedexFlag(temp_dexNum, FLAG_GET_SEEN);
-                    sPokedexView->pokedexList[r5].owned = GetSetPokedexFlag(temp_dexNum, FLAG_GET_CAUGHT);
-                    if (sPokedexView->pokedexList[r5].seen)
-                        sPokedexView->pokemonListCount = r5 + 1;
-                    r5++;
-                }
-            }
+            prevSeen = seen;
+            if (seen)
+                anySeen = TRUE;
         }
         break;
+    }
     case ORDER_ALPHABETICAL:
         for (i = 0; i < NATIONAL_DEX_COUNT; i++)
         {
@@ -2716,6 +2727,7 @@ static void CreatePokedexList(u8 dexMode, u8 order)
         sPokedexView->pokedexList[i].dexNum = 0xFFFF;
         sPokedexView->pokedexList[i].seen = FALSE;
         sPokedexView->pokedexList[i].owned = FALSE;
+        sPokedexView->pokedexList[i].collapsed = FALSE;
         sPokedexView->pokedexList[i].species = SPECIES_NONE;
     }
 }
@@ -2847,6 +2859,11 @@ static void CreateMonDexNum(u16 entryNum, u8 left, u8 top, u16 unused)
     text[offset++] = CHAR_0 + ((dexNum % 1000) % 100) / 10;
     text[offset++] = CHAR_0 + ((dexNum % 1000) % 100) % 10;
     text[offset++] = EOS;
+    if (sPokedexView->pokedexList[entryNum].collapsed)
+    {
+        for (offset = 0; text[offset] != EOS; offset++)
+            text[offset] = CHAR_HYPHEN;
+    }
     PrintMonDexNumAndName(0, FONT_NARROW, text, left, top);
 }
 

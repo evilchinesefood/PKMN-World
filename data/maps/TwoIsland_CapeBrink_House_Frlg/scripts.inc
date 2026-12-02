@@ -3,6 +3,29 @@ TwoIsland_CapeBrink_House_Frlg_MapScripts::
 
 @ See move_tutors.inc
 
+TwoIsland_CapeBrink_House_EventScript_Scroll::
+	lockall
+	msgbox TwoIsland_CapeBrink_House_Text_Scroll
+	setvar VAR_0x8004, SCOPE_VIEW_ULTIMATE_SCROLL
+	special OpenScopeView
+	delay 20
+	waitbuttonpress
+	special CloseScopeView
+	closemessage
+	releaseall
+	end
+
+TwoIsland_CapeBrink_House_Text_Scroll::
+	.string "A scroll of the three ultimate moves.\p"
+	.string "FRENZY PLANT for VENUSAUR.\n"
+	.string "BLAST BURN for CHARIZARD.\l"
+	.string "HYDRO CANNON for BLASTOISE.\p"
+	.string "The POKéMON must lead the party and\n"
+	.string "trust its TRAINER completely.\p"
+	.string "A leaf, a flame and a drop are inked\n"
+	.string "in as each move is passed on.$"
+
+
 Text_UltimateMoveThatMon::
 	.string "I perfected the ultimate move of\n"
 	.string "its type…\p"

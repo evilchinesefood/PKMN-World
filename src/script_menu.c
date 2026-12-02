@@ -1025,14 +1025,35 @@ bool8 CloseMuseumFossilPic(void)
 #undef tWindowY
 #undef tWindowId
 
-// A picture seen through binoculars or a telescope. VAR_0x8004 picks the view.
+// A picture seen through binoculars or a telescope, or a document on a wall. VAR_0x8004 picks the view.
 static const u16 sScopeView_Pal[] = INCBIN_U16("graphics/scope_view/island.gbapal");
 static const u8 sScopeView_Island[] = INCBIN_U8("graphics/scope_view/island.4bpp");
+static const u16 sScopeView_ScrollPal[] = INCBIN_U16("graphics/scope_view/scroll.gbapal");
+static const u8 sScopeView_Scroll[] = INCBIN_U8("graphics/scope_view/scroll.4bpp");
+static const u8 sScopeView_EmblemLeaf[] = INCBIN_U8("graphics/scope_view/emblem_leaf.4bpp");
+static const u8 sScopeView_EmblemFlame[] = INCBIN_U8("graphics/scope_view/emblem_flame.4bpp");
+static const u8 sScopeView_EmblemDrop[] = INCBIN_U8("graphics/scope_view/emblem_drop.4bpp");
 
-static const u8 *const sScopeViews[] =
+static const struct
 {
-    [SCOPE_VIEW_ISLAND] = sScopeView_Island,
+    const u8 *gfx;
+    const u16 *pal;
+} sScopeViews[] =
+{
+    [SCOPE_VIEW_ISLAND]          = {sScopeView_Island, sScopeView_Pal},
+    [SCOPE_VIEW_ULTIMATE_SCROLL] = {sScopeView_Scroll, sScopeView_ScrollPal},
 };
+
+// The Cape Brink scroll fills in an emblem for each ultimate move the tutor has taught.
+static void DrawUltimateScrollEmblems(u8 windowId)
+{
+    if (FlagGet(FLAG_TUTOR_FRENZY_PLANT))
+        BlitBitmapToWindow(windowId, sScopeView_EmblemLeaf, 16, 20, 16, 16);
+    if (FlagGet(FLAG_TUTOR_BLAST_BURN))
+        BlitBitmapToWindow(windowId, sScopeView_EmblemFlame, 40, 20, 16, 16);
+    if (FlagGet(FLAG_TUTOR_HYDRO_CANNON))
+        BlitBitmapToWindow(windowId, sScopeView_EmblemDrop, 64, 20, 16, 16);
+}
 
 #define SCOPE_VIEW_WIDTH  12
 #define SCOPE_VIEW_HEIGHT 7
@@ -1053,9 +1074,11 @@ bool8 OpenScopeView(void)
     if (windowId == WINDOW_NONE)
         return FALSE;
 
-    LoadPalette(sScopeView_Pal, BG_PLTT_ID(13), PLTT_SIZE_4BPP);
+    LoadPalette(sScopeViews[gSpecialVar_0x8004].pal, BG_PLTT_ID(13), PLTT_SIZE_4BPP);
     SetStandardWindowBorderStyle(windowId, FALSE);
-    CopyToWindowPixelBuffer(windowId, sScopeViews[gSpecialVar_0x8004], SCOPE_VIEW_WIDTH * SCOPE_VIEW_HEIGHT * TILE_SIZE_4BPP, 0);
+    CopyToWindowPixelBuffer(windowId, sScopeViews[gSpecialVar_0x8004].gfx, SCOPE_VIEW_WIDTH * SCOPE_VIEW_HEIGHT * TILE_SIZE_4BPP, 0);
+    if (gSpecialVar_0x8004 == SCOPE_VIEW_ULTIMATE_SCROLL)
+        DrawUltimateScrollEmblems(windowId);
     CopyWindowToVram(windowId, COPYWIN_FULL);
     sScopeViewWindowId = windowId;
     sScopeViewOpen = TRUE;

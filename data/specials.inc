@@ -709,3 +709,4 @@ gSpecials::
 	def_special DrawSpaceCenterLaunchTally
 	def_special GetSafariZoneStepsRemaining
 	def_special SetLastTalkedObjectGraphics
+	def_special RefreshHarvestMarkers

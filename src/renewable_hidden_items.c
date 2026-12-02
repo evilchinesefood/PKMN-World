@@ -1,8 +1,13 @@
 #include "global.h"
 #include "event_data.h"
+#include "field_camera.h"
+#include "fieldmap.h"
 #include "random.h"
 #include "renewable_hidden_items.h"
+#include "constants/event_bg.h"
+#include "constants/items.h"
 #include "constants/maps.h"
+#include "constants/metatile_labels.h"
 
 // FRLG's renewable hidden items (pokefirered src/renewable_hidden_items.c). Once the player has
 // walked RENEWABLE_ITEM_STEPS steps, entering one of these maps hides every renewable item and
@@ -295,4 +300,66 @@ void TryRegenerateRenewableHiddenItems(void)
         SetAllRenewableItemFlags();
         ShowSampledRenewableItems();
     }
+}
+
+// Harvest markers. A hidden item listed here is drawn on its tile while it can be collected
+// and the plain metatile comes back once its flag is set. Rows match on map and item.
+struct HarvestMarker
+{
+    u16 map;
+    u16 item;
+    u16 plainMetatile;
+    u16 markedMetatile;
+};
+
+static const struct HarvestMarker sHarvestMarkers[] =
+{
+    {MAP_MT_MOON_B1F, ITEM_TINY_MUSHROOM, METATILE_CaveFrlg_Rock, METATILE_CaveFrlg_Rock_TinyMushrooms},
+    {MAP_MT_MOON_B1F, ITEM_BIG_MUSHROOM,  METATILE_CaveFrlg_Rock, METATILE_CaveFrlg_Rock_BigMushrooms},
+};
+
+// Returns TRUE if any tile changed. The map view is not redrawn here.
+bool32 UpdateHarvestMarkers(void)
+{
+    const struct MapEvents *events = gMapHeader.events;
+    bool32 changed = FALSE;
+    u32 i, j;
+
+    for (i = 0; i < events->bgEventCount; i++)
+    {
+        const struct BgEvent *bgEvent = &events->bgEvents[i];
+        s32 x = bgEvent->x + MAP_OFFSET;
+        s32 y = bgEvent->y + MAP_OFFSET;
+
+        if (bgEvent->kind != BG_EVENT_HIDDEN_ITEM)
+            continue;
+
+        for (j = 0; j < ARRAY_COUNT(sHarvestMarkers); j++)
+        {
+            const struct HarvestMarker *marker = &sHarvestMarkers[j];
+            u32 current, wanted;
+
+            if (MAP_GROUP(marker->map) != gSaveBlock1Ptr->location.mapGroup
+             || MAP_NUM(marker->map) != gSaveBlock1Ptr->location.mapNum
+             || marker->item != bgEvent->bgUnion.hiddenItem.item)
+                continue;
+
+            current = MapGridGetMetatileIdAt(x, y);
+            wanted = FlagGet(bgEvent->bgUnion.hiddenItem.hiddenItemId + FLAG_HIDDEN_ITEMS_START) ? marker->plainMetatile : marker->markedMetatile;
+            if (current != wanted && (current == marker->plainMetatile || current == marker->markedMetatile))
+            {
+                MapGridSetMetatileIdAt(x, y, wanted | (MapGridGetCollisionAt(x, y) << MAPGRID_COLLISION_SHIFT));
+                changed = TRUE;
+            }
+            break;
+        }
+    }
+    return changed;
+}
+
+// Special for the hidden item pickup script.
+void RefreshHarvestMarkers(void)
+{
+    if (UpdateHarvestMarkers())
+        DrawWholeMapView();
 }

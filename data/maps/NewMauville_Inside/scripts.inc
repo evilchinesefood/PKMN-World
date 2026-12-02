@@ -89,11 +89,11 @@ NewMauville_Inside_EventScript_SetBarrierStateBlueButton::
 	setmetatile 21, 3, METATILE_BikeShop_Barrier_Green_TopMid, TRUE
 	setmetatile 21, 4, METATILE_BikeShop_Barrier_Green_BottomMid, TRUE
 	setmetatile 21, 5, METATILE_BikeShop_Barrier_Green_Bottom, TRUE
-	setmetatile 6, 11, METATILE_BikeShop_Button_Pressed, FALSE
-	setmetatile 13, 10, METATILE_BikeShop_Button_Pressed, FALSE
-	setmetatile 16, 22, METATILE_BikeShop_Button_Pressed, FALSE
-	setmetatile 4, 26, METATILE_BikeShop_Button_Pressed, FALSE
-	setmetatile 30, 38, METATILE_BikeShop_Button_Pressed, FALSE
+	setmetatile 6, 11, METATILE_BikeShop_Button_Pressed_Blue, FALSE
+	setmetatile 13, 10, METATILE_BikeShop_Button_Pressed_Blue, FALSE
+	setmetatile 16, 22, METATILE_BikeShop_Button_Pressed_Blue, FALSE
+	setmetatile 4, 26, METATILE_BikeShop_Button_Pressed_Blue, FALSE
+	setmetatile 30, 38, METATILE_BikeShop_Button_Pressed_Blue, FALSE
 	setmetatile 2, 11, METATILE_BikeShop_Button_Green, FALSE
 	setmetatile 17, 10, METATILE_BikeShop_Button_Green, FALSE
 	setmetatile 25, 18, METATILE_BikeShop_Button_Green, FALSE
@@ -129,10 +129,10 @@ NewMauville_Inside_EventScript_SetBarrierStateGreenButton::
 	setmetatile 21, 3, METATILE_BikeShop_Barrier_Hidden_Bottom, TRUE
 	setmetatile 21, 4, METATILE_BikeShop_Floor_Shadow_Top, FALSE
 	setmetatile 21, 5, METATILE_BikeShop_Wall_Edge_Top, FALSE
-	setmetatile 2, 11, METATILE_BikeShop_Button_Pressed, FALSE
-	setmetatile 17, 10, METATILE_BikeShop_Button_Pressed, FALSE
-	setmetatile 25, 18, METATILE_BikeShop_Button_Pressed, FALSE
-	setmetatile 18, 36, METATILE_BikeShop_Button_Pressed, FALSE
+	setmetatile 2, 11, METATILE_BikeShop_Button_Pressed_Green, FALSE
+	setmetatile 17, 10, METATILE_BikeShop_Button_Pressed_Green, FALSE
+	setmetatile 25, 18, METATILE_BikeShop_Button_Pressed_Green, FALSE
+	setmetatile 18, 36, METATILE_BikeShop_Button_Pressed_Green, FALSE
 	setmetatile 6, 11, METATILE_BikeShop_Button_Blue, FALSE
 	setmetatile 13, 10, METATILE_BikeShop_Button_Blue, FALSE
 	setmetatile 16, 22, METATILE_BikeShop_Button_Blue, FALSE

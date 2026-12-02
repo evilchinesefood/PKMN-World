@@ -4,7 +4,90 @@
 
 GoldenrodCity_RadioTower_1F_MapScripts::
 	map_script MAP_SCRIPT_ON_TRANSITION, GoldenrodCity_RadioTower_1F_OnTransition
+	map_script MAP_SCRIPT_ON_LOAD, GoldenrodCity_RadioTower_1F_OnLoad
 	.byte 0
+
+GoldenrodCity_RadioTower_1F_OnLoad:
+	call GoldenrodCity_RadioTower_1F_EventScript_SetLotoTerminal
+	end
+
+@ The terminal at the east end of the counter shows a held prize, a used daily draw or an open draw.
+GoldenrodCity_RadioTower_1F_EventScript_SetLotoTerminal::
+	goto_if_ne VAR_RADIO_TOWER_POKELOT_PRIZE_ITEM, ITEM_NONE, GoldenrodCity_RadioTower_1F_EventScript_SetLotoTerminalPrize
+	goto_if_set FLAG_DAILY_RADIO_TOWER_PICKED_LOTO_TICKET, GoldenrodCity_RadioTower_1F_EventScript_SetLotoTerminalUsed
+	setmetatile 20, 9, METATILE_GoldenrodUndergroundRocket_LotoTerminalTop_Open, TRUE
+	setmetatile 20, 10, METATILE_GoldenrodUndergroundRocket_LotoTerminalBottom_Open, TRUE
+	return
+
+GoldenrodCity_RadioTower_1F_EventScript_SetLotoTerminalPrize::
+	setmetatile 20, 9, METATILE_GoldenrodUndergroundRocket_LotoTerminalTop_Prize, TRUE
+	setmetatile 20, 10, METATILE_GoldenrodUndergroundRocket_LotoTerminalBottom_Prize, TRUE
+	return
+
+GoldenrodCity_RadioTower_1F_EventScript_SetLotoTerminalUsed::
+	setmetatile 20, 9, METATILE_GoldenrodUndergroundRocket_LotoTerminalTop_Used, TRUE
+	setmetatile 20, 10, METATILE_GoldenrodUndergroundRocket_LotoTerminalBottom_Used, TRUE
+	return
+
+GoldenrodCity_RadioTower_1F_EventScript_RefreshLotoTerminal::
+	call GoldenrodCity_RadioTower_1F_EventScript_SetLotoTerminal
+	special DrawWholeMapView
+	return
+
+@ A ticket slides out of the terminal while the number is checked. 11 loops of 20 frames keep the old 220-frame wait.
+GoldenrodCity_RadioTower_1F_EventScript_AnimateLotoTerminal::
+	setvar VAR_0x8009, 0
+GoldenrodCity_RadioTower_1F_EventScript_AnimateLotoTerminalLoop::
+	setmetatile 20, 9, METATILE_GoldenrodUndergroundRocket_LotoTerminalTop_DrawA, TRUE
+	setmetatile 20, 10, METATILE_GoldenrodUndergroundRocket_LotoTerminalBottom_DrawA, TRUE
+	special DrawWholeMapView
+	delay 10
+	setmetatile 20, 9, METATILE_GoldenrodUndergroundRocket_LotoTerminalTop_DrawB, TRUE
+	setmetatile 20, 10, METATILE_GoldenrodUndergroundRocket_LotoTerminalBottom_DrawB, TRUE
+	special DrawWholeMapView
+	delay 10
+	addvar VAR_0x8009, 1
+	goto_if_lt VAR_0x8009, 11, GoldenrodCity_RadioTower_1F_EventScript_AnimateLotoTerminalLoop
+	call GoldenrodCity_RadioTower_1F_EventScript_RefreshLotoTerminal
+	return
+
+GoldenrodCity_RadioTower_1F_EventScript_LotoTerminal::
+	lockall
+	dotimebasedevents
+	call GoldenrodCity_RadioTower_1F_EventScript_RefreshLotoTerminal
+	goto_if_ne VAR_RADIO_TOWER_POKELOT_PRIZE_ITEM, ITEM_NONE, GoldenrodCity_RadioTower_1F_EventScript_LotoTerminalPrize
+	goto_if_set FLAG_DAILY_RADIO_TOWER_PICKED_LOTO_TICKET, GoldenrodCity_RadioTower_1F_EventScript_LotoTerminalUsed
+	msgbox GoldenrodCity_RadioTower_1F_Text_LotoTerminalOpen, MSGBOX_DEFAULT
+	releaseall
+	end
+
+GoldenrodCity_RadioTower_1F_EventScript_LotoTerminalPrize::
+	bufferitemname STR_VAR_1, VAR_RADIO_TOWER_POKELOT_PRIZE_ITEM
+	msgbox GoldenrodCity_RadioTower_1F_Text_LotoTerminalPrize, MSGBOX_DEFAULT
+	releaseall
+	end
+
+GoldenrodCity_RadioTower_1F_EventScript_LotoTerminalUsed::
+	msgbox GoldenrodCity_RadioTower_1F_Text_LotoTerminalUsed, MSGBOX_DEFAULT
+	releaseall
+	end
+
+GoldenrodCity_RadioTower_1F_Text_LotoTerminalOpen:
+	.string "POKéMON LOTTERY TERMINAL\p"
+	.string "Today's draw is open.\n"
+	.string "Please ask at the counter.$"
+
+GoldenrodCity_RadioTower_1F_Text_LotoTerminalUsed:
+	.string "POKéMON LOTTERY TERMINAL\p"
+	.string "Today's ticket has been drawn.\n"
+	.string "The next draw opens tomorrow.$"
+
+GoldenrodCity_RadioTower_1F_Text_LotoTerminalPrize:
+	.string "POKéMON LOTTERY TERMINAL\p"
+	.string "A prize is held at the counter:\n"
+	.string "{STR_VAR_1}.\p"
+	.string "Please make room in your BAG\n"
+	.string "and collect it.$"
 
 @ Rocket occupation theme. GoldenrodCity's own coord_events already switch the CITY to
 @ MUS_HG_ROCKET_TAKEOVER for VAR_GOLDENROD_CITY_STATE in [6,11), but the tower floors kept the
@@ -15,6 +98,7 @@ GoldenrodCity_RadioTower_1F_MapScripts::
 @ and both stop at state 11, which is where RadioTower_5F's post-fight playbgm restores the city
 @ theme. savebgm in ON_TRANSITION is the idiomatic override here (cf. CinnabarIsland_Frlg).
 GoldenrodCity_RadioTower_1F_OnTransition::
+	dotimebasedevents
 	goto_if_lt VAR_GOLDENROD_CITY_STATE, 6, GoldenrodCity_RadioTower_1F_NoTakeoverMusic
 	goto_if_ge VAR_GOLDENROD_CITY_STATE, 11, GoldenrodCity_RadioTower_1F_NoTakeoverMusic
 	savebgm MUS_HG_ROCKET_TAKEOVER
@@ -312,7 +396,7 @@ GoldenrodCity_RadioTower_1F_EventScript_LotteryClerk::
 	playse SE_PC_ON
 	@special DoLotteryCornerComputerEffect
 	special PickLotteryCornerTicket
-	delay 220
+	call GoldenrodCity_RadioTower_1F_EventScript_AnimateLotoTerminal
 	@special EndLotteryCornerComputerEffect
 	delay 10
 	applymovement LOCALID_RADIO_TOWER_LOTTERY_CLERK, Common_Movement_FacePlayer
@@ -379,6 +463,7 @@ GoldenrodCity_RadioTower_1F_EventScript_FullMatch::
 GoldenrodCity_RadioTower_1F_EventScript_RecordPrizeNoRoom::
 	copyvar VAR_RADIO_TOWER_POKELOT_PRIZE_PLACE, VAR_0x8004
 	copyvar VAR_RADIO_TOWER_POKELOT_PRIZE_ITEM, VAR_0x8005
+	call GoldenrodCity_RadioTower_1F_EventScript_RefreshLotoTerminal
 	goto GoldenrodCity_RadioTower_1F_EventScript_NoRoomForPrize
 	end
 
@@ -396,6 +481,7 @@ GoldenrodCity_RadioTower_1F_EventScript_GivePrizeFromEarlier::
 	special TryPutLotteryWinnerReportOnAir
 	setvar VAR_RADIO_TOWER_POKELOT_PRIZE_ITEM, ITEM_NONE
 	setvar VAR_RADIO_TOWER_POKELOT_PRIZE_PLACE, 0
+	call GoldenrodCity_RadioTower_1F_EventScript_RefreshLotoTerminal
 	release
 	end
 

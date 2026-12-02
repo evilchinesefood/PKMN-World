@@ -710,6 +710,10 @@
 #define METATILE_PokemonMansion_Wall_EndPost_Bottom                      0x2AD
 #define METATILE_PokemonMansion_Wall_EndPost_Mid                         0x2A5
 
+// gTileset_Route38_Farmland
+#define METATILE_Route38Farmland_DairyHatch_Shut 0x3D4
+#define METATILE_Route38Farmland_DairyHatch_Open 0x3D5
+
 // gTileset_Rustboro
 #define METATILE_Rustboro_Door_Gray  0x21F
 #define METATILE_Rustboro_Door_Tan   0x22F

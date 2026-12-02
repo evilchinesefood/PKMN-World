@@ -716,3 +716,7 @@ gSpecials::
 	def_special CloseScopeView
 	def_special Special_ViewVoltorbFlip, waitstate=1
 	def_special BufferBallAffinityTypes
+	def_special MomSavings_BufferBalance
+	def_special MomSavings_CheckTransfer
+	def_special MomSavings_OpenDepositInput, waitstate=1
+	def_special MomSavings_OpenWithdrawInput, waitstate=1

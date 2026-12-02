@@ -3,6 +3,8 @@ FourIsland_IcefallCave_Back_Frlg_MapScripts::
 	.byte 0
 
 FourIsland_IcefallCave_Back_OnTransition::
+	@ Lorelei's Lapras is only on the floor during the scene
+	setflag FLAG_TEMP_1
 	call_if_eq VAR_MAP_SCENE_ICEFALL_CAVE_BACK, 1, FourIsland_IcefallCave_Back_EventScript_HideLorelei
 	end
 
@@ -56,6 +58,10 @@ FourIsland_IcefallCave_Back_EventScript_LoreleiRocketsScene::
 	message FourIsland_IcefallCave_Back_Text_LoreleiWellDeepFreezeYou
 	waitmessage
 	waitse
+	playse SE_BALL_OPEN
+	clearflag FLAG_TEMP_1
+	addobject LOCALID_ICEFALL_LAPRAS
+	waitse
 	playmoncry SPECIES_LAPRAS, CRY_MODE_ENCOUNTER
 	waitbuttonpress
 	waitmoncry
@@ -64,6 +70,8 @@ FourIsland_IcefallCave_Back_EventScript_LoreleiRocketsScene::
 	textcolor NPC_TEXT_COLOR_MALE
 	msgbox FourIsland_IcefallCave_Back_Text_OkayRocketWareHouseFiveIsland
 	closemessage
+	playse SE_BALL
+	removeobject LOCALID_ICEFALL_LAPRAS
 	applymovement LOCALID_ICEFALL_LORELEI, FourIsland_IcefallCave_Back_Movement_LoreleiWatchRocketsExit
 	applymovement LOCALID_PLAYER, FourIsland_IcefallCave_Back_Movement_PlayerWatchRocketsExit
 	applymovement LOCALID_ICEFALL_ROCKET1, FourIsland_IcefallCave_Back_Movement_Rocket1Exit

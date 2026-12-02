@@ -203,6 +203,9 @@
 
 // gTileset_Facility
 #define METATILE_Facility_DataPad                       0x3E4
+#define METATILE_Facility_FossilReviver_Idle           0x261
+#define METATILE_Facility_FossilReviver_Processing     0x271
+#define METATILE_Facility_FossilReviver_Ready          0x272
 #define METATILE_Facility_DraftingTable_Bare_Tile0  0x382
 #define METATILE_Facility_DraftingTable_Bare_Tile1  0x39E
 #define METATILE_Facility_DraftingTable_Bare_Tile2  0x39F

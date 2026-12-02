@@ -1,6 +1,33 @@
 RustboroCity_DevonCorp_2F_MapScripts::
 	map_script MAP_SCRIPT_ON_TRANSITION, RustboroCity_DevonCorp_2F_OnTransition
+	map_script MAP_SCRIPT_ON_LOAD, RustboroCity_DevonCorp_2F_OnLoad
 	.byte 0
+
+@ The reviver on the fossil scientist's desk is unlit when idle (the layout), amber while a
+@ fossil is inside, and green once the POKéMON is ready to collect.
+RustboroCity_DevonCorp_2F_OnLoad:
+	call_if_eq VAR_FOSSIL_RESURRECTION_STATE, 1, RustboroCity_DevonCorp_2F_EventScript_SetReviverProcessing
+	call_if_eq VAR_FOSSIL_RESURRECTION_STATE, 2, RustboroCity_DevonCorp_2F_EventScript_SetReviverReady
+	end
+
+RustboroCity_DevonCorp_2F_EventScript_SetReviverProcessing::
+	setmetatile 15, 7, METATILE_Facility_FossilReviver_Processing, TRUE
+	return
+
+RustboroCity_DevonCorp_2F_EventScript_SetReviverReady::
+	setmetatile 15, 7, METATILE_Facility_FossilReviver_Ready, TRUE
+	return
+
+RustboroCity_DevonCorp_2F_EventScript_SetReviverIdle::
+	setmetatile 15, 7, METATILE_Facility_FossilReviver_Idle, TRUE
+	return
+
+@ Talking to anyone else on the floor finishes the revival, so the lamp turns green on the spot.
+RustboroCity_DevonCorp_2F_EventScript_FinishRevivalNow::
+	call RustboroCity_DevonCorp_2F_EventScript_SetFossilReady
+	call RustboroCity_DevonCorp_2F_EventScript_SetReviverReady
+	special DrawWholeMapView
+	return
 
 RustboroCity_DevonCorp_2F_OnTransition:
 	call_if_eq VAR_FOSSIL_RESURRECTION_STATE, 1, RustboroCity_DevonCorp_2F_EventScript_SetFossilReady
@@ -13,7 +40,7 @@ RustboroCity_DevonCorp_2F_EventScript_SetFossilReady::
 RustboroCity_DevonCorp_2F_EventScript_TalkToPokemonScientist::
 	lock
 	faceplayer
-	call_if_eq VAR_FOSSIL_RESURRECTION_STATE, 1, RustboroCity_DevonCorp_2F_EventScript_SetFossilReady
+	call_if_eq VAR_FOSSIL_RESURRECTION_STATE, 1, RustboroCity_DevonCorp_2F_EventScript_FinishRevivalNow
 	msgbox RustboroCity_DevonCorp_2F_Text_DeviceForTalkingToPokemon, MSGBOX_DEFAULT
 	release
 	end
@@ -21,7 +48,7 @@ RustboroCity_DevonCorp_2F_EventScript_TalkToPokemonScientist::
 RustboroCity_DevonCorp_2F_EventScript_BallScientist::
 	lock
 	faceplayer
-	call_if_eq VAR_FOSSIL_RESURRECTION_STATE, 1, RustboroCity_DevonCorp_2F_EventScript_SetFossilReady
+	call_if_eq VAR_FOSSIL_RESURRECTION_STATE, 1, RustboroCity_DevonCorp_2F_EventScript_FinishRevivalNow
 	goto_if_set FLAG_MET_DEVON_EMPLOYEE, RustboroCity_DevonCorp_2F_EventScript_DevelopedBalls
 	msgbox RustboroCity_DevonCorp_2F_Text_DevelopingNewBalls, MSGBOX_DEFAULT
 	release
@@ -35,7 +62,7 @@ RustboroCity_DevonCorp_2F_EventScript_DevelopedBalls::
 RustboroCity_DevonCorp_2F_EventScript_PokenavScientist::
 	lock
 	faceplayer
-	call_if_eq VAR_FOSSIL_RESURRECTION_STATE, 1, RustboroCity_DevonCorp_2F_EventScript_SetFossilReady
+	call_if_eq VAR_FOSSIL_RESURRECTION_STATE, 1, RustboroCity_DevonCorp_2F_EventScript_FinishRevivalNow
 	goto_if_set FLAG_RECEIVED_POKENAV, RustboroCity_DevonCorp_2F_EventScript_HasPokenav
 	msgbox RustboroCity_DevonCorp_2F_Text_IMadePokenav, MSGBOX_DEFAULT
 	release
@@ -49,7 +76,7 @@ RustboroCity_DevonCorp_2F_EventScript_HasPokenav::
 RustboroCity_DevonCorp_2F_EventScript_PokemonDreamsScientist::
 	lock
 	faceplayer
-	call_if_eq VAR_FOSSIL_RESURRECTION_STATE, 1, RustboroCity_DevonCorp_2F_EventScript_SetFossilReady
+	call_if_eq VAR_FOSSIL_RESURRECTION_STATE, 1, RustboroCity_DevonCorp_2F_EventScript_FinishRevivalNow
 	msgbox RustboroCity_DevonCorp_2F_Text_DeviceToVisualizePokemonDreams, MSGBOX_DEFAULT
 	release
 	end
@@ -87,6 +114,8 @@ RustboroCity_DevonCorp_2F_EventScript_GiveRootFossil::
 	msgbox RustboroCity_DevonCorp_2F_Text_HandedFossilToResearcher, MSGBOX_DEFAULT
 	removeitem ITEM_ROOT_FOSSIL
 	setvar VAR_FOSSIL_RESURRECTION_STATE, 1
+	call RustboroCity_DevonCorp_2F_EventScript_SetReviverProcessing
+	special DrawWholeMapView
 	setvar VAR_WHICH_FOSSIL_REVIVED, 1
 	release
 	end
@@ -110,6 +139,8 @@ RustboroCity_DevonCorp_2F_EventScript_GiveClawFossil::
 	msgbox RustboroCity_DevonCorp_2F_Text_HandedFossilToResearcher, MSGBOX_DEFAULT
 	removeitem ITEM_CLAW_FOSSIL
 	setvar VAR_FOSSIL_RESURRECTION_STATE, 1
+	call RustboroCity_DevonCorp_2F_EventScript_SetReviverProcessing
+	special DrawWholeMapView
 	setvar VAR_WHICH_FOSSIL_REVIVED, 2
 	release
 	end
@@ -182,6 +213,8 @@ RustboroCity_DevonCorp_2F_EventScript_ReceivedLileepFanfare::
 
 RustboroCity_DevonCorp_2F_EventScript_FinishReceivingLileep::
 	setvar VAR_FOSSIL_RESURRECTION_STATE, 0
+	call RustboroCity_DevonCorp_2F_EventScript_SetReviverIdle
+	special DrawWholeMapView
 	setflag FLAG_RECEIVED_REVIVED_FOSSIL_MON
 	release
 	end
@@ -227,6 +260,8 @@ RustboroCity_DevonCorp_2F_EventScript_ReceivedAnorithFanfare::
 
 RustboroCity_DevonCorp_2F_EventScript_FinishReceivingAnorith::
 	setvar VAR_FOSSIL_RESURRECTION_STATE, 0
+	call RustboroCity_DevonCorp_2F_EventScript_SetReviverIdle
+	special DrawWholeMapView
 	setflag FLAG_RECEIVED_REVIVED_FOSSIL_MON
 	release
 	end
@@ -257,7 +292,7 @@ RustboroCity_DevonCorp_2F_EventScript_CancelFossilSelect::
 RustboroCity_DevonCorp_2F_EventScript_MatchCallScientist::
 	lock
 	faceplayer
-	call_if_eq VAR_FOSSIL_RESURRECTION_STATE, 1, RustboroCity_DevonCorp_2F_EventScript_SetFossilReady
+	call_if_eq VAR_FOSSIL_RESURRECTION_STATE, 1, RustboroCity_DevonCorp_2F_EventScript_FinishRevivalNow
 	goto_if_ge VAR_RUSTBORO_CITY_STATE, 6, RustboroCity_DevonCorp_2F_EventScript_WorkOnNext
 	msgbox RustboroCity_DevonCorp_2F_Text_DevelopNewPokenavFeature, MSGBOX_DEFAULT
 	release

@@ -581,4 +581,11 @@
 #define FLAG_ICE_PATH_BOULDER_3_DROPPED             FLAG_JOHTO_SLICE(0x262)
 #define FLAG_ICE_PATH_BOULDER_4_DROPPED             FLAG_JOHTO_SLICE(0x263)
 
+// Johto route-trainer contacts (Route 30 Joey, Route 31 Wade, Route 32 Liz). The "registered"
+// flags list them in the contact menu. Liz's prize waits behind its own flag while the Bag is full.
+#define FLAG_CONTACT_JOEY                           FLAG_JOHTO_SLICE(0x264)
+#define FLAG_CONTACT_WADE                           FLAG_JOHTO_SLICE(0x265)
+#define FLAG_CONTACT_LIZ                            FLAG_JOHTO_SLICE(0x266)
+#define FLAG_CONTACT_LIZ_PRIZE_WAITING              FLAG_JOHTO_SLICE(0x267)
+
 #endif // GUARD_CONSTANTS_JOHTO_FLAGS_H

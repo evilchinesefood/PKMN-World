@@ -1034,26 +1034,53 @@ static const u8 sScopeView_EmblemLeaf[] = INCBIN_U8("graphics/scope_view/emblem_
 static const u8 sScopeView_EmblemFlame[] = INCBIN_U8("graphics/scope_view/emblem_flame.4bpp");
 static const u8 sScopeView_EmblemDrop[] = INCBIN_U8("graphics/scope_view/emblem_drop.4bpp");
 
+static const u16 sScopeView_SamplerPal[] = INCBIN_U16("graphics/scope_view/sampler.gbapal");
+static const u8 sScopeView_Sampler[] = INCBIN_U8("graphics/scope_view/sampler.4bpp");
+static const u8 sScopeView_BerrySpelon[] = INCBIN_U8("graphics/scope_view/berry_spelon.4bpp");
+static const u8 sScopeView_BerryPamtre[] = INCBIN_U8("graphics/scope_view/berry_pamtre.4bpp");
+static const u8 sScopeView_BerryWatmel[] = INCBIN_U8("graphics/scope_view/berry_watmel.4bpp");
+static const u8 sScopeView_BerryDurin[] = INCBIN_U8("graphics/scope_view/berry_durin.4bpp");
+static const u8 sScopeView_BerryBelue[] = INCBIN_U8("graphics/scope_view/berry_belue.4bpp");
+
+// A 16x16 picture drawn over a view while its flag is set.
+struct ScopeViewOverlay
+{
+    u16 flag;
+    u8 x;
+    u8 y;
+    const u8 *gfx;
+};
+
+// The Cape Brink scroll fills in an emblem for each ultimate move the tutor has taught.
+static const struct ScopeViewOverlay sUltimateScrollOverlays[] =
+{
+    {FLAG_TUTOR_FRENZY_PLANT, 16, 20, sScopeView_EmblemLeaf},
+    {FLAG_TUTOR_BLAST_BURN,   40, 20, sScopeView_EmblemFlame},
+    {FLAG_TUTOR_HYDRO_CANNON, 64, 20, sScopeView_EmblemDrop},
+};
+
+// The Berry Master's sampler holds one Berry for each rare saying his wife has rewarded.
+static const struct ScopeViewOverlay sBerrySamplerOverlays[] =
+{
+    {FLAG_RECEIVED_SPELON_BERRY,  6, 20, sScopeView_BerrySpelon},
+    {FLAG_RECEIVED_PAMTRE_BERRY, 23, 20, sScopeView_BerryPamtre},
+    {FLAG_RECEIVED_WATMEL_BERRY, 40, 20, sScopeView_BerryWatmel},
+    {FLAG_RECEIVED_DURIN_BERRY,  57, 20, sScopeView_BerryDurin},
+    {FLAG_RECEIVED_BELUE_BERRY,  74, 20, sScopeView_BerryBelue},
+};
+
 static const struct
 {
     const u8 *gfx;
     const u16 *pal;
+    const struct ScopeViewOverlay *overlays;
+    u8 overlayCount;
 } sScopeViews[] =
 {
-    [SCOPE_VIEW_ISLAND]          = {sScopeView_Island, sScopeView_Pal},
-    [SCOPE_VIEW_ULTIMATE_SCROLL] = {sScopeView_Scroll, sScopeView_ScrollPal},
+    [SCOPE_VIEW_ISLAND]          = {sScopeView_Island, sScopeView_Pal, NULL, 0},
+    [SCOPE_VIEW_ULTIMATE_SCROLL] = {sScopeView_Scroll, sScopeView_ScrollPal, sUltimateScrollOverlays, ARRAY_COUNT(sUltimateScrollOverlays)},
+    [SCOPE_VIEW_BERRY_SAMPLER]   = {sScopeView_Sampler, sScopeView_SamplerPal, sBerrySamplerOverlays, ARRAY_COUNT(sBerrySamplerOverlays)},
 };
-
-// The Cape Brink scroll fills in an emblem for each ultimate move the tutor has taught.
-static void DrawUltimateScrollEmblems(u8 windowId)
-{
-    if (FlagGet(FLAG_TUTOR_FRENZY_PLANT))
-        BlitBitmapToWindow(windowId, sScopeView_EmblemLeaf, 16, 20, 16, 16);
-    if (FlagGet(FLAG_TUTOR_BLAST_BURN))
-        BlitBitmapToWindow(windowId, sScopeView_EmblemFlame, 40, 20, 16, 16);
-    if (FlagGet(FLAG_TUTOR_HYDRO_CANNON))
-        BlitBitmapToWindow(windowId, sScopeView_EmblemDrop, 64, 20, 16, 16);
-}
 
 #define SCOPE_VIEW_WIDTH  12
 #define SCOPE_VIEW_HEIGHT 7
@@ -1065,6 +1092,7 @@ bool8 OpenScopeView(void)
 {
     struct WindowTemplate template;
     u8 windowId;
+    u32 i;
 
     if (sScopeViewOpen || gSpecialVar_0x8004 >= ARRAY_COUNT(sScopeViews))
         return FALSE;
@@ -1077,8 +1105,13 @@ bool8 OpenScopeView(void)
     LoadPalette(sScopeViews[gSpecialVar_0x8004].pal, BG_PLTT_ID(13), PLTT_SIZE_4BPP);
     SetStandardWindowBorderStyle(windowId, FALSE);
     CopyToWindowPixelBuffer(windowId, sScopeViews[gSpecialVar_0x8004].gfx, SCOPE_VIEW_WIDTH * SCOPE_VIEW_HEIGHT * TILE_SIZE_4BPP, 0);
-    if (gSpecialVar_0x8004 == SCOPE_VIEW_ULTIMATE_SCROLL)
-        DrawUltimateScrollEmblems(windowId);
+    for (i = 0; i < sScopeViews[gSpecialVar_0x8004].overlayCount; i++)
+    {
+        const struct ScopeViewOverlay *overlay = &sScopeViews[gSpecialVar_0x8004].overlays[i];
+
+        if (FlagGet(overlay->flag))
+            BlitBitmapToWindow(windowId, overlay->gfx, overlay->x, overlay->y, 16, 16);
+    }
     CopyWindowToVram(windowId, COPYWIN_FULL);
     sScopeViewWindowId = windowId;
     sScopeViewOpen = TRUE;

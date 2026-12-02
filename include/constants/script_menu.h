@@ -281,5 +281,6 @@ enum
 // Views for the OpenScopeView special (VAR_0x8004)
 #define SCOPE_VIEW_ISLAND          0
 #define SCOPE_VIEW_ULTIMATE_SCROLL 1
+#define SCOPE_VIEW_BERRY_SAMPLER   2
 
 #endif //GUARD_SCRIPT_MENU_CONSTANTS_H

@@ -10,8 +10,32 @@ SilphCo_7F_OnLoad::
 	end
 
 SilphCo_7F_OnTransition::
+	call SilphCo_7F_EventScript_SetLaprasVisibility
 	call_if_ge VAR_MAP_SCENE_SILPH_CO_11F, 1, SilphCo_7F_EventScript_SetObjRocketsGone
 	end
+
+@ The gift LAPRAS waits beside the employee until it is handed over.
+SilphCo_7F_EventScript_SetLaprasVisibility::
+	setflag FLAG_TEMP_12
+	goto_if_set FLAG_GOT_LAPRAS_FROM_SILPH, SilphCo_7F_EventScript_LaprasStaysHidden
+	clearflag FLAG_TEMP_12
+SilphCo_7F_EventScript_LaprasStaysHidden:
+	return
+
+SilphCo_7F_EventScript_Lapras::
+	lock
+	faceplayer
+	waitse
+	playmoncry SPECIES_LAPRAS, CRY_MODE_NORMAL
+	msgbox SilphCo_7F_Text_Lapras
+	waitmoncry
+	release
+	end
+
+SilphCo_7F_EventScript_LaprasJoins::
+	setflag FLAG_TEMP_12
+	removeobject LOCALID_SILPH_CO_7F_LAPRAS
+	return
 
 SilphCo_7F_EventScript_SetObjRocketsGone::
 	setobjectmovementtype LOCALID_SILPH_CO_7F_WORKER_M2, MOVEMENT_TYPE_FACE_UP
@@ -126,6 +150,7 @@ SilphCo_7F_EventScript_LaprasGuy::
 	end
 
 SilphCo_7F_EventScript_ReceiveLaprasParty::
+	call SilphCo_7F_EventScript_LaprasJoins
 	textcolor NPC_TEXT_COLOR_NEUTRAL
 	playfanfare MUS_LEVEL_UP
 	message SilphCo_7F_Text_ObtainedLaprasFromEmployee
@@ -140,6 +165,7 @@ SilphCo_7F_EventScript_ReceiveLaprasParty::
 	end
 
 SilphCo_7F_EventScript_ReceiveLaprasPC::
+	call SilphCo_7F_EventScript_LaprasJoins
 	textcolor NPC_TEXT_COLOR_NEUTRAL
 	playfanfare MUS_LEVEL_UP
 	message SilphCo_7F_Text_ObtainedLaprasFromEmployee
@@ -231,6 +257,10 @@ SilphCo_7F_EventScript_Grunt3::
 	trainerbattle_single TRAINER_TEAM_ROCKET_GRUNT_35, SilphCo_7F_Text_Grunt3Intro, SilphCo_7F_Text_Grunt3Defeat
 	msgbox SilphCo_7F_Text_Grunt3PostBattle, MSGBOX_AUTOCLOSE
 	end
+
+SilphCo_7F_Text_Lapras::
+	.string "LAPRAS: Kyuu!\p"
+	.string "It is resting beside the employee.$"
 
 SilphCo_7F_Text_HaveMonForSavingUs::
 	.string "Oh! Hi! You're not a ROCKET!\n"

@@ -6,7 +6,37 @@ Route119_WeatherInstitute_2F_OnTransition:
 	call_if_eq VAR_WEATHER_INSTITUTE_STATE, 0, Route119_WeatherInstitute_2F_EventScript_SetScientistPosAquaHere
 	call_if_eq VAR_WEATHER_INSTITUTE_STATE, 1, Route119_WeatherInstitute_2F_EventScript_SetScientistPosAquaGone
 	call_if_set FLAG_HOENN_CHAMPION, Route119_WeatherInstitute_2F_EventScript_SetScientistPosGameClear
+	call Route119_WeatherInstitute_2F_EventScript_SetCastformVisibility
 	end
+
+@ The gift CASTFORM floats beside the scientist once TEAM AQUA has left, until it is handed over.
+Route119_WeatherInstitute_2F_EventScript_SetCastformVisibility::
+	setflag FLAG_TEMP_12
+	goto_if_eq VAR_WEATHER_INSTITUTE_STATE, 0, Route119_WeatherInstitute_2F_EventScript_CastformStaysHidden
+	goto_if_set FLAG_RECEIVED_CASTFORM, Route119_WeatherInstitute_2F_EventScript_CastformStaysHidden
+	clearflag FLAG_TEMP_12
+	call_if_set FLAG_HOENN_CHAMPION, Route119_WeatherInstitute_2F_EventScript_SetCastformPosGameClear
+Route119_WeatherInstitute_2F_EventScript_CastformStaysHidden:
+	return
+
+Route119_WeatherInstitute_2F_EventScript_SetCastformPosGameClear::
+	setobjectxyperm LOCALID_WEATHER_INSTITUTE_2F_CASTFORM, 3, 2
+	return
+
+Route119_WeatherInstitute_2F_EventScript_Castform::
+	lock
+	faceplayer
+	waitse
+	playmoncry SPECIES_CASTFORM_NORMAL, CRY_MODE_NORMAL
+	msgbox Route119_WeatherInstitute_2F_Text_Castform, MSGBOX_DEFAULT
+	waitmoncry
+	release
+	end
+
+Route119_WeatherInstitute_2F_EventScript_CastformJoins::
+	setflag FLAG_TEMP_12
+	removeobject LOCALID_WEATHER_INSTITUTE_2F_CASTFORM
+	return
 
 Route119_WeatherInstitute_2F_EventScript_SetScientistPosAquaHere::
 	setobjectxyperm LOCALID_WEATHER_INSTITUTE_2F_SCIENTIST, 1, 6
@@ -72,6 +102,8 @@ Route119_WeatherInstitute_2F_EventScript_ShellyDefeated::
 	removeobject LOCALID_WEATHER_INSTITUTE_2F_GRUNT_3
 	applymovement LOCALID_PLAYER, Route119_WeatherInstitute_2F_Movement_PlayerReturnToPosition
 	waitmovement 0
+	clearflag FLAG_TEMP_12
+	addobject LOCALID_WEATHER_INSTITUTE_2F_CASTFORM
 	fadescreen FADE_FROM_BLACK
 	applymovement LOCALID_WEATHER_INSTITUTE_2F_SCIENTIST, Route119_WeatherInstitute_2F_Movement_ScientistApproachPlayer
 	waitmovement 0
@@ -111,6 +143,7 @@ Route119_WeatherInstitute_2F_EventScript_SendCastformToPC::
 	end
 
 Route119_WeatherInstitute_2F_EventScript_ReceivedCastformFanfare::
+	call Route119_WeatherInstitute_2F_EventScript_CastformJoins
 	playfanfare MUS_OBTAIN_ITEM
 	message Route119_WeatherInstitute_2F_Text_PlayerReceivedCastform
 	waitmessage
@@ -202,6 +235,11 @@ Route119_WeatherInstitute_2F_EventScript_WeatherScientist::
 	goto_if_set FLAG_RECEIVED_CASTFORM, Route119_WeatherInstitute_2F_EventScript_ScientistMentionWeather
 	goto Route119_WeatherInstitute_2F_EventScript_ReceiveCastform
 	end
+
+Route119_WeatherInstitute_2F_Text_Castform:
+	.string "CASTFORM: Fwoo!\p"
+	.string "It bobs in the air beside\n"
+	.string "the scientist.$"
 
 Route119_WeatherInstitute_2F_Text_Grunt2Intro:
 	.string "The INSTITUTE created a type of\n"

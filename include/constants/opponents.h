@@ -1221,7 +1221,14 @@
 // trainerbattle_no_intro (no flag check) while Route 132 uses trainerbattle_single (which
 // checks), so beating the Karate King silently pre-defeated the Route 132 trainer.
 #define TRAINER_KIYO_JT                           1795   // MtMortar_B1F
-#define JOHTO_EXT_TRAINERS_COUNT           69
+// Contact rematch teams (Route 30 Joey, Route 32 Liz). Fought with trainerbattle_no_intro,
+// which never checks the defeat flag, so each team can be battled again.
+#define TRAINER_JOEY_REMATCH_1_JT                 1796   // Route30
+#define TRAINER_JOEY_REMATCH_2_JT                 1797   // Route30
+#define TRAINER_JOEY_REMATCH_3_JT                 1798   // Route30
+#define TRAINER_LIZ_REMATCH_1_JT                  1799   // Route32
+#define TRAINER_LIZ_REMATCH_2_JT                  1800   // Route32
+#define JOHTO_EXT_TRAINERS_COUNT           74
 
 #define TRAINERS_COUNT_EMERALD     (JOHTO_EXT_TRAINER_ID_OFFSET + JOHTO_EXT_TRAINERS_COUNT) // 1796
 #define MAX_TRAINERS_COUNT_EMERALD TRAINERS_COUNT_EMERALD

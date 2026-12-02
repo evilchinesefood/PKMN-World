@@ -49,8 +49,64 @@ Route30_EventScript_Youngster_Joey_Fighting::
 
 
 Route30_EventScript_Youngster_Joey::
-	trainerbattle_single TRAINER_JOEY_JT, Route30_Text_YoungsterJoey1Seen, Route30_Text_YoungsterJoey1Beaten
-	msgbox Route30_Text_YoungsterJoey1After, MSGBOX_AUTOCLOSE
+	trainerbattle_single TRAINER_JOEY_JT, Route30_Text_YoungsterJoey1Seen, Route30_Text_YoungsterJoey1Beaten, Route30_EventScript_JoeyAfterFirstBattle
+	goto_if_unset FLAG_CONTACT_JOEY, Route30_EventScript_JoeyOfferNumber
+	goto_if_unset FLAG_DAILY_CONTACT_JOEY_BATTLED, Route30_EventScript_JoeyRematch
+	msgbox Route30_Text_JoeyTrainingToday, MSGBOX_DEFAULT
+	release
+	end
+
+Route30_EventScript_JoeyAfterFirstBattle::
+	special PlayerFaceTrainerAfterBattle
+	waitmovement 0
+Route30_EventScript_JoeyOfferNumber::
+	goto_if_unset FLAG_ADDED_MATCH_CALL_TO_POKENAV, Route30_EventScript_JoeyNoContactMenu
+	msgbox Route30_Text_JoeyAskNumber, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, Route30_EventScript_JoeyDeclined
+	setvar VAR_0x8000, TRAINER_JOEY_JT
+	callstd STD_REGISTER_MATCH_CALL
+	setflag FLAG_CONTACT_JOEY
+	setflag FLAG_DAILY_CONTACT_JOEY_BATTLED
+	msgbox Route30_Text_JoeyRegistered, MSGBOX_DEFAULT
+	release
+	end
+
+Route30_EventScript_JoeyNoContactMenu::
+	msgbox Route30_Text_YoungsterJoey1After, MSGBOX_DEFAULT
+	release
+	end
+
+Route30_EventScript_JoeyDeclined::
+	msgbox Route30_Text_JoeyDeclined, MSGBOX_DEFAULT
+	release
+	end
+
+@ One rematch a day. His team grows with the player's Johto Badges.
+Route30_EventScript_JoeyRematch::
+	msgbox Route30_Text_JoeyRematchAsk, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, Route30_EventScript_JoeyRematchLater
+	goto_if_set FLAG_JOHTO_BADGE_7, Route30_EventScript_JoeyRematch3
+	goto_if_set FLAG_JOHTO_BADGE_3, Route30_EventScript_JoeyRematch2
+	trainerbattle_no_intro TRAINER_JOEY_REMATCH_1_JT, Route30_Text_JoeyRematchBeaten
+	goto Route30_EventScript_JoeyRematchWon
+
+Route30_EventScript_JoeyRematch2::
+	trainerbattle_no_intro TRAINER_JOEY_REMATCH_2_JT, Route30_Text_JoeyRematchBeaten
+	goto Route30_EventScript_JoeyRematchWon
+
+Route30_EventScript_JoeyRematch3::
+	trainerbattle_no_intro TRAINER_JOEY_REMATCH_3_JT, Route30_Text_JoeyRematchBeaten
+	goto Route30_EventScript_JoeyRematchWon
+
+Route30_EventScript_JoeyRematchWon::
+	setflag FLAG_DAILY_CONTACT_JOEY_BATTLED
+	msgbox Route30_Text_JoeyRematchAfter, MSGBOX_DEFAULT
+	release
+	end
+
+Route30_EventScript_JoeyRematchLater::
+	msgbox Route30_Text_JoeyRematchLater, MSGBOX_DEFAULT
+	release
 	end
 
 Route30_EventScript_Youngster_Mikey::
@@ -125,6 +181,41 @@ Route30_Text_YoungsterJoey1After:
 	.string "Do I have to have more POKéMON\n"
 	.string "in order to battle better?\p"
 	.string "No! I'm sticking with this one\n"
+	.string "no matter what!$"
+
+Route30_Text_JoeyAskNumber:
+	.string "Hey, you're pretty good.\p"
+	.string "Let's swap numbers! I'll tell you\n"
+	.string "when my RATTATA is ready for a\l"
+	.string "rematch.$"
+
+Route30_Text_JoeyRegistered:
+	.string "I'll call you! You can look me up\n"
+	.string "any time to see if I want a battle.$"
+
+Route30_Text_JoeyDeclined:
+	.string "Oh. Well, I'm always on ROUTE 30.\n"
+	.string "Ask me if you change your mind.$"
+
+Route30_Text_JoeyRematchAsk:
+	.string "{PLAYER}! You came!\p"
+	.string "My RATTATA is in the top percentage\n"
+	.string "of RATTATA. Want a rematch?$"
+
+Route30_Text_JoeyRematchBeaten:
+	.string "Doggone it! Not again!$"
+
+Route30_Text_JoeyRematchAfter:
+	.string "We'll be even stronger tomorrow.\n"
+	.string "Look me up again!$"
+
+Route30_Text_JoeyRematchLater:
+	.string "Okay. We'll keep training right\n"
+	.string "here until you're ready.$"
+
+Route30_Text_JoeyTrainingToday:
+	.string "We already battled today.\p"
+	.string "I'm sticking with this one\n"
 	.string "no matter what!$"
 
 Route30_Text_YoungsterMikeySeen:

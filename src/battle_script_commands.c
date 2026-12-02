@@ -9969,8 +9969,8 @@ static u32 GetBattleMonCatchRate(struct BattlePokemon *battleMon)
 static u32 ApplyBallToOdds(u32 odds, s32 catchRate, u32 maxHP, const struct BallData *ball)
 {
     catchRate += ball->flatBonus;
-    if (catchRate <= 0)
-        catchRate = catchRate + ball->flatBonus;
+    if (catchRate < 1)
+        catchRate = 1; // A flat penalty bottoms out here. A negative rate would wrap into a certain catch below.
 
     odds = odds * catchRate / (maxHP * 3);
     return odds * ball->multiplier / ball->divider;

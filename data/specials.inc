@@ -714,4 +714,5 @@ gSpecials::
 	def_special IlexForest_DrawFarfetchdTracks
 	def_special OpenScopeView
 	def_special CloseScopeView
+	def_special Special_ViewVoltorbFlip, waitstate=1
 	def_special BufferBallAffinityTypes

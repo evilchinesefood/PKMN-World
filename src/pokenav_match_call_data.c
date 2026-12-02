@@ -21,7 +21,8 @@ enum
     MC_TYPE_WALLY,
     MC_TYPE_BIRCH,
     MC_TYPE_RIVAL,
-    MC_TYPE_LEADER
+    MC_TYPE_LEADER,
+    MC_TYPE_CONTACT // Johto route trainer. Behaves as an NPC, plus a "waiting for you" mark in the list.
 };
 
 // Static type declarations
@@ -56,6 +57,19 @@ struct MatchCallStructTrainer {
     const u8 *desc;
     const u8 *name;
     const match_call_text_data_t *textData;
+};
+
+// Starts with the MatchCallStructNPC fields, so the NPC functions serve it unchanged.
+// The contact is waiting while busyFlag is clear (a daily flag) or pendingFlag is set.
+struct MatchCallStructContact {
+    u8 type;
+    mapsec_u8_t mapSec;
+    u16 flag;
+    const u8 *desc;
+    const u8 *name;
+    const match_call_text_data_t *textData;
+    u16 busyFlag;
+    u16 pendingFlag;
 };
 
 struct MatchCallLocationOverride {
@@ -98,6 +112,7 @@ typedef union {
     const struct MatchCallBirch *birch;
     const struct MatchCallRival *rival;
     const struct MatchCallStructTrainer *leader;
+    const struct MatchCallStructContact *contact;
 } match_call_t;
 
 struct MatchCallCheckPageOverride {
@@ -578,6 +593,72 @@ static const struct MatchCallStructTrainer sWallaceMatchCallHeader =
     }
 };
 
+static const struct MatchCallStructContact sJoeyMatchCallHeader =
+{
+    .type = MC_TYPE_CONTACT,
+    .mapSec = MAPSEC_ROUTE_30,
+    .flag = FLAG_CONTACT_JOEY,
+    .desc = COMPOUND_STRING("YOUNGSTER"),
+    .name = COMPOUND_STRING("JOEY"),
+    .textData = (const match_call_text_data_t[]) {
+        { COMPOUND_STRING("JOEY: {PLAYER}! My RATTATA is in the\n"
+                          "top percentage of RATTATA today!\p"
+                          "Come battle me on ROUTE 30!\n"
+                          "I'm not going anywhere!"), ALWAYS_AVAILABLE, NO_FLAG_TO_SET },
+        { COMPOUND_STRING("JOEY: That was a great battle today!\p"
+                          "We're training hard on ROUTE 30.\n"
+                          "Call me again tomorrow!"), FLAG_DAILY_CONTACT_JOEY_BATTLED, NO_FLAG_TO_SET },
+        MATCH_CALL_TEXT_END
+    },
+    .busyFlag = FLAG_DAILY_CONTACT_JOEY_BATTLED,
+    .pendingFlag = 0,
+};
+
+static const struct MatchCallStructContact sWadeMatchCallHeader =
+{
+    .type = MC_TYPE_CONTACT,
+    .mapSec = MAPSEC_ROUTE_31,
+    .flag = FLAG_CONTACT_WADE,
+    .desc = COMPOUND_STRING("BUG CATCHER"),
+    .name = COMPOUND_STRING("WADE"),
+    .textData = (const match_call_text_data_t[]) {
+        { COMPOUND_STRING("WADE: Hi, {PLAYER}! I was looking for\n"
+                          "bug POKéMON and found a BERRY.\p"
+                          "I saved it for you.\n"
+                          "Come get it on ROUTE 31!"), ALWAYS_AVAILABLE, NO_FLAG_TO_SET },
+        { COMPOUND_STRING("WADE: I hope that BERRY helps!\p"
+                          "I'll look under the trees on\n"
+                          "ROUTE 31 again tomorrow."), FLAG_DAILY_CONTACT_WADE_GAVE_BERRY, NO_FLAG_TO_SET },
+        MATCH_CALL_TEXT_END
+    },
+    .busyFlag = FLAG_DAILY_CONTACT_WADE_GAVE_BERRY,
+    .pendingFlag = 0,
+};
+
+static const struct MatchCallStructContact sLizMatchCallHeader =
+{
+    .type = MC_TYPE_CONTACT,
+    .mapSec = MAPSEC_ROUTE_32,
+    .flag = FLAG_CONTACT_LIZ,
+    .desc = COMPOUND_STRING("PICNICKER"),
+    .name = COMPOUND_STRING("LIZ"),
+    .textData = (const match_call_text_data_t[]) {
+        { COMPOUND_STRING("LIZ: Oh, {PLAYER}! Perfect timing.\p"
+                          "I packed a prize for whoever beats\n"
+                          "me today. Come to ROUTE 32!"), ALWAYS_AVAILABLE, NO_FLAG_TO_SET },
+        { COMPOUND_STRING("LIZ: Uh-huh, and then {PLAYER} won\n"
+                          "again. Can you believe it?\p"
+                          "Oh! Sorry, I'm on another call.\n"
+                          "Try me tomorrow!"), FLAG_DAILY_CONTACT_LIZ_BATTLED, NO_FLAG_TO_SET },
+        { COMPOUND_STRING("LIZ: {PLAYER}, you forgot your prize!\p"
+                          "Make room in your BAG and come\n"
+                          "back to ROUTE 32 for it."), FLAG_CONTACT_LIZ_PRIZE_WAITING, NO_FLAG_TO_SET },
+        MATCH_CALL_TEXT_END
+    },
+    .busyFlag = FLAG_DAILY_CONTACT_LIZ_BATTLED,
+    .pendingFlag = FLAG_CONTACT_LIZ_PRIZE_WAITING,
+};
+
 static const match_call_t sMatchCallHeaders[] = {
     [MC_HEADER_MR_STONE]   = {.npc    = &sMrStoneMatchCallHeader},
     [MC_HEADER_PROF_BIRCH] = {.birch  = &sProfBirchMatchCallHeader},
@@ -600,7 +681,10 @@ static const match_call_t sMatchCallHeaders[] = {
     [MC_HEADER_PHOEBE]     = {.leader = &sPhoebeMatchCallHeader},
     [MC_HEADER_GLACIA]     = {.leader = &sGlaciaMatchCallHeader},
     [MC_HEADER_DRAKE]      = {.leader = &sDrakeMatchCallHeader},
-    [MC_HEADER_WALLACE]    = {.leader = &sWallaceMatchCallHeader}
+    [MC_HEADER_WALLACE]    = {.leader = &sWallaceMatchCallHeader},
+    [MC_HEADER_JOEY]       = {.contact = &sJoeyMatchCallHeader},
+    [MC_HEADER_WADE]       = {.contact = &sWadeMatchCallHeader},
+    [MC_HEADER_LIZ]        = {.contact = &sLizMatchCallHeader}
 };
 
 static bool32 (*const sMatchCallGetEnabledFuncs[])(match_call_t) = {
@@ -706,6 +790,39 @@ static const struct MatchCallCheckPageOverride sCheckPageOverrides[] = {
         .facilityClass = FACILITY_CLASS_MAY,
         .flag = 0xFFFF,
         .flavorTexts = MCFLAVOR(May)
+    },
+    {
+        .idx = MC_HEADER_JOEY,
+        .facilityClass = FACILITY_CLASS_YOUNGSTER,
+        .flag = 0xFFFF,
+        .flavorTexts = {
+            [CHECK_PAGE_STRATEGY] = COMPOUND_STRING("Daily rematch on ROUTE 30."),
+            [CHECK_PAGE_POKEMON]  = COMPOUND_STRING("Top percentage RATTATA."),
+            [CHECK_PAGE_INTRO_1]  = COMPOUND_STRING("I'm sticking with this one"),
+            [CHECK_PAGE_INTRO_2]  = COMPOUND_STRING("no matter what!")
+        }
+    },
+    {
+        .idx = MC_HEADER_WADE,
+        .facilityClass = FACILITY_CLASS_BUG_CATCHER,
+        .flag = 0xFFFF,
+        .flavorTexts = {
+            [CHECK_PAGE_STRATEGY] = COMPOUND_STRING("Finds a BERRY every day."),
+            [CHECK_PAGE_POKEMON]  = COMPOUND_STRING("A bunch of bug POKéMON."),
+            [CHECK_PAGE_INTRO_1]  = COMPOUND_STRING("I look under every tree"),
+            [CHECK_PAGE_INTRO_2]  = COMPOUND_STRING("on ROUTE 31!")
+        }
+    },
+    {
+        .idx = MC_HEADER_LIZ,
+        .facilityClass = FACILITY_CLASS_PICNICKER,
+        .flag = 0xFFFF,
+        .flavorTexts = {
+            [CHECK_PAGE_STRATEGY] = COMPOUND_STRING("Beat her for a daily prize."),
+            [CHECK_PAGE_POKEMON]  = COMPOUND_STRING("Cute and a little prickly."),
+            [CHECK_PAGE_INTRO_1]  = COMPOUND_STRING("I love a long chat on"),
+            [CHECK_PAGE_INTRO_2]  = COMPOUND_STRING("ROUTE 32!")
+        }
     }
 };
 
@@ -717,6 +834,7 @@ static u32 MatchCallGetFunctionIndex(match_call_t matchCall)
     {
     default:
     case MC_TYPE_NPC:
+    case MC_TYPE_CONTACT:
         return 0;
     case MC_TYPE_TRAINER:
     case MC_TYPE_LEADER:
@@ -883,6 +1001,19 @@ static bool32 MatchCall_IsRematchable_Rival(match_call_t matchCall)
 static bool32 MatchCall_IsRematchable_Birch(match_call_t matchCall)
 {
     return FALSE;
+}
+
+// A registered Johto contact who wants a rematch or is holding an item for the player.
+bool32 MatchCall_IsContactWaiting(u32 idx)
+{
+    const struct MatchCallStructContact *contact;
+
+    if (idx >= ARRAY_COUNT(sMatchCallHeaders) || sMatchCallHeaders[idx].common->type != MC_TYPE_CONTACT)
+        return FALSE;
+    contact = sMatchCallHeaders[idx].contact;
+    if (contact->pendingFlag != 0 && FlagGet(contact->pendingFlag))
+        return TRUE;
+    return !FlagGet(contact->busyFlag);
 }
 
 bool32 MatchCall_HasCheckPage(u32 idx)

@@ -36,8 +36,72 @@ Route32_EventScript_CamperRoland::
 	end
 
 Route32_EventScript_PicnickerLiz::
-	trainerbattle_single TRAINER_LIZ Route32_Text_PicnickerLiz1_Seen, Route32_Text_PicnickerLiz1_Beaten
-	msgbox Route32_Text_PicnickerLiz1_After, MSGBOX_AUTOCLOSE
+	trainerbattle_single TRAINER_LIZ, Route32_Text_PicnickerLiz1_Seen, Route32_Text_PicnickerLiz1_Beaten, Route32_EventScript_LizAfterFirstBattle
+	goto_if_unset FLAG_CONTACT_LIZ, Route32_EventScript_LizOfferNumber
+	goto_if_set FLAG_CONTACT_LIZ_PRIZE_WAITING, Route32_EventScript_LizGivePrize
+	goto_if_unset FLAG_DAILY_CONTACT_LIZ_BATTLED, Route32_EventScript_LizRematch
+	msgbox Route32_Text_LizChattingToday, MSGBOX_DEFAULT
+	release
+	end
+
+Route32_EventScript_LizAfterFirstBattle::
+	special PlayerFaceTrainerAfterBattle
+	waitmovement 0
+Route32_EventScript_LizOfferNumber::
+	goto_if_unset FLAG_ADDED_MATCH_CALL_TO_POKENAV, Route32_EventScript_LizNoContactMenu
+	msgbox Route32_Text_LizAskNumber, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, Route32_EventScript_LizDeclined
+	setvar VAR_0x8000, TRAINER_LIZ
+	callstd STD_REGISTER_MATCH_CALL
+	setflag FLAG_CONTACT_LIZ
+	setflag FLAG_DAILY_CONTACT_LIZ_BATTLED
+	msgbox Route32_Text_LizRegistered, MSGBOX_DEFAULT
+	release
+	end
+
+Route32_EventScript_LizNoContactMenu::
+	msgbox Route32_Text_PicnickerLiz1_After, MSGBOX_DEFAULT
+	release
+	end
+
+Route32_EventScript_LizDeclined::
+	msgbox Route32_Text_LizDeclined, MSGBOX_DEFAULT
+	release
+	end
+
+@ One rematch a day, with a prize for winning. The prize waits behind its own
+@ flag, so a full Bag cannot lose it and it cannot be claimed twice.
+Route32_EventScript_LizRematch::
+	msgbox Route32_Text_LizRematchAsk, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, Route32_EventScript_LizRematchLater
+	goto_if_set FLAG_JOHTO_BADGE_4, Route32_EventScript_LizRematch2
+	trainerbattle_no_intro TRAINER_LIZ_REMATCH_1_JT, Route32_Text_LizRematchBeaten
+	goto Route32_EventScript_LizRematchWon
+
+Route32_EventScript_LizRematch2::
+	trainerbattle_no_intro TRAINER_LIZ_REMATCH_2_JT, Route32_Text_LizRematchBeaten
+	goto Route32_EventScript_LizRematchWon
+
+Route32_EventScript_LizRematchWon::
+	setflag FLAG_DAILY_CONTACT_LIZ_BATTLED
+	setflag FLAG_CONTACT_LIZ_PRIZE_WAITING
+Route32_EventScript_LizGivePrize::
+	msgbox Route32_Text_LizPrize, MSGBOX_DEFAULT
+	giveitem ITEM_LEMONADE
+	goto_if_eq VAR_RESULT, FALSE, Route32_EventScript_LizBagFull
+	clearflag FLAG_CONTACT_LIZ_PRIZE_WAITING
+	msgbox Route32_Text_LizPrizeAfter, MSGBOX_DEFAULT
+	release
+	end
+
+Route32_EventScript_LizBagFull::
+	msgbox Route32_Text_LizBagFull, MSGBOX_DEFAULT
+	release
+	end
+
+Route32_EventScript_LizRematchLater::
+	msgbox Route32_Text_LizRematchLater, MSGBOX_DEFAULT
+	release
 	end
 
 Route32_EventScript_BirdkeeperPeter::
@@ -451,6 +515,48 @@ Route32_Text_PicnickerLiz1_Beaten:
 	.string "my anger!$"
 
 Route32_Text_PicnickerLiz1_After:
+	.string "I was having a nice chat too.$"
+
+Route32_Text_LizAskNumber:
+	.string "You're kind of fun, actually.\p"
+	.string "Give me your number! I pack a\n"
+	.string "picnic prize for anyone who can\l"
+	.string "beat me.$"
+
+Route32_Text_LizRegistered:
+	.string "I talk a lot, so look me up first\n"
+	.string "to see if I'm free. ROUTE 32!$"
+
+Route32_Text_LizDeclined:
+	.string "Fine. I've got plenty of people\n"
+	.string "to call. Ask if you want it later.$"
+
+Route32_Text_LizRematchAsk:
+	.string "Hold on, {PLAYER} is here.\p"
+	.string "Ready to play for today's prize?$"
+
+Route32_Text_LizRematchBeaten:
+	.string "Oh! I've got to relieve\n"
+	.string "my anger… again!$"
+
+Route32_Text_LizPrize:
+	.string "A deal's a deal.\n"
+	.string "This is straight from my basket.$"
+
+Route32_Text_LizPrizeAfter:
+	.string "Call me tomorrow. I'll pack\n"
+	.string "another one.$"
+
+Route32_Text_LizBagFull:
+	.string "Your BAG is full? I'll keep it\n"
+	.string "cold for you. Come back for it.$"
+
+Route32_Text_LizRematchLater:
+	.string "Then let me finish this call.\n"
+	.string "The prize will keep.$"
+
+Route32_Text_LizChattingToday:
+	.string "We already battled today.\n"
 	.string "I was having a nice chat too.$"
 
 Route32_Text_BirdKeeperPeter_Seen:

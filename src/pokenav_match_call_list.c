@@ -340,13 +340,15 @@ bool32 ShouldDrawRematchPokeballIcon(int index)
 {
 #if FREE_MATCH_CALL == FALSE
     struct Pokenav_MatchCallMenu *state = GetSubstructPtr(POKENAV_SUBSTRUCT_MATCH_CALL_MAIN);
+    int listIndex = index;
     if (!state->matchCallEntries[index].isSpecialTrainer)
         index = state->matchCallEntries[index].headerId;
     else
         index = MatchCall_GetRematchTableIdx(state->matchCallEntries[index].headerId);
 
     if (index == REMATCH_TABLE_ENTRIES)
-        return FALSE;
+        return state->matchCallEntries[listIndex].isSpecialTrainer
+            && MatchCall_IsContactWaiting(state->matchCallEntries[listIndex].headerId);
 
     return gSaveBlock1Ptr->trainerRematches[index] != 0;
 #else

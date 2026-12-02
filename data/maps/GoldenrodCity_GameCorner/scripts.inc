@@ -296,3 +296,173 @@ GoldenrodCity_GameCorner_Text_MoveTutorInside:
 
 GoldenrodCity_GameCorner_Text_ThisIsGoldenrodGameCorner:
 	.string "This is GOLDENROD GAME CORNER.$"
+
+@ Voltorb Flip table. The board itself is src/voltorb_flip.c. It reports through VAR_RESULT
+@ (0 hit a Voltorb, 1 cleared, 2 cashed out), VAR_TEMP_5 (coins won) and VAR_TEMP_4 (next level).
+@ VAR_TEMP_6 keeps the level played so the script can announce a change. VAR_TEMP_7 is the
+@ board's win streak.
+GoldenrodCity_GameCorner_EventScript_VoltorbFlipTable::
+	lockall
+	checkitem ITEM_COIN_CASE
+	goto_if_eq VAR_RESULT, FALSE, GoldenrodCity_GameCorner_EventScript_VoltorbFlipNoCoinCase
+	msgbox GoldenrodCity_GameCorner_Text_VoltorbFlipWelcome, MSGBOX_DEFAULT
+	setvar VAR_TEMP_4, 0
+	setvar VAR_TEMP_7, 0
+GoldenrodCity_GameCorner_EventScript_VoltorbFlipCheckCoinCap::
+	checkcoins VAR_RESULT
+	goto_if_lt VAR_RESULT, MAX_COINS, GoldenrodCity_GameCorner_EventScript_VoltorbFlipMenu
+	msgbox GoldenrodCity_GameCorner_Text_VoltorbFlipCoinCap, MSGBOX_DEFAULT
+	goto GoldenrodCity_GameCorner_EventScript_VoltorbFlipLeave
+
+GoldenrodCity_GameCorner_EventScript_VoltorbFlipMenu::
+	showcoinsbox 1, 1
+	copyvar VAR_TEMP_A, VAR_TEMP_4
+	addvar VAR_TEMP_A, 1
+	buffernumberstring STR_VAR_1, VAR_TEMP_A
+	message GoldenrodCity_GameCorner_Text_VoltorbFlipPlayLevel
+	waitmessage
+	dynmultichoice 19, 6, FALSE, 3, 0, DYN_MULTICHOICE_CB_NONE, GoldenrodCity_GameCorner_Text_VoltorbFlipOptPlay, GoldenrodCity_GameCorner_Text_VoltorbFlipOptRules, GoldenrodCity_GameCorner_Text_VoltorbFlipOptQuit
+	goto_if_eq VAR_RESULT, 0, GoldenrodCity_GameCorner_EventScript_VoltorbFlipPlay
+	goto_if_eq VAR_RESULT, 1, GoldenrodCity_GameCorner_EventScript_VoltorbFlipRules
+GoldenrodCity_GameCorner_EventScript_VoltorbFlipLeave::
+	setvar VAR_TEMP_4, 0
+	setvar VAR_TEMP_7, 0
+	closemessage
+	hidecoinsbox 0, 5
+	releaseall
+	end
+
+GoldenrodCity_GameCorner_EventScript_VoltorbFlipRules::
+	call GoldenrodCity_GameCorner_EventScript_VoltorbFlipExplain
+	goto GoldenrodCity_GameCorner_EventScript_VoltorbFlipMenu
+
+GoldenrodCity_GameCorner_EventScript_VoltorbFlipExplain::
+	msgbox GoldenrodCity_GameCorner_Text_VoltorbFlipHowToPlay, MSGBOX_DEFAULT
+	msgbox GoldenrodCity_GameCorner_Text_VoltorbFlipClues, MSGBOX_DEFAULT
+	msgbox GoldenrodCity_GameCorner_Text_VoltorbFlipNotes, MSGBOX_DEFAULT
+	setflag FLAG_VOLTORB_FLIP_EXPLAINED
+	return
+
+@ The clues are explained before the first board, whether or not the player asks.
+GoldenrodCity_GameCorner_EventScript_VoltorbFlipPlay::
+	call_if_unset FLAG_VOLTORB_FLIP_EXPLAINED, GoldenrodCity_GameCorner_EventScript_VoltorbFlipExplain
+	closemessage
+	copyvar VAR_TEMP_6, VAR_TEMP_4
+	setvar VAR_TEMP_5, 0
+	hidecoinsbox 0, 5
+	special Special_ViewVoltorbFlip
+	goto_if_eq VAR_RESULT, 0, GoldenrodCity_GameCorner_EventScript_VoltorbFlipLost
+	goto_if_eq VAR_RESULT, 1, GoldenrodCity_GameCorner_EventScript_VoltorbFlipCleared
+	goto GoldenrodCity_GameCorner_EventScript_VoltorbFlipCashedOut
+
+GoldenrodCity_GameCorner_EventScript_VoltorbFlipCleared::
+	msgbox GoldenrodCity_GameCorner_Text_VoltorbFlipCleared, MSGBOX_DEFAULT
+	call GoldenrodCity_GameCorner_EventScript_VoltorbFlipPayOut
+	goto_if_le VAR_TEMP_4, VAR_TEMP_6, GoldenrodCity_GameCorner_EventScript_VoltorbFlipCheckCoinCap
+	copyvar VAR_TEMP_A, VAR_TEMP_4
+	addvar VAR_TEMP_A, 1
+	buffernumberstring STR_VAR_1, VAR_TEMP_A
+	msgbox GoldenrodCity_GameCorner_Text_VoltorbFlipLevelUp, MSGBOX_DEFAULT
+	goto GoldenrodCity_GameCorner_EventScript_VoltorbFlipCheckCoinCap
+
+GoldenrodCity_GameCorner_EventScript_VoltorbFlipLost::
+	msgbox GoldenrodCity_GameCorner_Text_VoltorbFlipLost, MSGBOX_DEFAULT
+	call GoldenrodCity_GameCorner_EventScript_VoltorbFlipAnnounceDrop
+	goto GoldenrodCity_GameCorner_EventScript_VoltorbFlipMenu
+
+GoldenrodCity_GameCorner_EventScript_VoltorbFlipCashedOut::
+	call_if_ne VAR_TEMP_5, 0, GoldenrodCity_GameCorner_EventScript_VoltorbFlipPayOut
+	call GoldenrodCity_GameCorner_EventScript_VoltorbFlipAnnounceDrop
+	goto GoldenrodCity_GameCorner_EventScript_VoltorbFlipCheckCoinCap
+
+GoldenrodCity_GameCorner_EventScript_VoltorbFlipPayOut::
+	showcoinsbox 1, 1
+	buffernumberstring STR_VAR_1, VAR_TEMP_5
+	msgbox GoldenrodCity_GameCorner_Text_VoltorbFlipReceivedCoins, MSGBOX_DEFAULT
+	addcoins VAR_TEMP_5
+	setvar VAR_TEMP_5, 0
+	updatecoinsbox 1, 1
+	return
+
+GoldenrodCity_GameCorner_EventScript_VoltorbFlipAnnounceDrop::
+	goto_if_ge VAR_TEMP_4, VAR_TEMP_6, GoldenrodCity_GameCorner_EventScript_VoltorbFlipReturn
+	copyvar VAR_TEMP_A, VAR_TEMP_4
+	addvar VAR_TEMP_A, 1
+	buffernumberstring STR_VAR_1, VAR_TEMP_A
+	msgbox GoldenrodCity_GameCorner_Text_VoltorbFlipLevelDown, MSGBOX_DEFAULT
+GoldenrodCity_GameCorner_EventScript_VoltorbFlipReturn::
+	return
+
+GoldenrodCity_GameCorner_EventScript_VoltorbFlipNoCoinCase::
+	msgbox GoldenrodCity_GameCorner_Text_VoltorbFlipNeedCoinCase, MSGBOX_DEFAULT
+	releaseall
+	end
+
+GoldenrodCity_GameCorner_Text_VoltorbFlipOptPlay:
+	.string "PLAY$"
+
+GoldenrodCity_GameCorner_Text_VoltorbFlipOptRules:
+	.string "RULES$"
+
+GoldenrodCity_GameCorner_Text_VoltorbFlipOptQuit:
+	.string "QUIT$"
+
+GoldenrodCity_GameCorner_Text_VoltorbFlipWelcome:
+	.string "This table plays VOLTORB FLIP.\n"
+	.string "No bet is needed.$"
+
+GoldenrodCity_GameCorner_Text_VoltorbFlipPlayLevel:
+	.string "Play VOLTORB FLIP Lv. {STR_VAR_1}?$"
+
+GoldenrodCity_GameCorner_Text_VoltorbFlipHowToPlay:
+	.string "Twenty-five cards lie face down.\n"
+	.string "Each hides a 1, a 2, a 3 or a VOLTORB.\p"
+	.string "The first number you flip is your\n"
+	.string "COIN total. Each later number\l"
+	.string "multiplies it.\p"
+	.string "Flip a VOLTORB and the round is over.\n"
+	.string "You lose that round's COINS.\p"
+	.string "Press B to cash out and keep what\n"
+	.string "you have. Find every 2 and 3 to\l"
+	.string "clear the board.$"
+
+GoldenrodCity_GameCorner_Text_VoltorbFlipClues:
+	.string "Read the clues beside each row and\n"
+	.string "under each column.\p"
+	.string "The top number is the sum of that\n"
+	.string "line's cards. The bottom number is\l"
+	.string "how many VOLTORB hide in it.\p"
+	.string "A line with no VOLTORB is safe.\n"
+	.string "A line whose sum and VOLTORB count\l"
+	.string "add up to five holds only 1s.$"
+
+GoldenrodCity_GameCorner_Text_VoltorbFlipNotes:
+	.string "Press L or R to pick a memo mark,\n"
+	.string "then A to write it on a card.\p"
+	.string "Write it again to erase it.$"
+
+GoldenrodCity_GameCorner_Text_VoltorbFlipCleared:
+	.string "Board cleared!\n"
+	.string "You found every 2 and 3.$"
+
+GoldenrodCity_GameCorner_Text_VoltorbFlipReceivedCoins:
+	.string "{PLAYER} received {STR_VAR_1} COIN(S)!$"
+
+GoldenrodCity_GameCorner_Text_VoltorbFlipLevelUp:
+	.string "The table moves up to Lv. {STR_VAR_1}.$"
+
+GoldenrodCity_GameCorner_Text_VoltorbFlipLevelDown:
+	.string "The table drops to Lv. {STR_VAR_1}.$"
+
+GoldenrodCity_GameCorner_Text_VoltorbFlipLost:
+	.string "A VOLTORB! The round's COINS\n"
+	.string "are gone.$"
+
+GoldenrodCity_GameCorner_Text_VoltorbFlipCoinCap:
+	.string "Your COIN CASE is full.\n"
+	.string "Spend some COINS at the prize\l"
+	.string "counter first.$"
+
+GoldenrodCity_GameCorner_Text_VoltorbFlipNeedCoinCase:
+	.string "A VOLTORB FLIP table.\n"
+	.string "You need a COIN CASE to play.$"

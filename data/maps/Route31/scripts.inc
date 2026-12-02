@@ -2,8 +2,72 @@ Route31_MapScripts::
 	.byte 0
 
 Route31_EventScript_Bugcatcher_Wade::
-	trainerbattle_single TRAINER_WADE_JT, Route31_Text_BugCatcherWade1_Seen, Route31_Text_BugCatcherWade1_Beaten
-	msgbox Route31_Text_BugCatcherWade1_After, MSGBOX_AUTOCLOSE
+	trainerbattle_single TRAINER_WADE_JT, Route31_Text_BugCatcherWade1_Seen, Route31_Text_BugCatcherWade1_Beaten, Route31_EventScript_WadeAfterFirstBattle
+	goto_if_unset FLAG_CONTACT_WADE, Route31_EventScript_WadeOfferNumber
+	goto_if_unset FLAG_DAILY_CONTACT_WADE_GAVE_BERRY, Route31_EventScript_WadeGiveBerry
+	msgbox Route31_Text_WadeNothingToday, MSGBOX_DEFAULT
+	release
+	end
+
+Route31_EventScript_WadeAfterFirstBattle::
+	special PlayerFaceTrainerAfterBattle
+	waitmovement 0
+Route31_EventScript_WadeOfferNumber::
+	goto_if_unset FLAG_ADDED_MATCH_CALL_TO_POKENAV, Route31_EventScript_WadeNoContactMenu
+	msgbox Route31_Text_WadeAskNumber, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, Route31_EventScript_WadeDeclined
+	setvar VAR_0x8000, TRAINER_WADE_JT
+	callstd STD_REGISTER_MATCH_CALL
+	setflag FLAG_CONTACT_WADE
+	setflag FLAG_DAILY_CONTACT_WADE_GAVE_BERRY
+	msgbox Route31_Text_WadeRegistered, MSGBOX_DEFAULT
+	release
+	end
+
+Route31_EventScript_WadeNoContactMenu::
+	msgbox Route31_Text_BugCatcherWade1_After, MSGBOX_DEFAULT
+	release
+	end
+
+Route31_EventScript_WadeDeclined::
+	msgbox Route31_Text_WadeDeclined, MSGBOX_DEFAULT
+	release
+	end
+
+@ One Berry a day. The daily flag is set only when the Berry fits in the Bag,
+@ so a full Bag leaves today's Berry with him.
+Route31_EventScript_WadeGiveBerry::
+	msgbox Route31_Text_WadeFoundBerry, MSGBOX_DEFAULT
+	random 4
+	switch VAR_RESULT
+	case 0, Route31_EventScript_WadeGiveOran
+	case 1, Route31_EventScript_WadeGivePecha
+	case 2, Route31_EventScript_WadeGiveCheri
+	giveitem ITEM_PERSIM_BERRY
+	goto Route31_EventScript_WadeGaveBerry
+
+Route31_EventScript_WadeGiveOran::
+	giveitem ITEM_ORAN_BERRY
+	goto Route31_EventScript_WadeGaveBerry
+
+Route31_EventScript_WadeGivePecha::
+	giveitem ITEM_PECHA_BERRY
+	goto Route31_EventScript_WadeGaveBerry
+
+Route31_EventScript_WadeGiveCheri::
+	giveitem ITEM_CHERI_BERRY
+	goto Route31_EventScript_WadeGaveBerry
+
+Route31_EventScript_WadeGaveBerry::
+	goto_if_eq VAR_RESULT, FALSE, Route31_EventScript_WadeBagFull
+	setflag FLAG_DAILY_CONTACT_WADE_GAVE_BERRY
+	msgbox Route31_Text_WadeGaveBerry, MSGBOX_DEFAULT
+	release
+	end
+
+Route31_EventScript_WadeBagFull::
+	msgbox Route31_Text_WadeBagFull, MSGBOX_DEFAULT
+	release
 	end
 
 Route31_EventScript_Youngster::
@@ -129,6 +193,38 @@ Route31_Text_BugCatcherWade1_After:
 	.string "you have six with you.\p"
 	.string "If you catch one, it'll go to\n"
 	.string "your BOX automatically.$"
+
+Route31_Text_WadeAskNumber:
+	.string "I'm always looking under the trees\n"
+	.string "for bug POKéMON.\p"
+	.string "Sometimes I find a BERRY instead.\n"
+	.string "Swap numbers and I'll save them\l"
+	.string "for you?$"
+
+Route31_Text_WadeRegistered:
+	.string "Great! Look me up to see if I've\n"
+	.string "found one. I'll be on ROUTE 31.$"
+
+Route31_Text_WadeDeclined:
+	.string "Okay. Ask me again if you want\n"
+	.string "my number.$"
+
+Route31_Text_WadeFoundBerry:
+	.string "{PLAYER}! Look what fell out of\n"
+	.string "the tree I was shaking.$"
+
+Route31_Text_WadeGaveBerry:
+	.string "I'll look again tomorrow.\n"
+	.string "Bug POKéMON love these trees!$"
+
+Route31_Text_WadeBagFull:
+	.string "Your BAG is stuffed! I'll hold on\n"
+	.string "to it until you make room.$"
+
+Route31_Text_WadeNothingToday:
+	.string "No more BERRIES today.\p"
+	.string "You can catch POKéMON even if\n"
+	.string "you have six with you.$"
 
 Route31_Text_SleepyMan:
 	.string "… Hnuurg… Huh?\p"

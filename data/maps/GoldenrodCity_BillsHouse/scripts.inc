@@ -1,5 +1,30 @@
 GoldenrodCity_BillsHouse_MapScripts::
+	map_script MAP_SCRIPT_ON_TRANSITION, GoldenrodCity_BillsHouse_OnTransition
 	.byte 0
+
+@ The gift EEVEE sits beside BILL while he is home and still has it to give.
+GoldenrodCity_BillsHouse_OnTransition:
+	setflag FLAG_TEMP_12
+	goto_if_set FLAG_HIDE_GOLDENROD_BILL, GoldenrodCity_BillsHouse_EventScript_End
+	goto_if_set FLAG_GOT_BILLS_EEVEE, GoldenrodCity_BillsHouse_EventScript_End
+	clearflag FLAG_TEMP_12
+GoldenrodCity_BillsHouse_EventScript_End:
+	end
+
+GoldenrodCity_BillsHouse_EventScript_Eevee::
+	lock
+	faceplayer
+	waitse
+	playmoncry SPECIES_EEVEE, CRY_MODE_NORMAL
+	msgbox BillHouse_Text_Eevee, MSGBOX_DEFAULT
+	waitmoncry
+	release
+	end
+
+GoldenrodCity_BillsHouse_EventScript_EeveeJoins:
+	setflag FLAG_TEMP_12
+	removeobject LOCALID_BILLS_HOUSE_EEVEE
+	return
 
 GoldenrodCity_BillsHouse_EventScript_Sister::
 	lock
@@ -43,6 +68,7 @@ GoldenrodCity_BillsHouse_EventScript_Bill_Eevee::
 	bufferspeciesname STR_VAR_1, SPECIES_EEVEE
 	givenamedmon 3
 	goto_if_eq VAR_RESULT, MON_CANT_GIVE, Common_EventScript_NoRoomInPartyForPokemon
+	call GoldenrodCity_BillsHouse_EventScript_EeveeJoins
 	call Common_EventScript_ReceivedNamedGiftMon
 
     
@@ -59,6 +85,10 @@ GoldenrodCity_BillsHouse_EventScript_Bill_Refused::
 	closemessage
 	release
 	end
+
+BillHouse_Text_Eevee:
+    .string "EEVEE: Vui!\p"
+    .string "It keeps glancing over at BILL.$"
 
 BillHouse_Text_TakeThisEevee:
     .string "BILL: Hi, {PLAYER}! Do us a favor and\n"

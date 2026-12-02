@@ -160,7 +160,7 @@
 #define VAR_CONTEST_TYPE                                 0x4088
 #define VAR_SECRET_BASE_INITIALIZED                      0x4089
 #define VAR_CONTEST_PRIZE_PICKUP                         0x408A
-#define VAR_VIRIDIAN_FOREST_PICHU_CHASE                  0x408B // Viridian Forest Spiky-eared Pichu chase: 0-1 it runs to the next spot, 2 it battles, 3 caught. Was VAR_UNUSED_0x408B.
+#define VAR_RESERVED_0x408B                              0x408B // Not free. vars_frlg.h keeps VAR_MAP_SCENE_MT_MOON_B2F on this id.
 #define VAR_LITTLEROOT_HOUSES_STATE_BRENDAN              0x408C
 #define VAR_LITTLEROOT_RIVAL_STATE                       0x408D
 #define VAR_BOARD_BRINEY_BOAT_STATE                      0x408E

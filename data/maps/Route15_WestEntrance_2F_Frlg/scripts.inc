@@ -16,7 +16,15 @@ Route15_WestEntrance_2F_EventScript_LeftBinoculars::
 	end
 
 Route15_WestEntrance_2F_EventScript_RightBinoculars::
-	msgbox Route15_WestEntrance_2F_Text_SmallIslandOnHorizon, MSGBOX_SIGN
+	lockall
+	msgbox Route15_WestEntrance_2F_Text_SmallIslandOnHorizon
+	setvar VAR_0x8004, SCOPE_VIEW_ISLAND
+	special OpenScopeView
+	delay 20
+	waitbuttonpress
+	special CloseScopeView
+	closemessage
+	releaseall
 	end
 
 Route15_WestEntrance_2F_EventScript_Aide::

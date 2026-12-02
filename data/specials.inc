@@ -712,3 +712,5 @@ gSpecials::
 	def_special RefreshHarvestMarkers
 	def_special IlexForest_SetFarfetchdTracks
 	def_special IlexForest_DrawFarfetchdTracks
+	def_special OpenScopeView
+	def_special CloseScopeView

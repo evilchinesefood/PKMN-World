@@ -565,6 +565,9 @@
 // One-time Cianwood Poké Center Tentacool gift (no-Surf safety net).
 #define FLAG_GOT_TENTACOOL                             FLAG_JOHTO_SLICE(0x25d)
 
+// Goldenrod Game Corner: the Voltorb Flip table has explained its clues once.
+#define FLAG_VOLTORB_FLIP_EXPLAINED                 FLAG_JOHTO_SLICE(0x268)
+
 // Bill's receipt is separate from Celadon's Kanto Eevee flag. Formerly unused.
 #define FLAG_GOT_BILLS_EEVEE                        FLAG_JOHTO_SLICE(0x25e)
 

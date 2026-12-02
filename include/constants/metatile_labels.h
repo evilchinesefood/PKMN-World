@@ -1048,6 +1048,14 @@
 #define METATILE_TrickHousePuzzle_Button_Pressed              0x259
 #define METATILE_TrickHousePuzzle_Button_Up                   0x258
 #define METATILE_TrickHousePuzzle_Door_Shuttered              0x26A
+#define METATILE_TrickHousePuzzle_Button1_Pressed             0x2BE
+#define METATILE_TrickHousePuzzle_Door1_Shuttered             0x2C0
+#define METATILE_TrickHousePuzzle_Button2_Pressed             0x2C2
+#define METATILE_TrickHousePuzzle_Door2_Shuttered             0x2C4
+#define METATILE_TrickHousePuzzle_Button3_Pressed             0x2C6
+#define METATILE_TrickHousePuzzle_Door3_Shuttered             0x2C8
+#define METATILE_TrickHousePuzzle_Button4_Pressed             0x2CA
+#define METATILE_TrickHousePuzzle_Door4_Shuttered             0x2CC
 #define METATILE_TrickHousePuzzle_Floor_ShadowTop             0x255
 #define METATILE_TrickHousePuzzle_Floor_ShadowTop_Alt         0x252
 #define METATILE_TrickHousePuzzle_Lever_Off                   0x23E

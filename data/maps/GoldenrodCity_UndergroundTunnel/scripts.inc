@@ -143,6 +143,70 @@ GoldenrodUnderground_EventScript_Donald::
 	msgbox GoldenrodUnderground_Text_PokemaniacDonaldAfterBattle, MSGBOX_AUTOCLOSE
 	end
 
+@ The brothers keep opposite hours and each tracks his own daily cut, so the notice reports them separately.
+@ FLAG_DAY_POKEMON hides the older brother at night; FLAG_NIGHT_POKEMON hides the younger one by day.
+GoldenrodUnderground_EventScript_SalonNotice::
+	lockall
+	msgbox GoldenrodUnderground_Text_SalonNotice
+	goto_if_set FLAG_DAY_POKEMON, GoldenrodUnderground_EventScript_SalonNoticeOlderOff
+	goto_if_set FLAG_DAILY_HAIRCUT1_RECEIVED, GoldenrodUnderground_EventScript_SalonNoticeOlderDone
+	msgbox GoldenrodUnderground_Text_SalonOlderOpen
+	goto GoldenrodUnderground_EventScript_SalonNoticeYounger
+
+GoldenrodUnderground_EventScript_SalonNoticeOlderOff::
+	msgbox GoldenrodUnderground_Text_SalonOlderOff
+	goto GoldenrodUnderground_EventScript_SalonNoticeYounger
+
+GoldenrodUnderground_EventScript_SalonNoticeOlderDone::
+	msgbox GoldenrodUnderground_Text_SalonOlderDone
+	goto GoldenrodUnderground_EventScript_SalonNoticeYounger
+
+GoldenrodUnderground_EventScript_SalonNoticeYounger::
+	goto_if_set FLAG_NIGHT_POKEMON, GoldenrodUnderground_EventScript_SalonNoticeYoungerOff
+	goto_if_set FLAG_DAILY_HAIRCUT2_RECEIVED, GoldenrodUnderground_EventScript_SalonNoticeYoungerDone
+	msgbox GoldenrodUnderground_Text_SalonYoungerOpen
+	releaseall
+	end
+
+GoldenrodUnderground_EventScript_SalonNoticeYoungerOff::
+	msgbox GoldenrodUnderground_Text_SalonYoungerOff
+	releaseall
+	end
+
+GoldenrodUnderground_EventScript_SalonNoticeYoungerDone::
+	msgbox GoldenrodUnderground_Text_SalonYoungerDone
+	releaseall
+	end
+
+GoldenrodUnderground_Text_SalonNotice:
+	.string "POKéMON SALON\p"
+	.string "One haircut a day from each of\n"
+	.string "the HAIRCUT BROTHERS.$"
+
+GoldenrodUnderground_Text_SalonOlderOpen:
+	.string "OLDER BROTHER: ¥500\n"
+	.string "Days only. Open for a cut now.$"
+
+GoldenrodUnderground_Text_SalonOlderDone:
+	.string "OLDER BROTHER: ¥500\n"
+	.string "Days only. Today's cut is done.$"
+
+GoldenrodUnderground_Text_SalonOlderOff:
+	.string "OLDER BROTHER: ¥500\n"
+	.string "Days only. Back in the morning.$"
+
+GoldenrodUnderground_Text_SalonYoungerOpen:
+	.string "YOUNGER BROTHER: ¥300\n"
+	.string "Nights only. Open for a cut now.$"
+
+GoldenrodUnderground_Text_SalonYoungerDone:
+	.string "YOUNGER BROTHER: ¥300\n"
+	.string "Nights only. Tonight's cut is done.$"
+
+GoldenrodUnderground_Text_SalonYoungerOff:
+	.string "YOUNGER BROTHER: ¥300\n"
+	.string "Nights only. Back this evening.$"
+
 GoldenrodUnderground_EventScript_Brother_Haircut1::
 	lock
 	faceplayer

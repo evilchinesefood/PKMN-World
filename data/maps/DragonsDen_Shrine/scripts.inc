@@ -1,8 +1,34 @@
 .set LOCALID_DRAGONSDEN3_CLAIR, 4
 .set LOCALID_DRAGONSDEN3_ELDER, 1
+.set LOCALID_DRAGONSDEN3_DRATINI, 5
 
 DragonsDen_Shrine_MapScripts::
+	map_script MAP_SCRIPT_ON_TRANSITION, DragonsDen_Shrine_OnTransition
 	.byte 0
+
+@ The gift DRATINI waits beside the elder from Clair's invitation until it is handed over.
+DragonsDen_Shrine_OnTransition:
+	setflag FLAG_TEMP_12
+	goto_if_lt VAR_BLACKTHORN_CITY_STATE, 4, DragonsDen_Shrine_EventScript_End
+	goto_if_set FLAG_GOT_DRATINI, DragonsDen_Shrine_EventScript_End
+	clearflag FLAG_TEMP_12
+DragonsDen_Shrine_EventScript_End:
+	end
+
+DragonsDen_Shrine_EventScript_Dratini::
+	lock
+	faceplayer
+	waitse
+	playmoncry SPECIES_DRATINI, CRY_MODE_NORMAL
+	msgbox DragonsDen_Shrine_Text_Dratini, MSGBOX_DEFAULT
+	waitmoncry
+	release
+	end
+
+DragonsDen_Shrine_EventScript_DratiniJoins:
+	setflag FLAG_TEMP_12
+	removeobject LOCALID_DRAGONSDEN3_DRATINI
+	return
 
 DragonsDen_Shrine_EventScript_Elder::
 	lock
@@ -412,6 +438,7 @@ DragonsDen_Shrine_EventScript_ElderGiveBasicDratini::
 	bufferspeciesname STR_VAR_1, SPECIES_DRATINI
 	givemon SPECIES_DRATINI, 15
 	goto_if_eq VAR_RESULT, MON_CANT_GIVE, Common_EventScript_NoMoreRoomForPokemon
+	call DragonsDen_Shrine_EventScript_DratiniJoins
 	call Common_EventScript_ReceivedGiftMon
 
 	msgbox DragonsDen_Shrine_Text_SymbolicDragon, MSGBOX_DEFAULT
@@ -427,6 +454,7 @@ DragonsDen_Shrine_EventScript_ElderGiveSpecialDratini::
 	bufferspeciesname STR_VAR_1, SPECIES_DRATINI
 	givenamedmon 4
 	goto_if_eq VAR_RESULT, MON_CANT_GIVE, Common_EventScript_NoRoomInPartyForPokemon
+	call DragonsDen_Shrine_EventScript_DratiniJoins
 	call Common_EventScript_ReceivedNamedGiftMon
 
 	msgbox DragonsDen_Shrine_Text_SymbolicDragon, MSGBOX_DEFAULT
@@ -438,6 +466,11 @@ DragonsDen_Shrine_EventScript_ElderAlreadyGotDratini::
 	msgbox DragonsDen_Shrine_Text_ClairsGrandfather, MSGBOX_DEFAULT
 	release
 	end
+
+DragonsDen_Shrine_Text_Dratini:
+	.string "DRATINI: Draa!\p"
+	.string "It is waiting quietly beside\n"
+	.string "the MASTER.$"
 
 DragonsDen_Shrine_Text_TakeThisDratini:
     .string "Hm… Good to see you here.\p"

@@ -5,6 +5,7 @@
 #include "fieldmap.h"
 #include "regional_travel.h"
 #include "renewable_hidden_items.h"
+#include "safari_zone.h"
 #include "fldeff.h"
 #include "fldeff_misc.h"
 #include "frontier_util.h"
@@ -142,6 +143,7 @@ void InitMap(void)
     SetOccupiedSecretBaseEntranceMetatiles(gMapHeader.events);
     RunOnLoadMapScript();
     UpdateHarvestMarkers();
+    SafariZoneRefreshPokeblockFeederTiles();
 }
 
 void InitMapFromSavedGame(void)
@@ -152,6 +154,7 @@ void InitMapFromSavedGame(void)
     LoadSavedMapView();
     RunOnLoadMapScript();
     UpdateHarvestMarkers();
+    SafariZoneRefreshPokeblockFeederTiles();
     UpdateTVScreensOnMap(gBackupMapLayout.width, gBackupMapLayout.height);
 }
 

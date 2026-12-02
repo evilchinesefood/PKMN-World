@@ -12,6 +12,10 @@
 #include "tv.h"
 #include "constants/game_stat.h"
 #include "field_screen_effect.h"
+#include "field_camera.h"
+#include "fieldmap.h"
+#include "tilesets.h"
+#include "constants/metatile_labels.h"
 
 struct PokeblockFeeder
 {
@@ -138,6 +142,53 @@ static void ClearPokeblockFeeder(u8 index)
     memset(&sPokeblockFeeders[index], 0, sizeof(struct PokeblockFeeder));
 }
 
+static bool32 IsLoadedFeederMetatile(u32 metatileId)
+{
+    return metatileId >= METATILE_Lilycove_PokeblockFeeder_Loaded
+        && metatileId < METATILE_Lilycove_PokeblockFeeder_Loaded + PBLOCK_CLR_GOLD;
+}
+
+// Shows a feeder as empty (PBLOCK_CLR_NONE) or holding a block of the given color.
+// Returns FALSE if the tile is not a Hoenn Safari Zone feeder.
+static bool32 SetPokeblockFeederMetatile(s32 x, s32 y, u32 color)
+{
+    u32 current = MapGridGetMetatileIdAt(x, y);
+    u32 wanted = (color == PBLOCK_CLR_NONE) ? METATILE_Lilycove_PokeblockFeeder : METATILE_Lilycove_PokeblockFeeder_Loaded + color - 1;
+
+    if (gMapHeader.mapLayout->secondaryTileset != &gTileset_Lilycove
+     || (current != METATILE_Lilycove_PokeblockFeeder && !IsLoadedFeederMetatile(current)))
+        return FALSE;
+
+    MapGridSetMetatileIdAt(x, y, wanted | (MapGridGetCollisionAt(x, y) << MAPGRID_COLLISION_SHIFT));
+    return TRUE;
+}
+
+// Run when a map loads. A saved map view can hold a block whose feeder has since emptied,
+// so every loaded tile is cleared before the live feeders on this map are drawn.
+void SafariZoneRefreshPokeblockFeederTiles(void)
+{
+    s32 x, y;
+    u32 i;
+
+    if (gMapHeader.mapLayout->secondaryTileset != &gTileset_Lilycove)
+        return;
+
+    for (y = 0; y < gBackupMapLayout.height; y++)
+    {
+        for (x = 0; x < gBackupMapLayout.width; x++)
+        {
+            if (IsLoadedFeederMetatile(MapGridGetMetatileIdAt(x, y)))
+                SetPokeblockFeederMetatile(x, y, PBLOCK_CLR_NONE);
+        }
+    }
+
+    for (i = 0; i < NUM_POKEBLOCK_FEEDERS; i++)
+    {
+        if (sPokeblockFeeders[i].stepCounter != 0 && sPokeblockFeeders[i].mapNum == gSaveBlock1Ptr->location.mapNum)
+            SetPokeblockFeederMetatile(sPokeblockFeeders[i].x, sPokeblockFeeders[i].y, sPokeblockFeeders[i].pokeblock.color);
+    }
+}
+
 static void ClearAllPokeblockFeeders(void)
 {
     memset(sPokeblockFeeders, 0, sizeof(sPokeblockFeeders));
@@ -158,6 +209,7 @@ void GetPokeblockFeederInFront(void)
         {
             gSpecialVar_Result = i;
             StringCopy(gStringVar1, gPokeblockNames[sPokeblockFeeders[i].pokeblock.color]);
+            ConvertIntToDecimalStringN(gStringVar2, sPokeblockFeeders[i].stepCounter, STR_CONV_MODE_LEFT_ALIGN, 3);
             return;
         }
     }
@@ -223,6 +275,7 @@ void SafariZoneActivatePokeblockFeeder(u8 pkblId)
             sPokeblockFeeders[i].stepCounter = 100;
             sPokeblockFeeders[i].x = x;
             sPokeblockFeeders[i].y = y;
+            SetPokeblockFeederMetatile(x, y, sPokeblockFeeders[i].pokeblock.color);
             break;
         }
     }
@@ -238,7 +291,12 @@ static void DecrementFeederStepCounters(void)
         {
             sPokeblockFeeders[i].stepCounter--;
             if (sPokeblockFeeders[i].stepCounter == 0)
+            {
+                if (sPokeblockFeeders[i].mapNum == gSaveBlock1Ptr->location.mapNum
+                 && SetPokeblockFeederMetatile(sPokeblockFeeders[i].x, sPokeblockFeeders[i].y, PBLOCK_CLR_NONE))
+                    CurrentMapDrawMetatileAt(sPokeblockFeeders[i].x, sPokeblockFeeders[i].y);
                 ClearPokeblockFeeder(i);
+            }
         }
     }
 }

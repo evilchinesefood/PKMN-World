@@ -19,5 +19,6 @@ void CB2_EndSafariBattle(void);
 
 struct Pokeblock *SafariZoneGetActivePokeblock(void);
 void SafariZoneActivatePokeblockFeeder(u8 pkblId);
+void SafariZoneRefreshPokeblockFeederTiles(void);
 
 #endif // GUARD_SAFARI_ZONE_H

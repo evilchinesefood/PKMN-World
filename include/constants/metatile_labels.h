@@ -419,6 +419,8 @@
 #define METATILE_Lilycove_Wailmer1_Alt     0x299
 #define METATILE_Lilycove_Wailmer2         0x2A0
 #define METATILE_Lilycove_Wailmer3         0x2A1
+#define METATILE_Lilycove_PokeblockFeeder         0x310
+#define METATILE_Lilycove_PokeblockFeeder_Loaded  0x35F // first of 14, in PBLOCK_CLR order from RED
 
 // gTileset_LilycoveMuseum
 #define METATILE_LilycoveMuseum_Painting0_Left   0x25A

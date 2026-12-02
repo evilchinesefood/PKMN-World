@@ -65,23 +65,23 @@ Route110_TrickHousePuzzle2_EventScript_Button4::
 	end
 
 Route110_TrickHousePuzzle2_EventScript_PressButton1::
-	setmetatile 11, 12, METATILE_TrickHousePuzzle_Button_Pressed, FALSE
-	setmetatile 1, 13, METATILE_TrickHousePuzzle_Door_Shuttered, FALSE
+	setmetatile 11, 12, METATILE_TrickHousePuzzle_Button1_Pressed, FALSE
+	setmetatile 1, 13, METATILE_TrickHousePuzzle_Door1_Shuttered, FALSE
 	return
 
 Route110_TrickHousePuzzle2_EventScript_PressButton2::
-	setmetatile 0, 4, METATILE_TrickHousePuzzle_Button_Pressed, FALSE
-	setmetatile 5, 6, METATILE_TrickHousePuzzle_Door_Shuttered, FALSE
+	setmetatile 0, 4, METATILE_TrickHousePuzzle_Button2_Pressed, FALSE
+	setmetatile 5, 6, METATILE_TrickHousePuzzle_Door2_Shuttered, FALSE
 	return
 
 Route110_TrickHousePuzzle2_EventScript_PressButton3::
-	setmetatile 14, 5, METATILE_TrickHousePuzzle_Button_Pressed, FALSE
-	setmetatile 7, 15, METATILE_TrickHousePuzzle_Door_Shuttered, FALSE
+	setmetatile 14, 5, METATILE_TrickHousePuzzle_Button3_Pressed, FALSE
+	setmetatile 7, 15, METATILE_TrickHousePuzzle_Door3_Shuttered, FALSE
 	return
 
 Route110_TrickHousePuzzle2_EventScript_PressButton4::
-	setmetatile 7, 11, METATILE_TrickHousePuzzle_Button_Pressed, FALSE
-	setmetatile 14, 12, METATILE_TrickHousePuzzle_Door_Shuttered, FALSE
+	setmetatile 7, 11, METATILE_TrickHousePuzzle_Button4_Pressed, FALSE
+	setmetatile 14, 12, METATILE_TrickHousePuzzle_Door4_Shuttered, FALSE
 	return
 
 Route110_TrickHousePuzzle2_EventScript_Ted::

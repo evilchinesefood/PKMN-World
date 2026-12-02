@@ -308,14 +308,17 @@ GoldenrodCity_GameCorner_EventScript_VoltorbFlipTable::
 	msgbox GoldenrodCity_GameCorner_Text_VoltorbFlipWelcome, MSGBOX_DEFAULT
 	setvar VAR_TEMP_4, 0
 	setvar VAR_TEMP_7, 0
+@ The coin box is hidden whenever the script reaches the cap check or the menu. The menu shows it,
+@ and every way out of the menu hides it again, so showcoinsbox and hidecoinsbox stay paired.
 GoldenrodCity_GameCorner_EventScript_VoltorbFlipCheckCoinCap::
 	checkcoins VAR_RESULT
 	goto_if_lt VAR_RESULT, MAX_COINS, GoldenrodCity_GameCorner_EventScript_VoltorbFlipMenu
 	msgbox GoldenrodCity_GameCorner_Text_VoltorbFlipCoinCap, MSGBOX_DEFAULT
-	goto GoldenrodCity_GameCorner_EventScript_VoltorbFlipLeave
+	goto GoldenrodCity_GameCorner_EventScript_VoltorbFlipLeaveBoxHidden
 
 GoldenrodCity_GameCorner_EventScript_VoltorbFlipMenu::
 	showcoinsbox 1, 1
+GoldenrodCity_GameCorner_EventScript_VoltorbFlipMenuBoxShown::
 	copyvar VAR_TEMP_A, VAR_TEMP_4
 	addvar VAR_TEMP_A, 1
 	buffernumberstring STR_VAR_1, VAR_TEMP_A
@@ -325,16 +328,17 @@ GoldenrodCity_GameCorner_EventScript_VoltorbFlipMenu::
 	goto_if_eq VAR_RESULT, 0, GoldenrodCity_GameCorner_EventScript_VoltorbFlipPlay
 	goto_if_eq VAR_RESULT, 1, GoldenrodCity_GameCorner_EventScript_VoltorbFlipRules
 GoldenrodCity_GameCorner_EventScript_VoltorbFlipLeave::
-	setvar VAR_TEMP_4, 0
-	setvar VAR_TEMP_7, 0
 	closemessage
 	hidecoinsbox 0, 5
+GoldenrodCity_GameCorner_EventScript_VoltorbFlipLeaveBoxHidden::
+	setvar VAR_TEMP_4, 0
+	setvar VAR_TEMP_7, 0
 	releaseall
 	end
 
 GoldenrodCity_GameCorner_EventScript_VoltorbFlipRules::
 	call GoldenrodCity_GameCorner_EventScript_VoltorbFlipExplain
-	goto GoldenrodCity_GameCorner_EventScript_VoltorbFlipMenu
+	goto GoldenrodCity_GameCorner_EventScript_VoltorbFlipMenuBoxShown
 
 GoldenrodCity_GameCorner_EventScript_VoltorbFlipExplain::
 	msgbox GoldenrodCity_GameCorner_Text_VoltorbFlipHowToPlay, MSGBOX_DEFAULT
@@ -375,14 +379,31 @@ GoldenrodCity_GameCorner_EventScript_VoltorbFlipCashedOut::
 	call GoldenrodCity_GameCorner_EventScript_VoltorbFlipAnnounceDrop
 	goto GoldenrodCity_GameCorner_EventScript_VoltorbFlipCheckCoinCap
 
+@ The case holds MAX_COINS, so the winnings are trimmed to the room left before they are announced.
+@ The box shows the old total, then the new one while the message is still up.
 GoldenrodCity_GameCorner_EventScript_VoltorbFlipPayOut::
+	checkcoins VAR_TEMP_8
+	setvar VAR_TEMP_9, MAX_COINS
+	subvar VAR_TEMP_9, VAR_TEMP_8
 	showcoinsbox 1, 1
+	goto_if_gt VAR_TEMP_5, VAR_TEMP_9, GoldenrodCity_GameCorner_EventScript_VoltorbFlipPayOutTrimmed
 	buffernumberstring STR_VAR_1, VAR_TEMP_5
-	msgbox GoldenrodCity_GameCorner_Text_VoltorbFlipReceivedCoins, MSGBOX_DEFAULT
+	message GoldenrodCity_GameCorner_Text_VoltorbFlipReceivedCoins
+GoldenrodCity_GameCorner_EventScript_VoltorbFlipPayOutAdd::
+	waitmessage
 	addcoins VAR_TEMP_5
 	setvar VAR_TEMP_5, 0
 	updatecoinsbox 1, 1
+	waitbuttonpress
+	closemessage
+	hidecoinsbox 0, 5
 	return
+
+GoldenrodCity_GameCorner_EventScript_VoltorbFlipPayOutTrimmed::
+	copyvar VAR_TEMP_5, VAR_TEMP_9
+	buffernumberstring STR_VAR_1, VAR_TEMP_5
+	message GoldenrodCity_GameCorner_Text_VoltorbFlipReceivedCoinsFull
+	goto GoldenrodCity_GameCorner_EventScript_VoltorbFlipPayOutAdd
 
 GoldenrodCity_GameCorner_EventScript_VoltorbFlipAnnounceDrop::
 	goto_if_ge VAR_TEMP_4, VAR_TEMP_6, GoldenrodCity_GameCorner_EventScript_VoltorbFlipReturn
@@ -447,6 +468,10 @@ GoldenrodCity_GameCorner_Text_VoltorbFlipCleared:
 
 GoldenrodCity_GameCorner_Text_VoltorbFlipReceivedCoins:
 	.string "{PLAYER} received {STR_VAR_1} COIN(S)!$"
+
+GoldenrodCity_GameCorner_Text_VoltorbFlipReceivedCoinsFull:
+	.string "The COIN CASE can't hold them all!\n"
+	.string "{PLAYER} received {STR_VAR_1} COIN(S).$"
 
 GoldenrodCity_GameCorner_Text_VoltorbFlipLevelUp:
 	.string "The table moves up to Lv. {STR_VAR_1}.$"

@@ -1,5 +1,41 @@
 DewfordTown_Hall_MapScripts::
+	map_script MAP_SCRIPT_ON_LOAD, DewfordTown_Hall_OnLoad
 	.byte 0
+
+DewfordTown_Hall_OnLoad::
+	call DewfordTown_Hall_EventScript_HangPainting
+	end
+
+@ The canvas follows the same index that picks the painting's title below.
+DewfordTown_Hall_EventScript_HangPainting::
+	special GetDewfordHallPaintingNameIndex
+	switch VAR_RESULT
+	case 1, DewfordTown_Hall_EventScript_HangSmile
+	case 2, DewfordTown_Hall_EventScript_HangLast
+	case 6, DewfordTown_Hall_EventScript_HangLast
+	case 7, DewfordTown_Hall_EventScript_HangLast
+	case 3, DewfordTown_Hall_EventScript_HangBirth
+	goto DewfordTown_Hall_EventScript_HangScream
+
+DewfordTown_Hall_EventScript_HangScream::
+	setmetatile 7, 0, METATILE_GenericBuilding_HallPainting_Scream_Top, TRUE
+	setmetatile 7, 1, METATILE_GenericBuilding_HallPainting_Scream_Bottom, TRUE
+	return
+
+DewfordTown_Hall_EventScript_HangSmile::
+	setmetatile 7, 0, METATILE_GenericBuilding_HallPainting_Smile_Top, TRUE
+	setmetatile 7, 1, METATILE_GenericBuilding_HallPainting_Smile_Bottom, TRUE
+	return
+
+DewfordTown_Hall_EventScript_HangLast::
+	setmetatile 7, 0, METATILE_GenericBuilding_HallPainting_Last_Top, TRUE
+	setmetatile 7, 1, METATILE_GenericBuilding_HallPainting_Last_Bottom, TRUE
+	return
+
+DewfordTown_Hall_EventScript_HangBirth::
+	setmetatile 7, 0, METATILE_GenericBuilding_HallPainting_Birth_Top, TRUE
+	setmetatile 7, 1, METATILE_GenericBuilding_HallPainting_Birth_Bottom, TRUE
+	return
 
 DewfordTown_Hall_EventScript_Girl::
 	lock
@@ -83,6 +119,8 @@ DewfordTown_Hall_EventScript_Bookshelf::
 
 DewfordTown_Hall_EventScript_Painting::
 	lockall
+	call DewfordTown_Hall_EventScript_HangPainting
+	special DrawWholeMapView
 	call Common_EventScript_BufferTrendyPhrase
 	special GetDewfordHallPaintingNameIndex
 	switch VAR_RESULT

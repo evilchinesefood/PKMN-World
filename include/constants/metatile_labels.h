@@ -129,6 +129,11 @@
 #define METATILE_BuildingFrlg_PCOff  0x062
 #define METATILE_BuildingFrlg_PCOn   0x063
 
+// gTileset_Cave_Frlg
+#define METATILE_CaveFrlg_Rock                0x282
+#define METATILE_CaveFrlg_Rock_TinyMushrooms  0x32A
+#define METATILE_CaveFrlg_Rock_BigMushrooms   0x32B
+
 // gTileset_Cave_Ice
 #define METATILE_IcePath_FrozenBoulder                   0x33F
 

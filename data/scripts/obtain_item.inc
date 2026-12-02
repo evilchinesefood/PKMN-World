@@ -264,6 +264,7 @@ EventScript_PutHiddenItemInPocket::
 	hideitemdescription
 	special TryPutTreasureInvestigatorsOnAir
 	special SetHiddenItemFlag
+	special RefreshHarvestMarkers
 	callnative Script_UpdateDowseState
 	releaseall
 	end

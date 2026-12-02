@@ -4,5 +4,7 @@
 void IncrementRenewableHiddenItemStepCounter(void);
 void TryRegenerateRenewableHiddenItems(void);
 void SetAllRenewableItemFlags(void);
+bool32 UpdateHarvestMarkers(void);
+void RefreshHarvestMarkers(void);
 
 #endif // GUARD_RENEWABLE_HIDDEN_ITEMS_H

@@ -4,6 +4,7 @@
 #include "event_object_movement.h"
 #include "fieldmap.h"
 #include "regional_travel.h"
+#include "renewable_hidden_items.h"
 #include "fldeff.h"
 #include "fldeff_misc.h"
 #include "frontier_util.h"
@@ -140,6 +141,7 @@ void InitMap(void)
     InitMapLayoutData(&gMapHeader);
     SetOccupiedSecretBaseEntranceMetatiles(gMapHeader.events);
     RunOnLoadMapScript();
+    UpdateHarvestMarkers();
 }
 
 void InitMapFromSavedGame(void)
@@ -149,6 +151,7 @@ void InitMapFromSavedGame(void)
     SetOccupiedSecretBaseEntranceMetatiles(gMapHeader.events);
     LoadSavedMapView();
     RunOnLoadMapScript();
+    UpdateHarvestMarkers();
     UpdateTVScreensOnMap(gBackupMapLayout.width, gBackupMapLayout.height);
 }
 

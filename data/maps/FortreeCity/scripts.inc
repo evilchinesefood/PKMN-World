@@ -57,9 +57,36 @@ FortreeCity_EventScript_Kecleon::
 	faceplayer
 	checkitem ITEM_DEVON_SCOPE
 	goto_if_eq VAR_RESULT, TRUE, FortreeCity_EventScript_AskUseDevonScope
+	setvar VAR_0x8004, OBJ_EVENT_GFX_KECLEON_CAMO
+	special SetLastTalkedObjectGraphics
+	applymovement VAR_LAST_TALKED, FortreeCity_Movement_KecleonCamouflageSlips
+	waitmovement 0
 	msgbox FortreeCity_Text_SomethingUnseeable, MSGBOX_DEFAULT
+	closemessage
+	applymovement VAR_LAST_TALKED, FortreeCity_Movement_KecleonBlendsIn
+	waitmovement 0
+	setvar VAR_0x8004, OBJ_EVENT_GFX_KECLEON
+	special SetLastTalkedObjectGraphics
 	release
 	end
+
+@ Without the DEVON SCOPE only a leaf-colored outline and the red zigzag show, and only while the message is up.
+FortreeCity_Movement_KecleonCamouflageSlips:
+	face_player
+	set_visible
+	delay_4
+	set_invisible
+	delay_4
+	set_visible
+	step_end
+
+FortreeCity_Movement_KecleonBlendsIn:
+	set_invisible
+	delay_4
+	set_visible
+	delay_4
+	set_invisible
+	step_end
 
 FortreeCity_EventScript_AskUseDevonScope::
 	msgbox FortreeCity_Text_UnseeableUseDevonScope, MSGBOX_YESNO

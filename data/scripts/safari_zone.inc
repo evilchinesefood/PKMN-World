@@ -190,7 +190,8 @@ SafariZone_Text_PlacePokeblockOnFeeder:
 
 SafariZone_Text_PokeblockStillHere:
 	.string "The {STR_VAR_1} you left\n"
-	.string "before is still here.$"
+	.string "before is still here.\p"
+	.string "Steps remaining: {STR_VAR_2}$"
 
 SafariZone_Text_PokeblockWasPlaced:
 	.string "The {STR_VAR_1} was placed\n"

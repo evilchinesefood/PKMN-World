@@ -301,6 +301,12 @@ SHARED_STATE_OK = {
     # #576 gives the Ruins of Alph lab its own regenerator; Alph still reads Devon's pair once to
     # adopt a Johto fossil an older save left there. Before #576 lands, the two labs share them.
     "FLAG_RECEIVED_REVIVED_FOSSIL_MON": "Hoenn's Fossil Maniac only remarks that a fossil was revived somewhere",
+    # The habitat survey spans one forest per region by design (issue 742).
+    "FLAG_HABITAT_SURVEY_PETALBURG": "any ranger counts finished forests",
+    "FLAG_HABITAT_SURVEY_ILEX": "any ranger counts finished forests",
+    "FLAG_HABITAT_SURVEY_VIRIDIAN": "any ranger counts finished forests",
+    "FLAG_HABITAT_SURVEY_GREAT_BALL": "any ranger hands over the first-survey reward",
+    "FLAG_HABITAT_SURVEY_PRETTY_FLOWERS": "any ranger hands over the three-forest reward",
 }
 # Collisions that a pull request fixes but that may not have landed with this check. They are
 # printed, never failed; delete each entry once its fix is on master.

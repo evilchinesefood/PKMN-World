@@ -171,6 +171,11 @@ AzaleaTown_KurtsHouse_EventScript_Kurt_Level::
 @ never finishes a BALL he cannot hand over.
 AzaleaTown_KurtsHouse_EventScript_KurtMakeBall::
 	closemessage
+	bufferitemname STR_VAR_3, VAR_0x8009
+	special BufferBallAffinityTypes
+	msgbox KurtsHouse_Text_KurtBallAffinity, MSGBOX_YESNO
+	closemessage
+	goto_if_eq VAR_RESULT, NO, AzaleaTown_KurtsHouse_EventScript_Kurt2
 	bufferitemname STR_VAR_1, VAR_0x8008
 	checkitem VAR_0x8008, 5
 	goto_if_eq VAR_RESULT, FALSE, AzaleaTown_KurtsHouse_EventScript_DontHaveBerry
@@ -349,6 +354,12 @@ KurtsHouse_Text_KurtBallsFromApricorns:
 KurtsHouse_Text_KurtAskYouHaveAnApricorn:
 	.string "KURT: You have 5 BERRIES for me?\p"
 	.string "Fine! I'll turn them into BALLS.$"
+
+KurtsHouse_Text_KurtBallAffinity:
+	.string "KURT: The {STR_VAR_3} is also\n"
+	.string "good at catching these types.\p"
+	.string "{STR_VAR_2}.\p"
+	.string "Shall I make five?$"
 
 KurtsHouse_Text_KurtThatsALetdown:
 	.string "KURT: I don't see 5 {STR_VAR_1}s!$"

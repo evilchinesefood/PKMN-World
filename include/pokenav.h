@@ -209,6 +209,9 @@ enum
     MC_HEADER_GLACIA,
     MC_HEADER_DRAKE,
     MC_HEADER_WALLACE,
+    MC_HEADER_JOEY,
+    MC_HEADER_WADE,
+    MC_HEADER_LIZ,
     MC_HEADER_COUNT
 };
 
@@ -347,6 +350,7 @@ void PokenavList_ReshowListFromCheckPage(void);
 
 // pokenav_match_call_data.c
 bool32 MatchCall_HasCheckPage(u32 idx);
+bool32 MatchCall_IsContactWaiting(u32 idx);
 mapsec_u8_t MatchCall_GetMapSec(u32 idx);
 bool32 MatchCall_HasRematchId(u32 idx);
 bool32 MatchCall_GetEnabled(u32 idx);

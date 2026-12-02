@@ -93,4 +93,8 @@
 #define VAR_RADIO_TOWER_POKELOT_PRIZE_ITEM   VAR_JOHTO_SLICE(0x60)
 #define VAR_RADIO_TOWER_POKELOT_PRIZE_PLACE  VAR_JOHTO_SLICE(0x61)
 
+// === Mom's savings account: a 20-bit balance, shared by every region ===
+#define VAR_MOM_SAVINGS_LO             VAR_JOHTO_SLICE(0x62)
+#define VAR_MOM_SAVINGS_HI             VAR_JOHTO_SLICE(0x63)
+
 #endif // GUARD_CONSTANTS_JOHTO_VARS_H

@@ -1575,9 +1575,9 @@
 #define FLAG_DAILY_CONTEST_LOBBY_RECEIVED_BERRY     (DAILY_FLAGS_START + 0x1)
 #define FLAG_DAILY_SECRET_BASE                      (DAILY_FLAGS_START + 0x2)
 #define FLAG_DAILY_RADIO_TOWER_PICKED_LOTO_TICKET   (DAILY_FLAGS_START + 0x3)  // Goldenrod; Lilycove uses FLAG_DAILY_PICKED_LOTO_TICKET
-#define FLAG_UNUSED_0x924                           (DAILY_FLAGS_START + 0x4)  // Unused Flag
-#define FLAG_UNUSED_0x925                           (DAILY_FLAGS_START + 0x5)  // Unused Flag
-#define FLAG_UNUSED_0x926                           (DAILY_FLAGS_START + 0x6)  // Unused Flag
+#define FLAG_DAILY_CONTACT_JOEY_BATTLED             (DAILY_FLAGS_START + 0x4)  // Route 30; set when he has had today's rematch
+#define FLAG_DAILY_CONTACT_WADE_GAVE_BERRY          (DAILY_FLAGS_START + 0x5)  // Route 31; set when today's Berry is handed over
+#define FLAG_DAILY_CONTACT_LIZ_BATTLED              (DAILY_FLAGS_START + 0x6)  // Route 32; set when she has had today's rematch
 #define FLAG_UNUSED_0x927                           (DAILY_FLAGS_START + 0x7)  // Unused Flag
 #define FLAG_UNUSED_0x928                           (DAILY_FLAGS_START + 0x8)  // Unused Flag
 #define FLAG_UNUSED_0x929                           (DAILY_FLAGS_START + 0x9)  // Unused Flag

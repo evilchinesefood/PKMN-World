@@ -61,7 +61,7 @@
 #define FLAG_HABITAT_SURVEY_VIRIDIAN 0x2B // Viridian Forest habitat survey complete. Was FLAG_UNUSED_0x02B.
 #define FLAG_HABITAT_SURVEY_GREAT_BALL 0x2C // Great Ball for the first finished habitat survey was received. Was FLAG_UNUSED_0x02C.
 #define FLAG_HABITAT_SURVEY_PRETTY_FLOWERS 0x2D // Pretty Flowers for all three habitat surveys were received. Was FLAG_UNUSED_0x02D.
-#define FLAG_UNUSED_0x02E    0x2E // Unused Flag
+#define FLAG_MAUVILLE_HARBOR_MAIL_DELIVERED 0x2E // The Mauville trade house took the HARBOR MAIL and shows it on the table. Was FLAG_UNUSED_0x02E.
 #define FLAG_UNUSED_0x02F    0x2F // Unused Flag
 #define FLAG_UNUSED_0x030    0x30 // Unused Flag
 #define FLAG_UNUSED_0x031    0x31 // Unused Flag

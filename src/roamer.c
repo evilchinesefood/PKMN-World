@@ -5,6 +5,11 @@
 #include "pokedex.h"
 #include "random.h"
 #include "roamer.h"
+#include "event_object_movement.h"
+#include "field_effect.h"
+#include "global.fieldmap.h"
+#include "sound.h"
+#include "constants/field_effects.h"
 
 // Region-merge: the roamer can be in ANY map group. Its region is derived from its
 // species — the three Johto legendary beasts (Entei/Raikou/Suicune) roam the Johto
@@ -456,6 +461,40 @@ bool8 IsRoamerAt(u32 roamerIndex, u8 mapGroup, u8 mapNum)
         return TRUE;
     else
         return FALSE;
+}
+
+static EWRAM_DATA u16 sRoamerArrivalCueSpecies = SPECIES_NONE;
+
+// Call after the roamers have moved for a map load. Reads their locations only.
+void QueueRoamerArrivalCue(void)
+{
+    sRoamerArrivalCueSpecies = SPECIES_NONE;
+    for (u32 i = 0; i < ROAMER_COUNT; i++)
+    {
+        if (IsRoamerAt(i, gSaveBlock1Ptr->location.mapGroup, gSaveBlock1Ptr->location.mapNum))
+        {
+            sRoamerArrivalCueSpecies = ROAMER(i)->species;
+            return;
+        }
+    }
+}
+
+// Runs once the player can move on the new map: the roamer's cry and a "?" above the player.
+void TryPlayRoamerArrivalCue(void)
+{
+    struct ObjectEvent *player;
+
+    if (sRoamerArrivalCueSpecies == SPECIES_NONE)
+        return;
+
+    player = &gObjectEvents[gPlayerAvatar.objectEventId];
+    gFieldEffectArguments[0] = player->localId;
+    gFieldEffectArguments[1] = player->mapNum;
+    gFieldEffectArguments[2] = player->mapGroup;
+    gFieldEffectArguments[7] = -1;
+    FieldEffectStart(FLDEFF_QUESTION_MARK_ICON);
+    PlayCry_Normal(sRoamerArrivalCueSpecies, 0);
+    sRoamerArrivalCueSpecies = SPECIES_NONE;
 }
 
 void CreateRoamerMonInstance(u32 roamerIndex)

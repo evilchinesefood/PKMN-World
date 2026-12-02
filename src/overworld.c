@@ -963,6 +963,7 @@ void LoadMapFromCameraTransition(u8 mapGroup, u8 mapNum)
     InitSecondaryTilesetAnimation();
     UpdateLocationHistoryForRoamer();
     MoveAllRoamers();
+    QueueRoamerArrivalCue();
     DoCurrentWeather();
     ResetFieldTasksArgs();
     RunOnResumeMapScript();
@@ -1031,6 +1032,7 @@ static void LoadMapFromWarp(bool32 a1)
     RegionalTravel_RecordCenterEntry();
     UpdateLocationHistoryForRoamer();
     MoveAllRoamersToOtherLocationSets();
+    QueueRoamerArrivalCue();
     gChainFishingDexNavStreak = 0;
     if (gMapHeader.mapLayoutId == LAYOUT_BATTLE_FRONTIER_BATTLE_PYRAMID_FLOOR)
         InitBattlePyramidMap(FALSE);
@@ -1892,6 +1894,7 @@ static void DoCB1_Overworld(u16 newKeys, u16 heldKeys)
     CancelSignPostMessageBox(&inputStruct);
     if (!ArePlayerFieldControlsLocked())
     {
+        TryPlayRoamerArrivalCue();
         if (ProcessPlayerFieldInput(&inputStruct) == 1)
         {
             LockPlayerFieldControls();

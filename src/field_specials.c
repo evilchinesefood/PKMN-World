@@ -5950,3 +5950,9 @@ bool8 CheckAddCoins(void)
     else
         return TRUE;
 }
+
+// Swaps the graphics of the object the player last talked to. VAR_0x8004 holds the new graphics id.
+void SetLastTalkedObjectGraphics(void)
+{
+    ObjectEventSetGraphicsIdByLocalIdAndMap(gSpecialVar_LastTalked, gSaveBlock1Ptr->location.mapNum, gSaveBlock1Ptr->location.mapGroup, gSpecialVar_0x8004);
+}

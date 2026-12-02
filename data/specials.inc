@@ -708,3 +708,4 @@ gSpecials::
 	def_special KeepBugContestLead
 	def_special DrawSpaceCenterLaunchTally
 	def_special GetSafariZoneStepsRemaining
+	def_special SetLastTalkedObjectGraphics

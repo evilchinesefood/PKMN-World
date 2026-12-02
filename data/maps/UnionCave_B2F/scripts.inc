@@ -33,7 +33,10 @@ UnionCave_B2F_EventScript_Lapras::
 	faceplayer
 	playmoncry SPECIES_LAPRAS, CRY_MODE_ENCOUNTER
 	waitmoncry
+	msgbox UnionCave_B2F_Text_LaprasVictoryCatch, MSGBOX_DEFAULT
+	closemessage
 	setwildbattle SPECIES_LAPRAS, 20
+	setflag B_FLAG_VICTORY_CATCH
 	dowildbattle
 	specialvar VAR_RESULT, GetBattleOutcome
 	goto_if_eq VAR_RESULT, B_OUTCOME_RAN, UnionCave_B2F_EventScript_LaprasRan
@@ -71,6 +74,13 @@ UnionCave_B2F_EventScript_Item_HyperPotion::
 UnionCave_B2F_EventScript_Item_MaxRevive::
 	finditem ITEM_MAX_REVIVE
 	end
+
+UnionCave_B2F_Text_LaprasVictoryCatch:
+	.string "The LAPRAS is watching you proudly.\p"
+	.string "It won't go into a POKé BALL unless\n"
+	.string "you beat it in battle first.\p"
+	.string "Win, and you can throw one BALL\n"
+	.string "that is sure to catch it.$"
 
 UnionCave_B2F_Text_CooltrainermNickSeen:
 	.string "There are two kinds of people.\p"

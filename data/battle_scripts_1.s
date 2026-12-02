@@ -6379,3 +6379,30 @@ BattleScript_SilphScopeUnveiled::
 	printstring STRINGID_GHOSTWASMAROWAK
 	waitmessage B_WAIT_TIME_LONG
 	end2
+
+@ Runs in place of the faint while B_FLAG_VICTORY_CATCH is set. Every path that does not catch ends in
+@ endvictorycatch, which lets the faint that called this go ahead.
+BattleScript_VictoryCatch::
+	jumpifcantvictorycatch BattleScript_VictoryCatchNoBalls, BattleScript_VictoryCatchNoRoom
+	printstring STRINGID_VICTORYCATCH
+	setbyte gBattleCommunication, 0
+	yesnobox
+	jumpifbyte CMP_NOT_EQUAL, gBattleCommunication + 1, 0, BattleScript_VictoryCatchEnd
+	catchaftervictory
+BattleScript_VictoryCatchEnd:
+	endvictorycatch
+	return
+
+BattleScript_VictoryCatchNoBalls:
+	printstring STRINGID_VICTORYCATCHNOBALLS
+	waitmessage B_WAIT_TIME_LONG
+	goto BattleScript_VictoryCatchEnd
+
+BattleScript_VictoryCatchNoRoom:
+	printstring STRINGID_VICTORYCATCHNOROOM
+	waitmessage B_WAIT_TIME_LONG
+	goto BattleScript_VictoryCatchEnd
+
+BattleScript_VictoryCatchThrow::
+	printstring STRINGID_PLAYERUSEDITEM
+	handleballthrow

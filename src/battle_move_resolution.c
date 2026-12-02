@@ -2920,6 +2920,15 @@ static enum MoveEndResult MoveEndFaintBlock(struct BattleCalcValues *cv)
 
             gBattleStruct->eventState.moveEndBlock++;
             break;
+        case FAINT_BLOCK_VICTORY_CATCH:
+            if (ShouldOfferVictoryCatch(cv->battlerDef))
+            {
+                gBattleScripting.battler = cv->battlerDef;
+                BattleScriptCall(BattleScript_VictoryCatch);
+                result = MOVEEND_RESULT_RUN_SCRIPT;
+            }
+            gBattleStruct->eventState.moveEndBlock++;
+            break;
         case FAINT_BLOCK_END_NEUTRALIZING_GAS:
             if (gBattleMons[cv->battlerDef].volatiles.neutralizingGas)
             {

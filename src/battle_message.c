@@ -903,6 +903,9 @@ const u8 *const gBattleStringsTable[STRINGID_COUNT] =
     [STRINGID_LIGHTSCREENWOREOFF]                   = COMPOUND_STRING("{B_DEF_TEAM1} team's Light Screen wore off!"),
     [STRINGID_AURORAVEILWOREOFF]                    = COMPOUND_STRING("{B_DEF_TEAM1} team's Aurora Veil wore off!"),
     [STRINGID_STICKYWEBDISAPPEAREDFROMYOU]          = COMPOUND_STRING("The sticky web has disappeared from the ground around you!"),
+    [STRINGID_VICTORYCATCH]                         = COMPOUND_STRING("{B_DEF_NAME_WITH_PREFIX} can't fight back!\nThrow a Poké Ball?"),
+    [STRINGID_VICTORYCATCHNOBALLS]                  = COMPOUND_STRING("You have no Poké Balls to throw!\p"),
+    [STRINGID_VICTORYCATCHNOROOM]                   = COMPOUND_STRING("There's no room for another Pokémon!\p"),
 };
 
 const u16 gTrainerUsedItemStringIds[] =

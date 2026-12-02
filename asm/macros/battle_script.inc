@@ -2115,3 +2115,17 @@
 	.macro trywakebattlersuproar
 	callnative BS_TryWakeBattlersUproar
 	.endm
+
+	.macro jumpifcantvictorycatch noBallsInstr:req, noRoomInstr:req
+	callnative BS_JumpIfCantVictoryCatch
+	.4byte \noBallsInstr
+	.4byte \noRoomInstr
+	.endm
+
+	.macro catchaftervictory
+	callnative BS_CatchAfterVictory
+	.endm
+
+	.macro endvictorycatch
+	callnative BS_EndVictoryCatch
+	.endm

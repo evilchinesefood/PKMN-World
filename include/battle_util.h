@@ -421,5 +421,7 @@ bool32 BattlerJustSwitchedIn(enum BattlerId battler);
 bool32 IsBattlersFirstTurn(enum BattlerId battler);
 struct PartyState *GetBattlerPartyState(enum BattlerId battler);
 void SetValuesOnFaint(enum BattlerId battler);
+bool32 IsVictoryCatch(void);
+bool32 ShouldOfferVictoryCatch(enum BattlerId battler);
 
 #endif // GUARD_BATTLE_UTIL_H

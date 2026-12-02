@@ -272,6 +272,7 @@ SHARED_STATE_OK = {
     "FLAG_FOUGHT_MEWTWO": "Johto's Hall of Fame respawns Mewtwo",
     "FLAG_HIDE_ROUTE25_SUICUNE": "#102: Johto's post-game Suicune stands on Kanto's Route 25",
     "FLAG_FOUGHT_SUICUNE": "#102: Johto's post-game Suicune stands on Kanto's Route 25",
+    "FLAG_CAUGHT_CELEBI": "#750: Kanto's Viridian Forest only reads it, to unlock the Spiky-eared Pichu chase",
     # Event islands: one ferry network; Hoenn and Kanto harbors sail to the same islands.
     "FLAG_ENABLE_SHIP_SOUTHERN_ISLAND": "hub ticket desk enables the shared event-island ferries",
     "FLAG_ENABLE_SHIP_BIRTH_ISLAND": "hub ticket desk enables the shared event-island ferries",

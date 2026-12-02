@@ -4,7 +4,118 @@ ViridianForest_Frlg_MapScripts::
 
 ViridianForest_OnTransition::
 	setworldmapflag FLAG_WORLD_MAP_VIRIDIAN_FOREST
+	call ViridianForest_EventScript_PlacePichu
 	end
+
+@ Spiky-eared Pichu chase. It appears once the shrine Celebi has been caught and leads the
+@ player from the sand by the south gate, to the sand in the middle, to the northern flowers.
+ViridianForest_EventScript_PlacePichu::
+	setflag FLAG_TEMP_1
+	goto_if_unset FLAG_CAUGHT_CELEBI, ViridianForest_EventScript_PichuReturn
+	goto_if_ge VAR_VIRIDIAN_FOREST_PICHU_CHASE, 3, ViridianForest_EventScript_PichuReturn
+	clearflag FLAG_TEMP_1
+	call_if_eq VAR_VIRIDIAN_FOREST_PICHU_CHASE, 0, ViridianForest_EventScript_PichuAtSouthSand
+	call_if_eq VAR_VIRIDIAN_FOREST_PICHU_CHASE, 1, ViridianForest_EventScript_PichuAtMiddleSand
+	call_if_eq VAR_VIRIDIAN_FOREST_PICHU_CHASE, 2, ViridianForest_EventScript_PichuAtFlowers
+ViridianForest_EventScript_PichuReturn::
+	return
+
+ViridianForest_EventScript_PichuAtSouthSand::
+	setobjectxyperm LOCALID_VIRIDIAN_FOREST_PICHU, 20, 59
+	return
+
+ViridianForest_EventScript_PichuAtMiddleSand::
+	setobjectxyperm LOCALID_VIRIDIAN_FOREST_PICHU, 27, 24
+	return
+
+ViridianForest_EventScript_PichuAtFlowers::
+	setobjectxyperm LOCALID_VIRIDIAN_FOREST_PICHU, 40, 5
+	return
+
+ViridianForest_EventScript_SpikyEaredPichu::
+	lock
+	faceplayer
+	goto_if_eq VAR_VIRIDIAN_FOREST_PICHU_CHASE, 2, ViridianForest_EventScript_PichuBattle
+	playmoncry SPECIES_PICHU_SPIKY_EARED, CRY_MODE_NORMAL
+	call_if_eq VAR_VIRIDIAN_FOREST_PICHU_CHASE, 0, ViridianForest_EventScript_PichuFirstHint
+	call_if_eq VAR_VIRIDIAN_FOREST_PICHU_CHASE, 1, ViridianForest_EventScript_PichuSecondHint
+	waitmoncry
+	closemessage
+	applymovement LOCALID_VIRIDIAN_FOREST_PICHU, ViridianForest_Movement_PichuHop
+	waitmovement 0
+	playse SE_FLEE
+	removeobject LOCALID_VIRIDIAN_FOREST_PICHU
+	addvar VAR_VIRIDIAN_FOREST_PICHU_CHASE, 1
+	call ViridianForest_EventScript_PlacePichu
+	addobject LOCALID_VIRIDIAN_FOREST_PICHU
+	release
+	end
+
+ViridianForest_EventScript_PichuFirstHint::
+	msgbox ViridianForest_Text_PichuFirstHint, MSGBOX_DEFAULT
+	return
+
+ViridianForest_EventScript_PichuSecondHint::
+	msgbox ViridianForest_Text_PichuSecondHint, MSGBOX_DEFAULT
+	return
+
+ViridianForest_EventScript_PichuBattle::
+	playmoncry SPECIES_PICHU_SPIKY_EARED, CRY_MODE_ENCOUNTER
+	msgbox ViridianForest_Text_PichuWantsToPlay, MSGBOX_DEFAULT
+	waitmoncry
+	closemessage
+	setwildbattle SPECIES_PICHU_SPIKY_EARED, 35
+	dowildbattle
+	specialvar VAR_RESULT, GetBattleOutcome
+	goto_if_eq VAR_RESULT, B_OUTCOME_RAN, ViridianForest_EventScript_PichuStays
+	goto_if_eq VAR_RESULT, B_OUTCOME_PLAYER_TELEPORTED, ViridianForest_EventScript_PichuStays
+	call_if_eq VAR_RESULT, B_OUTCOME_CAUGHT, ViridianForest_EventScript_PichuCaught
+	fadescreenswapbuffers FADE_TO_BLACK
+	removeobject LOCALID_VIRIDIAN_FOREST_PICHU
+	fadescreenswapbuffers FADE_FROM_BLACK
+	call_if_ne VAR_VIRIDIAN_FOREST_PICHU_CHASE, 3, ViridianForest_EventScript_PichuRanHome
+	release
+	end
+
+ViridianForest_EventScript_PichuStays::
+	release
+	end
+
+ViridianForest_EventScript_PichuCaught::
+	setvar VAR_VIRIDIAN_FOREST_PICHU_CHASE, 3
+	return
+
+ViridianForest_EventScript_PichuRanHome::
+	msgbox ViridianForest_Text_PichuRanHome, MSGBOX_DEFAULT
+	return
+
+ViridianForest_Movement_PichuHop:
+	jump_in_place_down
+	jump_in_place_down
+	step_end
+
+ViridianForest_Text_PichuFirstHint:
+	.string "A PICHU with a spiky ear is\n"
+	.string "peeking at you!\p"
+	.string "It giggled and scampered off\n"
+	.string "toward the sand in the middle\l"
+	.string "of the forest!$"
+
+ViridianForest_Text_PichuSecondHint:
+	.string "The spiky-eared PICHU giggled\n"
+	.string "again!\p"
+	.string "It dashed off toward the flowers\n"
+	.string "at the north end of the forest!$"
+
+ViridianForest_Text_PichuWantsToPlay:
+	.string "PICHU: Pi! Pichu!\p"
+	.string "It stopped running.\n"
+	.string "It wants to play with you!$"
+
+ViridianForest_Text_PichuRanHome:
+	.string "The spiky-eared PICHU slipped away.\p"
+	.string "It may come back to play among\n"
+	.string "these flowers.$"
 
 ViridianForest_EventScript_Youngster::
 	msgbox ViridianForest_Text_FriendsItchingToBattle, MSGBOX_NPC

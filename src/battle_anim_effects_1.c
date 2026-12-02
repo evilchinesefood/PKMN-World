@@ -6,6 +6,7 @@
 #include "decompress.h"
 #include "gpu_regs.h"
 #include "graphics.h"
+#include "item_icon.h"
 #include "main.h"
 #include "math_util.h"
 #include "palette.h"
@@ -4372,6 +4373,37 @@ static void AnimKnockOffItem(struct Sprite *sprite)
     }
 }
 
+// Shows the icon of the held item that was just removed (gLastUsedItem) and hands it to the given bag callback.
+// The icon's tiles and palette are released at once. The sprite keeps drawing them until the animation ends.
+static void StartHeldItemIconAnim(u8 taskId, SpriteCallback callback)
+{
+    u8 iconSpriteId = AddItemIconSprite(ANIM_TAG_ITEM_BAG, ANIM_TAG_ITEM_BAG, gLastUsedItem);
+
+    if (iconSpriteId != MAX_SPRITES)
+    {
+        struct Sprite *sprite = &gSprites[iconSpriteId];
+
+        sprite->x = GetBattlerSpriteCoord(gBattleAnimTarget, BATTLER_COORD_X);
+        sprite->y = GetBattlerSpriteCoord(gBattleAnimTarget, BATTLER_COORD_Y) + (GetBattlerSpriteCoordAttr(gBattleAnimTarget, BATTLER_COORD_ATTR_HEIGHT) / 2);
+        sprite->oam.priority = 2;
+        sprite->oam.affineMode = ST_OAM_AFFINE_NORMAL;
+        sprite->affineAnims = gFallingBagAffineAnimTable;
+        sprite->callback = callback;
+        CalcCenterToCornerVec(sprite, sprite->oam.shape, sprite->oam.size, sprite->oam.affineMode);
+        InitSpriteAffineAnim(sprite);
+        gAnimVisualTaskCount++;
+    }
+
+    FreeSpriteTilesByTag(ANIM_TAG_ITEM_BAG);
+    FreeSpritePaletteByTag(ANIM_TAG_ITEM_BAG);
+    DestroyAnimVisualTask(taskId);
+}
+
+void AnimTask_KnockOffItem(u8 taskId)
+{
+    StartHeldItemIconAnim(taskId, AnimKnockOffItem);
+}
+
 // Animates a heal particle upward.
 static void AnimPresentHealParticle(struct Sprite *sprite)
 {
@@ -4438,6 +4470,14 @@ static void AnimItemSteal_Step3(struct Sprite *sprite)
         sprite->callback = AnimItemSteal_Step2;
         PlaySE12WithPanning(SE_M_BUBBLE2, BattleAnimAdjustPanning(SOUND_PAN_ATTACKER));
     }
+}
+
+void AnimTask_StealItem(u8 taskId)
+{
+    // AnimItemSteal places the sprite with these offsets, as the old bag sprite's script arguments did
+    gBattleAnimArgs[0] = 0;
+    gBattleAnimArgs[1] = -5;
+    StartHeldItemIconAnim(taskId, AnimItemSteal);
 }
 
 // Moves a bag in a circular motion.

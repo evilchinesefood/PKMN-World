@@ -56,11 +56,11 @@
 #define FLAG_ROUTE6_SECOND_CHERI_INITIALIZED 0x26
 #define FLAG_ROUTE25_SECOND_SITRUS_INITIALIZED 0x27
 #define FLAG_COPYCAT_KEPT_CLEFAIRY_DOLL 0x28 // Copycat taught MIMIC for a POKé DOLL and keeps it on her shelf. Was FLAG_UNUSED_0x028.
-#define FLAG_UNUSED_0x029    0x29 // Unused Flag
-#define FLAG_UNUSED_0x02A    0x2A // Unused Flag
-#define FLAG_UNUSED_0x02B    0x2B // Unused Flag
-#define FLAG_UNUSED_0x02C    0x2C // Unused Flag
-#define FLAG_UNUSED_0x02D    0x2D // Unused Flag
+#define FLAG_HABITAT_SURVEY_PETALBURG 0x29 // Petalburg Woods habitat survey complete. Was FLAG_UNUSED_0x029.
+#define FLAG_HABITAT_SURVEY_ILEX 0x2A // Ilex Forest habitat survey complete. Was FLAG_UNUSED_0x02A.
+#define FLAG_HABITAT_SURVEY_VIRIDIAN 0x2B // Viridian Forest habitat survey complete. Was FLAG_UNUSED_0x02B.
+#define FLAG_HABITAT_SURVEY_GREAT_BALL 0x2C // Great Ball for the first finished habitat survey was received. Was FLAG_UNUSED_0x02C.
+#define FLAG_HABITAT_SURVEY_PRETTY_FLOWERS 0x2D // Pretty Flowers for all three habitat surveys were received. Was FLAG_UNUSED_0x02D.
 #define FLAG_UNUSED_0x02E    0x2E // Unused Flag
 #define FLAG_UNUSED_0x02F    0x2F // Unused Flag
 #define FLAG_UNUSED_0x030    0x30 // Unused Flag

@@ -1,11 +1,33 @@
+@ VAR_SHUCKIE: 0 = Kirk still has SHUCKIE, 1 = on loan, 3 = handed back, 4 = the player kept it
 CianwoodHouse3_MapScripts::
+	map_script MAP_SCRIPT_ON_TRANSITION, CianwoodHouse3_OnTransition
 	.byte 0
+
+CianwoodHouse3_OnTransition::
+	@ SHUCKIE is at Kirk's side only while Kirk really has it
+	call_if_eq VAR_SHUCKIE, 1, CianwoodHouse3_EventScript_HideShuckie
+	call_if_eq VAR_SHUCKIE, 4, CianwoodHouse3_EventScript_HideShuckie
+	end
+
+CianwoodHouse3_EventScript_HideShuckie::
+	setflag FLAG_TEMP_1
+	return
+
+CianwoodCity_EventScript_Shuckie::
+	lock
+	faceplayer
+	waitse
+	playmoncry SPECIES_SHUCKLE, CRY_MODE_NORMAL
+	msgbox CianwoodCity_Text_Shuckie, MSGBOX_DEFAULT
+	waitmoncry
+	release
+	end
 
 CianwoodCity_EventScript_Kirk::
 	lock
 	faceplayer
 	goto_if_eq VAR_SHUCKIE, 1, CianwoodCity_EventScript_KirkGivenShuckie
-	goto_if_eq VAR_SHUCKIE, 3, CianwoodCity_EventScript_KirkReturnedShuckie
+	goto_if_ge VAR_SHUCKIE, 3, CianwoodCity_EventScript_KirkReturnedShuckie
 	msgbox CianwoodCity_Text_ManiacAskShuckle, MSGBOX_YESNO
 	goto_if_eq VAR_RESULT, FALSE, CianwoodCity_EventScript_KirkDeclined
 
@@ -15,6 +37,7 @@ CianwoodCity_EventScript_Kirk::
 	givenamedmon 2
 	goto_if_eq VAR_RESULT, MON_CANT_GIVE, Common_EventScript_NoRoomInPartyForPokemon
 	call Common_EventScript_ReceivedNamedGiftMon
+	removeobject LOCALID_CIANWOOD_SHUCKIE
 
 	setvar VAR_SHUCKIE, 1
 	release
@@ -48,6 +71,8 @@ CianwoodCity_EventScript_KirkReturnShuckie::
 	callnative UpdateFollowingPokemon
 	msgbox CianwoodCity_Text_ManiacReturnedMon, MSGBOX_DEFAULT
 	waitse
+	clearflag FLAG_TEMP_1
+	addobject LOCALID_CIANWOOD_SHUCKIE
 	msgbox CianwoodCity_Text_ManiacThankYou, MSGBOX_DEFAULT
 	setvar VAR_SHUCKIE, 3
 	release
@@ -68,7 +93,7 @@ CianwoodCity_EventScript_KirkNotRight::
 CianwoodCity_EventScript_KirkKeepShuckie::
 	msgbox CianwoodCity_Text_ManiacShuckleLikesYou, MSGBOX_DEFAULT
 	closemessage
-	setvar VAR_SHUCKIE, 3
+	setvar VAR_SHUCKIE, 4
 	release
 	end
 
@@ -77,6 +102,9 @@ CianwoodCity_EventScript_KirkReturnedShuckie::
 	closemessage
 	release
 	end
+
+CianwoodCity_Text_Shuckie:
+	.string "SHUCKIE: Shuckuku!$"
 
 CianwoodCity_Text_ManiacAskShuckle:
 	.string "I, I'm in shock!\p"

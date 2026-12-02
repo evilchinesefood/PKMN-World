@@ -613,6 +613,7 @@ struct SaveBlock2
              u16 optionsNicknames:1; // QoL #8: catch/hatch nickname prompt, OPTIONS_NICKNAMES_[ON/OFF]
              u16 optionsEncounterRate:2; // OPTIONS_RATE_*
              u16 optionsMoneyLoss:2; // OPTIONS_RATE_*
+             u16 optionsAreaMusic:1; // 0 = bike and Surf play the riding themes, 1 = they keep the area's music
     /*0x18*/ struct Pokedex pokedex; // Region merge: ONE global National Dex shared across all regions (not per-region); area screen is region-aware for display only.
     /*0x90*/ u8 currentRegion;      // enum Region; PERSISTED active-campaign region (0 = REGION_NONE
                                     // until the first gate-cross). Mirrored at runtime by gCurrentRegion

@@ -116,6 +116,7 @@ static void SetDefaultOptions(void)
     gSaveBlock2Ptr->optionsEncounterRate = OPTIONS_RATE_1X;
     gSaveBlock2Ptr->optionsMoneyLoss = OPTIONS_RATE_1X;
     gSaveBlock2Ptr->optionsNicknames = OPTIONS_NICKNAMES_ON;
+    gSaveBlock2Ptr->optionsAreaMusic = FALSE;
     gSaveBlock2Ptr->regionMapZoom = FALSE;
 }
 

@@ -5589,9 +5589,7 @@ void ForcePlayerOntoBike(void)
 
     if (gPlayerAvatar.flags & PLAYER_AVATAR_FLAG_ON_FOOT)
         SetPlayerAvatarTransitionFlags(machOnly ? PLAYER_AVATAR_FLAG_MACH_BIKE : PLAYER_AVATAR_FLAG_ACRO_BIKE);
-    // Same Kanto-only gate as bike.c's ForcePlayerOntoBike path (issue #173).
-    Overworld_SetSavedMusic((GetCurrentRegion() == REGION_KANTO) ? MUS_RG_CYCLING : (GetCurrentRegion() == REGION_JOHTO) ? MUS_HG_CYCLING : MUS_CYCLING);
-    Overworld_ChangeMusicTo((GetCurrentRegion() == REGION_KANTO) ? MUS_RG_CYCLING : (GetCurrentRegion() == REGION_JOHTO) ? MUS_HG_CYCLING : MUS_CYCLING);
+    Overworld_PlayBikeMusic();
 }
 
 bool8 IsPlayerNotInTrainerTowerLobby(void)

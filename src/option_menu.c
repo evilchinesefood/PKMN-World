@@ -8,6 +8,7 @@
 #include "list_menu.h"
 #include "main.h"
 #include "menu.h"
+#include "overworld.h"
 #include "palette.h"
 #include "scanline_effect.h"
 #include "sprite.h"
@@ -31,6 +32,7 @@
 #define tAutoRun data[9]
 #define tAutosave data[10]
 #define tRunShortcut data[11]
+#define tAreaMusic data[12]
 #define tExpMult data[13]
 #define tCatchMult data[14]
 #define tNicknames data[15]
@@ -46,6 +48,7 @@ enum
     MENUITEM_AUTORUN,
     MENUITEM_AUTOSAVE,
     MENUITEM_RUNSHORTCUT,
+    MENUITEM_RIDEMUSIC,
     MENUITEM_NICKNAMES,
     MENUITEM_EXPMULT,
     MENUITEM_CATCHMULT,
@@ -86,6 +89,8 @@ static u8 Autosave_ProcessInput(u8 selection);
 static void Autosave_DrawChoices(u8 selection, s16 scrollOffset);
 static u8 RunShortcut_ProcessInput(u8 selection);
 static void RunShortcut_DrawChoices(u8 selection, s16 scrollOffset);
+static u8 RideMusic_ProcessInput(u8 selection);
+static void RideMusic_DrawChoices(u8 selection, s16 scrollOffset);
 static u8 Rate_ProcessInput(u8 selection, const u8 *savedByColumn);
 static void Rate_DrawChoices(u8 menuItem, u8 selection, const u8 *savedByColumn, s16 scrollOffset);
 static u8 Nicknames_ProcessInput(u8 selection);
@@ -114,6 +119,8 @@ static const u8 gText_ButtonTypeLR[]       = _("{COLOR GREEN}{SHADOW LIGHT_GREEN
 static const u8 gText_ButtonTypeLEqualsA[] = _("{COLOR GREEN}{SHADOW LIGHT_GREEN}L=A");
 static const u8 gText_RunShortcutCursor[]  = _("{COLOR GREEN}{SHADOW LIGHT_GREEN}Cursor");
 static const u8 gText_RunShortcutInstant[] = _("{COLOR GREEN}{SHADOW LIGHT_GREEN}Instant");
+static const u8 gText_RideMusicTheme[]    = _("{COLOR GREEN}{SHADOW LIGHT_GREEN}Theme");
+static const u8 gText_RideMusicArea[]     = _("{COLOR GREEN}{SHADOW LIGHT_GREEN}Area");
 static const u8 gText_Mult0_5x[]           = _("{COLOR GREEN}{SHADOW LIGHT_GREEN}0.5x");
 static const u8 gText_Mult1x[]             = _("{COLOR GREEN}{SHADOW LIGHT_GREEN}1x");
 static const u8 gText_Mult1_5x[]           = _("{COLOR GREEN}{SHADOW LIGHT_GREEN}1.5x");
@@ -135,6 +142,7 @@ static const u8 *const sOptionMenuItemsNames[MENUITEM_COUNT] =
     [MENUITEM_AUTORUN]     = COMPOUND_STRING("Auto Run"),
     [MENUITEM_AUTOSAVE]    = COMPOUND_STRING("Autosave"),
     [MENUITEM_RUNSHORTCUT] = COMPOUND_STRING("Run Shortcut"),
+    [MENUITEM_RIDEMUSIC]   = COMPOUND_STRING("Ride Music"),
     [MENUITEM_NICKNAMES]   = COMPOUND_STRING("Nicknames"),
     [MENUITEM_EXPMULT]     = COMPOUND_STRING("Exp Rate"),
     [MENUITEM_CATCHMULT]   = COMPOUND_STRING("Catch Rate"),
@@ -278,6 +286,7 @@ void CB2_InitOptionMenu(void)
         gTasks[taskId].tAutoRun = gSaveBlock2Ptr->optionsAutoRun;
         gTasks[taskId].tAutosave = gSaveBlock2Ptr->optionsAutosave;
         gTasks[taskId].tRunShortcut = gSaveBlock2Ptr->optionsRunShortcut;
+        gTasks[taskId].tAreaMusic = gSaveBlock2Ptr->optionsAreaMusic;
         gTasks[taskId].tExpMult = gSaveBlock2Ptr->optionsExpMultiplier;
         gTasks[taskId].tCatchMult = gSaveBlock2Ptr->optionsCatchMultiplier;
         gTasks[taskId].tEncounterRate = gSaveBlock2Ptr->optionsEncounterRate;
@@ -395,6 +404,13 @@ static void Task_OptionMenuProcessInput(u8 taskId)
             if (previousOption != gTasks[taskId].tRunShortcut)
                 RunShortcut_DrawChoices(gTasks[taskId].tRunShortcut, gTasks[taskId].tScrollOffset);
             break;
+        case MENUITEM_RIDEMUSIC:
+            previousOption = gTasks[taskId].tAreaMusic;
+            gTasks[taskId].tAreaMusic = RideMusic_ProcessInput(gTasks[taskId].tAreaMusic);
+
+            if (previousOption != gTasks[taskId].tAreaMusic)
+                RideMusic_DrawChoices(gTasks[taskId].tAreaMusic, gTasks[taskId].tScrollOffset);
+            break;
         case MENUITEM_EXPMULT:
             previousOption = gTasks[taskId].tExpMult;
             gTasks[taskId].tExpMult = Rate_ProcessInput(gTasks[taskId].tExpMult, sExpRateByColumn);
@@ -471,6 +487,12 @@ static void Task_OptionMenuSave(u8 taskId)
     gSaveBlock2Ptr->optionsEncounterRate = gTasks[taskId].tEncounterRate;
     gSaveBlock2Ptr->optionsMoneyLoss = gTasks[taskId].tMoneyLoss;
     gSaveBlock2Ptr->optionsNicknames = gTasks[taskId].tNicknames;
+    if (gSaveBlock2Ptr->optionsAreaMusic != gTasks[taskId].tAreaMusic)
+    {
+        gSaveBlock2Ptr->optionsAreaMusic = gTasks[taskId].tAreaMusic;
+        if (gMain.savedCallback == CB2_ReturnToFieldWithOpenMenu)
+            Overworld_ApplyRidingMusicOption();
+    }
 
     if (gTasks[taskId].tScrollArrowTaskId != TASK_NONE)
     {
@@ -572,6 +594,7 @@ static void RedrawVisibleOptionsPage(u8 taskId)
     AutoRun_DrawChoices(gTasks[taskId].tAutoRun, scrollOffset);
     Autosave_DrawChoices(gTasks[taskId].tAutosave, scrollOffset);
     RunShortcut_DrawChoices(gTasks[taskId].tRunShortcut, scrollOffset);
+    RideMusic_DrawChoices(gTasks[taskId].tAreaMusic, scrollOffset);
     Rate_DrawChoices(MENUITEM_EXPMULT, gTasks[taskId].tExpMult, sExpRateByColumn, scrollOffset);
     Rate_DrawChoices(MENUITEM_CATCHMULT, gTasks[taskId].tCatchMult, sCatchRateByColumn, scrollOffset);
     Rate_DrawChoices(MENUITEM_ENCOUNTER_RATE, gTasks[taskId].tEncounterRate, sOptionRateByColumn, scrollOffset);
@@ -904,6 +927,33 @@ static void Rate_DrawChoices(u8 menuItem, u8 selection, const u8 *savedByColumn,
 
     for (u32 column = 0; column < OPTIONS_RATE_COUNT; column++)
         DrawOptionMenuChoice(texts[column], x[column], y, savedByColumn[column] == selection);
+}
+
+static u8 RideMusic_ProcessInput(u8 selection)
+{
+    if (JOY_NEW(DPAD_LEFT | DPAD_RIGHT))
+    {
+        selection ^= 1;
+        sArrowPressed = TRUE;
+    }
+
+    return selection;
+}
+
+static void RideMusic_DrawChoices(u8 selection, s16 scrollOffset)
+{
+    u8 styles[2];
+    u8 y;
+
+    if (!GetOptionMenuItemY(MENUITEM_RIDEMUSIC, scrollOffset, &y))
+        return;
+
+    styles[0] = 0;
+    styles[1] = 0;
+    styles[selection] = 1;
+
+    DrawOptionMenuChoice(gText_RideMusicTheme, 104, y, styles[0]);
+    DrawOptionMenuChoice(gText_RideMusicArea, GetStringRightAlignXOffset(FONT_SMALL, gText_RideMusicArea, 198), y, styles[1]);
 }
 
 static u8 Nicknames_ProcessInput(u8 selection)

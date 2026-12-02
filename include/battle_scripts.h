@@ -720,6 +720,8 @@ extern const u8 BattleScript_GhostBallDodge[];
 extern const u8 BattleScript_GhostGetOutGetOut[];
 extern const u8 BattleScript_TooScaredToMove[];
 extern const u8 BattleScript_SilphScopeUnveiled[];
+extern const u8 BattleScript_VictoryCatch[];
+extern const u8 BattleScript_VictoryCatchThrow[];
 extern const u8 BattleScript_StatChangeFailed[];
 extern const u8 BattleScript_ToxicThread[];
 extern const u8 BattleScript_PlayMoveAnim[];

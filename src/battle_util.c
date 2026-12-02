@@ -11125,3 +11125,21 @@ void SetValuesOnFaint(enum BattlerId battler)
         gSideTimers[B_SIDE_OPPONENT].retaliateTimer = 2;
     }
 }
+
+// One scripted wild single battle at a time. Trainer, Safari, tutorial and ghost battles keep their own Ball rules.
+bool32 IsVictoryCatch(void)
+{
+    return B_FLAG_VICTORY_CATCH != 0
+        && FlagGet(B_FLAG_VICTORY_CATCH)
+        && !IsDoubleBattle()
+        && !(gBattleTypeFlags & (BATTLE_TYPE_TRAINER | BATTLE_TYPE_LINK | BATTLE_TYPE_RECORDED | BATTLE_TYPE_SAFARI
+                               | BATTLE_TYPE_CATCH_TUTORIAL | BATTLE_TYPE_FIRST_BATTLE | BATTLE_TYPE_GHOST));
+}
+
+bool32 ShouldOfferVictoryCatch(enum BattlerId battler)
+{
+    return IsVictoryCatch()
+        && gBattleStruct->victoryCatchState == VICTORY_CATCH_START
+        && !IsOnPlayerSide(battler)
+        && IsBattlerAlive(GetBattlerAtPosition(B_POSITION_PLAYER_LEFT)); // A double knockout is not a win
+}

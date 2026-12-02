@@ -862,4 +862,11 @@ enum SubmoveState
     SUBMOVE_FAILURE,
 };
 
+enum VictoryCatch
+{
+    VICTORY_CATCH_START,    // The beaten Pokémon has not been offered yet
+    VICTORY_CATCH_OPEN_BAG, // The player said yes and is choosing a Ball
+    VICTORY_CATCH_FAINTED,  // Declined or impossible, so it faints as usual
+};
+
 #endif // GUARD_CONSTANTS_BATTLE_H

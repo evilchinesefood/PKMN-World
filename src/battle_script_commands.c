@@ -14,6 +14,7 @@
 #include "battle_stat_change.h"
 #include "battle_move_resolution.h"
 #include "item.h"
+#include "item_menu.h"
 #include "util.h"
 #include "pokemon.h"
 #include "random.h"
@@ -3623,6 +3624,15 @@ static void Cmd_tryfaintmon(void)
         if (!IsBattlerAlive(battler)
          && !(gBattleStruct->battlerState[battler].notOnField))
         {
+            // Faints outside a move's own damage (poison, weather, recoil) get the same offer. This command runs again afterwards.
+            if (ShouldOfferVictoryCatch(battler))
+            {
+                gBattleScripting.battler = battler;
+                BattleScriptPush(gBattlescriptCurrInstr);
+                gBattlescriptCurrInstr = BattleScript_VictoryCatch;
+                return;
+            }
+
             if (gBattleMons[battler].volatiles.neutralizingGas)
             {
                 gBattleMons[battler].volatiles.neutralizingGas = FALSE;
@@ -10135,6 +10145,8 @@ static void Cmd_handleballthrow(void)
     {
         gBallToDisplay = gLastThrownBall = gLastUsedItem;
         u32 odds = ComputeCaptureOdds(gBattlerTarget, gBattlerAttacker);
+        if (IsVictoryCatch())
+            odds = CAPTURE_GUARANTEED; // Only reachable after the win, since Balls are refused before it
         if (gTestRunnerEnabled)
             TestRunner_Battle_RecordCatchChance(odds);
 
@@ -14110,5 +14122,76 @@ void BS_RestoreStatChangeQueue(void)
     );
     gSpecialStatuses[gBattlerAttacker].statStageAmount = gSpecialStatuses[gBattlerAttacker].statStageAmount2;
     ClearOtherStatChangeValues(gBattlerAttacker);
+    gBattlescriptCurrInstr = cmd->nextInstr;
+}
+
+static EWRAM_DATA u8 sVictoryCatchSavedAttacker = 0;
+static EWRAM_DATA u8 sVictoryCatchSavedTarget = 0;
+
+static void SetVictoryCatchTargetHP(u32 hp)
+{
+    u16 monHp = hp;
+
+    gBattleMons[gBattlerTarget].hp = hp;
+    SetMonData(GetBattlerMon(gBattlerTarget), MON_DATA_HP, &monHp);
+}
+
+// The offer can start from a move's faint block or from tryfaintmon, so the throw gets its own attacker and target.
+void BS_JumpIfCantVictoryCatch(void)
+{
+    NATIVE_ARGS(const u8 *noBallsInstr, const u8 *noRoomInstr);
+
+    sVictoryCatchSavedAttacker = gBattlerAttacker;
+    sVictoryCatchSavedTarget = gBattlerTarget;
+    gBattlerTarget = gBattleScripting.battler;
+    gBattlerAttacker = GetBattlerAtPosition(B_POSITION_PLAYER_LEFT);
+
+    if (!IsBagPocketNonEmpty(POCKET_POKE_BALLS))
+        gBattlescriptCurrInstr = cmd->noBallsInstr;
+    else if (IsPlayerPartyAndPokemonStorageFull())
+        gBattlescriptCurrInstr = cmd->noRoomInstr;
+    else
+        gBattlescriptCurrInstr = cmd->nextInstr;
+}
+
+void BS_CatchAfterVictory(void)
+{
+    NATIVE_ARGS();
+
+    if (gBattleControllerExecFlags)
+        return;
+
+    if (gBattleStruct->victoryCatchState == VICTORY_CATCH_START)
+    {
+        // The Pokémon holds on at 1 HP while the Bag is open, so the battle screen redraws it and a Ball can target it.
+        gBattleStruct->victoryCatchState = VICTORY_CATCH_OPEN_BAG;
+        SetVictoryCatchTargetHP(1);
+        gSpecialVar_ItemId = ITEM_NONE;
+        BtlController_EmitChooseItem(gBattlerAttacker, B_COMM_TO_CONTROLLER, gBattleStruct->battlerPartyOrders[gBattlerAttacker]);
+        MarkBattlerForControllerExec(gBattlerAttacker);
+        return;
+    }
+
+    enum Item item = gBattleResources->bufferB[gBattlerAttacker][1] | (gBattleResources->bufferB[gBattlerAttacker][2] << 8);
+
+    if (item != ITEM_NONE && GetItemPocket(item) == POCKET_POKE_BALLS)
+    {
+        gLastUsedItem = item;
+        gBattlescriptCurrInstr = BattleScript_VictoryCatchThrow;
+    }
+    else
+    {
+        gBattlescriptCurrInstr = cmd->nextInstr;
+    }
+}
+
+void BS_EndVictoryCatch(void)
+{
+    NATIVE_ARGS();
+
+    SetVictoryCatchTargetHP(0);
+    gBattleStruct->victoryCatchState = VICTORY_CATCH_FAINTED;
+    gBattlerAttacker = sVictoryCatchSavedAttacker;
+    gBattlerTarget = sVictoryCatchSavedTarget;
     gBattlescriptCurrInstr = cmd->nextInstr;
 }

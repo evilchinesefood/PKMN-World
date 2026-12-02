@@ -5732,6 +5732,9 @@ static void HandleEndTurn_FinishBattle(void)
         if (RunLevelUpSummary())
             return;
 
+        if (B_FLAG_VICTORY_CATCH != 0)
+            FlagClear(B_FLAG_VICTORY_CATCH); // One battle per set, however that battle ended
+
         if (!(gBattleTypeFlags & (BATTLE_TYPE_LINK
                                   | BATTLE_TYPE_RECORDED_LINK
                                   | BATTLE_TYPE_FIRST_BATTLE

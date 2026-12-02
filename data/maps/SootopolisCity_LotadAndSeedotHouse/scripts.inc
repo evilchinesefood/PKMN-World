@@ -92,6 +92,7 @@ SootopolisCity_LotadAndSeedotHouse_EventScript_NoRoomForElixir2::
 SootopolisCity_LotadAndSeedotHouse_EventScript_SeedotSizeRecord::
 	special GetSeedotSizeRecordInfo
 	lockall
+	msgbox SootopolisCity_LotadAndSeedotHouse_Text_SeedotFieldGuide, MSGBOX_DEFAULT
 	msgbox SootopolisCity_LotadAndSeedotHouse_Text_BiggestSeedotInHistory, MSGBOX_DEFAULT
 	releaseall
 	end
@@ -99,6 +100,7 @@ SootopolisCity_LotadAndSeedotHouse_EventScript_SeedotSizeRecord::
 SootopolisCity_LotadAndSeedotHouse_EventScript_LotadSizeRecord::
 	special GetLotadSizeRecordInfo
 	lockall
+	msgbox SootopolisCity_LotadAndSeedotHouse_Text_LotadFieldGuide, MSGBOX_DEFAULT
 	msgbox SootopolisCity_LotadAndSeedotHouse_Text_BiggestLotadInHistory, MSGBOX_DEFAULT
 	releaseall
 	end
@@ -200,3 +202,16 @@ SootopolisCity_LotadAndSeedotHouse_Text_BiggestLotadInHistory:
 	.string "A LOTAD bigger than a SEEDOT\n"
 	.string "always wanted!$"
 
+SootopolisCity_LotadAndSeedotHouse_Text_SeedotFieldGuide:
+	.string "SEEDOT FIELD GUIDE\p"
+	.string "Wild SEEDOT live in the grass on\n"
+	.string "ROUTE 120.\p"
+	.string "Show one to the older brother\n"
+	.string "here to enter its size.$"
+
+SootopolisCity_LotadAndSeedotHouse_Text_LotadFieldGuide:
+	.string "LOTAD FIELD GUIDE\p"
+	.string "Wild LOTAD live in the grass on\n"
+	.string "ROUTE 102 and ROUTE 114.\p"
+	.string "Show one to the younger brother\n"
+	.string "here to enter its size.$"

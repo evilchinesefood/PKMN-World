@@ -92,6 +92,7 @@ Route12_FishingHouse_EventScript_NoRoomForNetBall::
 
 Route12_FishingHouse_EventScript_MagikarpRecordSign::
 	lockall
+	msgbox Route12_FishingHouse_Text_MagikarpFieldGuide
 	goto_if_set FLAG_GOT_RECORD_SETTING_MAGIKARP, Route12_FishingHouse_EventScript_MagikarpRecordSignRecordSet
 	msgbox Route12_FishingHouse_Text_BlankChartOfSomeSort
 	releaseall
@@ -195,3 +196,10 @@ Route12_FishingHouse_Text_BlankChartOfSomeSort::
 	.string "It's a blank chart of some sort.\p"
 	.string "It has spaces for writing in\n"
 	.string "records of some kind.$"
+
+Route12_FishingHouse_Text_MagikarpFieldGuide::
+	.string "MAGIKARP FIELD GUIDE\p"
+	.string "Fish the waters of ROUTE 12 to\n"
+	.string "hook a wild MAGIKARP.\p"
+	.string "Show one to the FISHING GURU's\n"
+	.string "brother here to enter its size.$"

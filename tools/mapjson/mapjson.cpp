@@ -187,7 +187,12 @@ string generate_map_header_text(Json map_data, Json layouts_data) {
              << "allow_running=" << json_to_string(map_data, "allow_running") << ", "
              << "show_map_name=" << json_to_string(map_data, "show_map_name") << "\n";
 
-     text << "\t.byte " << json_to_string(map_data, "battle_scene") << "\n\n";
+     text << "\t.byte " << json_to_string(map_data, "battle_scene") << "\n";
+
+    // Optional track played instead of "music" at night. It fills the header's two padding bytes.
+    string night_music = json_to_string(map_data, "night_music", true);
+    text << "\t.byte 0\n"
+         << "\t.2byte " << (night_music.empty() ? "MUS_NONE" : night_music) << "\n\n";
 
     return text.str();
 }

@@ -2762,6 +2762,14 @@ static const struct SpriteFrameImage sPicTable_DomeFossil[] = {
     overworld_frame(gObjectEventPic_DomeFossil, 2, 2, 0),
 };
 
+static const struct SpriteFrameImage sPicTable_ClawFossil[] = {
+    overworld_frame(gObjectEventPic_ClawFossil, 2, 2, 0),
+};
+
+static const struct SpriteFrameImage sPicTable_RootFossil[] = {
+    overworld_frame(gObjectEventPic_RootFossil, 2, 2, 0),
+};
+
 static const struct SpriteFrameImage sPicTable_CozmoMeteorite[] = {
     overworld_frame(gObjectEventPic_CozmoMeteorite, 2, 2, 0),
 };

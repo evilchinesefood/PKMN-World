@@ -697,6 +697,7 @@ u8 CreateBattlerHealthboxSprites(enum BattlerId battler)
     gBattleStruct->ballSpriteIds[0] = MAX_SPRITES;
     gBattleStruct->ballSpriteIds[1] = MAX_SPRITES;
     gBattleStruct->moveInfoSpriteId = MAX_SPRITES;
+    gBattleStruct->battleStatusHintSpriteId = MAX_SPRITES;
 
     return healthboxLeftSpriteId;
 }
@@ -3002,7 +3003,8 @@ void TryAddLastUsedBallItemSprites(void)
 void DestroyLastUsedBallWinGfx(struct Sprite *sprite)
 {
     FreeSpriteTilesByTag(TAG_LAST_BALL_WINDOW);
-    if (GetSpriteTileStartByTag(MOVE_INFO_WINDOW_TAG) == 0xFFFF)
+    if (GetSpriteTileStartByTag(MOVE_INFO_WINDOW_TAG) == 0xFFFF
+     && GetSpriteTileStartByTag(BATTLE_INFO_TRIGGER_TAG) == 0xFFFF)
         FreeSpritePaletteByTag(BW_BATTLE_UI && BW_BATTLE_UI_WINDOW_SPRITES ? TAG_BW_UI_TRIGGER_PAL : TAG_ABILITY_POP_UP);
     DestroySprite(sprite);
     gBattleStruct->ballSpriteIds[1] = MAX_SPRITES;
@@ -3052,10 +3054,51 @@ void TryToHideMoveInfoWindow(void)
     gSprites[gBattleStruct->moveInfoSpriteId].sHide = TRUE;
 }
 
+// The battle status hint only exists as a BW window sprite. It sits on the text box, or above the last-ball tab when that is up.
+#define BATTLE_STATUS_HINT_Y            104
+#define BATTLE_STATUS_HINT_Y_ABOVE_BALL 69
+
+void TryToAddBattleStatusHint(void)
+{
+    if (!(BW_BATTLE_UI && BW_BATTLE_UI_WINDOW_SPRITES))
+        return;
+
+    if (B_BATTLE_INFO_BUTTON == L_BUTTON && gSaveBlock2Ptr->optionsButtonMode == OPTIONS_BUTTON_MODE_L_EQUALS_A)
+        return;
+
+    if (gBattleStruct->battleStatusHintSpriteId == MAX_SPRITES)
+        gBattleStruct->battleStatusHintSpriteId = BattleUI_CreateBattleInfoTriggerSprite();
+
+    if (gBattleStruct->battleStatusHintSpriteId < MAX_SPRITES)
+    {
+        struct Sprite *sprite = &gSprites[gBattleStruct->battleStatusHintSpriteId];
+        sprite->y = gLastUsedBallMenuPresent ? BATTLE_STATUS_HINT_Y_ABOVE_BALL : BATTLE_STATUS_HINT_Y;
+        sprite->sHide = FALSE;
+    }
+}
+
+void TryToHideBattleStatusHint(void)
+{
+    if (gBattleStruct->battleStatusHintSpriteId >= MAX_SPRITES)
+        return;
+    gSprites[gBattleStruct->battleStatusHintSpriteId].sHide = TRUE;
+}
+
+void DestroyBattleStatusHintGfx(struct Sprite *sprite)
+{
+    FreeSpriteTilesByTag(BATTLE_INFO_TRIGGER_TAG);
+    if (GetSpriteTileStartByTag(TAG_LAST_BALL_WINDOW) == 0xFFFF
+     && GetSpriteTileStartByTag(MOVE_INFO_WINDOW_TAG) == 0xFFFF)
+        FreeSpritePaletteByTag(TAG_BW_UI_TRIGGER_PAL);
+    DestroySprite(sprite);
+    gBattleStruct->battleStatusHintSpriteId = MAX_SPRITES;
+}
+
 void DestroyMoveInfoWinGfx(struct Sprite *sprite)
 {
     FreeSpriteTilesByTag(MOVE_INFO_WINDOW_TAG);
-    if (GetSpriteTileStartByTag(TAG_LAST_BALL_WINDOW) == 0xFFFF)
+    if (GetSpriteTileStartByTag(TAG_LAST_BALL_WINDOW) == 0xFFFF
+     && GetSpriteTileStartByTag(BATTLE_INFO_TRIGGER_TAG) == 0xFFFF)
         FreeSpritePaletteByTag(BW_BATTLE_UI && BW_BATTLE_UI_WINDOW_SPRITES ? TAG_BW_UI_TRIGGER_PAL : TAG_ABILITY_POP_UP);
     DestroySprite(sprite);
     gBattleStruct->moveInfoSpriteId = MAX_SPRITES;
@@ -3145,6 +3188,8 @@ static void TryHideOrRestoreLastUsedBall(u8 caseId)
 
 void TryHideLastUsedBall(void)
 {
+    TryToHideBattleStatusHint();
+
     if (B_LAST_USED_BALL_BUTTON == L_BUTTON && gSaveBlock2Ptr->optionsButtonMode == OPTIONS_BUTTON_MODE_L_EQUALS_A)
         return;
 

@@ -76,6 +76,9 @@ static const u32 *const sBWBattleUI_SpriteGraphics[NUM_BUI_SPRITE_GFX] =
     [BUI_SPRITE_GFX_LAST_BALL_TRIGGER] = (B_LAST_USED_BALL_BUTTON == R_BUTTON)
         ? (const u32[])INCGFX_U32("graphics/battle_interface/bw/last_used_ball_r.png", ".4bpp.smol")
         : (const u32[])INCGFX_U32("graphics/battle_interface/bw/last_used_ball_l.png", ".4bpp.smol"),
+    [BUI_SPRITE_GFX_BATTLE_INFO_TRIGGER] = (B_BATTLE_INFO_BUTTON == R_BUTTON)
+        ? (const u32[])INCGFX_U32("graphics/battle_interface/bw/battle_info_r.png", ".4bpp.smol")
+        : (const u32[])INCGFX_U32("graphics/battle_interface/bw/battle_info_l.png", ".4bpp.smol"),
 };
 
 static const u16 *const sBWBattleUI_SpritePalettes[NUM_BUI_SPRITE_PALS] =
@@ -335,6 +338,18 @@ static const struct SpriteTemplate sBWBattleUI_MoveInfoTriggerTemplate =
         .priority = 1,
     },
     .callback = SpriteCB_MoveInfoTrigger,
+};
+
+static const struct SpriteTemplate sBWBattleUI_BattleInfoTriggerTemplate =
+{
+    .tileTag = BATTLE_INFO_TRIGGER_TAG,
+    .paletteTag = TAG_BW_UI_TRIGGER_PAL,
+    .oam = &(const struct OamData){
+        .shape = SPRITE_SHAPE(32x32),
+        .size = SPRITE_SIZE(32x32),
+        .priority = 1,
+    },
+    .callback = SpriteCB_BattleInfoTrigger,
 };
 
 static const struct SpriteTemplate sBWBattleUI_LastBallTriggerTemplate =

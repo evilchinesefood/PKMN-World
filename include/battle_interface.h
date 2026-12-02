@@ -94,6 +94,7 @@ enum
 
 #define TAG_BW_UI_TRIGGER_PAL 0xE723
 #define MOVE_INFO_WINDOW_TAG 0xE722
+#define BATTLE_INFO_TRIGGER_TAG 0xE724
 
 enum
 {
@@ -158,6 +159,9 @@ void UpdateNickInHealthbox(u8 healthboxSpriteId, struct Pokemon *mon);
 bool32 IsAnyAbilityPopUpActive(void);
 void DestroyMoveInfoWinGfx(struct Sprite *sprite);
 void DestroyLastUsedBallWinGfx(struct Sprite *sprite);
+void TryToAddBattleStatusHint(void);
+void TryToHideBattleStatusHint(void);
+void DestroyBattleStatusHintGfx(struct Sprite *sprite);
 void DestroyLastUsedBallGfx(struct Sprite *sprite);
 
 void ShowWeatherIndicator(bool32 instant);

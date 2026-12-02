@@ -418,6 +418,12 @@ void RoamerMoveToOtherLocationSet(u32 roamerIndex)
     SetRoamerLocationById(roamerIndex, mapId);
 }
 
+// The Johto beasts may double back onto a route the player just left.
+static bool32 RoamerAvoidsPlayerHistory(u32 roamerIndex)
+{
+    return !IsJohtoRoamerSpecies(ROAMER(roamerIndex)->species);
+}
+
 void RoamerMove(u32 roamerIndex)
 {
     u8 locSet = 0;
@@ -441,12 +447,12 @@ void RoamerMove(u32 roamerIndex)
             if (CUR_LOC_ID(roamerIndex) == table[locSet][0])
             {
                 u16 mapId;
-                // Choose a new map (excluding the first) within this set
-                // Also exclude a map if the roamer was there 2 moves ago
+                // Choose a new map (excluding the first) within this set.
+                // Hoenn roamers also skip the map the player was on two map changes ago.
                 do
                 {
                     mapId = table[locSet][(Random() % (NUM_LOCATIONS_PER_SET - 1)) + 1];
-                } while (HIST_LOC_ID(roamerIndex, 2) == mapId || mapId == MAP_UNDEFINED);
+                } while (mapId == MAP_UNDEFINED || (RoamerAvoidsPlayerHistory(roamerIndex) && HIST_LOC_ID(roamerIndex, 2) == mapId));
                 SetRoamerLocationById(roamerIndex, mapId);
                 return;
             }

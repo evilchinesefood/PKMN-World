@@ -1335,6 +1335,63 @@ void Overworld_ResetMapMusic(void)
     ResetMapMusic();
 }
 
+static u16 GetRegionalBikeMusic(void)
+{
+    return (GetCurrentRegion() == REGION_KANTO) ? MUS_RG_CYCLING : (GetCurrentRegion() == REGION_JOHTO) ? MUS_HG_CYCLING : MUS_CYCLING;
+}
+
+static u16 GetRegionalSurfMusic(void)
+{
+    return ((GetCurrentRegion() == REGION_KANTO) ? MUS_RG_SURF : (GetCurrentRegion() == REGION_JOHTO) ? MUS_HG_SURF : MUS_SURF);
+}
+
+static bool32 IsBikeMusic(u16 music)
+{
+    return music == MUS_CYCLING || music == MUS_RG_CYCLING || music == MUS_HG_CYCLING;
+}
+
+static bool32 UsesRidingThemes(void)
+{
+    return !gSaveBlock2Ptr->optionsAreaMusic;
+}
+
+void Overworld_PlayBikeMusic(void)
+{
+    if (!UsesRidingThemes())
+        return;
+    Overworld_SetSavedMusic(GetRegionalBikeMusic());
+    Overworld_ChangeMusicTo(GetRegionalBikeMusic());
+}
+
+void Overworld_PlaySurfMusic(void)
+{
+    Overworld_ClearSavedMusic();
+    if (UsesRidingThemes())
+        Overworld_ChangeMusicTo(GetRegionalSurfMusic());
+}
+
+// Applies a changed riding-music option to a player who is already riding.
+// Story and underwater music are left alone.
+void Overworld_ApplyRidingMusicOption(void)
+{
+    u16 current = GetCurrentMapMusic();
+
+    if (current != GetCurrLocationDefaultMusic() && current != GetRegionalSurfMusic() && !IsBikeMusic(current))
+        return;
+
+    if (!UsesRidingThemes())
+    {
+        if (IsBikeMusic(gSaveBlock1Ptr->savedMusic))
+            Overworld_ClearSavedMusic();
+    }
+    else if (TestPlayerAvatarFlags(PLAYER_AVATAR_FLAG_MACH_BIKE | PLAYER_AVATAR_FLAG_ACRO_BIKE)
+          && gSaveBlock1Ptr->savedMusic == MUS_DUMMY)
+    {
+        Overworld_SetSavedMusic(GetRegionalBikeMusic());
+    }
+    Overworld_PlaySpecialMapMusic();
+}
+
 void Overworld_PlaySpecialMapMusic(void)
 {
     u16 music = GetCurrLocationDefaultMusic();
@@ -1349,12 +1406,12 @@ void Overworld_PlaySpecialMapMusic(void)
 
     if (music != MUS_ABNORMAL_WEATHER && music != MUS_NONE)
     {
-        if (gSaveBlock1Ptr->savedMusic)
+        if (gSaveBlock1Ptr->savedMusic && (UsesRidingThemes() || !IsBikeMusic(gSaveBlock1Ptr->savedMusic)))
             music = gSaveBlock1Ptr->savedMusic;
         else if (GetCurrentMapType() == MAP_TYPE_UNDERWATER)
             music = MUS_UNDERWATER;
-        else if (TestPlayerAvatarFlags(PLAYER_AVATAR_FLAG_SURFING))
-            music = ((GetCurrentRegion() == REGION_KANTO) ? MUS_RG_SURF : (GetCurrentRegion() == REGION_JOHTO) ? MUS_HG_SURF : MUS_SURF);
+        else if (TestPlayerAvatarFlags(PLAYER_AVATAR_FLAG_SURFING) && UsesRidingThemes())
+            music = GetRegionalSurfMusic();
     }
 
     // Also restart when the BGM player was left paused (e.g. a fanfare whose
@@ -1389,10 +1446,10 @@ static void TransitionMapMusic(void)
         u16 currentMusic = GetCurrentMapMusic();
         if (newMusic != MUS_ABNORMAL_WEATHER && newMusic != MUS_NONE)
         {
-            if (currentMusic == MUS_UNDERWATER || currentMusic == ((GetCurrentRegion() == REGION_KANTO) ? MUS_RG_SURF : (GetCurrentRegion() == REGION_JOHTO) ? MUS_HG_SURF : MUS_SURF))
+            if (currentMusic == MUS_UNDERWATER || (currentMusic == GetRegionalSurfMusic() && UsesRidingThemes()))
                 return;
-            if (TestPlayerAvatarFlags(PLAYER_AVATAR_FLAG_SURFING))
-                newMusic = ((GetCurrentRegion() == REGION_KANTO) ? MUS_RG_SURF : (GetCurrentRegion() == REGION_JOHTO) ? MUS_HG_SURF : MUS_SURF);
+            if (TestPlayerAvatarFlags(PLAYER_AVATAR_FLAG_SURFING) && UsesRidingThemes())
+                newMusic = GetRegionalSurfMusic();
         }
         if (newMusic != currentMusic || IsBGMPausedOrStopped())
         {

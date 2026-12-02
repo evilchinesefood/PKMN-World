@@ -39,6 +39,20 @@ static void MailboxMenu_MoveCursorFunc(s32, bool8, struct ListMenu *);
 static void ConditionGraph_CalcRightHalf(struct ConditionGraph *);
 static void ConditionGraph_CalcLeftHalf(struct ConditionGraph *);
 static void MoveRelearnerCursorCallback(s32, bool8, struct ListMenu *);
+void MoveRelearnerDrawHeader(const u8 *category, bool32 canSwitch)
+{
+    static const u8 colors[] = {1, 2, 3};
+    static const u8 sText_Switch[] = _("{SELECT_BUTTON} Switch");
+    u8 *end = StringCopy(gStringVar4, category);
+
+    StringCopy(end, COMPOUND_STRING(" moves"));
+    WorldMenu_DrawHeader(RELEARNERWIN_HEADER, COMPOUND_STRING("Relearn Moves"));
+    AddTextPrinterParameterized3(RELEARNERWIN_HEADER, FONT_SMALL, 232 - GetStringWidth(FONT_SMALL, gStringVar4, 0), 2, colors, TEXT_SKIP_DRAW, gStringVar4);
+    if (canSwitch)
+        AddTextPrinterParameterized3(RELEARNERWIN_HEADER, FONT_SMALL, 96, 2, colors, TEXT_SKIP_DRAW, sText_Switch);
+    CopyWindowToVram(RELEARNERWIN_HEADER, COPYWIN_GFX);
+}
+
 static void MoveRelearnerDummy(void);
 static void SetNextConditionSparkle(struct Sprite *);
 static void SpriteCB_ConditionSparkle(struct Sprite *);

@@ -1,5 +1,24 @@
 CeladonCity_DepartmentStore_Roof_Frlg_MapScripts::
+	map_script MAP_SCRIPT_ON_LOAD, CeladonCity_DepartmentStore_Roof_OnLoad
 	.byte 0
+
+CeladonCity_DepartmentStore_Roof_OnLoad::
+	call_if_set FLAG_GOT_TM16_FROM_THIRSTY_GIRL, CeladonCity_DepartmentStore_Roof_EventScript_SetFreshWaterOnTable
+	call_if_set FLAG_GOT_TM20_FROM_THIRSTY_GIRL, CeladonCity_DepartmentStore_Roof_EventScript_SetSodaPopOnTable
+	call_if_set FLAG_GOT_TM33_FROM_THIRSTY_GIRL, CeladonCity_DepartmentStore_Roof_EventScript_SetLemonadeOnTable
+	end
+
+CeladonCity_DepartmentStore_Roof_EventScript_SetFreshWaterOnTable::
+	setmetatile 4, 5, METATILE_DepartmentStore_RoofTable_FreshWater, TRUE
+	return
+
+CeladonCity_DepartmentStore_Roof_EventScript_SetSodaPopOnTable::
+	setmetatile 5, 5, METATILE_DepartmentStore_RoofTable_SodaPop, TRUE
+	return
+
+CeladonCity_DepartmentStore_Roof_EventScript_SetLemonadeOnTable::
+	setmetatile 4, 6, METATILE_DepartmentStore_RoofTable_Lemonade, TRUE
+	return
 
 CeladonCity_DepartmentStore_Roof_EventScript_ThirstyGirl::
 	lock
@@ -155,16 +174,22 @@ CeladonCity_DepartmentStore_Roof_EventScript_GiveDrink::
 
 CeladonCity_DepartmentStore_Roof_EventScript_ExplainTM16::
 	setflag FLAG_GOT_TM16_FROM_THIRSTY_GIRL
+	call CeladonCity_DepartmentStore_Roof_EventScript_SetFreshWaterOnTable
+	special DrawWholeMapView
 	msgbox CeladonCity_DepartmentStore_Roof_Text_ExplainTM16
 	return
 
 CeladonCity_DepartmentStore_Roof_EventScript_ExplainTM20::
 	setflag FLAG_GOT_TM20_FROM_THIRSTY_GIRL
+	call CeladonCity_DepartmentStore_Roof_EventScript_SetSodaPopOnTable
+	special DrawWholeMapView
 	msgbox CeladonCity_DepartmentStore_Roof_Text_ExplainTM20
 	return
 
 CeladonCity_DepartmentStore_Roof_EventScript_ExplainTM33::
 	setflag FLAG_GOT_TM33_FROM_THIRSTY_GIRL
+	call CeladonCity_DepartmentStore_Roof_EventScript_SetLemonadeOnTable
+	special DrawWholeMapView
 	msgbox CeladonCity_DepartmentStore_Roof_Text_ExplainTM33
 	return
 

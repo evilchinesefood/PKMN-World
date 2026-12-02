@@ -1028,6 +1028,8 @@ bool8 CloseMuseumFossilPic(void)
 // A picture seen through binoculars or a telescope, or a document on a wall. VAR_0x8004 picks the view.
 static const u16 sScopeView_Pal[] = INCBIN_U16("graphics/scope_view/island.gbapal");
 static const u8 sScopeView_Island[] = INCBIN_U8("graphics/scope_view/island.4bpp");
+static const u8 sScopeView_Sea[] = INCBIN_U8("graphics/scope_view/sea.4bpp");
+static const u8 sScopeView_Mirage[] = INCBIN_U8("graphics/scope_view/mirage.4bpp");
 static const u16 sScopeView_ScrollPal[] = INCBIN_U16("graphics/scope_view/scroll.gbapal");
 static const u8 sScopeView_Scroll[] = INCBIN_U8("graphics/scope_view/scroll.4bpp");
 static const u8 sScopeView_EmblemLeaf[] = INCBIN_U8("graphics/scope_view/emblem_leaf.4bpp");
@@ -1080,6 +1082,8 @@ static const struct
     [SCOPE_VIEW_ISLAND]          = {sScopeView_Island, sScopeView_Pal, NULL, 0},
     [SCOPE_VIEW_ULTIMATE_SCROLL] = {sScopeView_Scroll, sScopeView_ScrollPal, sUltimateScrollOverlays, ARRAY_COUNT(sUltimateScrollOverlays)},
     [SCOPE_VIEW_BERRY_SAMPLER]   = {sScopeView_Sampler, sScopeView_SamplerPal, sBerrySamplerOverlays, ARRAY_COUNT(sBerrySamplerOverlays)},
+    [SCOPE_VIEW_SEA]             = {sScopeView_Sea, sScopeView_Pal, NULL, 0},
+    [SCOPE_VIEW_MIRAGE_ISLAND]   = {sScopeView_Mirage, sScopeView_Pal, NULL, 0},
 };
 
 #define SCOPE_VIEW_WIDTH  12

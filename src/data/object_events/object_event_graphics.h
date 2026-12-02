@@ -624,6 +624,7 @@ const u32 gObjectEventPic_BreakableRockFrlg[] = INCGFX_U32("graphics/object_even
 const u16 gObjectEventPic_PushableBoulderFrlg[] = INCGFX_U16("graphics/object_events/pics/misc/pushable_boulder_frlg.png", ".4bpp");
 const u32 gObjectEventPic_FossilFrlg[] = INCGFX_U32("graphics/object_events/pics/misc/fossil_frlg.png", ".4bpp");
 const u32 gObjectEventPic_DomeFossil[] = INCGFX_U32("graphics/object_events/pics/misc/dome_fossil.png", ".4bpp");
+const u32 gObjectEventPic_Telescope[] = INCGFX_U32("graphics/object_events/pics/misc/telescope.png", ".4bpp");
 const u32 gObjectEventPic_BerrySampler[] = INCGFX_U32("graphics/object_events/pics/misc/berry_sampler.png", ".4bpp");
 const u32 gObjectEventPic_WishCard[] = INCGFX_U32("graphics/object_events/pics/misc/wish_card.png", ".4bpp");
 const u32 gObjectEventPic_WallScroll[] = INCGFX_U32("graphics/object_events/pics/misc/wall_scroll.png", ".4bpp");

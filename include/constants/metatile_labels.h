@@ -149,6 +149,11 @@
 #define METATILE_BerryForest_Ripe_Wepear                  0x2B6
 #define METATILE_BerryForest_Ripe_Pinap                   0x2B7
 
+// gTileset_BurnedTower
+#define METATILE_BurnedTower_RaikouScar    0x382
+#define METATILE_BurnedTower_EnteiScorch   0x383
+#define METATILE_BurnedTower_SuicunePrints 0x384
+
 // gTileset_Cave_Frlg
 #define METATILE_CaveFrlg_Rock                0x282
 #define METATILE_CaveFrlg_Rock_TinyMushrooms  0x32A

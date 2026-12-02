@@ -4,8 +4,29 @@
 .set LOCALID_BURNEDTOWER2_EUSINE, 11
 
 BurnedTower_B1F_MapScripts::
+	map_script MAP_SCRIPT_ON_LOAD, BurnedTower_B1F_OnLoad
 	map_script MAP_SCRIPT_ON_FRAME_TABLE,BurnedTower_B1F_OnFrame
 	.byte 0
+
+BurnedTower_B1F_OnLoad::
+	goto_if_unset FLAG_RELEASED_BEASTS, BurnedTower_B1F_EventScript_NoTraces
+	call BurnedTower_B1F_EventScript_SetEnteiTrace
+	call BurnedTower_B1F_EventScript_SetRaikouTrace
+	call BurnedTower_B1F_EventScript_SetSuicuneTrace
+BurnedTower_B1F_EventScript_NoTraces::
+	end
+
+BurnedTower_B1F_EventScript_SetEnteiTrace::
+	setmetatile 18, 8, METATILE_BurnedTower_EnteiScorch, FALSE
+	return
+
+BurnedTower_B1F_EventScript_SetRaikouTrace::
+	setmetatile 14, 8, METATILE_BurnedTower_RaikouScar, FALSE
+	return
+
+BurnedTower_B1F_EventScript_SetSuicuneTrace::
+	setmetatile 16, 9, METATILE_BurnedTower_SuicunePrints, FALSE
+	return
 
 BurnedTower_B1F_OnFrame::
 	map_script_2 VAR_ECRUTEAK_CITY_STATE, 3, BurnedTower_B1F_EventScript_ReleaseBeasts
@@ -58,6 +79,8 @@ BurnedTower_B1F_EventScript_ReleaseBeasts::
 	delay 30
 	playse SE_LEDGE
 	delay 30
+	call BurnedTower_B1F_EventScript_SetEnteiTrace
+	special DrawWholeMapView
 	playse SE_LEDGE
 	delay 30
 	playse SE_LEDGE
@@ -71,6 +94,8 @@ BurnedTower_B1F_EventScript_ReleaseBeasts::
 	delay 30
 	playse SE_LEDGE
 	delay 30
+	call BurnedTower_B1F_EventScript_SetRaikouTrace
+	special DrawWholeMapView
 	playse SE_LEDGE
 	delay 30
 	playse SE_LEDGE
@@ -83,6 +108,8 @@ BurnedTower_B1F_EventScript_ReleaseBeasts::
 	delay 30
 	playse SE_LEDGE
 	delay 30
+	call BurnedTower_B1F_EventScript_SetSuicuneTrace
+	special DrawWholeMapView
 	playmoncry SPECIES_SUICUNE, CRY_MODE_NORMAL
 	waitse
 	playse SE_LEDGE

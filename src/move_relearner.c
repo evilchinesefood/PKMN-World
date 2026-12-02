@@ -59,6 +59,7 @@ struct RelearnType
     bool32 (*hasMoveToRelearn)(struct BoxPokemon*);
     u32 (*getMoves)(struct BoxPokemon *, enum Move *);
     const u8 *moveText;
+    const u8 *label;
 };
 
 static EWRAM_DATA struct
@@ -248,6 +249,7 @@ static const struct BgTemplate sMoveRelearnerMenuBackgroundTemplates[] =
 };
 
 static void StoreMoveText(void);
+static void DrawRelearnerCategoryHeader(void);
 static void CreateLearnableMovesList(void);
 static void CreateUISprites(void);
 static void CB2_MoveRelearnerMain(void);
@@ -284,25 +286,29 @@ static const struct RelearnType sRelearnTypes[MOVE_RELEARNER_COUNT] =
         .isActive = IsLevelUpMoveRelearnerActive,
         .hasMoveToRelearn = HasRelearnerLevelUpMoves,
         .getMoves = GetRelearnerLevelUpMoves,
-        .moveText = MoveRelearner_Text_LevelUpMoveLWR
+        .moveText = MoveRelearner_Text_LevelUpMoveLWR,
+        .label = COMPOUND_STRING("Level-up")
     },
     [MOVE_RELEARNER_EGG_MOVES] = {
         .isActive = IsEggMoveRelearnerActive,
         .hasMoveToRelearn = HasRelearnerEggMoves,
         .getMoves = GetRelearnerEggMoves,
-        .moveText = MoveRelearner_Text_EggMoveLWR
+        .moveText = MoveRelearner_Text_EggMoveLWR,
+        .label = COMPOUND_STRING("Egg")
     },
     [MOVE_RELEARNER_TM_MOVES] = {
         .isActive = IsTMMoveRelearnerActive,
         .hasMoveToRelearn = HasRelearnerTMMoves,
         .getMoves = GetRelearnerTMMoves,
-        .moveText = MoveRelearner_Text_TMMoveLWR
+        .moveText = MoveRelearner_Text_TMMoveLWR,
+        .label = COMPOUND_STRING("TM")
     },
     [MOVE_RELEARNER_TUTOR_MOVES] = {
         .isActive = IsTutorMoveRelearnerActive,
         .hasMoveToRelearn = HasRelearnerTutorMoves,
         .getMoves = GetRelearnerTutorMoves,
-        .moveText = MoveRelearner_Text_TutorMoveLWR
+        .moveText = MoveRelearner_Text_TutorMoveLWR,
+        .label = COMPOUND_STRING("Tutor")
     },
 };
 
@@ -365,6 +371,7 @@ static void CB2_InitLearnMove_Basic(void)
         StoreMoveText();
         CreateLearnableMovesList();
         sMoveRelearnerStruct->moveListMenuTask = ListMenuInit(&gMultiuseListMenuTemplate, sMoveRelearnerScrollState.listOffset, sMoveRelearnerScrollState.listRow);
+        DrawRelearnerCategoryHeader();
         gMain.state++;
         break;
     case 4:
@@ -434,6 +441,55 @@ static void StoreMoveText(void)
         StringCopy(gStringVar3, sRelearnTypes[gMoveRelearnerState].moveText);
     else
         StringCopy(gStringVar3, MoveRelearner_Text_MoveLWR);
+}
+
+static bool32 CanSwitchRelearnerCategory(struct BoxPokemon *boxmon)
+{
+    if (gRelearnMode == RELEARN_MODE_SCRIPT)
+        return FALSE;
+    for (u32 state = 0; state < MOVE_RELEARNER_COUNT; state++)
+    {
+        if (state != gMoveRelearnerState && CanBoxMonRelearnMoves(boxmon, state))
+            return TRUE;
+    }
+    return FALSE;
+}
+
+static void DrawRelearnerCategoryHeader(void)
+{
+    MoveRelearnerDrawHeader(sRelearnTypes[gMoveRelearnerState].label, CanSwitchRelearnerCategory(GetSelectedBoxMonFromPcOrParty()));
+}
+
+static bool32 SwitchRelearnerCategory(void)
+{
+    struct BoxPokemon *boxmon = GetSelectedBoxMonFromPcOrParty();
+
+    if (gRelearnMode == RELEARN_MODE_SCRIPT)
+        return FALSE;
+    for (u32 i = 1; i < MOVE_RELEARNER_COUNT; i++)
+    {
+        enum MoveRelearnerStates state = (gMoveRelearnerState + i) % MOVE_RELEARNER_COUNT;
+        if (CanBoxMonRelearnMoves(boxmon, state))
+        {
+            gMoveRelearnerState = state;
+            StoreMoveText();
+            return TRUE;
+        }
+    }
+    return FALSE;
+}
+
+static void RebuildMoveList(void)
+{
+    DestroyListMenuTask(sMoveRelearnerStruct->moveListMenuTask, &sMoveRelearnerScrollState.listOffset, &sMoveRelearnerScrollState.listRow);
+    CreateLearnableMovesList();
+    if (sMoveRelearnerScrollState.listOffset + sMoveRelearnerScrollState.listRow >= sMoveRelearnerStruct->numMenuChoices)
+    {
+        sMoveRelearnerScrollState.listOffset = 0;
+        sMoveRelearnerScrollState.listRow = 0;
+    }
+    sMoveRelearnerStruct->moveListMenuTask = ListMenuInit(&gMultiuseListMenuTemplate, sMoveRelearnerScrollState.listOffset, sMoveRelearnerScrollState.listRow);
+    DrawRelearnerCategoryHeader();
 }
 
 static void InitMoveRelearnerBackgroundLayers(void)
@@ -530,14 +586,7 @@ static void UIEndTask(u8 taskId)
     }
     if (gSpecialVar_Result == TRUE)
     {
-        DestroyListMenuTask(sMoveRelearnerStruct->moveListMenuTask, &sMoveRelearnerScrollState.listOffset, &sMoveRelearnerScrollState.listRow);
-        CreateLearnableMovesList();
-        if (sMoveRelearnerScrollState.listOffset + sMoveRelearnerScrollState.listRow >= sMoveRelearnerStruct->numMenuChoices)
-        {
-            sMoveRelearnerScrollState.listOffset = 0;
-            sMoveRelearnerScrollState.listRow = 0;
-        }
-        sMoveRelearnerStruct->moveListMenuTask = ListMenuInit(&gMultiuseListMenuTemplate, sMoveRelearnerScrollState.listOffset, sMoveRelearnerScrollState.listRow);
+        RebuildMoveList();
     }
     ShowTeachMoveText();
     AddScrollArrows();
@@ -626,6 +675,27 @@ static void Task_MoveRelearner_HandleInput(u8 taskId)
     switch (itemId)
     {
     case LIST_NOTHING_CHOSEN:
+        if (JOY_NEW(SELECT_BUTTON) && gRelearnMode != RELEARN_MODE_SCRIPT)
+        {
+            if (SwitchRelearnerCategory())
+            {
+                PlaySE(SE_SELECT);
+                RemoveScrollArrows();
+                sMoveRelearnerScrollState.listOffset = 0;
+                sMoveRelearnerScrollState.listRow = 0;
+                DestroyListMenuTask(sMoveRelearnerStruct->moveListMenuTask, NULL, NULL);
+                CreateLearnableMovesList();
+                sMoveRelearnerStruct->moveListMenuTask = ListMenuInit(&gMultiuseListMenuTemplate, 0, 0);
+                DrawRelearnerCategoryHeader();
+                ShowTeachMoveText();
+                AddScrollArrows();
+            }
+            else
+            {
+                PlaySE(SE_FAILURE);
+            }
+            break;
+        }
         if (!(JOY_NEW(DPAD_LEFT | DPAD_RIGHT)) && !GetLRKeysPressed())
             break;
 

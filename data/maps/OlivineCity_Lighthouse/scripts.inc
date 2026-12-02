@@ -2,7 +2,20 @@
 .set LOCALID_LIGHTHOUSE_AMPHAROS, 13
 
 OlivineCity_Lighthouse_MapScripts::
+	map_script MAP_SCRIPT_ON_LOAD, OlivineCity_Lighthouse_OnLoad
 	.byte 0
+
+@ The beacon lens in the top room is dark in the layout and lit once AMPHY is cured.
+OlivineCity_Lighthouse_OnLoad::
+	call_if_set FLAG_AMPHAROS_HEALED, OlivineLighthouse_EventScript_LightBeacon
+	end
+
+OlivineLighthouse_EventScript_LightBeacon::
+	setmetatile 154, 8, METATILE_Lighthouse_BeaconLens_Lit_Tile0, TRUE
+	setmetatile 155, 8, METATILE_Lighthouse_BeaconLens_Lit_Tile1, TRUE
+	setmetatile 154, 9, METATILE_Lighthouse_BeaconLens_Lit_Tile2, TRUE
+	setmetatile 155, 9, METATILE_Lighthouse_BeaconLens_Lit_Tile3, TRUE
+	return
 
 OlivineLighthouse_EventScript_Item_Ether::
     finditem ITEM_ETHER
@@ -310,6 +323,8 @@ OlivineLighthouse_EventScript_JasmineDeliverPotion::
 	fadescreen FADE_TO_WHITE
 	playse SE_M_THUNDERBOLT2
 	waitse
+	call OlivineLighthouse_EventScript_LightBeacon
+	special DrawWholeMapView
 	fadescreen FADE_FROM_WHITE
 	playmoncry SPECIES_AMPHAROS, CRY_MODE_NORMAL
 	msgbox OlivineLighthouse_Text_AmphyPaluPalulu, MSGBOX_DEFAULT

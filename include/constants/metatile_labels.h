@@ -357,6 +357,16 @@
 #define METATILE_InsideShip_IntactDoor_Bottom_Locked    0x233
 #define METATILE_InsideShip_IntactDoor_Bottom_Unlocked  0x22B
 
+// gTileset_Lighthouse
+#define METATILE_Lighthouse_BeaconLens_Dark_Tile0 0x3D8
+#define METATILE_Lighthouse_BeaconLens_Dark_Tile1 0x3D9
+#define METATILE_Lighthouse_BeaconLens_Dark_Tile2 0x3DA
+#define METATILE_Lighthouse_BeaconLens_Dark_Tile3 0x3DB
+#define METATILE_Lighthouse_BeaconLens_Lit_Tile0 0x3DC
+#define METATILE_Lighthouse_BeaconLens_Lit_Tile1 0x3DD
+#define METATILE_Lighthouse_BeaconLens_Lit_Tile2 0x3DE
+#define METATILE_Lighthouse_BeaconLens_Lit_Tile3 0x3DF
+
 // gTileset_Lavaridge
 #define METATILE_Lavaridge_AshGrass             0x207
 #define METATILE_Lavaridge_CaveEntrance_Bottom  0x25E

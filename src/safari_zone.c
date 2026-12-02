@@ -86,6 +86,12 @@ void ExtendSafariZone(void)
         gSafariZoneStepCounter = 500;
 }
 
+// Read by the trail boards inside each park so their step count is the live budget.
+u16 GetSafariZoneStepsRemaining(void)
+{
+    return gSafariZoneStepCounter;
+}
+
 bool8 SafariZoneTakeStep(void)
 {
     if (GetSafariZoneFlag() == FALSE)

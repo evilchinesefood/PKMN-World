@@ -10,6 +10,7 @@
 #include "menu.h"
 #include "graphics.h"
 #include "decompress.h"
+#include "event_data.h"
 #include "battle.h"
 #include "battle_controllers.h"
 #include "battle_gimmick.h"
@@ -65,6 +66,7 @@ static void BattleUI_DisplayZMoveBox(enum BattlerId, struct ChooseMoveStruct *);
 static void BattleUI_UpdateHealthboxLvlText(u32, struct Pokemon *);
 static void BattleUI_UpdateHealthboxNickText(u32, struct Pokemon *);
 static void BattleUI_UpdateHealthboxStatusIcon(u32, struct Pokemon *);
+static void BattleUI_UpdateFoeHpPercent(u32, s32, s32);
 static void BattleUI_UpdateHealthboxCaughtMonIndicator(u32, struct Pokemon *);
 static void BattleUI_PrintSafariBallText(u32);
 static void BattleUI_PrintNumOfSafariBallsText(u32);
@@ -455,7 +457,13 @@ void BattleUI_UpdateHealthboxHPText(u32 spriteId, s32 currHp, s32 maxHp)
     enum BattlerId battler = sprite->hMain_Battler;
     bool32 isDoubles = GetBattlerCoordsIndex(battler) == BATTLE_COORDS_DOUBLES;
 
-    if (!IsOnPlayerSide(battler) || (isDoubles && !gBattleSpritesDataPtr->battlerData[battler].hpNumbersNoBars))
+    if (!IsOnPlayerSide(battler))
+    {
+        BattleUI_UpdateFoeHpPercent(spriteId, currHp, maxHp);
+        return;
+    }
+
+    if (isDoubles && !gBattleSpritesDataPtr->battlerData[battler].hpNumbersNoBars)
         return;
 
     u8 *strbuf = gDisplayedStringBattle, *txtPtr;
@@ -511,14 +519,19 @@ void BattleUI_UpdateHpBarText(void)
 
     for (enum BattlerId i = 0; i < gBattlersCount; i++)
     {
-        if (!IsOnPlayerSide(i))
-            continue;
-
         if (GetBattlerCoordsIndex(i) == BATTLE_COORDS_SINGLES)
             continue;
 
         u32 boxSpriteId = gBattleSpritesDataPtr->battleBars[i].healthboxSpriteId;
         struct Pokemon *mon = GetBattlerMon(i);
+
+        if (!IsOnPlayerSide(i))
+        {
+            // The foe keeps its bar. The toggle only adds or removes the percentage.
+            gBattleSpritesDataPtr->battlerData[i].hpNumbersNoBars ^= 1;
+            UpdateHealthboxAttribute(boxSpriteId, mon, HEALTHBOX_CURRENT_HP);
+            continue;
+        }
 
         gBattleSpritesDataPtr->battlerData[i].hpNumbersNoBars ^= 1;
 
@@ -1508,6 +1521,44 @@ static void BattleUI_UpdateHealthboxLvlText(u32 spriteId, struct Pokemon *mon)
     FillSpriteRectColor(spriteId2, x, 0, TILE_TO_PIXELS(4), TILE_TO_PIXELS(2) - 2, 0);
 
     x += GetStringRightAlignXOffset(fontId, gDisplayedStringBattle, TILE_TO_PIXELS(4) - 1);
+    BattleUI_AddSpriteTextPrinter(spriteId2, fontId, x, 0, BUI_TXTCLR_HBOX_NAME, gDisplayedStringBattle);
+
+    sprite->data[1] = data1;
+    sprite2->data[1] = data2;
+}
+
+// Prints the opposing HP percentage above the arrow tip of the foe's healthbox, right of the
+// level. Always shown in singles. In doubles the HP display toggle shows and hides it.
+static void BattleUI_UpdateFoeHpPercent(u32 spriteId, s32 currHp, s32 maxHp)
+{
+    struct Sprite *sprite = &gSprites[spriteId];
+    u32 spriteId2 = sprite->oam.affineParam;
+    struct Sprite *sprite2 = &gSprites[spriteId2];
+    enum BattlerId battler = sprite->hMain_Battler;
+    u32 x = TILE_TO_PIXELS(5);
+    u32 width = TILE_TO_PIXELS(3);
+
+    FillSpriteRectColor(spriteId2, x, 0, width, TILE_TO_PIXELS(2) - 2, 0);
+
+    if (!FlagGet(FLAG_QOL_FOE_HP_PERCENT) || maxHp <= 0)
+        return;
+    if (GetBattlerCoordsIndex(battler) == BATTLE_COORDS_DOUBLES && !gBattleSpritesDataPtr->battlerData[battler].hpNumbersNoBars)
+        return;
+
+    // A living foe never reads 0%.
+    u32 percent = currHp <= 0 ? 0 : max(1, (u32)currHp * 100 / (u32)maxHp);
+    u8 *txtPtr = ConvertIntToDecimalStringN(gDisplayedStringBattle, percent, STR_CONV_MODE_LEFT_ALIGN, 3);
+    *txtPtr++ = CHAR_PERCENT;
+    *txtPtr = EOS;
+
+    s16 data1 = sprite->data[1];
+    s16 data2 = sprite2->data[1];
+
+    sprite->data[1] = spriteId2;
+    sprite2->data[1] = SPRITE_NONE;
+
+    u32 fontId = FONT_OUTLINED_NARROW;
+    x += GetStringRightAlignXOffset(fontId, gDisplayedStringBattle, width);
     BattleUI_AddSpriteTextPrinter(spriteId2, fontId, x, 0, BUI_TXTCLR_HBOX_NAME, gDisplayedStringBattle);
 
     sprite->data[1] = data1;

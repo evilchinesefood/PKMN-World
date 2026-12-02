@@ -710,3 +710,5 @@ gSpecials::
 	def_special GetSafariZoneStepsRemaining
 	def_special SetLastTalkedObjectGraphics
 	def_special RefreshHarvestMarkers
+	def_special IlexForest_SetFarfetchdTracks
+	def_special IlexForest_DrawFarfetchdTracks

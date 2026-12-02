@@ -55,6 +55,7 @@ enum
     MENUITEM_ENCOUNTER_RATE,
     MENUITEM_MONEY_LOSS,
     MENUITEM_SHAREDEXP,
+    MENUITEM_FOEHPPERCENT,
     MENUITEM_CANCEL,
     MENUITEM_COUNT,
 };
@@ -97,6 +98,7 @@ static u8 Nicknames_ProcessInput(u8 selection);
 static void Nicknames_DrawChoices(u8 selection, s16 scrollOffset);
 static u8 SharedExp_ProcessInput(u8 selection);
 static void SharedExp_DrawChoices(u8 selection, s16 scrollOffset);
+static void FoeHpPercent_DrawChoices(u8 selection, s16 scrollOffset);
 static void DrawHeaderText(void);
 static void DrawOptionMenuTexts(s16 scrollOffset);
 static void DrawBgWindowFrames(void);
@@ -149,6 +151,7 @@ static const u8 *const sOptionMenuItemsNames[MENUITEM_COUNT] =
     [MENUITEM_ENCOUNTER_RATE] = COMPOUND_STRING("Encounter Rate"),
     [MENUITEM_MONEY_LOSS]   = COMPOUND_STRING("Money Loss"),
     [MENUITEM_SHAREDEXP]   = COMPOUND_STRING("Shared Exp"),
+    [MENUITEM_FOEHPPERCENT] = COMPOUND_STRING("Foe HP %"),
     [MENUITEM_CANCEL]      = COMPOUND_STRING("Cancel"),
 };
 
@@ -461,6 +464,21 @@ static void Task_OptionMenuProcessInput(u8 taskId)
             }
             break;
         }
+        case MENUITEM_FOEHPPERCENT:
+        {
+            u8 prev = FlagGet(FLAG_QOL_FOE_HP_PERCENT) ? 1 : 0;
+            u8 cur = SharedExp_ProcessInput(prev);
+
+            if (cur != prev)
+            {
+                if (cur)
+                    FlagSet(FLAG_QOL_FOE_HP_PERCENT);
+                else
+                    FlagClear(FLAG_QOL_FOE_HP_PERCENT);
+                FoeHpPercent_DrawChoices(cur, gTasks[taskId].tScrollOffset);
+            }
+            break;
+        }
         default:
             return;
         }
@@ -601,6 +619,7 @@ static void RedrawVisibleOptionsPage(u8 taskId)
     Rate_DrawChoices(MENUITEM_MONEY_LOSS, gTasks[taskId].tMoneyLoss, sOptionRateByColumn, scrollOffset);
     Nicknames_DrawChoices(gTasks[taskId].tNicknames, scrollOffset);
     SharedExp_DrawChoices(FlagGet(FLAG_QOL_SHARED_EXP) ? 1 : 0, scrollOffset);
+    FoeHpPercent_DrawChoices(FlagGet(FLAG_QOL_FOE_HP_PERCENT) ? 1 : 0, scrollOffset);
     HighlightOptionMenuItem(gTasks[taskId].tMenuSelection - scrollOffset);
 
     // Scroll repaint is a full window copy, unlike the single-row COPYWIN_GFX
@@ -997,12 +1016,12 @@ static u8 SharedExp_ProcessInput(u8 selection)
     return selection;
 }
 
-static void SharedExp_DrawChoices(u8 selection, s16 scrollOffset)
+static void DrawOffOnChoices(u8 menuItem, u8 selection, s16 scrollOffset)
 {
     u8 styles[2];
     u8 y;
 
-    if (!GetOptionMenuItemY(MENUITEM_SHAREDEXP, scrollOffset, &y))
+    if (!GetOptionMenuItemY(menuItem, scrollOffset, &y))
         return;
 
     styles[0] = 0;
@@ -1011,6 +1030,16 @@ static void SharedExp_DrawChoices(u8 selection, s16 scrollOffset)
 
     DrawOptionMenuChoice(gText_BattleSceneOff, 104, y, styles[0]);
     DrawOptionMenuChoice(gText_BattleSceneOn, GetStringRightAlignXOffset(FONT_SMALL, gText_BattleSceneOn, 198), y, styles[1]);
+}
+
+static void SharedExp_DrawChoices(u8 selection, s16 scrollOffset)
+{
+    DrawOffOnChoices(MENUITEM_SHAREDEXP, selection, scrollOffset);
+}
+
+static void FoeHpPercent_DrawChoices(u8 selection, s16 scrollOffset)
+{
+    DrawOffOnChoices(MENUITEM_FOEHPPERCENT, selection, scrollOffset);
 }
 
 static void DrawHeaderText(void)

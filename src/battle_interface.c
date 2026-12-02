@@ -2127,7 +2127,7 @@ s32 MoveBattleBar(enum BattlerId battler, u8 healthboxSpriteId, u8 whichBar, u8 
                     B_EXPBAR_PIXELS / 8, expFraction);
     }
 
-    if (whichBar == EXP_BAR || (whichBar == HEALTH_BAR && !gBattleSpritesDataPtr->battlerData[battler].hpNumbersNoBars))
+    if (whichBar == EXP_BAR || (whichBar == HEALTH_BAR && (!gBattleSpritesDataPtr->battlerData[battler].hpNumbersNoBars || (BW_BATTLE_UI && BW_BATTLE_UI_HEALTHBOX && !IsOnPlayerSide(battler)))))
         MoveBattleBarGraphically(battler, whichBar);
 
     if (currentBarValue == -1)

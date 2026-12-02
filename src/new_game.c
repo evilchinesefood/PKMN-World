@@ -183,6 +183,7 @@ void NewGameInitData(void)
     // The title Options screen's Shared Exp toggle is a SaveBlock1 flag (the other options live in
     // SaveBlock2, which New Game keeps), so ClearSav1() below would silently turn it back off.
     bool8 sharedExp = FlagGet(FLAG_QOL_SHARED_EXP);
+    bool8 foeHpPercent = FlagGet(FLAG_QOL_FOE_HP_PERCENT);
     if (gSaveFileStatus == SAVE_STATUS_EMPTY || gSaveFileStatus == SAVE_STATUS_CORRUPT)
         RtcReset();
 
@@ -228,6 +229,8 @@ void NewGameInitData(void)
     VarSet(VAR_PLAYER_PALETTE, playerOutfit); // restore the intro outfit pick wiped by ClearSav1
     if (sharedExp)
         FlagSet(FLAG_QOL_SHARED_EXP);
+    if (foeHpPercent)
+        FlagSet(FLAG_QOL_FOE_HP_PERCENT);
     ClearTVShowData();
     ResetGabbyAndTy();
     ClearSecretBases();

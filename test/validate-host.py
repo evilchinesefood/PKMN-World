@@ -54,6 +54,7 @@ CHECKS = (
     ("ValidateFrostyGrass.py",),
     ("ValidateCutGrass.py",),
     ("ValidateSafariFeeders.py",),
+    ("ValidateVarAliases.py",),
 )
 
 

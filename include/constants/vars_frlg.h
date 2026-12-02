@@ -161,6 +161,8 @@
 // the counter resets to 0 and all renewable hidden
 // item flags are resampled.
 #define VAR_RENEWABLE_ITEM_STEP_COUNTER                                        VAR_KANTO_SLICE(0x64)
+// Viridian Forest Spiky-eared Pichu chase: 0-1 it runs to the next spot, 2 it battles, 3 caught.
+#define VAR_VIRIDIAN_FOREST_PICHU_CHASE                                        VAR_KANTO_SLICE(0x65)
 
 #define VAR_MAP_SCENE_MT_MOON_B2F                                              0x408B
 

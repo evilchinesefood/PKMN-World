@@ -4,8 +4,26 @@ ViridianForest_Frlg_MapScripts::
 
 ViridianForest_OnTransition::
 	setworldmapflag FLAG_WORLD_MAP_VIRIDIAN_FOREST
+	call ViridianForest_EventScript_SplitPichuChaseFromMtMoon
 	call ViridianForest_EventScript_PlacePichu
 	end
+
+@ The chase first shipped on var 0x408B, which Mt. Moon B2F's Miguel scene also uses. A save
+@ from then can hold chase progress in Miguel's var. Miguel's scene only uses 0 and 1, and 1
+@ only once he is beaten, so anything else is chase progress and moves to the chase's own var.
+ViridianForest_EventScript_SplitPichuChaseFromMtMoon::
+	goto_if_eq VAR_MAP_SCENE_MT_MOON_B2F, 0, ViridianForest_EventScript_SplitPichuChaseReturn
+	goto_if_defeated TRAINER_SUPER_NERD_MIGUEL, ViridianForest_EventScript_SplitPichuChaseMiguelBeaten
+	copyvar VAR_VIRIDIAN_FOREST_PICHU_CHASE, VAR_MAP_SCENE_MT_MOON_B2F
+	setvar VAR_MAP_SCENE_MT_MOON_B2F, 0
+	return
+
+ViridianForest_EventScript_SplitPichuChaseMiguelBeaten::
+	goto_if_lt VAR_MAP_SCENE_MT_MOON_B2F, 2, ViridianForest_EventScript_SplitPichuChaseReturn
+	copyvar VAR_VIRIDIAN_FOREST_PICHU_CHASE, VAR_MAP_SCENE_MT_MOON_B2F
+	setvar VAR_MAP_SCENE_MT_MOON_B2F, 1
+ViridianForest_EventScript_SplitPichuChaseReturn::
+	return
 
 @ Spiky-eared Pichu chase. It appears once the shrine Celebi has been caught and leads the
 @ player from the sand by the south gate, to the sand in the middle, to the northern flowers.

@@ -3,6 +3,7 @@ MtMoon_B2F_Frlg_MapScripts::
 	.byte 0
 
 MtMoon_B2F_OnTransition::
+	call ViridianForest_EventScript_SplitPichuChaseFromMtMoon
 	call_if_set FLAG_GOT_DOME_FOSSIL, MtMoon_B2F_EventScript_HideDomeFossil
 	call_if_unset FLAG_GOT_DOME_FOSSIL, MtMoon_B2F_EventScript_ShowDomeFossil
 	call_if_set FLAG_GOT_HELIX_FOSSIL, MtMoon_B2F_EventScript_HideHelixFossil

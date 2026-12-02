@@ -204,6 +204,7 @@ BattleScript_TryNicknameCaughtMon::
 	setbyte gBattleCommunication, 0
 	trygivecaughtmonnick
 BattleScript_GiveCaughtMonAfterNick::
+	setbyte gBattleCommunication, 0 @ givecaughtmon starts from this state. With nicknames off nothing has reset it since displaydexinfo.
 	givecaughtmon BattleScript_SuccessBallThrowEnd
 	printfromtable gCaughtMonStringIds
 	waitmessage B_WAIT_TIME_LONG

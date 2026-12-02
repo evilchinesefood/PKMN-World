@@ -47,6 +47,7 @@ static EWRAM_INIT struct {
 static void SpriteCB_BattleUICursor(struct Sprite *);
 static void SpriteCB_GimmickTrigger(struct Sprite *);
 static void SpriteCB_MoveInfoTrigger(struct Sprite *);
+static void SpriteCB_BattleInfoTrigger(struct Sprite *);
 static void SpriteCB_LastBallTrigger(struct Sprite *);
 static void SpriteCB_LastBallIcon(struct Sprite *);
 static void SpriteCB_BounceLastBallIcon(struct Sprite *);
@@ -757,7 +758,8 @@ u32 BattleUI_CreateMoveInfoTriggerSprite(void)
     {
         FreeSpriteTilesByTag(MOVE_INFO_WINDOW_TAG);
         if (GetSpriteTileStartByTag(MOVE_INFO_WINDOW_TAG) == 0xFFFF
-         && GetSpriteTileStartByTag(TAG_LAST_BALL_WINDOW) == 0xFFFF)
+         && GetSpriteTileStartByTag(TAG_LAST_BALL_WINDOW) == 0xFFFF
+         && GetSpriteTileStartByTag(BATTLE_INFO_TRIGGER_TAG) == 0xFFFF)
             FreeSpritePaletteByTag(TAG_BW_UI_TRIGGER_PAL);
     }
     return sprite;
@@ -775,6 +777,29 @@ u32 BattleUI_CreateLastBallTriggerSprite(void)
     if (sprite == MAX_SPRITES)
     {
         FreeSpriteTilesByTag(TAG_LAST_BALL_WINDOW);
+        if (GetSpriteTileStartByTag(MOVE_INFO_WINDOW_TAG) == 0xFFFF
+         && GetSpriteTileStartByTag(TAG_LAST_BALL_WINDOW) == 0xFFFF
+         && GetSpriteTileStartByTag(BATTLE_INFO_TRIGGER_TAG) == 0xFFFF)
+            FreeSpritePaletteByTag(TAG_BW_UI_TRIGGER_PAL);
+    }
+    return sprite;
+}
+
+// The tab slides in from the left edge. Its sprite is parked off screen and x2 carries it in.
+#define BATTLE_INFO_TRIGGER_SLIDE 32
+
+u32 BattleUI_CreateBattleInfoTriggerSprite(void)
+{
+    if (BattleUI_LoadSpriteSheet(BUI_SPRITE_GFX_BATTLE_INFO_TRIGGER, BATTLE_INFO_TRIGGER_TAG) == 0xFFFF
+     || BattleUI_LoadSpritePalette(BUI_SPRITE_PAL_TEXTBOX_0, TAG_BW_UI_TRIGGER_PAL) == 0xFF)
+    {
+        FreeSpriteTilesByTag(BATTLE_INFO_TRIGGER_TAG);
+        return MAX_SPRITES;
+    }
+    u32 sprite = CreateSpriteUnchecked(&sBWBattleUI_BattleInfoTriggerTemplate, 16 - BATTLE_INFO_TRIGGER_SLIDE, 0, 0);
+    if (sprite == MAX_SPRITES)
+    {
+        FreeSpriteTilesByTag(BATTLE_INFO_TRIGGER_TAG);
         if (GetSpriteTileStartByTag(MOVE_INFO_WINDOW_TAG) == 0xFFFF
          && GetSpriteTileStartByTag(TAG_LAST_BALL_WINDOW) == 0xFFFF)
             FreeSpritePaletteByTag(TAG_BW_UI_TRIGGER_PAL);
@@ -946,6 +971,13 @@ static void SpriteCB_MoveInfoTrigger(struct Sprite *sprite)
         DestroyMoveInfoWinGfx(sprite);
 }
 
+static void SpriteCB_BattleInfoTrigger(struct Sprite *sprite)
+{
+    bool32 res = BattleUI_PlayVerticalSlideAnim(sprite->sWT_Hide, &sprite->x2, BATTLE_INFO_TRIGGER_SLIDE, 8);
+    if (sprite->sWT_Hide && res)
+        DestroyBattleStatusHintGfx(sprite);
+}
+
 static void SpriteCB_LastBallTrigger(struct Sprite *sprite)
 {
     bool32 res = BattleUI_PlayVerticalSlideAnim(sprite->sWT_Hide, &sprite->y2, TILE_TO_PIXELS(-5), -20);
@@ -1029,6 +1061,8 @@ void BattleUI_ResetGraphics(void)
             DestroyMoveInfoWinGfx(sprite);
         else if (sprite->callback == SpriteCB_LastBallTrigger)
             DestroyLastUsedBallWinGfx(sprite);
+        else if (sprite->callback == SpriteCB_BattleInfoTrigger)
+            DestroyBattleStatusHintGfx(sprite);
         else if (sprite->callback == SpriteCB_LastBallIcon || sprite->callback == SpriteCB_BounceLastBallIcon)
             DestroyLastUsedBallGfx(sprite);
         else if (sprite->callback == SpriteCB_GimmickTrigger)

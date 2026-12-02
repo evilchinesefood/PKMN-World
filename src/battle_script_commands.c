@@ -77,6 +77,7 @@
 #include "test/battle.h"
 #include "battle_util.h"
 #include "constants/pokemon.h"
+#include "mom_savings.h"
 #include "config/battle.h"
 #include "data/battle_move_effects.h"
 #include "test/battle.h"
@@ -2106,6 +2107,7 @@ static inline bool32 TrySetReflect(enum BattlerId battler)
             gSideTimers[side].reflectTimer = 8;
         else
             gSideTimers[side].reflectTimer = 5;
+        gSideTimers[side].reflectTimerTotal = gSideTimers[side].reflectTimer;
 
         if (IsDoubleBattle() && CountAliveMonsInBattle(BATTLE_ALIVE_SIDE, battler) == 2)
             gBattleCommunication[MULTISTRING_CHOOSER] = B_MSG_SET_REFLECT_DOUBLE;
@@ -2127,6 +2129,7 @@ static inline bool32 TrySetLightScreen(enum BattlerId battler)
             gSideTimers[side].lightscreenTimer = 8;
         else
             gSideTimers[side].lightscreenTimer = 5;
+        gSideTimers[side].lightscreenTimerTotal = gSideTimers[side].lightscreenTimer;
 
         if (IsDoubleBattle() && CountAliveMonsInBattle(BATTLE_ALIVE_SIDE, battler) == 2)
             gBattleCommunication[MULTISTRING_CHOOSER] = B_MSG_SET_LIGHTSCREEN_DOUBLE;
@@ -3162,6 +3165,7 @@ void SetMoveEffect(enum BattlerId battlerAtk, enum BattlerId effectBattler, enum
                 gSideTimers[GetBattlerSide(effectBattler)].auroraVeilTimer = 8;
             else
                 gSideTimers[GetBattlerSide(effectBattler)].auroraVeilTimer = 5;
+            gSideTimers[GetBattlerSide(effectBattler)].auroraVeilTimerTotal = gSideTimers[GetBattlerSide(effectBattler)].auroraVeilTimer;
             gBattleCommunication[MULTISTRING_CHOOSER] = B_MSG_SET_AURORA_VEIL;
             BattleScriptPush(battleScript);
             gBattlescriptCurrInstr = BattleScript_MoveEffectScreens;
@@ -5879,7 +5883,11 @@ static void Cmd_getmoneyreward(void)
         money = GetTrainerMoneyToGive(TRAINER_BATTLE_PARAM.opponentA);
         if (gBattleTypeFlags & BATTLE_TYPE_TWO_OPPONENTS)
             money += GetTrainerMoneyToGive(TRAINER_BATTLE_PARAM.opponentB);
-        AddMoney(&gSaveBlock1Ptr->money, money);
+
+        u32 sentHome = MomSavings_TakeShareOfWinnings(money);
+        AddMoney(&gSaveBlock1Ptr->money, money - sentHome);
+        PREPARE_WORD_NUMBER_BUFFER(gBattleTextBuff2, 6, sentHome);
+        gBattleCommunication[MULTISTRING_CHOOSER] = (sentHome != 0);
     }
     else
     {
@@ -6692,6 +6700,7 @@ bool32 CanUseLastResort(enum BattlerId battler)
 static void RemoveAllWeather(void)
 {
     gBattleStruct->weatherDuration = 0;
+    gBattleStruct->weatherDurationTotal = 0;
 
     if (gBattleWeather & B_WEATHER_RAIN_PRIMAL)
         gBattleCommunication[MULTISTRING_CHOOSER] = B_MSG_WEATHER_END_HEAVY_RAIN;
@@ -6927,6 +6936,9 @@ void BS_CourtChangeSwapSideStatuses(void)
     COURTCHANGE_SWAP(SIDE_STATUS_SAFEGUARD, safeguardTimer, temp);
     COURTCHANGE_SWAP(SIDE_STATUS_AURORA_VEIL, auroraVeilTimer, temp);
     COURTCHANGE_SWAP(SIDE_STATUS_TAILWIND, tailwindTimer, temp);
+    SWAP(sideTimerPlayer->reflectTimerTotal, sideTimerOpp->reflectTimerTotal, temp);
+    SWAP(sideTimerPlayer->lightscreenTimerTotal, sideTimerOpp->lightscreenTimerTotal, temp);
+    SWAP(sideTimerPlayer->auroraVeilTimerTotal, sideTimerOpp->auroraVeilTimerTotal, temp);
     // Lucky Chant doesn't exist in gen 8, but seems like it should be affected by Court Change
     COURTCHANGE_SWAP(SIDE_STATUS_LUCKY_CHANT, luckyChantTimer, temp);
     COURTCHANGE_SWAP(SIDE_STATUS_DAMAGE_NON_TYPES, damageNonTypesTimer, temp);
@@ -9954,6 +9966,30 @@ static u32 GetBattleMonCatchRate(struct BattlePokemon *battleMon)
     return gSpeciesInfo[species].catchRate;
 }
 
+static u32 ApplyBallToOdds(u32 odds, s32 catchRate, u32 maxHP, const struct BallData *ball)
+{
+    catchRate += ball->flatBonus;
+    if (catchRate <= 0)
+        catchRate = catchRate + ball->flatBonus;
+
+    odds = odds * catchRate / (maxHP * 3);
+    return odds * ball->multiplier / ball->divider;
+}
+
+static bool32 BallHasAffinityForBattler(enum PokeBall ballId, u32 battler)
+{
+    const enum Type *affinity = GetBallAffinityTypes(ballId);
+    enum Type types[3];
+
+    GetBattlerTypes(battler, FALSE, types);
+    for (u32 i = 0; i < MAX_BALL_AFFINITY_TYPES && affinity[i] != TYPE_NONE; i++)
+    {
+        if (types[0] == affinity[i] || types[1] == affinity[i] || types[2] == affinity[i])
+            return TRUE;
+    }
+    return FALSE;
+}
+
 static u32 ComputeCaptureOdds(u32 wildMonBattler, u32 playerBattler)
 {
     struct BallData ball;
@@ -9962,7 +9998,7 @@ static u32 ComputeCaptureOdds(u32 wildMonBattler, u32 playerBattler)
     if (ball.guaranteedCapture)
         return CAPTURE_GUARANTEED;
     struct BattlePokemon *battleMon = &gBattleMons[wildMonBattler];
-    u32 odds = (battleMon->maxHP * 3 -  battleMon->hp * 2);
+    u32 hpFactor = (battleMon->maxHP * 3 -  battleMon->hp * 2);
     s32 catchRate;
 
     if (gBattleTypeFlags & BATTLE_TYPE_SAFARI)
@@ -9970,12 +10006,18 @@ static u32 ComputeCaptureOdds(u32 wildMonBattler, u32 playerBattler)
     else
         catchRate = GetBattleMonCatchRate(battleMon);
 
-    catchRate += ball.flatBonus;
-    if (catchRate <= 0)
-        catchRate = catchRate + ball.flatBonus;
+    u32 odds = ApplyBallToOdds(hpFactor, catchRate, battleMon->maxHP, &ball);
 
-    odds = odds * catchRate / (battleMon->maxHP * 3);
-    odds = odds * ball.multiplier / ball.divider;
+    // A type affinity is a second, separate calculation. The throw uses the better of the two,
+    // so the affinity never stacks with the Ball's own effect and never lowers it.
+    if (!gSpeciesInfo[battleMon->species].isUltraBeast
+     && BallHasAffinityForBattler(ItemIdToBallId(gLastUsedItem), wildMonBattler))
+    {
+        static const struct BallData sAffinityBall = {.multiplier = 400, .divider = 100};
+        u32 affinityOdds = ApplyBallToOdds(hpFactor, catchRate, battleMon->maxHP, &sAffinityBall);
+        if (affinityOdds > odds)
+            odds = affinityOdds;
+    }
 
     u8 badgeCount = 0;
     for (u32 i = 0; i < NUM_BADGES; i++)
@@ -13568,6 +13610,7 @@ void BS_SetAuroraVeil(void)
             gSideTimers[GetBattlerSide(gBattlerAttacker)].auroraVeilTimer = 8;
         else
             gSideTimers[GetBattlerSide(gBattlerAttacker)].auroraVeilTimer = 5;
+        gSideTimers[side].auroraVeilTimerTotal = gSideTimers[side].auroraVeilTimer;
 
         if (IsDoubleBattle() && CountAliveMonsInBattle(BATTLE_ALIVE_SIDE, gBattlerAttacker) == 2)
             gBattleCommunication[MULTISTRING_CHOOSER] = 5;

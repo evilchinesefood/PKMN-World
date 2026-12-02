@@ -34,6 +34,7 @@ enum BWBattleUISpriteGraphicsType
 
     BUI_SPRITE_GFX_MOVE_INFO_TRIGGER,
     BUI_SPRITE_GFX_LAST_BALL_TRIGGER,
+    BUI_SPRITE_GFX_BATTLE_INFO_TRIGGER,
 
     NUM_BUI_SPRITE_GFX
 };
@@ -108,6 +109,7 @@ void BattleUI_GetGimmickIndicatorCoords(enum BattlerPosition, s16 *, s16 *);
 
 u32 BattleUI_CreateMoveInfoTriggerSprite(void);
 u32 BattleUI_CreateLastBallTriggerSprite(void);
+u32 BattleUI_CreateBattleInfoTriggerSprite(void);
 void BattleUI_SetLastBallIconAttributes(struct Sprite *);
 void Task_BattleUIBounceLastBallIcon(u8);
 

@@ -8,7 +8,16 @@ Route111_MapScripts::
 Route111_OnLoad:
 	call_if_unset FLAG_REGI_DOORS_OPENED, Route111_EventScript_CloseDesertRuins
 	call_if_eq VAR_MIRAGE_TOWER_STATE, 1, Route111_EventScript_ShowTemporaryMirageTower
+	call_if_ge VAR_MIRAGE_TOWER_STATE, 2, Route111_EventScript_ShowMirageTowerRuin
 	end
+
+@ Once a fossil is taken the tower is gone for good and its footing stays behind, half buried.
+@ A mirage that has only faded for now (state 0) leaves plain sand.
+Route111_EventScript_ShowMirageTowerRuin::
+	setmetatile 18, 58, METATILE_Mauville_MirageTower_Ruin_Left, TRUE
+	setmetatile 19, 58, METATILE_Mauville_MirageTower_Ruin_Step, FALSE
+	setmetatile 20, 58, METATILE_Mauville_MirageTower_Ruin_Right, TRUE
+	return
 
 Route111_EventScript_CloseDesertRuins::
 	setmetatile 29, 86, METATILE_General_RockWall_RockBase, TRUE

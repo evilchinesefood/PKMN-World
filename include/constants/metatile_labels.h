@@ -402,6 +402,9 @@
 #define METATILE_Mauville_Door_BattleTent     0x3D4
 #define METATILE_Mauville_Door_CyclingRoad    0x289
 #define METATILE_Mauville_Door_Verdanturf     0x3A1
+#define METATILE_Mauville_MirageTower_Ruin_Left   0x3F3
+#define METATILE_Mauville_MirageTower_Ruin_Step   0x3F4
+#define METATILE_Mauville_MirageTower_Ruin_Right  0x3F5
 #define METATILE_Mauville_MirageTower_Tile0   0x3D8
 #define METATILE_Mauville_MirageTower_Tile1   0x3D9
 #define METATILE_Mauville_MirageTower_Tile10  0x3E4

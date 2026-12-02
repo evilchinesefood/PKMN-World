@@ -7,6 +7,7 @@ SevenIsland_SevaultCanyon_House_EventScript_ChanseyDanceMan::
 	lock
 	goto_if_set DID_CHANSEY_DANCE, SevenIsland_SevaultCanyon_House_EventScript_AlreadyDanced
 	playbgm MUS_SCHOOL, 0
+	applymovement LOCALID_CHANSEY_DANCER, SevenIsland_SevaultCanyon_House_Movement_ChanseyDance
 	applymovement LOCALID_CHANSEY_DANCE_MAN, SevenIsland_SevaultCanyon_House_Movement_ChanseyDance
 	waitmovement 0
 	fadedefaultbgm
@@ -23,6 +24,7 @@ SevenIsland_SevaultCanyon_House_EventScript_ChanseyDanceMan::
 	call_if_ne VAR_FACING, DIR_SOUTH, SevenIsland_SevaultCanyon_House_EventScript_PlayerFaceDown
 	delay 30
 	playbgm MUS_SCHOOL, 0
+	applymovement LOCALID_CHANSEY_DANCER, SevenIsland_SevaultCanyon_House_Movement_ChanseyDance
 	applymovement LOCALID_PLAYER, SevenIsland_SevaultCanyon_House_Movement_ChanseyDance
 	waitmovement 0
 	fadedefaultbgm
@@ -84,10 +86,13 @@ SevenIsland_SevaultCanyon_House_Text_ChanseyDanceJoinIn::
 	.string "Dance, dance!\n"
 	.string "CHANSEY Dance!\p"
 	.string "You join in, too!\n"
-	.string "Dance, dance!$"
+	.string "Dance, dance!\p"
+	.string "Dance it with CHANSEY, and your\n"
+	.string "POKéMON are healed right up!$"
 
 SevenIsland_SevaultCanyon_House_Text_WouldYouLikeToDance::
-	.string "Would you like to dance?$"
+	.string "Would you like to dance?\n"
+	.string "The dance heals your party.$"
 
 SevenIsland_SevaultCanyon_House_Text_ComeOnDance::
 	.string "Come on, dance!$"

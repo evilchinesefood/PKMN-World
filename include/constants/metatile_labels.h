@@ -398,6 +398,9 @@
 #define METATILE_GenericBuilding1_PlayersPCOff  0x28F
 #define METATILE_GenericBuilding1_PlayersPCOn   0x28A
 
+// gTileset_IlexForest
+#define METATILE_IlexForest_FarfetchdTracks 0x2BB // first of 12: floor behaviour class * 4 + direction (up, down, left, right)
+
 // gTileset_InsideOfTruck
 #define METATILE_InsideOfTruck_DoorClosedFloor_Bottom  0x21D
 #define METATILE_InsideOfTruck_DoorClosedFloor_Mid     0x215

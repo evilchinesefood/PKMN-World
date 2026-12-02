@@ -5956,3 +5956,86 @@ void SetLastTalkedObjectGraphics(void)
 {
     ObjectEventSetGraphicsIdByLocalIdAndMap(gSpecialVar_LastTalked, gSaveBlock1Ptr->location.mapNum, gSaveBlock1Ptr->location.mapGroup, gSpecialVar_0x8004);
 }
+
+// Ilex Forest: Farfetch'd leaves three-toed prints on the cells it last ran across.
+// VAR_ILEX_FOREST_FARFETCHD_TRACKS names the run. The cells are restored from the ROM layout when the run changes.
+struct IlexTrackLeg { u8 dir; u8 steps; };
+struct IlexTrack { u8 x; u8 y; struct IlexTrackLeg legs[3]; };
+
+static const struct IlexTrack sIlexTracks[] =
+{
+    [1] = {42, 47, {{DIR_NORTH, 6}}},                 // clearing 1, fled north
+    [2] = {42, 47, {{DIR_SOUTH, 4}, {DIR_WEST, 9}}},  // clearing 1, fled toward the apprentice's side
+    [3] = {42, 39, {{DIR_NORTH, 1}, {DIR_EAST, 8}}},  // clearing 2
+    [4] = {42, 39, {{DIR_SOUTH, 6}}},
+    [5] = {64, 40, {{DIR_NORTH, 1}, {DIR_WEST, 8}}},  // clearing 3
+    [6] = {64, 40, {{DIR_SOUTH, 6}}},
+    [7] = {61, 49, {{DIR_NORTH, 1}, {DIR_EAST, 3}, {DIR_NORTH, 5}}},  // clearing 4
+    [8] = {61, 49, {{DIR_SOUTH, 1}, {DIR_WEST, 8}}},
+    [9] = {33, 51, {{DIR_EAST, 9}, {DIR_NORTH, 4}}},  // ran back to clearing 1
+};
+
+// Plain forest floor, grouped by behaviour. The print metatiles keep the behaviour of the floor they replace.
+static const u16 sIlexTrackFloors[][5] =
+{
+    {0x286, 0x287, 0x28E, 0x28F, 0x297},
+    {0x009},
+    {0x010, 0x011},
+};
+
+static u16 IlexTrackMetatile(u16 floor, u8 dir)
+{
+    static const u8 sDirIndex[] = {[DIR_NORTH] = 0, [DIR_SOUTH] = 1, [DIR_WEST] = 2, [DIR_EAST] = 3};
+    u32 class, i;
+
+    for (class = 0; class < ARRAY_COUNT(sIlexTrackFloors); class++)
+    {
+        for (i = 0; i < ARRAY_COUNT(sIlexTrackFloors[0]); i++)
+        {
+            if (sIlexTrackFloors[class][i] == floor)
+                return METATILE_IlexForest_FarfetchdTracks + class * 4 + sDirIndex[dir];
+        }
+    }
+    return floor; // flowers and other dressed cells keep their look
+}
+
+static void IlexForest_PaintTracks(u16 id, bool32 draw)
+{
+    const struct MapLayout *layout = gMapHeader.mapLayout;
+    s32 x, y;
+    u32 leg, step;
+
+    if (id == 0 || id >= ARRAY_COUNT(sIlexTracks))
+        return;
+
+    x = sIlexTracks[id].x;
+    y = sIlexTracks[id].y;
+    for (leg = 0; leg < ARRAY_COUNT(sIlexTracks[0].legs); leg++)
+    {
+        u8 dir = sIlexTracks[id].legs[leg].dir;
+
+        for (step = 0; step < sIlexTracks[id].legs[leg].steps; step++)
+        {
+            u16 floor = layout->map[x + y * layout->width] & MAPGRID_METATILE_ID_MASK;
+
+            MapGridSetMetatileIdAt(x + MAP_OFFSET, y + MAP_OFFSET, draw ? IlexTrackMetatile(floor, dir) : floor);
+            x += gDirectionToVectors[dir].x;
+            y += gDirectionToVectors[dir].y;
+        }
+    }
+}
+
+// gSpecialVar_0x8004: the run Farfetch'd just made, or 0 to clear the prints.
+void IlexForest_SetFarfetchdTracks(void)
+{
+    IlexForest_PaintTracks(VarGet(VAR_ILEX_FOREST_FARFETCHD_TRACKS), FALSE);
+    VarSet(VAR_ILEX_FOREST_FARFETCHD_TRACKS, gSpecialVar_0x8004);
+    IlexForest_PaintTracks(gSpecialVar_0x8004, TRUE);
+    DrawWholeMapView();
+}
+
+// ON_LOAD: redraw the prints of the last run.
+void IlexForest_DrawFarfetchdTracks(void)
+{
+    IlexForest_PaintTracks(VarGet(VAR_ILEX_FOREST_FARFETCHD_TRACKS), TRUE);
+}

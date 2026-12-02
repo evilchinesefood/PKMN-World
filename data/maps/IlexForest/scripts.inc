@@ -10,7 +10,17 @@
 
 IlexForest_MapScripts::
 	map_script MAP_SCRIPT_ON_TRANSITION, IlexForest_OnTransition
+	map_script MAP_SCRIPT_ON_LOAD, IlexForest_OnLoad
 	.byte 0
+
+IlexForest_OnLoad:
+	special IlexForest_DrawFarfetchdTracks
+	end
+
+@ Farfetch'd's prints mark the cells of its latest run. VAR_0x8004 names the run (see sIlexTracks), 0 clears them.
+IlexForest_EventScript_SetFarfetchdTracks::
+	special IlexForest_SetFarfetchdTracks
+	return
 
 IlexForest_OnTransition: 
 	call_if_eq VAR_ILEX_FOREST_FARFETCHD, 1, IlexForest_EventScript_ReenterWhenFarfetchdLeaving
@@ -87,6 +97,8 @@ IlexForest_EventScript_Farfetchd_1A::
 	goto_if_eq VAR_FACING, DIR_SOUTH, IlexForest_EventScript_Farfetchd_1B
 	applymovement LOCALID_ILEX_FOREST_FARFETCHD_1, IlexForest_Movement_Farfetchd_1A
 	waitmovement 0
+	setvar VAR_0x8004, 1
+	call IlexForest_EventScript_SetFarfetchdTracks
 	setflag FLAG_HIDE_ILEX_FOREST_FARFETCHD_1
 	removeobject LOCALID_ILEX_FOREST_FARFETCHD_1
 	@add clockwise farfetchd
@@ -97,6 +109,8 @@ IlexForest_EventScript_Farfetchd_1A::
 IlexForest_EventScript_Farfetchd_1B::
 	applymovement LOCALID_ILEX_FOREST_FARFETCHD_1, IlexForest_Movement_Farfetchd_1B
 	waitmovement 0
+	setvar VAR_0x8004, 2
+	call IlexForest_EventScript_SetFarfetchdTracks
 	setvar VAR_ILEX_FOREST_FARFETCHD, 1
 	setobjectxyperm LOCALID_ILEX_FOREST_FARFETCHD_1, 33, 51
 	release
@@ -112,6 +126,8 @@ IlexForest_EventScript_Farfetchd_2A::
 	goto_if_eq VAR_FACING, DIR_SOUTH, IlexForest_EventScript_Farfetchd_2B
 	applymovement LOCALID_ILEX_FOREST_FARFETCHD_2, IlexForest_Movement_Farfetchd_2A
 	waitmovement 0
+	setvar VAR_0x8004, 3
+	call IlexForest_EventScript_SetFarfetchdTracks
 	setflag FLAG_HIDE_ILEX_FOREST_FARFETCHD_2
 	removeobject LOCALID_ILEX_FOREST_FARFETCHD_2
 	@add clockwise farfetchd
@@ -122,6 +138,8 @@ IlexForest_EventScript_Farfetchd_2A::
 IlexForest_EventScript_Farfetchd_2B::
 	applymovement LOCALID_ILEX_FOREST_FARFETCHD_2, IlexForest_Movement_Farfetchd_2B
 	waitmovement 0
+	setvar VAR_0x8004, 4
+	call IlexForest_EventScript_SetFarfetchdTracks
 	setflag FLAG_HIDE_ILEX_FOREST_FARFETCHD_2
 	removeobject LOCALID_ILEX_FOREST_FARFETCHD_2
 	@add counterclockwise farfetchd
@@ -140,6 +158,8 @@ IlexForest_EventScript_Farfetchd_3A::
 	goto_if_eq VAR_FACING, DIR_SOUTH, IlexForest_EventScript_Farfetchd_3B
 	applymovement LOCALID_ILEX_FOREST_FARFETCHD_3, IlexForest_Movement_Farfetchd_3A
 	waitmovement 0
+	setvar VAR_0x8004, 5
+	call IlexForest_EventScript_SetFarfetchdTracks
 	setflag FLAG_HIDE_ILEX_FOREST_FARFETCHD_3
 	removeobject LOCALID_ILEX_FOREST_FARFETCHD_3
 	@add clockwise farfetchd
@@ -150,6 +170,8 @@ IlexForest_EventScript_Farfetchd_3A::
 IlexForest_EventScript_Farfetchd_3B::
 	applymovement LOCALID_ILEX_FOREST_FARFETCHD_3, IlexForest_Movement_Farfetchd_3B
 	waitmovement 0
+	setvar VAR_0x8004, 6
+	call IlexForest_EventScript_SetFarfetchdTracks
 	setflag FLAG_HIDE_ILEX_FOREST_FARFETCHD_3
 	removeobject LOCALID_ILEX_FOREST_FARFETCHD_3
 	@add counterclockwise farfetchd
@@ -168,6 +190,8 @@ IlexForest_EventScript_Farfetchd_4A::
 	goto_if_eq VAR_FACING, DIR_SOUTH, IlexForest_EventScript_Farfetchd_4B
 	applymovement LOCALID_ILEX_FOREST_FARFETCHD_4, IlexForest_Movement_Farfetchd_4A
 	waitmovement 0
+	setvar VAR_0x8004, 7
+	call IlexForest_EventScript_SetFarfetchdTracks
 	setflag FLAG_HIDE_ILEX_FOREST_FARFETCHD_4
 	removeobject LOCALID_ILEX_FOREST_FARFETCHD_4
 	@add clockwise farfetchd
@@ -178,6 +202,8 @@ IlexForest_EventScript_Farfetchd_4A::
 IlexForest_EventScript_Farfetchd_4B::
 	applymovement LOCALID_ILEX_FOREST_FARFETCHD_4, IlexForest_Movement_Farfetchd_4B
 	waitmovement 0
+	setvar VAR_0x8004, 8
+	call IlexForest_EventScript_SetFarfetchdTracks
 	setflag FLAG_HIDE_ILEX_FOREST_FARFETCHD_4
 	removeobject LOCALID_ILEX_FOREST_FARFETCHD_4
 	@add counterclockwise farfetchd
@@ -192,6 +218,8 @@ IlexForest_EventScript_Farfetchd_Leave::
 	goto_if_eq VAR_FACING, DIR_SOUTH, IlexForest_EventScript_Farfetchd_Return
 	applymovement LOCALID_ILEX_FOREST_FARFETCHD_1, IlexForest_Movement_Farfetchd_Leave
 	waitmovement 0
+	setvar VAR_0x8004, 0
+	call IlexForest_EventScript_SetFarfetchdTracks
 	setobjectxyperm LOCALID_ILEX_FOREST_FARFETCHD_1, 28, 42
 	setvar VAR_ILEX_FOREST_FARFETCHD, 2
 	clearflag FLAG_HIDE_ILEX_FOREST_KIMONO
@@ -204,6 +232,8 @@ IlexForest_EventScript_Farfetchd_Return::
 	setvar VAR_ILEX_FOREST_FARFETCHD, 0
 	applymovement LOCALID_ILEX_FOREST_FARFETCHD_1, IlexForest_Movement_Farfetchd_Return
 	waitmovement 0
+	setvar VAR_0x8004, 9
+	call IlexForest_EventScript_SetFarfetchdTracks
 	setobjectxyperm LOCALID_ILEX_FOREST_FARFETCHD_1, 42, 47
 	release
 	end

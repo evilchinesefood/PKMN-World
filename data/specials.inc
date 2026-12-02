@@ -706,3 +706,4 @@ gSpecials::
 	def_special BuyGameCornerCoins
 	def_special GetIntendedDepositBox
 	def_special KeepBugContestLead
+	def_special DrawSpaceCenterLaunchTally

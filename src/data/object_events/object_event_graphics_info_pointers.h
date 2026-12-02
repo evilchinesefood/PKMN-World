@@ -338,6 +338,7 @@ extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_BreakableRo
 extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_PushableBoulderFrlg;
 extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_FossilFrlg;
 extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_DomeFossil;
+extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_WishCard;
 extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_WallScroll;
 extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_FreightCrateLocked;
 extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_FreightCrate;
@@ -856,6 +857,7 @@ const struct ObjectEventGraphicsInfo *const gObjectEventGraphicsInfoPointers[NUM
     [OBJ_EVENT_GFX_SAGE]                     = &gObjectEventGraphicsInfo_Sage,
     [OBJ_EVENT_GFX_WHIRLPOOL]                = &gObjectEventGraphicsInfo_Whirlpool,
     [OBJ_EVENT_GFX_DOME_FOSSIL]              = &gObjectEventGraphicsInfo_DomeFossil,
+    [OBJ_EVENT_GFX_WISH_CARD]              = &gObjectEventGraphicsInfo_WishCard,
     [OBJ_EVENT_GFX_WALL_SCROLL]              = &gObjectEventGraphicsInfo_WallScroll,
     [OBJ_EVENT_GFX_FREIGHT_CRATE_LOCKED]              = &gObjectEventGraphicsInfo_FreightCrateLocked,
     [OBJ_EVENT_GFX_FREIGHT_CRATE]              = &gObjectEventGraphicsInfo_FreightCrate,

@@ -2774,6 +2774,10 @@ static const struct SpriteFrameImage sPicTable_DomeFossil[] = {
     overworld_frame(gObjectEventPic_DomeFossil, 2, 2, 0),
 };
 
+static const struct SpriteFrameImage sPicTable_WishCard[] = {
+    overworld_frame(gObjectEventPic_WishCard, 2, 2, 0),
+};
+
 static const struct SpriteFrameImage sPicTable_WallScroll[] = {
     overworld_frame(gObjectEventPic_WallScroll, 2, 2, 0),
 };

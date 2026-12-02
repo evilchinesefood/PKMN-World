@@ -40,6 +40,7 @@
 #define METATILE_BattlePalace_Door  0x219
 
 // gTileset_BattlePike
+#define METATILE_BattlePike_CarpetEye              0x35B
 #define METATILE_BattlePike_CurtainFrames_Start   0x201
 #define METATILE_BattlePike_Curtain_Stage0_Tile0  0x24A
 #define METATILE_BattlePike_Curtain_Stage0_Tile1  0x251

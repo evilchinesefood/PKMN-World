@@ -194,15 +194,22 @@ BattleFrontier_BattlePikeThreePathRoom_EventScript_AcceptHint::
 	case PIKE_ROOM_RIGHT, BattleFrontier_BattlePikeThreePathRoom_EventScript_GiveRightRoomHint
 	end
 
+@ A gold eye marks the carpet of the arch the fortune names. It lasts until the room is left.
 BattleFrontier_BattlePikeThreePathRoom_EventScript_GiveLeftRoomHint::
+	setmetatile 2, 5, METATILE_BattlePike_CarpetEye, FALSE
+	special DrawWholeMapView
 	msgbox BattleFrontier_BattlePikeThreePathRoom_Text_SomethingAboutLeftPath, MSGBOX_DEFAULT
 	goto BattleFrontier_BattlePikeThreePathRoom_EventScript_GiveHint
 
 BattleFrontier_BattlePikeThreePathRoom_EventScript_GiveCenterRoomHint::
+	setmetatile 6, 5, METATILE_BattlePike_CarpetEye, FALSE
+	special DrawWholeMapView
 	msgbox BattleFrontier_BattlePikeThreePathRoom_Text_SomethingAboutCenterPath, MSGBOX_DEFAULT
 	goto BattleFrontier_BattlePikeThreePathRoom_EventScript_GiveHint
 
 BattleFrontier_BattlePikeThreePathRoom_EventScript_GiveRightRoomHint::
+	setmetatile 10, 5, METATILE_BattlePike_CarpetEye, FALSE
+	special DrawWholeMapView
 	msgbox BattleFrontier_BattlePikeThreePathRoom_Text_SomethingAboutRightPath, MSGBOX_DEFAULT
 	goto BattleFrontier_BattlePikeThreePathRoom_EventScript_GiveHint
 

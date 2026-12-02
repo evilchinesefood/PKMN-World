@@ -72,6 +72,15 @@ struct TrainerSlideEntry
 // Partner trainers must be added as TRAINER_PARTNER(PARTNER_XXXX)
 static const struct TrainerSlideEntry sTrainerSlides[] =
 {
+    {
+        .difficulty = DIFFICULTY_NORMAL,
+        .trainerId = TRAINER_ROXANNE_1,
+        .slides =
+        {
+            [TRAINER_SLIDE_LAST_SWITCHIN] = COMPOUND_STRING("This is my last Pokémon.\nIt will not yield easily!{PAUSE_UNTIL_PRESS}"),
+            [TRAINER_SLIDE_PLAYER_LAST_SWITCHIN] = COMPOUND_STRING("Your last Pokémon?\nShow me what it has learned!{PAUSE_UNTIL_PRESS}"),
+        },
+    },
 };
 
 static const struct TrainerSlideEntry sFrontierTrainerSlides[] =
@@ -341,6 +350,7 @@ enum TrainerSlideTargets ShouldDoTrainerSlide(enum BattlerId battler, enum Train
     case TRAINER_SLIDE_LAST_LOW_HP:
         shouldRun = ShouldRunTrainerSlideLastLowHp(lastId, battler);
         break;
+    case TRAINER_SLIDE_PLAYER_LAST_SWITCHIN: // the caller checked the player's side
     case TRAINER_SLIDE_BEFORE_FIRST_TURN:
     case TRAINER_SLIDE_MEGA_EVOLUTION:
     case TRAINER_SLIDE_Z_MOVE:

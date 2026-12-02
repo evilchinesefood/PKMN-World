@@ -13495,6 +13495,25 @@ void BS_TryTrainerSlideMsgLastOn(void)
     NATIVE_ARGS(u8 battler);
     u32 shouldDoTrainerSlide = 0;
     enum BattlerId battler = GetBattlerForBattleScript(cmd->battler);
+
+    // The player's last available Pokémon came out: an opposing trainer may comment, once per battle.
+    if (GetBattlerTrainer(battler) == B_TRAINER_PLAYER && IsBattlerAlive(battler) && !CanBattlerSwitch(battler))
+    {
+        for (enum BattlerPosition position = B_POSITION_OPPONENT_LEFT; position <= B_POSITION_OPPONENT_RIGHT; position += 2)
+        {
+            enum BattlerId foe = GetBattlerAtPosition(position);
+            if (foe >= gBattlersCount || (!IsBattlerAlive(foe) && !CanBattlerSwitch(foe)))
+                continue;
+            if (!ShouldDoTrainerSlide(foe, TRAINER_SLIDE_PLAYER_LAST_SWITCHIN))
+                continue;
+            BattleScriptPush(cmd->nextInstr);
+            gBattlescriptCurrInstr = (position == B_POSITION_OPPONENT_LEFT) ? BattleScript_TrainerASlideMsgRet : BattleScript_TrainerBSlideMsgRet;
+            return;
+        }
+        gBattlescriptCurrInstr = cmd->nextInstr;
+        return;
+    }
+
     if ((shouldDoTrainerSlide = ShouldDoTrainerSlide(battler, TRAINER_SLIDE_LAST_SWITCHIN)))
     {
         gBattleScripting.battler = battler;

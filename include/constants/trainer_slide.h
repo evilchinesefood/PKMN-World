@@ -17,6 +17,7 @@ enum TrainerSlideType
     TRAINER_SLIDE_MEGA_EVOLUTION,
     TRAINER_SLIDE_Z_MOVE,
     TRAINER_SLIDE_DYNAMAX,
+    TRAINER_SLIDE_PLAYER_LAST_SWITCHIN, // the player sends out their last available Pokémon
     TRAINER_SLIDE_COUNT,
 };
 

@@ -1153,6 +1153,14 @@
 // Active displays on the regional lab healing machines.
 #define METATILE_HouseLab_ElmHealerLit          0x358
 #define METATILE_HouseLab_AlphHealerLit         0x359
+#define METATILE_HouseLab_AlphReviver_Idle       0x35A
+#define METATILE_HouseLab_AlphReviver_Processing 0x35B
+#define METATILE_HouseLab_AlphReviver_Ready      0x35C
+
+// gTileset_Lab_Frlg
+#define METATILE_LabFrlg_Reviver_Idle            0x331
+#define METATILE_LabFrlg_Reviver_Processing      0x332
+#define METATILE_LabFrlg_Reviver_Ready           0x333
 #define METATILE_LabFrlg_OakHealerLit           0x32F
 #define METATILE_Lab_BirchHealerLit             0x29E
 

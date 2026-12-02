@@ -3,7 +3,27 @@
 .equ OLD_AMBER,    3
 
 CinnabarIsland_PokemonLab_ExperimentRoom_Frlg_MapScripts::
+	map_script MAP_SCRIPT_ON_LOAD, CinnabarIsland_PokemonLab_ExperimentRoom_OnLoad
 	.byte 0
+
+CinnabarIsland_PokemonLab_ExperimentRoom_OnLoad::
+	call_if_eq VAR_MAP_SCENE_CINNABAR_ISLAND_POKEMON_LAB_EXPERIMENT_ROOM_REVIVE_STATE, 1, CinnabarIsland_PokemonLab_ExperimentRoom_EventScript_SetReviverProcessing
+	call_if_eq VAR_MAP_SCENE_CINNABAR_ISLAND_POKEMON_LAB_EXPERIMENT_ROOM_REVIVE_STATE, 2, CinnabarIsland_PokemonLab_ExperimentRoom_EventScript_SetReviverReady
+	end
+
+@ The reviver follows this lab's own queue: unlit when idle (the layout), amber while a fossil
+@ is inside, green once the POKéMON is ready.
+CinnabarIsland_PokemonLab_ExperimentRoom_EventScript_SetReviverProcessing::
+	setmetatile 11, 5, METATILE_LabFrlg_Reviver_Processing, TRUE
+	return
+
+CinnabarIsland_PokemonLab_ExperimentRoom_EventScript_SetReviverReady::
+	setmetatile 11, 5, METATILE_LabFrlg_Reviver_Ready, TRUE
+	return
+
+CinnabarIsland_PokemonLab_ExperimentRoom_EventScript_SetReviverIdle::
+	setmetatile 11, 5, METATILE_LabFrlg_Reviver_Idle, TRUE
+	return
 
 CinnabarIsland_PokemonLab_ExperimentRoom_EventScript_Garett::
 	lock
@@ -140,6 +160,8 @@ CinnabarIsland_PokemonLab_ExperimentRoom_EventScript_ShowHelixFossil::
 	removeitem ITEM_HELIX_FOSSIL
 	msgbox CinnabarIsland_PokemonLab_ExperimentRoom_Text_TakesTimeGoForWalk
 	setvar VAR_MAP_SCENE_CINNABAR_ISLAND_POKEMON_LAB_EXPERIMENT_ROOM_REVIVE_STATE, 1
+	call CinnabarIsland_PokemonLab_ExperimentRoom_EventScript_SetReviverProcessing
+	special DrawWholeMapView
 	setvar VAR_MAP_SCENE_CINNABAR_ISLAND_POKEMON_LAB_EXPERIMENT_ROOM_WHICH_FOSSIL, HELIX_FOSSIL
 	release
 	end
@@ -154,6 +176,8 @@ CinnabarIsland_PokemonLab_ExperimentRoom_EventScript_ShowDomeFossil::
 	removeitem ITEM_DOME_FOSSIL
 	msgbox CinnabarIsland_PokemonLab_ExperimentRoom_Text_TakesTimeGoForWalk
 	setvar VAR_MAP_SCENE_CINNABAR_ISLAND_POKEMON_LAB_EXPERIMENT_ROOM_REVIVE_STATE, 1
+	call CinnabarIsland_PokemonLab_ExperimentRoom_EventScript_SetReviverProcessing
+	special DrawWholeMapView
 	setvar VAR_MAP_SCENE_CINNABAR_ISLAND_POKEMON_LAB_EXPERIMENT_ROOM_WHICH_FOSSIL, DOME_FOSSIL
 	release
 	end
@@ -168,6 +192,8 @@ CinnabarIsland_PokemonLab_ExperimentRoom_EventScript_ShowOldAmber::
 	removeitem ITEM_OLD_AMBER
 	msgbox CinnabarIsland_PokemonLab_ExperimentRoom_Text_TakesTimeGoForWalk
 	setvar VAR_MAP_SCENE_CINNABAR_ISLAND_POKEMON_LAB_EXPERIMENT_ROOM_REVIVE_STATE, 1
+	call CinnabarIsland_PokemonLab_ExperimentRoom_EventScript_SetReviverProcessing
+	special DrawWholeMapView
 	setvar VAR_MAP_SCENE_CINNABAR_ISLAND_POKEMON_LAB_EXPERIMENT_ROOM_WHICH_FOSSIL, OLD_AMBER
 	release
 	end
@@ -228,6 +254,8 @@ CinnabarIsland_PokemonLab_ExperimentRoom_EventScript_NicknameMonParty::
 	waitmessage
 	waitfanfare
 	setvar VAR_MAP_SCENE_CINNABAR_ISLAND_POKEMON_LAB_EXPERIMENT_ROOM_REVIVE_STATE, 0
+	call CinnabarIsland_PokemonLab_ExperimentRoom_EventScript_SetReviverIdle
+	special DrawWholeMapView
 	msgbox gText_NicknameThisPokemon, MSGBOX_YESNO
 	goto_if_eq VAR_RESULT, NO, CinnabarIsland_PokemonLab_ExperimentRoom_EventScript_EndGiveMon
 	call Common_EventScript_GetGiftMonPartySlot
@@ -242,6 +270,8 @@ CinnabarIsland_PokemonLab_ExperimentRoom_EventScript_NicknameMonPC::
 	waitmessage
 	waitfanfare
 	setvar VAR_MAP_SCENE_CINNABAR_ISLAND_POKEMON_LAB_EXPERIMENT_ROOM_REVIVE_STATE, 0
+	call CinnabarIsland_PokemonLab_ExperimentRoom_EventScript_SetReviverIdle
+	special DrawWholeMapView
 	msgbox gText_NicknameThisPokemon, MSGBOX_YESNO
 	goto_if_eq VAR_RESULT, NO, CinnabarIsland_PokemonLab_ExperimentRoom_EventScript_MonSentToPC
 	call Common_EventScript_NameReceivedBoxMon

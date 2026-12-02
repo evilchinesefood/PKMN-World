@@ -65,13 +65,26 @@ ShoalCave_LowTideEntranceRoom_EventScript_NotEnoughShoalSaltOrShells::
 	checkitem ITEM_SHOAL_SHELL
 	goto_if_eq VAR_RESULT, TRUE, ShoalCave_LowTideEntranceRoom_EventScript_HasSomeShoalSaltOrShell
 	msgbox ShoalCave_LowTideEntranceRoom_Text_AreYouPlanningOnGoingInThere, MSGBOX_DEFAULT
+	call ShoalCave_LowTideEntranceRoom_EventScript_TideAdvice
 	release
 	end
 
 ShoalCave_LowTideEntranceRoom_EventScript_HasSomeShoalSaltOrShell::
 	msgbox ShoalCave_LowTideEntranceRoom_Text_BringMe4ShoalSaltAndShells, MSGBOX_DEFAULT
+	call ShoalCave_LowTideEntranceRoom_EventScript_TideAdvice
 	release
 	end
+
+@ FLAG_SYS_SHOAL_TIDE is only refreshed on entry from outside, the same moment the cave layout is
+@ picked, so advice read from it always matches the room the player is standing in.
+ShoalCave_LowTideEntranceRoom_EventScript_TideAdvice::
+	goto_if_set FLAG_SYS_SHOAL_TIDE, ShoalCave_LowTideEntranceRoom_EventScript_HighTideAdvice
+	msgbox ShoalCave_LowTideEntranceRoom_Text_LowTideAdvice, MSGBOX_DEFAULT
+	return
+
+ShoalCave_LowTideEntranceRoom_EventScript_HighTideAdvice::
+	msgbox ShoalCave_LowTideEntranceRoom_Text_HighTideAdvice, MSGBOX_DEFAULT
+	return
 
 ShoalCave_LowTideEntranceRoom_EventScript_DeclineShellBell::
 	msgbox ShoalCave_LowTideEntranceRoom_Text_WantedToMakeShellBell, MSGBOX_DEFAULT

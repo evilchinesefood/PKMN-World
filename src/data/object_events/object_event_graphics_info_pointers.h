@@ -338,6 +338,8 @@ extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_BreakableRo
 extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_PushableBoulderFrlg;
 extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_FossilFrlg;
 extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_DomeFossil;
+extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_FreightCrateLocked;
+extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_FreightCrate;
 extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_HarborMail;
 extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_CoinCase;
 extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_ClawFossil;
@@ -853,6 +855,8 @@ const struct ObjectEventGraphicsInfo *const gObjectEventGraphicsInfoPointers[NUM
     [OBJ_EVENT_GFX_SAGE]                     = &gObjectEventGraphicsInfo_Sage,
     [OBJ_EVENT_GFX_WHIRLPOOL]                = &gObjectEventGraphicsInfo_Whirlpool,
     [OBJ_EVENT_GFX_DOME_FOSSIL]              = &gObjectEventGraphicsInfo_DomeFossil,
+    [OBJ_EVENT_GFX_FREIGHT_CRATE_LOCKED]              = &gObjectEventGraphicsInfo_FreightCrateLocked,
+    [OBJ_EVENT_GFX_FREIGHT_CRATE]              = &gObjectEventGraphicsInfo_FreightCrate,
     [OBJ_EVENT_GFX_HARBOR_MAIL]              = &gObjectEventGraphicsInfo_HarborMail,
     [OBJ_EVENT_GFX_COIN_CASE]              = &gObjectEventGraphicsInfo_CoinCase,
     [OBJ_EVENT_GFX_CLAW_FOSSIL]              = &gObjectEventGraphicsInfo_ClawFossil,

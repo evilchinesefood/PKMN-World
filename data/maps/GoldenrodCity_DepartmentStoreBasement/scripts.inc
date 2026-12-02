@@ -59,11 +59,16 @@ GoldenrodCity_DepartmentStoreBasement_EventScript_BlackBelt2::
 GoldenrodCity_DepartmentStoreBasement_EventScript_BlackBelt2_Mid::
 	@ A1 gate policy: same story gate as the Radio Tower 3F door - the Silph Co.
 	@ (Kanto) CARD KEY must not open the passage before the takeover beat.
-	goto_if_lt VAR_GOLDENROD_CITY_STATE, 7, GoldenrodCity_DepartmentStoreBasement_EventScript_BlackBelt2_NoKey
+	goto_if_lt VAR_GOLDENROD_CITY_STATE, 7, GoldenrodCity_DepartmentStoreBasement_EventScript_BlackBelt2_NoClearance
 	checkitem ITEM_CARD_KEY
 	goto_if_eq VAR_RESULT, TRUE, GoldenrodCity_DepartmentStoreBasement_EventScript_MachokeMoveBoulder2
-GoldenrodCity_DepartmentStoreBasement_EventScript_BlackBelt2_NoKey::
-	msgbox GoldenrodDeptStore_Text_B1FBlackBelt2, MSGBOX_DEFAULT
+	msgbox GoldenrodDeptStore_Text_B1FRestrictedNoKey, MSGBOX_DEFAULT
+	closemessage
+	release
+	end
+
+GoldenrodCity_DepartmentStoreBasement_EventScript_BlackBelt2_NoClearance::
+	msgbox GoldenrodDeptStore_Text_B1FRestrictedNoClearance, MSGBOX_DEFAULT
 	closemessage
 	release
 	end
@@ -102,7 +107,7 @@ GoldenrodCity_DepartmentStoreBasement_EventScript_MachokeMoveBoulder1::
 	end
 
 GoldenrodCity_DepartmentStoreBasement_EventScript_MachokeMoveBoulder2::
-	msgbox GoldenrodDeptStore_Text_BlackBeltMove, MSGBOX_DEFAULT
+	msgbox GoldenrodDeptStore_Text_BlackBeltMoveRestricted, MSGBOX_DEFAULT
 	closemessage
 	playse SE_M_STRENGTH
 	applymovement LOCALID_GOLDENROD_BOULDER2, GoldenrodCity_DepartmentStoreBasement_Movement_Boulder2
@@ -194,7 +199,27 @@ GoldenrodCity_DepartmentStoreBasement_Movement_Boulder3:
 
 
 GoldenrodDeptStore_Text_BlackBeltMove:
-	.string "MACHOKE, help us move that boulder!$"
+	.string "This crate's labeled for the shop\n"
+	.string "floor. Ordinary freight.\p"
+	.string "MACHOKE, help us move it!$"
+
+GoldenrodDeptStore_Text_BlackBeltMoveRestricted:
+	.string "Clearance is in, and that's a real\n"
+	.string "CARD KEY. The padlock comes off.\p"
+	.string "MACHOKE, move the restricted freight!$"
+
+GoldenrodDeptStore_Text_B1FRestrictedNoClearance:
+	.string "See the padlock? That crate is\n"
+	.string "restricted freight.\p"
+	.string "It stays put until upstairs clears\n"
+	.string "it and someone shows me a CARD KEY.\p"
+	.string "Come on, kid, scoot!$"
+
+GoldenrodDeptStore_Text_B1FRestrictedNoKey:
+	.string "Upstairs cleared the padlocked crate,\n"
+	.string "but I still can't touch it.\p"
+	.string "Restricted freight moves only when\n"
+	.string "someone shows me a CARD KEY.$"
 
 GoldenrodDeptStore_Text_B1FBlackBelt1:
     .string "Hey, kid! You're holding us up!\p"

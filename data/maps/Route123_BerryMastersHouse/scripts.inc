@@ -120,3 +120,79 @@ Route123_BerryMastersHouse_EventScript_GaveBerry::
 	release
 	end
 
+Route123_BerryMastersHouse_EventScript_Sampler::
+	lockall
+	msgbox Route123_BerryMastersHouse_Text_Sampler
+	setvar VAR_0x8004, SCOPE_VIEW_BERRY_SAMPLER
+	special OpenScopeView
+	delay 20
+	waitbuttonpress
+	setvar VAR_TEMP_1, 0
+	call_if_set FLAG_RECEIVED_SPELON_BERRY, Route123_BerryMastersHouse_EventScript_SamplerSpelon
+	call_if_set FLAG_RECEIVED_PAMTRE_BERRY, Route123_BerryMastersHouse_EventScript_SamplerPamtre
+	call_if_set FLAG_RECEIVED_WATMEL_BERRY, Route123_BerryMastersHouse_EventScript_SamplerWatmel
+	call_if_set FLAG_RECEIVED_DURIN_BERRY, Route123_BerryMastersHouse_EventScript_SamplerDurin
+	call_if_set FLAG_RECEIVED_BELUE_BERRY, Route123_BerryMastersHouse_EventScript_SamplerBelue
+	call_if_eq VAR_TEMP_1, 0, Route123_BerryMastersHouse_EventScript_SamplerEmpty
+	special CloseScopeView
+	closemessage
+	releaseall
+	end
+
+Route123_BerryMastersHouse_EventScript_SamplerEmpty::
+	msgbox Route123_BerryMastersHouse_Text_SamplerEmpty
+	return
+
+Route123_BerryMastersHouse_EventScript_SamplerSpelon::
+	setvar VAR_TEMP_1, 1
+	msgbox Route123_BerryMastersHouse_Text_SamplerSpelon
+	return
+
+Route123_BerryMastersHouse_EventScript_SamplerPamtre::
+	setvar VAR_TEMP_1, 1
+	msgbox Route123_BerryMastersHouse_Text_SamplerPamtre
+	return
+
+Route123_BerryMastersHouse_EventScript_SamplerWatmel::
+	setvar VAR_TEMP_1, 1
+	msgbox Route123_BerryMastersHouse_Text_SamplerWatmel
+	return
+
+Route123_BerryMastersHouse_EventScript_SamplerDurin::
+	setvar VAR_TEMP_1, 1
+	msgbox Route123_BerryMastersHouse_Text_SamplerDurin
+	return
+
+Route123_BerryMastersHouse_EventScript_SamplerBelue::
+	setvar VAR_TEMP_1, 1
+	msgbox Route123_BerryMastersHouse_Text_SamplerBelue
+	return
+
+Route123_BerryMastersHouse_Text_Sampler:
+	.string "A sampler tray with five hollows, one\n"
+	.string "for each rare saying.$"
+
+Route123_BerryMastersHouse_Text_SamplerEmpty:
+	.string "All five hollows are empty.\p"
+	.string "No rare saying has been rewarded yet.$"
+
+Route123_BerryMastersHouse_Text_SamplerSpelon:
+	.string "A SPELON BERRY.\n"
+	.string "The saying was “GREAT BATTLE.”$"
+
+Route123_BerryMastersHouse_Text_SamplerPamtre:
+	.string "A PAMTRE BERRY.\n"
+	.string "The saying was “CHALLENGE CONTEST.”$"
+
+Route123_BerryMastersHouse_Text_SamplerWatmel:
+	.string "A WATMEL BERRY.\n"
+	.string "The saying was “OVERWHELMING LATIAS.”$"
+
+Route123_BerryMastersHouse_Text_SamplerDurin:
+	.string "A DURIN BERRY.\n"
+	.string "The saying was “COOL LATIOS.”$"
+
+Route123_BerryMastersHouse_Text_SamplerBelue:
+	.string "A BELUE BERRY.\n"
+	.string "The saying was “SUPER HUSTLE.”$"
+

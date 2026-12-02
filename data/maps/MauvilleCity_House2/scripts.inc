@@ -1,5 +1,26 @@
+.set LOCALID_MAUVILLE_HOUSE2_DISPLAY, 2
+
 MauvilleCity_House2_MapScripts::
+	map_script MAP_SCRIPT_ON_TRANSITION, MauvilleCity_House2_OnTransition
 	.byte 0
+
+MauvilleCity_House2_OnTransition:
+	setvar VAR_OBJ_GFX_ID_0, OBJ_EVENT_GFX_COIN_CASE
+	call_if_set FLAG_MAUVILLE_HARBOR_MAIL_DELIVERED, MauvilleCity_House2_EventScript_ShowHarborMail
+	end
+
+MauvilleCity_House2_EventScript_ShowHarborMail::
+	setvar VAR_OBJ_GFX_ID_0, OBJ_EVENT_GFX_HARBOR_MAIL
+	return
+
+MauvilleCity_House2_EventScript_TableDisplay::
+	goto_if_set FLAG_MAUVILLE_HARBOR_MAIL_DELIVERED, MauvilleCity_House2_EventScript_TableHarborMail
+	msgbox MauvilleCity_House2_Text_CoinCaseOnTable, MSGBOX_SIGN
+	end
+
+MauvilleCity_House2_EventScript_TableHarborMail::
+	msgbox MauvilleCity_House2_Text_HarborMailOnTable, MSGBOX_SIGN
+	end
 
 MauvilleCity_House2_EventScript_Woman::
 	lock
@@ -30,6 +51,10 @@ MauvilleCity_House2_EventScript_AcceptTrade::
 	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_ShowBagIsFull
 	removeitem ITEM_HARBOR_MAIL
 	setflag FLAG_RECEIVED_COIN_CASE
+	setflag FLAG_MAUVILLE_HARBOR_MAIL_DELIVERED
+	call MauvilleCity_House2_EventScript_ShowHarborMail
+	removeobject LOCALID_MAUVILLE_HOUSE2_DISPLAY
+	addobject LOCALID_MAUVILLE_HOUSE2_DISPLAY
 	goto MauvilleCity_House2_EventScript_ReceivedCoinCase
 	end
 
@@ -50,6 +75,13 @@ MauvilleCity_House2_EventScript_DeclineTrade::
 	msgbox MauvilleCity_House2_Text_ThatsDisappointing, MSGBOX_DEFAULT
 	release
 	end
+
+MauvilleCity_House2_Text_CoinCaseOnTable:
+	.string "A COIN CASE sits on the table.$"
+
+MauvilleCity_House2_Text_HarborMailOnTable:
+	.string "The HARBOR MAIL you traded.\n"
+	.string "It has pride of place on the table.$"
 
 MauvilleCity_House2_Text_BuyHarborMailAtSlateport:
 	.string "If I had a BIKE, it'd be easy to cycle to\n"

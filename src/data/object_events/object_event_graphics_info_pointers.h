@@ -338,6 +338,8 @@ extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_BreakableRo
 extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_PushableBoulderFrlg;
 extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_FossilFrlg;
 extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_DomeFossil;
+extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_HarborMail;
+extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_CoinCase;
 extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_ClawFossil;
 extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_RootFossil;
 extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_CozmoMeteorite;
@@ -851,6 +853,8 @@ const struct ObjectEventGraphicsInfo *const gObjectEventGraphicsInfoPointers[NUM
     [OBJ_EVENT_GFX_SAGE]                     = &gObjectEventGraphicsInfo_Sage,
     [OBJ_EVENT_GFX_WHIRLPOOL]                = &gObjectEventGraphicsInfo_Whirlpool,
     [OBJ_EVENT_GFX_DOME_FOSSIL]              = &gObjectEventGraphicsInfo_DomeFossil,
+    [OBJ_EVENT_GFX_HARBOR_MAIL]              = &gObjectEventGraphicsInfo_HarborMail,
+    [OBJ_EVENT_GFX_COIN_CASE]              = &gObjectEventGraphicsInfo_CoinCase,
     [OBJ_EVENT_GFX_CLAW_FOSSIL]              = &gObjectEventGraphicsInfo_ClawFossil,
     [OBJ_EVENT_GFX_ROOT_FOSSIL]              = &gObjectEventGraphicsInfo_RootFossil,
     [OBJ_EVENT_GFX_COZMO_METEORITE]              = &gObjectEventGraphicsInfo_CozmoMeteorite,

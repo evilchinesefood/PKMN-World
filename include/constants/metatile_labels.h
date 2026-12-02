@@ -129,6 +129,11 @@
 #define METATILE_BuildingFrlg_PCOff  0x062
 #define METATILE_BuildingFrlg_PCOn   0x063
 
+// gTileset_NationalPark
+#define METATILE_NationalPark_JudgingMat_Top     0x302
+#define METATILE_NationalPark_JudgingMat_Middle  0x303
+#define METATILE_NationalPark_JudgingMat_Bottom  0x304
+
 // gTileset_BerryForest
 #define METATILE_BerryForest_Ripe_Cheri                   0x2AB
 #define METATILE_BerryForest_Ripe_Chesto                  0x2AC

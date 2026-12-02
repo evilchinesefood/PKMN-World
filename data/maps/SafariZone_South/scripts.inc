@@ -148,3 +148,32 @@ SafariZone_Northeast_EventScript_Woman::
 SafariZone_Northeast_EventScript_Girl::
 	msgbox SafariZone_Northeast_Text_Girl, MSGBOX_NPC
 	end
+
+@ The east trail is fenced off by the construction crew until the park expands.
+SafariZone_South_EventScript_TrailBoard::
+	lockall
+	specialvar VAR_RESULT, GetSafariZoneStepsRemaining
+	buffernumberstring STR_VAR_1, VAR_RESULT
+	msgbox SafariZone_South_Text_TrailBoard
+	goto_if_set FLAG_HIDE_SAFARI_ZONE_SOUTH_CONSTRUCTION_WORKERS, SafariZone_South_EventScript_TrailBoardEastOpen
+	msgbox SafariZone_South_Text_TrailBoardEastClosed
+	releaseall
+	end
+
+SafariZone_South_EventScript_TrailBoardEastOpen::
+	msgbox SafariZone_South_Text_TrailBoardEastOpen
+	releaseall
+	end
+
+SafariZone_South_Text_TrailBoard:
+	.string "SAFARI ZONE SOUTH AREA\p"
+	.string "WEST: SOUTHWEST AREA\n"
+	.string "NORTH: NORTH AREA (ACRO BIKE)$"
+
+SafariZone_South_Text_TrailBoardEastOpen:
+	.string "EAST: SOUTHEAST AREA\n"
+	.string "Steps left: {STR_VAR_1}$"
+
+SafariZone_South_Text_TrailBoardEastClosed:
+	.string "EAST: Closed for construction\n"
+	.string "Steps left: {STR_VAR_1}$"

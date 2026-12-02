@@ -674,6 +674,18 @@
 #define METATILE_PokemonCenterFrlg_NetworkMachine_ScreenLeft_On          0x35A
 #define METATILE_PokemonCenterFrlg_NetworkMachine_ScreenRight_On         0x35B
 
+// gTileset_PokemonFanClub
+#define METATILE_PokemonFanClub_ScarfHooks_RedBlue          0x207
+#define METATILE_PokemonFanClub_ScarfHooks_Red              0x208
+#define METATILE_PokemonFanClub_ScarfHooks_Blue             0x209
+#define METATILE_PokemonFanClub_ScarfHooks_RedAndBlue       0x20A
+#define METATILE_PokemonFanClub_ScarfHooks_PinkGreen        0x20B
+#define METATILE_PokemonFanClub_ScarfHooks_Pink             0x20C
+#define METATILE_PokemonFanClub_ScarfHooks_Green            0x20D
+#define METATILE_PokemonFanClub_ScarfHooks_PinkAndGreen     0x20E
+#define METATILE_PokemonFanClub_ScarfHook_Yellow_Empty      0x20F
+#define METATILE_PokemonFanClub_ScarfHook_Yellow            0x210
+
 // gTileset_PokemonLeague
 #define METATILE_PokemonLeague_Door_Mid_Open             0x296
 #define METATILE_PokemonLeague_Door_Top_Open             0x28E

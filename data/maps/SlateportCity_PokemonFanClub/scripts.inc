@@ -1,5 +1,53 @@
 SlateportCity_PokemonFanClub_MapScripts::
+	map_script MAP_SCRIPT_ON_LOAD, SlateportCity_PokemonFanClub_OnLoad
 	.byte 0
+
+SlateportCity_PokemonFanClub_OnLoad:
+	call SlateportCity_PokemonFanClub_EventScript_HangScarves
+	end
+
+@ Each wall hook shows its scarf once the chairman has awarded it.
+SlateportCity_PokemonFanClub_EventScript_HangScarves::
+	call_if_set FLAG_RECEIVED_RED_SCARF, SlateportCity_PokemonFanClub_EventScript_HangRed
+	call_if_unset FLAG_RECEIVED_RED_SCARF, SlateportCity_PokemonFanClub_EventScript_HangBlueOnly
+	call_if_set FLAG_RECEIVED_PINK_SCARF, SlateportCity_PokemonFanClub_EventScript_HangPink
+	call_if_unset FLAG_RECEIVED_PINK_SCARF, SlateportCity_PokemonFanClub_EventScript_HangGreenOnly
+	call_if_set FLAG_RECEIVED_YELLOW_SCARF, SlateportCity_PokemonFanClub_EventScript_HangYellow
+	return
+
+SlateportCity_PokemonFanClub_EventScript_HangRed::
+	setmetatile 4, 1, METATILE_PokemonFanClub_ScarfHooks_Red, TRUE
+	goto_if_unset FLAG_RECEIVED_BLUE_SCARF, SlateportCity_PokemonFanClub_EventScript_Return
+	setmetatile 4, 1, METATILE_PokemonFanClub_ScarfHooks_RedAndBlue, TRUE
+	return
+
+SlateportCity_PokemonFanClub_EventScript_HangBlueOnly::
+	goto_if_unset FLAG_RECEIVED_BLUE_SCARF, SlateportCity_PokemonFanClub_EventScript_Return
+	setmetatile 4, 1, METATILE_PokemonFanClub_ScarfHooks_Blue, TRUE
+	return
+
+SlateportCity_PokemonFanClub_EventScript_HangPink::
+	setmetatile 5, 1, METATILE_PokemonFanClub_ScarfHooks_Pink, TRUE
+	goto_if_unset FLAG_RECEIVED_GREEN_SCARF, SlateportCity_PokemonFanClub_EventScript_Return
+	setmetatile 5, 1, METATILE_PokemonFanClub_ScarfHooks_PinkAndGreen, TRUE
+	return
+
+SlateportCity_PokemonFanClub_EventScript_HangGreenOnly::
+	goto_if_unset FLAG_RECEIVED_GREEN_SCARF, SlateportCity_PokemonFanClub_EventScript_Return
+	setmetatile 5, 1, METATILE_PokemonFanClub_ScarfHooks_Green, TRUE
+	return
+
+SlateportCity_PokemonFanClub_EventScript_HangYellow::
+	setmetatile 8, 1, METATILE_PokemonFanClub_ScarfHook_Yellow, TRUE
+	return
+
+SlateportCity_PokemonFanClub_EventScript_Return::
+	return
+
+SlateportCity_PokemonFanClub_EventScript_ShowNewScarf::
+	call SlateportCity_PokemonFanClub_EventScript_HangScarves
+	special DrawWholeMapView
+	return
 
 SlateportCity_PokemonFanClub_EventScript_Chairman::
 	lock
@@ -75,6 +123,7 @@ SlateportCity_PokemonFanClub_EventScript_GiveRedScarf::
 	msgbox SlateportCity_PokemonFanClub_Text_MonMostImpressiveGiveItThis, MSGBOX_DEFAULT
 	setflag FLAG_RECEIVED_RED_SCARF
 	giveitem ITEM_RED_SCARF
+	call SlateportCity_PokemonFanClub_EventScript_ShowNewScarf
 	msgbox SlateportCity_PokemonFanClub_Text_ExplainRedScarf, MSGBOX_DEFAULT
 	release
 	end
@@ -85,6 +134,7 @@ SlateportCity_PokemonFanClub_EventScript_GiveBlueScarf::
 	msgbox SlateportCity_PokemonFanClub_Text_MonMostImpressiveGiveItThis, MSGBOX_DEFAULT
 	setflag FLAG_RECEIVED_BLUE_SCARF
 	giveitem ITEM_BLUE_SCARF
+	call SlateportCity_PokemonFanClub_EventScript_ShowNewScarf
 	msgbox SlateportCity_PokemonFanClub_Text_ExplainBlueScarf, MSGBOX_DEFAULT
 	release
 	end
@@ -95,6 +145,7 @@ SlateportCity_PokemonFanClub_EventScript_GivePinkScarf::
 	msgbox SlateportCity_PokemonFanClub_Text_MonMostImpressiveGiveItThis, MSGBOX_DEFAULT
 	setflag FLAG_RECEIVED_PINK_SCARF
 	giveitem ITEM_PINK_SCARF
+	call SlateportCity_PokemonFanClub_EventScript_ShowNewScarf
 	msgbox SlateportCity_PokemonFanClub_Text_ExplainPinkScarf, MSGBOX_DEFAULT
 	release
 	end
@@ -105,6 +156,7 @@ SlateportCity_PokemonFanClub_EventScript_GiveGreenScarf::
 	msgbox SlateportCity_PokemonFanClub_Text_MonMostImpressiveGiveItThis, MSGBOX_DEFAULT
 	setflag FLAG_RECEIVED_GREEN_SCARF
 	giveitem ITEM_GREEN_SCARF
+	call SlateportCity_PokemonFanClub_EventScript_ShowNewScarf
 	msgbox SlateportCity_PokemonFanClub_Text_ExplainGreenScarf, MSGBOX_DEFAULT
 	release
 	end
@@ -115,6 +167,7 @@ SlateportCity_PokemonFanClub_EventScript_GiveYellowScarf::
 	msgbox SlateportCity_PokemonFanClub_Text_MonMostImpressiveGiveItThis, MSGBOX_DEFAULT
 	setflag FLAG_RECEIVED_YELLOW_SCARF
 	giveitem ITEM_YELLOW_SCARF
+	call SlateportCity_PokemonFanClub_EventScript_ShowNewScarf
 	msgbox SlateportCity_PokemonFanClub_Text_ExplainYellowScarf, MSGBOX_DEFAULT
 	release
 	end

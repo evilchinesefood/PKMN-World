@@ -99,6 +99,7 @@ STATIC_ASSERT((B_FLAG_FOLLOWERS_DISABLED == 0 || OW_FOLLOWERS_ENABLED), Follower
 // change here (or a revert of the widening) desyncs C reads from the ROM data - the byte-shift
 // class that froze the game three times. Pin the post-mapsec offset so it can't drift unnoticed.
 STATIC_ASSERT(offsetof(struct MapHeader, cave) == 0x16, MapHeaderFieldsShiftedAfterRegionMapSectionId);
+STATIC_ASSERT(offsetof(struct MapHeader, nightMusic) == 0x1E && sizeof(struct MapHeader) == 0x20, MapHeaderNightMusicMustFillThePadding);
 
 struct CableClubPlayer
 {
@@ -1286,7 +1287,13 @@ u16 GetLocationMusic(struct WarpData *warp)
     else if (IsInfiltratedWeatherInstitute(warp) == TRUE)
         return MUS_MT_CHIMNEY;
     else
-        return Overworld_GetMapHeaderByGroupAndId(warp->mapGroup, warp->mapNum)->music;
+    {
+        const struct MapHeader *header = Overworld_GetMapHeaderByGroupAndId(warp->mapGroup, warp->mapNum);
+
+        if (header->nightMusic != MUS_NONE && GetTimeOfDay() == TIME_NIGHT)
+            return header->nightMusic;
+        return header->music;
+    }
 }
 
 u16 GetCurrLocationDefaultMusic(void)

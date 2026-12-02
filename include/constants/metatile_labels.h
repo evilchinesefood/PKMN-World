@@ -399,6 +399,16 @@
 #define METATILE_InsideOfTruck_ExitLight_Top           0x208
 
 // gTileset_InsideShip
+#define METATILE_InsideShip_VoyageChart_TopLeft        0x303
+#define METATILE_InsideShip_VoyageChart_TopRight       0x304
+#define METATILE_InsideShip_VoyageChart_Left           0x305
+#define METATILE_InsideShip_VoyageChart_Right          0x306
+#define METATILE_InsideShip_VoyageChart_Left_Port      0x307
+#define METATILE_InsideShip_VoyageChart_Left_Quarter   0x308
+#define METATILE_InsideShip_VoyageChart_Left_Middle    0x309
+#define METATILE_InsideShip_VoyageChart_Right_Middle   0x30A
+#define METATILE_InsideShip_VoyageChart_Right_Quarter  0x30B
+#define METATILE_InsideShip_VoyageChart_Right_Port     0x30C
 #define METATILE_InsideShip_DoorIndent_Locked           0x234
 #define METATILE_InsideShip_DoorIndent_Unlocked         0x21A
 #define METATILE_InsideShip_IntactDoor_Bottom_Interior  0x297

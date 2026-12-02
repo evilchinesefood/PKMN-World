@@ -76,7 +76,9 @@ static void UpdateDisintegrationEffect(u8 *, u16, u8, u8, u8);
 static const ALIGNED(2) u8 sMirageTower_Gfx[] = INCGFX_U8("graphics/misc/mirage_tower.png", ".4bpp", "-num_tiles 73 -Wnum_tiles");
 static const u16 sMirageTowerTilemap[] = INCBIN_U16("graphics/misc/mirage_tower.bin");
 static const u16 sFossil_Pal[] = INCGFX_U16("graphics/object_events/pics/misc/fossil.png", ".gbapal"); // Unused
-static const u8 sFossil_Gfx[] = INCGFX_U8("graphics/object_events/pics/misc/fossil.png", ".4bpp"); // Duplicate of gObjectEventPic_Fossil
+// The fossil that falls is the one the player left behind, drawn with its own field artwork.
+static const u8 sRootFossil_Gfx[] = INCGFX_U8("graphics/object_events/pics/misc/root_fossil.png", ".4bpp");
+static const u8 sClawFossil_Gfx[] = INCGFX_U8("graphics/object_events/pics/misc/claw_fossil.png", ".4bpp");
 static const u8 sMirageTowerCrumbles_Gfx[] = INCGFX_U8("graphics/misc/mirage_tower_crumbles.png", ".4bpp");
 static const u16 sMirageTowerCrumbles_Palette[] = INCGFX_U16("graphics/misc/mirage_tower_crumbles.png", ".gbapal");
 
@@ -151,7 +153,7 @@ static const union AnimCmd *const sAnims_FallingFossil[] =
 static const struct SpriteTemplate sSpriteTemplate_FallingFossil =
 {
     .tileTag = TAG_NONE,
-    .paletteTag = OBJ_EVENT_PAL_TAG_NPC_1,
+    .paletteTag = OBJ_EVENT_PAL_TAG_NPC_WHITE,
     .oam = &sOamData_FallingFossil,
     .anims = sAnims_FallingFossil,
 };
@@ -663,19 +665,19 @@ static void Task_FossilFallAndSink(u8 taskId)
     {
     case 1:
         sFallingFossil = AllocZeroed(sizeof(*sFallingFossil));
-        sFallingFossil->frameImageTiles = AllocZeroed(sizeof(sFossil_Gfx));
+        sFallingFossil->frameImageTiles = AllocZeroed(sizeof(sRootFossil_Gfx));
         sFallingFossil->frameImage = AllocZeroed(sizeof(*sFallingFossil->frameImage));
         sFallingFossil->disintegrateRand = AllocZeroed(FOSSIL_DISINTEGRATE_LENGTH * sizeof(u16));
         sFallingFossil->disintegrateIdx = 0;
         break;
     case 2:
         buffer = sFallingFossil->frameImageTiles;
-        for (i = 0; i < sizeof(sFossil_Gfx); i++, buffer++)
-            *buffer = sFossil_Gfx[i];
+        for (i = 0; i < sizeof(sRootFossil_Gfx); i++, buffer++)
+            *buffer = FlagGet(FLAG_CHOSE_ROOT_FOSSIL) ? sClawFossil_Gfx[i] : sRootFossil_Gfx[i];
         break;
     case 3:
         sFallingFossil->frameImage->data = sFallingFossil->frameImageTiles;
-        sFallingFossil->frameImage->size = sizeof(sFossil_Gfx);
+        sFallingFossil->frameImage->size = sizeof(sRootFossil_Gfx);
         break;
     case 4:
         {

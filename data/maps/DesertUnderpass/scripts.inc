@@ -4,7 +4,23 @@ DesertUnderpass_MapScripts::
 
 DesertUnderpass_OnTransition:
 	setflag FLAG_LANDMARK_DESERT_UNDERPASS
+	call DesertUnderpass_EventScript_SetFossilGfx
 	end
+
+@ The fossil that survived the MIRAGE TOWER collapse is the one the player did not take.
+DesertUnderpass_EventScript_SetFossilGfx::
+	setvar VAR_OBJ_GFX_ID_0, OBJ_EVENT_GFX_FOSSIL
+	goto_if_set FLAG_CHOSE_ROOT_FOSSIL, DesertUnderpass_EventScript_SetClawFossilGfx
+	goto_if_set FLAG_CHOSE_CLAW_FOSSIL, DesertUnderpass_EventScript_SetRootFossilGfx
+	return
+
+DesertUnderpass_EventScript_SetClawFossilGfx::
+	setvar VAR_OBJ_GFX_ID_0, OBJ_EVENT_GFX_CLAW_FOSSIL
+	return
+
+DesertUnderpass_EventScript_SetRootFossilGfx::
+	setvar VAR_OBJ_GFX_ID_0, OBJ_EVENT_GFX_ROOT_FOSSIL
+	return
 
 DesertUnderpass_EventScript_Fossil::
 	lock

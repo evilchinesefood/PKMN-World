@@ -5,6 +5,7 @@ RocketHideout_B4F_Frlg_MapScripts::
 	.byte 0
 
 RocketHideout_B4F_OnLoad::
+	call RocketHideout_B4F_EventScript_SetLockIndicators
 	setvar NUM_DOOR_GRUNTS_DEFEATED, 0
 	call_if_defeated TRAINER_TEAM_ROCKET_GRUNT_16, RocketHideout_B4F_EventScript_CountGruntDefeated
 	call_if_defeated TRAINER_TEAM_ROCKET_GRUNT_17, RocketHideout_B4F_EventScript_CountGruntDefeated
@@ -13,6 +14,19 @@ RocketHideout_B4F_OnLoad::
 
 RocketHideout_B4F_EventScript_CountGruntDefeated::
 	addvar NUM_DOOR_GRUNTS_DEFEATED, 1
+	return
+
+RocketHideout_B4F_EventScript_SetLockIndicators::
+	call_if_defeated TRAINER_TEAM_ROCKET_GRUNT_16, RocketHideout_B4F_EventScript_OpenLeftLock
+	call_if_defeated TRAINER_TEAM_ROCKET_GRUNT_17, RocketHideout_B4F_EventScript_OpenRightLock
+	return
+
+RocketHideout_B4F_EventScript_OpenLeftLock::
+	setmetatile 16, 12, METATILE_SilphCo_HideoutLock_Open, 1
+	return
+
+RocketHideout_B4F_EventScript_OpenRightLock::
+	setmetatile 19, 12, METATILE_SilphCo_HideoutLock_Open, 1
 	return
 
 RocketHideout_B4F_EventScript_Giovanni::
@@ -69,6 +83,8 @@ RocketHideout_B4F_EventScript_Grunt2::
 	end
 
 RocketHideout_B4F_EventScript_DefeatedGrunt2::
+	call RocketHideout_B4F_EventScript_SetLockIndicators
+	special DrawWholeMapView
 	setvar NUM_DOOR_GRUNTS_DEFEATED, 0
 	call_if_defeated TRAINER_TEAM_ROCKET_GRUNT_16, RocketHideout_B4F_EventScript_CountGruntDefeated
 	call_if_defeated TRAINER_TEAM_ROCKET_GRUNT_17, RocketHideout_B4F_EventScript_CountGruntDefeated
@@ -83,6 +99,8 @@ RocketHideout_B4F_EventScript_Grunt3::
 	end
 
 RocketHideout_B4F_EventScript_DefeatedGrunt3::
+	call RocketHideout_B4F_EventScript_SetLockIndicators
+	special DrawWholeMapView
 	setvar NUM_DOOR_GRUNTS_DEFEATED, 0
 	call_if_defeated TRAINER_TEAM_ROCKET_GRUNT_16, RocketHideout_B4F_EventScript_CountGruntDefeated
 	call_if_defeated TRAINER_TEAM_ROCKET_GRUNT_17, RocketHideout_B4F_EventScript_CountGruntDefeated

@@ -5,6 +5,8 @@ ThreeIsland_BerryForest_Frlg_MapScripts::
 ThreeIsland_BerryForest_OnTransition::
 	setworldmapflag FLAG_WORLD_MAP_THREE_ISLAND_BERRY_FOREST
 	setescapewarp MAP_THREE_ISLAND_BOND_BRIDGE, 12, 6
+	@ The Hypno only steps out of the trees during Lostelle's scene
+	setflag FLAG_TEMP_1
 	end
 
 ThreeIsland_BerryForest_EventScript_Lostelle::
@@ -17,9 +19,18 @@ ThreeIsland_BerryForest_EventScript_Lostelle::
 	applymovement LOCALID_BERRY_FOREST_LOSTELLE, ThreeIsland_BerryForest_Movement_LostelleLookAround
 	waitmovement 0
 	msgbox ThreeIsland_BerryForest_Text_HereItComesAgain
+	closemessage
 	waitse
+	clearflag FLAG_TEMP_1
+	addobject LOCALID_BERRY_FOREST_HYPNO
+	applymovement LOCALID_BERRY_FOREST_LOSTELLE, Common_Movement_WalkInPlaceFasterRight
+	waitmovement 0
 	playmoncry SPECIES_HYPNO, CRY_MODE_ENCOUNTER
+	applymovement LOCALID_BERRY_FOREST_HYPNO, ThreeIsland_BerryForest_Movement_HypnoApproach
+	waitmovement 0
 	waitmoncry
+	@ Set before the battle so the Hypno is not respawned when the field reloads
+	setflag FLAG_TEMP_1
 	setwildbattle SPECIES_HYPNO, 30
 	dowildbattle
 	applymovement LOCALID_BERRY_FOREST_LOSTELLE, Common_Movement_FacePlayer
@@ -42,6 +53,11 @@ ThreeIsland_BerryForest_EventScript_Lostelle::
 ThreeIsland_BerryForest_EventScript_NoRoomForBerry::
 	msgbox ThreeIsland_BerryForest_Text_BerryPouchIsFull
 	return
+
+ThreeIsland_BerryForest_Movement_HypnoApproach::
+	walk_slow_left
+	walk_slow_left
+	step_end
 
 ThreeIsland_BerryForest_Movement_LostelleLookAround::
 	walk_in_place_faster_left

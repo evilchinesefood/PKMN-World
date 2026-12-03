@@ -378,3 +378,6 @@ BagPartyStates	lua/BagPartyStates.lua	fresh	0	required
 BattleYesNoFrames	lua/BattleYesNoFrames.lua	fresh	0	required
 DexNavFogGrass	lua/DexNavFogGrass.lua	fresh	0	required
 BoxRibbonTitles	lua/BoxRibbonTitles.lua	fresh	0	required
+RoamerArrivalCue	lua/RoamerArrivalCue.lua	fresh	0	required
+RidingMusicOption	lua/RidingMusicOption.lua	fresh	0	required
+JohtoContactDays	lua/JohtoContactDays.lua	fresh	0	required

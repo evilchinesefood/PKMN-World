@@ -376,6 +376,10 @@ WANT = [
     "ShowStartMenu", "BattleSetup_StartWildBattle", "ChangePokemonNickname",
     # The BW action box art under the four labels; the label pixels are the window's differences.
     "sBWBattleUI_ActionBox",
+    # RoamerArrivalCue.lua: the queued cue species, the "?" icon's sprite callback, the cry
+    # player and the Burned Tower beast release. RidingMusicOption.lua reads the map music id.
+    "sRoamerArrivalCueSpecies", "SpriteCB_TrainerIcons", "InitJohtoBeastRoamers",
+    "gMPlay_PokemonCry", "sCurrentMapMusic",
 ]
 # name -> emitted as <name>_size, the ELF symbol size in bytes, so a suite can walk a table.
 SIZE_OF = ["sHealLocations", "gSaveblock1", "gSaveblock2", "gSaveblock3", "gPokemonStorage"]

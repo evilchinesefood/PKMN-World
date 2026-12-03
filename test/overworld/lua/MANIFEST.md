@@ -202,6 +202,9 @@ is clean; keep it that way.
 | [`HofKantoFrames.lua`](#hofkantoframeslua) | fresh new game | The Kanto Hall of Fame trainer panel with all 20 Options frame types (three under a mash): the frame tiles and palette 14 in VRAM are that frame's ROM art, the panel uses them with its text on palette 15; then the Viridian PC's Hall of Fame viewer. |
 | [`BagPartyStates.lua`](#bagpartystateslua) | fresh new game | The SwSh Bag's party slot art with a held item, a fainted Pokemon, an Egg, poison, paralysis and sleep at three and six members, through Potion > Use and Give target walks: every slot's BG2 pixels and palettes read back exact. |
 | [`DexNavFogGrass.lua`](#dexnavfoggrasslua) | fresh new game | DexNav's shaking grass under clear weather, horizontal fog and diagonal fog, by day and by night: the drawn 16x16 target cell's mean colour stays within 20 of the same cell with the sprite hidden (#739). |
+| [`RoamerArrivalCue.lua`](#roamerarrivalcuelua) | fresh new game | Entei and Raikou roam freely while the player crosses the Route 30 / Route 31 seam and a house door about 180 times: the "?" and cry fire exactly on the loads that leave a beast on the player's route, and never after a Continue beside Petalburg City. |
+| [`RidingMusicOption.lua`](#ridingmusicoptionlua) | fresh new game | The Ride Music option switched on the real Options screen while biking and surfing, from the Start menu and from the main menu before Continue, and Fallarbor Town's night track across nightfall, daybreak, a route seam, a door and a Continue. |
+| [`JohtoContactDays.lua`](#johtocontactdayslua) | fresh new game | Joey, Wade and Liz on the day the number is swapped: the first battle uses up that day's rematch, and a number swapped on a later day leaves the rematch and the Berry on offer. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -5148,3 +5151,54 @@ diagonal fog by day 104 and night 42 (an unfogged dark tile); with the fix the w
 ### `BoxRibbonTitles.lua`
 
 Opens the Viridian, Violet, and Oldale Pokémon Center PCs and uses Withdraw → Summary to clear and equip a boxed Pokémon's earned Champion title. Checks the boxed record, party lead, and Hoenn PokéNav and Match Call flags in each region.
+
+### `RoamerArrivalCue.lua`
+
+Stress pass 12 on the roamer arrival cue (#947, #1007). `InitJohtoBeastRoamers` releases Entei and
+Raikou (setup), a level 100 Jolteon and a Repel keep the walk clear, and nothing else is written:
+the beasts move by the game's own rules. The player holds Up and Down across the Route 30 /
+Route 31 seam (120 crossings by default), then walks in and out of the Route 30 house 30 times.
+A per-frame sampler watches the map id, both roamer maps, the queued cue species, the "?" icon
+sprites and the cry player. For each load it judges the roamers once the load has run (the save
+block's map id changes a few frames before the roamers move): the cue must be queued exactly when
+an active roamer is on the player's route, the frame it is consumed a "?" must rise and the cry must
+start, on that route, and nothing may queue a cue between loads. The route's own wild Pokemon raise
+"?" marks, so a bare icon is not counted. The last part saves on Route 102, soft resets and
+continues three times, and walks into Petalburg City (map 0/0): no cue may be queued by the reload
+or fire in the city. A typical run judges about 180 loads, some 25 with a beast on the route
+(the beasts bounce between Routes 29, 30 and 31, so runs of several loads in a row are normal).
+No bug found: **280/280** on `4354136b20`.
+
+### `RidingMusicOption.lua`
+
+Stress pass 12 on the Ride Music option (#948, #1007) and the per-map night track (#988). A Mach
+Bike, the Surf tool, a Lapras and the fifth Badge are given by script; every mount, Surf, option
+change, save, Continue and step is real input, and the song is read from the BGM player after each
+one. Bike, Route 102 and Petalburg City: Theme plays the cycling theme, switching to Area on the
+Options screen while riding returns the route's music at once and clears the saved music, the seam
+changes the song, switching back restores the cycling theme, mounting in Area changes nothing, a
+save on the bike continues with the right song in either setting, and changing the option on the
+main menu (where nothing re-applies music) before Continue still plays the route and leaves no
+cycling theme behind after dismounting. Surf, Petalburg pond: the same switches on the water, a
+main-menu change before Continue, and stepping ashore. Night, Fallarbor Town: the clock is moved
+with `localTimeOffset`; nightfall and daybreak while sitting on the bike, the option switched both
+ways across each, Route 113 and back at night on the bike and on foot, the Pokemon Center door, and
+a Continue at night must each play the day track, the night track or the cycling theme as the
+setting and clock say. No bug found: **179/179** on `4354136b20`.
+
+### `JohtoContactDays.lua`
+
+Stress pass 12 on the Johto route-trainer contacts (#989). A level 10 Jolteon with Thunderbolt
+leads (one met at a higher level disobeys without Badges and the battles drag); the contact
+menu flags and Joey's Route 30 object are set as Mom's Pokegear scene leaves them; every talk,
+answer and battle is real input (A answers each prompt and picks the first move). For Joey
+(Route 30) and Liz (Route 32) the suite plays two days. First day: the real first battle, Yes to
+the number; the daily flag must be set and talking again must start no battle. Later day: the two
+flags a declined number would leave clear the next morning (registered, daily) are cleared, the
+player swaps numbers, and the daily flag must stay clear, the next talk must offer and fight the
+rematch, the rematch must set the daily flag, and a third talk must start no battle; Liz must hand
+over the Lemonade. For Wade (Route 31), beaten on an earlier day: Yes to the number must leave
+today's Berry waiting, and the next talk must hand it over. Screenshots are taken with the first
+page of each second talk fully printed. Before the fix the number swap itself set the daily flag,
+so Joey and Liz said "We already battled today." and Wade "No more BERRIES today." on a day with
+no battle and no Berry: **47/53** on the parent ROM.

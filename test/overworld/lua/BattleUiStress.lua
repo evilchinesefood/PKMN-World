@@ -26,7 +26,8 @@ local here = (debug.getinfo(1, "S").source:sub(2)):match("^(.*[/\\])") or ""
 package.path = here .. "?.lua;" .. package.path
 local S = require("symbols")
 local PART = rawget(_G, "PW_BUI_PART") or 1
-local F = require("lib").new(S, PART == 6 and "BattleHpSyncStress" or PART == 5 and "HeldItemIconStress"
+local F = require("lib").new(S, PART == 7 and "BattleSelfKoStress"
+  or PART == 6 and "BattleHpSyncStress" or PART == 5 and "HeldItemIconStress"
   or PART == 4 and "BattleComboStress" or PART == 3 and "BattleStatusFacts" or PART == 2 and "BattleItemBossStress"
   or "BattleUiStress")
 
@@ -2684,6 +2685,258 @@ local function sceneHpSync()
   flag(FLAG_QOL_FOE_HP_PERCENT, false)
 end
 
+-- ---------------------------------------------------------------- stress pass 14: the rest of the self-KO paths
+-- #1055 made the controller redraw every side's HP text when a bar empties in one step, and #1060
+-- drained Final Gambit's user through the passive update. Their neighbours are the other ways a
+-- Pokemon's HP reaches 0 with no damage step on it: recoil, Life Orb, the target's Rocky Helmet,
+-- Rough Skin and Aftermath, Perish Song, Destiny Bond on the foe's side, and the two instant drops in
+-- a double battle. Each box must drain, and a battler the move leaves alive must not read a drained
+-- box (Final Gambit into a Ghost, into Protect, and from behind the user's own Substitute).
+function sceneHpSync2()
+  local MV4 = { FINAL_GAMBIT = 515, DOUBLE_EDGE = 38, BRAVE_BIRD = 413, HEAD_SMASH = 457 }
+  local IT4 = { LIFE_ORB = 479, ROCKY_HELMET = 496 }
+  local AB4 = { ROUGH_SKIN = 24, AFTERMATH = 106 }
+
+  -- Sets a battler's HP in the battle and in its party slot, then redraws both boxes through Battle Status.
+  local function setHp(b, value, tag)
+    F.w16(mon(b) + BP.hp, value)
+    local slot = F.r16(S.gBattlerPartyIndexes + 2 * b)
+    F.w16(S.gParties + ((b % 2 == 0 and 0 or 6) + slot) * S.Pokemon.size + S.Pokemon.hp, value)
+    if not openInfo(tag) then return false end
+    return closeInfo(tag)
+  end
+
+  local function sideName(b) return (b % 2 == 0 and "player" or "foe") .. (b > 1 and " right" or "") end
+
+  -- setMove writes slot 0 only and the AI then picks among the other three, so a foe that must use
+  -- one move needs every slot.
+  local function forceMoves(b, moveId)
+    for s = 0, 3 do F.w16(mon(b) + BP.moves + 2 * s, moveId); F.w8(mon(b) + BP.pp + s, 30) end
+  end
+  -- endWild() ends a battle with Swift, which a Ghost is immune to. Same shape, with the move named.
+  local function endWildWith(tag, moveId)
+    for n = 1, 20 do
+      if not (inBattle() and anyActionReady()) then break end
+      for b = 1, F.r8(S.gBattlersCount) - 1, 2 do if hp(b) > 1 then F.w16(mon(b) + BP.hp, 1) end end
+      pacifyFoes(MOVE_SPLASH)
+      for b = 0, F.r8(S.gBattlersCount) - 1, 2 do forceMoves(b, moveId); setItem(b, 0) end
+      turnKey = "A"; playTurn(nil, 5000); turnKey = nil
+      F.L(string.format("  %s end turn %d: %s", tag, n, turnText():sub(1, 160)))
+    end
+    return waitControl(8000)
+  end
+  -- A case that sets up on top of a battle another case left open proves nothing (pass 13, #1064).
+  local function freeField(tag)
+    if F.ow() then return true end
+    F.L("  " .. tag .. ": the field was not free, cb2=" .. string.format("%08X", F.cb2()))
+    F.check(tag .. ": starts on a free field", false)
+    return false
+  end
+
+  -- Watches the named boxes every frame of a turn: what they read, and whether they still read what they
+  -- read before the move once the battler is at 0 HP.
+  local function watchBoxes(list)
+    local ref, st = {}, {}
+    for _, b in ipairs(list) do
+      ref[b] = { bar = barSum(b), hud = hudSum(b), hp = hp(b) }
+      st[b] = { zero = 0, oldBar = 0, oldHud = 0, last = nil }
+    end
+    return st, ref, function()
+      if not inBattle() then return end
+      for _, b in ipairs(list) do
+        -- The faint blanks the box's tiles before it hides it, so a blank box is not a reading.
+        if boxUp(b) and barSum(b) ~= 0 and hudSum(b) ~= 0 then
+          local s = st[b]
+          s.last = { hp = hp(b), bar = barSum(b), hud = hudSum(b) }
+          if s.last.hp == 0 then
+            s.zero = s.zero + 1
+            if s.last.bar == ref[b].bar then s.oldBar = s.oldBar + 1 end
+            if s.last.hud == ref[b].hud then s.oldHud = s.oldHud + 1 end
+          end
+        end
+      end
+    end
+  end
+
+  local function reportBoxes(tag, list, st, ref)
+    for _, b in ipairs(list) do
+      local s, who = st[b], sideName(b)
+      F.L(string.format("  %s [%s b%d]: hp %d -> %s, bar %08X -> %s, zeroFrames=%d oldBar=%d oldHud=%d", tag,
+        who, b, ref[b].hp, s.last and tostring(s.last.hp) or "-", ref[b].bar,
+        s.last and string.format("%08X", s.last.bar) or "-", s.zero, s.oldBar, s.oldHud))
+      F.check(tag .. ": " .. who .. "'s box showed 0 HP before the faint", s.zero > 0, "zeroFrames=" .. s.zero)
+      F.check(tag .. ": " .. who .. " never keeps its old bar at 0 HP", s.oldBar == 0, s.oldBar .. " frames")
+      F.check(tag .. ": " .. who .. " never keeps its old " .. (b % 2 == 0 and "numbers" or "percentage")
+        .. " at 0 HP", s.oldHud == 0, s.oldHud .. " frames")
+    end
+  end
+
+  -- side: whose move it is. watch: the boxes to read. userHp/foeHp2: HP set before the move.
+  local HPSYNC2_CASES = {
+    { name = "player double_edge recoil", side = 0, move = MV4.DOUBLE_EDGE, hp0 = 10, watch = { 0 } },
+    { name = "player brave_bird recoil", side = 0, move = MV4.BRAVE_BIRD, hp0 = 10, watch = { 0 } },
+    { name = "player head_smash recoil", side = 0, move = MV4.HEAD_SMASH, hp0 = 10, watch = { 0 } },
+    { name = "foe double_edge recoil", side = 1, move = MV4.DOUBLE_EDGE, hp1 = 10, foeLevel = 100, watch = { 1 } },
+    { name = "player life_orb", side = 0, move = MV.TACKLE, hp0 = 20, item0 = IT4.LIFE_ORB, watch = { 0 } },
+    { name = "foe life_orb", side = 1, move = MV.TACKLE, hp1 = 20, item1 = IT4.LIFE_ORB, foeLevel = 100, watch = { 1 } },
+    { name = "foe rocky_helmet", side = 1, move = MV.TACKLE, hp1 = 20, item0 = IT4.ROCKY_HELMET, foeLevel = 100, watch = { 1 } },
+    { name = "foe rough_skin", side = 1, move = MV.TACKLE, hp1 = 20, ability0 = AB4.ROUGH_SKIN, foeLevel = 100, watch = { 1 } },
+    { name = "aftermath both", side = 1, move = MV.TACKLE, hp0 = 1, hp1 = 40, ability0 = AB4.AFTERMATH,
+      foeLevel = 100, watch = { 0, 1 } },
+    -- The bond ends when its user moves again, so the foe needs the priority move to strike first.
+    { name = "foe destiny_bond victim", side = 1, move = MV.QUICK_ATTACK, bondFirst = true, watch = { 0, 1 } },
+  }
+
+  local function hpSync2Case(c)
+    local tag = "hpsync2 " .. c.name
+    if not freeField(tag) then return end
+    clearParty()
+    createMon(SPC.BLISSEY, 100, { MV.SPLASH, MV.TACKLE, MV.SWIFT, MV.PROTECT }, 0)
+    createMon(SPC.CHANSEY, 100, { MV.SPLASH, MV.TACKLE, MV.SWIFT, MV.PROTECT }, 0)
+    if not F.check(tag .. ": wild battle starts", startWild(SPC.SNORLAX, c.foeLevel or 30)) then return end
+    setItem(1, 0)
+    if c.item0 then setItem(0, c.item0) end
+    if c.item1 then setItem(1, c.item1) end
+    if c.ability0 then setAbility(0, c.ability0) end
+    pacifyFoes(c.side == 1 and c.move or MOVE_SPLASH)
+    if c.bondFirst then
+      -- The player's Pokemon bonds, the foe knocks it out, and the bond takes the foe with it.
+      setMove(0, MV.DESTINY_BOND); pacifyFoes(MOVE_SPLASH); playTurn()
+      pacifyFoes(c.move); setHp(0, 1, tag); setHp(1, 30, tag)
+    else
+      if c.hp0 then setHp(0, c.hp0, tag) end
+      if c.hp1 then setHp(1, c.hp1, tag) end
+    end
+    local st, ref, watch = watchBoxes(c.watch)
+    setMove(0, c.side == 0 and c.move or MOVE_SPLASH)
+    playTurn(watch, 5000)
+    F.L("  " .. tag .. ": " .. turnText():sub(1, 200))
+    reportBoxes(tag, c.watch, st, ref)
+    F.check(tag .. ": control returns", endWild(tag) and not F.reportCrash(tag))
+  end
+
+  -- Perish Song: both sides run out on the same turn and faint with no damage step at all.
+  local function hpSync2Perish()
+    local tag = "hpsync2 perish_song"
+    if not freeField(tag) then return end
+    clearParty()
+    createMon(SPC.BLISSEY, 100, { MV.PERISH_SONG, MV.SPLASH, MV.SWIFT, MV.PROTECT }, 0)
+    createMon(SPC.CHANSEY, 100, { MV.SPLASH, MV.TACKLE, MV.SWIFT, MV.PROTECT }, 0)
+    if not F.check(tag .. ": wild battle starts", startWild(SPC.SNORLAX, 30)) then return end
+    setItem(1, 0); pacifyFoes(MOVE_SPLASH)
+    setMove(0, MV.PERISH_SONG); playTurn()
+    setMove(0, MOVE_SPLASH)
+    for turn = 1, 2 do
+      if not (inBattle() and anyActionReady()) then break end
+      playTurn()
+      F.L(string.format("  %s turn %d: %s", tag, turn, turnText():sub(1, 160)))
+    end
+    if F.check(tag .. ": both sides are still up on the last count", inBattle() and anyActionReady()
+      and hp(0) > 0 and hp(1) > 0, string.format("hp %d/%d", hp(0), hp(1))) then
+      local st, ref, watch = watchBoxes({ 0, 1 })
+      playTurn(watch, 6000)
+      F.L("  " .. tag .. ": " .. turnText():sub(1, 200))
+      reportBoxes(tag, { 0, 1 }, st, ref)
+    end
+    F.check(tag .. ": control returns", waitControl(8000) and not F.reportCrash(tag))
+  end
+
+  -- Memento and Explosion empty the user's bar in one step. BattleComboStress plays them in a wild
+  -- single; in a double the other three boxes are up beside the one that drops.
+  local function hpSync2Doubles()
+    for _, c in ipairs({ { "memento", MV.MEMENTO }, { "explosion", MV.EXPLOSION } }) do
+      local tag = "hpsync2 double " .. c[1]
+      if not freeField(tag) then return end
+      clearParty()
+      createMon(SPC.BLISSEY, 100, { MV.SPLASH, MV.TACKLE, MV.SWIFT, MV.PROTECT }, 0)
+      createMon(SPC.CHANSEY, 100, { MV.SPLASH, MV.TACKLE, MV.SWIFT, MV.PROTECT }, 0)
+      createMon(SPC.SNORLAX, 100, { MV.SPLASH, MV.TACKLE, MV.SWIFT, MV.PROTECT }, 0)
+      if F.check(tag .. ": wild double starts", startWild(SPC.SNORLAX, 5, SPC.SNORLAX, 5)) then
+        setItem(1, 0); setItem(3, 0)
+        pacifyFoes(MOVE_SPLASH); forceMoves(1, c[2])
+        F.press("Start", 2); F.idle(30)
+        F.check(tag .. ": all four boxes read out", hpFlags() == "1111", hpFlags())
+        local st, ref, watch = watchBoxes({ 1 })
+        forceMoves(0, MOVE_SPLASH); forceMoves(2, MOVE_SPLASH)
+        -- Explosion can take both foes out and end the battle, after which gBattleMons is cleared,
+        -- so the player's pair is read on the last frame the battle was live.
+        local live = { hp(0), hp(2) }
+        playTurn(function(i)
+          watch(i)
+          -- The battle ends with gBattleMons zeroed while the callback is still the battle's, so a
+          -- reading only counts while the box still knows a maximum.
+          if inBattle() and maxHp(0) > 0 and maxHp(2) > 0 then live = { hp(0), hp(2) } end
+        end, 6000)
+        F.L("  " .. tag .. ": " .. turnText():sub(1, 200))
+        F.shot(tag:gsub(" ", "_"))
+        reportBoxes(tag, { 1 }, st, ref)
+        F.check(tag .. ": the player's pair is still alive", live[1] > 0 and live[2] > 0,
+          string.format("hp %d/%d", live[1], live[2]))
+        F.check(tag .. ": control returns", endWild(tag) and not F.reportCrash(tag))
+      end
+    end
+  end
+
+  -- Final Gambit when the move does not land. The user keeps its HP, so neither box may read the drain,
+  -- and both must agree with what a Battle Status round trip redraws from the real HP.
+  local GAMBIT_CASES = {
+    { name = "ghost", foe = SPC.GENGAR, live = true },
+    { name = "protect", foe = SPC.SNORLAX, foeMove = MV.PROTECT, live = true },
+    { name = "behind_substitute", foe = SPC.SNORLAX, sub = true, live = false },
+  }
+  local function hpSync2Gambit()
+    for _, c in ipairs(GAMBIT_CASES) do
+      local tag = "hpsync2 gambit " .. c.name
+      if not freeField(tag) then return end
+      clearParty()
+      createMon(SPC.BLISSEY, 100, { MV4.FINAL_GAMBIT, MV.SUBSTITUTE, MV.PSYCHIC, MV.PROTECT }, 0)
+      createMon(SPC.CHANSEY, 100, { MV.SPLASH, MV.TACKLE, MV.PSYCHIC, MV.PROTECT }, 0)
+      if F.check(tag .. ": wild battle starts", startWild(c.foe, 50)) then
+        setItem(1, 0); pacifyFoes(c.foeMove or MOVE_SPLASH)
+        if c.sub then
+          setMove(0, MV.SUBSTITUTE); playTurn()
+          F.check(tag .. ": the Substitute is up", battleText():find("SUBSTITUTE", 1, true) ~= nil
+            or hp(0) < maxHp(0), string.format("hp %d/%d", hp(0), maxHp(0)))
+        end
+        local before = hp(0)
+        local st, ref, watch = watchBoxes({ 0 })
+        setMove(0, MV4.FINAL_GAMBIT)
+        playTurn(watch, 6000)
+        F.L(string.format("  %s: hp %d -> %d, zeroFrames=%d oldBar=%d oldHud=%d | %s", tag, before, hp(0),
+          st[0].zero, st[0].oldBar, st[0].oldHud, turnText():sub(1, 180)))
+        F.shot(tag:gsub(" ", "_"))
+        if c.live then
+          F.check(tag .. ": Final Gambit left its user standing", hp(0) == before,
+            string.format("%d -> %d", before, hp(0)))
+          F.check(tag .. ": no frame drew the user at 0 HP", st[0].zero == 0, st[0].zero .. " frames")
+          local s1 = { barSum(0), hudSum(0), barSum(1), hudSum(1) }
+          if openInfo(tag) and closeInfo(tag) then
+            local s2 = { barSum(0), hudSum(0), barSum(1), hudSum(1) }
+            F.check(tag .. ": the player's bar matches its HP", s1[1] == s2[1])
+            F.check(tag .. ": the player's HP numbers match its HP", s1[2] == s2[2])
+            F.check(tag .. ": the foe's bar matches its HP", s1[3] == s2[3])
+            F.check(tag .. ": the foe's percentage matches its HP", s1[4] == s2[4])
+          else F.check(tag .. ": Battle Status round trip", false) end
+        else
+          reportBoxes(tag, { 0 }, st, ref)
+        end
+        -- A Ghost is immune to endWild()'s Swift, so this teardown names a move that reaches it.
+        F.check(tag .. ": control returns", endWildWith(tag, MV.PSYCHIC) and not F.reportCrash(tag))
+      end
+    end
+  end
+
+  local function runAll()
+    flag(FLAG_QOL_FOE_HP_PERCENT, true)
+    for _, c in ipairs(HPSYNC2_CASES) do hpSync2Case(c) end
+    hpSync2Perish()
+    hpSync2Doubles()
+    hpSync2Gambit()
+    flag(FLAG_QOL_FOE_HP_PERCENT, false)
+  end
+  runAll()
+end
+
 F.run(function()
   if not F.boot(100) then F.check("boot", false); F.finish(); return end
   setOptions(3, 1)
@@ -2731,5 +2984,7 @@ F.run(function()
   if want("icons") then sceneIcons() end
   part = 6
   if want("hpsync") then sceneHpSync() end
+  part = 7
+  if want("hpsync2") then sceneHpSync2() end
   F.finish()
 end)

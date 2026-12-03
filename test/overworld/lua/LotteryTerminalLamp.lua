@@ -205,6 +205,38 @@ local function readTerminal(tag)
   return ok, seen
 end
 
+-- Pass 14. Saving from the Start menu, and a soft reset into Continue.
+local USM_ICO_SAVE, SAVE_SENTINEL = 7, 0xFFFF
+local function driveSave()
+  F.w16(S.gSaveAttemptStatus, SAVE_SENTINEL)
+  F.press("Start", 2); F.idle(60)
+  if not F.selectStartIcon(USM_ICO_SAVE) then return "noicon" end
+  for i = 1, 3000 do
+    if F.r16(S.gSaveAttemptStatus) ~= SAVE_SENTINEL then
+      F.idle(30)
+      for _ = 1, 6 do F.press("B", 2); F.idle(20) end
+      return F.r16(S.gSaveAttemptStatus) == 1 and "done" or "failed"
+    end
+    if i % 20 == 1 then joypad.set({ A = true }) else joypad.set({}) end
+    emu.frameadvance()
+  end
+  return "timeout"
+end
+local function softReset()
+  for _ = 1, 8 do joypad.set({ A = true, B = true, Start = true, Select = true }); emu.frameadvance() end
+  joypad.set({})
+end
+-- Wind the clock a day on and wait for the field's periodic check to see it.
+local function passMidnight()
+  local day, h, m = now()
+  windTo(day + 1, h, m)
+  for _ = 1, 100 do
+    F.idle(100)
+    if not flagGet(FLAG_DAILY_RADIO_TOWER_PICKED_LOTO_TICKET) then return true end
+  end
+  return false
+end
+
 local rngState = SEED
 local function rnd(n) rngState = (rngState * 1103515245 + 12345) & 0x7FFFFFFF; return (rngState >> 8) % n end
 
@@ -339,5 +371,84 @@ F.run(function()
   lampMatches("idle")
   F.check("idle: the lamp shows the open draw", lamp() == LAMP_OPEN, lampName())
   F.check("idle: the party is intact", F.r8(S.gPartiesCount) == 1 and leadChecksumOk() and F.r32(S.gParties) == pid)
+
+  -- Pass 14, the neighbours of the #1057 fix. RefreshMapForNewDay only runs while the player stands
+  -- in this lobby, so the other two ways a day can turn over must still leave the lamp right: the
+  -- clock passing midnight in another map, and a save whose Continue crosses the day change.
+
+  -- otherroom: draw, leave, let the day turn over in the hub, and come back. Nothing redraws the
+  -- lamp while away; the map's ON_LOAD script must do it on entry.
+  -- The idle scenario ends a couple of tiles west of the counter, inside toCounter's first leg.
+  if not F.check("otherroom: walked back to the lottery counter",
+    F.route({ { 19, 7 }, { 19, 8 } }, "otherroom"), where()) then F.finish(); return end
+  ok, seen, asked = talk("Down", "otherroom_draw", "A", function(num)
+    pid = setLeadId(10 + (num % 10 + 5) % 10)
+  end)
+  F.check("otherroom: today's draw is taken", ok and asked
+    and flagGet(FLAG_DAILY_RADIO_TOWER_PICKED_LOTO_TICKET) and prizeVar() == 0, seen)
+  F.check("otherroom: the lamp is red after the draw", lamp() == LAMP_USED, lampName())
+  F.check("otherroom: left for the hub", warp({ HUB, 0 }, 0, "hub_other"), where())
+  F.check("otherroom: the day turned over away from the lobby", passMidnight(),
+    tostring(flagGet(FLAG_DAILY_RADIO_TOWER_PICKED_LOTO_TICKET)))
+  F.check("otherroom: came back", warp(RADIO_TOWER_1F, 0, "radio_other"), where())
+  F.idle(30)
+  F.shot("otherroom_entry")
+  F.check("otherroom: the lamp is green on entry after the day turned over elsewhere",
+    lamp() == LAMP_OPEN, lampName())
+  lampMatches("otherroom")
+
+  -- continue: draw, wind the clock past midnight and save before the field's check sees it, then
+  -- soft reset. Continue clears the daily flag through DoTimeBasedEvents, and the lamp must follow:
+  -- the saved map view holds the red lamp, so only the ON_LOAD script can put it right.
+  if not toCounter("continue") then F.finish(); return end
+  ok, seen, asked = talk("Down", "continue_draw", "A", function(num)
+    pid = setLeadId(10 + (num % 10 + 5) % 10)
+  end)
+  F.check("continue: the new day's draw is taken", ok and asked
+    and flagGet(FLAG_DAILY_RADIO_TOWER_PICKED_LOTO_TICKET) and prizeVar() == 0, seen)
+  F.check("continue: the lamp is red before the save", lamp() == LAMP_USED, lampName())
+  day, h, m = now()
+  windTo(day + 1, h, m)
+  local saved = driveSave()
+  F.check("continue: saved with the draw used and the clock past midnight", saved == "done", saved)
+  F.check("continue: the save still holds the used draw",
+    flagGet(FLAG_DAILY_RADIO_TOWER_PICKED_LOTO_TICKET), "the field's check beat the save")
+  softReset()
+  if F.check("continue: continued into the lobby", F.boot(RADIO_TOWER_1F[1], true)
+      and F.mapn() == RADIO_TOWER_1F[2], where()) then
+    F.idle(60)
+    F.shot("continue_field")
+    F.check("continue: the day turned over on Continue",
+      not flagGet(FLAG_DAILY_RADIO_TOWER_PICKED_LOTO_TICKET),
+      tostring(flagGet(FLAG_DAILY_RADIO_TOWER_PICKED_LOTO_TICKET)))
+    F.check("continue: the lamp is green on the continued field", lamp() == LAMP_OPEN, lampName())
+    lampMatches("continue")
+    F.check("continue: control returns", hasControl(), where())
+  end
+
+  -- prizeday: a prize held at the counter outranks the daily flag. Win one, then let the day turn
+  -- over in the lobby: the refresh must leave the lamp gold, not reopen it with the draw.
+  fillItemsPocket(ITEM_POTION)
+  -- Continue puts the player back on the saved tile, which is the one in front of the clerk.
+  if not F.check("prizeday: standing at the lottery counter",
+    F.route({ { 19, 8 } }, "prizeday"), where()) then F.finish(); return end
+  ok, seen, asked = talk("Down", "prizeday_draw", "A", function(num)
+    pid = setLeadId(num % 100 + 100 * (((num // 100) % 10 + 1) % 10))
+  end)
+  F.check("prizeday: the draw held a prize at the counter", ok and asked and prizeVar() ~= 0,
+    string.format("var=%d %s", prizeVar(), seen))
+  F.check("prizeday: the lamp is gold", lamp() == LAMP_PRIZE, lampName())
+  local held = prizeVar()
+  F.check("prizeday: the day turned over in the lobby", passMidnight(),
+    tostring(flagGet(FLAG_DAILY_RADIO_TOWER_PICKED_LOTO_TICKET)))
+  F.idle(30)
+  F.shot("prizeday_refreshed")
+  F.check("prizeday: the held prize survives the day change", prizeVar() == held,
+    string.format("%d vs %d", prizeVar(), held))
+  F.check("prizeday: the lamp stays gold over the reopened draw", lamp() == LAMP_PRIZE, lampName())
+  lampMatches("prizeday")
+  F.check("prizeday: control returns", hasControl(), where())
+  F.check("prizeday: the party is intact", F.r8(S.gPartiesCount) == 1 and leadChecksumOk()
+    and F.r32(S.gParties) == pid)
   F.finish()
 end)

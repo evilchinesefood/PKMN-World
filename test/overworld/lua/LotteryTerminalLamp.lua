@@ -15,6 +15,9 @@
 --            Yes/No for the new draw is up the lamp must be green. NO leaves it green.
 --   mash:    a seeded mash at the counter and the terminal; control returns and the lamp still
 --            matches the prize variable and the daily flag.
+--   idle:    a draw today, then midnight passes while the player walks the lobby and talks to
+--            nobody. The field's periodic time check clears the daily flag; the lamp must turn
+--            green with it, not stay red until the counter or the terminal is used.
 --
 -- Setup only: the clock flag, a party, the Items pocket, and the lead's ID once the ticket number is
 -- on screen (a match needs an ID that ends in the day's number). PW_LOTTO_SEED reseeds the mash.
@@ -304,5 +307,37 @@ F.run(function()
   end
   F.check("mash: the party is intact", F.r8(S.gPartiesCount) == 1 and leadChecksumOk() and F.r32(S.gParties) == pid, "seed " .. SEED)
   F.shot("mash_end")
+
+  -- idle: draw today (no digit can match), then let midnight pass while the player walks the lobby
+  -- and talks to nobody. The field's periodic time check reopens the draw; the lamp must follow it.
+  F.check("idle: left for the hub", warp({ HUB, 0 }, 0, "hub_idle"), where())
+  F.check("idle: came back", warp(RADIO_TOWER_1F, 0, "radio_idle"), where())
+  F.idle(30)
+  if not toCounter("idle") then F.finish(); return end
+  local drawn = flagGet(FLAG_DAILY_RADIO_TOWER_PICKED_LOTO_TICKET)
+  if not drawn then
+    ok, seen, asked = talk("Down", "idle_draw", "A", function(num)
+      -- Prizes count matching digits from the right, so a different last digit wins nothing.
+      pid = setLeadId(10 + (num % 10 + 5) % 10)
+    end)
+    F.check("idle: today's draw is taken", ok and asked and flagGet(FLAG_DAILY_RADIO_TOWER_PICKED_LOTO_TICKET), seen)
+  end
+  F.check("idle: the lamp is red after today's draw", lamp() == LAMP_USED and prizeVar() == 0, lampName())
+  day, h, m = now()
+  windTo(day + 1, h, m)
+  -- Walk away from the counter, then stand: control stays with the player for the whole wait.
+  F.step("Up"); F.step("Left"); F.step("Left")
+  local reopened = false
+  for _ = 1, 100 do
+    F.idle(100)
+    if not flagGet(FLAG_DAILY_RADIO_TOWER_PICKED_LOTO_TICKET) then reopened = true; break end
+  end
+  F.idle(10)
+  F.check("idle: the field's time check reopens the draw with nobody talked to", reopened and hasControl(),
+    string.format("drawn=%s control=%s", tostring(flagGet(FLAG_DAILY_RADIO_TOWER_PICKED_LOTO_TICKET)), tostring(hasControl())))
+  F.shot("idle_reopened")
+  lampMatches("idle")
+  F.check("idle: the lamp shows the open draw", lamp() == LAMP_OPEN, lampName())
+  F.check("idle: the party is intact", F.r8(S.gPartiesCount) == 1 and leadChecksumOk() and F.r32(S.gParties) == pid)
   F.finish()
 end)

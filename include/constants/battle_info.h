@@ -274,6 +274,7 @@ enum BattleInfoLabels
     INFO_FLASH_FIRE,
     INFO_MICLE_BERRY,
     INFO_HAIL,
+    INFO_SUBSTITUTE,
     INFO_COUNT
 };
 

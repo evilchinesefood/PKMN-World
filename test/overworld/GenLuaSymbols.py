@@ -26,6 +26,8 @@ WANT = [
     "CB2_Credits", "CB2_InitCopyrightScreenAfterBootup",
     "CB2_Story", "sStoryRegion", "sStoryPage", "sStoryDetail", "sStoryProgress",
     "sUsmMemory",
+    # VictoryCatchStress.lua reads the one-battle special flag (B_FLAG_VICTORY_CATCH).
+    "sSpecialFlags",
     # UsmOpenCloseStress.lua: the restored Start-menu cursor, and the sprite VRAM and OAM matrix
     # allocators, whose popcounts must return to the field baseline after every close.
     "sUsmSavedIcon", "sUsmSavedOffset", "sSpriteTileAllocBitmap", "gOamMatrixAllocBitmap",
@@ -48,6 +50,13 @@ WANT = [
     # exhaustion (src/sprite.c:436/452), so "how close does this map get to the cap" is a
     # measurable quantity rather than something to argue about from object counts.
     "gSprites", "sSpritePaletteTags",
+    # BattleUiStress.lua: the sprite sheet tag table Battle Status must hand back in full, the menu's
+    # own callback and input task, and the battle state its rows are read against.
+    "sSpriteTileRangeTags", "BattleInfoMainCB", "Task_BattleMenuStatus_HandleInput",
+    "gSideStatuses", "gSideTimers", "gFieldTimers", "gLastUsedItem", "gProtectSpriteTemplate",
+    "gActionSelectionCursor", "gBattleAnimAttacker", "gBattleAnimTarget",
+    "AnimKnockOffItem", "AnimKnockOffOpponentsItem", "AnimItemSteal", "AnimItemSteal_Step1", "AnimItemSteal_Step2", "AnimItemSteal_Step3",
+    "AnimProtect", "AnimProtect_Step", "StartMarowakBattle", "gBattleSpritesDataPtr", "HandleInputShowTargets", "HandleInputShowEntireFieldTargets",
     # The heap. Alloc/AllocZeroed FATAL on exhaustion (src/malloc.c:209/226) and InitWindows
     # fatals at window.c:51 when its buffer alloc fails, so "is the heap draining as you play"
     # is the measurable form of the most plausible overworld red screen.
@@ -295,6 +304,10 @@ WANT = [
     # still holds it" without stepping the player. sOWESpawnCountdown is zeroed to spawn an
     # encounter now; the debug Give Egg task's input is where the suite writes the species.
     "sLockFieldControls", "sOWESpawnCountdown", "DebugAction_Give_Pokemon_SelectId",
+    # RangeInteractMash.lua: the picture window of OpenScopeView must be closed after every script.
+    "sScopeViewOpen",
+    # InputSpamStress.lua: the Battle Status screen's main callback, to prove an L mash opened it.
+    "BattleInfoMainCB",
     # lib.lua's warpTo types its spinner keys only once the debug menu's input task is live.
     "DebugTask_HandleMenuInput_General",
     # RegisteredItemDecline.lua: the `lock` wait that a frozen, mid-animation follower never ends.
@@ -320,6 +333,9 @@ WANT = [
     "gBallToDisplay", "gLastThrownBall", "gLastUsedBallMenuPresent",
     "gAbsentBattlerFlags", "gChosenActionByBattler", "CB2_EvolutionSceneUpdate",
     "BattleScript_BallThrow", "ScrCmd_createmon", "gPartyMenu",
+    # KurtBallThrows.lua reads each throw's shake count from the animation the engine asked for
+    # (BattleAnimationInfo.ballThrowCaseId) through this pointer.
+    "gBattleSpritesDataPtr", "StartMarowakBattle",
     # DoubleBattleStress.lua opens the forced switch's Send Out box on the fainted Pokemon: the
     # party list's input task, then the box's.
     "Task_HandleChooseMonInput", "Task_HandleSelectionMenuInput",
@@ -376,6 +392,17 @@ WANT = [
     "ShowStartMenu", "BattleSetup_StartWildBattle", "ChangePokemonNickname",
     # The BW action box art under the four labels; the label pixels are the window's differences.
     "sBWBattleUI_ActionBox",
+    # VoltorbFlipStress.lua: the live board, its coin counter, the board's tasks and the table menu.
+    "sVoltorbFlipState", "sVflip", "Task_VoltorbFlipFadeIn", "Task_VoltorbFlipWaitForKeyPress",
+    "Task_VoltorbFlipHandleQuitInput", "Task_VoltorbFlipFadeOut", "Task_HandleScrollingMultichoiceInput",
+    # MomSavingsStress.lua: the amount picker and the figure it is showing.
+    "Task_AmountInput", "sAmount", "sMaxAmount", "gBattleTextBuff2",
+    # PokedexRegionCursor.lua: the open Pokedex list and the National Dex grant.
+    "sPokedexView", "EnableNationalPokedex",
+    # RoamerArrivalCue.lua: the queued cue species, the "?" icon's sprite callback, the cry
+    # player and the Burned Tower beast release. RidingMusicOption.lua reads the map music id.
+    "sRoamerArrivalCueSpecies", "SpriteCB_TrainerIcons", "InitJohtoBeastRoamers",
+    "gMPlay_PokemonCry", "sCurrentMapMusic",
 ]
 # name -> emitted as <name>_size, the ELF symbol size in bytes, so a suite can walk a table.
 SIZE_OF = ["sHealLocations", "gSaveblock1", "gSaveblock2", "gSaveblock3", "gPokemonStorage"]

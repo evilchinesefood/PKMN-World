@@ -56,9 +56,11 @@ Route30_EventScript_Youngster_Joey::
 	release
 	end
 
+@ The first battle is that day's battle. A number swapped on a later day leaves the rematch open.
 Route30_EventScript_JoeyAfterFirstBattle::
 	special PlayerFaceTrainerAfterBattle
 	waitmovement 0
+	setflag FLAG_DAILY_CONTACT_JOEY_BATTLED
 Route30_EventScript_JoeyOfferNumber::
 	goto_if_unset FLAG_ADDED_MATCH_CALL_TO_POKENAV, Route30_EventScript_JoeyNoContactMenu
 	msgbox Route30_Text_JoeyAskNumber, MSGBOX_YESNO
@@ -66,7 +68,6 @@ Route30_EventScript_JoeyOfferNumber::
 	setvar VAR_0x8000, TRAINER_JOEY_JT
 	callstd STD_REGISTER_MATCH_CALL
 	setflag FLAG_CONTACT_JOEY
-	setflag FLAG_DAILY_CONTACT_JOEY_BATTLED
 	msgbox Route30_Text_JoeyRegistered, MSGBOX_DEFAULT
 	release
 	end

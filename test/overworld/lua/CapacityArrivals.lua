@@ -306,8 +306,14 @@ end
 
 -- ---- the givers ---------------------------------------------------------------------------------
 local SITES = {
+  -- The gift Castform floats at (5,7), under the cell right of the scientist (4,6), until it is
+  -- handed over. He stands in the gap of the wall, so he is spoken to from the right or the left.
   { tag = "castform", region = REGION_HOENN, g = 32, n = 1, at = { 5, 6 }, face = "Left", species = 351,
-    refusal = "NO MORE ROOM",
+    refusal = "NO MORE ROOM", obj = { 5, 7 }, objGoes = true, walk = "Up",
+    prep = function() setvar(0x40B3, 1); setflag(0x37A); clearflag(0x97) end,
+    given = function() return flag(0x97) end },
+  { tag = "castform_left", region = REGION_HOENN, g = 32, n = 1, at = { 3, 6 }, face = "Right", species = 351,
+    refusal = "NO MORE ROOM", obj = { 5, 7 }, objGoes = true, walk = "Left",
     prep = function() setvar(0x40B3, 1); setflag(0x37A); clearflag(0x97) end,
     given = function() return flag(0x97) end },
   { tag = "beldum", region = REGION_HOENN, g = 14, n = 7, at = { 3, 3 }, face = "Right", species = 374,
@@ -427,7 +433,8 @@ local function fullStorageTalk(site, speed, mode)
   F.check(tag .. ": money and coins are untouched", money() == cash and coins() == chips,
     string.format("money %d -> %d, coins %d -> %d", cash, money(), chips, coins()))
   if site.obj then
-    F.check(tag .. ": the gift's ball stays on the table", objAt(site.obj[1], site.obj[2]), "")
+    F.check(tag .. ": the gift's ball stays on the table", objAt(site.obj[1], site.obj[2]),
+      string.format("object at (%d,%d)", site.obj[1], site.obj[2]))
   end
   if mode == "accept" then
     F.check(tag .. ": the giver says there is no room", saidAny(said, site.refusal), table.concat(said, " | "))
@@ -469,6 +476,12 @@ local function controlTalk(site, filler)
       string.format("last letter 0x%02X", lastLetter(slot)))
   end
   F.check(tag .. ": no refusal line", not saidAny(said, site.refusal), table.concat(said, " | "))
+  if site.objGoes then
+    F.check(tag .. ": the gift shown in the room is gone", not objAt(site.obj[1], site.obj[2]),
+      string.format("object at (%d,%d)", site.obj[1], site.obj[2]))
+    local stepped = F.step(site.walk)
+    F.check(tag .. ": the field is walkable", stepped, where())
+  end
   if site.partyOnly then putBlob(partyAddr(5), filler.party); F.w8(S.gPartiesCount, 6)
   else putBlob(boxAddr(FREED), filler.box) end
 end

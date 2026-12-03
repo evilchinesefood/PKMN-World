@@ -586,6 +586,7 @@ void ScrCmd_removegenericmon_Compat(struct ScriptContext *ctx)
         ZeroMonData(&gPlayerParty[slot]);
         CompactPartySlots();
         CalculatePlayerPartyCount();
+        UpdateFollowingPokemon(); // the Pokemon sold may be the one walking behind the player
     }
 }
 

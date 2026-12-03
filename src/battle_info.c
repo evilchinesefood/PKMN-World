@@ -2222,8 +2222,7 @@ static void Detail_BuildActiveEffectsForBattler(void)
     TryAddActiveStatus(INFO_CONFUSION, vol->confusionTurns, side);
     TryAddActiveStatus(INFO_CANT_ESCAPE, vol->escapePrevention, side);
     TryAddActiveStatus(INFO_CRITICAL_HIT_BOOST, (vol->focusEnergy || vol->dragonCheer || vol->bonusCritStages), side);
-    TryAddActiveStatus(INFO_IDENTIFIED, vol->foresight, side);
-    TryAddActiveStatus(INFO_IDENTIFIED, vol->miracleEye, side);
+    TryAddActiveStatus(INFO_IDENTIFIED, (vol->foresight || vol->miracleEye), side);
     TryAddActiveStatus(INFO_NO_ABILITY, vol->gastroAcid, side);
     TryAddActiveStatus(INFO_IMPRISON, vol->imprison, side);
     TryAddActiveStatus(INFO_LEECH_SEED, vol->leechSeed, side);
@@ -2648,7 +2647,7 @@ static void Detail_DisplayRow(u32 windowId, u32 row, u32 index, u32 fractionYOff
         {
         case INFO_PERISHING:
             str = ConvertIntToDecimalStringN(str, duration.remaining, STR_CONV_MODE_LEFT_ALIGN, 1);
-            StringCopy(str, COMPOUND_STRING(" turns"));
+            StringCopy(str, duration.remaining == 1 ? COMPOUND_STRING(" turn") : COMPOUND_STRING(" turns"));
             break;
         case INFO_STOCKPILING:
         case INFO_TOXIC_SPIKES:

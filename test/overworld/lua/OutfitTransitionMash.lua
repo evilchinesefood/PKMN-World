@@ -61,6 +61,31 @@ local function settle(tag)
   return false
 end
 
+-- The mash holds the D-pad too, so it walks the player off the wardrobe. Walk back by trying a
+-- few routes around the wardrobe and the plants beside it (leg is greedy, not a pathfinder).
+local function atFront()
+  local x, y = F.pos()
+  return x == WARDROBE_FRONT[1] and y == WARDROBE_FRONT[2]
+end
+local function backToFront()
+  if atFront() then F.face("Up"); return true end
+  local x, y = F.pos()
+  local east = { WARDROBE_FRONT[1] + 1, WARDROBE_FRONT[2] }
+  local routes = {
+    { WARDROBE_FRONT },
+    { { x, WARDROBE_FRONT[2] }, WARDROBE_FRONT },
+    { { east[1], y }, east, WARDROBE_FRONT },
+    { { 9, y }, { 9, 6 }, { 8, 6 }, east, WARDROBE_FRONT },
+    { { x, 4 }, { 9, 4 }, { 9, 6 }, { 8, 6 }, east, WARDROBE_FRONT },
+  }
+  for _, pts in ipairs(routes) do
+    local ok = true
+    for _, p in ipairs(pts) do if not F.leg(p[1], p[2]) then ok = false; break end end
+    if ok and atFront() then F.face("Up"); return true end
+  end
+  return false
+end
+
 local seed = 41
 local KEYS = { "A", "A", "A", "B", "B", "Up", "Down", "Left", "Right", "Start", "Select" }
 local function mash(frames, tag)
@@ -71,9 +96,7 @@ local function mash(frames, tag)
     if i % 200 == 0 then
       if F.reportCrash(tag .. "_" .. i) then return false end
       if F.ow() and F.r32(S.sUsmMemory) == 0 and not active() and F.r8(S.sGlobalScriptContextStatus) == 2 then
-        local x, y = F.pos()
-        if x ~= WARDROBE_FRONT[1] or y ~= WARDROBE_FRONT[2] then F.leg(WARDROBE_FRONT[1], WARDROBE_FRONT[2]) end
-        F.face("Up")
+        backToFront()
       end
     end
   end
@@ -101,14 +124,16 @@ F.run(function()
     committed[#committed + 1] = saved
     F.check("round " .. round .. ": committed outfit is valid", saved < 24, "saved=" .. saved)
     F.check("round " .. round .. ": follower still out", objectByLocalId(FOLLOWER) ~= nil)
+    -- Which objects are on screen depends on where the mash left the player, so count from the
+    -- tile the baseline was taken on.
+    local px, py = F.pos()
+    F.check("round " .. round .. ": player walks back to the wardrobe", backToFront() and F.idle(30) == nil,
+      string.format("mash left the player at (%d,%d)", px, py))
     F.check("round " .. round .. ": tasks back to the field's own", activeTasks() == tasks0,
       string.format("tasks %d -> %d", tasks0, activeTasks()))
     F.check("round " .. round .. ": sprites back to the field's own", activeSprites() == sprites0,
       string.format("sprites %d -> %d", sprites0, activeSprites()))
     F.shot(string.format("round%d_outfit%d", round, saved))
-    local x, y = F.pos()
-    if x ~= WARDROBE_FRONT[1] or y ~= WARDROBE_FRONT[2] then F.leg(WARDROBE_FRONT[1], WARDROBE_FRONT[2]) end
-    F.face("Up")
   end
   F.L("  committed outfits: " .. table.concat(committed, ","))
   F.check("player walks after the mash", F.ensureFree())

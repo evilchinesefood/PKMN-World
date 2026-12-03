@@ -26,6 +26,13 @@ the gift does not fit or the wallet is short:
           listed in ALLOWLIST with its reason. Daycare withdrawals and eggs need a party-size
           check, and ChooseStarter (which gives in C) needs a room check, on every path in.
 
+  native  callnative targets and the compat commands that wrap one (removegenericmon,
+          removenamedmon, remove5mons): any whose C body gives, takes or pays is reviewed by
+          hand and listed in ALLOWLIST with its reason, like the specials.
+  payout  addmoney is dropped silently at 999,999. A payout needs a native on every path in
+          that compares the wallet with MAX_MONEY (LakeOfRage_AppraiseMagikarp quotes the room
+          left before the sale is confirmed), or an ALLOWLIST entry saying why the loss is fine.
+
 An item gift whose pocket cannot fill is safe by capacity: the TM/HM and Key Items pockets
 hold more slots than the game has distinct items for them.
 
@@ -92,6 +99,49 @@ def specials_that_give():
                     if GIVE_API.search(text[m.end():end]):
                         found.add(m.group(1))
     return found
+
+
+NATIVE_API = re.compile(r"\b(AddBagItem|AddPCItem|GiveMonToPlayer|ScriptGiveMon|GiveScriptedMonToPlayer|SendMonToPC|"
+                        r"CopyMonToPC|RemoveMoney|AddMoney|SetMoney|AddCoins|SetCoins|RemoveCoins|RemoveBagItem|"
+                        r"RemovePCItem|DecorationAdd|DecorationRemove|CreateEgg|ZeroMonData|ZeroBoxMonData|"
+                        r"CompactPartySlots|PurgeMonOrBoxMon|AddBattlePoints)\b")
+
+
+def natives_that_give():
+    """callnative targets whose C body gives, takes or pays, and the macros that wrap them.
+
+    Returns (givers, wallet_guards, macros): givers maps a function to the API calls found in it,
+    wallet_guards holds the natives that compare the wallet with MAX_MONEY, and macros maps a
+    script macro (asm/macros) to the native it calls.
+    """
+    macros, called = {}, set()
+    for dirpath, _, files in os.walk(os.path.join(ROOT, "asm/macros")):
+        for fn in files:
+            text = open(os.path.join(dirpath, fn), encoding="utf-8", errors="replace").read()
+            for m in re.finditer(r"\.macro\s+(\w+)[^\n]*\n(.*?)\.endm", text, re.S):
+                target = re.search(r"^\s*callnative\s+(\w+)", m.group(2), re.M)
+                if target and m.group(1) != "callnative":
+                    macros[m.group(1)] = target.group(1)
+    for rel in included_files():
+        text = open(os.path.join(ROOT, rel), encoding="utf-8", errors="replace").read()
+        called |= set(re.findall(r"^\s*callnative\s+(\w+)", text, re.M))
+    wanted = called | set(macros.values())
+    givers, wallet_guards = {}, set()
+    for dirpath, _, files in os.walk(os.path.join(ROOT, "src")):
+        for fn in files:
+            if not fn.endswith(".c"):
+                continue
+            text = open(os.path.join(dirpath, fn), encoding="utf-8", errors="replace").read()
+            for m in re.finditer(r"^\w[\w \*]*?\b(\w+)\s*\([^)]*\)\s*\n\{", text, re.M):
+                if m.group(1) not in wanted:
+                    continue
+                body = text[m.end():text.find("\n}", m.end())]
+                calls = sorted(set(NATIVE_API.findall(body)))
+                if calls:
+                    givers[m.group(1)] = calls
+                if "MAX_MONEY" in body and "GetMoney" in body:
+                    wallet_guards.add(m.group(1))
+    return givers, wallet_guards, {k: v for k, v in macros.items() if v in givers}
 
 
 TERMINATORS = {"end", "return", "goto", "step_end"}
@@ -355,7 +405,7 @@ def guard_ok(prog, i, guard_ops, item=None):
                 and bool(forward_conds(prog, i)))
     if not guard_ok_op(ins, guard_ops, item):
         return False
-    if ins.op == "special":
+    if ins.op in ("special", "callnative"):
         return True
     out = ins.args[0] if ins.op == "checkcoins" and ins.args else None
     return bool(forward_conds(prog, i, out=out))
@@ -378,7 +428,7 @@ def splits(ins):
 
 
 def guard_ok_op(ins, guard_ops, item):
-    if ins.op in ("specialvar", "special"):
+    if ins.op in ("specialvar", "special", "callnative"):
         return bool(ins.args) and ins.args[-1] in guard_ops
     if ins.op not in guard_ops:
         return False
@@ -513,6 +563,32 @@ def pocket_cannot_fill():
 
 # (file, label, op, first argument) -> why the site is safe. Every entry was checked by hand.
 ALLOWLIST = {
+    # Natives that take a Pokemon. Each was read with its script.
+    ("data/maps/Route31/scripts.inc", "Route31_EventScript_SleepyMan_GiveKenya", "removenamedmon", "1"):
+        "checkitemspace for TM Torment runs before Kenya is taken, and every refusal code keeps the Pokemon",
+    ("data/maps/CianwoodHouse3/scripts.inc", "CianwoodCity_EventScript_KirkReturnShuckie", "removenamedmon", "2"):
+        "hands Shuckie back for nothing in return; MON_CANT_GIVE, KEPT and LAST_MON each keep it and say so",
+    ("data/maps/LakeOfRage_House2/scripts.inc", "LakeOfRage_House2_EventScript_ConfirmSale", "removegenericmon", "SPECIES_MAGIKARP"):
+        "LakeOfRage_AppraiseMagikarp quotes the price and the wallet room before the YES that sells; LakeOfRageMagikarpSale.lua covers it",
+    ("data/maps/Gate_NationalPark/scripts.inc", "Gate_NationalPark_EventScript_AttendantStart", "remove5mons", ""):
+        "SavePlayerParty runs first and the contest's end restores the party; a fainted or Egg lead removes nothing",
+    ("data/maps/Gate_NationalPark/scripts.inc", "Gate_NationalPark_EventScript_OnlyOneMon", "remove5mons", ""):
+        "a party of one: nothing to remove, and a fainted or Egg lead is refused",
+    ("data/maps/Gate_NationalPark/scripts.inc", "Gate_NationalPark_EventScript_BAttendantStart", "remove5mons", ""):
+        "SavePlayerParty runs first and the contest's end restores the party; a fainted or Egg lead removes nothing",
+    ("data/maps/Gate_NationalPark/scripts.inc", "Gate_NationalPark_EventScript_OnlyOneMonB", "remove5mons", ""):
+        "a party of one: nothing to remove, and a fainted or Egg lead is refused",
+    # Baoba's four bounties cannot be paid: baobacheckmon is a stub that always answers FALSE and
+    # nothing sets VAR_BAOBA_QUEST_STATE to 1 (see the notes in the map's scripts.inc). If the quest
+    # is ever wired up, 1,300,000 in bounties cannot fit a 999,999 wallet and need a room check.
+    ("data/maps/SafariZoneGate_SafariZoneEntrance/scripts.inc", "SafariZoneGate_SafariZoneEntrance_EventScript_BaobaBeach", "addmoney", "200000"):
+        "dead: baobacheckmon always answers FALSE, so the bounty is never paid",
+    ("data/maps/SafariZoneGate_SafariZoneEntrance/scripts.inc", "SafariZoneGate_SafariZoneEntrance_EventScript_BaobaBrush", "addmoney", "300000"):
+        "dead: baobacheckmon always answers FALSE, so the bounty is never paid",
+    ("data/maps/SafariZoneGate_SafariZoneEntrance/scripts.inc", "SafariZoneGate_SafariZoneEntrance_EventScript_BaobaMountain", "addmoney", "400000"):
+        "dead: baobacheckmon always answers FALSE, so the bounty is never paid",
+    ("data/maps/SafariZoneGate_SafariZoneEntrance/scripts.inc", "SafariZoneGate_SafariZoneEntrance_EventScript_BaobaCave", "addmoney", "400000"):
+        "dead: baobacheckmon always answers FALSE, so the bounty is never paid",
     # The std scripts behind giveitem and givedecoration hand VAR_RESULT back to their callers,
     # and the callers are audited.
     ("data/scripts/obtain_item.inc", "Std_ObtainItem", "additem", "ITEMID"):
@@ -769,6 +845,17 @@ def classify(prog, preds, labels):
                     add(ins, "mon", "UNGUARDED", "%s gives in C with no room check from %s" % (name, entry.label))
             elif name in SPECIAL_SITES or name in AUTO_SPECIALS:
                 add(ins, "special", "REVIEW", "C special %s: review by hand" % name)
+        elif op == "addmoney":
+            ok, entry = all_paths_guarded(prog, preds, i, WALLET_GUARDS) if WALLET_GUARDS else (False, ins)
+            if ok:
+                add(ins, "payout", "guarded", "a native compares the wallet with MAX_MONEY on every path in")
+            else:
+                add(ins, "payout", "UNGUARDED", "addmoney %s is dropped at 999,999 and nothing on the path "
+                    "from %s checks the room left" % (arg0, entry.label))
+        elif op == "callnative" or op in NATIVE_MACROS:
+            name = arg0 if op == "callnative" else NATIVE_MACROS[op]
+            if name in NATIVE_GIVERS:
+                add(ins, "native", "REVIEW", "native %s calls %s: review by hand" % (name, ", ".join(NATIVE_GIVERS[name])))
 
     # a gift that can fail must not commit the "already given" state before it runs
     status_of = {}
@@ -836,12 +923,18 @@ def classify(prog, preds, labels):
 LABELS = {}
 PREDS = {}
 AUTO_SPECIALS = set()
+NATIVE_GIVERS = {}
+NATIVE_MACROS = {}
+WALLET_GUARDS = set()
 PROG = []
 
 
 def main():
-    global LABELS, PREDS, PROG, AUTO_SPECIALS
+    global LABELS, PREDS, PROG, AUTO_SPECIALS, NATIVE_GIVERS, NATIVE_MACROS, WALLET_GUARDS
     AUTO_SPECIALS = specials_that_give() - PARTY_SPECIALS - {"SubtractMoneyFromVar0x8005"}
+    NATIVE_GIVERS, WALLET_GUARDS, NATIVE_MACROS = natives_that_give()
+    # givenamedmon and giveoddegg are audited as gifts already
+    NATIVE_MACROS = {k: v for k, v in NATIVE_MACROS.items() if k not in MON_OPS}
     show_all = "--all" in sys.argv
     prog, labels = parse()
     LABELS = labels

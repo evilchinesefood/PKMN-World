@@ -44,9 +44,11 @@ Route32_EventScript_PicnickerLiz::
 	release
 	end
 
+@ The first battle is that day's battle. A number swapped on a later day leaves the rematch open.
 Route32_EventScript_LizAfterFirstBattle::
 	special PlayerFaceTrainerAfterBattle
 	waitmovement 0
+	setflag FLAG_DAILY_CONTACT_LIZ_BATTLED
 Route32_EventScript_LizOfferNumber::
 	goto_if_unset FLAG_ADDED_MATCH_CALL_TO_POKENAV, Route32_EventScript_LizNoContactMenu
 	msgbox Route32_Text_LizAskNumber, MSGBOX_YESNO
@@ -54,7 +56,6 @@ Route32_EventScript_LizOfferNumber::
 	setvar VAR_0x8000, TRAINER_LIZ
 	callstd STD_REGISTER_MATCH_CALL
 	setflag FLAG_CONTACT_LIZ
-	setflag FLAG_DAILY_CONTACT_LIZ_BATTLED
 	msgbox Route32_Text_LizRegistered, MSGBOX_DEFAULT
 	release
 	end

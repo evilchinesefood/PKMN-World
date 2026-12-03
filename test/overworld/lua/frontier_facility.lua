@@ -1,5 +1,6 @@
 -- Shared driver for FrontierFacilityStress.lua, FactoryRentalStress.lua, FactoryModesStress.lua,
--- ArenaJudgeStress.lua and FrontierFollowerChoice.lua: full Battle Frontier challenges with real
+-- ArenaJudgeStress.lua, FrontierFollowerChoice.lua and FrontierBattleStatus.lua (a case may pass
+-- onTurn(F, S, tag, battles), called on every battle frame before the driver steers): full Battle Frontier challenges with real
 -- input, a Rest with Continue in the middle, a soft reset with no save, a Retire, and Arena matchups
 -- run to the referee. See FrontierFacilityStress.lua for what each case asserts.
 
@@ -275,6 +276,7 @@ local function runCase(c, base)
           swapped.after = table.concat(t, ",")
         end
       end
+      if c.onTurn then c.onTurn(F, S, tag, battles) end
       steerBattle(f, c.judge)
       if c.judge then
         local j = judgeAt()

@@ -150,9 +150,11 @@ static void CB2_ReshowBattleScreenAfterMenu(void)
 
             LoadAndCreateEnemyShadowSprites();
 
+            // A ghost battle draws no shadow at the intro, so it gets none back here either.
             opponentBattler = GetBattlerAtPosition(B_POSITION_OPPONENT_LEFT);
             species = GetMonData(GetBattlerMon(opponentBattler), MON_DATA_SPECIES);
-            SetBattlerShadowSpriteCallback(opponentBattler, species);
+            if (!(gBattleTypeFlags & BATTLE_TYPE_GHOST))
+                SetBattlerShadowSpriteCallback(opponentBattler, species);
 
             if (IsDoubleBattle())
             {

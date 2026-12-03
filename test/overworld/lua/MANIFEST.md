@@ -231,6 +231,7 @@ is clean; keep it that way.
 | [`DecorWalk.lua`](#decorwalklua-manual) | fresh new game, or a save made on one map | Manual. Reads every sign and talks to every object on the 127 maps the map-decoration work of #870 to #982 touched, walks the 30 most-changed with seeded button noise on foot, by bike or surfing, by day or night, and resumes a save made on the parent ROM standing on one of them. |
 | [`RangeInteractMash.lua`](#rangeinteractmashlua) | fresh new game | Every sign, object and NPC whose script changed in PRs #870 to #1008 (136 listed), talked to, mashed and, for the picture windows, boards, terminals and paid talks, soft reset mid-script: control returns, no window or scope view stays open, and with everything full nothing is received or lost. |
 | [`SaveV14FirstWrite.lua`](#savev14firstwritelua) | `fixtures/v14.srm` (loaded by the suite) | A real v14 save migrates on Continue, and a power cut on every sampled frame of its first v15 write loads the v14 save or the v15 save whole, with every stored record untitled and intact. |
+| [`TimerBallLongBattle.lua`](#timerballlongbattlelua) | fresh new game | A Timer Ball thrown after 10, 49, 50, 51 and 52 real turns of a wild battle, and with the turn counter at its ceiling of 255, is the 4x Ball it should be and catches a full-HP Caterpie for certain. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -5842,3 +5843,22 @@ more and loads that save clean. `PW_V14_STEP`, `PW_V14_FROM` and `PW_V14_TO` pic
 **255/255** on `4354136b20` (52 cuts: 51 kept the v14 save, the cut after the write kept the v15
 one). A mutant ROM whose migration skips the PC boxes fails every record check ("box 7 slot 18
 title 15"), 20/27 over three cuts. No defect found.
+
+### `TimerBallLongBattle.lua`
+
+The Timer Ball's multiplier (1 + 0.3 per completed turn, capped at 4x) was built in a 16-bit field
+before the cap, so at 50 completed turns `4096 + 50 * 1229 = 65546` wrapped to 10/4096 and the Ball
+all but stopped working; 51 and 52 turns gave 0.3x and 0.6x (#1036). Each case is a real wild battle
+against a level 14 Caterpie (catch rate 255; 95 PP between Tackle, String Shot and Bug Bite, so it
+never has to Struggle; too high a level for the low-level bonus) with a level 100 Snorlax that only
+knows Celebrate (no Pressure, which would halve that PP). The suite picks Celebrate on the move menu
+until the game's own turn counter reads the wanted number, then opens the Bag, goes to the Ball
+pocket and throws the one Timer Ball. At full HP a 4x Ball on catch rate 255 has odds of 340, a
+certain catch, so every case must end caught: 10 turns (where the cap is first reached), 49 (the last
+count before the wrap), 50, 51 and 52. A last case plays one real turn, writes 255 to the counter
+(its ceiling; no wild Pokemon has the PP for 255 real turns) and throws. Each case also checks the
+counter rose by one for each turn the suite played, that the Caterpie was at full HP and that the
+Ball was spent. `PW_TB_ONLY=<n>` runs one turn count, `PW_TB_TRACE=<n>` logs the driver.
+
+**Discrimination:** on `stress12/land` at `b0d2b7761d` the Caterpie breaks free at 50, 51 and 52
+turns, 39/42; fixed, **42/42**.

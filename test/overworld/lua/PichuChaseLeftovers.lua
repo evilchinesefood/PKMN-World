@@ -36,7 +36,7 @@
 local here = (debug.getinfo(1, "S").source:sub(2)):match("^(.*[/\\])") or ""
 package.path = here .. "?.lua;" .. package.path
 local S = require("symbols")
-local F = require("lib").new(S, "PichuChaseLeftovers")
+local F = require("lib").new(S, os.getenv("PW_CASE_NAME") or "PichuChaseLeftovers")
 
 local TRACE = tonumber(os.getenv("PW_PL_TRACE") or "")
 local TALK_FIRST = os.getenv("PW_PL_TALK_FIRST") ~= "0"

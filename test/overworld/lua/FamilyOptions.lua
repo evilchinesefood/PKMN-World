@@ -2,13 +2,25 @@ local here = (debug.getinfo(1, "S").source:sub(2)):match("^(.*[/\\])") or ""
 package.path = here .. "?.lua;" .. package.path
 local S = require("symbols")
 local F = require("lib").new(S, "FamilyOptions")
+-- row is the MENUITEM_ index in src/option_menu.c and slot the task data word that stages it.
+-- Ride Music (#948) sits above Nicknames, so the rates start at row 9.
 local rows = {
   {name="Text Speed", row=0, slot=1, values={0,1,2,3}, word=0x14, shift=0, mask=7},
-  {name="Exp Rate", row=8, slot=13, values={1,0,2,3}, word=0x16, shift=0, mask=3},
-  {name="Catch Rate", row=9, slot=14, values={3,0,1,2}, word=0x16, shift=2, mask=3},
-  {name="Encounter Rate", row=10, slot=2, values={1,0,2,3}, word=0x16, shift=6, mask=3},
-  {name="Money Loss", row=11, slot=4, values={1,0,2,3}, word=0x16, shift=8, mask=3},
+  {name="Ride Music", row=7, slot=12, values={0,1}, word=0x16, shift=10, mask=1},
+  {name="Exp Rate", row=9, slot=13, values={1,0,2,3}, word=0x16, shift=0, mask=3},
+  {name="Catch Rate", row=10, slot=14, values={3,0,1,2}, word=0x16, shift=2, mask=3},
+  {name="Encounter Rate", row=11, slot=2, values={1,0,2,3}, word=0x16, shift=6, mask=3},
+  {name="Money Loss", row=12, slot=4, values={1,0,2,3}, word=0x16, shift=8, mask=3},
 }
+-- Rows that write a SaveBlock1 flag the moment they change instead of staging in the task.
+local flagRows = {
+  {name="Shared Exp", row=13, flag=0x21},
+  {name="Foe HP %", row=14, flag=0x2F},
+}
+local CANCEL_ROW = 15
+-- The third choice on screen, or the second on a two-choice row.
+local function third(row) return row.values[math.min(3,#row.values)] end
+local function flagOn(id) return (F.r8(F.sb1()+S.SaveBlock1.flags+id//8)>>(id%8))&1 end
 local function tap(key) F.press(key,2);F.idle(12) end
 local function walletAndBag()
   local key=F.r32(F.sb2()+S.SaveBlock2.encryptionKey)
@@ -113,8 +125,11 @@ end
 F.run(function()
   if not F.boot(100) then F.check("fresh game reaches hub",false);F.finish();return end
   F.check("new game keeps Mid text",saved(rows[1])==1)
-  F.check("new Encounter Rate defaults to 1x",saved(rows[4])==0)
-  F.check("new Money Loss defaults to 1x",saved(rows[5])==0)
+  local byName={}
+  for _,row in ipairs(rows) do byName[row.name]=row end
+  F.check("new Encounter Rate defaults to 1x",saved(byName["Encounter Rate"])==0)
+  F.check("new Money Loss defaults to 1x",saved(byName["Money Loss"])==0)
+  F.check("new Ride Music defaults to Theme",saved(byName["Ride Music"])==0)
   F.w16(F.sb2()+0x16,F.r16(F.sb2()+0x16)|0x10)
   local initialA,initialB,initialC=preferences()
   local moneyAndBag=walletAndBag()
@@ -128,7 +143,7 @@ F.run(function()
     if not column then F.check(row.name.." valid starting value",false);F.finish();return end
     for _,direction in ipairs({"Right","Left"}) do
       for step=1,4 do
-        column=((column-1+(direction=="Right" and 1 or -1))%4)+1
+        column=((column-1+(direction=="Right" and 1 or -1))%#row.values)+1
         tap(direction)
         F.check(row.name.." "..direction.." step "..step,staged(row)==row.values[column],"stored="..staged(row))
         F.check(row.name.." selection stays staged until exit",saved(row)==start)
@@ -136,17 +151,42 @@ F.run(function()
     end
     F.shot(row.name:gsub(" ","_").."_choices")
   end
-  for _,row in ipairs(rows) do F.check(row.name.." select third displayed choice",setValue(row,row.values[3])) end
+  -- Every staged row must own its task word: walking the whole list changes nothing else.
+  for _,row in ipairs(flagRows) do
+    F.check(row.name.." row reachable",selectRow(row))
+    local before,stagedBefore=flagOn(row.flag),{}
+    for i,other in ipairs(rows) do stagedBefore[i]=staged(other) end
+    for _,direction in ipairs({"Right","Left","Left","Right"}) do
+      local was=flagOn(row.flag)
+      tap(direction)
+      F.check(row.name.." "..direction.." toggles its flag",flagOn(row.flag)==1-was,"flag="..flagOn(row.flag))
+    end
+    F.check(row.name.." ends where it began",flagOn(row.flag)==before)
+    local untouched=true
+    for i,other in ipairs(rows) do if staged(other)~=stagedBefore[i] then untouched=false end end
+    F.check(row.name.." leaves the staged rows alone",untouched)
+    F.shot(row.name:gsub("[^%w]","_").."_choices")
+  end
+  for _,row in ipairs(flagRows) do
+    F.check(row.name.." turned on",selectRow(row) and (tap("Right") or true) and flagOn(row.flag)==1)
+  end
+  F.check("Down from the last option reaches Cancel",selectRow({row=CANCEL_ROW}))
+  tap("Down")
+  F.check("Down from Cancel wraps to Text Speed",F.r16(task()+S.Task.data)==0,"row="..F.r16(task()+S.Task.data))
+  tap("Up")
+  F.check("Up from Text Speed wraps to Cancel",F.r16(task()+S.Task.data)==CANCEL_ROW,"row="..F.r16(task()+S.Task.data))
+  for _,row in ipairs(rows) do F.check(row.name.." select third displayed choice",setValue(row,third(row))) end
   F.check("select Instant",setValue(rows[1],3))
   F.shot("Instant_selected")
   F.check("Options exit returns to field",closeOptions())
   for _,row in ipairs(rows) do
-    local expected=row.row==0 and 3 or row.values[3]
+    local expected=row.row==0 and 3 or third(row)
     F.check(row.name.." persisted on exit",saved(row)==expected,"stored="..saved(row))
   end
   local a,b,c=preferences()
   F.check("unrelated first-word preferences preserved",(a&0xFFF8)==(initialA&0xFFF8))
-  F.check("deprecated bit and Nicknames preserved",(b&0xFC30)==(initialB&0xFC30))
+  F.check("deprecated bit, Nicknames and the spare bits preserved",(b&0xF830)==(initialB&0xF830))
+  for _,row in ipairs(flagRows) do F.check(row.name.." stays on after exit",flagOn(row.flag)==1) end
   F.check("button mode preserved",c==initialC)
   F.check("Options leaves money and bag unchanged",walletAndBag()==moneyAndBag)
   F.check("Options reopens",openOptions())
@@ -163,6 +203,7 @@ F.run(function()
   client.reboot_core();F.idle(240)
   F.check("Continue after real save",F.boot(nil,true))
   checkPreferences("all preferences survive save and Continue",a,b,c)
+  for _,row in ipairs(flagRows) do F.check(row.name.." survives save and Continue",flagOn(row.flag)==1) end
   F.ensureFree()
   for _,id in ipairs({0xDCF,0x51,0xA4B,0x63F8,0x63F9,0x94F,0x95F}) do flag(id) end
   F.w16(F.sb3()+S.SaveBlock3.regionVars+0x8C*2,7) -- VAR_AZALEA_TOWN_STATE: past Ilex, so Johto arrives at Goldenrod

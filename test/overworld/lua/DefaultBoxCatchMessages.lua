@@ -153,7 +153,12 @@ local function actionMenu()
   for _, p in ipairs(S.ActionInputFunctions) do if ctrl(0) == (p & ~1) then return true end end
   return false
 end
-local function atGiveCaughtMon() return F.r32(S.gBattlescriptCurrInstr) == S.BattleScript_GiveCaughtMonAfterNick end
+-- The "add it to your party?" choice waits inside givecaughtmon, which #995 moved six bytes past
+-- the label (a setbyte now resets its state first), so match the label's first two commands.
+local function atGiveCaughtMon()
+  local at = F.r32(S.gBattlescriptCurrInstr) - S.BattleScript_GiveCaughtMonAfterNick
+  return at >= 0 and at <= 6
+end
 
 -- Every "BOX<n>" box name in a text buffer (the battle text by default).
 local function boxNames(seen, list, a)

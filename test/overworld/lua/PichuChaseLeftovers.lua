@@ -742,7 +742,12 @@ local function realSave()
   F.check("old save: Continue reaches the field with control", waitControl(900) and not F.reportCrash("continue"), where())
   local ok, detail = partySane()
   F.check("old save: party decodes cleanly", ok, detail)
-  F.check("old save: the chase var holds 0 before any map transition, Miguel's var is 0..3", c == 0 and v <= 3, state())
+  F.check("old save: both vars are in range", c <= 3 and v <= 3, state())
+  if F.grp() == 35 and (F.mapn() == 0 or F.mapn() == 3) then
+    -- Continue on either map runs the split at once: no chase progress is left in Miguel's var.
+    local unsplit = (not f and v >= 1) or (f and v >= 2)
+    F.check("old save on the forest or Mt. Moon B2F: the shared var is split on Continue", not unsplit, state())
+  end
   if savedInForest then
     F.idle(60); F.shot("continue_in_forest")
     local p = pichu()

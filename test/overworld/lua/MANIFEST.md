@@ -203,6 +203,7 @@ is clean; keep it that way.
 | [`BagPartyStates.lua`](#bagpartystateslua) | fresh new game | The SwSh Bag's party slot art with a held item, a fainted Pokemon, an Egg, poison, paralysis and sleep at three and six members, through Potion > Use and Give target walks: every slot's BG2 pixels and palettes read back exact. |
 | [`DexNavFogGrass.lua`](#dexnavfoggrasslua) | fresh new game | DexNav's shaking grass under clear weather, horizontal fog and diagonal fog, by day and by night: the drawn 16x16 target cell's mean colour stays within 20 of the same cell with the sprite hidden (#739). |
 | [`VoltorbFlipStress.lua`](#voltorbflipstresslua) | fresh new game | Goldenrod's Voltorb Flip table played with real input: no Coin Case, a Voltorb on the first flip, clears, cash-outs, memo marks, the coin cap, the climb to Lv. 8 and back, B on the frame after a deciding flip, and seeded mashes. |
+| [`MomSavingsStress.lua`](#momsavingsstresslua) | fresh new game | Mom's savings account in New Bark Town driven with real input: the one-time offer, refusals with an empty wallet or account, the amount picker's limits, deposits and withdrawals, both 999,999 caps, the saving switch, the share of real trainer winnings, and a seeded mash. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -5164,3 +5165,19 @@ that was already cleared or already lost. YES then ended a cleared board as a ca
 intact. `last_then_b` and `voltorb_then_b` press A then B on consecutive frames: **372/374** unfixed,
 **370/370** fixed (a mashed talk asserts per board, so the total moves with the path). `PW_VF_SEED=<n>` reseeds the mashes, `PW_VF_ONLY=<text>` picks scenarios,
 `PW_VF_ROUNDS=<n>` sets the number of mashed talks.
+
+### `MomSavingsStress.lua`
+
+Mom's savings account (`src/mom_savings.c`) had a host test for its arithmetic and no suite that talked
+to her. `FLAG_MOM_VISITED` is set by script so she is in her after-the-errand state. Everything after
+that is real input. The first talk offers the account once, and NO leaves saving off. DEPOSIT with an
+empty wallet and WITHDRAW with an empty account are refused in her words. The amount picker starts at
+0, cannot pass the wallet, the balance or the room left on the other side, and never goes below 0. A
+at 0 and B both move nothing, and a deposit or withdrawal moves exactly the dialled amount. The account
+stops at 999,999 and so does the wallet. STOP SAVING and START SAVING flip the flag only on YES. With
+saving on, a won trainer battle (started through the debug Trainers menu, so the share runs through
+the real money reward and battle message) sends a quarter home and says so. With saving off it says
+nothing, and at the account limit only the room left is taken. A seeded mash of every key through the
+whole conversation keeps wallet plus account constant. After every talk the field must be walkable
+with no window or task left behind. No bug found: **168/168**. `PW_MOM_SEED=<n>` reseeds the mash,
+`PW_MOM_ONLY=<text>` picks scenarios.

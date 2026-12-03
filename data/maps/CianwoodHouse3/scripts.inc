@@ -4,10 +4,18 @@ CianwoodHouse3_MapScripts::
 	.byte 0
 
 CianwoodHouse3_OnTransition::
+	@ Older saves stored 3 for the keep ending too. A player who still owns SHUCKIE kept it.
+	call_if_eq VAR_SHUCKIE, 3, CianwoodHouse3_EventScript_CheckKeptShuckie
 	@ SHUCKIE is at Kirk's side only while Kirk really has it
 	call_if_eq VAR_SHUCKIE, 1, CianwoodHouse3_EventScript_HideShuckie
 	call_if_eq VAR_SHUCKIE, 4, CianwoodHouse3_EventScript_HideShuckie
 	end
+
+CianwoodHouse3_EventScript_CheckKeptShuckie::
+	callnative Script_CheckPlayerOwnsShuckie
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_NopReturn
+	setvar VAR_SHUCKIE, 4
+	return
 
 CianwoodHouse3_EventScript_HideShuckie::
 	setflag FLAG_TEMP_1

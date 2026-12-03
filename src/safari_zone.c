@@ -276,14 +276,15 @@ void GetPokeblockFeederWithinRange(void)
     {
         if (gSaveBlock1Ptr->location.mapNum == sPokeblockFeeders[i].mapNum)
         {
-            // Get absolute value of x and y distance from Pokeblock feeder on current map.
-            x -= sPokeblockFeeders[i].x;
-            y -= sPokeblockFeeders[i].y;
-            if (x < 0)
-                x *= -1;
-            if (y < 0)
-                y *= -1;
-            if ((x + y) <= 5)
+            // Each feeder is measured from the player's own tile, so one out of range does not
+            // throw off the next.
+            s32 distX = x - sPokeblockFeeders[i].x;
+            s32 distY = y - sPokeblockFeeders[i].y;
+            if (distX < 0)
+                distX *= -1;
+            if (distY < 0)
+                distY *= -1;
+            if ((distX + distY) <= 5)
             {
                 gSpecialVar_Result = i;
                 return;

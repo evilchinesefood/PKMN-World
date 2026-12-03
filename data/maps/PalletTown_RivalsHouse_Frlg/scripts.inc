@@ -17,6 +17,12 @@ PalletTown_RivalsHouse_OnLoad::
 	setmetatile 7, 4, METATILE_GenericBuilding2_TableGroomingBrush, TRUE
 	end
 
+@ A champion of another region can take the TOWN MAP on this visit, so the brush goes out with it.
+PalletTown_RivalsHouse_EventScript_LayOutBrush::
+	setmetatile 7, 4, METATILE_GenericBuilding2_TableGroomingBrush, TRUE
+	special DrawWholeMapView
+	return
+
 PalletTown_RivalsHouse_EventScript_GroomingBrush::
 	goto_if_lt VAR_MAP_SCENE_PALLET_TOWN_RIVALS_HOUSE, 2, Common_EventScript_NopReturn
 	goto_if_unset FLAG_SYS_GAME_CLEAR, Common_EventScript_NopReturn
@@ -184,6 +190,7 @@ PalletTown_RivalsHouse_EventScript_GiveTownMap::
 	waitmovement 0
 	delay 12
 	giveitem ITEM_TOWN_MAP
+	call_if_set FLAG_SYS_GAME_CLEAR, PalletTown_RivalsHouse_EventScript_LayOutBrush
 	release
 	end
 

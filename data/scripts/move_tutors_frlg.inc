@@ -295,6 +295,9 @@ EventScript_MimicTutor::
 	goto_if_eq VAR_RESULT, 0, EventScript_MimicDeclined
 	removeitem ITEM_POKE_DOLL
 	setflag FLAG_COPYCAT_KEPT_CLEFAIRY_DOLL
+	@ The room hid the shelf doll on entry. Put it out now, not on the next visit.
+	clearflag FLAG_TEMP_1
+	addobject LOCALID_COPYCAT_CLEFAIRY_DOLL
 	goto EventScript_MimicTaught
 	end
 

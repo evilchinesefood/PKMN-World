@@ -2540,6 +2540,21 @@ static bool32 SavedMapPredatesAppendedObjects(void)
     return FALSE;
 }
 
+// The Port Terminal was built on harbor water an older save can be surfing on. Reloading that
+// save in place would leave the player walled in under the roof, so it resumes on the boardwalk
+// in front of the terminal's door.
+static void MoveSavedPlayerOffVermilionTerminal(void)
+{
+    const struct MapLayout *layout = gMapHeader.mapLayout;
+    s32 x = gSaveBlock1Ptr->pos.x;
+    s32 y = gSaveBlock1Ptr->pos.y;
+
+    if (gMapHeader.mapLayoutId != LAYOUT_VERMILION_CITY || x < 0 || y < 0 || x >= layout->width || y >= layout->height)
+        return;
+    if (layout->map[x + layout->width * y] & MAPGRID_COLLISION_MASK)
+        gSaveBlock1Ptr->pos = (struct Coords16){34, 31};
+}
+
 void CB2_ContinueSavedGame(void)
 {
     u8 trainerHillMapId;
@@ -2603,6 +2618,7 @@ void CB2_ContinueSavedGame(void)
     }
     else if (SavedCinnabarBerthNeedsReload() || RefreshSavedIcePath() || SavedMapPredatesAppendedObjects())
     {
+        MoveSavedPlayerOffVermilionTerminal();
         ResetInitialPlayerAvatarState();
         TryPutTodaysRivalTrainerOnAir();
         gFieldCallback = FieldCB_FadeTryShowMapPopup;

@@ -234,6 +234,11 @@ is clean; keep it that way.
 | [`CaptureLines.lua`](#capturelineslua) | fresh new game | The lines a catch prints with NICKNAMES off: room in the party, a full party in every region before and after its PC owner is known, a full box, a Safari Zone catch, and one of Kurt's BALLS blocked by a trainer and dodged by the Pokemon Tower ghost. |
 | [`GiftCompanions.lua`](#giftcompanionslua) | fresh new game | Bill's Eevee, the Weather Institute Castform, the Silph Co. Lapras and the Dragon's Den Dratini standing beside their givers: there before the gift, still there when the gift is refused for lack of room, gone at once when it is given, and still gone after a save and Continue in the room and on the next visit. |
 | [`VermilionHarborRoof.lua`](#vermilionharborrooflua) | fresh new game | A surfer beside Vermilion's ferry pier cannot ride onto the Port Terminal's roof corners at (32,33) and (36,33). |
+| [`VermilionHarborOldSave.lua`](#vermilionharboroldsavelua) | fresh new game, and three saves from the parent ROM | A save made in Vermilion's harbor before the Port Terminal was built, continued: the harbor is this ROM's on the first frame, the new door works both ways, and a surfer saved where the terminal stands resumes on the pier, not under its roof. |
+| [`KirkShuckieOldSave.lua`](#kirkshuckieoldsavelua) | fresh new game, and three saves from the parent ROM | A save from before Kirk's errand told its two endings apart: no SHUCKIE stands beside Kirk while the player still owns it in the party or a PC box, and one handed back still does. |
+| [`DaisyBrushSameVisit.lua`](#daisybrushsamevisitlua) | fresh new game | DAISY's grooming brush is on her table the moment a champion of another region is handed the TOWN MAP, and stays off it without a Hall of Fame entry. |
+| [`CopycatDollShelf.lua`](#copycatdollshelflua) | fresh new game | Copycat's shelf shows the POKé DOLL as soon as the MIMIC lesson ends, stays empty when the offer is declined or the party screen is cancelled, and holds one doll after re-entry. |
+| [`SafariFeederPair.lua`](#safarifeederpairlua) | fresh new game | Two loaded Pokeblock feeders in the Hoenn Safari Zone's Northwest area, in both placement orders: the nearer feeder's block is the active one inside its five-step radius, none is outside both, and wild natures beside the second feeder follow its block. |
 | [`DecorWalk.lua`](#decorwalklua-manual) | fresh new game, or a save made on one map | Manual. Reads every sign and talks to every object on the 127 maps the map-decoration work of #870 to #982 touched, walks the 30 most-changed with seeded button noise on foot, by bike or surfing, by day or night, and resumes a save made on the parent ROM standing on one of them. |
 | [`RangeInteractMash.lua`](#rangeinteractmashlua) | fresh new game | Every sign, object and NPC whose script changed in PRs #870 to #1008 (136 listed), talked to, mashed and, for the picture windows, boards, terminals and paid talks, soft reset mid-script: control returns, no window or scope view stays open, and with everything full nothing is received or lost. |
 | [`RangeInteractMashAdded.lua`](#rangeinteractmashlua) | fresh new game | Part of `RangeInteractMash.lua`: the 54 subjects the range added, each talked to and then mashed with every button while its script holds control. |
@@ -5704,6 +5709,82 @@ onto (32,32) and holds Down, then repeats to the east from (36,32). The player m
 must still float on ocean water. Against the parent ROM both sides fail: the surfer moves onto the roof
 corner, a passable land cell at the water's elevation (10/14). The debug warp spinner cannot reach
 Vermilion's warp 10, so the suite enters through the terminal (map 43/2, warp 0) and walks Up.
+
+### `VermilionHarborOldSave.lua`
+
+Vermilion's harbor changed in #870 and #871: the harbor office door at (26,29) became boardwalk, the
+Port Terminal was built on the water south of the pier with its door at (34,32), and the city gained
+an eleventh object (#1025, #1051). Three cases, each first with a save the suite makes itself (the
+eleventh object removed with `removeobject`, its template zeroed and the parent ROM's two door
+blocks written into the saved view) and then with a real save from the parent ROM `8024639d41`
+(MD5 `decd404b55899b5d607875dbecac8ded`): `fixtures/v14_vermilion_office.srm` saved at (26,30) below
+the office door, `v14_vermilion_door.srm` at (34,30) and `v14_vermilion_surf.srm` afloat at (34,35),
+each a new game warped to the tile and saved from the Start menu. After Continue both door blocks
+must be this ROM's, no object may come from an empty template, the office tile is walked over with
+no warp, walking down from (34,30) enters the terminal and walking back out lands on (34,32), and
+the surfer must stand on an open tile with an open neighbour and walk away.
+
+On `stress12/land` before the fix **69/73**: both surf cases resume at (34,35) under the roof with
+every side blocked. **73/73** with the fix (the surfer resumes on foot at (34,31)). A build without
+the reload for a grown object table (`SavedMapPredatesAppendedObjects`) scores 59/73: the old door
+block `069E` is back at (26,29), (34,32) is water `112B` and the terminal cannot be entered, which
+is #1025 as filed. `PW_CASE=<office|door|surf>` runs one case.
+
+### `KirkShuckieOldSave.lua`
+
+Before #972 Kirk's errand var ended at 3 for both endings, and his house had no SHUCKIE object. Now
+3 means handed back and shows SHUCKIE beside him, so a save whose player kept SHUCKIE showed a
+second one (#1040). The house's entry script now asks whether the player owns Kirk's own SHUCKIE
+(species, name and Kirk's trainer id, in the party or any PC box) and records the keep ending.
+
+Fresh run, real input for the loan (YES, B on the nickname) and the return (YES): a real hand-back
+shows SHUCKIE on re-entry; then SHUCKIE is borrowed again and the var set to 3 with SHUCKIE still
+owned, in the party and then moved to a PC box (both setup), and re-entry must show no SHUCKIE, read
+the errand as kept and get Kirk's closing line. Then three saves from the parent ROM `8024639d41`
+are continued inside the house and checked on the first frame and after re-entry:
+`fixtures/v14_kirk_kept.srm` (the errand played with real input, friendship raised to 255 before
+the return so Kirk lets the player keep SHUCKIE), `v14_kirk_kept_pc.srm` (the same, SHUCKIE then
+moved to the first box slot) and `v14_kirk_returned.srm` (handed back). **58/70** on the unfixed ROM
+(a SHUCKIE at (3,4) in all six kept checks), **70/70** with the fix. Not covered: a kept SHUCKIE left
+at a Day Care.
+
+### `DaisyBrushSameVisit.lua`
+
+The brush on DAISY's table is drawn by the map's load script once the TOWN MAP is handed over and
+the player has a Hall of Fame entry, and its sign answers on the same two conditions (#1039). A
+champion of another region can take the map with the entry already earned. Real input for every
+talk, the two steps to the table and every read. Round 1, no Hall of Fame entry: the hand-over
+leaves the table bare, the field tilemaps unchanged and the sign silent. Round 2, with the entry and
+the hand-over pending again (setup): bare and silent before the hand-over; after it the brush block
+is on (7,4), the field tilemaps in VRAM changed, the sign reads as the grooming brush, and the brush
+is still there after re-entry. **21/23** on the unfixed ROM (the sign answers over a bare table),
+**23/23** with the fix. A full Bag cannot refuse the hand-over: the Key Items pocket has 99 slots
+and the game has 99 key items.
+
+### `CopycatDollShelf.lua`
+
+Copycat's room hides the gifted doll's shelf object on entry until the gift flag is set (#921), so
+the lesson has to put the doll out itself (#1032). With a PIKACHU and one POKé DOLL the suite talks
+to Copycat three times with real input: B on her offer, A then B in the party screen, then A all
+the way. After each it compares the Bag, the gift flag, MIMIC in the move list and the shelf object;
+then it walks to the tile below the shelf and reads it, leaves, re-enters and counts the doll again.
+**29/31** on the unfixed ROM (no object after the lesson, and the tile below the shelf reads the
+wall picture), **31/31** with the fix.
+
+### `SafariFeederPair.lua`
+
+The wild nature roll asks `GetPokeblockFeederWithinRange` for a loaded feeder within five steps. It
+measured the second feeder from the first one's distance, so with two feeders loaded on one map the
+later slot was never found unless the player also stood near the first (#1026). The suite enters
+through the Route 121 gate, fills the case with pure spicy and pure dry blocks in turn (setup) and
+loads the Northwest feeders at (33,15) and (31,29) from the case with real input, north first. At
+eight tiles (one and five steps from each feeder, six steps from each, far from both) it calls the
+game's own lookup and compares the active block's colour with the nearby feeder's. It then walks the
+grass two steps from the south feeder, runs from 12 wild Pokemon and reads their natures, loading
+both feeders again whenever they run down. Both feeders are then walked down and loaded south
+first, and the eight tiles are asked again. **19/25** on the unfixed ROM (no active block near
+whichever feeder was loaded second; 3 of 12 natures like the dry block), **25/25** with the fix
+(11 of 12). `PW_FEEDER_MEETS=<n>` sets the sample size.
 
 ### `DecorWalk.lua` (manual)
 

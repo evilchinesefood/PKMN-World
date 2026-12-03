@@ -208,6 +208,8 @@ is clean; keep it that way.
 | [`RoamerArrivalCue.lua`](#roamerarrivalcuelua) | fresh new game | Entei and Raikou roam freely while the player crosses the Route 30 / Route 31 seam and a house door about 180 times: the "?" and cry fire exactly on the loads that leave a beast on the player's route, and never after a Continue beside Petalburg City. |
 | [`RidingMusicOption.lua`](#ridingmusicoptionlua) | fresh new game | The Ride Music option switched on the real Options screen while biking and surfing, from the Start menu and from the main menu before Continue, and Fallarbor Town's night track across nightfall, daybreak, a route seam, a door and a Continue. |
 | [`JohtoContactDays.lua`](#johtocontactdayslua) | fresh new game | Joey, Wade and Liz on the day the number is swapped: the first battle uses up that day's rematch, and a number swapped on a later day leaves the rematch and the Berry on offer. |
+| [`KirkShuckieReturn.lua`](#kirkshuckiereturnlua) | fresh new game | Handing Kirk's SHUCKIE back from the tile it sits on puts it at Kirk's other side, not under the player. |
+| [`OldSaveAppendedObjects.lua`](#oldsaveappendedobjectslua) | fresh new game | A save made in a house before an object was appended to it resumes with no second player sprite at the map origin, and the new object is shown or hidden as on a fresh visit. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -5256,3 +5258,29 @@ today's Berry waiting, and the next talk must hand it over. Screenshots are take
 page of each second talk fully printed. Before the fix the number swap itself set the daily flag,
 so Joey and Liz said "We already battled today." and Wade "No more BERRIES today." on a day with
 no battle and no Berry: **47/53** on the parent ROM.
+
+### `KirkShuckieReturn.lua`
+
+SHUCKIE stands on the tile west of Kirk while Kirk has it, and that tile is one of the three Kirk can
+be spoken to from once SHUCKIE is on loan. With real input the suite borrows SHUCKIE (YES, then NO to
+the nickname) and hands it back twice: from below Kirk, where SHUCKIE must return to its usual tile,
+and from SHUCKIE's own tile, where it must come back beside Kirk but not on the tile the player
+stands on. It then walks away and re-enters the house, where SHUCKIE is on its usual tile again.
+The errand var is reset between the two rounds as setup only. **22/23** on the unfixed ROM (SHUCKIE
+and the player both at 3,4), **23/23** with the fix.
+
+### `OldSaveAppendedObjects.lua`
+
+Twelve small interiors gained an appended object between #870 and #1008. A save made standing in
+one of them on the parent ROM has a zeroed template slot where the new ROM's object table has an
+entry. Continue never re-read templates, so the first step spawned that empty template: local id
+0, graphics id 0 (the player's own sprite), standing in the wall at map tile (0,0). For Cozmo's
+house, Mauville's trade house, Kirk's house and the Pacifidlog lookout the suite stands inside,
+leaves the state a parent-ROM save holds (the appended object removed with the game's own
+`removeobject`, its template slot zeroed as a map load leaves an unused slot), saves from the
+Start menu, soft resets, continues and walks two steps. No live object may have local id 0, the
+appended slot must hold this ROM's template, and the object must be present (table display,
+SHUCKIE, telescope) or hidden (the Meteorite before it is returned). **29/40** on the unfixed ROM,
+**40/40** with the fix. With a save argument, `PW_REAL=1` and `PW_CASE=<house>` the suite resumes
+a real parent-ROM save instead: a save made on `8024639d41` in the Pacifidlog lookout goes from
+3/6 to 6/6.

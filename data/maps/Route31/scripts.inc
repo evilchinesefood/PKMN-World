@@ -19,7 +19,6 @@ Route31_EventScript_WadeOfferNumber::
 	setvar VAR_0x8000, TRAINER_WADE_JT
 	callstd STD_REGISTER_MATCH_CALL
 	setflag FLAG_CONTACT_WADE
-	setflag FLAG_DAILY_CONTACT_WADE_GAVE_BERRY
 	msgbox Route31_Text_WadeRegistered, MSGBOX_DEFAULT
 	release
 	end

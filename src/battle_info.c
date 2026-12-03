@@ -2222,8 +2222,7 @@ static void Detail_BuildActiveEffectsForBattler(void)
     TryAddActiveStatus(INFO_CONFUSION, vol->confusionTurns, side);
     TryAddActiveStatus(INFO_CANT_ESCAPE, vol->escapePrevention, side);
     TryAddActiveStatus(INFO_CRITICAL_HIT_BOOST, (vol->focusEnergy || vol->dragonCheer || vol->bonusCritStages), side);
-    TryAddActiveStatus(INFO_IDENTIFIED, vol->foresight, side);
-    TryAddActiveStatus(INFO_IDENTIFIED, vol->miracleEye, side);
+    TryAddActiveStatus(INFO_IDENTIFIED, (vol->foresight || vol->miracleEye), side);
     TryAddActiveStatus(INFO_NO_ABILITY, vol->gastroAcid, side);
     TryAddActiveStatus(INFO_IMPRISON, vol->imprison, side);
     TryAddActiveStatus(INFO_LEECH_SEED, vol->leechSeed, side);

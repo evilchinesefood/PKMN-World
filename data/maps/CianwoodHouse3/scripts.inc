@@ -72,11 +72,17 @@ CianwoodCity_EventScript_KirkReturnShuckie::
 	msgbox CianwoodCity_Text_ManiacReturnedMon, MSGBOX_DEFAULT
 	waitse
 	clearflag FLAG_TEMP_1
+	@ SHUCKIE's tile west of Kirk is free while it is on loan, so the player may be standing on it
+	call_if_eq VAR_FACING, DIR_EAST, CianwoodHouse3_EventScript_ShuckieToKirksOtherSide
 	addobject LOCALID_CIANWOOD_SHUCKIE
 	msgbox CianwoodCity_Text_ManiacThankYou, MSGBOX_DEFAULT
 	setvar VAR_SHUCKIE, 3
 	release
 	end
+
+CianwoodHouse3_EventScript_ShuckieToKirksOtherSide::
+	setobjectxyperm LOCALID_CIANWOOD_SHUCKIE, 4, 5
+	return
 
 CianwoodCity_EventScript_KirkDeclineReturnShuckie::
 	msgbox CianwoodCity_Text_ManiacRobbed2, MSGBOX_DEFAULT

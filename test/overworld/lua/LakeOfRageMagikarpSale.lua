@@ -220,6 +220,23 @@ F.run(function()
     F.check("premium sale removes one Magikarp and pays 100,000", count() == 1 and not hasMagikarp() and F.money() == money + 100000)
   end
 
+  -- A wallet with less room than the price: the fisherman says how much fits and asks again.
+  do
+    local function setMoney(v) F.w32(F.sb1() + S.SaveBlock1.money, v ~ F.r32(F.sb2() + S.SaveBlock2.encryptionKey)) end
+    for _, case in ipairs({ { name = "wallet 999,000", money = 999000 }, { name = "wallet full", money = 999999 } }) do
+      clearParty()
+      F.check(case.name .. ": setup", giveMon(SPECIES_MAGIKARP, 20) and giveMon(SPECIES_BULBASAUR, 20))
+      setMoney(case.money)
+      local personality = F.r32(party(0))
+      sell(0, case.name .. " declined", true)
+      F.check(case.name .. ": declining keeps the Magikarp and the money",
+        count() == 2 and F.r32(party(0)) == personality and F.money() == case.money, string.format("money %d", F.money()))
+      sell(0, case.name .. " accepted")
+      F.check(case.name .. ": the Magikarp is sold and the wallet stops at 999,999",
+        count() == 1 and not hasMagikarp() and F.money() == 999999, string.format("count %d money %d", count(), F.money()))
+    end
+  end
+
   F.check("no crash", not F.reportCrash("end"))
   F.finish()
 end)

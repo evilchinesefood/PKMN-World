@@ -39,8 +39,10 @@ local OPP = { Up = "Down", Down = "Up", Left = "Right", Right = "Left" }
 local FISH = {
   newbark = { [170] = "CHINCHOU", [171] = "LANTURN", [129] = "MAGIKARP", [90] = "SHELLDER", [72] = "TENTACOOL",
               [73] = "TENTACRUEL" },
-  vermilion = { [130] = "GYARADOS", [116] = "HORSEA", [98] = "KRABBY", [129] = "MAGIKARP", [79] = "SLOWPOKE",
-                [120] = "STARYU" },
+  -- sVermilionCity_FireRed, the only Vermilion table in src/data/wild_encounters.json. The Super
+  -- Rod's slots are Horsea 40, Shellder 40, Gyarados 15, Horsea 4, Psyduck 1.
+  vermilion = { [130] = "GYARADOS", [116] = "HORSEA", [98] = "KRABBY", [129] = "MAGIKARP", [54] = "PSYDUCK",
+                [90] = "SHELLDER" },
   route104 = { [129] = "MAGIKARP" },
 }
 

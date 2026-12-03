@@ -14,8 +14,12 @@
 --   takeover Goldenrod City while Team Rocket holds it (#1037): the music trigger starts the
 --         takeover theme, and in Area the bike keeps it through a mount and a dismount. Riding
 --         out to Route 34 ends it. After the story the city plays its own track on and off the bike.
+--   warps Theme unless stated, after riding: through Petalburg's Pokemon Center door and out; a won
+--         wild battle on the bike in Theme (cycling theme back) and in Area (the city's song); Fly
+--         from the real party menu and fly map while riding; a whiteout (Explosion draw) while
+--         riding with the cycling theme saved. Each lands on the map's own song with none saved.
 --
--- PW_RMO_ONLY=<bike|surf|night|takeover> runs one part.
+-- PW_RMO_ONLY=<bike|surf|night|takeover|warps> runs one part.
 -- Run: test/overworld/mgba-run.sh test/overworld/lua/RidingMusicOption.lua pokemonworld.gba
 
 local here = (debug.getinfo(1, "S").source:sub(2)):match("^(.*[/\\])") or ""
@@ -268,6 +272,73 @@ local function intoRoute102() return hold("Right", function() local x = F.pos();
 local function intoRoute113() return hold("Right", function() local x = F.pos(); return mapIs(ROUTE113) and x >= 2 end) end
 local function intoFallarbor() return hold("Left", function() local x = F.pos(); return mapIs(FALLARBOR) and x <= 17 end) end
 
+-- ---- warps part helpers ---------------------------------------------------------------------
+local SPECIES_PIDGEOT, SPECIES_ELECTRODE, SPECIES_MAGIKARP = 18, 101, 129
+local MOVE_FLY, MOVE_TACKLE, MOVE_EXPLOSION = 19, 33, 153
+local FLAG_SYS_POKEMON_GET = FLAG_BADGE05_GET - 0xB
+local FLAG_VISITED_PETALBURG = FLAG_SYS_POKEMON_GET + 0x16
+local OUT_WON, OUT_DREW = 1, 3
+local USM_ICO_PARTY = 1
+local function headerMusic() return F.r16(S.gMapHeader + 0x10) end
+local function inBattle() return F.cb2() == (S.BattleMainCB2 & ~1) end
+local function inPartyMenu()
+  local c = F.cb2()
+  return c == S.CB2_UpdatePartyMenu or c == S.CB2_PartyMenuFromStartMenu
+end
+local function inFlyMap() local c = F.cb2(); return c == S.CB2_FlyMap or c == S.CB2_OpenFlyMap end
+local function wipeParty()
+  F.w8(S.gPartiesCount, 0)
+  for s = 0, 5 do
+    for o = 0, S.Pokemon.size - 1, 4 do F.w32(S.gParties + s * S.Pokemon.size + o, 0) end
+  end
+end
+local function setFlags(ids)
+  local b = {}
+  for _, id in ipairs(ids) do b[#b + 1] = 0x29; le16(b, id) end
+  b[#b + 1] = 0x02
+  runScript(b)
+end
+-- A scripted wild encounter (setwildbattle, dowildbattle) fought with A presses on the first move.
+local function battle(tag, species, level)
+  local b = { 0xB6 }
+  le16(b, species); b[#b + 1] = level; le16(b, 0)
+  le16(b, 0); b[#b + 1] = 0; le16(b, 0)
+  b[#b + 1] = 0xB7; b[#b + 1] = 0x02
+  runScript(b)
+  local started = false
+  for _ = 1, 1500 do if inBattle() then started = true; break end; F.idle(1) end
+  if not started then F.shot(tag .. "_nostart"); return 0, false end
+  local outcome = 0
+  for f = 1, 30000 do
+    if inBattle() then
+      local o = F.outcome()
+      if o ~= 0 then outcome = o end
+      if f % 12 == 0 then F.press("A", 2) else F.idle(1) end
+    elseif F.ow() and hasControl() then
+      F.idle(30)
+      return outcome, true
+    elseif f % 20 == 0 then F.press("A", 2) else F.idle(1) end
+    if f % 120 == 0 and F.reportCrash(tag) then return outcome, false end
+  end
+  return outcome, false
+end
+-- Start menu -> Party -> first Pokemon -> its Fly row (the row after Summary). True once the fly map is up.
+local function flyFromParty()
+  tap("Start"); F.idle(50)
+  if not F.selectStartIcon(USM_ICO_PARTY) then F.L("  warps: no Party icon"); F.shot("warps_no_party_icon"); return false end
+  tap("A")
+  for _ = 1, 240 do if inPartyMenu() then break end; F.idle(2) end
+  if not inPartyMenu() then F.L(string.format("  warps: party menu cb2=%08X", F.cb2())); F.shot("warps_no_party"); return false end
+  F.idle(40)
+  tap("A"); F.idle(40)
+  F.shot("warps_party_actions")
+  tap("Down")
+  tap("A")
+  for _ = 1, 400 do if inFlyMap() then F.idle(60); return true end; F.idle(2) end
+  F.L(string.format("  warps: no fly map cb2=%08X", F.cb2())); F.shot("warps_no_fly_map")
+  return false
+end
+
 F.run(function()
   if not F.boot(100) then F.check("boot", false); F.finish(); return end
   giveMon(SPECIES_JOLTEON, 100, { MOVE_NUZZLE })
@@ -496,6 +567,78 @@ F.run(function()
   F.check("takeover: dismounted after the story", not onBike(), where())
   expect("takeover: after the story, Area, dismounted", MUS.HG_GOLDENROD, 0)
   F.check("takeover: the field is walkable", F.step("Up") or F.step("Down") or F.step("Left") or F.step("Right"), where())
+  end
+
+  if wanted("warps") then
+  -- ---- door, battle, Fly and whiteout after riding (Theme unless stated) -------------------
+  F.L("== warps ==")
+  setClock(DAY_HOUR)
+  if areaOption() then setFromField("warps: Theme", false) end
+  wipeParty()
+  giveMon(SPECIES_PIDGEOT, 100, { MOVE_FLY, MOVE_TACKLE })
+  setFlags({ FLAG_SYS_POKEMON_GET, FLAG_BADGE05_GET + 1, FLAG_VISITED_PETALBURG })
+  F.check("warps: below the Pokemon Center door", scriptWarp(PETALBURG, 20, 17), where())
+  toggleBike()
+  expect("warps: Theme, mounted below the door", MUS.CYCLING, MUS.CYCLING)
+  F.check("warps: rode in through the door", hold("Up", function() return not mapIs(PETALBURG) and hasControl() end), where())
+  F.check("warps: on foot inside", not onBike(), where())
+  expect("warps: Pokemon Center after riding in", MUS.POKE_CENTER, 0)
+  F.check("warps: walked back out", hold("Down", function() return mapIs(PETALBURG) and hasControl() end), where())
+  expect("warps: Petalburg on foot after the door", MUS.PETALBURG, 0)
+  F.step("Down")
+
+  -- A battle on the bike returns to the cycling theme in Theme and to the area's song in Area.
+  for _, area in ipairs({ false, true }) do
+    local mode = area and "Area" or "Theme"
+    if areaOption() ~= area then setFromField("warps: " .. mode .. " before the battle", area) end
+    toggleBike()
+    F.check("warps: " .. mode .. ", mounted for the battle", onBike(), where())
+    local outcome, back = battle("warps_battle_" .. mode, SPECIES_MAGIKARP, 5)
+    F.check("warps: " .. mode .. ", the battle on the bike is won and the field returns", outcome == OUT_WON and back,
+      string.format("outcome=%d cb2=%08X", outcome, F.cb2()))
+    F.check("warps: " .. mode .. ", still riding after the battle", onBike(), where())
+    expect("warps: " .. mode .. ", after the battle on the bike", area and MUS.PETALBURG or MUS.CYCLING,
+      area and 0 or MUS.CYCLING)
+    toggleBike()
+    expect("warps: " .. mode .. ", dismounted after the battle", MUS.PETALBURG, 0)
+  end
+  setFromField("warps: back to Theme", false)
+
+  -- Fly while riding: Petalburg to Petalburg through the real party menu and fly map.
+  toggleBike()
+  expect("warps: Theme, mounted before Fly", MUS.CYCLING, MUS.CYCLING)
+  if F.check("warps: Fly map opens from the party menu", flyFromParty()) then
+    F.shot("warps_fly_map")
+    tap("A")
+    for _ = 1, 30 do if not inFlyMap() then break end; tap("A") end
+    local landed = false
+    for _ = 1, 900 do
+      if not inFlyMap() and mapIs(PETALBURG) and hasControl() then landed = true; break end
+      F.idle(1)
+    end
+    F.check("warps: landed in Petalburg City", landed, where())
+    F.L("  warps: after Fly riding=" .. tostring(onBike()))
+    expect("warps: after Fly, the map's own song", headerMusic(), 0)
+    F.shot("warps_after_fly")
+    if onBike() then toggleBike() end
+    F.check("warps: on foot after Fly", not onBike(), where())
+    expect("warps: on foot after Fly", MUS.PETALBURG, 0)
+  end
+
+  -- White out while riding with the cycling theme saved.
+  wipeParty()
+  giveMon(SPECIES_ELECTRODE, 50, { MOVE_EXPLOSION })
+  F.check("warps: back on Route 102", scriptWarp(ROUTE102, 3, 9), where())
+  toggleBike()
+  expect("warps: Theme, mounted before the whiteout", MUS.CYCLING, MUS.CYCLING)
+  local outcome, back = battle("warps_whiteout", SPECIES_MAGIKARP, 5)
+  F.check("warps: Explosion draws and the field returns", outcome == OUT_DREW and back,
+    string.format("outcome=%d cb2=%08X", outcome, F.cb2()))
+  F.check("warps: on foot after the whiteout", not onBike(), where())
+  expect("warps: after the whiteout, the map's own song", headerMusic(), 0)
+  F.shot("warps_after_whiteout")
+  F.check("warps: the field is walkable after the whiteout",
+    F.step("Down") or F.step("Up") or F.step("Left") or F.step("Right"), where())
   end
 
   F.check("no crash screen", not F.reportCrash("end"))

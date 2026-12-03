@@ -18,12 +18,14 @@
 -- The scenarios from items1 on (item icons, the boss line, more of the HP percentage and Battle Status)
 -- run as BattleItemBossStress.lua, which sets PW_BUI_PART = 2 and runs this file.
 -- The scenarios from brick on (what the Battle Status rows say against what the battle does) run as
--- BattleStatusFacts.lua, which sets PW_BUI_PART = 3.
+-- BattleStatusFacts.lua, which sets PW_BUI_PART = 3. The HP display after moves that change HP without a
+-- damage step (hpsync) runs as BattleHpSyncStress.lua, which sets PW_BUI_PART = 6.
 local here = (debug.getinfo(1, "S").source:sub(2)):match("^(.*[/\\])") or ""
 package.path = here .. "?.lua;" .. package.path
 local S = require("symbols")
 local PART = rawget(_G, "PW_BUI_PART") or 1
-local F = require("lib").new(S, PART == 3 and "BattleStatusFacts" or PART == 2 and "BattleItemBossStress" or "BattleUiStress")
+local F = require("lib").new(S, PART == 6 and "BattleHpSyncStress" or PART == 3 and "BattleStatusFacts"
+  or PART == 2 and "BattleItemBossStress" or "BattleUiStress")
 
 local seed = tonumber(os.getenv("PW_BUI_SEED") or "1")
 local only = os.getenv("PW_BUI_ONLY")
@@ -2203,6 +2205,125 @@ local function sceneFacts()
 end
 
 
+-- ---------------------------------------------------------------- stress pass 13: HP display sync
+-- A move that sets HP without a damage step must still leave the box saying what the HP is: the bar,
+-- the player's HP numbers and the opposing percentage (#984).
+local SPRITE_DATA = 0x2E
+local function sprData(id, n) return F.r16(S.gSprites + id * S.Sprite.stride + SPRITE_DATA + 2 * n) end
+local function sprTile(id) return F.r16(S.gSprites + id * S.Sprite.stride + 4) & 0x3FF end
+local function tileSum(tn, first, count)
+  local sum = 0
+  for t = first, first + count - 1 do
+    for w = 0, 7 do sum = (sum * 31 + F.r32(0x06010000 + (tn + t) * 32 + w * 4)) & 0x7FFFFFFF end
+  end
+  return sum
+end
+local function hbox(b) return F.r8(S.gHealthboxSpriteIds + b) end
+local function boxUp(b)
+  local f = F.r8(S.gSprites + hbox(b) * S.Sprite.stride + S.Sprite.inUse)
+  return f & 1 ~= 0 and f & 4 == 0
+end
+local function barSum(b) return tileSum(sprTile(sprData(hbox(b), 5)), 2, 6) end
+-- The player's numbers are printed across the box's two halves.
+local function numSum(b)
+  local hb = hbox(b)
+  return (tileSum(sprTile(hb), 0, 32) * 7 + tileSum(sprTile(F.r16(S.gSprites + hb * S.Sprite.stride + 6)), 0, 32)) & 0x7FFFFFFF
+end
+local function hudSum(b) if b % 2 == 1 then return pctSum(b) end return numSum(b) end
+
+local MV2 = { FINAL_GAMBIT = 515, MISTY_EXPLOSION = 730, MIND_BLOWN = 673, STEEL_BEAM = 724, PAIN_SPLIT = 220,
+  BELLY_DRUM = 187, CLANGOROUS_SOUL = 703, FILLET_AWAY = 796, STRUGGLE = 165, HEALING_WISH = 361, LUNAR_DANCE = 461 }
+-- side: whose move it is (0 the player, 1 the wild foe). faint: the user faints from it.
+local HPSYNC_CASES = {
+  { name = "foe final_gambit", side = 1, move = MV2.FINAL_GAMBIT, faint = true },
+  { name = "player final_gambit", side = 0, move = MV2.FINAL_GAMBIT, faint = true },
+  { name = "player misty_explosion", side = 0, move = MV2.MISTY_EXPLOSION, faint = true },
+  { name = "player healing_wish", side = 0, move = MV2.HEALING_WISH, faint = true },
+  { name = "player lunar_dance", side = 0, move = MV2.LUNAR_DANCE, faint = true },
+  { name = "player destiny_bond victim", side = 0, move = MV.TACKLE, faint = true, victim = true },
+  { name = "foe mind_blown", side = 1, move = MV2.MIND_BLOWN },
+  { name = "player mind_blown", side = 0, move = MV2.MIND_BLOWN, foeLevel = 100 },
+  { name = "foe steel_beam", side = 1, move = MV2.STEEL_BEAM },
+  { name = "player steel_beam", side = 0, move = MV2.STEEL_BEAM, foeLevel = 100 },
+  { name = "foe pain_split", side = 1, move = MV2.PAIN_SPLIT, foeHp = 10 },
+  { name = "player pain_split", side = 0, move = MV2.PAIN_SPLIT, foeHp = 10 },
+  { name = "foe curse", side = 1, move = MV.CURSE, ghost = true },
+  { name = "player curse", side = 0, move = MV.CURSE, ghost = true },
+  { name = "foe belly_drum", side = 1, move = MV2.BELLY_DRUM },
+  { name = "player belly_drum", side = 0, move = MV2.BELLY_DRUM },
+  { name = "foe substitute", side = 1, move = MV.SUBSTITUTE },
+  { name = "player substitute", side = 0, move = MV.SUBSTITUTE },
+  { name = "foe clangorous_soul", side = 1, move = MV2.CLANGOROUS_SOUL },
+  { name = "player clangorous_soul", side = 0, move = MV2.CLANGOROUS_SOUL },
+  { name = "foe fillet_away", side = 1, move = MV2.FILLET_AWAY },
+  { name = "player fillet_away", side = 0, move = MV2.FILLET_AWAY },
+  { name = "foe struggle", side = 1, move = MV2.STRUGGLE },
+  { name = "player struggle", side = 0, move = MV2.STRUGGLE, foeLevel = 100 },
+}
+local function sceneHpSync()
+  flag(FLAG_QOL_FOE_HP_PERCENT, true)
+  for _, c in ipairs(HPSYNC_CASES) do
+    local tag, b = "hpsync " .. c.name, c.side
+    clearParty()
+    createMon(c.ghost and SPC.GENGAR or SPC.BLISSEY, 100, { MV.SPLASH, MV.TACKLE, MV.SWIFT, MV.PROTECT }, 0)
+    createMon(SPC.CHANSEY, 100, { MV.SPLASH, MV.TACKLE, MV.SWIFT, MV.PROTECT }, 0)
+    if F.check(tag .. ": wild battle starts", startWild(c.ghost and SPC.GENGAR or SPC.SNORLAX, c.foeLevel or (c.ghost and 60 or 30))) then
+      setItem(1, 0)
+      if c.foeHp then foeHp(1, c.foeHp, tag) end
+      if c.victim then
+        -- Destiny Bond: the foe bonds on one turn, and the player's Tackle knocks it out on the next, which
+        -- takes the player's Pokemon down with it.
+        pacifyFoes(MV.DESTINY_BOND); setMove(0, MV.SPLASH); playTurn()
+        F.w16(mon(1) + BP.hp, 1)
+      else
+        pacifyFoes(b == 1 and c.move or MV.SPLASH)
+      end
+      local hp0, bar0, hud0 = hp(b), barSum(b), hudSum(b)
+      local last, zeroFrames, fullBar, fullHud = nil, 0, 0, 0
+      local watch = function(i)
+        -- The faint clears the box's tiles before it hides it, so a blank box is not a reading.
+        if inBattle() and boxUp(b) and barSum(b) ~= 0 and hudSum(b) ~= 0 then
+          last = { hp = hp(b), bar = barSum(b), hud = hudSum(b) }
+          if hp(b) == 0 then
+            zeroFrames = zeroFrames + 1
+            if last.bar == bar0 then fullBar = fullBar + 1 end
+            if last.hud == hud0 then fullHud = fullHud + 1 end
+            if zeroFrames == 2 then F.shot(tag:gsub(" ", "_") .. "_zero") end
+          end
+        end
+      end
+      setMove(0, b == 0 and c.move or MV.SPLASH)
+      local ok = playTurn(watch)
+      F.L(string.format("  %s: hp %d -> %s, bar %08X -> %s, hud %08X -> %s, zeroFrames=%d | %s", tag, hp0,
+        last and tostring(last.hp) or "-", bar0, last and string.format("%08X", last.bar) or "-", hud0,
+        last and string.format("%08X", last.hud) or "-", zeroFrames, turnText():sub(1, 160)))
+      F.L(string.format("  %s: frames at 0 HP with the full bar %d, with the full-HP %s %d", tag, fullBar,
+        b == 0 and "numbers" or "percentage", fullHud))
+      if c.faint then
+        F.check(tag .. ": the user's box showed 0 HP before the faint", last ~= nil and last.hp == 0 and zeroFrames > 0)
+        F.check(tag .. ": no frame shows the full bar at 0 HP", fullBar == 0, fullBar .. " frames")
+        F.check(tag .. ": no frame shows the full-HP " .. (b == 0 and "numbers" or "percentage") .. " at 0 HP",
+          fullHud == 0, fullHud .. " frames")
+      else
+        F.check(tag .. ": the move changed the user's HP", ok and hp(b) ~= hp0 and hp(b) > 0, hp0 .. " -> " .. hp(b))
+        -- Battle Status rebuilds both boxes from the real HP; what showed before must match it.
+        local s1 = { barSum(0), hudSum(0), barSum(1), hudSum(1) }
+        F.shot(tag:gsub(" ", "_") .. "_after")
+        if openInfo(tag) and closeInfo(tag) then
+          local s2 = { barSum(0), hudSum(0), barSum(1), hudSum(1) }
+          F.check(tag .. ": the player's bar matches its HP", s1[1] == s2[1])
+          F.check(tag .. ": the player's HP numbers match its HP", s1[2] == s2[2])
+          F.check(tag .. ": the foe's bar matches its HP", s1[3] == s2[3])
+          F.check(tag .. ": the foe's percentage matches its HP", s1[4] == s2[4])
+        else F.check(tag .. ": Battle Status round trip", false) end
+        runAway()
+      end
+      F.check(tag .. ": control returns", waitControl(8000) and not F.reportCrash(tag))
+    end
+  end
+  flag(FLAG_QOL_FOE_HP_PERCENT, false)
+end
+
 F.run(function()
   if not F.boot(100) then F.check("boot", false); F.finish(); return end
   setOptions(3, 1)
@@ -2242,5 +2363,7 @@ F.run(function()
   if want("cloud") then sceneCloud() end
   if want("toxic") then sceneToxic() end
   if want("facts") then sceneFacts() end
+  part = 6
+  if want("hpsync") then sceneHpSync() end
   F.finish()
 end)

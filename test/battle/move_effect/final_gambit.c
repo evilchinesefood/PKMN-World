@@ -27,6 +27,26 @@ SINGLE_BATTLE_TEST("Final Gambit faints the user, and the target receives damage
     }
 }
 
+// The user's bar must drain from the HP it had, not jump: the bar and the HP numbers follow the drain.
+SINGLE_BATTLE_TEST("Final Gambit drains the user's HP bar from its HP to 0")
+{
+    u32 hp;
+    PARAMETRIZE { hp = 32; }
+    PARAMETRIZE { hp = 40; }
+    GIVEN {
+        PLAYER(SPECIES_WOBBUFFET) { HP(hp); }
+        PLAYER(SPECIES_WYNAUT);
+        OPPONENT(SPECIES_WOBBUFFET) { MaxHP(400); HP(400); }
+    } WHEN {
+        TURN { MOVE(player, MOVE_FINAL_GAMBIT); SEND_OUT(player, 1); }
+    } SCENE {
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_FINAL_GAMBIT, player);
+        HP_BAR(opponent, damage: hp);
+        HP_BAR(player, damage: hp);
+        MESSAGE("Wobbuffet fainted!");
+    }
+}
+
 SINGLE_BATTLE_TEST("Final Gambit faints user and target")
 {
     GIVEN {

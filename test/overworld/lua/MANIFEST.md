@@ -2097,6 +2097,13 @@ a Magikarp next to a healthy Bulbasaur (control) sells for 2,000; and a second M
 Orange Mail (letter in mailbox slot 0, linked) sells and frees its letter. Before the fix the script
 refused only a party of one, the species check read through Eggs and the slot was zeroed with the
 letter still allocated: **18/23** on the unfixed ROM, **23/23** with the fix.
+
+Stress pass 12 added the follower: in the control and in the level 100 (100,000) sale the Magikarp
+sold is the party lead, the Pokemon walking behind the player. Right after the sale, and again after
+three steps that bring the follower out onto the floor, the follower object must draw the new lead
+(Bulbasaur). `removegenericmon` never refreshed the follower, so the sold Magikarp kept trailing the
+player: **35/41** on the parent ROM, **41/41** with the fix.
+
 ### `ResortGorgeousRequest.lua`
 
 Selphy's wish at Resort Gorgeous must name a Pokemon the player can show. With every Gen 1 to 3

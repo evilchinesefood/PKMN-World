@@ -48,6 +48,13 @@ WANT = [
     # exhaustion (src/sprite.c:436/452), so "how close does this map get to the cap" is a
     # measurable quantity rather than something to argue about from object counts.
     "gSprites", "sSpritePaletteTags",
+    # BattleUiStress.lua: the sprite sheet tag table Battle Status must hand back in full, the menu's
+    # own callback and input task, and the battle state its rows are read against.
+    "sSpriteTileRangeTags", "BattleInfoMainCB", "Task_BattleMenuStatus_HandleInput",
+    "gSideStatuses", "gSideTimers", "gFieldTimers", "gLastUsedItem", "gProtectSpriteTemplate",
+    "gActionSelectionCursor", "gBattleAnimAttacker", "gBattleAnimTarget",
+    "AnimKnockOffItem", "AnimItemSteal", "AnimItemSteal_Step1", "AnimItemSteal_Step2", "AnimItemSteal_Step3",
+    "AnimProtect", "AnimProtect_Step", "StartMarowakBattle", "gBattleSpritesDataPtr", "HandleInputShowTargets", "HandleInputShowEntireFieldTargets",
     # The heap. Alloc/AllocZeroed FATAL on exhaustion (src/malloc.c:209/226) and InitWindows
     # fatals at window.c:51 when its buffer alloc fails, so "is the heap draining as you play"
     # is the measurable form of the most plausible overworld red screen.

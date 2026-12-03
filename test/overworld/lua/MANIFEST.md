@@ -123,6 +123,8 @@ is clean; keep it that way.
 | [`KantoPortedScenes.lua`](#kantoportedsceneslua) | fresh new game | The Viridian school whiteboard explains the condition its cell names, the Pewter gym guide and Jigglypuff scenes play FRLG's songs, and the Route 12 fishing guru's brother calls the record Magikarp the same size: the pokefirered scripts' names mean the same thing here. |
 | [`JohtoPlaceNames.lua`](#johtoplacenameslua) | fresh new game | Goldenrod's coin clerk, the Johto Safari Zone's welcome attendant and Victory Road's Owen name Johto places, not Mauville, Hoenn and Petalburg. |
 | [`GoldenrodPrizeClerk.lua`](#goldenrodprizeclerklua) | fresh new game | Goldenrod's Pokemon prize clerk: her own no-Coin-Case line, refusals at 0 and 119 coins, Abra at exactly 120, no charge for a NO, and a full-party Dratini to box 1 with the PC notice. |
+| [`LotteryTerminalLamp.lua`](#lotteryterminallamplua) | fresh new game | The Radio Tower lottery terminal's lamp against the clerk: green on entry, gold for a prize kept for a full Bag, red after the draw, and green again when the clerk offers the next day's draw to a player who stayed at the counter over midnight. |
+| [`RibbonTitleAfterDetour.lua`](#ribbontitleafterdetourlua) | fresh new game | The summary's A Title prompt still works on the Info page after the Move Relearner returns to a party Pokemon's summary and after START Rename returns to a boxed Pokemon's summary. |
 | [`GoldenrodNameRaterShelves.lua`](#goldenrodnameratershelveslua) | fresh new game | The Name Rater house shelves read as bookshelves and no longer offer a Unique Shiny Colors setting or a Challenge Viewer, neither of which exists. |
 | [`GoldenrodElevatorRides.lua`](#goldenrodelevatorrideslua) | fresh new game | The Goldenrod Department Store elevator to every floor and the basement, the current floor, both cancels, and seeded mashes through the doors and fades. |
 | [`AlphSlidingPuzzles.lua`](#alphslidingpuzzleslua) | fresh new game | All four Ruins of Alph sliding puzzles solved with real input: quit-and-retry, the floor drop to B1F, each reward picked up, and the Kabuto sensor and reward-room door. |
@@ -3571,6 +3573,20 @@ Rage. **Oracle:** `VAR_MAHOGANY_TOWN_STATE` reaches 1, `FLAG_VISITED_MAHOGANY_TO
 reaches 1, and no object stands on Lance's tiles (30,37)/(31,37). **Discrimination:** unfixed 6/12
 (state 0, Lance and his Dragonite spawned at the lake), fixed 12/12.
 
+### `LotteryTerminalLamp.lua`
+
+The Goldenrod Radio Tower lottery terminal's lamp, checked against the prize variable and the daily
+flag after every step at the counter. The clerk and the terminal are driven with real input. A real
+draw wins the third prize: once the ticket number is on screen the lead's ID is set to share its last
+two digits, and the Items pocket is full, so the clerk keeps the PP Up (gold lamp, the terminal names
+it, still gold after leaving and returning, nothing given or taken by reading). With one slot freed
+she hands it over once; the same day she refuses a second draw under a red lamp. The clock then
+passes midnight with the player still at the counter. The clerk's script ran `dotimebasedevents`,
+which reopens the draw, but only the terminal's own script redrew the lamp, so she offered the new
+draw under the red "ticket drawn" lamp. The suite reads the lamp while her Yes/No is up, answers NO,
+and ends with a seeded mash of the counter and terminal (`PW_LOTTO_SEED`). Measured **30/32** on the
+unfixed ROM (the lamp is red at the offer and after NO) and **32/32** fixed.
+
 ### `LotteryCountersPerRegion.lua`
 
 The Goldenrod Radio Tower lottery reused Lilycove's `FLAG_DAILY_PICKED_LOTO_TICKET` and its held-prize
@@ -3648,6 +3664,19 @@ repeat explanation); the explanation, read from `gStringVar4`, must not say "unl
 name "can learn CUT". Measured **4/8** on the unfixed ROM and **8/8** fixed. Route 14's Carter
 (HM moves "can't" be forgotten, against `P_CAN_FORGET_HIDDEN_MOVE`) has no warp to reach him;
 `ValidateConfigRules.py` covers his line.
+
+### `RibbonTitleAfterDetour.lua`
+
+The Info page's A Title prompt after the summary was left and re-entered from inside itself. The
+Move Relearner returns in `SUMMARY_MODE_RELEARNER_BATTLE`, and a boxed Pokemon's START Rename returns
+in `SUMMARY_MODE_NORMAL` with the box as the list. `CanChooseRibbonTitle` accepted only the box mode
+and the normal mode over the live party, so the same Pokemon on the same page lost A Title (the
+footer kept START Rename and A did nothing) until the summary was closed and opened again. With real
+input the suite equips and clears a title as a control, opens the relearner from a party Charizard's
+battle moves page, leaves with two Bs, walks back to Info and equips again; then does the same in a
+Johto Pokemon Center PC around a one-letter rename of the boxed copy. The title must land on the
+record shown, the other record must not change, and the rename must stick. Measured **21/23** on the
+unfixed ROM and **23/23** fixed.
 
 ### `RibbonTitles.lua`
 

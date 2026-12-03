@@ -278,6 +278,7 @@ CyclingRoadAnyBike	lua/CyclingRoadAnyBike.lua	fresh	0	required
 PokegearKeepsHoennPokenav	lua/PokegearKeepsHoennPokenav.lua	fresh	0	required
 SkyCharmMahoganySetup	lua/SkyCharmMahoganySetup.lua	fresh	0	required
 LotteryCountersPerRegion	lua/LotteryCountersPerRegion.lua	fresh	0	required
+LotteryTerminalLamp	lua/LotteryTerminalLamp.lua	fresh	0	required
 SkyCharmLockedGymDoors	lua/SkyCharmLockedGymDoors.lua	fresh	0	required
 HeldItemTradeEvolution	lua/HeldItemTradeEvolution.lua	fresh	0	required
 SageLiAfterHoennFlash	lua/SageLiAfterHoennFlash.lua	fresh	0	required
@@ -285,6 +286,7 @@ BadgeSpeechRules	lua/BadgeSpeechRules.lua	fresh	0	required
 FieldPoisonText	lua/FieldPoisonText.lua	fresh	0	required
 HmTmRulesText	lua/HmTmRulesText.lua	fresh	0	required
 RibbonTitles	lua/RibbonTitles.lua	fresh	0	required
+RibbonTitleAfterDetour	lua/RibbonTitleAfterDetour.lua	fresh	0	required
 SummaryNoDynamaxRow	lua/SummaryNoDynamaxRow.lua	fresh	0	required
 ExchangeCornerPurchases	lua/ExchangeCornerPurchases.lua	fresh	0	required
 GymPuzzleSaveContinue	lua/GymPuzzleSaveContinue.lua	fresh	0	required

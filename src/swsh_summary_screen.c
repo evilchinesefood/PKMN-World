@@ -2804,9 +2804,12 @@ static bool32 CanChooseRibbonTitle(void)
     if (!sMonSummaryScreen->summary.ribbonCount || sMonSummaryScreen->summary.isEgg || gMain.inBattle
      || InBattleFactory() || InSlateportBattleTent())
         return FALSE;
-    if (sMonSummaryScreen->mode != SUMMARY_MODE_BOX
-     && (sMonSummaryScreen->mode != SUMMARY_MODE_NORMAL
-      || sMonSummaryScreen->monList.mons != gParties[B_TRAINER_PLAYER]))
+    // The Move Relearner comes back in its own modes, and a boxed Pokemon's rename comes back in the
+    // normal mode with the box as the list.
+    if (sMonSummaryScreen->mode != SUMMARY_MODE_NORMAL && sMonSummaryScreen->mode != SUMMARY_MODE_BOX
+     && sMonSummaryScreen->mode != SUMMARY_MODE_RELEARNER_BATTLE && sMonSummaryScreen->mode != SUMMARY_MODE_RELEARNER_CONTEST)
+        return FALSE;
+    if (!sMonSummaryScreen->isBoxMon && sMonSummaryScreen->monList.mons != gParties[B_TRAINER_PLAYER])
         return FALSE;
 
     for (u32 id = 1; id <= RIBBON_TITLE_COUNT; id++)

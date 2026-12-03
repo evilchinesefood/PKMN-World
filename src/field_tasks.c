@@ -19,6 +19,7 @@
 #include "task.h"
 #include "constants/field_tasks.h"
 #include "constants/items.h"
+#include "constants/maps.h"
 #include "constants/songs.h"
 #include "constants/metatile_labels.h"
 
@@ -165,14 +166,34 @@ static void Task_RunPerStepCallback(u8 taskId)
 
 #define TIME_UPDATE_INTERVAL (1 << 12)
 
+extern const u8 GoldenrodCity_RadioTower_1F_EventScript_SetLotoTerminal[];
+
+// The Radio Tower lottery lamp is drawn from the daily flag on entry and when the counter or the
+// terminal is used. A day that turns over in the lobby clears the flag here, so redraw the lamp too.
+static void RefreshMapForNewDay(void)
+{
+    if (gSaveBlock1Ptr->location.mapGroup == MAP_GROUP(MAP_GOLDENROD_CITY_RADIO_TOWER_1F)
+     && gSaveBlock1Ptr->location.mapNum == MAP_NUM(MAP_GOLDENROD_CITY_RADIO_TOWER_1F))
+    {
+        RunScriptImmediately(GoldenrodCity_RadioTower_1F_EventScript_SetLotoTerminal);
+        CurrentMapDrawMetatileAt(20 + MAP_OFFSET, 9 + MAP_OFFSET);
+        CurrentMapDrawMetatileAt(20 + MAP_OFFSET, 10 + MAP_OFFSET);
+    }
+}
+
 static void RunTimeBasedEvents(s16 *data)
 {
+    u16 days;
+
     switch (tState)
     {
     case 0:
         if (gMain.vblankCounter1 & TIME_UPDATE_INTERVAL)
         {
+            days = VarGet(VAR_DAYS);
             DoTimeBasedEvents();
+            if (VarGet(VAR_DAYS) != days)
+                RefreshMapForNewDay();
             tState++;
         }
         break;

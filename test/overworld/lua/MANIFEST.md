@@ -5525,6 +5525,25 @@ Knobs: `PW_BUI_SEED=<n>` mash seed, `PW_BUI_ONLY=<text>` scenario filter.
 Not covered: recorded battle playback (the screen opens only from the player's own command prompt),
 link battles, the Lance tag battle, and a form change that alters maximum HP (none is reachable).
 
+### `BattleComboStress.lua`
+
+Stress pass 13, the fourth part of `BattleUiStress.lua` (`PW_BUI_PART = 4`): the battle features from #983 to
+#1006 in combinations the earlier parts do not play. `instant` turns the opposing HP percentage on and lets a
+wild Snorlax use Memento, Explosion and Self-Destruct, which empty the user's bar in one step instead of
+draining it; the box stays up through the rest of the move, and the percentage beside the empty bar must
+not still read 100% when the faint hides it (Refs #1055). Some move animations hide the boxes for a while, so the reading is taken from the last frame the box is
+up with the foe at 0 HP. `money` wins Roxanne's battle with an
+Amulet Coin held and Pay Day used on every knockout, with Mom saving and the wallet empty and her account
+9 short of its limit, with the wallet near 999,999, with the account at its limit, and with saving off and
+the wallet at its limit: the "sent home" line names the share or is absent, the account gains exactly the
+share, and the wallet gains the rest of the prize and all of Pay Day, capped. `bosssub` puts Roxanne's
+Pokemon behind a Substitute before the player's last Pokemon comes out, at Mid and at Instant text: her
+line slides her picture in over her Pokemon's sprite buffer, and the doll must keep the doll's picture and
+colours afterwards (Refs #1056: her Pokemon's own picture stood behind the Substitute until it broke or the
+screen was rebuilt), and a Battle Status round trip must draw the same doll. Her AI sometimes withdraws the
+doll's owner first; that battle is played out and the case repeated, at most four times.
+Knobs: `PW_BUI_SEED=<n>`, `PW_BUI_ONLY=<text>` (`instant`, `money`, `bosssub`).
+
 ### `FrontierBattleStatus.lua`
 
 Opens Battle Status with L at the first command prompt of a Battle Arena, Battle Palace and Battle

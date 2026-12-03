@@ -23,7 +23,8 @@ local here = (debug.getinfo(1, "S").source:sub(2)):match("^(.*[/\\])") or ""
 package.path = here .. "?.lua;" .. package.path
 local S = require("symbols")
 local PART = rawget(_G, "PW_BUI_PART") or 1
-local F = require("lib").new(S, PART == 3 and "BattleStatusFacts" or PART == 2 and "BattleItemBossStress" or "BattleUiStress")
+local F = require("lib").new(S, PART == 4 and "BattleComboStress" or PART == 3 and "BattleStatusFacts"
+  or PART == 2 and "BattleItemBossStress" or "BattleUiStress")
 
 local seed = tonumber(os.getenv("PW_BUI_SEED") or "1")
 local only = os.getenv("PW_BUI_ONLY")
@@ -2202,6 +2203,160 @@ local function sceneFacts()
   F.check("facts: Gyarados field returns", runAway())
 end
 
+-- ---------------------------------------------------------------- stress pass 13: combinations
+-- Memento, Explosion and Self-Destruct empty the user's bar in one step (INSTANT_HP_BAR_DROP) instead
+-- of draining it. The box stays up through the rest of the move until the faint hides it, so the
+-- opposing percentage beside the empty bar must read 0% by then, not the HP the foe had.
+local function boxVisible(b)
+  local hb = F.r8(S.gHealthboxSpriteIds + b)
+  local f = F.r8(S.gSprites + hb * S.Sprite.stride + S.Sprite.inUse)
+  return f & 1 ~= 0 and f & 4 == 0
+end
+local function sceneInstantDrop()
+  flag(FLAG_QOL_FOE_HP_PERCENT, true)
+  local cases = { { "memento", MV.MEMENTO }, { "explosion", MV.EXPLOSION }, { "self_destruct", 120 } }
+  for _, c in ipairs(cases) do
+    local tag = "instant " .. c[1]
+    clearParty(); createMon(SPC.BLISSEY, 100, { MV.SPLASH, MV.TACKLE, MV.SWIFT, MV.PROTECT }, 0)
+    if F.check(tag .. ": wild battle starts", startWild(SPC.SNORLAX, 30)) then
+      pacifyFoes(c[2]); setItem(1, 0)
+      local p100 = pctSum(1)
+      F.check(tag .. ": the foe starts on 100%", hp(1) == maxHp(1) and pctPixels(1) > 5)
+      local last, lastHp, seen, hidden, zeroFrames = nil, nil, false, false, 0
+      local watch = function()
+        if hidden then return end
+        if boxVisible(1) then
+          seen, last, lastHp = true, pctSum(1), hp(1)
+          if hp(1) == 0 then
+            zeroFrames = zeroFrames + 1
+            if zeroFrames == 40 then F.shot("instant_" .. c[1] .. "_empty_bar") end
+          end
+        elseif seen and hp(1) == 0 then hidden = true end -- some animations hide the boxes for a while
+      end
+      setMove(0, MV.SPLASH)
+      playTurn(watch)
+      F.L(string.format("  %s: last=%s hp=%s zeroFrames=%d p100=%08X %s", tag, last and string.format("%08X", last) or "nil",
+        tostring(lastHp), zeroFrames, p100, turnText():sub(1, 200)))
+      F.check(tag .. ": the box showed the empty bar before the faint", hidden and lastHp == 0 and zeroFrames > 0,
+        "hidden=" .. tostring(hidden) .. " hp=" .. tostring(lastHp))
+      F.check(tag .. ": the percentage beside the empty bar no longer reads 100%", last ~= nil and last ~= p100,
+        string.format("%08X vs %08X", last or 0, p100))
+      F.check(tag .. ": control returns", waitControl(8000) and not F.reportCrash(tag))
+    end
+  end
+  flag(FLAG_QOL_FOE_HP_PERCENT, false)
+end
+
+-- Mom's share of Roxanne's prize (#992) with an Amulet Coin held and Pay Day used on every knockout, at the
+-- wallet's and the account's limits. The share comes out of the prize only, never out of Pay Day, and the
+-- three lines must state what the wallet and the account actually gained.
+local FLAG_MOM_ON, VAR_MOM_LO, VAR_MOM_HI, ITEM_AMULET_COIN, MOVE_PAY_DAY = 0x626A, 0xA0E2, 0xA0E3, 466, 6
+local function key32() return F.r32(F.sb2() + S.SaveBlock2.encryptionKey) end
+local function wallet() return F.r32(F.sb1() + S.SaveBlock1.money) ~ key32() end
+local function setWallet(v) F.w32(F.sb1() + S.SaveBlock1.money, v ~ key32()) end
+local function regionVar(id) return F.sb3() + S.SaveBlock3.regionVars + (id - 0xA000) * 2 end
+local function momBalance() return F.r16(regionVar(VAR_MOM_LO)) | (F.r16(regionVar(VAR_MOM_HI)) << 16) end
+local function setMomBalance(v) F.w16(regionVar(VAR_MOM_LO), v & 0xFFFF); F.w16(regionVar(VAR_MOM_HI), v >> 16) end
+local function setScriptFlag(id, on)
+  runFieldScript({ on and 0x29 or 0x2A, id & 255, id >> 8, 0x02 }); F.idle(20)
+end
+local function johtoFlag(id) return (F.r8(F.sb3() + S.SaveBlock3.johtoFlags + ((id - 0x6000) // 8)) >> (id % 8)) & 1 == 1 end
+local function sceneMoney()
+  setOptions(3, 1)
+  local cases = {
+    { tag = "money empty_wallet_full_account", wallet = 0, mom = 999990, on = true },
+    { tag = "money full_wallet", wallet = 999000, mom = 0, on = true },
+    { tag = "money account_at_limit", wallet = 5000, mom = 999999, on = true },
+    { tag = "money saving_off_wallet_capped", wallet = 999999, mom = 1234, on = false },
+  }
+  for _, c in ipairs(cases) do
+    local tag = c.tag
+    clearParty(); createMon(SPC.MEW, 100, { MOVE_PAY_DAY, MV.SWIFT, MV.SPLASH, MV.PROTECT }, ITEM_AMULET_COIN)
+    setScriptFlag(FLAG_MOM_ON, c.on)
+    setWallet(c.wallet); setMomBalance(c.mom)
+    F.check(tag .. ": setup", johtoFlag(FLAG_MOM_ON) == c.on and wallet() == c.wallet and momBalance() == c.mom,
+      string.format("flag=%s wallet=%d mom=%d", tostring(johtoFlag(FLAG_MOM_ON)), wallet(), momBalance()))
+    if F.check(tag .. ": Roxanne's battle starts", startRoxanne(tag:gsub(" ", "_"))) then
+      local r = bossBattle(tag, function() foeUses(MV.TACKLE); foeOnOneHp(); return MOVE_PAY_DAY end)
+      afterWin(tag, r)
+      local prize = tonumber(r.text:match("You got (%d+) for winning") or "")
+      local home = tonumber(r.text:match("(%d+) of it was sent home") or "")
+      local picked = tonumber(r.text:match("You picked up (%d+)") or "")
+      F.L(string.format("  %s: prize=%s home=%s payday=%s wallet %d -> %d, account %d -> %d", tag, tostring(prize),
+        tostring(home), tostring(picked), c.wallet, wallet(), c.mom, momBalance()))
+      if F.check(tag .. ": the prize and Pay Day lines show", prize ~= nil and picked ~= nil) then
+        local share = c.on and math.min(prize * 25 // 100, 999999 - c.mom) or 0
+        F.check(tag .. ": the sent-home line names the share, or is absent when nothing went", (home or 0) == share
+          and (share > 0) == (home ~= nil), "share " .. share .. " line " .. tostring(home))
+        F.check(tag .. ": the account gained the share", momBalance() == c.mom + share, momBalance() .. " vs " .. (c.mom + share))
+        local want = math.min(999999, math.min(999999, c.wallet + prize - share) + picked)
+        F.check(tag .. ": the wallet gained the rest of the prize and all of Pay Day", wallet() == want, wallet() .. " vs " .. want)
+        F.check(tag .. ": the Amulet Coin doubled Pay Day", picked % 2 == 0 and picked >= 1000, tostring(picked))
+      end
+    end
+  end
+  setScriptFlag(FLAG_MOM_ON, false); setMomBalance(0); setWallet(3000)
+end
+
+-- Roxanne's line for the player's last Pokemon (#985) slides her picture in over her own Pokemon's sprite
+-- buffer and then restores it. With her Pokemon behind a Substitute the doll must stay a doll, in the doll's
+-- own colours, until the Substitute breaks. Then a Battle Status round trip, at Mid and at Instant text.
+local function behindSub(b)
+  local bd = F.r32(F.r32(S.gBattleSpritesDataPtr))
+  return (F.r16(bd + b * 4) >> 2) & 1 == 1
+end
+local function objPalette(n)
+  local t = {}
+  for i = 0, 15 do t[#t + 1] = string.format("%04X", F.r16(0x05000200 + n * 32 + i * 2)) end
+  return table.concat(t, "")
+end
+local function sceneBossSubstitute()
+  -- Text speed 3 is Instant, 1 is Mid.
+  for _, speed in ipairs({ 1, 3 }) do
+    local tag = speed == 3 and "bosssub instant" or "bosssub"
+    setOptions(speed, 1)
+    -- Her AI may switch the doll's owner out first, which takes the Substitute with it; that battle is
+    -- played to the end and the case is tried again.
+    for attempt = 1, 4 do
+    clearParty(); weakling(); createMon(SPC.MEW, 100, SWEEPER_MOVES, 0)
+    if F.check(tag .. ": Roxanne's battle starts", startRoxanne(tag:gsub(" ", "_"))) then
+      local palSub, palAfter, subAfter, statusPal, subBefore
+      local r = bossBattle(tag, function(n)
+        if n == 1 then foeUses(MV.SUBSTITUTE); return MV.SPLASH end
+        if n == 2 then
+          subBefore, palSub = behindSub(1), objPalette(1)
+          F.shot(tag:gsub(" ", "_") .. "_doll_before")
+          foeUses(MV.TACKLE); F.w16(mon(0) + BP.hp, 1)
+          return MV.SPLASH
+        end
+        if n == 3 then
+          subAfter, palAfter = behindSub(1), objPalette(1)
+          F.shot(tag:gsub(" ", "_") .. "_doll_after_line")
+          tour(tag .. " status", { cards = 0 })
+          statusPal = objPalette(1)
+        end
+        foeUses(MV.TACKLE); foeOnOneHp()
+        return MV.SWIFT
+      end)
+      F.L(string.format("  %s: sub %s -> %s pal %s -> %s (after Battle Status %s)", tag, tostring(subBefore), tostring(subAfter),
+        tostring(palSub), tostring(palAfter), tostring(statusPal)))
+      local switched = not (subBefore and subAfter)
+      if switched and attempt < 4 then
+        F.L("  " .. tag .. ": the doll's owner left the field, attempt " .. attempt .. " is played out and repeated")
+        waitControl(8000)
+      else
+      F.check(tag .. ": her Pokemon was behind a Substitute when the player's last Pokemon came out", subBefore == true and subAfter == true)
+      F.check(tag .. ": the line for the player's last Pokemon showed", countText(r, MINE) == 1, "seen " .. countText(r, MINE))
+      F.check(tag .. ": the doll keeps the doll's colours after her line", palSub ~= nil and palSub == palAfter)
+      F.check(tag .. ": a Battle Status round trip draws the same doll colours", statusPal == palSub)
+      afterWin(tag, r)
+      break
+      end
+    end
+    end
+  end
+  setOptions(3, 1)
+end
 
 F.run(function()
   if not F.boot(100) then F.check("boot", false); F.finish(); return end
@@ -2242,5 +2397,9 @@ F.run(function()
   if want("cloud") then sceneCloud() end
   if want("toxic") then sceneToxic() end
   if want("facts") then sceneFacts() end
+  part = 4
+  if want("instant") then sceneInstantDrop() end
+  if want("money") then sceneMoney() end
+  if want("bosssub") then sceneBossSubstitute() end
   F.finish()
 end)

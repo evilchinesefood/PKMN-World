@@ -1312,6 +1312,23 @@ EventScript_AfterWhiteOutHeal::
 	releaseall
 	end
 
+@ Johto's own. The beginner POTIONS advice is keyed on the first gym of the region the player is
+@ in: Hoenn asks about Roxanne above and Kanto asks about Brock in EventScript_AfterWhiteOutHeal_Frlg,
+@ so Johto asks about Falkner. Sharing Hoenn's script told a Johto-only player to go buy POTIONS at
+@ every whiteout right through the Elite Four, and let a Hoenn veteran skip the advice on their
+@ first steps out of New Bark.
+EventScript_AfterWhiteOutHeal_Johto::
+	lockall
+	msgbox gText_FirstShouldRestoreMonsHealth
+	call EventScript_PkmnCenterNurse_TakeAndHealPkmn
+	call_if_unset FLAG_DEFEATED_VIOLET_GYM, EventScript_AfterWhiteOutHealMsgPreFirstBoss
+	call_if_set FLAG_DEFEATED_VIOLET_GYM, EventScript_AfterWhiteOutHealMsg
+	applymovement VAR_LAST_TALKED, Movement_PkmnCenterNurse_Bow
+	waitmovement 0
+	fadedefaultbgm
+	releaseall
+	end
+
 EventScript_AfterWhiteOutHealMsgPreFirstBoss::
 	msgbox gText_MonsHealedShouldBuyPotions
 	return

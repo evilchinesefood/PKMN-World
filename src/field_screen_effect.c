@@ -1478,6 +1478,11 @@ static void Task_RushInjuredPokemonToCenter(u8 taskId)
             {
                 ScriptContext_SetupScript(EventScript_AfterWhiteOutHeal_Frlg);
             }
+            else if (GetCurrentRegion() == REGION_JOHTO)
+            {
+                // Each region's whiteout advice asks about its OWN first gym.
+                ScriptContext_SetupScript(EventScript_AfterWhiteOutHeal_Johto);
+            }
             else
             {
                 ScriptContext_SetupScript(EventScript_AfterWhiteOutHeal);

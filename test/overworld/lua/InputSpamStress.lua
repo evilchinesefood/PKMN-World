@@ -717,5 +717,52 @@ F.run(function()
   F.dbg(); F.sel(2); F.sel(2); F.bOut(4)
   toHub()
 
+  -- Pass 14 (p14_): two transitions the battery above never mashed.
+
+  -- The Sky Charm's overworld free flight: Select takes off, the mash rides the takeoff, the
+  -- flight itself and whatever landings it asks for, and Select lands at the end. The player must
+  -- come back down -- a mash that leaves sFlightActive set hands back a field where the avatar is
+  -- airborne at ELEVATION_TRANSITION and the next step walks onto water.
+  scenario("p14_sky charm flight mash", function()
+    if not warpMap(0, 0, 0, "petalburg_skycharm") then return "skip", 0 end
+    addItem(891, 1)
+    F.w16(F.sb1() + S.SaveBlock1.registeredItem, 891)
+    F.press("Select", 2)
+    local airborne = false
+    for _ = 1, 200 do
+      if F.r8(S.sFlightActive) ~= 0 then airborne = true; break end
+      F.press("A", 2); F.idle(8)
+    end
+    F.check("p14_sky charm flight mash: Select took off", airborne, state())
+    if not airborne then return "skip", 0 end
+    local result, at = mash("p14_skycharm", 2400, { A = 30, B = 20, Start = 6, Select = 25, L = 6, R = 6, dir = 70 })
+    if result == "crash" then return result, at end
+    -- Land deliberately if the mash left the player in the air, then say so.
+    local stillFlying = F.r8(S.sFlightActive) ~= 0
+    for _ = 1, 60 do
+      if F.r8(S.sFlightActive) == 0 then break end
+      F.press("Select", 2); F.idle(20)
+      for _ = 1, 6 do F.press("A", 2); F.idle(10) end
+      F.press("Up", 2); F.idle(20)
+    end
+    F.L(string.format("  p14_skycharm: left the mash airborne=%s now=%s at %d/%d",
+      tostring(stillFlying), tostring(F.r8(S.sFlightActive) ~= 0), F.grp(), F.mapn()))
+    F.check("p14_sky charm flight mash: the player is back on the ground", F.r8(S.sFlightActive) == 0, state())
+    return result, at
+  end)
+  toHub()
+
+  -- A World Transit departure: the hub attendant's team pick, arrival pick and confirm, and the
+  -- crossing itself, all under the mash. The gate boxes the party on the way through, so the
+  -- party is counted before and after and setup() refills it.
+  scenario("p14_world transit departure mash", function()
+    if not F.route({ { 16, 4 }, { 21, 4 }, { 21, 3 } }, "transit") then return "skip", 0 end
+    F.face("Up")
+    local result, at = mash("p14_transit", 3000, { A = 40, B = 20, Start = 4, Select = 4, dir = 45 })
+    F.L(string.format("  p14_transit: ended at %d/%d party=%d", F.grp(), F.mapn(), F.r8(S.gPartiesCount)))
+    return result, at
+  end)
+  toHub()
+
   F.finish()
 end)

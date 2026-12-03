@@ -257,6 +257,8 @@ is clean; keep it that way.
 | [`TownMapScreenStress.lua`](#townmapscreenstresslua) | fresh new game | The TOWN MAP key item's screen in the Hub, Hoenn, Johto, Kanto and the Sevii Islands: the right region map, every one of the 28x15 cells swept for a map section from another region, all four corners, the title window per region, a button mash and the heap. |
 | [`PokenavCityZoomKey.lua`](#pokenavcityzoomkeylua) | fresh new game | The zoomed PokeNav map's city panel in Hoenn, Johto, Kanto and Sevii: the animated city-map key may only be on screen when a city picture is actually drawn behind it. |
 | [`ResetTransitStress.lua`](#resettransitstresslua) | fresh new game | Save then soft reset inside a transition, under a seeded button mash: Escape Rope, Dig, Teleport, a door warp, a stair warp, a wild battle's opening, and each of the hub attendants' crossings to Kanto, Johto and Hoenn; the post-league save in all three regions; a reset at three points of the Johto and Kanto Hall of Fame, holding the chord through the induction's own save; a whiteout's respawn; and the Johto league badge gate across a reset. |
+| [`LeagueLossRetry.lua`](#leaguelossretrylua) | fresh new game | Losing the real champion battle in each region: where the whiteout lands, the heal, the money charged against the region's own badges, the Elite Four reset, the first member having to be refought, and a champion rematch won through to the Hall of Fame. |
+| [`WhiteoutAdvice.lua`](#whiteoutadvicelua) | fresh new game | The nurse's post-whiteout advice follows the region the player is in: the beginner POTIONS line appears only before that region's first gym, read out of `gStringVar4` in Hoenn, Kanto and Johto. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -1826,6 +1828,16 @@ Button Mode to L=A, where L is A on the command menu (the opener's L picked FIGH
 set Button Mode to Normal before the battle and put the player's mode back after it, and the
 opener's A presses skip a frame where the command menu is already up. **108/108** at base 20261203
 with Fast text and as the girl, and at the default base (opened 4 and 6, 12 and 6, 9 and 8).
+
+Two transitions the battery had never mashed (stress pass 14, scenario names prefixed `p14_`).
+`p14_sky charm flight mash` registers the Sky Charm to Select in Petalburg, waits for
+`sFlightActive`, then mashes every button including Select for 2,400 frames in overworld free
+flight and forces a landing, checking `sFlightActive` is back to zero with control on the field: a
+mashed Select mid-flight must not leave the player airborne or on an unlandable tile.
+`p14_world transit departure mash` walks the real Hub departure tile and mashes A, B, Start, Select
+and the D-pad through the crossing, checking the party survives and control returns. Run them alone
+with `PW_SPAM_ONLY=p14_`. No defect found: **9/9** on `fee167dd`.
+
 ### `OakPokeBallsFullPocket.lua`
 
 Oak's five POKé BALLS when the 16-slot POKé BALLS pocket is full. A player who starts Kanto after
@@ -6403,3 +6415,50 @@ the side exits to Route 28 and Route 26 North.
 
 No defect found: **204/204** on `2bf503af`, holding across seeds 141414, 20261203 and 777.
 `PW_RESET_SEED=<n>` reseeds the mash (default 141414), `PW_RESET_ONLY=<substring>` runs one case.
+### `LeagueLossRetry.lua`
+
+Stress pass 14: losing to each champion, then going back through the Elite Four. Each region is
+armed one step short of its champion (Hoenn `VAR_ELITE_4_STATE` 4 with the four member flags, Kanto
+`VAR_MAP_SCENE_POKEMON_LEAGUE` 4 with Lorelei through Lance, Johto `VAR_LEAGUE_STATE` 5), all eight
+of that region's badges set, the party cut to one level-5 Magikarp, the wallet at 300,000 and Money
+Loss at 1x. The player then walks the plateau Pokemon Center so its `setrespawn` is the live one,
+enters the champion's room and loses the real battle the real trigger starts. Checks per region:
+the whiteout lands in that region's plateau Center with control (Hoenn 16/10, Kanto 47/0, Johto
+99/4), every party slot is back to full HP, the charge is exactly `sWhiteOutBadgeMoney[8] * 5` and
+the message prints that same figure, the Elite Four progress is back to zero (Hoenn state 0 and no
+member flags, Kanto scene 0 and no member flags, Johto `VAR_LEAGUE_STATE` 1), the champion flag is
+still unset, and the field is walkable. It then re-approaches the first member's room and proves a
+real trainer battle starts again, so the run has to be replayed rather than resumed. Last, one
+champion rematch is played to a win and through the Hall of Fame; the Hall of Fame saves and soft
+resets, so that leg runs once at the end rather than inside the per-region loop.
+
+Two harness notes. `gBattlersCount`, `gBattleTypeFlags` and `gBattleOutcome` all keep the previous
+battle's values while the player walks around, and a warp drops the overworld callback too, so
+neither "battlers > 0" nor "not in the overworld" shows that a battle started; the suite waits for
+`BattleMainCB2` to be the main callback. And the driver sets Battle Style SET (`optionsU16` bit 9):
+under the default Shift the champion asks "is about to send out X. Will you switch?" between every
+Pokemon, and a pure-A driver answers YES and strands in the party screen. The rematch also holds
+each opponent at 1 HP and tops the player up, so the win does not depend on the mash. No defect
+found: **67/67** on `fee167dd`.
+
+### `WhiteoutAdvice.lua`
+
+Stress pass 14. Emerald's whiteout heal ends with one of two messages: the beginner version, which
+tells the player to buy POTIONS at the POKeMON MART, and the short version, which does not. Which
+one plays is keyed on the FIRST GYM OF THE REGION THE PLAYER IS IN: pokeemerald asks about
+`FLAG_DEFEATED_RUSTBORO_GYM` and pokefirered about `FLAG_DEFEATED_BROCK`, and this game keeps both,
+dispatching on `GetCurrentRegion()` in `FieldCB_ReturnToFieldNoScriptCheckMusic`'s whiteout arm.
+Johto had no script of its own and fell through to Hoenn's, so a Johto-only player was told to go
+buy POTIONS at every whiteout right through the Elite Four, and a Hoenn veteran taking their first
+steps out of New Bark was given the veteran's short message instead.
+
+Seven cases, each warping to a region Pokemon Center so its `ON_TRANSITION` `setrespawn` is live,
+clearing all three first-gym flags and setting at most one, losing a debug battle, and reading
+every distinct page the nurse prints out of `gStringVar4` while the real heal script runs
+(`ShowFieldMessage` expands a field msgbox into `gStringVar4` before printing it, so the page can be
+read whole even at Instant text). Hoenn before and after Roxanne and Kanto before and after Brock
+are the controls. The two Johto cases are the bug: after Falkner the beginner line was still given,
+and after Roxanne alone it was withheld. The fix adds `EventScript_AfterWhiteOutHeal_Johto`, keyed
+on `FLAG_DEFEATED_VIOLET_GYM`, and a `REGION_JOHTO` arm beside the existing `REGION_KANTO` one.
+Measured **43/43** fixed and **41/43** before, on `fee167dd` and `ae69ce45`.
+`PW_WA_ONLY=<text>` runs only matching cases.

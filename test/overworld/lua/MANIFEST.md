@@ -602,6 +602,13 @@ used up, a second talk starts no battle and adds nothing, and with one slot free
 over exactly one Lemonade and a further talk none. The pockets are filled by setup writes; every
 talk, answer and battle is real input.
 
+Stress pass 13 added the day's Berry: the Berries pocket is full and only one of Wade's four Berries
+has room, in its own stack, each of the four in turn. He says "I'll hold on to it until you make
+room" for a Berry with no room, so further talks that day must not hand over another one, and
+exactly one of the four rounds finds room for the day's Berry. He used to roll a new Berry on every
+talk, so talking again until the roll hit the Berry with room got one without making room:
+**75/78** on the parent ROM, **102/102** with the fix (Refs #1061).
+
 ### `AzaleaGymRide.lua`
 
 Issue #89: Azalea Gym Ariados ride carriers. Templates must be `OBJ_EVENT_GFX_SPECIES(ARIADOS)`,
@@ -5518,6 +5525,22 @@ a turn, and compares them with the row text read from the ROM (Refs #1041: "halv
 1/16 and 1/8 for 1/8 and 1/4). `sub` and `toxic` also mash the screen open and shut six times with the new
 row up and compare sprites, sheets, palettes, heap and music.
 Knob: `PW_BUI_ONLY=<text>` scenario filter (`brick`, `sub`, `cloud`, `toxic`, `facts`).
+
+### `BattleHpSyncStress.lua`
+
+Stress pass 13, the sixth part of `BattleUiStress.lua` (`PW_BUI_PART = 6`, scenario `hpsync`): moves that
+change HP without a damage step, and whether the box still shows the real HP. The opposing HP percentage
+is on, the player has a level 100 Blissey (Gengar for Curse) and a Chansey, and the foe is a wild Snorlax
+(Gengar). For a move that faints its user (Final Gambit from either side, the player's Misty Explosion,
+Healing Wish and Lunar Dance, and the player's Pokemon taken down by a foe's Destiny Bond) every frame
+the box is up with the user at 0 HP must show neither the full bar nor the full-HP numbers or
+percentage. For a move the user survives (Mind Blown, Steel Beam, Pain Split, Curse, Belly Drum,
+Substitute, Clangorous Soul, Fillet Away and Struggle, each from both sides) the HP must change, and
+both boxes, bar and numbers or percentage, must match what a Battle Status round trip redraws from the
+real HP. Final Gambit set the user's HP to 0 before a passive bar update that asked for no loss, so the
+numbers read 650/650 and the percentage 100% for 68 frames before the faint (Refs #1060): **152/156** on
+the parent ROM, **156/156** with the fix. The foe's instant drops (Memento, Explosion) are `BattleComboStress.lua`'s.
+Knobs: `PW_BUI_SEED=<n>`, `PW_BUI_ONLY=hpsync`.
 
 ### `BattleItemBossStress.lua`
 

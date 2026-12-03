@@ -965,7 +965,6 @@ BattleScript_EffectInstruct::
 	jumptocalledmove TRUE
 
 BattleScript_FinalGambit::
-	setatkhptozero
 	healthbarupdate BS_ATTACKER, PASSIVE_HP_UPDATE
 	datahpupdate BS_ATTACKER, PASSIVE_HP_UPDATE
 	tryfaintmon BS_ATTACKER

@@ -7,5 +7,6 @@ void InitTimeBasedEvents(void);
 void DoTimeBasedEvents(void);
 void FormChangeTimeUpdate();
 void UpdateDailySeed(void);
+u16 GetWadeBerryOfTheDay(void);
 
 #endif // GUARD_CLOCK_H

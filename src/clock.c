@@ -43,6 +43,13 @@ void UpdateDailySeed(void)
     gSaveBlock1Ptr->dailySeed = Random32();
 }
 
+// Wade (Route 31) finds one Berry a day. It comes from the day's seed, so the Berry a full Bag leaves
+// with him is the one every later talk that day offers, until the day changes with his daily flag.
+u16 GetWadeBerryOfTheDay(void)
+{
+    return gSaveBlock1Ptr->dailySeed % 4;
+}
+
 static void UpdatePerDay(struct Time *localTime)
 {
     u16 *days = GetVarPointer(VAR_DAYS);

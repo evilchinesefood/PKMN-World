@@ -17,11 +17,13 @@
 --
 -- The scenarios from items1 on (item icons, the boss line, more of the HP percentage and Battle Status)
 -- run as BattleItemBossStress.lua, which sets PW_BUI_PART = 2 and runs this file.
+-- The scenarios from brick on (what the Battle Status rows say against what the battle does) run as
+-- BattleStatusFacts.lua, which sets PW_BUI_PART = 3.
 local here = (debug.getinfo(1, "S").source:sub(2)):match("^(.*[/\\])") or ""
 package.path = here .. "?.lua;" .. package.path
 local S = require("symbols")
 local PART = rawget(_G, "PW_BUI_PART") or 1
-local F = require("lib").new(S, PART == 2 and "BattleItemBossStress" or "BattleUiStress")
+local F = require("lib").new(S, PART == 3 and "BattleStatusFacts" or PART == 2 and "BattleItemBossStress" or "BattleUiStress")
 
 local seed = tonumber(os.getenv("PW_BUI_SEED") or "1")
 local only = os.getenv("PW_BUI_ONLY")
@@ -1842,6 +1844,363 @@ local function sceneSafari()
 end
 
 
+-- ---------------------------------------------------------------- what Battle Status says (part 3)
+-- Refs #1024, #1028, #1030, #1034, #1041. Every state is built with real moves from both sides and
+-- read off the effects list and the description box of the opened card.
+local X = { BRICK_BREAK = 280, TOXIC = 92, POISON_POWDER = 77, REFRESH = 287, THUNDERBOLT = 85, FLAMETHROWER = 53,
+  DOUBLE_EDGE = 38,
+  RAYQUAZA = 384, GOLDUCK = 55, CLOUD_NINE = 13, AIR_LOCK = 76 }
+local function sideStatus(side) return F.r32(S.gSideStatuses + 4 * side) end
+local function ability(b) return F.r16(mon(b) + ABILITY_OFF) end
+local function status1(b) return F.r32(mon(b) + BP.status1) end
+-- How many rows the effects list drew. Row n is printed 12 pixels below row n - 1.
+local function rowsDrawn()
+  local n = 0
+  for r = 0, 5 do
+    if effectsInk(10, 103, ROW0_Y0 + 12 * r + 2, ROW0_Y0 + 12 * r + 9) then n = n + 1 end
+  end
+  return n
+end
+-- A sum over the description box's pixels (the window at tile 17, 12): equal text draws equal sums.
+local function descSum()
+  for w = 0, 31 do
+    local a = S.gWindows + w * S.Window.stride
+    local data = F.r32(a + S.Window.tileData)
+    if data ~= 0 and F.r8(a + S.Window.tilemapLeft) == 17 and F.r8(a + S.Window.tilemapTop) == 12 and F.r8(a + S.Window.bg) == 0 then
+      local sum, ink = 0, 0
+      for i = 0, F.r8(a + S.Window.width) * F.r8(a + S.Window.height) * 8 - 1 do
+        local v = F.r32(data + 4 * i)
+        if v ~= 0 then ink = ink + 1 end
+        sum = (sum * 31 + v) % 0x7FFFFFFF
+      end
+      return sum, ink
+    end
+  end
+  return -1, 0
+end
+-- Opens Battle Status on the foe's card (the first one) or, after `steps` presses of R, another
+-- one, and returns the rows drawn and the description sum. `down` moves the row cursor first.
+local function card(tag, steps, down)
+  if not F.check(tag .. ": Battle Status opens", openInfo(tag)) then return -1, -1 end
+  infoKey("A"); waitInput()
+  for _ = 1, steps or 0 do infoKey("R"); waitInput() end
+  for _ = 1, down or 0 do infoKey("Down", 12) end
+  F.idle(10)
+  local n, d = rowsDrawn(), descSum()
+  F.shot(tag)
+  infoKey("B"); waitInput()
+  F.check(tag .. ": B returns to the command menu", closeInfo(tag))
+  return n, d
+end
+local OWN = 1
+local function romText(addr)
+  local t, i = {}, 0
+  while i < 400 do
+    local b = F.r8(addr + i)
+    if b == 255 then break end
+    if b == 0xFD then t[#t + 1] = "{}"; i = i + 1
+    elseif b >= 161 and b <= 170 then t[#t + 1] = string.char(48 + b - 161)
+    elseif b >= 187 and b <= 212 then t[#t + 1] = string.char(65 + b - 187)
+    elseif b >= 213 and b <= 238 then t[#t + 1] = string.char(97 + b - 213)
+    elseif b == 0xBA then t[#t + 1] = "/" elseif b == 0xAE then t[#t + 1] = "-"
+    elseif b == 0xB8 then t[#t + 1] = "," elseif b == 0xAD then t[#t + 1] = "."
+    elseif b == 0x5B then t[#t + 1] = "%" elseif b == 0xB4 then t[#t + 1] = "'"
+    elseif b == 0x1B then t[#t + 1] = "e"
+    else t[#t + 1] = " " end
+    i = i + 1
+  end
+  return table.concat(t)
+end
+-- The description the screen prints under the row with this name (sBattleInfoEffects, src/battle_info.c).
+local function infoText(name)
+  for i = 0, S.sBattleInfoEffects_size // 8 - 1 do
+    local n = F.r32(S.sBattleInfoEffects + 8 * i)
+    if n ~= 0 and romText(n) == name then return romText(F.r32(S.sBattleInfoEffects + 8 * i + 4)) end
+  end
+  return ""
+end
+local function healAll()
+  for b = 0, F.r8(S.gBattlersCount) - 1 do
+    if hp(b) > 0 then F.w16(mon(b) + BP.hp, maxHp(b)); F.w32(mon(b) + BP.status1, 0) end
+  end
+end
+-- One turn: the player uses `move` and the foe `foeMove`, or Splash.
+local function turn(tag, move, foeMove)
+  healAll(); pacifyFoes(foeMove or MV.SPLASH)
+  local ok = useMove(move)
+  F.L(string.format("  %s: %s", tag, turnText():sub(1, 400)))
+  return ok
+end
+
+-- #1024: a broken screen leaves the list at once, on either side, and is not announced again.
+local function sceneBrick()
+  clearParty(); createMon(SPC.MEW, 100, { 33, 45, 14, 150 }, IT.LIGHT_CLAY)
+  if not F.check("brick: wild battle starts", startWild(SPC.SNORLAX, 100)) then return end
+  turn("brick lead-in", MV.SPLASH)
+  turn("brick reflect", MV.REFLECT)
+  F.check("brick: Reflect is up on the player's side", sideStatus(0) & 1 ~= 0, string.format("%08X", sideStatus(0)))
+  local n = card("brick_reflect", OWN)
+  F.check("brick: the player's Reflect has its row (Light Clay, 7/8)", n == 1, "rows=" .. n)
+  turn("brick light screen", MV.LIGHT_SCREEN)
+  n = card("brick_two_screens", OWN)
+  F.check("brick: Reflect and Light Screen have a row each", n == 2, "rows=" .. n)
+  turn("brick break", MV.SPLASH, X.BRICK_BREAK)
+  F.check("brick: the foe's Brick Break broke the screens", turnText():find("wore off", 1, true) ~= nil and sideStatus(0) & 3 == 0,
+    string.format("side=%08X", sideStatus(0)))
+  n = card("brick_broken", OWN)
+  F.check("brick: both rows leave the player's list when the screens break (Refs #1024)", n == 0, "rows=" .. n)
+  -- The screens are gone. Nothing may wear off a second time while their old turn counts run out.
+  local again = 0
+  for t = 1, 7 do
+    turn("brick after " .. t, MV.SPLASH)
+    if turnText():find("wore off", 1, true) then again = again + 1 end
+  end
+  F.check("brick: a broken screen does not wear off a second time", again == 0, "messages=" .. again)
+  -- The foe's side, then Aurora Veil on the player's.
+  turn("brick foe reflect", MV.SPLASH, MV.REFLECT)
+  F.check("brick: Reflect is up on the foe's side", sideStatus(1) & 1 ~= 0, string.format("%08X", sideStatus(1)))
+  n = card("brick_foe_reflect")
+  F.check("brick: the foe's Reflect has its row", n == 1, "rows=" .. n)
+  turn("brick own break", X.BRICK_BREAK)
+  n = card("brick_foe_broken")
+  F.check("brick: the row leaves the foe's list when the player breaks it", sideStatus(1) & 1 == 0 and n == 0,
+    string.format("rows=%d side=%08X", n, sideStatus(1)))
+  turn("brick snow", MV.SNOWSCAPE)
+  turn("brick veil", MV.AURORA_VEIL)
+  n = card("brick_veil", OWN)
+  F.check("brick: snow and Aurora Veil have a row each", sideStatus(0) & 32 ~= 0 and n == 2, string.format("rows=%d side=%08X", n, sideStatus(0)))
+  turn("brick veil break", MV.SPLASH, X.BRICK_BREAK)
+  n = card("brick_veil_broken", OWN)
+  F.check("brick: Aurora Veil leaves the list when it breaks", sideStatus(0) & 32 == 0 and n == 1,
+    string.format("rows=%d side=%08X", n, sideStatus(0)))
+  F.check("brick: field returns", runAway())
+end
+
+-- #1028: an intact substitute is a row on its owner's card and nowhere else.
+local function sceneSub()
+  clearParty(); createMon(SPC.MEW, 100, { 33, 45, 14, 150 }, 0); createMon(SPC.SNORLAX, 100, { 150, 33, 45, 39 }, 0)
+  if not F.check("sub: wild battle starts", startWild(SPC.SNORLAX, 100)) then return end
+  turn("sub lead-in", MV.SPLASH)
+  local n = card("sub_none", OWN)
+  F.check("sub: an empty list before the substitute", n == 0, "rows=" .. n)
+  turn("sub made", MV.SUBSTITUTE)
+  F.check("sub: the substitute was made", turnText():find("substitute", 1, true) ~= nil)
+  n = card("sub_own", OWN)
+  F.check("sub: the player's substitute has a row (Refs #1028)", n == 1, "rows=" .. n)
+  n = card("sub_own_foe_card")
+  F.check("sub: the foe's card does not list it", n == 0, "rows=" .. n)
+  turn("sub broken", MV.SPLASH, X.DOUBLE_EDGE)
+  F.check("sub: the foe's Double-Edge broke it", turnText():find("faded", 1, true) ~= nil)
+  n = card("sub_broken", OWN)
+  F.check("sub: the row leaves when the substitute breaks", n == 0, "rows=" .. n)
+  turn("sub remade", MV.SUBSTITUTE)
+  n = card("sub_remade", OWN)
+  F.check("sub: a second substitute has its row", n == 1, "rows=" .. n)
+  turn("sub switched", MV.U_TURN)
+  n = card("sub_switched", OWN)
+  F.check("sub: the row is gone for the Pokemon that switched in", F.r16(mon(0)) == SPC.SNORLAX and n == 0,
+    string.format("rows=%d species=%d", n, F.r16(mon(0))))
+  turn("sub foe", MV.SPLASH, MV.SUBSTITUTE)
+  n = card("sub_foe")
+  F.check("sub: the foe's substitute has a row on the foe's card", n == 1, "rows=" .. n)
+  n = card("sub_foe_own_card", OWN)
+  F.check("sub: and none on the player's", n == 0, "rows=" .. n)
+  F.check("sub: field returns", runAway())
+
+  clearParty(); createMon(SPC.MEW, 100, { 33, 45, 14, 150 }, 0); createMon(SPC.SNORLAX, 100, { 150, 33, 45, 39 }, 0)
+  if not F.check("sub: wild double starts", startWild(SPC.CHANSEY, 30, SPC.PIDGEY, 30)) then return end
+  turn("sub double lead-in", MV.SPLASH)
+  turn("sub double made", MV.SUBSTITUTE)
+  local rows, total = {}, 0
+  for c = 0, 3 do rows[c + 1] = card("sub_double_card" .. c, c); total = total + rows[c + 1] end
+  F.check("sub: in a double battle one card of four lists the substitute", total == 1, "rows per card: " .. table.concat(rows, ","))
+  F.check("sub: double field returns", runAway())
+end
+
+-- #1030: Cloud Nine and Air Lock keep the weather's row and say that it does nothing.
+local function sceneCloud()
+  clearParty(); createMon(SPC.MEW, 100, { 33, 45, 14, 150 }, 0); createMon(X.RAYQUAZA, 100, { 150, 33, 45, 39 }, 0)
+  if not F.check("cloud: wild battle starts", startWild(SPC.SNORLAX, 100)) then return end
+  turn("cloud lead-in", MV.SPLASH)
+  turn("cloud rain", MV.RAIN_DANCE)
+  local n, rain = card("cloud_rain", OWN)
+  F.check("cloud: rain has its row", n == 1, "rows=" .. n)
+  turn("cloud air lock in", MV.BATON_PASS)
+  F.check("cloud: Rayquaza came in with Air Lock", ability(0) == X.AIR_LOCK, "ability=" .. ability(0))
+  local quiet
+  n, quiet = card("cloud_air_lock", OWN)
+  F.check("cloud: the rain keeps its row under Air Lock", n == 1, "rows=" .. n)
+  F.check("cloud: the row's text changes while Air Lock holds the rain back (Refs #1030)", quiet ~= rain,
+    "rain=" .. rain .. " air lock=" .. quiet)
+  local nf, quietFoe = card("cloud_air_lock_foe_card")
+  F.check("cloud: the foe's card says the same", nf == 1 and quietFoe == quiet, "rows=" .. nf .. " sum=" .. quietFoe)
+  turn("cloud air lock out", MV.BATON_PASS)
+  local back
+  n, back = card("cloud_rain_back", OWN)
+  F.check("cloud: the rain's own text returns when Rayquaza leaves", ability(0) ~= X.AIR_LOCK and n == 1 and back == rain,
+    string.format("rows=%d rain=%d now=%d ability=%d", n, rain, back, ability(0)))
+  F.check("cloud: field returns", runAway())
+
+  -- A wild Golduck has Damp or Cloud Nine. Meet one until it has Cloud Nine.
+  local found = false
+  for try = 1, 8 do
+    clearParty(); createMon(SPC.MEW, 100, { 33, 45, 14, 150 }, 0)
+    if not F.check("cloud: wild Golduck " .. try .. " starts", startWild(X.GOLDUCK, 50)) then return end
+    if ability(1) == X.CLOUD_NINE then found = true; break end
+    if not runAway() then break end
+  end
+  if F.check("cloud: met a Golduck with Cloud Nine", found) then
+    turn("golduck lead-in", MV.SPLASH)
+    turn("golduck rain", MV.RAIN_DANCE)
+    local g
+    n, g = card("cloud_golduck")
+    F.check("cloud: the rain keeps its row under Cloud Nine", n == 1, "rows=" .. n)
+    F.check("cloud: and reads as it does under Air Lock", g == quiet and g ~= rain, string.format("rain=%d air lock=%d cloud nine=%d", rain, quiet, g))
+    F.check("cloud: Golduck field returns", runAway())
+  end
+
+  clearParty(); createMon(SPC.MEW, 100, { 33, 45, 14, 150 }, 0); createMon(SPC.SNORLAX, 100, { 150, 33, 45, 39 }, 0)
+  createMon(X.RAYQUAZA, 100, { 150, 33, 45, 39 }, 0)
+  if not F.check("cloud: wild double starts", startWild(SPC.CHANSEY, 30, SPC.PIDGEY, 30)) then return end
+  turn("cloud double lead-in", MV.SPLASH)
+  turn("cloud double rain", MV.RAIN_DANCE)
+  local d
+  n, d = card("cloud_double_rain")
+  F.check("cloud: rain reads the same in a double battle", n == 1 and d == rain, "rows=" .. n .. " sum=" .. d)
+  turn("cloud double air lock in", MV.BATON_PASS)
+  local okAll, sums = true, {}
+  for c = 0, 3 do
+    n, d = card("cloud_double_air_lock" .. c, c)
+    sums[#sums + 1] = d
+    if n ~= 1 or d ~= quiet then okAll = false end
+  end
+  F.check("cloud: all four cards show the rain held back", ability(0) == X.AIR_LOCK and okAll,
+    "ability=" .. ability(0) .. " sums " .. table.concat(sums, ",") .. " want " .. quiet)
+  turn("cloud double air lock out", MV.BATON_PASS)
+  n, d = card("cloud_double_back")
+  F.check("cloud: and the rain's own text once Rayquaza has left", ability(0) ~= X.AIR_LOCK and ability(2) ~= X.AIR_LOCK and n == 1 and d == rain,
+    string.format("rows=%d sum=%d abilities=%d,%d", n, d, ability(0), ability(2)))
+  F.check("cloud: double field returns", runAway())
+end
+
+-- #1034: bad poison has a row, ordinary poison does not, and curing it removes the row.
+local function sceneToxic()
+  clearParty(); createMon(SPC.MEW, 100, { 33, 45, 14, 150 }, 0)
+  if not F.check("toxic: wild battle starts", startWild(SPC.CHANSEY, 100)) then return end
+  turn("toxic lead-in", MV.SPLASH)
+  -- Poisons battler `b` with the move, again if it misses.
+  local function poison(b, move, bit)
+    for t = 1, 6 do
+      F.w32(mon(b) + BP.status1, 0)
+      pacifyFoes(b == 0 and move or MV.SPLASH)
+      local ok = useMove(b == 1 and move or MV.SPLASH)
+      F.L(string.format("  toxic %d: %s", t, turnText():sub(1, 300)))
+      if not ok then return false end
+      if status1(b) & bit ~= 0 then return true end
+    end
+    return false
+  end
+  F.check("toxic: Toxic badly poisons the foe", poison(1, X.TOXIC, 128), string.format("status=%08X", status1(1)))
+  local n = card("toxic_foe")
+  F.check("toxic: the badly poisoned foe has a row saying so (Refs #1034)", n == 1, "rows=" .. n)
+  pacifyFoes(X.REFRESH); useMove(MV.SPLASH)
+  F.L("  " .. turnText():sub(1, 300))
+  n = card("toxic_foe_cured")
+  F.check("toxic: the row leaves when the foe's Refresh cures it", status1(1) == 0 and n == 0,
+    string.format("rows=%d status=%08X", n, status1(1)))
+  F.check("toxic: Poison Powder poisons the foe", poison(1, X.POISON_POWDER, 8), string.format("status=%08X", status1(1)))
+  n = card("toxic_foe_plain")
+  F.check("toxic: ordinary poison has no such row", n == 0, "rows=" .. n)
+  F.w32(mon(1) + BP.status1, 0)
+  F.check("toxic: the foe's Toxic badly poisons the player's Pokemon", poison(0, X.TOXIC, 128), string.format("status=%08X", status1(0)))
+  n = card("toxic_own", OWN)
+  F.check("toxic: the player's badly poisoned Pokemon has the row", n == 1, "rows=" .. n)
+  pacifyFoes(MV.SPLASH); useMove(X.REFRESH)
+  F.L("  " .. turnText():sub(1, 300))
+  n = card("toxic_own_cured", OWN)
+  F.check("toxic: and loses it to its own Refresh", status1(0) == 0 and n == 0, string.format("rows=%d status=%08X", n, status1(0)))
+  F.check("toxic: field returns", runAway())
+end
+
+-- #1041: the numbers in the Mud Sport, Water Sport and Salt Cure rows against what the battle does.
+local function sceneFacts()
+  clearParty(); createMon(SPC.MEW, 100, { 33, 45, 14, 150 }, 0)
+  if not F.check("facts: wild battle starts", startWild(SPC.SNORLAX, 100)) then return end
+  setItem(1, 0)
+  turn("facts lead-in", MV.SPLASH)
+  -- The damage of one hit on a healthy foe, or nil for a critical hit, a miss or a burn (which hurts again
+  -- at the end of the turn).
+  local function hit(tag, move)
+    healAll(); pacifyFoes(MV.SPLASH)
+    if not useMove(move) then return nil end
+    local t = turnText()
+    F.L(string.format("  %s: %d damage. %s", tag, maxHp(1) - hp(1), t:sub(1, 200)))
+    if t:find("critical", 1, true) or t:find("burn", 1, true) or hp(1) == maxHp(1) then return nil end
+    return maxHp(1) - hp(1)
+  end
+  turn("facts mud sport", MV.MUD_SPORT)
+  turn("facts water sport", MV.WATER_SPORT)
+  local n = card("facts_mud_sport", OWN)
+  F.check("facts: Mud Sport and Water Sport have a row each", n == 2, "rows=" .. n)
+  card("facts_water_sport", OWN, 1)
+  local bolt = hit("bolt in Mud Sport", X.THUNDERBOLT)
+  local fire = hit("fire in Water Sport", X.FLAMETHROWER)
+  if not bolt then bolt = hit("bolt in Mud Sport again", X.THUNDERBOLT) end
+  if not fire then fire = hit("fire in Water Sport again", X.FLAMETHROWER) end
+  for t = 1, 4 do turn("facts wait " .. t, MV.SPLASH) end
+  n = card("facts_sports_over", OWN)
+  F.check("facts: both rows leave when the sports end", n == 0, "rows=" .. n)
+  -- Without the sports: the mean of four hits, so one low or high roll does not decide the ratio.
+  local function mean(tag, move)
+    local sum, n = 0, 0
+    for _ = 1, 10 do
+      local d = hit(tag, move)
+      if d then sum = sum + d; n = n + 1 end
+      if n == 4 then return sum / 4 end
+    end
+  end
+  local bolt0, fire0 = mean("bolt alone", X.THUNDERBOLT), mean("fire alone", X.FLAMETHROWER)
+  if F.check("facts: all four hits measured", bolt and fire and bolt0 and fire0) then
+    local rb, rf = bolt / bolt0, fire / fire0
+    F.L(string.format("  Mud Sport %d / %.1f = %.3f, Water Sport %d / %.1f = %.3f", bolt, bolt0, rb, fire, fire0, rf))
+    -- A third of the power with the 85% to 100% roll is about 0.32 to 0.39 of the mean hit (the damage
+    -- formula adds a flat 2); a half would be 0.47 to 0.56.
+    local third = rb > 0.26 and rb < 0.43 and rf > 0.26 and rf < 0.43
+    local mud, water = infoText("Mud Sport"), infoText("Water Sport")
+    F.L("  Mud Sport: " .. mud); F.L("  Water Sport: " .. water)
+    F.check("facts: both sports leave about a third of the damage in this build", third, string.format("%.3f %.3f", rb, rf))
+    F.check("facts: the Mud Sport row says a third, as the battle does (Refs #1041)",
+      mud:find("1/3", 1, true) ~= nil and not mud:find("halved", 1, true), mud)
+    F.check("facts: the Water Sport row says a third, as the battle does (Refs #1041)",
+      water:find("1/3", 1, true) ~= nil and not water:find("halved", 1, true), water)
+  end
+  -- Salt Cure at the end of a turn: an eighth of max HP, a quarter for a Water or Steel type.
+  local function saltLoss(tag)
+    turn(tag .. " salt cure", MV.SALT_CURE)
+    F.check(tag .. ": the foe is salt cured", turnText():find("salt cured", 1, true) ~= nil)
+    healAll(); pacifyFoes(MV.SPLASH); useMove(MV.SPLASH)
+    F.L(string.format("  %s: lost %d of %d. %s", tag, maxHp(1) - hp(1), maxHp(1), turnText():sub(1, 200)))
+    return maxHp(1) - hp(1)
+  end
+  local lost = saltLoss("facts")
+  local salt = infoText("Salt Cured")
+  F.L("  Salt Cured: " .. salt)
+  n = card("facts_salt_cure")
+  F.check("facts: the salt cured foe has its row", n == 1, "rows=" .. n)
+  F.check("facts: Salt Cure takes 1/8 of a Normal type's max HP each turn", lost == maxHp(1) // 8, lost .. " of " .. maxHp(1))
+  F.check("facts: field returns", runAway())
+  clearParty(); createMon(SPC.MEW, 100, { 33, 45, 14, 150 }, 0)
+  if not F.check("facts: wild Gyarados starts", startWildHolding(SPC.GYARADOS, 100, 0)) then return end
+  turn("facts water lead-in", MV.SPLASH)
+  lost = saltLoss("facts water")
+  card("facts_salt_cure_water")
+  F.check("facts: Salt Cure takes 1/4 of a Water type's max HP each turn", lost == maxHp(1) // 4, lost .. " of " .. maxHp(1))
+  F.check("facts: the Salt Cured row gives 1/8 and 1/4, as the battle does (Refs #1041)",
+    salt:find("1/8", 1, true) ~= nil and salt:find("1/4", 1, true) ~= nil and not salt:find("1/16", 1, true), salt)
+  F.check("facts: Gyarados field returns", runAway())
+end
+
+
 F.run(function()
   if not F.boot(100) then F.check("boot", false); F.finish(); return end
   setOptions(3, 1)
@@ -1849,8 +2208,9 @@ F.run(function()
   for id = 0x94F, 0x956 do flag(id, true) end
   F.w8(F.sb2() + S.SaveBlock2.currentRegion, 3); F.w32(S.gCurrentRegion, 3)
   F.L("seed " .. seed)
-  -- Two parts, because all of it does not fit one run's frame cap: this file runs the first eight
-  -- scenarios and BattleItemBossStress.lua the rest. A PW_BUI_ONLY filter picks from both.
+  -- Three parts, because all of it does not fit one run's frame cap: this file runs the first eight
+  -- scenarios, BattleItemBossStress.lua the next nine and BattleStatusFacts.lua the rest. A
+  -- PW_BUI_ONLY filter picks from all of them.
   local part = 1
   local function want(name)
     if only then return name:find(only, 1, true) ~= nil end
@@ -1874,5 +2234,11 @@ F.run(function()
   if want("multi") then sceneMulti() end
   if want("tutorial") then sceneTutorial() end
   if want("safari") then sceneSafari() end
+  part = 3
+  if want("brick") then sceneBrick() end
+  if want("sub") then sceneSub() end
+  if want("cloud") then sceneCloud() end
+  if want("toxic") then sceneToxic() end
+  if want("facts") then sceneFacts() end
   F.finish()
 end)

@@ -5420,6 +5420,28 @@ Battle Status and the Bag (Refs #1019: a shadow of the hidden species appeared u
 Knobs: `PW_BUI_SEED=<n>` mash seed, `PW_BUI_ONLY=<text>` scenario filter, `PW_BUI_CYCLES=<n>`.
 The held item icon and the boss line for the last Pokémon are in `BattleItemBossStress.lua`.
 
+### `BattleStatusFacts.lua`
+
+The third part of `BattleUiStress.lua` (`PW_BUI_PART = 3`): what Battle Status says against what the
+battle does. Each state is built with real moves from both sides, the card is opened with L and A, and
+the suite counts the rows the effects list drew and sums the pixels of the description box.
+`brick` puts Reflect and Light Screen on the player's side with Light Clay, lets the foe's Brick Break
+break them and checks both rows leave at once (Refs #1024: the player's rows stayed until the old turn
+count ran out), then plays seven more turns and fails on a second "wore off" line (Refs #1049), and
+repeats the break on the foe's side and with Aurora Veil. `sub` checks an intact Substitute is one
+row on its owner's card only, leaves when the foe breaks it or the owner switches out, shows on the
+foe's card for the foe's own, and is one row among four cards in a double battle (Refs #1028: no row).
+`cloud` sets rain, brings Rayquaza in with Baton Pass and checks the rain keeps its row while the
+description changes, on the foe's card too, and changes back when Rayquaza leaves; meets wild Golduck
+until one has Cloud Nine; and does the same across all four cards of a double battle (Refs #1030: the
+row promised the Water boost). `toxic` badly poisons the foe with Toxic (a row), cures it with the
+foe's Refresh (no row), poisons it with Poison Powder (no row), and repeats on the player's side
+(Refs #1034: both kinds looked the same). `facts` measures Thunderbolt and Flamethrower with and
+without Mud Sport and Water Sport, and the Salt Cure loss of a Normal and a Water type at the end of
+a turn, and compares them with the row text read from the ROM (Refs #1041: "halved" for a third,
+1/16 and 1/8 for 1/8 and 1/4).
+Knob: `PW_BUI_ONLY=<text>` scenario filter (`brick`, `sub`, `cloud`, `toxic`, `facts`).
+
 ### `BattleItemBossStress.lua`
 
 The second part of `BattleUiStress.lua`: it sets `PW_BUI_PART = 2` and runs the same file, because the

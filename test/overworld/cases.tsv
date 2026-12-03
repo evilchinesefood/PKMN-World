@@ -414,3 +414,4 @@ BattleItemBossStress	lua/BattleItemBossStress.lua	fresh	0	required
 FrontierBattleStatus	lua/FrontierBattleStatus.lua	fresh	0	required
 RangeInteractMash	lua/RangeInteractMash.lua	fresh	0	required
 SaveV14FirstWrite	lua/SaveV14FirstWrite.lua	fresh	0	required
+BattleStatusFacts	lua/BattleStatusFacts.lua	fresh	0	required

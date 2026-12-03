@@ -34,10 +34,11 @@ Route31_EventScript_WadeDeclined::
 	end
 
 @ One Berry a day. The daily flag is set only when the Berry fits in the Bag,
-@ so a full Bag leaves today's Berry with him.
+@ so a full Bag leaves today's Berry with him. The Berry comes from the day's
+@ seed, not a roll per talk, so he offers that same Berry until the day changes.
 Route31_EventScript_WadeGiveBerry::
 	msgbox Route31_Text_WadeFoundBerry, MSGBOX_DEFAULT
-	random 4
+	specialvar VAR_RESULT, GetWadeBerryOfTheDay
 	switch VAR_RESULT
 	case 0, Route31_EventScript_WadeGiveOran
 	case 1, Route31_EventScript_WadeGivePecha

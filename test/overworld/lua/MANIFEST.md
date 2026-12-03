@@ -595,7 +595,7 @@ has room, in its own stack, each of the four in turn. He says "I'll hold on to i
 room" for a Berry with no room, so further talks that day must not hand over another one, and
 exactly one of the four rounds finds room for the day's Berry. He used to roll a new Berry on every
 talk, so talking again until the roll hit the Berry with room got one without making room:
-**75/78** on the parent ROM.
+**75/78** on the parent ROM, **102/102** with the fix (Refs #1061).
 
 ### `AzaleaGymRide.lua`
 
@@ -5515,7 +5515,7 @@ Substitute, Clangorous Soul, Fillet Away and Struggle, each from both sides) the
 both boxes, bar and numbers or percentage, must match what a Battle Status round trip redraws from the
 real HP. Final Gambit set the user's HP to 0 before a passive bar update that asked for no loss, so the
 numbers read 650/650 and the percentage 100% for 68 frames before the faint (Refs #1060): **152/156** on
-the parent ROM. The foe's instant drops (Memento, Explosion) are `BattleComboStress.lua`'s.
+the parent ROM, **156/156** with the fix. The foe's instant drops (Memento, Explosion) are `BattleComboStress.lua`'s.
 Knobs: `PW_BUI_SEED=<n>`, `PW_BUI_ONLY=hpsync`.
 
 ### `BattleItemBossStress.lua`

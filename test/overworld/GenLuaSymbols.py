@@ -399,6 +399,7 @@ WANT = [
     # VoltorbFlipStress.lua: the live board, its coin counter, the board's tasks and the table menu.
     "sVoltorbFlipState", "sVflip", "Task_VoltorbFlipFadeIn", "Task_VoltorbFlipWaitForKeyPress",
     "Task_VoltorbFlipHandleQuitInput", "Task_VoltorbFlipFadeOut", "Task_HandleScrollingMultichoiceInput",
+    "sBoardConfigs",
     # MomSavingsStress.lua: the amount picker and the figure it is showing.
     "Task_AmountInput", "sAmount", "sMaxAmount", "gBattleTextBuff2",
     # PokedexRegionCursor.lua: the open Pokedex list and the National Dex grant.

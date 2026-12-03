@@ -1186,7 +1186,7 @@ static void Task_VoltorbFlipFadeOut(u8 taskId)
 
 static void ResetVoltorbFlipCards(u8 level)
 {
-    u8 i;
+    u32 i;
     u8 variant;
     const struct VoltorbBoardConfig *config;
 

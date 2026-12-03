@@ -590,6 +590,13 @@ used up, a second talk starts no battle and adds nothing, and with one slot free
 over exactly one Lemonade and a further talk none. The pockets are filled by setup writes; every
 talk, answer and battle is real input.
 
+Stress pass 13 added the day's Berry: the Berries pocket is full and only one of Wade's four Berries
+has room, in its own stack, each of the four in turn. He says "I'll hold on to it until you make
+room" for a Berry with no room, so further talks that day must not hand over another one, and
+exactly one of the four rounds finds room for the day's Berry. He used to roll a new Berry on every
+talk, so talking again until the roll hit the Berry with room got one without making room:
+**75/78** on the parent ROM.
+
 ### `AzaleaGymRide.lua`
 
 Issue #89: Azalea Gym Ariados ride carriers. Templates must be `OBJ_EVENT_GFX_SPECIES(ARIADOS)`,

@@ -192,6 +192,7 @@ local TEXT = tonumber(os.getenv("PW_SPAM_TEXT") or "")
 local GENDER = tonumber(os.getenv("PW_SPAM_GENDER") or "")
 local OUTFIT = tonumber(os.getenv("PW_SPAM_OUTFIT") or "")
 local VAR_PLAYER_PALETTE = 0x40FC
+local SB2_BUTTON_MODE = 0x13   -- SaveBlock2.optionsButtonMode (include/global.h); 0 Normal, 2 L=A
 
 local function instantText(speed)
   local a = F.sb2() + S.SaveBlock2.optionsU16
@@ -328,13 +329,19 @@ local statusVisits = 0
 local function battleMash(tag, frames, w, openStatus)
   w = w or { A = 45, B = 20, Start = 4, Select = 4, dir = 40 }
   local entered, inStatus = false, false
+  local buttonMode
   statusVisits = 0
   if openStatus then
+    -- The options screen mash can leave Button Mode on L=A, where L is A on the command menu (it
+    -- picked FIGHT) and the game deliberately never opens Battle Status: seed 20261203 opened it 0
+    -- times. Opening it needs the Normal mode a player would pick; the mode comes back afterwards.
+    buttonMode = F.r8(F.sb2() + SB2_BUTTON_MODE)
+    F.w8(F.sb2() + SB2_BUTTON_MODE, 0)
     for i = 1, 3000 do
       if inBattle() and actionMenu(0) then break end
       if F.reportCrash(tag) then return "crash", 0 end
       joypad.set({}); emu.frameadvance()
-      if i % 40 == 0 then F.press("A", 2) end
+      if i % 40 == 0 and not (inBattle() and actionMenu(0)) then F.press("A", 2) end
     end
     F.press("L", 2)
   end
@@ -358,6 +365,7 @@ local function battleMash(tag, frames, w, openStatus)
   F.L(string.format("  %s: entered=%s result=%s at=%d outcome=%d status screens=%d", tag, tostring(entered), result, at,
     F.outcome(), statusVisits))
   F.check(tag .. ": the battle started", entered)
+  if buttonMode then F.w8(F.sb2() + SB2_BUTTON_MODE, buttonMode) end
   return result, at
 end
 

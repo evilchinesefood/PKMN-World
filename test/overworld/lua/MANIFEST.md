@@ -1781,6 +1781,14 @@ trainer battle whose Poliwhirl has Water Absorb, and its Lapras leads with Surf.
 only A dismisses, as in Emerald, while the suite leaves a shop with B; the parent ROM scores the
 same 225/237. `DoubleBattleStress` at 2997924 ran out its mash with the second battler trapped, and
 its closing keys steer both battlers to RUN, so "Can't escape!" repeated for the whole budget.
+
+Battle Status under L=A (stress pass 13). `PW_SPAM_BASE=20261203`, at Fast text or as the girl, failed
+"the mash opened Battle Status" in both battles (opened 0). The earlier options screen mash had set
+Button Mode to L=A, where L is A on the command menu (the opener's L picked FIGHT) and
+`HandleInputChooseAction` deliberately never opens Battle Status. Both Battle Status scenarios now
+set Button Mode to Normal before the battle and put the player's mode back after it, and the
+opener's A presses skip a frame where the command menu is already up. **108/108** at base 20261203
+with Fast text and as the girl, and at the default base (opened 4 and 6, 12 and 6, 9 and 8).
 ### `OakPokeBallsFullPocket.lua`
 
 Oak's five POKé BALLS when the 16-slot POKé BALLS pocket is full. A player who starts Kanto after
@@ -3061,6 +3069,24 @@ off the field, alternating B (closes the box) with Down, then A and A. From that
 finisher was still on the party screen after 12,000 frames and the new one won the battle in 5,514.
 Measured **82/82** at seed 65537. The key now lives in `lib.lua` as `forcedSwitchKeys`, shared with
 `DoubleBattleStress`.
+
+Reseed (stress pass 13). `PW_SMASH_SEED=20261203` stranded `wild_full_pc_1` on Battle Status
+(`BattleInfoMainCB`, a Machop's page) and then failed `trainer_single_1` with a TM01 and a Pokemon
+gained, **79/82**, identically on master. All harness. Each Battle Status page change lags about
+five frames and drops a press inside it, so the finisher's B, B, Start, A lost its second B and its
+A reopened the page, for the rest of the budget; from the kept savestate two B presses 30 frames
+apart close the screen and the battle flees. The next scenario then ran its setup on top of that
+battle: the party was cleared, the queued createmon and additem waited in the script context, the
+debug menu presses only closed Battle Status, the wild Magikarp was caught into the empty party,
+and the last queued additem (TM01) ran on the field. The finisher now presses only B on Battle
+Status, and a scenario that does not start on a free field fails "starts on a free field" instead
+of setting up. The trace also showed `trainer_single` had never been a trainer battle: the debug
+Trainers menu has no rematch rows here, so the single path's fourth Down toggled Double Battle,
+no battle started, and `opts.trainer and startTrainer() or startWild()` fell through to a wild
+Magikarp (the default seed caught one in `trainer_single_2`). The single path now stops on Try
+Battle, the start requires `BATTLE_TYPE_TRAINER`, and the fallthrough is gone. Machop napping in
+these battles is the obedience check (`BattleScript_IgnoresAndFallsAsleep`): createmon Machop are
+level 60 on a save with few badges. Measured **82/82** at the default seed and at 20261203.
 ### `JohtoPlaceNames.lua`
 
 Three Johto lines named Hoenn places. Goldenrod Game Corner's coin clerk runs Mauville's script and

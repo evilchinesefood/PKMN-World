@@ -449,3 +449,4 @@ LeagueLossRetry	lua/LeagueLossRetry.lua	fresh	0	required
 WhiteoutAdvice	lua/WhiteoutAdvice.lua	fresh	0	required
 PokedexJohtoRegionDex	lua/PokedexJohtoRegionDex.lua	fresh	0	required
 BattleKoEdgeStress	lua/BattleKoEdgeStress.lua	fresh	0	required
+BattleHealSacrificeStress	lua/BattleHealSacrificeStress.lua	fresh	0	required

@@ -380,6 +380,8 @@ GoldenrodCity_RadioTower_1F_EventScript_LotteryClerk::
 	lock
 	faceplayer
 	dotimebasedevents
+	@ A day that turned over at the counter reopens the draw here, so the lamp follows it here too.
+	call GoldenrodCity_RadioTower_1F_EventScript_RefreshLotoTerminal
 	goto_if_ne VAR_RADIO_TOWER_POKELOT_PRIZE_ITEM, ITEM_NONE, GoldenrodCity_RadioTower_1F_EventScript_GivePrizeFromEarlier
 	goto_if_set FLAG_DAILY_RADIO_TOWER_PICKED_LOTO_TICKET, GoldenrodCity_RadioTower_1F_EventScript_ComeBackTomorrow
 	msgbox GoldenrodCity_RadioTower_1F_Text_LotteryCornerDrawTicket, MSGBOX_YESNO

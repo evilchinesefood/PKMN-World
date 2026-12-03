@@ -17,9 +17,11 @@
 -- closed, and with PW_RIM_FULL=1 nothing was received: the party, the boxes, the three pockets,
 -- the decorations, the money and the coins read exactly as before unless the script takes a fee.
 --
--- The default run talks to every subject, mashes the 54 the range added and runs the resets.
--- PW_RIM_MASH=all mashes the changed ones too and needs --env PW_MAX_FRAMES=900000, as do the two
--- personas below.
+-- The run talks to every subject and runs the resets. The mash of the 54 subjects the range added
+-- would take it past the runner's default frame budget, so it runs as its own case:
+-- RangeInteractMashAdded.lua sets PW_RIM_PART to "mash" and loads this file, which then visits only
+-- those 54, talks to each and mashes it. PW_RIM_MASH=all mashes every subject here, changed ones
+-- too, and needs --env PW_MAX_FRAMES=900000, as do the two personas below.
 --
 -- PW_RIM_SEED=<n> reseeds, PW_RIM_ONLY=<text> runs matching targets, PW_RIM_TEXT=<0..3> sets the
 -- text speed (default Instant), PW_RIM_FULL=1 plays the full persona, PW_RIM_BROKE=1 plays with no
@@ -38,6 +40,7 @@ local FULL = os.getenv("PW_RIM_FULL") == "1"
 local BROKE = os.getenv("PW_RIM_BROKE") == "1"
 local MASH_ALL = os.getenv("PW_RIM_MASH") == "all" or FULL or BROKE
 local SHOTS = os.getenv("PW_RIM_SHOTS") == "1"
+local PART = rawget(_G, "PW_RIM_PART") or "talk"            -- "talk" or "mash"
 local CONTEXT_RUNNING, CONTEXT_SHUTDOWN = 0, 2
 local PARTY_SIZE, BOXES, PER_BOX = 6, 14, 30
 local SLOTS = BOXES * PER_BOX
@@ -594,7 +597,7 @@ local function softReset()
 end
 
 -- ---- one target ----------------------------------------------------------------------------------
-local stats = { ran = 0, absent = 0, silent = 0 }
+local stats = { ran = 0, absent = 0, silent = 0, resets = 0, mashed = 0 }
 
 local function after(tag, snap, g, n, fee)
   local ok, how = recover(tag)
@@ -653,7 +656,7 @@ local PREP = {
 
 local runTargetBody
 local function runTarget(t)
-  if not wanted(t[1]) then return end
+  if not wanted(t[1]) or (PART == "mash" and not t[10]) then return end
   local undo = PREP[t[1]] and PREP[t[1]]()
   runTargetBody(t)
   if undo then
@@ -697,9 +700,10 @@ runTargetBody = function(t)
     F.L("  " .. tag .. ": no script answered A from any tile"); stats.silent = stats.silent + 1
     return
   end
-  -- The mash, from a fresh arrival. The default run mashes the subjects the range added and only
-  -- talks to the ones it changed, which keeps it inside the runner's default frame budget.
-  if not (MASH_ALL or isNew or ONLY) then return end
+  -- The mash, from a fresh arrival. The "mash" part mashes the subjects the range added; the
+  -- "talk" part only talks, which keeps each inside the runner's default frame budget.
+  if not (MASH_ALL or ONLY or (PART == "mash" and isNew)) then return end
+  stats.mashed = stats.mashed + 1
   if hide ~= 0 then clearflag(hide) end
   warp(HUB, 0, 6, 8)
   setRegion(region)
@@ -732,6 +736,7 @@ local function runReset(t)
   local saved = driveSave()
   F.check(tag .. " reset: the game saves beside it", saved == "done", saved)
   if saved ~= "done" then recover(tag .. " reset"); return end
+  stats.resets = stats.resets + 1
   local snap = snapshot()
   seedFor(tag .. " reset")
   local face = c[3]
@@ -765,12 +770,30 @@ local function runReset(t)
     if not beside and (ox ~= x or oy ~= y) then F.L("  " .. tag .. ": wandered off after the reset"); return end
     face = beside or face
   end
-  if face and open(face) then
+  local answered = face ~= nil and open(face)
+  -- A wandering subject can step away in the frames between the wait and the press. Wait for it
+  -- to come back beside the player; one that still stands where it was faced gets no second try.
+  local delta = { Up = { 0, -1 }, Down = { 0, 1 }, Left = { -1, 0 }, Right = { 1, 0 } }
+  for _ = 1, 3 do
+    if answered or kind ~= "obj" or not face then break end
+    local px, py = F.pos()
+    local _, ox, oy = objAt(x, y)
+    if ox == px + delta[face][1] and oy == py + delta[face][2] then break end
+    F.L(string.format("  %s: stepped away to (%s,%s) before the press", tag, tostring(ox), tostring(oy)))
+    face = waitBeside(x, y, 900)
+    answered = face ~= nil and open(face)
+  end
+  if answered then
     local alive = talk(tag .. " after reset", false)
     F.check(tag .. " after reset: no crash", alive, state())
     if alive then after(tag .. " after reset", snap, g, n, true) end
+  elseif kind == "obj" and not face then
+    F.L("  " .. tag .. ": wandered off after the reset")
   else
-    F.check(tag .. " after reset: the subject still answers A", false, state())
+    local found, ox, oy = objAt(x, y)
+    F.shot((tag:gsub("%W", "_")) .. "_silent_after_reset")
+    F.check(tag .. " after reset: the subject still answers A", false, string.format("%s face=%s subject=%s (%s,%s)",
+      state(), tostring(face), tostring(found), tostring(ox), tostring(oy)))
   end
 end
 
@@ -795,10 +818,17 @@ F.run(function()
     if BROKE then setMoney(0); setCoins(0) end
   end
   for _, t in ipairs(TARGETS) do runTarget(t) end
-  F.L(string.format("targets: %d listed, %d played, %d absent in this state, %d silent", #TARGETS, stats.ran, stats.absent, stats.silent))
-  F.check("at least 110 of the listed targets were played", ONLY ~= nil or stats.ran >= 110, "played " .. stats.ran)
-  if not FULL then
-    for _, t in ipairs(TARGETS) do runReset(t) end
+  F.L(string.format("targets: %d listed, %d played, %d mashed, %d absent in this state, %d silent", #TARGETS, stats.ran, stats.mashed,
+    stats.absent, stats.silent))
+  if PART == "mash" then
+    F.check("at least 40 of the subjects the range added were mashed", ONLY ~= nil or stats.mashed >= 40, "mashed " .. stats.mashed)
+  else
+    F.check("at least 110 of the listed targets were played", ONLY ~= nil or stats.ran >= 110, "played " .. stats.ran)
   end
+  if PART == "talk" and not FULL then
+    for _, t in ipairs(TARGETS) do runReset(t) end
+    F.check("every listed reset was played", ONLY ~= nil or stats.resets == #RESET, string.format("played %d of %d", stats.resets, #RESET))
+  end
+  F.L(string.format("frames: %d", emu.framecount()))
   F.finish()
 end)

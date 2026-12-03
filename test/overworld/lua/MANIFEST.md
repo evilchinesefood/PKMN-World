@@ -209,6 +209,8 @@ is clean; keep it that way.
 | [`DexNavFogGrass.lua`](#dexnavfoggrasslua) | fresh new game | DexNav's shaking grass under clear weather, horizontal fog and diagonal fog, by day and by night: the drawn 16x16 target cell's mean colour stays within 20 of the same cell with the sprite hidden (#739). |
 | [`LiveSignsStress.lua`](#livesignsstresslua) | fresh new game | The state-dependent signs and markers of PRs #873 to #968 in play: the three Safari trail boards, all 11 Hoenn Pokeblock feeders plus one seen and crossed from the neighbouring area and run down to its last step, harvest marks, the Goldenrod salon notice, the Shoal Cave expert, every Silph Co. warp pad label, the Kanto Route 23 badge plaques and guards, the gift Castform with no room, the National Park contest mats, the Olivine beacon, the Union Cave Friday clue, the Ilex Forest Farfetch'd prints, and the Sprout Tower and Johto Route 23 signs. |
 | [`PikeFortuneEye.lua`](#pikefortuneeyelua) | fresh new game | The Battle Pike fortune teller's gold eye over five whole challenges: it lies before the arch she names and nowhere else, the room behind that arch is of the kind her fortune describes, a decline draws none, and the Pike Queen's warning draws none. |
+| [`PikeFortuneEyeEntrants.lua`](#pikefortuneeyelua) | fresh new game | The same gold eye checks over two more challenges, with chosen entrants and a chosen follower that must walk behind the player again afterwards. |
+| [`PikeFortuneEyeQueen.lua`](#pikefortuneeyelua) | fresh new game | The same gold eye checks over the challenge that ends in the Pike Queen's room: her warning comes, and asking again draws no eye. |
 
 | [`VoltorbFlipStress.lua`](#voltorbflipstresslua) | fresh new game | Goldenrod's Voltorb Flip table played with real input: no Coin Case, a Voltorb on the first flip, clears, cash-outs, memo marks, the coin cap, the climb to Lv. 8 and back, B on the frame after a deciding flip, and seeded mashes. |
 | [`MomSavingsStress.lua`](#momsavingsstresslua) | fresh new game | Mom's savings account in New Bark Town driven with real input: the one-time offer, refusals with an empty wallet or account, the amount picker's limits, deposits and withdrawals, both 999,999 caps, the saving switch, the share of real trainer winnings, and a seeded mash. |
@@ -225,11 +227,16 @@ is clean; keep it that way.
 | [`PichuChaseLeftovers.lua`](#pichuchaseleftoverslua) | fresh new game, or an old save | Leaving Viridian Forest in the middle of the spiky-eared Pichu chase by Escape Rope, Dig, Teleport, Fly and the Hub Pass and coming back; the hints and the battle under Instant text, Set and Shift; and saves from before the chase had its own var, split forest first and Mt. Moon first. |
 | [`IcefallLoreleiLapras.lua`](#icefallloreleilapraslua) | fresh new game | Lorelei's Lapras in the back of Icefall Cave, played through the real scene with real input: Mid and Instant text, both genders, a full party led by a Lapras, an Onix following, a loss to the grunt and the replay, a save before the trigger cut by a soft reset at the Lapras cue, a save and Continue after the scene, re-entry, a save in the pre-#970 layout, wild Pokemon let into the room, and seeded mashes. |
 | [`KurtBallThrows.lua`](#kurtballthrowslua) | fresh new game | Kurt's seven BALLS thrown through the Bag at matching and non-matching types, at catch rate 3 and 255, at Lv. 1 and Lv. 100, by weight for the Heavy Ball and under every CATCH RATE option, with the shake checks counted against odds the suite works out itself; then the Ball on the summary screen, through the PC, a save and Continue. |
+| [`KurtBallThrowsPlain.lua`](#kurtballthrowslua) | fresh new game | Part of `KurtBallThrows.lua`: each Ball against a type it has no affinity for, and critical captures with a full Pokedex. |
+| [`KurtBallThrowsOwn.lua`](#kurtballthrowslua) | fresh new game | Part of `KurtBallThrows.lua`: a Ball's own effect together with a matching type (the better one, never both) and the Level Ball's own steps. |
+| [`KurtBallThrowsFloor.lua`](#kurtballthrowslua) | fresh new game | Part of `KurtBallThrows.lua`: catch rate 3 targets at Lv. 1 and Lv. 100, where the old Heavy Ball wrap made a certain catch. |
+| [`KurtBallThrowsOption.lua`](#kurtballthrowslua) | fresh new game | Part of `KurtBallThrows.lua`: every CATCH RATE option on an affinity throw, a plain throw and the floor. |
 | [`CaptureLines.lua`](#capturelineslua) | fresh new game | The lines a catch prints with NICKNAMES off: room in the party, a full party in every region before and after its PC owner is known, a full box, a Safari Zone catch, and one of Kurt's BALLS blocked by a trainer and dodged by the Pokemon Tower ghost. |
 | [`GiftCompanions.lua`](#giftcompanionslua) | fresh new game | Bill's Eevee, the Weather Institute Castform, the Silph Co. Lapras and the Dragon's Den Dratini standing beside their givers: there before the gift, still there when the gift is refused for lack of room, gone at once when it is given, and still gone after a save and Continue in the room and on the next visit. |
 | [`VermilionHarborRoof.lua`](#vermilionharborrooflua) | fresh new game | A surfer beside Vermilion's ferry pier cannot ride onto the Port Terminal's roof corners at (32,33) and (36,33). |
 | [`DecorWalk.lua`](#decorwalklua-manual) | fresh new game, or a save made on one map | Manual. Reads every sign and talks to every object on the 127 maps the map-decoration work of #870 to #982 touched, walks the 30 most-changed with seeded button noise on foot, by bike or surfing, by day or night, and resumes a save made on the parent ROM standing on one of them. |
 | [`RangeInteractMash.lua`](#rangeinteractmashlua) | fresh new game | Every sign, object and NPC whose script changed in PRs #870 to #1008 (136 listed), talked to, mashed and, for the picture windows, boards, terminals and paid talks, soft reset mid-script: control returns, no window or scope view stays open, and with everything full nothing is received or lost. |
+| [`RangeInteractMashAdded.lua`](#rangeinteractmashlua) | fresh new game | Part of `RangeInteractMash.lua`: the 54 subjects the range added, each talked to and then mashed with every button while its script holds control. |
 | [`SaveV14FirstWrite.lua`](#savev14firstwritelua) | `fixtures/v14.srm` (loaded by the suite) | A real v14 save migrates on Continue, and a power cut on every sampled frame of its first v15 write loads the v14 save or the v15 save whole, with every stored record untitled and intact. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
@@ -5585,8 +5592,8 @@ trigger row walked both ways with no scene); an Onix following; a loss to the gr
 Lv. 2 Magikarp (whiteout, nothing changed, the scene plays again in full); a save one step before
 the trigger, a soft reset while the Lapras is on the floor, Continue (no Lapras, var 0) and the scene
 again; a save in the room with the Lapras template slot zeroed as a ROM from before #970 wrote it
-(nothing spawns on Continue, the scene plays to the end with no Lapras, the next entry loads the full
-table); wild Pokemon let into the room first; four seeded mashes of every button.
+(Continue reloads the room because the save predates an appended object, so the template and its
+hide flag are back, the scene plays in full with the Lapras, and nothing spawns from the empty slot); wild Pokemon let into the room first; four seeded mashes of every button.
 
 The trigger row has three coord events as in FireRed. (11,18) is wall and (13,18) is only reachable
 from the north, so every play enters at (12,18). A Pokemon always follows the player in this cave, so
@@ -5621,8 +5628,16 @@ the Bag per throw, every catch is stored in the Ball that was thrown, a Friend B
 Pokemon still holds its Ball, the summary screen is opened (screenshot), the game is saved from the
 Start menu, soft reset and continued, and the Balls and the summary are checked again.
 
-`PW_KB_ONLY=<text>` picks cases, `PW_KB_SCALE=<n>` multiplies the throws, `PW_KB_TRACE=<n>` logs the
-driver. It found no defect: **293/293**.
+The whole table is about 850,000 frames, so it is five cases that each fit the runner's default
+frame budget and each end with the summary, the save and Continue: `KurtBallThrows.lua` (a matching
+type; the Heavy Ball by weight) **122/122**, `KurtBallThrowsPlain.lua` (no matching type; critical
+captures) **62/62**, `KurtBallThrowsOwn.lua` (own effect with an affinity) **41/41**,
+`KurtBallThrowsFloor.lua` (catch rate 3) **37/37** and `KurtBallThrowsOption.lua` (the CATCH RATE
+option) **59/59**. The four wrappers set `PW_KB_PART` and load `KurtBallThrows.lua`.
+`PW_KB_FULL=1` plays every section in one run (needs `--env PW_MAX_FRAMES=1500000`): **293/293**.
+
+`PW_KB_ONLY=<text>` picks cases whatever the part, `PW_KB_SCALE=<n>` multiplies the throws,
+`PW_KB_TRACE=<n>` logs the driver. It found no defect.
 
 ### `CaptureLines.lua`
 
@@ -5760,8 +5775,11 @@ one of the five fortunes), accepts and declines a second ask (the eye stays), or
 The player then walks through the marked arch and the room behind it must be of a kind that fortune
 describes. Each new three-path room must start with no eye. `eye_queen` starts from a streak of 14:
 before the last room the teller walks up with her warning, and no eye is drawn. Five challenges are
-35 three-path rooms. Measured **219/219**. `PW_CASE=<text>` runs the matching cases; `PW_PIKE_SEED=<n>`
-reseeds the answers and the doors of declined rooms (default 20261119).
+35 three-path rooms and about 510,000 frames, so they are three cases that each fit the runner's
+default frame budget: `PikeFortuneEye.lua` (`eye_a`, `eye_b`: Lv. 50 and Open Level) **85/85**,
+`PikeFortuneEyeEntrants.lua` (`eye_c`, `eye_d`: chosen entrants, a follower) **90/90** and
+`PikeFortuneEyeQueen.lua` (`eye_queen`) **48/48**. `PW_CASE=<text>` runs the matching cases;
+`PW_PIKE_SEED=<n>` reseeds the answers and the doors of declined rooms (default 20261119).
 
 ### `RangeInteractMash.lua`
 
@@ -5773,7 +5791,7 @@ Voltorb Flip table, the lottery terminal, the Trainer School board, DAISY's brus
 CASTFORM). Setup is debug-side: a script warp onto a tile beside the subject (a tile past 127 is
 written into the pending warp, since `SetWarpDestination` takes `s8`), the hide flag cleared, and for
 three subjects the story state they need. Everything after that is input. Each subject is talked
-through with A and B, then (the default run: only the 54 added ones) visited again and mashed with
+through with A and B, then (`RangeInteractMashAdded.lua`: the 54 added ones) visited again and mashed with
 seeded A, B, Start, Select, L, R and D-pad for as long as the script holds control, and 22 picture
 windows, boards, terminals, menus and paid talks are saved beside, opened, paged a seeded number of
 frames, soft reset, Continued and opened again. After each: no crash screen, control returns, the
@@ -5784,11 +5802,16 @@ Trainers met on the way are fought and a wandering subject is waited for.
 full decoration inventory, 999,999 money and 9,999 coins, and adds: nothing received or lost (party
 identities, every box slot, the three pockets, the decorations, money and coins; a fee alone is
 allowed). `PW_RIM_BROKE=1` plays with no money and no coins and logs every change. `PW_RIM_MASH=all`
-mashes the 82 changed subjects too. Those three need `--env PW_MAX_FRAMES=900000`; the default run
-fits the default budget. `PW_RIM_SEED`, `PW_RIM_TEXT=<0..3>`, `PW_RIM_ONLY=<tag,tag>` and
+mashes every subject in the one run. Those three need `--env PW_MAX_FRAMES=900000`.
+
+The talk, the mash and the resets together are about 330,000 frames, past the runner's default
+budget, so they are two cases: `RangeInteractMash.lua` talks to every subject and runs the 22 resets
+(about 220,000 frames, **844/844**), and `RangeInteractMashAdded.lua`, which sets `PW_RIM_PART` and
+loads it, visits the 54 added subjects, talks to each and mashes it (about 84,000 frames,
+**482/482**). A wandering subject that steps away between the wait and the press is waited for again. `PW_RIM_SEED`, `PW_RIM_TEXT=<0..3>`, `PW_RIM_ONLY=<tag,tag>` and
 `PW_RIM_SHOTS=1` are the other knobs.
 
-Measured on `4354136b20`: **1073/1073** default (126 played, 10 hidden in a fresh game's state),
+Measured on `4354136b20` as one run: **1073/1073** default (126 played, 10 hidden in a fresh game's state),
 **1468/1468** with `PW_RIM_MASH=all` at seed 8675309 and Mid text, **1534/1534** with everything
 full at seed 27182 and Fast text, **1461/1461** with no money at seed 161803 and Slow text, where the
 only changes logged were free gifts (Kirk's Shuckle, Bill's Eevee, the berry girl, the CASTFORM,

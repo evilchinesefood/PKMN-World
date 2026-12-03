@@ -27,15 +27,24 @@
 -- menu, soft resets, continues, and reads every stored Ball again; a summary screenshot is taken
 -- before and after.
 --
--- PW_KB_ONLY=<text> runs the cases whose tag contains <text>. PW_KB_SCALE=<n> multiplies the
--- number of throws. PW_KB_TRACE=<n> logs the driver state every n frames.
+-- The whole table is about 850,000 frames, so it is played in five parts that each fit the runner's
+-- default frame budget and each end with the save and Continue. This file plays sections 1 and 4
+-- (a matching type; the Heavy Ball by weight). KurtBallThrowsPlain.lua (2 and 7: no matching type;
+-- critical captures), KurtBallThrowsOwn.lua (3: own effect with an affinity), KurtBallThrowsFloor.lua
+-- (5: catch rate 3) and KurtBallThrowsOption.lua (6: the CATCH RATE option) set PW_KB_PART and load
+-- this file. PW_KB_FULL=1 plays every section in one run and needs --env PW_MAX_FRAMES=1500000.
+--
+-- PW_KB_ONLY=<text> runs the cases whose tag contains <text>, whatever the part. PW_KB_SCALE=<n>
+-- multiplies the number of throws. PW_KB_TRACE=<n> logs the driver state every n frames.
 local here = (debug.getinfo(1, "S").source:sub(2)):match("^(.*[/\\])") or ""
 package.path = here .. "?.lua;" .. package.path
 local S = require("symbols")
-local F = require("lib").new(S, "KurtBallThrows")
+local F = require("lib").new(S, os.getenv("PW_CASE_NAME") or "KurtBallThrows")
 
 local ONLY = os.getenv("PW_KB_ONLY")
 local SCALE = tonumber(os.getenv("PW_KB_SCALE") or "") or 1
+local FULL = os.getenv("PW_KB_FULL") == "1"
+local PART = rawget(_G, "PW_KB_PART") or "affinity"
 local TRACE = tonumber(os.getenv("PW_KB_TRACE") or "")
 
 local PARTY_SIZE, BOX_SLOTS = 6, 14 * 30
@@ -393,6 +402,12 @@ local function dexAll()
   F.dbg(); F.sel(7); F.sel(2); F.bOut(4); F.idle(20)
 end
 
+-- The numbered sections of the case table each part plays (see the header).
+local SECTIONS = { affinity = { [1] = true, [4] = true }, plain = { [2] = true, [7] = true }, own = { [3] = true },
+                   floor = { [5] = true }, option = { [6] = true } }
+local WANT = assert(SECTIONS[PART], "unknown PW_KB_PART " .. tostring(PART))
+local section = 0
+
 local function case(o)
   if ONLY and not o.tag:find(ONLY, 1, true) then return nil end
   F.L("== " .. o.tag)
@@ -593,9 +608,14 @@ F.run(function()
   local function T(tag, ball, species, level, model, throws, expectOdds, extra)
     local o = { tag = tag, ball = ball, species = species, level = level, model = model, throws = throws, expectOdds = expectOdds }
     for k, v in pairs(extra or {}) do o[k] = v end
-    return case(o)
+    if not (FULL or ONLY or WANT[section]) then return nil end
+    local f0 = emu.framecount()
+    local r = case(o)
+    if r then F.L(string.format("  %s: %d frames", tag, emu.framecount() - f0)) end
+    return r
   end
 
+  section = 1
   -- 1. A matching type: 4x the plain odds. Catch rate 255 at full HP is 85, so 340 and a certain catch.
   --    The Level Ball has its own effect on anything below the lead's level, so its targets are Lv. 100.
   T("level_normal", ITEM.LEVEL, SP.RATTATA, 100, { rate = 255, affinity = true }, 3, 340)
@@ -618,6 +638,7 @@ F.run(function()
   T("fast_fighting", ITEM.FAST, SP.MACHOP, 20, { rate = 180, affinity = true }, 3, 240)
   T("fast_fire", ITEM.FAST, SP.NUMEL, 20, { rate = 255, affinity = true }, 3, 340)
 
+  section = 2
   -- 2. No matching type: the Ball's own result only (85, or 78 for the Heavy Ball's light penalty).
   T("level_rock", ITEM.LEVEL, SP.GEODUDE, 100, { rate = 255 }, 12, 85)
   T("lure_normal", ITEM.LURE, SP.RATTATA, 20, { rate = 255 }, 12, 85)
@@ -628,6 +649,7 @@ F.run(function()
   T("heavy_normal_light", ITEM.HEAVY, SP.RATTATA, 20, { rate = 255, flat = -20 }, 12, 78)
   T("fast_normal", ITEM.FAST, SP.RATTATA, 20, { rate = 255 }, 12, 85)
 
+  section = 3
   -- 3. The Ball's own effect and an affinity together: the better one, never both.
   --    Nidorina (Poison, Moon Stone): 4x either way, 160. Stacked it would be 640 and certain.
   T("moon_own_and_affinity", ITEM.MOON, SP.NIDORINA, 20, { rate = 120, mult = 400, affinity = true }, 16, 160)
@@ -640,12 +662,14 @@ F.run(function()
   --    Tauros (Normal, catch rate 45) at Lv. 60 with a Lv. 100 lead: 2x own is 30, the affinity is 60.
   T("level_own_below_affinity", ITEM.LEVEL, SP.TAUROS, 60, { rate = 45, mult = 200, affinity = true }, 24, 60)
 
+  section = 4
   -- 4. The Heavy Ball by weight. Onix (210 kg, +20): 21 own, 60 by affinity. Snorlax (460 kg, +30, Normal):
   --    18. Groudon (950 kg, +30, catch rate 3): 11 own beats the affinity's 4.
   T("heavy_onix", ITEM.HEAVY, SP.ONIX, 20, { rate = 45, flat = 20, affinity = true }, 24, 60)
   T("heavy_snorlax", ITEM.HEAVY, SP.SNORLAX, 20, { rate = 25, flat = 30 }, 24, 18)
   T("heavy_groudon_lv100", ITEM.HEAVY, SP.GROUDON, 100, { rate = 3, flat = 30, affinity = true }, 30, 11)
 
+  section = 5
   -- 5. Catch rate 3, light, no affinity: the old wrap made this a certain catch. Level 100 and level 1.
   T("heavy_latias_lv100", ITEM.HEAVY, SP.LATIAS, 100, { rate = 3, flat = -20 }, 24, 1)
   T("heavy_latias_lv1", ITEM.HEAVY, SP.LATIAS, 1, { rate = 3, flat = -20 }, 24, 1)
@@ -653,6 +677,7 @@ F.run(function()
   T("lure_latias_lv100", ITEM.LURE, SP.LATIAS, 100, { rate = 3, affinity = true }, 40, 4)
   T("lure_rattata_lv100", ITEM.LURE, SP.RATTATA, 100, { rate = 255 }, 12, 85)
 
+  section = 6
   -- 6. Every CATCH RATE option, on an affinity throw, a plain throw and the floor.
   for _, opt in ipairs({ { 3, "half", 170, 42, 1 }, { 1, "x1_5", 510, 127, 1 }, { 2, "x2", 680, 170, 1 } }) do
     T("option_" .. opt[2] .. "_affinity", ITEM.LEVEL, SP.RATTATA, 100, { rate = 255, affinity = true, option = opt[1] },
@@ -662,9 +687,10 @@ F.run(function()
   end
   setCatchOption(0)
 
+  section = 7
   -- 7. Critical captures: a full Pokedex. A critical throw makes one shake check, so a failed one
   --    never shakes. The owned species also catches with the critical animation.
-  if not ONLY or ("critical"):find(ONLY, 1, true) then dexAll() end
+  if (ONLY and ("critical"):find(ONLY, 1, true)) or (not ONLY and (FULL or WANT[7])) then dexAll() end
   local crit = T("critical_full_dex", ITEM.LURE, SP.RATTATA, 20, { rate = 255 }, 40, 85, { keepDex = true, critical = true })
   if crit then
     F.L(string.format("  critical: %d failed critical throws, %d catches in %d throws", crit.critFail or 0, crit.caught, crit.throws))

@@ -267,6 +267,8 @@ FrontierFollowerChoice	lua/FrontierFollowerChoice.lua	fresh	0	required
 PikeFollowerChoice	lua/PikeFollowerChoice.lua	fresh	0	required
 PikeChallengeStress	lua/PikeChallengeStress.lua	fresh	0	required
 PikeFortuneEye	lua/PikeFortuneEye.lua	fresh	0	required
+PikeFortuneEyeEntrants	lua/PikeFortuneEyeEntrants.lua	fresh	0	required
+PikeFortuneEyeQueen	lua/PikeFortuneEyeQueen.lua	fresh	0	required
 HofDexNumbers	lua/HofDexNumbers.lua	fresh	0	required
 KurtBallFullBag	lua/KurtBallFullBag.lua	fresh	0	required
 KantoTutorRepeatPrompt	lua/KantoTutorRepeatPrompt.lua	fresh	0	required
@@ -405,6 +407,10 @@ PichuChaseLeftoversForestSave	lua/PichuChaseLeftovers.lua	lua/fixtures/pichu_win
 PichuChaseLeftoversMoonSave	lua/PichuChaseLeftovers.lua	lua/fixtures/pichu_window_HH_moon.srm	0	required
 IcefallLoreleiLapras	lua/IcefallLoreleiLapras.lua	fresh	0	required
 KurtBallThrows	lua/KurtBallThrows.lua	fresh	0	required
+KurtBallThrowsPlain	lua/KurtBallThrowsPlain.lua	fresh	0	required
+KurtBallThrowsOwn	lua/KurtBallThrowsOwn.lua	fresh	0	required
+KurtBallThrowsFloor	lua/KurtBallThrowsFloor.lua	fresh	0	required
+KurtBallThrowsOption	lua/KurtBallThrowsOption.lua	fresh	0	required
 CaptureLines	lua/CaptureLines.lua	fresh	0	required
 GiftCompanions	lua/GiftCompanions.lua	fresh	0	required
 VermilionHarborRoof	lua/VermilionHarborRoof.lua	fresh	0	required
@@ -413,4 +419,5 @@ LiveSignsStress	lua/LiveSignsStress.lua	fresh	0	required
 BattleItemBossStress	lua/BattleItemBossStress.lua	fresh	0	required
 FrontierBattleStatus	lua/FrontierBattleStatus.lua	fresh	0	required
 RangeInteractMash	lua/RangeInteractMash.lua	fresh	0	required
+RangeInteractMashAdded	lua/RangeInteractMashAdded.lua	fresh	0	required
 SaveV14FirstWrite	lua/SaveV14FirstWrite.lua	fresh	0	required

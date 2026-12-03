@@ -2523,6 +2523,24 @@ static bool32 RefreshSavedIcePath(void)
     return FALSE;
 }
 
+// A save made before its map gained an object event holds a zeroed template slot for it. The
+// camera spawns that slot as a stray object at (0, 0) and the new object never appears. Load the
+// saved tile again so the templates, their hide flags and the layout all come from this map.
+static bool32 SavedObjEventTemplatesPredateMap(void)
+{
+    if (gMapHeader.events == NULL
+     || gMapHeader.mapLayoutId == LAYOUT_BATTLE_FRONTIER_BATTLE_PYRAMID_FLOOR
+     || GetCurrentTrainerHillMapId() != 0)
+        return FALSE;
+
+    for (u32 i = 0; i < gMapHeader.events->objectEventCount && i < OBJECT_EVENT_TEMPLATES_COUNT; i++)
+    {
+        if (gSaveBlock1Ptr->objectEventTemplates[i].localId != gMapHeader.events->objectEvents[i].localId)
+            return TRUE;
+    }
+    return FALSE;
+}
+
 void CB2_ContinueSavedGame(void)
 {
     u8 trainerHillMapId;
@@ -2584,7 +2602,7 @@ void CB2_ContinueSavedGame(void)
         TryPutTodaysRivalTrainerOnAir();
         SetMainCallback2(CB2_LoadMap);
     }
-    else if (SavedCinnabarBerthNeedsReload() || RefreshSavedIcePath())
+    else if (SavedCinnabarBerthNeedsReload() || RefreshSavedIcePath() || SavedObjEventTemplatesPredateMap())
     {
         ResetInitialPlayerAvatarState();
         TryPutTodaysRivalTrainerOnAir();

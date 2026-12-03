@@ -2591,11 +2591,14 @@ static void CreatePokedexList(u8 dexMode, u8 order)
     for (i = 0; i < NATIONAL_DEX_COUNT; i++)
         sPokedexView->pokedexList[i].collapsed = FALSE;
 
+    // DEX_MODE_HOENN is REGION DEX: the row count belongs to the region the player is standing
+    // in, not to Hoenn. Walking Hoenn's count everywhere fed dex number 0 to GetSetPokedexFlag
+    // for every row past the shorter region's end.
     switch (dexMode)
     {
     default:
     case DEX_MODE_HOENN:
-        temp_dexCount = REGIONAL_DEX_COUNT;
+        temp_dexCount = GetRegionalDexCount();
         temp_isHoennDex = TRUE;
         break;
     case DEX_MODE_NATIONAL:
@@ -2606,7 +2609,7 @@ static void CreatePokedexList(u8 dexMode, u8 order)
         }
         else
         {
-            temp_dexCount = REGIONAL_DEX_COUNT;
+            temp_dexCount = GetRegionalDexCount();
             temp_isHoennDex = TRUE;
         }
         break;

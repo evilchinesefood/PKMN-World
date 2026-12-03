@@ -26,6 +26,7 @@ local ONLY = os.getenv("PW_SMASH_ONLY")
 local seed = tonumber(os.getenv("PW_SMASH_SEED") or "") or 0x5EED6
 local PARTY_SIZE, BOX_SLOTS = 6, 14 * 30
 local CONTEXT_RUNNING, CONTEXT_SHUTDOWN = 0, 2
+local BATTLE_TYPE_TRAINER = 1 << 3
 local MAX_SPECIES_BITS = 0x7FF
 local SPECIES_MACHOP, SPECIES_MAGIKARP, SPECIES_TOGEPI = 66, 129, 175
 local MOVE_KARATE_CHOP, MOVE_LOW_KICK = 2, 67
@@ -158,6 +159,10 @@ local function startWild()
   runScript(b)
   return waitFor(function() return inBattle() and F.battlers() >= 2 end, 1500)
 end
+-- Debug menu, Trainers: rows are Choose from map, Trainer 1, Trainer 2, Partner, Double Battle,
+-- Try Battle, Recharge VS Seeker, and each open starts from Trainer 1 000, no Trainer 2, singles.
+-- The single path used to stop on Double Battle and toggle it, so no battle started and the
+-- scenario fell through to a wild one.
 local function startTrainer(double)
   F.dbg(); F.idle(80)
   tapDown(6); F.press("A", 3); F.idle(80)
@@ -171,10 +176,11 @@ local function startTrainer(double)
     tapDown(4); F.press("A", 3); F.idle(30)
     F.press("Down", 3); F.idle(16)
   else
-    tapDown(4)
+    tapDown(5)
   end
   F.press("A", 3)
   return waitFor(function() return inBattle() and F.battlers() >= 2 end, 1500)
+    and (F.battleFlags() & BATTLE_TYPE_TRAINER) ~= 0
 end
 
 local KEYS = { "A", "A", "A", "B", "B", "Start", "L", "R", "Up", "Down", "Left", "Right" }
@@ -223,6 +229,11 @@ local function finisher(wild)
   -- Off the battle screen (Bag, party, nickname): B backs out, a Bag message needs A, and the
   -- naming screen needs Start (cursor to OK) then A.
   if F.cb2() == (S.CB2_UpdatePartyMenu & ~1) then return partyKey() end
+  -- Battle Status (L on the command menu): B alone backs out, a Pokemon's page to the overview and
+  -- the overview to the battle. Each page change lags about five frames and drops a press that
+  -- lands inside it, so the cycle below lost its second B and its A reopened the page: seed
+  -- 20261203 looped there for the rest of its budget.
+  if F.cb2() == (S.BattleInfoMainCB & ~1) then return "B" end
   if not inBattle() then fin = fin + 1; return ({ "B", "B", "Start", "A" })[fin % 4 + 1] end
   return "A"
 end
@@ -248,6 +259,14 @@ end
 local function scenario(name, opts)
   if ONLY and not name:find(ONLY, 1, true) then return end
   F.L("== " .. name .. string.format(" (seed %X)", seed))
+  -- Setup runs through the debug menu and the field script context, neither of which works with a
+  -- battle still up: a stranded battle took the cleared party, caught its wild Pokemon into it and
+  -- ran the queued additem on the field, which read as this scenario's battle adding a Pokemon and
+  -- a TM. A scenario only starts from a free field.
+  if not hasControl() then
+    F.check(name .. ": starts on a free field", false, string.format("cb2=%08X", F.cb2()))
+    return
+  end
   clearParty(); clearBag(); clearBoxes()
   for _ = 1, 3 do giveMon(SPECIES_MACHOP, 60, { MOVE_KARATE_CHOP, MOVE_LOW_KICK }) end
   giveEgg(SPECIES_TOGEPI)
@@ -259,7 +278,8 @@ local function scenario(name, opts)
   local bag0 = snapshotBag()
   local total0, dups0 = census()
   eggOnField = nil
-  local started = opts.trainer and startTrainer(opts.double) or startWild()
+  local started
+  if opts.trainer then started = startTrainer(opts.double) else started = startWild() end
   F.check(name .. ": battle started", started)
   if not started then return end
   local back = battleLoop(name, not opts.trainer, opts.mash or 1800, 24000)

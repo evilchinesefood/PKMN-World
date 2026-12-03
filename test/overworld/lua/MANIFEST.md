@@ -254,6 +254,8 @@ is clean; keep it that way.
 | [`OldSaveNewWalls.lua`](#oldsavenewwallslua) | eight saves from the parent ROM (loaded by the suite) | A save made before #870 on a cell that is a wall on this ROM (the Goldenrod Game Corner's Voltorb Flip table, TwoIsland, both Safari Zones, Johto Route 23), resumed by Continue: the player stands on an open tile and walks out along a path the live map grid allows. |
 | [`DunsparceTunnelVein.lua`](#dunsparcetunnelveinlua) | fresh new game | The gold vein in the dug-out Dunsparce Tunnel read from both open sides before and after the Nugget behind its boulder is found, after a revisit and after a save, soft reset and Continue; without the National Pokedex the vein's cell is solid rock. |
 | [`RelearnerCategorySwitch.lua`](#relearnercategoryswitchlua) | fresh new game | Select switching categories in the summary's Move Relearner: the cycle skips an empty TM category, a switch from the bottom row, teaching a TM and a Tutor move then switching, B on and after the Select frame, the forget-move screen, and a seeded mash at Instant text. |
+| [`TownMapScreenStress.lua`](#townmapscreenstresslua) | fresh new game | The TOWN MAP key item's screen in the Hub, Hoenn, Johto, Kanto and the Sevii Islands: the right region map, every one of the 28x15 cells swept for a map section from another region, all four corners, the title window per region, a button mash and the heap. |
+| [`PokenavCityZoomKey.lua`](#pokenavcityzoomkeylua) | fresh new game | The zoomed PokeNav map's city panel in Hoenn, Johto, Kanto and Sevii: the animated city-map key may only be on screen when a city picture is actually drawn behind it. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -6300,3 +6302,33 @@ A B pressed within about six frames of a switch is dropped while the new list bu
 relearner's own lag, not a lost input. No defect found: **83/83** on `f58a0f59`.
 `PW_RCS_SEED=<n>` reseeds the mash (default 9431), `PW_RCS_FRAMES=<n>` sets its length.
 
+### `TownMapScreenStress.lua`
+
+Stress pass 14 on the wall-mounted Town Map, `src/field_region_map.c`, which no suite had opened:
+`RegionMapAnywhereStress` plays the Story, Fly and PokeNav maps only. The TOWN MAP is given from the
+debug menu and registered from the Bag with real input, then opened at five stops (the Region Hub,
+a Hoenn town, Goldenrod, Pallet and One Island) with Select or, failing that, through the Bag's Key
+Items pocket; `EventScript_RegionMap`'s "took a closer look at the {REGION} region map" line is
+answered on the way in. Each stop checks the region map type drawn (`struct RegionMap.mapType`),
+sweeps the cursor serpentine over all 420 cells and reads the MAPSEC the screen reports at each,
+checks the cursor stops at all four corners, hashes the title window's tiles out of VRAM so Hoenn,
+Johto and Kanto must draw three different words, mashes 300 frames of every button that does not
+close the screen, closes with B, and checks the field comes back settled with the heap unchanged;
+a second round mashes A and B through both fades. **Discrimination:** on `2bf503afeb` the Johto
+sweep reports `(6,5) id=208 TRAINER HILL`, a Hoenn landmark on the Johto map, and the suite scores
+**61/62**; with the layout cell cleared it is **62/62**.
+
+### `PokenavCityZoomKey.lua`
+
+Stress pass 14 on the PokeNav/PokeGear map's zoomed city panel. `src/data/region_map/city_map_entries.h`
+holds city pictures for the sixteen Hoenn towns and cities only, so in Johto, Kanto and the Sevii
+Islands `DrawCityMap` finds no entry and returns before it has drawn or cleared anything, while the
+three animated key sprites that name the picture's coloured squares (POKeMON CENTER, MART, GYM) are
+switched on regardless. The suite opens the PokeNav from the Start menu with real input at four
+stops, zooms with A (polling `struct RegionMap.zoomed` rather than trusting a frame count), and at
+each of a flyable city, a route and the city again reads two things out of the machine: whether
+BG1's 10x10 panel rect holds a tile from the city-zoom art (its tiles sit below the panel's blank
+tile; the Hoenn control asserts the panel does read as drawn, so the oracle cannot go stale), and
+whether the key sprites are visible. The key must be on screen exactly when a picture is.
+**Discrimination:** **11/17** on `2bf503afeb` (Johto, Kanto and Sevii show the key over an empty
+panel), **17/17** fixed.

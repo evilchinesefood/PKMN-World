@@ -1,9 +1,13 @@
 #!/usr/bin/env python3
-"""Check region-map icon rectangles against the grids used by the cursor.
+"""Check region-map grids: icon rectangles, and that no grid names another region.
 
-Exceptions preserve upstream icon adjustments and the Hoenn Trainer Hill
-section reused in the Johto grid. Pin the actual
-rectangles, not just a count, so a new mismatch cannot replace an old one.
+Exceptions preserve upstream icon adjustments. Pin the actual rectangles, not
+just a count, so a new mismatch cannot replace an old one.
+
+A grid may only name map sections from the region whose map it draws. The Johto
+grid used to carry Hoenn's MAPSEC_TRAINER_HILL on empty coast near Olivine
+(#1066), and the rectangle check alone could not say so, because a section on
+the wrong map still has a rectangle somewhere.
 """
 import json
 import re
@@ -13,9 +17,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent.parent
 DATA = ROOT / 'src/data/region_map'
 FIELDS = ('x', 'y', 'width', 'height')
-# Existing adjustments and cross-region section reuse.
-EXCEPTIONS = {('region_map_layout_johto.h', 'MAPSEC_TRAINER_HILL'): ((8, 4, 1, 1), (5, 3, 1, 1)),
- ('region_map_layout.h', 'MAPSEC_MT_CHIMNEY'): ((6, 2, 1, 1), (6, 1, 2, 2)),
+# Existing upstream icon adjustments.
+EXCEPTIONS = {('region_map_layout.h', 'MAPSEC_MT_CHIMNEY'): ((6, 2, 1, 1), (6, 1, 2, 2)),
  ('region_map_layout.h', 'MAPSEC_ROUTE_106'): ((0, 13, 2, 1), (0, 13, 3, 1)),
  ('region_map_layout_kanto.h', 'MAPSEC_ROUTE_10'): ((18, 3, 1, 3), (18, 4, 1, 2)),
  ('region_map_layout_kanto.h', 'MAPSEC_ROUTE_4'): ((8, 3, 6, 1), (9, 3, 5, 1)),
@@ -39,8 +42,34 @@ def footprints(path):
             for section, points in cells.items()}
 
 
+# The map each grid draws, and so the MAPSEC block its cells must come from.
+LAYOUT_REGIONS = {'region_map_layout.h': 'hoenn',
+                  'region_map_layout_johto.h': 'johto',
+                  'region_map_layout_kanto.h': 'kanto',
+                  'region_map_layout_sevii123.h': 'kanto',
+                  'region_map_layout_sevii45.h': 'kanto',
+                  'region_map_layout_sevii67.h': 'kanto'}
+
+
+def region_of(order):
+    """MAPSEC id -> region, mirroring GetRegionForSectionId in include/regions.h."""
+    kanto_first, kanto_end = order.index('MAPSEC_PALLET_TOWN'), order.index('MAPSEC_SPECIAL_AREA')
+    johto_first, johto_last = order.index('MAPSEC_NEW_BARK_TOWN'), order.index('MAPSEC_JOHTO_INDIGO_PLATEAU')
+
+    def region(section):
+        i = order.index(section)
+        if kanto_first <= i < kanto_end:
+            return 'kanto'
+        if johto_first <= i <= johto_last:
+            return 'johto'
+        return 'hoenn'
+    return region
+
+
 def main():
-    entries = {e['id']: e for e in json.loads((DATA / 'region_map_sections.json').read_text())['map_sections']}
+    sections = json.loads((DATA / 'region_map_sections.json').read_text())['map_sections']
+    entries = {e['id']: e for e in sections}
+    region = region_of([e['id'] for e in sections])
     errors = []
     seen = set()
     layouts = sorted(DATA.glob('region_map_layout*.h'))
@@ -48,7 +77,10 @@ def main():
         raise ValueError('expected six region layouts')
     for path in layouts:
         count = 0
+        home = LAYOUT_REGIONS[path.name]
         for section, expected in footprints(path).items():
+            if region(section) != home:
+                errors.append(f'{path.name}: {section} is a {region(section)} section on the {home} map')
             entry = entries.get(section, {})
             actual = tuple(entry.get(f) for f in FIELDS)
             key = (path.name, section)

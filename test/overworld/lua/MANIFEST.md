@@ -5363,7 +5363,47 @@ Quick Guard, Detect and Spiky Shield; `ghost` fights a ghost without the
 Silph Scope, checks the blank foe card opens nothing, and counts visible sprites before and after
 Battle Status and the Bag (Refs #1019: a shadow of the hidden species appeared under the ghost).
 Knobs: `PW_BUI_SEED=<n>` mash seed, `PW_BUI_ONLY=<text>` scenario filter, `PW_BUI_CYCLES=<n>`.
-Not covered: the held item icon in Knock Off and Thief, and the boss line for the last Pokémon.
+The held item icon and the boss line for the last Pokémon are in `BattleItemBossStress.lua`.
+
+### `BattleItemBossStress.lua`
+
+The second part of `BattleUiStress.lua`: it sets `PW_BUI_PART = 2` and runs the same file, because the
+whole set does not fit one run's frame cap. No bug was found by it; it is coverage. Scenarios:
+`items1` plays Knock Off, Thief and Covet in a wild single battle and watches the item icon sprite
+frame by frame: one icon, the right picture (the pixels differ per item), from the holder to the
+taker or off the screen, and none for no item, Sticky Hold, Mail, a Mega Stone, a Z-Crystal, a
+Substitute, a miss, a user that already holds something, or a hit that ends the battle. A wild
+Thief sends the item to the Bag. Magician and Sticky Barb show it too. A seeded mash runs through
+four animations, thirty uses in a row leave the OBJ tiles, sheet tags, palette slots, affine
+matrices and heap where they were, and a second battle with the battle scene off shows no icon and
+still moves the item. `items2` hits both foes in a double battle in one turn (two icons, one at a
+time). `boss` fights Roxanne, the only trainer with a line for the player's last Pokémon: with three
+Pokémon it comes on the third send-out and with two on the second, once, waiting for one press;
+never with a party of one, after U-turn, Baton Pass, Roar, an Eject Button or a Red Card, or a
+second time after a revive; it also comes after the Shift prompt, after both leads faint at once and
+in the champion rematch on the Hard team. What the last Pokémon meets on the way in (Stealth Rock,
+its own Intimidate) reads the same as for one that is not the last. Roxanne's Pokémon take the
+player's item with Pickpocket, Knock Off and Thief (icon from the player's side) and the item is
+back after the battle. `pct` checks the opposing HP percentage at 99%, at 1 HP of a large maximum
+(1%, never 0%), behind a Substitute, after Transform, across a party screen and Battle Status round
+trip, and in a double battle when one foe faints and the player's Pokémon level up. `reshow` opens
+the party screen, the Bag and Battle Status in a ghost battle with and without the Silph Scope and
+counts sprites. `second` opens Battle Status in a second battle in a row, `multi` in the Steven tag
+battle (four cards, each trainer's name over the right side), `tutorial` in the catching tutorial
+and `safari` in the Safari Zone, where L opens nothing.
+Knobs: `PW_BUI_SEED=<n>` mash seed, `PW_BUI_ONLY=<text>` scenario filter.
+Not covered: recorded battle playback (the screen opens only from the player's own command prompt),
+link battles, the Lance tag battle, and a form change that alters maximum HP (none is reachable).
+
+### `FrontierBattleStatus.lua`
+
+Opens Battle Status with L at the first command prompt of a Battle Arena, Battle Palace and Battle
+Factory challenge taken at the desk with real input, opens the first card's details, backs out, and
+compares sprite sheet tags, OBJ tiles, palette tags and sprites before and after. The challenge is
+then won once and retired, so the shared driver's checks (party restored, status cleared, follower
+back) run after the screen was opened. `frontier_facility.lua` gained an optional per-case `onTurn`
+hook for this. The screenshots show the facility trainer's name over the foe's card and the rental
+Pokémon on the player's. Knob: `PW_CASE=<text>`. Not covered: Tower, Dome, Pike and Pyramid.
 
 ### `OldSaveAddedObjects.lua`
 

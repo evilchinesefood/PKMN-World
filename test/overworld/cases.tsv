@@ -399,3 +399,5 @@ GiftCompanions	lua/GiftCompanions.lua	fresh	0	required
 VermilionHarborRoof	lua/VermilionHarborRoof.lua	fresh	0	required
 DecorWalk	lua/DecorWalk.lua	fresh	0	manual
 LiveSignsStress	lua/LiveSignsStress.lua	fresh	0	required
+BattleItemBossStress	lua/BattleItemBossStress.lua	fresh	0	required
+FrontierBattleStatus	lua/FrontierBattleStatus.lua	fresh	0	required

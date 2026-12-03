@@ -306,8 +306,9 @@ end
 
 -- ---- the givers ---------------------------------------------------------------------------------
 local SITES = {
+  -- The gift CASTFORM floats on (5,7), below the talking tile, until it is handed over.
   { tag = "castform", region = REGION_HOENN, g = 32, n = 1, at = { 5, 6 }, face = "Left", species = 351,
-    refusal = "NO MORE ROOM",
+    refusal = "NO MORE ROOM", walk = { "Right", "Up" }, obj = { 5, 7 },
     prep = function() setvar(0x40B3, 1); setflag(0x37A); clearflag(0x97) end,
     given = function() return flag(0x97) end },
   { tag = "beldum", region = REGION_HOENN, g = 14, n = 7, at = { 3, 3 }, face = "Right", species = 374,
@@ -427,7 +428,7 @@ local function fullStorageTalk(site, speed, mode)
   F.check(tag .. ": money and coins are untouched", money() == cash and coins() == chips,
     string.format("money %d -> %d, coins %d -> %d", cash, money(), chips, coins()))
   if site.obj then
-    F.check(tag .. ": the gift's ball stays on the table", objAt(site.obj[1], site.obj[2]), "")
+    F.check(tag .. ": the gift's object stays where it is", objAt(site.obj[1], site.obj[2]), "")
   end
   if mode == "accept" then
     F.check(tag .. ": the giver says there is no room", saidAny(said, site.refusal), table.concat(said, " | "))

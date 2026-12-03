@@ -2627,14 +2627,21 @@ enum {
     BUTTON_LR,
 };
 
-static void PrintRightAlignedPrompt(u8 windowId, u8 button, const u8 *text, int maxPx, u8 colorId)
+// Returns the x of the button icon, so a second prompt can be placed to its left.
+static int PrintRightAlignedPromptWithFont(u8 windowId, u8 button, const u8 *text, int maxPx, u8 colorId, u32 fontId)
 {
-    int stringXPos = GetStringRightAlignXOffset(FONT_SMALL, text, maxPx);
+    int stringXPos = GetStringRightAlignXOffset(fontId, text, maxPx);
     int iconXPos = stringXPos - GetButtonTextOffset(button);
     if (iconXPos < 0)
         iconXPos = 0;
     PrintButtonIcon(windowId, button, iconXPos, 4);
-    PrintTextOnWindowWithFont(windowId, text, stringXPos, 0, 0, colorId, FONT_SMALL);
+    PrintTextOnWindowWithFont(windowId, text, stringXPos, 0, 0, colorId, fontId);
+    return iconXPos;
+}
+
+static void PrintRightAlignedPrompt(u8 windowId, u8 button, const u8 *text, int maxPx, u8 colorId)
+{
+    PrintRightAlignedPromptWithFont(windowId, button, text, maxPx, colorId, FONT_SMALL);
 }
 
 // draw button prompts when cycling between stats, IVs and EVs
@@ -6838,13 +6845,20 @@ static inline bool32 ShouldShowRename(void)
 
 static void ShowCancelOrRenamePrompt(void)
 {
+    bool32 title = CanChooseRibbonTitle();
+    bool32 rename = ShouldShowRename();
+    // The window is 88 px and cannot grow left: the Info page's item window owns those tiles.
+    // START Rename and A Title only fit side by side in the narrowest small font.
+    u32 fontId = (title && rename) ? FONT_SMALL_NARROWER : FONT_SMALL;
+    int iconXPos;
+
     FillWindowPixelBuffer(PSS_LABEL_WINDOW_PROMPT_CANCEL, PIXEL_FILL(0));
-    if (CanChooseRibbonTitle())
-        PrintRightAlignedPrompt(PSS_LABEL_WINDOW_PROMPT_CANCEL, BUTTON_A, COMPOUND_STRING("Title"), 28, 1);
-    if (ShouldShowRename())
-        PrintRightAlignedPrompt(PSS_LABEL_WINDOW_PROMPT_CANCEL, BUTTON_START, sText_Rename, 84, 1);
+    if (rename)
+        iconXPos = PrintRightAlignedPromptWithFont(PSS_LABEL_WINDOW_PROMPT_CANCEL, BUTTON_START, sText_Rename, 84, 1, fontId);
     else
-        PrintRightAlignedPrompt(PSS_LABEL_WINDOW_PROMPT_CANCEL, BUTTON_B, sText_Cancel, 84, 1);
+        iconXPos = PrintRightAlignedPromptWithFont(PSS_LABEL_WINDOW_PROMPT_CANCEL, BUTTON_B, sText_Cancel, 84, 1, fontId);
+    if (title)
+        PrintRightAlignedPromptWithFont(PSS_LABEL_WINDOW_PROMPT_CANCEL, BUTTON_A, COMPOUND_STRING("Title"), iconXPos - 5, 1, fontId);
 }
 
 static void CB2_ReturnToSummaryScreenFromNamingScreen(void)

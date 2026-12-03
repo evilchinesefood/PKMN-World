@@ -217,6 +217,7 @@ is clean; keep it that way.
 | [`GiftCompanions.lua`](#giftcompanionslua) | fresh new game | Bill's Eevee, the Weather Institute Castform, the Silph Co. Lapras and the Dragon's Den Dratini standing beside their givers: there before the gift, still there when the gift is refused for lack of room, gone at once when it is given, and still gone after a save and Continue in the room and on the next visit. |
 | [`VermilionHarborRoof.lua`](#vermilionharborrooflua) | fresh new game | A surfer beside Vermilion's ferry pier cannot ride onto the Port Terminal's roof corners at (32,33) and (36,33). |
 | [`DecorWalk.lua`](#decorwalklua-manual) | fresh new game, or a save made on one map | Manual. Reads every sign and talks to every object on the 127 maps the map-decoration work of #870 to #982 touched, walks the 30 most-changed with seeded button noise on foot, by bike or surfing, by day or night, and resumes a save made on the parent ROM standing on one of them. |
+| [`LiveSignsStress.lua`](#livesignsstresslua) | fresh new game | The Safari trail boards of Hoenn, Kanto and Johto against the live step counter in sessions entered through the gates, all 11 Hoenn Pokeblock feeders loaded from the case, the Berry Forest and Mt. Moon harvest marks across regrowth and pickup, the Goldenrod salon notice across dusk, midnight and morning, and the Shoal Cave expert at each tide change. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -5435,3 +5436,21 @@ forever, so Ice Beam leads. A wall clock's YES/NO opens on NO. A Start-menu Bag 
 closes only with B, so the wait cycles Up, A, B, B once B alone has changed nothing. A save resumed on
 a map whose layout changed shows the saved map view around the player until the map reloads, so the
 old tiles stay walkable there; that is the game's own design.
+
+### `LiveSignsStress.lua`
+
+Stress pass 12 play of the state-dependent signs and markers added in PRs #937 to #968. Setup gives
+one Pokemon, a Pokeblock case, money and a set clock, and warps to each spot; every read, pickup,
+haircut, Pokeblock and Safari step is real input. Hoenn: the Route 121 gate opens a 500-step
+session, the South board shows the live count and then 100, 10 and 1, each of the 11 feeders takes a
+block from the case and draws that block's colour, and after a reload every feeder is still drawn
+and reports its steps. Kanto and Johto: the Fuchsia and Johto gates open 600 and 500 steps, the
+Center and Central boards follow the counter, and with one step left beside the board the step
+raises time's up; paying refills in place and the board follows, declining returns to the gate with
+the session closed. Harvest: nothing is ripe on a new save; after each regrowth every ripe site in
+Berry Forest and Mt. Moon B1F is picked with A, its mark must clear at once, a second A finds
+nothing, and no mark is left on re-entry. Salon: the notice reports both brothers by day, after the
+older brother's cut, after dusk falls in the tunnel, after the younger brother's cut, after midnight
+and the next morning. Shoal Cave: the expert's advice names the tide in the room at 02, 03, 08, 09,
+15 and 21 hours. Measured **143/143**. `PW_SIGNS_ONLY=<section>` runs one of `hoenn`, `kanto`,
+`johto`, `harvest`, `salon`, `shoal`; `PW_SIGNS_ROUNDS` sets the regrowth rounds (default 4).

@@ -12,6 +12,7 @@
 #include "battle_setup.h"
 #include "battle_tv.h"
 #include "cable_club.h"
+#include "config/bw_battle_ui.h"
 #include "event_data.h"
 #include "event_object_movement.h"
 #include "item.h"
@@ -2725,7 +2726,10 @@ void BtlController_HandleHealthBarUpdate(enum BattlerId battler)
     else
     {
         SetBattleBarStruct(battler, gHealthboxSpriteIds[battler], maxHP, 0, hpVal);
-        if (IsControllerPlayer(battler)
+        // The bar does not drain, so its text is redrawn here. The BW healthbox decides what each side
+        // shows, including the opposing HP percentage.
+        if ((BW_BATTLE_UI && BW_BATTLE_UI_HEALTHBOX)
+         || IsControllerPlayer(battler)
          || IsControllerRecordedPlayer(battler)
          || IsControllerRecordedPartner(battler)
          || IsControllerOakOldMan(battler)

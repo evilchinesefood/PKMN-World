@@ -14,7 +14,7 @@
 -- The last cases run the effect out of room (#1035). In fog the grass takes a palette of its own
 -- before it asks for a sprite. With every sprite slot taken the search fails, and that palette
 -- must be given back; with every palette slot taken the grass must settle for the ordinary grass
--- palette and leave the route's wild Pokemon alone. The full pools are staged (free slots are
+-- palette and leave the slot a wild Pokemon gives up to the search icon. The full pools are staged (free slots are
 -- marked used for the length of one R press); the search itself is the real one.
 --
 -- PW_DFG_ONLY=<text> runs matching cases.
@@ -164,6 +164,7 @@ end
 
 -- ---- out of sprites, out of palettes (#1035) ------------------------------------------------------
 local TAG_NONE, TAG_FOGGED_GRASS, TAG_GENERAL_1, TAG_STAGED = 0xFFFF, 0x1018, 0x1005, 0x7E00
+local TAG_MON_ICON = 0xDAC0 -- POKE_ICON_BASE_PAL_TAG, six palettes
 local OE = S.ObjectEvent
 local function paletteTags()
   local t, free = {}, 0
@@ -275,22 +276,27 @@ local function noPalettes(tag, weather)
       local taken = takePalettes()
       local full = tagText()
       F.press("R", 2)
-      local s, mons1, objs1 = nil, mons0, objs0
+      local s, mons1, objs1, monsEnd
       for _ = 1, 20 do
         F.idle(1)
-        s = s or shakingGrass()
-        mons1, objs1 = math.min(mons1, generatedMons()), math.min(objs1, activeObjects())
+        if not s then
+          s = shakingGrass()
+          if s then mons1, objs1 = generatedMons(), activeObjects() end
+        end
+        monsEnd = generatedMons()
       end
-      local fogTag = hasTag(TAG_FOGGED_GRASS)
+      local fogTag, iconTag, hud = hasTag(TAG_FOGGED_GRASS), false, tagText()
+      for tag = TAG_MON_ICON, TAG_MON_ICON + 5 do iconTag = iconTag or hasTag(tag) end
       givePalettes(taken)
       if s then
         done = done + 1
         local pal = F.r8(s + 5) >> 4
-        F.L(string.format("  %s: %d palette slots taken (%s), wild Pokemon %d -> %d, objects %d -> %d, grass palette slot %d tag %04X",
-          t, #taken, full, mons0, mons1, objs0, objs1, pal, F.r16(S.sSpritePaletteTags + pal * 2)))
+        F.L(string.format("  %s: %d palette slots taken (%s), wild Pokemon %d -> %d (%d once the HUD is up), objects %d -> %d, grass palette slot %d tag %04X",
+          t, #taken, full, mons0, mons1, monsEnd, objs0, objs1, pal, F.r16(S.sSpritePaletteTags + pal * 2)))
         F.check(t .. ": the palette pool was full", #taken >= 1 and not full:find("FFFF", 1, true), full)
-        F.check(t .. ": no wild Pokemon is removed to make room", mons1 == mons0 and objs1 == objs0,
-          string.format("wild %d -> %d, objects %d -> %d", mons0, mons1, objs0, objs1))
+        -- The search HUD's Pokemon icon needs a slot too, and may take it from a wild Pokemon. When the
+        -- grass has already spent that wild Pokemon on its own palette, the icon is left without one.
+        F.check(t .. ": the search icon still gets its palette", iconTag, "tags once the HUD is up: " .. hud)
         F.check(t .. ": the grass falls back to the ordinary grass palette", not fogTag
           and F.r16(S.sSpritePaletteTags + pal * 2) == TAG_GENERAL_1, string.format("slot %d", pal))
         if done == 1 then F.shot(tag) end

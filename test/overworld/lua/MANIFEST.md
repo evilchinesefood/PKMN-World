@@ -202,6 +202,7 @@ is clean; keep it that way.
 | [`HofKantoFrames.lua`](#hofkantoframeslua) | fresh new game | The Kanto Hall of Fame trainer panel with all 20 Options frame types (three under a mash): the frame tiles and palette 14 in VRAM are that frame's ROM art, the panel uses them with its text on palette 15; then the Viridian PC's Hall of Fame viewer. |
 | [`BagPartyStates.lua`](#bagpartystateslua) | fresh new game | The SwSh Bag's party slot art with a held item, a fainted Pokemon, an Egg, poison, paralysis and sleep at three and six members, through Potion > Use and Give target walks: every slot's BG2 pixels and palettes read back exact. |
 | [`DexNavFogGrass.lua`](#dexnavfoggrasslua) | fresh new game | DexNav's shaking grass under clear weather, horizontal fog and diagonal fog, by day and by night: the drawn 16x16 target cell's mean colour stays within 20 of the same cell with the sprite hidden (#739). |
+| [`KirkShuckieReturn.lua`](#kirkshuckiereturnlua) | fresh new game | Handing Kirk's SHUCKIE back from the tile it sits on puts it at Kirk's other side, not under the player. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -5141,3 +5142,13 @@ diagonal fog by day 104 and night 42 (an unfogged dark tile); with the fix the w
 ### `BoxRibbonTitles.lua`
 
 Opens the Viridian, Violet, and Oldale Pokémon Center PCs and uses Withdraw → Summary to clear and equip a boxed Pokémon's earned Champion title. Checks the boxed record, party lead, and Hoenn PokéNav and Match Call flags in each region.
+
+### `KirkShuckieReturn.lua`
+
+SHUCKIE stands on the tile west of Kirk while Kirk has it, and that tile is one of the three Kirk can
+be spoken to from once SHUCKIE is on loan. With real input the suite borrows SHUCKIE (YES, then NO to
+the nickname) and hands it back twice: from below Kirk, where SHUCKIE must return to its usual tile,
+and from SHUCKIE's own tile, where it must come back beside Kirk but not on the tile the player
+stands on. It then walks away and re-enters the house, where SHUCKIE is on its usual tile again.
+The errand var is reset between the two rounds as setup only. **22/23** on the unfixed ROM (SHUCKIE
+and the player both at 3,4), **23/23** with the fix.

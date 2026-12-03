@@ -5141,3 +5141,24 @@ diagonal fog by day 104 and night 42 (an unfogged dark tile); with the fix the w
 ### `BoxRibbonTitles.lua`
 
 Opens the Viridian, Violet, and Oldale Pokémon Center PCs and uses Withdraw → Summary to clear and equip a boxed Pokémon's earned Champion title. Checks the boxed record, party lead, and Hoenn PokéNav and Match Call flags in each region.
+
+### `BattleUiStress.lua`
+
+Stress pass 12 on the in-battle UI from #983 to #1006. Every battle starts from a field script
+(`setwildbattle` and `dowildbattle`, or `StartMarowakBattle` for the ghost) and is then played with real
+input; foe moves are written into the battler each turn so a scene is repeatable. Scenarios:
+`singles` and `doubles` open Battle Status with L, walk every card with A, L, R and Down, then mash
+L, A, B and Start through the fades for several seeded cycles, and compare sprite sheet tags, OBJ
+tiles, palette tags, sprites, heap and the BGM before and after; `effects` stacks about 25 states on
+a wild Snorlax over 29 turns and screenshots each row of both detail pages; `perish` reads the left
+edge of the right-aligned Perish Song count from the window's pixel buffer on counts 3, 2 and 1
+(Refs #1017: the last turn read "1 turns"); `identified` uses Foresight and then Miracle Eye and
+checks the second list row stays empty (Refs #1018: two "Identified" rows); `hud` turns the opposing
+HP percentage on, toggles it with Start in doubles, takes a Battle Status round trip in each state
+and lands a hit; `protect` counts the frames the shield cue is on screen outside the guarding move's
+own animation for a spread move (two targets), Double Slap (one cue), Feint (none), Wide Guard,
+Quick Guard, Detect and Spiky Shield; `ghost` fights a ghost without the
+Silph Scope, checks the blank foe card opens nothing, and counts visible sprites before and after
+Battle Status and the Bag (Refs #1019: a shadow of the hidden species appeared under the ghost).
+Knobs: `PW_BUI_SEED=<n>` mash seed, `PW_BUI_ONLY=<text>` scenario filter, `PW_BUI_CYCLES=<n>`.
+Not covered: the held item icon in Knock Off and Thief, and the boss line for the last Pokémon.

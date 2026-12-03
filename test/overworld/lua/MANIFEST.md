@@ -6295,3 +6295,33 @@ A B pressed within about six frames of a switch is dropped while the new list bu
 relearner's own lag, not a lost input. No defect found: **83/83** on `f58a0f59`.
 `PW_RCS_SEED=<n>` reseeds the mash (default 9431), `PW_RCS_FRAMES=<n>` sets its length.
 
+
+### `BattleHealSacrificeStress.lua`
+
+Stress pass 14 on the four moves that pay HP to help somebody else, played by the player and by the
+foe. The player has level 100 Blissey, Chansey and Gengar, the trainer is `GRUNT_AQUA_HIDEOUT_2`
+(Zubat and Carvanha, no items) and the wild foes are Gengar and Snorlax, with the opposing HP
+percentage on. Scenarios: `wishplayer` damages, badly poisons and spends a PP on the Pokemon that
+will come back in, all by real play, switches it out and throws the Pokemon beside it away with
+Healing Wish or Lunar Dance, so a wish that heals nothing cannot pass; the replacement must come
+back on full HP with no status, Lunar Dance must give the PP back and Healing Wish must not, and
+the box must match a Battle Status redraw. `wishfoe` plays both wishes from the opposing trainer,
+whose bench Pokemon is hurt and poisoned, and reads the opposing percentage back to full.
+`nowish` is the move with nobody to heal: the user's last Pokemon, a bench that has already
+fainted, and a wild foe with no party, where the move has to fail and the user has to live with
+its HP and its PP spent. `hpedge` lands Curse and Pain Split from both sides on exactly 1 HP, on
+exactly 0 HP, on no change at all and on a heal up from 1. `splitmash` is a seeded sweep of eight
+Pain Splits from alternating sides, each from a fresh pair of HP values, which must land on the
+exact average and stop at the healed side's own maximum. `dblwish` plays both wishes in a double
+against two trainers and `dbledge` plays Curse (one Ghost left on 1 HP, one on 0 HP and replaced)
+and Pain Split there. Every turn is read frame by frame: while the user is at 0 HP no frame may
+show the full bar, the full HP numbers or the old percentage, the stale-box family of Refs #1055
+and Refs #1060. In a double the BW healthbox draws the player's HP numbers and the opposing
+percentage only once Start turns them on, and turning them on takes the player's bar away, so the
+doubles scenarios play one case in each display mode and an undrawn channel is recorded as absent
+instead of being read. No defect found: **336/336** on `2bf503af` (ROM MD5
+`ae69ce45e119ceef5c80b3d4b3b2129d`), 83,962 frames. A control that moves the real HP without
+redrawing the box fails exactly the four comparisons that read the box and nothing else, so the
+box readings are not vacuous. Knobs: `PW_HSS_SEED=<n>` (default 1) reseeds the sweep,
+`PW_HSS_ONLY=<scenario>` filters (`wishplayer`, `wishfoe`, `nowish`, `hpedge`, `splitmash`,
+`dblwish`, `dbledge`).

@@ -5439,7 +5439,8 @@ foe's Refresh (no row), poisons it with Poison Powder (no row), and repeats on t
 (Refs #1034: both kinds looked the same). `facts` measures Thunderbolt and Flamethrower with and
 without Mud Sport and Water Sport, and the Salt Cure loss of a Normal and a Water type at the end of
 a turn, and compares them with the row text read from the ROM (Refs #1041: "halved" for a third,
-1/16 and 1/8 for 1/8 and 1/4).
+1/16 and 1/8 for 1/8 and 1/4). `sub` and `toxic` also mash the screen open and shut six times with the new
+row up and compare sprites, sheets, palettes, heap and music.
 Knob: `PW_BUI_ONLY=<text>` scenario filter (`brick`, `sub`, `cloud`, `toxic`, `facts`).
 
 ### `BattleItemBossStress.lua`

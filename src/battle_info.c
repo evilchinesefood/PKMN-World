@@ -2648,7 +2648,7 @@ static void Detail_DisplayRow(u32 windowId, u32 row, u32 index, u32 fractionYOff
         {
         case INFO_PERISHING:
             str = ConvertIntToDecimalStringN(str, duration.remaining, STR_CONV_MODE_LEFT_ALIGN, 1);
-            StringCopy(str, COMPOUND_STRING(" turns"));
+            StringCopy(str, duration.remaining == 1 ? COMPOUND_STRING(" turn") : COMPOUND_STRING(" turns"));
             break;
         case INFO_STOCKPILING:
         case INFO_TOXIC_SPIKES:

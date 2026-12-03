@@ -130,6 +130,7 @@ is clean; keep it that way.
 | [`JohtoViridianIndigoTiles.lua`](#johtoviridianindigotileslua) | fresh new game | Route 28, Route 26 North and the Johto Indigo Plateau draw pokemonHnS's art, and their window glass is blue by day and amber at night. |
 | [`JohtoBerrySlots.lua`](#johtoberryslotslua) | fresh new game | Nine Johto berry trees no longer share save slots with nine other Johto trees. |
 | [`KantoBerryOldSaves.lua`](#kantoberryoldsaveslua) | fresh new game | A save made beside a Kanto berry tree before the 5fac7e7f4d revision, resumed by Continue: every moved tree answers on its new tile and nothing stays on the old one, the added Route 6 and Route 25 plots appear, each harvest empties only its own slot, and a second save, reload and map change agree. |
+| [`ContinueGainedObjects.lua`](#continuegainedobjectslua) | `fixtures/v14_game_corner.srm`, `fixtures/v14_cozmos_house.srm` | A real save from before PR #870, made in a map that has gained an object event since, resumed by Continue: every saved template slot names the map's object, no stray object stands at the map corner, and the new object is on its tile and answers A (or stays hidden). |
 | [`AzaleaGymRide.lua`](#azaleagymridelua) | fresh new game | Azalea Gym Ariados ride carriers are species graphics, not a generic Lass. |
 | [`DayCareFlowers.lua`](#daycareflowerslua) | fresh new game | Route 34 Day Care and Goldenrod Flower Shop flower tiles actually animate. |
 | [`DaycareFullPartyEgg.lua`](#daycarefullpartyegglua) | fresh new game | A Route 34 daycare egg with a full party of 6 does not overwrite slot 5. |
@@ -510,6 +511,21 @@ second save and Continue and after leaving and re-entering the map. Before the R
 24 hooks the tree stayed in the tree wall on its old tile and A at the new plot did nothing until
 the player changed maps (issue #737). `PW_CASE=<map>` runs one route; `PW_MAP=<map>` with a save
 argument resumes a real parent-ROM save instead (`PW_PATHS`, `PW_HARVEST` as in the case table).
+
+### `ContinueGainedObjects.lua`
+
+A Continue re-points the saved object templates at their scripts but keeps the saved table, and the
+camera spawns objects by walking the map's object count over that table. A save made before a map
+gained an object event has a zeroed slot there, so the new object never appeared and the zeroed slot
+spawned as a stray player-shaped object with local id 0 at map (0, 0) as soon as that corner came
+into spawn range. The two fixtures are real saves made from the Start menu on the ROM built from
+8024639d41 (save format 14): the Goldenrod Game Corner at (0,4), whose Voltorb Flip table (local
+id 12) is new, and Professor Cozmo's house at (1,2), whose Meteorite (local id 3) is new and must
+stay hidden until it is delivered. The suite continues the fixture and reads its oracle from the
+map's own object table in ROM: every saved slot holds the same local id, every live object has a
+template, the game corner table stands on its tile and answers A, Cozmo's Meteorite has its hide
+flag set and is not drawn, and a save on the current ROM and a second Continue agree. Before the
+template check in `CB2_ContinueSavedGame` both cases failed on the stale slot and the stray object.
 
 ### `AzaleaGymRide.lua`
 

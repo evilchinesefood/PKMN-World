@@ -429,3 +429,5 @@ CopycatDollShelf	lua/CopycatDollShelf.lua	fresh	0	required
 SafariFeederPair	lua/SafariFeederPair.lua	fresh	0	required
 RoamerColdContinue	lua/RoamerColdContinue.lua	fresh	0	required
 TimerBallLongBattle	lua/TimerBallLongBattle.lua	fresh	0	required
+ContinueOnAddedObjectTile	lua/ContinueOnAddedObjectTile.lua	fresh	0	required
+HeldItemIconStress	lua/HeldItemIconStress.lua	fresh	0	required

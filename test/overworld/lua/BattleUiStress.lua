@@ -18,12 +18,14 @@
 -- The scenarios from items1 on (item icons, the boss line, more of the HP percentage and Battle Status)
 -- run as BattleItemBossStress.lua, which sets PW_BUI_PART = 2 and runs this file.
 -- The scenarios from brick on (what the Battle Status rows say against what the battle does) run as
--- BattleStatusFacts.lua, which sets PW_BUI_PART = 3.
+-- BattleStatusFacts.lua, which sets PW_BUI_PART = 3. The held item icons after #1054 (Knock Off, Thief and
+-- Covet by both sides in a single, a double and a tag battle) run as HeldItemIconStress.lua, PW_BUI_PART = 4.
 local here = (debug.getinfo(1, "S").source:sub(2)):match("^(.*[/\\])") or ""
 package.path = here .. "?.lua;" .. package.path
 local S = require("symbols")
 local PART = rawget(_G, "PW_BUI_PART") or 1
-local F = require("lib").new(S, PART == 3 and "BattleStatusFacts" or PART == 2 and "BattleItemBossStress" or "BattleUiStress")
+local F = require("lib").new(S, PART == 4 and "HeldItemIconStress" or PART == 3 and "BattleStatusFacts"
+  or PART == 2 and "BattleItemBossStress" or "BattleUiStress")
 
 local seed = tonumber(os.getenv("PW_BUI_SEED") or "1")
 local only = os.getenv("PW_BUI_ONLY")
@@ -2203,6 +2205,209 @@ local function sceneFacts()
 end
 
 
+-- ---------------------------------------------------------------- held item icons after #1054
+-- #1054 keeps the icon's sheet and palette registered with the animation until it ends instead of
+-- freeing them as soon as the sprite exists. Plays Knock Off, Thief and Covet by the player and by
+-- the foes, in a wild single, a wild double and the tag battle beside Steven, with rain falling,
+-- the HP percentage up, Instant text, Battle Status opened between turns and A/B mashed through the
+-- animations. Every turn: one icon per item that left its holder, each with a picture and a palette,
+-- never two at once, and the sheets, palettes, sprites, matrices and heap the turn found.
+local RAIN_BITS = 0x7 -- B_WEATHER_RAIN_TEMPORARY | DOWNPOUR | PERMANENT
+local function raining() return F.r16(S.gBattleWeather) & RAIN_BITS ~= 0 end
+local function itemsNow()
+  local t = {}
+  for b = 0, F.r8(S.gBattlersCount) - 1 do t[b] = item(b) end
+  return t
+end
+-- One turn. own: the move of each player battler (0, and 2 when the player has it); foe: the move
+-- every foe knows; hold: items written first, by battler. Returns the check counts.
+local function iconTurn(tag, own, foe, hold, opts)
+  opts = opts or {}
+  -- Full HP for everyone, and the player's side (the partner too) at its lowest Attack and Sp. Atk,
+  -- so nobody faints and the field stays the same from turn to turn.
+  for b = 0, F.r8(S.gBattlersCount) - 1 do
+    if hp(b) > 0 then F.w16(mon(b) + BP.hp, maxHp(b)) end
+    F.w32(mon(b) + BP.status1, 0)
+    local low = (b % 2 == 0) and 0 or 6
+    F.w8(mon(b) + STAGES_OFF + 1, low); F.w8(mon(b) + STAGES_OFF + 4, low)
+  end
+  for b, it in pairs(hold) do setItem(b, it) end
+  pacifyFoes(foe)
+  setMove(0, own[1])
+  if own[2] and F.r8(S.gBattlersCount) == 4 and not opts.partner then setMove(2, own[2]) end
+  local itemsBefore = itemsNow()
+  local before, m0 = resources(), matrices()
+  local rainBefore = raining()
+  local faintedBefore = 0
+  for b = 0, F.r8(S.gBattlersCount) - 1 do if hp(b) == 0 then faintedBefore = faintedBefore + 1 end end
+  local w = iconWatcher(opts.shoot and ("icons_" .. tag) or nil)
+  turnKey = "A"
+  -- Mashed A and B land only while an animation plays, never on the command menu.
+  if opts.mash then
+    turnInput = function()
+      if F.r8(S.gAnimScriptActive) ~= 0 then
+        if rand(2) == 0 then F.press(rand(2) == 0 and "A" or "B", 1 + rand(2)) else F.idle(1) end
+        return true
+      end
+      return false
+    end
+  end
+  local ok = playTurn(w.fn, 5000)
+  turnInput, turnKey = nil, nil
+  if inInfo() then closeInfo("icons " .. tag) end
+  F.idle(20)
+  local after, m1 = resources(), matrices()
+  local itemsAfter = itemsNow()
+  local lost = 0
+  for b = 0, F.r8(S.gBattlersCount) - 1 do
+    if itemsBefore[b] ~= 0 and itemsAfter[b] == 0 then lost = lost + 1 end
+  end
+  F.L(string.format("  %s: %s | lost=%d rain=%s | %s", tag, iconStr(w), lost, tostring(raining()), turnText():sub(1, 260)))
+  F.check("icons " .. tag .. ": turn completes", ok)
+  F.check("icons " .. tag .. ": one icon per item that left its holder, never two at once",
+    w.runs == lost and w.max <= 1 and (lost == 0 or w.frames >= 20 * lost), iconStr(w) .. " lost=" .. lost)
+  local good = true
+  for _, px in ipairs(w.pxAll or {}) do if px.inked < 20 or px.colours < 4 then good = false end end
+  F.check("icons " .. tag .. ": every icon has a picture and a palette", good and #(w.pxAll or {}) == w.runs, iconStr(w))
+  -- The weather icon comes and goes with the rain, so the totals are compared on turns the rain kept.
+  local fainted = 0
+  for b = 0, F.r8(S.gBattlersCount) - 1 do if hp(b) == 0 then fainted = fainted + 1 end end
+  if rainBefore == raining() and fainted == faintedBefore then
+    F.check("icons " .. tag .. ": nothing left behind", resSame(before, after) and m0 == m1 and #allIcons() == 0,
+      "before " .. resStr(before) .. " m=" .. m0 .. " after " .. resStr(after) .. " m=" .. m1)
+  else
+    F.check("icons " .. tag .. ": no icon left behind", #allIcons() == 0, "m=" .. m0 .. "/" .. m1)
+  end
+  if opts.expect and ok then
+    F.check("icons " .. tag .. ": an item was taken", lost >= 1, "lost=" .. lost)
+  end
+  if opts.wildFoe and ok then
+    F.check("icons " .. tag .. ": a wild foe takes no item from the player", lost == 0, "lost=" .. lost)
+  end
+  return ok, lost
+end
+
+-- Ends a battle: the foes on 1 HP, every player battler on Swift with no item and full Sp. Atk.
+local function endWild(tag)
+  for n = 1, 20 do
+    if not (inBattle() and anyActionReady()) then break end
+    for b = 1, F.r8(S.gBattlersCount) - 1, 2 do if hp(b) > 1 then F.w16(mon(b) + BP.hp, 1) end end
+    pacifyFoes(MV.SPLASH)
+    for b = 0, F.r8(S.gBattlersCount) - 1, 2 do setMove(b, MV.SWIFT); setItem(b, 0); F.w8(mon(b) + STAGES_OFF + 4, 6) end
+    turnKey = "A"
+    playTurn(nil, 5000)
+    turnKey = nil
+    F.L(string.format("  %s end turn %d: %s", tag, n, turnText():sub(1, 200)))
+  end
+  return waitControl(8000)
+end
+
+local function sceneIcons()
+  setOptions(3, 1) -- Instant text
+  flag(FLAG_QOL_FOE_HP_PERCENT, true)
+  -- Wild single.
+  clearParty(); createMon(SPC.MEW, 100, { MV.KNOCK_OFF, MV.THIEF, MV.COVET, MV.RAIN_DANCE }, 0)
+  if F.check("icons: wild single starts", startWildHolding(SPC.SNORLAX, 100, IT.LEFTOVERS)) then
+    pacifyFoes(MV.SPLASH)
+    iconTurn("single_rain", { MV.RAIN_DANCE }, MV.SPLASH, {})
+    F.check("icons: rain is falling", raining(), string.format("weather=%04X", F.r16(S.gBattleWeather)))
+    F.shot("icons_single_rain")
+    local plan = {
+      { "own_knock", { MV.KNOCK_OFF }, MV.RAIN_DANCE, { [0] = 0, [1] = IT.LEFTOVERS } },
+      { "own_thief", { MV.THIEF }, MV.RAIN_DANCE, { [0] = 0, [1] = IT.SITRUS_BERRY } },
+      { "own_covet", { MV.COVET }, MV.RAIN_DANCE, { [0] = 0, [1] = IT.CHOICE_BAND } },
+      { "foe_knock", { MV.RAIN_DANCE }, MV.KNOCK_OFF, { [0] = IT.LEFTOVERS, [1] = 0 } },
+      { "foe_thief", { MV.RAIN_DANCE }, MV.THIEF, { [0] = IT.SITRUS_BERRY, [1] = 0 } },
+      { "foe_covet", { MV.RAIN_DANCE }, MV.COVET, { [0] = IT.CHOICE_BAND, [1] = 0 } },
+    }
+    for round = 1, 3 do
+      for i, p in ipairs(plan) do
+        local tag = "single_" .. p[1] .. "_r" .. round
+        iconTurn(tag, p[2], p[3], p[4], { mash = round == 2, shoot = round == 1, expect = p[1]:sub(1, 3) == "own", wildFoe = p[1]:sub(1, 3) == "foe" })
+        if round == 3 and i % 2 == 0 then tour("icons_" .. tag .. "_status", { cards = 2, rows = 2 }) end
+      end
+    end
+    F.check("icons: the single field returns", endWild("single"))
+  end
+  -- Wild double, the HP numbers shown with Start.
+  clearParty(); createMon(SPC.MEW, 100, { MV.KNOCK_OFF, MV.THIEF, MV.COVET, MV.RAIN_DANCE }, 0)
+  createMon(SPC.SNORLAX, 100, { MV.KNOCK_OFF, MV.THIEF, MV.COVET, MV.RAIN_DANCE }, 0)
+  if F.check("icons: wild double starts", startWildHolding(SPC.CHANSEY, 100, IT.LEFTOVERS, SPC.BLISSEY, 100, IT.SITRUS_BERRY)) then
+    pacifyFoes(MV.SPLASH)
+    F.press("Start", 2); F.idle(30)
+    F.check("icons: doubles show the percentage", hpFlags() == "1111", hpFlags())
+    iconTurn("double_rain", { MV.RAIN_DANCE, MV.SPLASH }, MV.SPLASH, {})
+    local plan = {
+      { "own_knock", { MV.KNOCK_OFF, MV.KNOCK_OFF }, MV.RAIN_DANCE, { [0] = 0, [1] = IT.LEFTOVERS, [2] = 0, [3] = IT.SITRUS_BERRY } },
+      { "own_thief_covet", { MV.THIEF, MV.COVET }, MV.RAIN_DANCE, { [0] = 0, [1] = IT.CHOICE_BAND, [2] = 0, [3] = IT.TM01 } },
+      { "foe_knock", { MV.RAIN_DANCE, MV.SPLASH }, MV.KNOCK_OFF, { [0] = IT.LEFTOVERS, [1] = 0, [2] = IT.STICKY_BARB, [3] = 0 } },
+      { "foe_thief", { MV.RAIN_DANCE, MV.SPLASH }, MV.THIEF, { [0] = IT.SITRUS_BERRY, [1] = 0, [2] = IT.ORAN_BERRY, [3] = 0 } },
+      { "foe_covet", { MV.RAIN_DANCE, MV.SPLASH }, MV.COVET, { [0] = IT.CHOICE_BAND, [1] = 0, [2] = IT.LEFTOVERS, [3] = 0 } },
+    }
+    for round = 1, 2 do
+      for _, p in ipairs(plan) do
+        local tag = "double_" .. p[1] .. "_r" .. round
+        iconTurn(tag, p[2], p[3], p[4], { mash = round == 2, shoot = round == 1, expect = p[1]:sub(1, 3) == "own", wildFoe = p[1]:sub(1, 3) == "foe" })
+      end
+      tour("icons_double_status_r" .. round, { cards = 4, rows = 1 })
+    end
+    F.check("icons: the percentage is still drawn", hpFlags() == "1111", hpFlags())
+    F.check("icons: the double field returns", endWild("double"))
+  end
+  -- The tag battle beside Steven: two trainers, a partner acting on its own.
+  clearParty(); createMon(SPC.MEW, 100, { MV.KNOCK_OFF, MV.THIEF, MV.COVET, MV.RAIN_DANCE }, 0)
+  createMon(SPC.SNORLAX, 100, { MV.SPLASH, MV.TACKLE, 45, 39 }, 0); createMon(SPC.CHANSEY, 100, { MV.SPLASH, MV.TACKLE, 45, 39 }, 0)
+  F.dbg(); F.sel(0); F.sel(11)
+  local menu = false
+  for _ = 1, 600 do
+    if F.cb2() == (S.CB2_UpdatePartyMenu & ~1) then menu = true; break end
+    F.idle(1)
+  end
+  if not F.check("icons: the half-party screen opens", menu) then F.bOut(6); flag(FLAG_QOL_FOE_HP_PERCENT, false); return end
+  F.idle(60)
+  for slot = 1, 3 do
+    F.press("A", 2); F.idle(30); F.press("A", 2); F.idle(40)
+    if slot < 3 then F.press("Down", 2); F.idle(20) end
+  end
+  F.press("Start", 2)
+  local started = false
+  for i = 1, 4000 do
+    if inBattle() and F.r8(S.gBattlersCount) >= 4 and anyActionReady() then F.idle(30); started = true; break end
+    if F.reportCrash("icons multi start") then break end
+    if i % 20 == 0 then F.press("A", 2) end
+    F.idle(1)
+  end
+  if F.check("icons: the battle beside Steven starts", started and F.battleFlags() & 0x400000 ~= 0, string.format("flags=%08X", F.battleFlags())) then
+    F.press("Start", 2); F.idle(30)
+    iconTurn("multi_rain", { MV.RAIN_DANCE }, MV.SPLASH, {}, { partner = true })
+    F.check("icons: rain is falling beside Steven", raining(), string.format("weather=%04X", F.r16(S.gBattleWeather)))
+    local plan = {
+      { "own_knock", { MV.KNOCK_OFF }, MV.RAIN_DANCE, { [0] = 0, [1] = IT.LEFTOVERS, [3] = IT.SITRUS_BERRY } },
+      { "own_thief", { MV.THIEF }, MV.RAIN_DANCE, { [0] = 0, [1] = IT.CHOICE_BAND, [3] = IT.CHOICE_BAND } },
+      { "own_covet", { MV.COVET }, MV.RAIN_DANCE, { [0] = 0, [1] = IT.TM01, [3] = IT.TM01 } },
+      { "foe_knock", { MV.RAIN_DANCE }, MV.KNOCK_OFF, { [0] = IT.LEFTOVERS, [1] = 0, [2] = IT.SITRUS_BERRY, [3] = 0 } },
+      { "foe_thief", { MV.RAIN_DANCE }, MV.THIEF, { [0] = IT.SITRUS_BERRY, [1] = 0, [2] = IT.LEFTOVERS, [3] = 0 } },
+      { "foe_covet", { MV.RAIN_DANCE }, MV.COVET, { [0] = IT.CHOICE_BAND, [1] = 0, [2] = IT.STICKY_BARB, [3] = 0 } },
+    }
+    for round = 1, 2 do
+      for _, p in ipairs(plan) do
+        local tag = "multi_" .. p[1] .. "_r" .. round
+        iconTurn(tag, p[2], p[3], p[4], { partner = true, mash = round == 2, shoot = round == 1, expect = p[1]:sub(1, 3) == "own" or p[1] == "foe_knock" })
+        if not (inBattle() and anyActionReady()) then break end
+      end
+      -- A fainted foe with no replacement leaves a blank card that the tour cannot walk.
+      local blank = false
+      for b = 1, 3, 2 do if hp(b) == 0 then blank = true end end
+      if inBattle() and anyActionReady() then tour("icons_multi_status_r" .. round, { cards = blank and 0 or 4, rows = 1 }) end
+    end
+    F.shot("icons_multi_end")
+    F.check("icons: control returns after the tag battle", endWild("multi") and not F.reportCrash("icons multi end"))
+    F.check("icons: the tag battle was won", F.outcome() == 1, "outcome=" .. F.outcome())
+    F.check("icons: the party came back in full", F.r8(S.gPartiesCount) == 3, "count=" .. F.r8(S.gPartiesCount))
+  end
+  flag(FLAG_QOL_FOE_HP_PERCENT, false)
+end
+
 F.run(function()
   if not F.boot(100) then F.check("boot", false); F.finish(); return end
   setOptions(3, 1)
@@ -2242,5 +2447,7 @@ F.run(function()
   if want("cloud") then sceneCloud() end
   if want("toxic") then sceneToxic() end
   if want("facts") then sceneFacts() end
+  part = 4
+  if want("icons") then sceneIcons() end
   F.finish()
 end)

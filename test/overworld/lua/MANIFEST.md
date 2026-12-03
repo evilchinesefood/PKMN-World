@@ -5162,5 +5162,5 @@ the same windows, sprites, tasks and heap bytes as before, the board freed and t
 that was already cleared or already lost. YES then ended a cleared board as a cash-out (coins paid, no
 "Board cleared!", no level up) and ended a lost round with no "A VOLTORB!" line and its Lv. 8 streak
 intact. `last_then_b` and `voltorb_then_b` press A then B on consecutive frames: **372/374** unfixed,
-**374/374** fixed. `PW_VF_SEED=<n>` reseeds the mashes, `PW_VF_ONLY=<text>` picks scenarios,
+**370/370** fixed (a mashed talk asserts per board, so the total moves with the path). `PW_VF_SEED=<n>` reseeds the mashes, `PW_VF_ONLY=<text>` picks scenarios,
 `PW_VF_ROUNDS=<n>` sets the number of mashed talks.

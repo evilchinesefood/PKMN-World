@@ -931,7 +931,7 @@ static void Task_VoltorbFlipWaitForKeyPress(u8 taskId)
 {
     u8 gameState = CalculateBoardState();
 
-    if (JOY_NEW(B_BUTTON))
+    if (gameState == GAME_STATE_IN_PROGRESS && JOY_NEW(B_BUTTON))
     {
         gTasks[taskId].func = Task_VoltorbFlipAskQuit;
         return;

@@ -24,6 +24,7 @@ CHECKS = (
     ("ValidateReachability.py",),
     ("ValidateLandings.py",),
     ("ValidateAmbientBlockers.py",),
+    ("ValidatePinTraps.py",),
     ("../../tools/mapjson/GenObstacleTable.py", "--check"),
     ("ValidateDoorAnims.py", "--max", "0"),
     ("ValidateTilesetAnimBounds.py",),

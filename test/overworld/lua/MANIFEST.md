@@ -216,6 +216,7 @@ is clean; keep it that way.
 | [`VoltorbFlipStress.lua`](#voltorbflipstresslua) | fresh new game | Goldenrod's Voltorb Flip table played with real input: no Coin Case, a Voltorb on the first flip, clears, cash-outs, memo marks, the coin cap, the climb to Lv. 8 and back, B on the frame after a deciding flip, and seeded mashes. |
 | [`MomSavingsStress.lua`](#momsavingsstresslua) | fresh new game | Mom's savings account in New Bark Town driven with real input: the one-time offer, refusals with an empty wallet or account, the amount picker's limits, deposits and withdrawals, both 999,999 caps, the saving switch, the share of real trainer winnings, and a seeded mash. |
 | [`PokedexRegionCursor.lua`](#pokedexregioncursorlua) | fresh new game | The numerical Pokedex list collapses unseen runs to one row each, and the list opens on a real row after the player changes region in REGION DEX mode. |
+| [`PokedexJohtoRegionDex.lua`](#pokedexjohtoregiondexlua) | fresh new game | REGION DEX mode lists the region the player stands in: the Gen 2 natives in Johto, Kanto's dex in Pallet Town, Hoenn's in Oldale Town. |
 | [`RoamerArrivalCue.lua`](#roamerarrivalcuelua) | fresh new game | Entei and Raikou roam freely while the player crosses the Route 30 / Route 31 seam and a house door about 180 times: the "?" and cry fire exactly on the loads that leave a beast on the player's route, and never after a Continue beside Petalburg City. |
 | [`RidingMusicOption.lua`](#ridingmusicoptionlua) | fresh new game | The Ride Music option switched on the real Options screen while biking and surfing, from the Start menu and from the main menu before Continue, and Fallarbor Town's night track across nightfall, daybreak, a route seam, a door and a Continue. |
 | [`RoamerColdContinue.lua`](#roamercoldcontinuelua) | fresh new game | Entei and Raikou after six cold Continues in Petalburg City (map 0/0): both are already on a Johto route before any map change, and the pond beside the save spot gives only its own wild Pokemon. |
@@ -6462,3 +6463,23 @@ and after Roxanne alone it was withheld. The fix adds `EventScript_AfterWhiteOut
 on `FLAG_DEFEATED_VIOLET_GYM`, and a `REGION_JOHTO` arm beside the existing `REGION_KANTO` one.
 Measured **43/43** fixed and **41/43** before, on `fee167dd` and `ae69ce45`.
 `PW_WA_ONLY=<text>` runs only matching cases.
+
+### `PokedexJohtoRegionDex.lua`
+
+Stress pass 14 on the Pokedex's REGION DEX mode in all three regions. Setup gives the Pokedex, the
+National Dex and every Gen 1-3 species seen and caught; the warp, the Start menu, SELECT, the search
+menu's SHIFT page, the MODE choice and OK are real input, and each region resets the stored mode to
+NATIONAL through the game's own `EnableNationalPokedex` first so the single Up on the MODE list
+always lands on REGION DEX. The built list is then read out of `sPokedexView`. Cherrygrove City:
+the list runs CHIKORITA to CELEBI, exactly the 100 Gen 2 natives the JOHTO SEEN/CAUGHT panel beside
+it counts, and holds no TREECKO. Pallet Town control: BULBASAUR to MEW. Oldale Town control: opens
+on TREECKO, no CHIKORITA and no BULBASAUR. A fourth pass goes back to Cherrygrove through the ORDER
+list as well, so REGION DEX is read in A TO Z order too: the same 100 natives, starting on AIPOM,
+which proves the fix lands in the membership of the list and not in one builder's numeric path.
+Found #1068: in Johto the list was the whole HOENN dex ("001 TREECKO" under a "JOHTO SEEN 100"
+panel), because `NationalToRegionalOrder` and `RegionalToNationalOrder` branched only on Kanto.
+**33/41** before the fix (the eight Johto checks, numeric and alphabetical), **41/41** after. The
+two builds were `8b8fe4281e7a37487cd84ea94d19a716` and `544cab439e5378e7711cd3d7b3f22f93`; those
+MD5s are only reproducible alongside the tree that made them, because `PW_VERSION` stamps
+`git describe --tags --always --dirty` into the ROM, so every commit and every dirty working tree
+gives a different ROM.

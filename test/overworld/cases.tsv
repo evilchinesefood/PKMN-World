@@ -447,3 +447,4 @@ BattleSelfKoStress	lua/BattleSelfKoStress.lua	fresh	0	required
 ResetTransitStress	lua/ResetTransitStress.lua	fresh	0	required
 LeagueLossRetry	lua/LeagueLossRetry.lua	fresh	0	required
 WhiteoutAdvice	lua/WhiteoutAdvice.lua	fresh	0	required
+PokedexJohtoRegionDex	lua/PokedexJohtoRegionDex.lua	fresh	0	required

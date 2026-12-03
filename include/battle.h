@@ -736,6 +736,8 @@ struct BattleStruct
     u8 hazardsCounter:4; // Counter for applying hazard on switch in
     enum SubmoveState submoveAnnouncement:2;
     enum VictoryCatch victoryCatchState:2;
+    u8 victoryCatchRecoilDone:1; // The winning move's recoil was taken ahead of the offer
+    u8 victoryCatchItemDone:1;   // So was its Life Orb or Shell Bell
     u32 incrementEchoedVoice:1;
     u32 echoedVoiceCounter:3;
     u32 attackAnimPlayed:1;

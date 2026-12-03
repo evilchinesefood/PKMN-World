@@ -1720,6 +1720,19 @@ field), aboard the S.S. Anne and the S.S. Aqua, and the Hub Pass fired from Sele
 walled tile, so that case checks state and control, not a step. `PW_CONT_ONLY=<text>` runs the
 matching cases. Measured clean on its first runs; no defect found.
 
+Stress pass 14 adds five saves made on this ROM, the control for the pass 13 reload work: a save
+whose object table already matches the ROM must take none of it, so Continue keeps the tile and
+every object keeps the position the save holds. Each case warps in, steps off the door tile, lets
+the map's wanderers leave their templates, reads `SavedMapPredatesAppendedObjects()`'s own two
+conditions out of the saved templates (an empty slot inside the ROM's object count, or a saved
+sprite that differs from the ROM template's) and asserts neither holds, saves and continues. After
+Continue nothing may stand on the player's tile and the avatar's low five bits must be what they
+were. The maps are the ones pass 13 touched or that write templates at run time: the Goldenrod Game
+Corner, the Radio Tower lobby, the Battle Tower lobby, Mossdeep Gym, and Route 31 with the Mach Bike
+registered to Select and ridden (warp 0 there is the Dark Cave door, so the step off goes along the
+route, and the step is checked to have stayed on the map). The whole suite runs **140/140**; no
+defect found.
+
 ### `InputSpamStress.lua` transition scenarios
 
 Added to the mash battery: the real Fly map with every Hoenn town visited (no B, so the mash
@@ -3707,6 +3720,15 @@ counter, then stands with control. The field's periodic time check (`Task_RunTim
 red until the counter or the terminal was used or the room was re-entered: **38/40** unfixed
 (`lamp=used prize=0 drawn=false`), **40/40** fixed (Refs #1057).
 
+Stress pass 14 adds the three ways past the #1057 fix, whose `RefreshMapForNewDay` only runs while
+the player stands in this lobby. `otherroom` draws, leaves for the hub, lets the clock pass midnight
+there and comes back: the map's own `ON_LOAD` script must put the lamp green on entry. `continue`
+draws, winds the clock past midnight and saves before the field's periodic check sees it, then soft
+resets: `CB2_ContinueSavedGame` runs `DoTimeBasedEvents()` before `InitMapFromSavedGame()`, so the
+saved map view's red lamp must be overwritten by `ON_LOAD` on the continued field. `prizeday` wins a
+prize into a full Items pocket and then lets the day turn over in the lobby: the held prize outranks
+the reopened draw, so the refresh must leave the lamp gold, not green. **67/67**; no defect found.
+
 ### `LotteryCountersPerRegion.lua`
 
 The Goldenrod Radio Tower lottery reused Lilycove's `FLAG_DAILY_PICKED_LOTO_TICKET` and its held-prize
@@ -5633,6 +5655,23 @@ real HP. Final Gambit set the user's HP to 0 before a passive bar update that as
 numbers read 650/650 and the percentage 100% for 68 frames before the faint (Refs #1060): **152/156** on
 the parent ROM, **156/156** with the fix. The foe's instant drops (Memento, Explosion) are `BattleComboStress.lua`'s.
 Knobs: `PW_BUI_SEED=<n>`, `PW_BUI_ONLY=hpsync`.
+
+### `BattleSelfKoStress.lua`
+
+Stress pass 14, the seventh part of `BattleUiStress.lua` (`PW_BUI_PART = 7`, scenario `hpsync2`): the
+self-KO and simultaneous-faint paths the pass 13 fixes for #1055 and #1060 did not reach. The opposing
+HP percentage is on and every case records the bar, the numbers and the percentage of each watched box
+on every frame of the turn, then asserts the box was seen at 0 HP and never showed the pre-turn bar or
+the pre-turn numbers or percentage while the Pokemon was at 0. Cases: recoil (Double-Edge, Brave Bird
+and Head Smash from the player, Double-Edge from the foe), Life Orb from both sides, Rocky Helmet and
+Rough Skin taking the foe's attacker down, Aftermath with both sides fainting on one hit, the foe's
+Destiny Bond claiming the player's Pokemon (the foe strikes first with Quick Attack, because using a
+move ends the bond), Perish Song counting both sides out, Memento and Explosion by a wild foe in a
+double battle (both of the player's boxes watched), and Final Gambit against a Ghost, against Protect
+and against a Substitute, where the user still drains to 0 and the target's box does not move. Each
+case starts on a free field and ends its battle with a move the foe is not immune to. **101/101** on
+this tree; no defect found.
+Knobs: `PW_BUI_SEED=<n>` mash seed, `PW_BUI_ONLY=hpsync2`.
 
 ### `BattleItemBossStress.lua`
 

@@ -13509,16 +13509,17 @@ void BS_HandleTrainerSlideMsg(void)
     }
     else if (cmd->case_ == RESTORE_BATTLER_SLIDE_CONTROL)
     {
+        // The trainer's picture went into this side's sprite buffers. A battler behind a Substitute gets the doll back.
         if (IsBattlerAlive(battler))
         {
             SetBattlerShadowSpriteCallback(battler, gBattleMons[battler].species);
-            BattleLoadMonSpriteGfx(GetBattlerMon(battler), battler);
+            BattleLoadSubstituteOrMonSpriteGfx(battler, !gBattleSpritesDataPtr->battlerData[battler].behindSubstitute);
         }
         enum BattlerId partner = GetPartnerBattler(battler);
         if (IsBattlerAlive(partner))
         {
             SetBattlerShadowSpriteCallback(partner, gBattleMons[partner].species);
-            BattleLoadMonSpriteGfx(GetBattlerMon(partner), partner);
+            BattleLoadSubstituteOrMonSpriteGfx(partner, !gBattleSpritesDataPtr->battlerData[partner].behindSubstitute);
         }
     }
     gBattlescriptCurrInstr = cmd->nextInstr;

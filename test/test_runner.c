@@ -194,6 +194,7 @@ static void ClearSaveBlocks(void)
 {
     ClearSav1();
     ClearSav2();
+    gSaveBlock2Ptr->playerName[0] = EOS;
     ClearSav3();
 }
 

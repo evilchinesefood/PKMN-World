@@ -446,6 +446,9 @@ check: $(TESTELF)
 # ValidateDeadEvoItems.py derives which evolution items still evolve an obtainable species and
 # fails when a mart sells one that does not: Gen 4+ families are stripped, yet four marts sold the
 # Dusk Stone, Electirizer and Oval Stone. A dead item with a held battle effect is only a warning.
+# It also fails when a live one cannot be used: link trade is compiled out, so an EVO_ITEM route
+# between two obtainable species is the only way that evolution can happen, and the Prism Scale
+# that makes Milotic had kept the field-use function that prints Dad's advice.
 validate:
 	python3 test/validate-host.py
 

@@ -16,8 +16,14 @@ ratio) may stay on sale: it is listed as a warning for the owner to decide, not 
 
 Field item balls, hidden items and script gifts of dead items are reported but never fail.
 
+The other half of the same promise: link trade is compiled out, so an `EVO_ITEM` route between
+two obtainable species is the only way that evolution can happen, and the item it names must be
+usable from the Bag. `I_USE_EVO_HELD_ITEMS_FROM_BAG` is FALSE, so every such item needs
+`TRADE_EVO_ITEM_FIELD_FUNC` (or a plain stone's `ItemUseOutOfBattle_EvolutionStone`) rather than
+the `EVO_HELD_ITEM_FIELD_FUNC` that resolves to `ItemUseOutOfBattle_CannotUse`.
+
 Run from the repo root: python3 test/overworld/ValidateDeadEvoItems.py. Exit status 1 when a mart
-sells a dead evolution item with no held effect.
+sells a dead evolution item with no held effect, or a live evolution item cannot be used.
 """
 import glob
 import json
@@ -66,16 +72,20 @@ def species_rows(cfg, live):
         for k in range(1, len(parts), 2):
             block = parts[k + 1]
             nat = re.search(r"\.natDexNum\s*=\s*(NATIONAL_DEX_\w+)", block)
-            evos = []
+            evos, byItem = [], []
             for e in evolution_entries(block):
                 target = re.search(r"\bSPECIES_\w+", e)
                 items = set(re.findall(r"\bITEM_\w+", e)) - {"ITEM_NONE"}
                 if target and items:
                     evos.append((target.group(0), items))
-            row = rows.setdefault(parts[k], {"gen3": False, "regional": False, "evos": []})
+                use = re.match(r"\{EVO_ITEM,\s*(ITEM_\w+)\s*,", e)
+                if use and target:
+                    byItem.append((use.group(1), target.group(0)))
+            row = rows.setdefault(parts[k], {"gen3": False, "regional": False, "evos": [], "byItem": []})
             row["gen3"] |= bool(nat) and order.get(nat.group(1), 10**6) <= last_gen3
             row["regional"] |= bool(REGIONAL.search(block))
             row["evos"] += evos
+            row["byItem"] += byItem
     return rows
 
 
@@ -101,13 +111,25 @@ def obtainable(rows):
 
 def item_table(cfg):
     text = live_text(strip_c_comments(read("src/data/items.h")), cfg, "c")
+    # The field-use entries go through per-config macros, so resolve the ones this build compiled.
+    macros = dict(re.findall(r"^\s*#\s*define\s+(\w+)\s+(\w+)\s*$", text, re.M))
+
+    def resolve(tok):
+        for _ in range(4):
+            if tok not in macros:
+                break
+            tok = macros[tok]
+        return tok
+
     parts = re.split(r"\n\s*\[(ITEM_\w+)\]\s*=", text)
     table = {}
     for k in range(1, len(parts), 2):
         hold = re.search(r"\.holdEffect\s*=\s*(\w+)", parts[k + 1])
         name = re.search(r'\.name\s*=\s*\w*\("([^"]*)"\)', parts[k + 1])
+        use = re.search(r"\.fieldUseFunc\s*=\s*(\w+)", parts[k + 1])
         table[parts[k]] = {"hold": hold.group(1) if hold and hold.group(1) != "HOLD_EFFECT_NONE" else None,
-                           "name": name.group(1) if name else parts[k]}
+                           "name": name.group(1) if name else parts[k],
+                           "use": resolve(use.group(1)) if use else "none"}
     return table
 
 
@@ -175,10 +197,20 @@ def main():
         print(f"NOTE {kind} {path} {where} gives {item}" + (f" (held: {hold})" if hold else " (no other use)"))
     for path, label, item in failures:
         print(f"FAIL {path}:{label} sells {item}: no obtainable species evolves with it and it has no held effect")
-    if failures:
-        print(f"FAIL: {len(failures)} mart slot(s) sell a dead evolution item")
+
+    # Link trade is compiled out, so a live EVO_ITEM route must be reachable from the Bag.
+    on_sale = {item for _, _, stock in shops for item in stock}
+    unusable = sorted({(item, src, target) for src in owned for item, target in rows[src]["byItem"]
+                       if target in owned and item in on_sale
+                       and items.get(item, {}).get("use") != "ItemUseOutOfBattle_EvolutionStone"})
+    for item, src, target in unusable:
+        print(f"FAIL {item} is sold and evolves {src} into {target}, but its field use is "
+              f"{items.get(item, {}).get('use')}: it cannot be used from the Bag")
+    if failures or unusable:
+        print(f"FAIL: {len(failures)} mart slot(s) sell a dead evolution item, "
+              f"{len(unusable)} live evolution item(s) cannot be used")
         return 1
-    print("OK: no mart sells an evolution item that evolves nothing obtainable")
+    print("OK: no mart sells an evolution item that evolves nothing obtainable, and every live one can be used")
     return 0
 
 

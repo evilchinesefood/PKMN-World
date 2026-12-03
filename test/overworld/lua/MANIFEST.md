@@ -3517,8 +3517,10 @@ The marts that stocked evolution items must not sell one that evolves nothing ob
 families are stripped, so 37 evolution items (Dusk Stone, Electirizer, Oval Stone, the Galarica and
 Sweet items and more) evolve no species the player can own, yet Celadon Dept. Store 4F, Lilycove
 Dept. Store 2F, the Mahogany shop and the Hub Battle Depot sold them. `ValidateDeadEvoItems.py`
-derives the dead list from the species table and fails on a mart that sells one; this suite reads the
-stock the game shows. For each mart it stands at the clerk's counter, presses A until the shop opens
+derives the dead list from the species table and fails on a mart that sells one, and since stress
+pass 14 also fails when a *live* evolution item cannot be used from the Bag (the Prism Scale, sold in
+all three regions, kept `EVO_HELD_ITEM_FIELD_FUNC` and so printed Dad's advice instead of making
+Milotic); this suite reads the stock the game shows. For each mart it stands at the clerk's counter, presses A until the shop opens
 and reads `sMartInfo`'s item list (Mahogany needs `VAR_MAHOGANY_TOWN_STATE` 14, which the Rocket
 hideout leaves). **Oracle:** no dead item is for sale, while the Fire Stone, the Linking Cord and,
 where it was sold, the Razor Claw (kept for its held critical-hit boost) still are.
@@ -3732,12 +3734,15 @@ unfixed 6/10 (landed on both lock tiles and walked into Cinnabar Gym and Viridia
 The trade evolutions that need a held item must work from the Bag. Link trade is compiled out and
 the stores sell the Metal Coat, King's Rock, Dragon Scale, Up-Grade and both Deep Sea items to be
 used like stones, but `I_USE_EVO_HELD_ITEMS_FROM_BAG` left them on `ItemUseOutOfBattle_CannotUse`.
-Eight cases (Scyther and Onix with a Metal Coat, Seadra, Porygon, Slowpoke and Poliwhirl, Clamperl
-with each Deep Sea item) give the base species through the debug Give menu and one item, then open
-the Bag, pick Use and the party slot and drive the evolution with A; Kadabra with a Linking Cord is
-the control. Each must arm an evolution-stone use, evolve into its trade evolution and spend the
-item. Measured **13/45** on the unfixed ROM (Use printed Dad's advice; only the control evolved)
-and **45/45** fixed. `--env PW_EVO_ONLY=<text>` runs matching cases.
+Nine cases (Scyther and Onix with a Metal Coat, Seadra, Porygon, Slowpoke and Poliwhirl, Clamperl
+with each Deep Sea item, Feebas with a Prism Scale) give the base species through the debug Give
+menu and one item, then open the Bag, pick Use and the party slot and drive the evolution with A;
+Kadabra with a Linking Cord is the control. Each must arm an evolution-stone use, evolve into its
+trade evolution and spend the item. Measured **13/45** on the ROM before the first fix (Use printed
+Dad's advice; only the control evolved) and **45/45** after it. The Feebas row was added in stress
+pass 14: the Prism Scale alone had kept `EVO_HELD_ITEM_FIELD_FUNC`, so Feebas still could not become
+Milotic from the Bag. **47/50** on `2bf503afeb`, **50/50** fixed. `--env PW_EVO_ONLY=<text>` runs
+matching cases.
 ### `SageLiAfterHoennFlash.lua`
 
 HM Flash is one item in the shared Bag, so `FLAG_RECEIVED_HM_FLASH` is one per world (Granite Cave in

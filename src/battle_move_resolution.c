@@ -2927,6 +2927,9 @@ static enum MoveEndResult MoveEndFaintBlock(struct BattleCalcValues *cv)
              && (gBattleStruct->doneDoublesSpreadHit || !IsDoubleSpreadMove())
              && !IsBattlerUnaffectedByMove(cv->battlerDef))
             {
+                // The user loses all its HP through the passive update, so its bar and HP text drain
+                // to 0 like any other HP loss instead of keeping the HP it had until the faint.
+                SetPassiveDamageAmount(cv->battlerAtk, gBattleMons[cv->battlerAtk].hp);
                 BattleScriptCall(BattleScript_FinalGambit);
                 result = MOVEEND_RESULT_RUN_SCRIPT;
             }

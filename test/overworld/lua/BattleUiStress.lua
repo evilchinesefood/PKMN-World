@@ -18,12 +18,17 @@
 -- The scenarios from items1 on (item icons, the boss line, more of the HP percentage and Battle Status)
 -- run as BattleItemBossStress.lua, which sets PW_BUI_PART = 2 and runs this file.
 -- The scenarios from brick on (what the Battle Status rows say against what the battle does) run as
--- BattleStatusFacts.lua, which sets PW_BUI_PART = 3.
+-- BattleStatusFacts.lua, which sets PW_BUI_PART = 3. The held item icons after #1054 (Knock Off, Thief and
+-- Covet by both sides in a single, a double and a tag battle) run as HeldItemIconStress.lua, PW_BUI_PART = 5.
+-- The HP display after moves that change HP without a damage step (hpsync) runs as BattleHpSyncStress.lua,
+-- which sets PW_BUI_PART = 6.
 local here = (debug.getinfo(1, "S").source:sub(2)):match("^(.*[/\\])") or ""
 package.path = here .. "?.lua;" .. package.path
 local S = require("symbols")
 local PART = rawget(_G, "PW_BUI_PART") or 1
-local F = require("lib").new(S, PART == 3 and "BattleStatusFacts" or PART == 2 and "BattleItemBossStress" or "BattleUiStress")
+local F = require("lib").new(S, PART == 6 and "BattleHpSyncStress" or PART == 5 and "HeldItemIconStress"
+  or PART == 4 and "BattleComboStress" or PART == 3 and "BattleStatusFacts" or PART == 2 and "BattleItemBossStress"
+  or "BattleUiStress")
 
 local seed = tonumber(os.getenv("PW_BUI_SEED") or "1")
 local only = os.getenv("PW_BUI_ONLY")
@@ -2202,6 +2207,482 @@ local function sceneFacts()
   F.check("facts: Gyarados field returns", runAway())
 end
 
+-- ---------------------------------------------------------------- stress pass 13: combinations
+-- Memento, Explosion and Self-Destruct empty the user's bar in one step (INSTANT_HP_BAR_DROP) instead
+-- of draining it. The box stays up through the rest of the move until the faint hides it, so the
+-- opposing percentage beside the empty bar must read 0% by then, not the HP the foe had.
+local function boxVisible(b)
+  local hb = F.r8(S.gHealthboxSpriteIds + b)
+  local f = F.r8(S.gSprites + hb * S.Sprite.stride + S.Sprite.inUse)
+  return f & 1 ~= 0 and f & 4 == 0
+end
+local function sceneInstantDrop()
+  flag(FLAG_QOL_FOE_HP_PERCENT, true)
+  local cases = { { "memento", MV.MEMENTO }, { "explosion", MV.EXPLOSION }, { "self_destruct", 120 } }
+  for _, c in ipairs(cases) do
+    local tag = "instant " .. c[1]
+    clearParty(); createMon(SPC.BLISSEY, 100, { MV.SPLASH, MV.TACKLE, MV.SWIFT, MV.PROTECT }, 0)
+    if F.check(tag .. ": wild battle starts", startWild(SPC.SNORLAX, 30)) then
+      pacifyFoes(c[2]); setItem(1, 0)
+      local p100 = pctSum(1)
+      F.check(tag .. ": the foe starts on 100%", hp(1) == maxHp(1) and pctPixels(1) > 5)
+      local last, lastHp, seen, hidden, zeroFrames = nil, nil, false, false, 0
+      local watch = function()
+        if hidden then return end
+        if boxVisible(1) then
+          seen, last, lastHp = true, pctSum(1), hp(1)
+          if hp(1) == 0 then
+            zeroFrames = zeroFrames + 1
+            if zeroFrames == 40 then F.shot("instant_" .. c[1] .. "_empty_bar") end
+          end
+        elseif seen and hp(1) == 0 then hidden = true end -- some animations hide the boxes for a while
+      end
+      setMove(0, MV.SPLASH)
+      playTurn(watch)
+      F.L(string.format("  %s: last=%s hp=%s zeroFrames=%d p100=%08X %s", tag, last and string.format("%08X", last) or "nil",
+        tostring(lastHp), zeroFrames, p100, turnText():sub(1, 200)))
+      F.check(tag .. ": the box showed the empty bar before the faint", hidden and lastHp == 0 and zeroFrames > 0,
+        "hidden=" .. tostring(hidden) .. " hp=" .. tostring(lastHp))
+      F.check(tag .. ": the percentage beside the empty bar no longer reads 100%", last ~= nil and last ~= p100,
+        string.format("%08X vs %08X", last or 0, p100))
+      F.check(tag .. ": control returns", waitControl(8000) and not F.reportCrash(tag))
+    end
+  end
+  flag(FLAG_QOL_FOE_HP_PERCENT, false)
+end
+
+-- Mom's share of Roxanne's prize (#992) with an Amulet Coin held and Pay Day used on every knockout, at the
+-- wallet's and the account's limits. The share comes out of the prize only, never out of Pay Day, and the
+-- three lines must state what the wallet and the account actually gained.
+local FLAG_MOM_ON, VAR_MOM_LO, VAR_MOM_HI, ITEM_AMULET_COIN, MOVE_PAY_DAY = 0x626A, 0xA0E2, 0xA0E3, 466, 6
+local function key32() return F.r32(F.sb2() + S.SaveBlock2.encryptionKey) end
+local function wallet() return F.r32(F.sb1() + S.SaveBlock1.money) ~ key32() end
+local function setWallet(v) F.w32(F.sb1() + S.SaveBlock1.money, v ~ key32()) end
+local function regionVar(id) return F.sb3() + S.SaveBlock3.regionVars + (id - 0xA000) * 2 end
+local function momBalance() return F.r16(regionVar(VAR_MOM_LO)) | (F.r16(regionVar(VAR_MOM_HI)) << 16) end
+local function setMomBalance(v) F.w16(regionVar(VAR_MOM_LO), v & 0xFFFF); F.w16(regionVar(VAR_MOM_HI), v >> 16) end
+local function setScriptFlag(id, on)
+  runFieldScript({ on and 0x29 or 0x2A, id & 255, id >> 8, 0x02 }); F.idle(20)
+end
+local function johtoFlag(id) return (F.r8(F.sb3() + S.SaveBlock3.johtoFlags + ((id - 0x6000) // 8)) >> (id % 8)) & 1 == 1 end
+local function sceneMoney()
+  setOptions(3, 1)
+  local cases = {
+    { tag = "money empty_wallet_full_account", wallet = 0, mom = 999990, on = true },
+    { tag = "money full_wallet", wallet = 999000, mom = 0, on = true },
+    { tag = "money account_at_limit", wallet = 5000, mom = 999999, on = true },
+    { tag = "money saving_off_wallet_capped", wallet = 999999, mom = 1234, on = false },
+  }
+  for _, c in ipairs(cases) do
+    local tag = c.tag
+    clearParty(); createMon(SPC.MEW, 100, { MOVE_PAY_DAY, MV.SWIFT, MV.SPLASH, MV.PROTECT }, ITEM_AMULET_COIN)
+    setScriptFlag(FLAG_MOM_ON, c.on)
+    setWallet(c.wallet); setMomBalance(c.mom)
+    F.check(tag .. ": setup", johtoFlag(FLAG_MOM_ON) == c.on and wallet() == c.wallet and momBalance() == c.mom,
+      string.format("flag=%s wallet=%d mom=%d", tostring(johtoFlag(FLAG_MOM_ON)), wallet(), momBalance()))
+    if F.check(tag .. ": Roxanne's battle starts", startRoxanne(tag:gsub(" ", "_"))) then
+      local r = bossBattle(tag, function() foeUses(MV.TACKLE); foeOnOneHp(); return MOVE_PAY_DAY end)
+      afterWin(tag, r)
+      local prize = tonumber(r.text:match("You got (%d+) for winning") or "")
+      local home = tonumber(r.text:match("(%d+) of it was sent home") or "")
+      local picked = tonumber(r.text:match("You picked up (%d+)") or "")
+      F.L(string.format("  %s: prize=%s home=%s payday=%s wallet %d -> %d, account %d -> %d", tag, tostring(prize),
+        tostring(home), tostring(picked), c.wallet, wallet(), c.mom, momBalance()))
+      if F.check(tag .. ": the prize and Pay Day lines show", prize ~= nil and picked ~= nil) then
+        local share = c.on and math.min(prize * 25 // 100, 999999 - c.mom) or 0
+        F.check(tag .. ": the sent-home line names the share, or is absent when nothing went", (home or 0) == share
+          and (share > 0) == (home ~= nil), "share " .. share .. " line " .. tostring(home))
+        F.check(tag .. ": the account gained the share", momBalance() == c.mom + share, momBalance() .. " vs " .. (c.mom + share))
+        local want = math.min(999999, math.min(999999, c.wallet + prize - share) + picked)
+        F.check(tag .. ": the wallet gained the rest of the prize and all of Pay Day", wallet() == want, wallet() .. " vs " .. want)
+        F.check(tag .. ": the Amulet Coin doubled Pay Day", picked % 2 == 0 and picked >= 1000, tostring(picked))
+      end
+    end
+  end
+  setScriptFlag(FLAG_MOM_ON, false); setMomBalance(0); setWallet(3000)
+end
+
+-- Roxanne's line for the player's last Pokemon (#985) slides her picture in over her own Pokemon's sprite
+-- buffer and then restores it. With her Pokemon behind a Substitute the doll must stay a doll, in the doll's
+-- own colours, until the Substitute breaks. Then a Battle Status round trip, at Mid and at Instant text.
+local function behindSub(b)
+  local bd = F.r32(F.r32(S.gBattleSpritesDataPtr))
+  return (F.r16(bd + b * 4) >> 2) & 1 == 1
+end
+local function objPalette(n)
+  local t = {}
+  for i = 0, 15 do t[#t + 1] = string.format("%04X", F.r16(0x05000200 + n * 32 + i * 2)) end
+  return table.concat(t, "")
+end
+local function sceneBossSubstitute()
+  -- Text speed 3 is Instant, 1 is Mid.
+  for _, speed in ipairs({ 1, 3 }) do
+    local tag = speed == 3 and "bosssub instant" or "bosssub"
+    setOptions(speed, 1)
+    -- Her AI may switch the doll's owner out first, which takes the Substitute with it; that battle is
+    -- played to the end and the case is tried again.
+    for attempt = 1, 4 do
+    clearParty(); weakling(); createMon(SPC.MEW, 100, SWEEPER_MOVES, 0)
+    if F.check(tag .. ": Roxanne's battle starts", startRoxanne(tag:gsub(" ", "_"))) then
+      local palSub, palAfter, subAfter, statusPal, subBefore
+      local r = bossBattle(tag, function(n)
+        if n == 1 then foeUses(MV.SUBSTITUTE); return MV.SPLASH end
+        if n == 2 then
+          subBefore, palSub = behindSub(1), objPalette(1)
+          F.shot(tag:gsub(" ", "_") .. "_doll_before")
+          foeUses(MV.TACKLE); F.w16(mon(0) + BP.hp, 1)
+          return MV.SPLASH
+        end
+        if n == 3 then
+          subAfter, palAfter = behindSub(1), objPalette(1)
+          F.shot(tag:gsub(" ", "_") .. "_doll_after_line")
+          tour(tag .. " status", { cards = 0 })
+          statusPal = objPalette(1)
+        end
+        foeUses(MV.TACKLE); foeOnOneHp()
+        return MV.SWIFT
+      end)
+      F.L(string.format("  %s: sub %s -> %s pal %s -> %s (after Battle Status %s)", tag, tostring(subBefore), tostring(subAfter),
+        tostring(palSub), tostring(palAfter), tostring(statusPal)))
+      local switched = not (subBefore and subAfter)
+      if switched and attempt < 4 then
+        F.L("  " .. tag .. ": the doll's owner left the field, attempt " .. attempt .. " is played out and repeated")
+        waitControl(8000)
+      else
+      F.check(tag .. ": her Pokemon was behind a Substitute when the player's last Pokemon came out", subBefore == true and subAfter == true)
+      F.check(tag .. ": the line for the player's last Pokemon showed", countText(r, MINE) == 1, "seen " .. countText(r, MINE))
+      F.check(tag .. ": the doll keeps the doll's colours after her line", palSub ~= nil and palSub == palAfter)
+      F.check(tag .. ": a Battle Status round trip draws the same doll colours", statusPal == palSub)
+      afterWin(tag, r)
+      break
+      end
+    end
+    end
+  end
+  setOptions(3, 1)
+end
+
+-- ---------------------------------------------------------------- held item icons after #1054
+-- #1054 keeps the icon's sheet and palette registered with the animation until it ends instead of
+-- freeing them as soon as the sprite exists. Plays Knock Off, Thief and Covet by the player and by
+-- the foes, in a wild single, a wild double and the tag battle beside Steven, with rain falling,
+-- the HP percentage up, Instant text, Battle Status opened between turns and A/B mashed through the
+-- animations. Every turn: one icon per item that left its holder, each with a picture and a palette,
+-- never two at once, and the sheets, palettes, sprites, matrices and heap the turn found.
+local RAIN_BITS = 0x7 -- B_WEATHER_RAIN_TEMPORARY | DOWNPOUR | PERMANENT
+local function raining() return F.r16(S.gBattleWeather) & RAIN_BITS ~= 0 end
+local function itemsNow()
+  local t = {}
+  for b = 0, F.r8(S.gBattlersCount) - 1 do t[b] = item(b) end
+  return t
+end
+-- One turn. own: the move of each player battler (0, and 2 when the player has it); foe: the move
+-- every foe knows; hold: items written first, by battler. Returns the check counts.
+local function iconTurn(tag, own, foe, hold, opts)
+  opts = opts or {}
+  -- Full HP for everyone, and the player's side (the partner too) at its lowest Attack and Sp. Atk,
+  -- so nobody faints and the field stays the same from turn to turn.
+  for b = 0, F.r8(S.gBattlersCount) - 1 do
+    if hp(b) > 0 then F.w16(mon(b) + BP.hp, maxHp(b)) end
+    F.w32(mon(b) + BP.status1, 0)
+    local low = (b % 2 == 0) and 0 or 6
+    F.w8(mon(b) + STAGES_OFF + 1, low); F.w8(mon(b) + STAGES_OFF + 4, low)
+  end
+  for b, it in pairs(hold) do setItem(b, it) end
+  pacifyFoes(foe)
+  setMove(0, own[1])
+  if own[2] and F.r8(S.gBattlersCount) == 4 and not opts.partner then setMove(2, own[2]) end
+  local itemsBefore = itemsNow()
+  local before, m0 = resources(), matrices()
+  local rainBefore = raining()
+  local faintedBefore = 0
+  for b = 0, F.r8(S.gBattlersCount) - 1 do if hp(b) == 0 then faintedBefore = faintedBefore + 1 end end
+  local w = iconWatcher(opts.shoot and ("icons_" .. tag) or nil)
+  turnKey = "A"
+  -- Mashed A and B land only while an animation plays, never on the command menu.
+  if opts.mash then
+    turnInput = function()
+      if F.r8(S.gAnimScriptActive) ~= 0 then
+        if rand(2) == 0 then F.press(rand(2) == 0 and "A" or "B", 1 + rand(2)) else F.idle(1) end
+        return true
+      end
+      return false
+    end
+  end
+  local ok = playTurn(w.fn, 5000)
+  turnInput, turnKey = nil, nil
+  if inInfo() then closeInfo("icons " .. tag) end
+  F.idle(20)
+  local after, m1 = resources(), matrices()
+  local itemsAfter = itemsNow()
+  local lost = 0
+  for b = 0, F.r8(S.gBattlersCount) - 1 do
+    if itemsBefore[b] ~= 0 and itemsAfter[b] == 0 then lost = lost + 1 end
+  end
+  F.L(string.format("  %s: %s | lost=%d rain=%s | %s", tag, iconStr(w), lost, tostring(raining()), turnText():sub(1, 260)))
+  F.check("icons " .. tag .. ": turn completes", ok)
+  F.check("icons " .. tag .. ": one icon per item that left its holder, never two at once",
+    w.runs == lost and w.max <= 1 and (lost == 0 or w.frames >= 20 * lost), iconStr(w) .. " lost=" .. lost)
+  local good = true
+  for _, px in ipairs(w.pxAll or {}) do if px.inked < 20 or px.colours < 4 then good = false end end
+  F.check("icons " .. tag .. ": every icon has a picture and a palette", good and #(w.pxAll or {}) == w.runs, iconStr(w))
+  -- The weather icon comes and goes with the rain, so the totals are compared on turns the rain kept.
+  local fainted = 0
+  for b = 0, F.r8(S.gBattlersCount) - 1 do if hp(b) == 0 then fainted = fainted + 1 end end
+  if rainBefore == raining() and fainted == faintedBefore then
+    F.check("icons " .. tag .. ": nothing left behind", resSame(before, after) and m0 == m1 and #allIcons() == 0,
+      "before " .. resStr(before) .. " m=" .. m0 .. " after " .. resStr(after) .. " m=" .. m1)
+  else
+    F.check("icons " .. tag .. ": no icon left behind", #allIcons() == 0, "m=" .. m0 .. "/" .. m1)
+  end
+  if opts.expect and ok then
+    F.check("icons " .. tag .. ": an item was taken", lost >= 1, "lost=" .. lost)
+  end
+  if opts.wildFoe and ok then
+    F.check("icons " .. tag .. ": a wild foe takes no item from the player", lost == 0, "lost=" .. lost)
+  end
+  return ok, lost
+end
+
+-- Ends a battle: the foes on 1 HP, every player battler on Swift with no item and full Sp. Atk.
+local function endWild(tag)
+  for n = 1, 20 do
+    if not (inBattle() and anyActionReady()) then break end
+    for b = 1, F.r8(S.gBattlersCount) - 1, 2 do if hp(b) > 1 then F.w16(mon(b) + BP.hp, 1) end end
+    pacifyFoes(MV.SPLASH)
+    for b = 0, F.r8(S.gBattlersCount) - 1, 2 do setMove(b, MV.SWIFT); setItem(b, 0); F.w8(mon(b) + STAGES_OFF + 4, 6) end
+    turnKey = "A"
+    playTurn(nil, 5000)
+    turnKey = nil
+    F.L(string.format("  %s end turn %d: %s", tag, n, turnText():sub(1, 200)))
+  end
+  return waitControl(8000)
+end
+
+local function sceneIcons()
+  setOptions(3, 1) -- Instant text
+  flag(FLAG_QOL_FOE_HP_PERCENT, true)
+  -- Wild single.
+  clearParty(); createMon(SPC.MEW, 100, { MV.KNOCK_OFF, MV.THIEF, MV.COVET, MV.RAIN_DANCE }, 0)
+  if F.check("icons: wild single starts", startWildHolding(SPC.SNORLAX, 100, IT.LEFTOVERS)) then
+    pacifyFoes(MV.SPLASH)
+    iconTurn("single_rain", { MV.RAIN_DANCE }, MV.SPLASH, {})
+    F.check("icons: rain is falling", raining(), string.format("weather=%04X", F.r16(S.gBattleWeather)))
+    F.shot("icons_single_rain")
+    local plan = {
+      { "own_knock", { MV.KNOCK_OFF }, MV.RAIN_DANCE, { [0] = 0, [1] = IT.LEFTOVERS } },
+      { "own_thief", { MV.THIEF }, MV.RAIN_DANCE, { [0] = 0, [1] = IT.SITRUS_BERRY } },
+      { "own_covet", { MV.COVET }, MV.RAIN_DANCE, { [0] = 0, [1] = IT.CHOICE_BAND } },
+      { "foe_knock", { MV.RAIN_DANCE }, MV.KNOCK_OFF, { [0] = IT.LEFTOVERS, [1] = 0 } },
+      { "foe_thief", { MV.RAIN_DANCE }, MV.THIEF, { [0] = IT.SITRUS_BERRY, [1] = 0 } },
+      { "foe_covet", { MV.RAIN_DANCE }, MV.COVET, { [0] = IT.CHOICE_BAND, [1] = 0 } },
+    }
+    for round = 1, 3 do
+      for i, p in ipairs(plan) do
+        local tag = "single_" .. p[1] .. "_r" .. round
+        iconTurn(tag, p[2], p[3], p[4], { mash = round == 2, shoot = round == 1, expect = p[1]:sub(1, 3) == "own", wildFoe = p[1]:sub(1, 3) == "foe" })
+        if round == 3 and i % 2 == 0 then tour("icons_" .. tag .. "_status", { cards = 2, rows = 2 }) end
+      end
+    end
+    F.check("icons: the single field returns", endWild("single"))
+  end
+  -- Wild double, the HP numbers shown with Start.
+  clearParty(); createMon(SPC.MEW, 100, { MV.KNOCK_OFF, MV.THIEF, MV.COVET, MV.RAIN_DANCE }, 0)
+  createMon(SPC.SNORLAX, 100, { MV.KNOCK_OFF, MV.THIEF, MV.COVET, MV.RAIN_DANCE }, 0)
+  if F.check("icons: wild double starts", startWildHolding(SPC.CHANSEY, 100, IT.LEFTOVERS, SPC.BLISSEY, 100, IT.SITRUS_BERRY)) then
+    pacifyFoes(MV.SPLASH)
+    F.press("Start", 2); F.idle(30)
+    F.check("icons: doubles show the percentage", hpFlags() == "1111", hpFlags())
+    iconTurn("double_rain", { MV.RAIN_DANCE, MV.SPLASH }, MV.SPLASH, {})
+    local plan = {
+      { "own_knock", { MV.KNOCK_OFF, MV.KNOCK_OFF }, MV.RAIN_DANCE, { [0] = 0, [1] = IT.LEFTOVERS, [2] = 0, [3] = IT.SITRUS_BERRY } },
+      { "own_thief_covet", { MV.THIEF, MV.COVET }, MV.RAIN_DANCE, { [0] = 0, [1] = IT.CHOICE_BAND, [2] = 0, [3] = IT.TM01 } },
+      { "foe_knock", { MV.RAIN_DANCE, MV.SPLASH }, MV.KNOCK_OFF, { [0] = IT.LEFTOVERS, [1] = 0, [2] = IT.STICKY_BARB, [3] = 0 } },
+      { "foe_thief", { MV.RAIN_DANCE, MV.SPLASH }, MV.THIEF, { [0] = IT.SITRUS_BERRY, [1] = 0, [2] = IT.ORAN_BERRY, [3] = 0 } },
+      { "foe_covet", { MV.RAIN_DANCE, MV.SPLASH }, MV.COVET, { [0] = IT.CHOICE_BAND, [1] = 0, [2] = IT.LEFTOVERS, [3] = 0 } },
+    }
+    for round = 1, 2 do
+      for _, p in ipairs(plan) do
+        local tag = "double_" .. p[1] .. "_r" .. round
+        iconTurn(tag, p[2], p[3], p[4], { mash = round == 2, shoot = round == 1, expect = p[1]:sub(1, 3) == "own", wildFoe = p[1]:sub(1, 3) == "foe" })
+      end
+      tour("icons_double_status_r" .. round, { cards = 4, rows = 1 })
+    end
+    F.check("icons: the percentage is still drawn", hpFlags() == "1111", hpFlags())
+    F.check("icons: the double field returns", endWild("double"))
+  end
+  -- The tag battle beside Steven: two trainers, a partner acting on its own.
+  clearParty(); createMon(SPC.MEW, 100, { MV.KNOCK_OFF, MV.THIEF, MV.COVET, MV.RAIN_DANCE }, 0)
+  createMon(SPC.SNORLAX, 100, { MV.SPLASH, MV.TACKLE, 45, 39 }, 0); createMon(SPC.CHANSEY, 100, { MV.SPLASH, MV.TACKLE, 45, 39 }, 0)
+  F.dbg(); F.sel(0); F.sel(11)
+  local menu = false
+  for _ = 1, 600 do
+    if F.cb2() == (S.CB2_UpdatePartyMenu & ~1) then menu = true; break end
+    F.idle(1)
+  end
+  if not F.check("icons: the half-party screen opens", menu) then F.bOut(6); flag(FLAG_QOL_FOE_HP_PERCENT, false); return end
+  F.idle(60)
+  for slot = 1, 3 do
+    F.press("A", 2); F.idle(30); F.press("A", 2); F.idle(40)
+    if slot < 3 then F.press("Down", 2); F.idle(20) end
+  end
+  F.press("Start", 2)
+  local started = false
+  for i = 1, 4000 do
+    if inBattle() and F.r8(S.gBattlersCount) >= 4 and anyActionReady() then F.idle(30); started = true; break end
+    if F.reportCrash("icons multi start") then break end
+    if i % 20 == 0 then F.press("A", 2) end
+    F.idle(1)
+  end
+  if F.check("icons: the battle beside Steven starts", started and F.battleFlags() & 0x400000 ~= 0, string.format("flags=%08X", F.battleFlags())) then
+    F.press("Start", 2); F.idle(30)
+    iconTurn("multi_rain", { MV.RAIN_DANCE }, MV.SPLASH, {}, { partner = true })
+    F.check("icons: rain is falling beside Steven", raining(), string.format("weather=%04X", F.r16(S.gBattleWeather)))
+    local plan = {
+      { "own_knock", { MV.KNOCK_OFF }, MV.RAIN_DANCE, { [0] = 0, [1] = IT.LEFTOVERS, [3] = IT.SITRUS_BERRY } },
+      { "own_thief", { MV.THIEF }, MV.RAIN_DANCE, { [0] = 0, [1] = IT.CHOICE_BAND, [3] = IT.CHOICE_BAND } },
+      { "own_covet", { MV.COVET }, MV.RAIN_DANCE, { [0] = 0, [1] = IT.TM01, [3] = IT.TM01 } },
+      { "foe_knock", { MV.RAIN_DANCE }, MV.KNOCK_OFF, { [0] = IT.LEFTOVERS, [1] = 0, [2] = IT.SITRUS_BERRY, [3] = 0 } },
+      { "foe_thief", { MV.RAIN_DANCE }, MV.THIEF, { [0] = IT.SITRUS_BERRY, [1] = 0, [2] = IT.LEFTOVERS, [3] = 0 } },
+      { "foe_covet", { MV.RAIN_DANCE }, MV.COVET, { [0] = IT.CHOICE_BAND, [1] = 0, [2] = IT.STICKY_BARB, [3] = 0 } },
+    }
+    for round = 1, 2 do
+      for _, p in ipairs(plan) do
+        local tag = "multi_" .. p[1] .. "_r" .. round
+        iconTurn(tag, p[2], p[3], p[4], { partner = true, mash = round == 2, shoot = round == 1, expect = p[1]:sub(1, 3) == "own" or p[1] == "foe_knock" })
+        if not (inBattle() and anyActionReady()) then break end
+      end
+      -- A fainted foe with no replacement leaves a blank card that the tour cannot walk.
+      local blank = false
+      for b = 1, 3, 2 do if hp(b) == 0 then blank = true end end
+      if inBattle() and anyActionReady() then tour("icons_multi_status_r" .. round, { cards = blank and 0 or 4, rows = 1 }) end
+    end
+    F.shot("icons_multi_end")
+    F.check("icons: control returns after the tag battle", endWild("multi") and not F.reportCrash("icons multi end"))
+    F.check("icons: the tag battle was won", F.outcome() == 1, "outcome=" .. F.outcome())
+    F.check("icons: the party came back in full", F.r8(S.gPartiesCount) == 3, "count=" .. F.r8(S.gPartiesCount))
+  end
+  flag(FLAG_QOL_FOE_HP_PERCENT, false)
+end
+
+-- ---------------------------------------------------------------- stress pass 13: HP display sync
+-- A move that sets HP without a damage step must still leave the box saying what the HP is: the bar,
+-- the player's HP numbers and the opposing percentage (#984).
+local SPRITE_DATA = 0x2E
+local function sprData(id, n) return F.r16(S.gSprites + id * S.Sprite.stride + SPRITE_DATA + 2 * n) end
+local function sprTile(id) return F.r16(S.gSprites + id * S.Sprite.stride + 4) & 0x3FF end
+local function tileSum(tn, first, count)
+  local sum = 0
+  for t = first, first + count - 1 do
+    for w = 0, 7 do sum = (sum * 31 + F.r32(0x06010000 + (tn + t) * 32 + w * 4)) & 0x7FFFFFFF end
+  end
+  return sum
+end
+local function hbox(b) return F.r8(S.gHealthboxSpriteIds + b) end
+local function boxUp(b)
+  local f = F.r8(S.gSprites + hbox(b) * S.Sprite.stride + S.Sprite.inUse)
+  return f & 1 ~= 0 and f & 4 == 0
+end
+local function barSum(b) return tileSum(sprTile(sprData(hbox(b), 5)), 2, 6) end
+-- The player's numbers are printed across the box's two halves.
+local function numSum(b)
+  local hb = hbox(b)
+  return (tileSum(sprTile(hb), 0, 32) * 7 + tileSum(sprTile(F.r16(S.gSprites + hb * S.Sprite.stride + 6)), 0, 32)) & 0x7FFFFFFF
+end
+local function hudSum(b) if b % 2 == 1 then return pctSum(b) end return numSum(b) end
+
+local MV2 = { FINAL_GAMBIT = 515, MISTY_EXPLOSION = 730, MIND_BLOWN = 673, STEEL_BEAM = 724, PAIN_SPLIT = 220,
+  BELLY_DRUM = 187, CLANGOROUS_SOUL = 703, FILLET_AWAY = 796, STRUGGLE = 165, HEALING_WISH = 361, LUNAR_DANCE = 461 }
+-- side: whose move it is (0 the player, 1 the wild foe). faint: the user faints from it.
+local HPSYNC_CASES = {
+  { name = "foe final_gambit", side = 1, move = MV2.FINAL_GAMBIT, faint = true },
+  { name = "player final_gambit", side = 0, move = MV2.FINAL_GAMBIT, faint = true },
+  { name = "player misty_explosion", side = 0, move = MV2.MISTY_EXPLOSION, faint = true },
+  { name = "player healing_wish", side = 0, move = MV2.HEALING_WISH, faint = true },
+  { name = "player lunar_dance", side = 0, move = MV2.LUNAR_DANCE, faint = true },
+  { name = "player destiny_bond victim", side = 0, move = MV.TACKLE, faint = true, victim = true },
+  { name = "foe mind_blown", side = 1, move = MV2.MIND_BLOWN },
+  { name = "player mind_blown", side = 0, move = MV2.MIND_BLOWN, foeLevel = 100 },
+  { name = "foe steel_beam", side = 1, move = MV2.STEEL_BEAM },
+  { name = "player steel_beam", side = 0, move = MV2.STEEL_BEAM, foeLevel = 100 },
+  { name = "foe pain_split", side = 1, move = MV2.PAIN_SPLIT, foeHp = 10 },
+  { name = "player pain_split", side = 0, move = MV2.PAIN_SPLIT, foeHp = 10 },
+  { name = "foe curse", side = 1, move = MV.CURSE, ghost = true },
+  { name = "player curse", side = 0, move = MV.CURSE, ghost = true },
+  { name = "foe belly_drum", side = 1, move = MV2.BELLY_DRUM },
+  { name = "player belly_drum", side = 0, move = MV2.BELLY_DRUM },
+  { name = "foe substitute", side = 1, move = MV.SUBSTITUTE },
+  { name = "player substitute", side = 0, move = MV.SUBSTITUTE },
+  { name = "foe clangorous_soul", side = 1, move = MV2.CLANGOROUS_SOUL },
+  { name = "player clangorous_soul", side = 0, move = MV2.CLANGOROUS_SOUL },
+  { name = "foe fillet_away", side = 1, move = MV2.FILLET_AWAY },
+  { name = "player fillet_away", side = 0, move = MV2.FILLET_AWAY },
+  { name = "foe struggle", side = 1, move = MV2.STRUGGLE },
+  { name = "player struggle", side = 0, move = MV2.STRUGGLE, foeLevel = 100 },
+}
+local function sceneHpSync()
+  flag(FLAG_QOL_FOE_HP_PERCENT, true)
+  for _, c in ipairs(HPSYNC_CASES) do
+    local tag, b = "hpsync " .. c.name, c.side
+    clearParty()
+    createMon(c.ghost and SPC.GENGAR or SPC.BLISSEY, 100, { MV.SPLASH, MV.TACKLE, MV.SWIFT, MV.PROTECT }, 0)
+    createMon(SPC.CHANSEY, 100, { MV.SPLASH, MV.TACKLE, MV.SWIFT, MV.PROTECT }, 0)
+    if F.check(tag .. ": wild battle starts", startWild(c.ghost and SPC.GENGAR or SPC.SNORLAX, c.foeLevel or (c.ghost and 60 or 30))) then
+      setItem(1, 0)
+      if c.foeHp then foeHp(1, c.foeHp, tag) end
+      if c.victim then
+        -- Destiny Bond: the foe bonds on one turn, and the player's Tackle knocks it out on the next, which
+        -- takes the player's Pokemon down with it.
+        pacifyFoes(MV.DESTINY_BOND); setMove(0, MV.SPLASH); playTurn()
+        F.w16(mon(1) + BP.hp, 1)
+      else
+        pacifyFoes(b == 1 and c.move or MV.SPLASH)
+      end
+      local hp0, bar0, hud0 = hp(b), barSum(b), hudSum(b)
+      local last, zeroFrames, fullBar, fullHud = nil, 0, 0, 0
+      local watch = function(i)
+        -- The faint clears the box's tiles before it hides it, so a blank box is not a reading.
+        if inBattle() and boxUp(b) and barSum(b) ~= 0 and hudSum(b) ~= 0 then
+          last = { hp = hp(b), bar = barSum(b), hud = hudSum(b) }
+          if hp(b) == 0 then
+            zeroFrames = zeroFrames + 1
+            if last.bar == bar0 then fullBar = fullBar + 1 end
+            if last.hud == hud0 then fullHud = fullHud + 1 end
+            if zeroFrames == 2 then F.shot(tag:gsub(" ", "_") .. "_zero") end
+          end
+        end
+      end
+      setMove(0, b == 0 and c.move or MV.SPLASH)
+      local ok = playTurn(watch)
+      F.L(string.format("  %s: hp %d -> %s, bar %08X -> %s, hud %08X -> %s, zeroFrames=%d | %s", tag, hp0,
+        last and tostring(last.hp) or "-", bar0, last and string.format("%08X", last.bar) or "-", hud0,
+        last and string.format("%08X", last.hud) or "-", zeroFrames, turnText():sub(1, 160)))
+      F.L(string.format("  %s: frames at 0 HP with the full bar %d, with the full-HP %s %d", tag, fullBar,
+        b == 0 and "numbers" or "percentage", fullHud))
+      if c.faint then
+        F.check(tag .. ": the user's box showed 0 HP before the faint", last ~= nil and last.hp == 0 and zeroFrames > 0)
+        F.check(tag .. ": no frame shows the full bar at 0 HP", fullBar == 0, fullBar .. " frames")
+        F.check(tag .. ": no frame shows the full-HP " .. (b == 0 and "numbers" or "percentage") .. " at 0 HP",
+          fullHud == 0, fullHud .. " frames")
+      else
+        F.check(tag .. ": the move changed the user's HP", ok and hp(b) ~= hp0 and hp(b) > 0, hp0 .. " -> " .. hp(b))
+        -- Battle Status rebuilds both boxes from the real HP; what showed before must match it.
+        local s1 = { barSum(0), hudSum(0), barSum(1), hudSum(1) }
+        F.shot(tag:gsub(" ", "_") .. "_after")
+        if openInfo(tag) and closeInfo(tag) then
+          local s2 = { barSum(0), hudSum(0), barSum(1), hudSum(1) }
+          F.check(tag .. ": the player's bar matches its HP", s1[1] == s2[1])
+          F.check(tag .. ": the player's HP numbers match its HP", s1[2] == s2[2])
+          F.check(tag .. ": the foe's bar matches its HP", s1[3] == s2[3])
+          F.check(tag .. ": the foe's percentage matches its HP", s1[4] == s2[4])
+        else F.check(tag .. ": Battle Status round trip", false) end
+        runAway()
+      end
+      F.check(tag .. ": control returns", waitControl(8000) and not F.reportCrash(tag))
+    end
+  end
+  flag(FLAG_QOL_FOE_HP_PERCENT, false)
+end
 
 F.run(function()
   if not F.boot(100) then F.check("boot", false); F.finish(); return end
@@ -2242,5 +2723,13 @@ F.run(function()
   if want("cloud") then sceneCloud() end
   if want("toxic") then sceneToxic() end
   if want("facts") then sceneFacts() end
+  part = 4
+  if want("instant") then sceneInstantDrop() end
+  if want("money") then sceneMoney() end
+  if want("bosssub") then sceneBossSubstitute() end
+  part = 5
+  if want("icons") then sceneIcons() end
+  part = 6
+  if want("hpsync") then sceneHpSync() end
   F.finish()
 end)

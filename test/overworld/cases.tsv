@@ -33,6 +33,7 @@ KantoBerrySites	lua/KantoBerrySites.lua	fresh	0	required
 KantoBerryOldSaves	lua/KantoBerryOldSaves.lua	fresh	0	required
 ContinueGainedObjectsGameCorner	lua/ContinueGainedObjects.lua	lua/fixtures/v14_game_corner.srm	0	required
 ContinueGainedObjectsCozmo	lua/ContinueGainedObjects.lua	lua/fixtures/v14_cozmos_house.srm	0	required
+ContinueChangedSpriteMirageTower	lua/ContinueGainedObjects.lua	lua/fixtures/v14_mirage_tower_fossils.srm	0	required
 AzaleaGymRide	lua/AzaleaGymRide.lua	fresh	0	required
 DayCareFlowers	lua/DayCareFlowers.lua	fresh	0	required
 DaycareFullPartyEgg	lua/DaycareFullPartyEgg.lua	fresh	0	required
@@ -43,6 +44,7 @@ FrontierMidSave	lua/FrontierMidSave.lua	fresh	0	required
 HubNurseMonitor	lua/HubNurseMonitor.lua	fresh	0	required
 IcePathDoor	lua/IcePathDoor.lua	fresh	0	required
 AmbientWanderBlockers	lua/AmbientWanderBlockers.lua	fresh	0	required
+WalkerPocketTraps	lua/WalkerPocketTraps.lua	fresh	0	required
 JohtoFlyTeleport	lua/JohtoFlyTeleport.lua	fresh	0	required
 JohtoHofLegendaries	lua/JohtoHofLegendaries.lua	fresh	0	required
 JohtoHofUnchosenBirdReach	lua/JohtoHofUnchosenBirdReach.lua	fresh	0	required
@@ -393,6 +395,8 @@ PokedexRegionCursor	lua/PokedexRegionCursor.lua	fresh	0	required
 RoamerArrivalCue	lua/RoamerArrivalCue.lua	fresh	0	required
 RidingMusicOption	lua/RidingMusicOption.lua	fresh	0	required
 JohtoContactDays	lua/JohtoContactDays.lua	fresh	0	required
+JohtoContactRollover	lua/JohtoContactRollover.lua	fresh	0	required
+MatchCallFullList	lua/MatchCallFullList.lua	fresh	0	required
 KirkShuckieReturn	lua/KirkShuckieReturn.lua	fresh	0	required
 OldSaveAppendedObjects	lua/OldSaveAppendedObjects.lua	fresh	0	required
 BattleUiStress	lua/BattleUiStress.lua	fresh	0	required
@@ -422,6 +426,7 @@ RangeInteractMash	lua/RangeInteractMash.lua	fresh	0	required
 RangeInteractMashAdded	lua/RangeInteractMashAdded.lua	fresh	0	required
 SaveV14FirstWrite	lua/SaveV14FirstWrite.lua	fresh	0	required
 BattleStatusFacts	lua/BattleStatusFacts.lua	fresh	0	required
+BattleHpSyncStress	lua/BattleHpSyncStress.lua	fresh	0	required
 VermilionHarborOldSave	lua/VermilionHarborOldSave.lua	fresh	0	required
 KirkShuckieOldSave	lua/KirkShuckieOldSave.lua	fresh	0	required
 DaisyBrushSameVisit	lua/DaisyBrushSameVisit.lua	fresh	0	required
@@ -429,3 +434,10 @@ CopycatDollShelf	lua/CopycatDollShelf.lua	fresh	0	required
 SafariFeederPair	lua/SafariFeederPair.lua	fresh	0	required
 RoamerColdContinue	lua/RoamerColdContinue.lua	fresh	0	required
 TimerBallLongBattle	lua/TimerBallLongBattle.lua	fresh	0	required
+BattleComboStress	lua/BattleComboStress.lua	fresh	0	required
+ContinueOnAddedObjectTile	lua/ContinueOnAddedObjectTile.lua	fresh	0	required
+HeldItemIconStress	lua/HeldItemIconStress.lua	fresh	0	required
+SeaCottageCellSeparator	lua/SeaCottageCellSeparator.lua	fresh	0	required
+OldSaveNewWalls	lua/OldSaveNewWalls.lua	fresh	0	required
+DunsparceTunnelVein	lua/DunsparceTunnelVein.lua	fresh	0	required
+RelearnerCategorySwitch	lua/RelearnerCategorySwitch.lua	fresh	0	required

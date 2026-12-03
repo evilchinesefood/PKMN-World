@@ -12,6 +12,8 @@
 -- product; every memo mark on every card, erased again, then flipped through; a win one coin under
 -- the cap (trimmed to 1 and announced as 1); a full case (the table refuses); B pressed on the frame
 -- after the last multiplier; and seeded mashes of every key from the first message to the last.
+-- `reset` saves beside the table and soft resets at seeded moments (messages, menu, fade, board
+-- with winnings pending); Continue must restore the saved coins and a Lv. 1 table.
 -- The last scenario makes the board check reject every deal (#1027), by patching the layouts' free
 -- multiplier limit to 0 in the loaded ROM: the table must still deal a board after its retry limit.
 -- After every exit the field must be walkable with no window, sprite or heap block left behind.
@@ -217,6 +219,30 @@ local function cardsOf(pred)
   local t = {}
   for i = 0, 24 do if pred(card(i)) then t[#t + 1] = i end end
   return t
+end
+
+-- Save from the Start menu, and soft reset then Continue (the "reset" scenario).
+local function driveSave()
+  F.w16(S.gSaveAttemptStatus, 0xFFFF)
+  F.press("Start", 2); F.idle(60)
+  if not F.selectStartIcon(7) then return "noicon" end
+  for i = 1, 3000 do
+    if F.r16(S.gSaveAttemptStatus) ~= 0xFFFF then
+      F.idle(30)
+      for _ = 1, 6 do F.press("B", 2); F.idle(20) end
+      return F.r16(S.gSaveAttemptStatus) == 1 and "done" or "failed"
+    end
+    if i % 20 == 1 then joypad.set({ A = true }) else joypad.set({}) end
+    emu.frameadvance()
+  end
+  return "timeout"
+end
+local function softResetContinue()
+  for _ = 1, 8 do joypad.set({ A = true, B = true, Start = true, Select = true }); emu.frameadvance() end
+  joypad.set({}); F.idle(60)
+  if not F.boot(nil, true) then return false end
+  for _ = 1, 600 do if hasControl() then return true end; F.idle(1) end
+  return hasControl()
 end
 
 -- ---- one talk with the table -------------------------------------------------------------------
@@ -646,6 +672,63 @@ F.run(function()
       for n = 2, #session.coinsSeen do if session.coinsSeen[n] < session.coinsSeen[n - 1] then okMono = false end end
       F.check(tag .. ": coins never fall and never pass the cap", okMono and coins() <= MAX_COINS and coins() >= start,
         "coins seen " .. table.concat(session.coinsSeen, ","))
+    end
+  end
+
+  -- Save beside the table, start a talk, and soft reset at a seeded moment: in the messages, the
+  -- menu, the fade into the board or on the board with winnings pending. Continue must give back
+  -- the saved coins, the Coin Case and a Lv. 1 table, with no board left allocated, and the table
+  -- must then deal and pay as before.
+  if wanted("reset") then
+    for r = 1, 4 do
+      local tag = "reset" .. r
+      local start = (r == 4) and (MAX_COINS - 1) or (100 * r + rnd(50))
+      setCoins(start)
+      if not F.check(tag .. ": stand beside the table", warp(TABLE)) then break end
+      F.face("Right")
+      if not F.check(tag .. ": saved beside the table", driveSave() == "done") then break end
+      local x0, y0 = F.pos()
+      local cut = (r % 2 == 1) and (40 + rnd(500)) or nil
+      press("A")
+      local where, flips = "messages", 0
+      for i = 1, 6000 do
+        if boardInput() then
+          where = "board"
+          if not cut then
+            local safe = cardsOf(function(c) return (c.value == V2 or c.value == V3) and not c.shown end)
+            if #safe == 0 or flips >= 2 then break end
+            flip(safe[1]); flips = flips + 1; idle(40)
+          elseif i >= cut then break end
+        elseif boardLive() then where = "fade"; if cut and i >= cut then break end; frame()
+        elseif menuUp() then where = "menu"; if cut and i >= cut then break end; idle(20); press("A")
+        else
+          if cut and i >= cut then break end
+          if i % 20 == 0 then press("A") else frame() end
+        end
+      end
+      local _, pending = winnings()
+      if not boardLive() then pending = 0 end
+      F.L(string.format("  %s: reset in the %s after %s, %d flips, %d pending, coins %d", tag, where,
+        tostring(cut or "the flips"), flips, pending, coins()))
+      if not cut then F.check(tag .. ": winnings pending on the board", where == "board" and pending > 1, "pending " .. pending) end
+      F.shot(tag .. "_before_reset")
+      local ok = softResetContinue()
+      F.check(tag .. ": continued with control", ok)
+      if not ok then break end
+      F.check(tag .. ": no crash screen", not F.crashScreen(), tostring(F.crashScreen()))
+      local x1, y1 = F.pos()
+      F.check(tag .. ": back beside the table", F.grp() == TABLE[1] and F.mapn() == TABLE[2] and x1 == x0 and y1 == y0,
+        string.format("%d.%d (%d,%d)", F.grp(), F.mapn(), x1, y1))
+      F.check(tag .. ": the saved coins", coins() == start, "coins=" .. coins() .. " want " .. start)
+      F.check(tag .. ": still one Coin Case", F.itemCount(ITEM_COIN_CASE) == 1, "")
+      F.check(tag .. ": no board allocated", F.r32(S.sVoltorbFlipState) == 0 and F.r32(S.sVflip) == 0, "")
+      F.check(tag .. ": the table is at Lv. 1", level() == 0 and tempVar(7) == 0, "level var " .. level())
+      F.shot(tag .. "_continued")
+      talk(tag .. "_after", { "play:clear", "quit" })
+      boardChecks(tag .. "_after")
+      local b = session.boards[1] or {}
+      local want = math.min(MAX_COINS, start + (b.product or 0))
+      F.check(tag .. ": the table pays after the reset", b.flipOk and coins() == want, "coins=" .. coins() .. " want " .. want)
     end
   end
 

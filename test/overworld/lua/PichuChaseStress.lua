@@ -14,13 +14,23 @@
 -- After every step: no crash, the player has control, the party and PC decode cleanly with
 -- nothing duplicated or lost, and the chase var, the Pichu's object and its template agree.
 --
+-- Then a save, soft reset and Continue at every stage of a fresh chase, each followed by the next
+-- step with real input: beside the south sand before the first hint, right after each hint (the
+-- Pichu has just hopped away), beside the flowers before the catch, and after the catch. The same
+-- is played from three saves made on 4354136b20, before the split ran on Continue
+-- (fixtures/pichu_4354136b20_stage{0,1,2}.srm): the Pichu must stand where the save's stage puts
+-- it and the chase must run to the catch.
+--
 -- PW_PC_SEED=<n> reseeds the mashes. PW_PC_TRACE=<n> logs the battle driver every n frames.
+-- PW_PC_ONLY=continue runs only the Continue part.
 local here = (debug.getinfo(1, "S").source:sub(2)):match("^(.*[/\\])") or ""
 package.path = here .. "?.lua;" .. package.path
 local S = require("symbols")
 local F = require("lib").new(S, "PichuChaseStress")
 
 local TRACE = tonumber(os.getenv("PW_PC_TRACE") or "")
+local ONLY = os.getenv("PW_PC_ONLY")
+local OUTDIR = os.getenv("PW_OUT") or "./"
 local SEED = tonumber(os.getenv("PW_PC_SEED") or "") or 7731
 
 local PARTY_SIZE, BOX_SLOTS = 6, 14 * 30
@@ -578,6 +588,109 @@ local function playWith(tag, o, expect)
   return r
 end
 
+
+-- Save, soft reset and Continue where the player stands.
+local function continueHere(tag)
+  F.check(tag .. ": saved", driveSave() == "done")
+  softReset()
+  local ok = F.boot(GRP_FOREST, true) and F.mapn() == MAP_FOREST
+  F.check(tag .. ": Continue lands in the forest", ok, string.format("grp=%d map=%d", F.grp(), F.mapn()))
+  waitControl(600); F.idle(60)
+  findOpcodes()
+  F.shot(tag:gsub("%W+", "_"))
+  return ok
+end
+-- The Pichu stands on spot n (or nowhere when n is nil), and the var says stage.
+local function standsAt(tag, n, stage)
+  local p = pichu()
+  local lid, tx, ty = templateXY()
+  local detail = string.format("var=%d object=%s template lid%d (%d,%d) temp=%s", chaseVar(),
+    p and string.format("(%d,%d)", p.x, p.y) or "none", lid, tx, ty, tostring(flagGet(FLAG_TEMP_1)))
+  if n then
+    F.check(tag .. ": the Pichu stands on spot " .. n .. " and the chase is at " .. stage,
+      chaseVar() == stage and p ~= nil and p.x == SPOTS[n][1] and p.y == SPOTS[n][2] and tx == SPOTS[n][1] and ty == SPOTS[n][2]
+        and not flagGet(FLAG_TEMP_1), detail)
+  else
+    F.check(tag .. ": no Pichu and the chase is at " .. stage, chaseVar() == stage and p == nil and flagGet(FLAG_TEMP_1), detail)
+  end
+end
+-- Right after a hint: the template names spot n and the object, if it is out, stands there.
+local function movedTo(tag, n, stage)
+  local p = pichu()
+  local lid, tx, ty = templateXY()
+  F.check(tag .. ": the chase is at " .. stage .. " and the Pichu waits on spot " .. n,
+    chaseVar() == stage and lid == LOCALID_PICHU and tx == SPOTS[n][1] and ty == SPOTS[n][2] and not flagGet(FLAG_TEMP_1)
+      and (p == nil or (p.x == SPOTS[n][1] and p.y == SPOTS[n][2])),
+    string.format("var=%d object=%s template lid%d (%d,%d) temp=%s", chaseVar(),
+      p and string.format("(%d,%d)", p.x, p.y) or "none", lid, tx, ty, tostring(flagGet(FLAG_TEMP_1))))
+end
+local function catchAtFlowers(tag)
+  local r = playWith(tag, { move = function() return "bag" end, bag = { "A", "A" }, nick = false }, "CAUGHT")
+  if r then F.check(tag .. ": the chase is over", chaseVar() == 3 and pichu() == nil, string.format("var=%d", chaseVar())) end
+  return r
+end
+-- From a save on stage `stage` beside spot `stage + 1`: finish the chase.
+local function finishFrom(tag, stage)
+  for n = stage + 1, 2 do
+    if n > stage + 1 then enterBeside(n, tag .. " walk " .. n) end
+    if not hint(n) then return end
+  end
+  if stage < 2 then enterBeside(3, tag .. " flowers") end
+  catchAtFlowers(tag .. " catch")
+end
+
+local function continuePart()
+  party({ ACE })
+  clearBoxes(); clearBalls()
+  addItem(ITEM_MASTER_BALL, 3)
+  flagSet(FLAG_CAUGHT_CELEBI, true)
+  setChaseVar(0)
+  enterBeside(1, "continue stage 0")
+  if continueHere("continue beside the south sand") then
+    standsAt("continue beside the south sand", 1, 0)
+    hint(1)
+  end
+  if continueHere("continue after the first hint") then
+    movedTo("continue after the first hint", 2, 1)
+    enterBeside(2, "continue middle")
+    hint(2)
+  end
+  if continueHere("continue after the second hint") then
+    movedTo("continue after the second hint", 3, 2)
+    enterBeside(3, "continue flowers")
+    standsAt("continue flowers", 3, 2)
+  end
+  if continueHere("continue beside the flowers") then
+    standsAt("continue beside the flowers", 3, 2)
+    catchAtFlowers("continue catch")
+  end
+  if continueHere("continue after the catch") then
+    standsAt("continue after the catch", nil, 3)
+  end
+
+  -- Saves made on 4354136b20 at each stage, beside the Pichu.
+  for stage = 0, 2 do
+    local fixture = "pichu_4354136b20_stage" .. stage
+    local f = io.open(here .. "fixtures/" .. fixture .. ".srm", "rb")
+    local img = f and f:read("a")
+    if f then f:close() end
+    if F.check(fixture .. ": fixture present", img ~= nil and #img >= 0x20000) then
+      local path = OUTDIR .. fixture .. ".sav"
+      f = assert(io.open(path, "wb")); f:write(img:sub(1, 0x20000)); f:close()
+      client.loadsave(path)
+      client.reboot_core()
+      F.idle(60)
+      if F.check(fixture .. ": Continue lands in the forest", F.boot(GRP_FOREST, true) and F.mapn() == MAP_FOREST) then
+        waitControl(600); F.idle(60)
+        findOpcodes()
+        F.shot(fixture .. "_continued")
+        standsAt(fixture, stage + 1, stage)
+        finishFrom(fixture, stage)
+      end
+    end
+  end
+end
+
 F.run(function()
   if not F.boot(100) then F.check("boot to overworld", false); F.finish(); return end
   findOpcodes()
@@ -588,6 +701,7 @@ F.run(function()
   party({ ACE })
   clearBoxes(); clearBalls()
   addItem(ITEM_MASTER_BALL, 3)
+  if ONLY == "continue" then continuePart(); F.finish(); return end
 
   -- 1. Before the shrine Celebi is caught there is no Pichu.
   flagSet(FLAG_CAUGHT_CELEBI, false)
@@ -674,6 +788,10 @@ F.run(function()
       end
     end
   end
+
+  -- 10. Save and Continue at every stage, and the saves from 4354136b20.
+  party({ ACE })
+  continuePart()
 
   F.finish()
 end)

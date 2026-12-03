@@ -2533,8 +2533,11 @@ static bool32 RefreshSavedIcePath(void)
 
 // Local ids start at 1 and a map load zeroes the slots it does not fill, so a zeroed slot inside
 // this ROM's object table means the save was made here before objects were appended to the map.
-// TrySpawnObjectEvents() would spawn that empty template at the map origin. Re-enter the saved
-// position once so the templates and the hide flags ON_TRANSITION sets for them are this ROM's.
+// TrySpawnObjectEvents() would spawn that empty template at the map origin. A slot whose sprite
+// differs from this ROM's means the object was redrawn since, and Continue would keep the old
+// sprite until the next map change. Re-enter the saved position once so the templates and the
+// hide flags ON_TRANSITION sets for them are this ROM's. Clones copy their target's sprite and the
+// Battle Tower multi partner room rewrites its sprites, so neither compares.
 static bool32 SavedMapPredatesAppendedObjects(void)
 {
     if (gMapHeader.mapLayoutId == LAYOUT_BATTLE_FRONTIER_BATTLE_PYRAMID_FLOOR || InTrainerHill())
@@ -2542,7 +2545,13 @@ static bool32 SavedMapPredatesAppendedObjects(void)
 
     for (u32 i = 0; i < gMapHeader.events->objectEventCount && i < OBJECT_EVENT_TEMPLATES_COUNT; i++)
     {
-        if (gSaveBlock1Ptr->objectEventTemplates[i].localId == 0)
+        const struct ObjectEventTemplate *saved = &gSaveBlock1Ptr->objectEventTemplates[i];
+        const struct ObjectEventTemplate *current = &gMapHeader.events->objectEvents[i];
+
+        if (saved->localId == 0)
+            return TRUE;
+        if (current->kind != OBJ_KIND_CLONE && saved->graphicsId != current->graphicsId
+         && gMapHeader.mapLayoutId != LAYOUT_BATTLE_FRONTIER_BATTLE_TOWER_MULTI_PARTNER_ROOM)
             return TRUE;
     }
     return FALSE;
@@ -2561,6 +2570,86 @@ static void MoveSavedPlayerOffVermilionTerminal(void)
         return;
     if (layout->map[x + layout->width * y] & MAPGRID_COLLISION_MASK)
         gSaveBlock1Ptr->pos = (struct Coords16){34, 31};
+}
+
+// The reload draws this ROM's layout and objects, so a tile is judged from those, not from the
+// saved view still in the map grid: a wall built since the save is open floor in that view.
+static bool32 IsOpenTileAfterReload(s32 x, s32 y, u32 elevation)
+{
+    const struct MapLayout *layout = gMapHeader.mapLayout;
+    const struct ObjectEventTemplate *templates = gMapHeader.events->objectEvents;
+    u32 count = min(gMapHeader.events->objectEventCount, OBJECT_EVENT_TEMPLATES_COUNT);
+    u32 block, behavior, i;
+
+    if (x < 0 || y < 0 || x >= layout->width || y >= layout->height)
+        return FALSE;
+    block = layout->map[x + layout->width * y];
+    behavior = GetAttributeByMetatileIdAndMapLayout(UNPACK_METATILE(block), METATILE_ATTRIBUTE_BEHAVIOR);
+    if ((block & MAPGRID_COLLISION_MASK)
+     || UNPACK_ELEVATION(block) != elevation
+     || MetatileBehavior_IsForcedMovementTile(behavior)
+     || MetatileBehavior_IsWarpDoor(behavior)
+     || MetatileBehavior_IsNonAnimDoor(behavior))
+        return FALSE;
+    for (i = 0; i < count; i++)
+    {
+        if (templates[i].x == x && templates[i].y == y)
+            return FALSE;
+    }
+    return TRUE;
+}
+
+// An older save can stand where this ROM has a wall, or where an appended object stands. Reloading
+// that save in place would wall the player in or spawn the object under them, so the player resumes
+// on the nearest open tile instead: a neighbour if one is open, else the nearest beyond (the
+// Goldenrod Game Corner's Voltorb Flip table closes every side of one of its old floor cells).
+static void MoveSavedPlayerOntoOpenTile(void)
+{
+    static const s8 sNeighbours[][2] = {{0, 1}, {0, -1}, {-1, 0}, {1, 0}};
+    const struct ObjectEventTemplate *templates = gMapHeader.events->objectEvents;
+    u32 count = min(gMapHeader.events->objectEventCount, OBJECT_EVENT_TEMPLATES_COUNT);
+    const struct MapLayout *layout = gMapHeader.mapLayout;
+    s32 x = gSaveBlock1Ptr->pos.x;
+    s32 y = gSaveBlock1Ptr->pos.y;
+    u32 elevation = MapGridGetElevationAt(x + MAP_OFFSET, y + MAP_OFFSET);
+    s32 distance, dx;
+    u32 i;
+
+    if (x < 0 || y < 0 || x >= layout->width || y >= layout->height)
+        return;
+    for (i = 0; i < count; i++)
+    {
+        if (gSaveBlock1Ptr->objectEventTemplates[i].localId == 0 && templates[i].x == x && templates[i].y == y)
+            break;
+    }
+    if (i == count && !(layout->map[x + layout->width * y] & MAPGRID_COLLISION_MASK))
+        return;
+
+    for (i = 0; i < ARRAY_COUNT(sNeighbours); i++)
+    {
+        if (IsOpenTileAfterReload(x + sNeighbours[i][0], y + sNeighbours[i][1], elevation))
+        {
+            gSaveBlock1Ptr->pos = (struct Coords16){x + sNeighbours[i][0], y + sNeighbours[i][1]};
+            return;
+        }
+    }
+    for (distance = 2; distance <= 3; distance++)
+    {
+        for (dx = -distance; dx <= distance; dx++)
+        {
+            s32 dy = distance - abs(dx);
+            if (IsOpenTileAfterReload(x + dx, y + dy, elevation))
+            {
+                gSaveBlock1Ptr->pos = (struct Coords16){x + dx, y + dy};
+                return;
+            }
+            if (dy != 0 && IsOpenTileAfterReload(x + dx, y - dy, elevation))
+            {
+                gSaveBlock1Ptr->pos = (struct Coords16){x + dx, y - dy};
+                return;
+            }
+        }
+    }
 }
 
 void CB2_ContinueSavedGame(void)
@@ -2627,6 +2716,7 @@ void CB2_ContinueSavedGame(void)
     else if (SavedCinnabarBerthNeedsReload() || RefreshSavedIcePath() || SavedMapPredatesAppendedObjects())
     {
         MoveSavedPlayerOffVermilionTerminal();
+        MoveSavedPlayerOntoOpenTile();
         ResetInitialPlayerAvatarState();
         TryPutTodaysRivalTrainerOnAir();
         gFieldCallback = FieldCB_FadeTryShowMapPopup;

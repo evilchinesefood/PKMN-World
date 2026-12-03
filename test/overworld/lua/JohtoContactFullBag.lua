@@ -2,7 +2,9 @@
 --
 -- Wade: beaten and registered on an earlier day, Berries pocket full of other Berries. Talking to
 -- him must leave the day's Berry with him (no daily flag, nothing added), and after one slot is
--- freed the next talk must hand over exactly one Berry and use the day up.
+-- freed the next talk must hand over exactly one Berry and use the day up. Then each of his four
+-- Berries in turn is the only one with room (its own stack): the day's Berry is one Berry, so once
+-- he has kept it for want of room, more talks that day must not hand over a different one.
 -- Liz: beaten and registered on an earlier day, Items pocket full. The real rematch is won, the
 -- Lemonade must stay waiting behind its flag with today's battle used up, a second talk must not
 -- start another battle or add anything, and once a slot is free the next talk hands over exactly
@@ -185,6 +187,39 @@ F.run(function()
   F.check("Wade with room: the day is used up", flagGet(FLAG_DAILY_WADE))
   talk("Wade after the Berry", "Wade_after")
   F.check("Wade after the Berry: no second Berry", wadeBerries() == 1)
+
+  -- Stress pass 13: the day's Berry is one Berry. The pocket is full, and only one of Wade's four Berries
+  -- has room, in its own stack. Once he has said he will hold on to today's Berry, more talks on the same
+  -- day must not hand over a different one: he only gives it when there is room for the one he holds.
+  -- Each of the four Berries takes a turn as the one with room, so on most rounds his Berry has none.
+  F.L("== Wade, room for only one of his Berries ==")
+  local refusedRounds = 0
+  for r, roomId in ipairs(WADE_BERRIES) do
+    local tag = "Wade room for " .. roomId
+    flagSet(FLAG_DAILY_WADE, false)
+    cap = fillPocket(POCKET_BERRIES, ITEM_RAZZ_BERRY, 0)
+    local ptr = pocketPtr(POCKET_BERRIES)
+    F.w16(ptr, roomId); F.w16(ptr + 2, 1 ~ key())
+    F.check(tag .. ": setup", used(POCKET_BERRIES) == cap and wadeBerries() == 1)
+    local firstGave
+    for t = 1, 6 do
+      talk(tag .. ", talk " .. t, t <= 2 and ("Wade_room" .. r .. "_" .. t) or nil)
+      local gave = flagGet(FLAG_DAILY_WADE)
+      if t == 1 then
+        firstGave = gave
+        if not gave then refusedRounds = refusedRounds + 1 end
+      end
+      if gave then
+        F.check(tag .. ": a talk after he held the Berry does not hand one over", firstGave,
+          "handed over on talk " .. t .. ", talk 1 " .. (firstGave and "gave" or "was refused"))
+        F.check(tag .. ": the Berry he gave is the one with room", quantity(POCKET_BERRIES, roomId) == 2 and wadeBerries() == 2)
+        break
+      end
+      F.check(tag .. ", talk " .. t .. ": nothing was added", wadeBerries() == 1 and used(POCKET_BERRIES) == cap)
+    end
+  end
+  F.L("  rounds where today's Berry had no room: " .. refusedRounds)
+  F.check("Wade: three of the four rounds found no room for today's Berry", refusedRounds == 3, tostring(refusedRounds))
 
   F.L("== Liz, Items pocket full ==")
   flagSet(TRAINER_FLAGS_START + TRAINER_LIZ, true); flagSet(FLAG_CONTACT_LIZ, true)

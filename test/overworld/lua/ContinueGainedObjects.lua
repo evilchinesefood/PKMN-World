@@ -3,8 +3,11 @@
 --   fixtures/v14_game_corner.srm  Goldenrod Game Corner at (0,4); the Voltorb Flip table is new.
 --   fixtures/v14_cozmos_house.srm Fallarbor, Professor Cozmo's house at (1,2); the Meteorite on
 --                                 the table is new and stays hidden until it is delivered.
+--   fixtures/v14_mirage_tower_fossils.srm  Mirage Tower 4F at (1,4); no object was added, but the
+--                                 two generic fossils became the Root and Claw Fossils (PR #931).
 -- The oracle is the map's own object table in ROM: every saved template slot names the same
--- object, every live object has a template, and the new object is where its template puts it.
+-- object, every live object has a template and that template's sprite, and the new object is
+-- where its template puts it.
 local here = (debug.getinfo(1, "S").source:sub(2)):match("^(.*[/\\])") or ""
 package.path = here .. "?.lua;" .. package.path
 local S = require("symbols")
@@ -15,15 +18,20 @@ local CONTEXT_RUNNING = 0
 local USM_ICO_SAVE = 7
 local SENTINEL = 0xFFFF
 local LOCALID_PLAYER, LOCALID_FOLLOWER = 255, 254
+local LOCALID_OW_ENCOUNTER_FIRST, LOCALID_OW_ENCOUNTER_END = 249, 252
 local FLAG_JOHTO_BASE = 0x6000
+local OBJ_EVENT_GFX_VARS, OBJ_EVENT_GFX_VAR_F, OBJ_EVENT_MON, OBJ_KIND_CLONE = 413, 428, 0x4000, 255
 
 -- Keyed by "group.map" of the fixture's saved map.
 --   gained: local id of the object the map gained.  talk: walk there, face it and press A.
 --   hidden: the gained object must stay hidden on this save (its hide flag is set on map entry).
+--   steps: the walk after Continue (default one step each way).
 local PLANS = {
   ["84.12"] = { name = "Game Corner", x = 0, y = 4, gained = 12,
                 talk = { path = { { 0, 5 }, { 17, 5 }, { 17, 10 } }, face = "Right" } },
   ["5.6"] = { name = "Cozmo's house", x = 1, y = 2, gained = 3, hidden = true },
+  -- The saved tile is the stairs from 3F, so the walk leaves it without stepping back on.
+  ["24.97"] = { name = "Mirage Tower 4F", x = 1, y = 4, steps = { "Down", "Right" } },
 }
 
 local function hasControl()
@@ -40,7 +48,8 @@ local function flagGet(id)
   return (F.r8(F.sb1() + S.SaveBlock1.flags + id // 8) >> (id % 8)) & 1 == 1
 end
 local function readTemplate(a)
-  return { lid = F.r8(a), x = F.rs16(a + 4), y = F.rs16(a + 6), flag = F.r16(a + 0x14) }
+  return { lid = F.r8(a), gfx = F.r8(a + 1) | (F.r8(a + 2) << 8), kind = F.r8(a + 3),
+           x = F.rs16(a + 4), y = F.rs16(a + 6), flag = F.r16(a + 0x14) }
 end
 local function romTemplates()
   local events = F.r32(S.gMapHeader + 4)
@@ -55,7 +64,8 @@ local function objects()
   for i = 0, 15 do
     local o = S.gObjectEvents + i * S.ObjectEvent.stride
     if (F.r8(o) & 1) == 1 then
-      out[#out + 1] = { lid = F.r8(o + S.ObjectEvent.localId), x = F.rs16(o + S.ObjectEvent.x) - 7, y = F.rs16(o + S.ObjectEvent.y) - 7 }
+      out[#out + 1] = { lid = F.r8(o + S.ObjectEvent.localId), gfx = F.r16(o + S.ObjectEvent.graphicsId),
+                        x = F.rs16(o + S.ObjectEvent.x) - 7, y = F.rs16(o + S.ObjectEvent.y) - 7 }
     end
   end
   return out
@@ -67,23 +77,37 @@ end
 -- The saved table against the map's: same object in every slot, and no live object without one.
 local function checkTable(tag)
   local rom, count = romTemplates()
-  local stale, strays = {}, {}
+  local stale, strays, sprites = {}, {}, {}
   for i = 0, count - 1 do
     local s = savedTemplate(i)
     if s.lid ~= rom[i].lid then stale[#stale + 1] = string.format("slot %d holds local id %d, the map has %d", i, s.lid, rom[i].lid) end
   end
   for _, o in ipairs(objects()) do
     local known = o.lid == LOCALID_PLAYER or o.lid == LOCALID_FOLLOWER
-    for i = 0, count - 1 do if rom[i].lid == o.lid then known = true end end
+      or (o.lid >= LOCALID_OW_ENCOUNTER_FIRST and o.lid <= LOCALID_OW_ENCOUNTER_END)
+    for i = 0, count - 1 do
+      local t = rom[i]
+      if t.lid == o.lid then
+        known = true
+        -- Variable and Pokemon sprites resolve at spawn and clones copy their target's, so only
+        -- fixed sprites compare.
+        local fixed = t.kind ~= OBJ_KIND_CLONE and (t.gfx & OBJ_EVENT_MON) == 0
+          and (t.gfx < OBJ_EVENT_GFX_VARS or t.gfx > OBJ_EVENT_GFX_VAR_F)
+        if fixed and o.gfx ~= t.gfx then
+          sprites[#sprites + 1] = string.format("local id %d at (%d,%d) wears sprite %d, the map has %d", o.lid, o.x, o.y, o.gfx, t.gfx)
+        end
+      end
+    end
     if not known then strays[#strays + 1] = string.format("local id %d at (%d,%d)", o.lid, o.x, o.y) end
   end
   F.check(tag .. ": every saved template slot names the map's object", #stale == 0, table.concat(stale, "; "))
   F.check(tag .. ": every live object belongs to the map", #strays == 0, table.concat(strays, "; "))
+  F.check(tag .. ": every live object wears its template's sprite", #sprites == 0, table.concat(sprites, "; "))
 end
 
-local function walkAbout()
+local function walkAbout(steps)
   local moved = 0
-  for _, d in ipairs({ "Down", "Up", "Right", "Left" }) do
+  for _, d in ipairs(steps or { "Down", "Up", "Right", "Left" }) do
     if F.step(d) then moved = moved + 1 end
     F.idle(8)
   end
@@ -91,6 +115,7 @@ local function walkAbout()
 end
 
 local function checkGained(plan, tag)
+  if not plan.gained then return end
   local rom = romTemplates()
   local t
   for i = 0, #rom do if rom[i] and rom[i].lid == plan.gained then t = rom[i] end end
@@ -143,7 +168,7 @@ F.run(function()
   F.shot("continue")
   checkTable(plan.name .. " on Continue")
   -- The camera spawns objects from the saved table on every step.
-  F.check(plan.name .. ": the player can walk", walkAbout() >= 2)
+  F.check(plan.name .. ": the player can walk", walkAbout(plan.steps) >= 2)
   F.idle(30)
   F.shot("after_steps")
   checkTable(plan.name .. " after walking")
@@ -158,7 +183,7 @@ F.run(function()
       awaitControl(900); F.idle(60)
       local cx, cy = F.pos()
       F.check(plan.name .. ": second Continue keeps the tile", cx == sx and cy == sy, string.format("at (%d,%d)", cx, cy))
-      walkAbout(); F.idle(30)
+      walkAbout(plan.steps); F.idle(30)
       checkTable(plan.name .. " after the second Continue")
     end
   end

@@ -202,6 +202,7 @@ is clean; keep it that way.
 | [`HofKantoFrames.lua`](#hofkantoframeslua) | fresh new game | The Kanto Hall of Fame trainer panel with all 20 Options frame types (three under a mash): the frame tiles and palette 14 in VRAM are that frame's ROM art, the panel uses them with its text on palette 15; then the Viridian PC's Hall of Fame viewer. |
 | [`BagPartyStates.lua`](#bagpartystateslua) | fresh new game | The SwSh Bag's party slot art with a held item, a fainted Pokemon, an Egg, poison, paralysis and sleep at three and six members, through Potion > Use and Give target walks: every slot's BG2 pixels and palettes read back exact. |
 | [`DexNavFogGrass.lua`](#dexnavfoggrasslua) | fresh new game | DexNav's shaking grass under clear weather, horizontal fog and diagonal fog, by day and by night: the drawn 16x16 target cell's mean colour stays within 20 of the same cell with the sprite hidden (#739). |
+| [`OldSaveAddedObjects.lua`](#oldsaveaddedobjectslua) | fresh new game | A save made inside Bill's House, the Weather Institute's upper floor or Silph Co. 7F before each gained its gift Pokemon object, resumed by Continue: nothing spawns from the empty template slot, the room's objects come back as saved, and the next entry loads the full table. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -5141,3 +5142,20 @@ diagonal fog by day 104 and night 42 (an unfogged dark tile); with the fix the w
 ### `BoxRibbonTitles.lua`
 
 Opens the Viridian, Violet, and Oldale Pokémon Center PCs and uses Withdraw → Summary to clear and equip a boxed Pokémon's earned Champion title. Checks the boxed record, party lead, and Hoenn PokéNav and Match Call flags in each region.
+
+### `OldSaveAddedObjects.lua`
+
+A save made inside a room, continued on a ROM whose room has one more object than the save knows.
+Bill's Eevee, the Weather Institute Castform and the Silph Co. Lapras were appended to their maps'
+object tables. A save made in one of those rooms before that has no template in the new slot, and on
+Continue the templates stay as saved while `TrySpawnObjectEvents` runs to the ROM's object count. The
+empty slot (local id 0, graphics 0, position (0,0)) spawned as a player-shaped figure in the top-left
+corner of the room, inside the wall, as soon as the player stood at x <= 9 and y <= 7.
+
+Each case warps into the room, zero-fills the appended slot (the layout the older ROM saved; the gift
+Pokemon is not out, so no live object goes with it), saves from the Start menu, soft resets, picks
+Continue and walks toward the corner with real input. It asserts that the saved objects come back,
+that no object with local id 0 exists, that the player keeps control, and that leaving and coming
+back loads the whole table again. `PW_OSA_REAL=<group>` runs only the Continue half on a real save
+from the parent ROM passed to the runner; saves made on `e41b000729` in Bill's House and the Weather
+Institute both showed the figure. **28/31** unfixed, **31/31** fixed.

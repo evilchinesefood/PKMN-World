@@ -203,6 +203,7 @@ is clean; keep it that way.
 | [`BagPartyStates.lua`](#bagpartystateslua) | fresh new game | The SwSh Bag's party slot art with a held item, a fainted Pokemon, an Egg, poison, paralysis and sleep at three and six members, through Potion > Use and Give target walks: every slot's BG2 pixels and palettes read back exact. |
 | [`DexNavFogGrass.lua`](#dexnavfoggrasslua) | fresh new game | DexNav's shaking grass under clear weather, horizontal fog and diagonal fog, by day and by night: the drawn 16x16 target cell's mean colour stays within 20 of the same cell with the sprite hidden (#739). |
 | [`OldSaveAddedObjects.lua`](#oldsaveaddedobjectslua) | fresh new game | A save made inside Bill's House, the Weather Institute's upper floor or Silph Co. 7F before each gained its gift Pokemon object, resumed by Continue: nothing spawns from the empty template slot, the room's objects come back as saved, and the next entry loads the full table. |
+| [`KurtBallAffinityTalk.lua`](#kurtballaffinitytalklua) | fresh new game | Kurt's line naming the types each of his seven BALLS favours: the BALL and type names per menu row, No returns to the menu with the berries kept, Yes makes five BALLS, and with no berries he names them in the plural. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -5159,3 +5160,14 @@ that no object with local id 0 exists, that the player keeps control, and that l
 back loads the whole table again. `PW_OSA_REAL=<group>` runs only the Continue half on a real save
 from the parent ROM passed to the runner; saves made on `e41b000729` in Bill's House and the Weather
 Institute both showed the figure. **28/31** unfixed, **31/31** fixed.
+
+### `KurtBallAffinityTalk.lua`
+
+Kurt names the types each of his BALLS favours before he makes them. Setup puts Azalea past the
+Slowpoke Well and gives five of each berry. For every row of his menu the player talks to Kurt, picks
+the row, reads the line ("The Heavy Ball is also good at catching these types. Rock, Ground and
+Steel. Shall I make five?") and answers No: the menu comes back. The same row is picked again and
+answered Yes: five berries become five BALLS and control returns. Each of the three pages is
+screenshotted on both visits. A last talk asks for Love Balls with no Pecha Berries left; Kurt must
+name the missing berries in the plural. He said "I don't see 5 Pecha Berrys!" (the text appended an
+"s" to the item name): **39/40** unfixed, **40/40** fixed.

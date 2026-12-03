@@ -379,3 +379,4 @@ BattleYesNoFrames	lua/BattleYesNoFrames.lua	fresh	0	required
 DexNavFogGrass	lua/DexNavFogGrass.lua	fresh	0	required
 BoxRibbonTitles	lua/BoxRibbonTitles.lua	fresh	0	required
 OldSaveAddedObjects	lua/OldSaveAddedObjects.lua	fresh	0	required
+KurtBallAffinityTalk	lua/KurtBallAffinityTalk.lua	fresh	0	required

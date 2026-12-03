@@ -6,7 +6,8 @@
 -- the game is saved standing in Petalburg City, soft reset and continued several times, and after
 -- each Continue both beasts must already stand on one of their own Johto routes, before any map
 -- change. The player then Surfs the pond beside the save spot until wild Pokemon have been met or
--- the step budget runs out: none of those battles may be a roamer battle.
+-- the step budget runs out: none of those battles may be a roamer battle, and no beast may walk
+-- the pond as an overworld Pokemon.
 --
 -- PW_RCC_CONTINUES=<n> (default 6) cold continues, PW_RCC_STEPS=<n> (default 2500) surf steps on
 -- the last one, PW_RCC_BATTLES=<n> (default 4) water battles that end the surf early.
@@ -116,7 +117,10 @@ local function runFromBattle()
       local species = F.r16(S.gBattleMons + S.BattlePokemon.size)
       local isRoamer = (F.battleFlags() & BATTLE_TYPE_ROAMER) ~= 0
       battles[#battles + 1] = { species = species, roamer = isRoamer }
-      F.L(string.format("  battle %d: species %d, roamer battle %s, at %s", #battles, species, tostring(isRoamer), where()))
+      local g0, m0 = roamerMap(0)
+      local g1, m1 = roamerMap(1)
+      F.L(string.format("  battle %d: species %d, roamer battle %s, at %s, roamers on %d/%d and %d/%d", #battles, species,
+        tostring(isRoamer), where(), g0, m0, g1, m1))
       if #battles <= 2 or isRoamer then F.shot("battle" .. #battles) end
     end
     if not F.ow() then joypad.set({ B = true, A = (i % 40) < 3 or nil })
@@ -126,6 +130,20 @@ local function runFromBattle()
     if i % 600 == 0 and F.reportCrash("battle") then return false end
   end
   return hasControl()
+end
+
+-- A wild Pokemon walking the map as an object: its graphics id is OBJ_EVENT_MON + species.
+local OBJ_EVENT_MON, SPECIES_MASK = 1 << 14, 0xFFF
+local beastSeen = nil
+local function beastObject()
+  for i = 0, 15 do
+    local a = S.gObjectEvents + i * S.ObjectEvent.stride
+    local gfx = F.r16(a + S.ObjectEvent.graphicsId)
+    if (F.r8(a) & 1) == 1 and (gfx & OBJ_EVENT_MON) ~= 0 then
+      local species = gfx & SPECIES_MASK
+      if species == SPECIES_ENTEI or species == SPECIES_RAIKOU then return species end
+    end
+  end
 end
 
 local function startSurf(dir)
@@ -184,6 +202,12 @@ F.run(function()
     local steps, dirs, d = 0, { "Left", "Right", "Up", "Right", "Left", "Down" }, 1
     local stuck, lastDir = 0, "Up"
     while steps < STEPS and #battles < BATTLES do
+      local seen = beastObject()
+      if seen and not beastSeen then
+        beastSeen = seen
+        F.L(string.format("  surf: species %d is walking the pond after %d steps", seen, steps))
+        F.shot("beast_on_pond")
+      end
       if not hasControl() then
         if not runFromBattle() then F.check("surf: control returns after a battle", false, where()); break end
         F.idle(20)
@@ -212,12 +236,17 @@ F.run(function()
     local seen = {}
     for _, bt in ipairs(battles) do seen[#seen + 1] = tostring(bt.species) .. (bt.roamer and "R" or "") end
     F.L(string.format("  surf: %d steps, %d wild battles (%s)", steps, #battles, table.concat(seen, ",")))
+    for i = 0, ROAMER_COUNT - 1 do
+      local g, m = roamerMap(i)
+      F.L(string.format("  surf: roamer %d ends on map %d/%d", i, g, m))
+    end
     F.check("surf: at least one wild Pokemon was met on the pond", #battles >= 1, "steps=" .. steps)
     local beasts = 0
     for _, bt in ipairs(battles) do
       if bt.roamer or bt.species == SPECIES_ENTEI or bt.species == SPECIES_RAIKOU then beasts = beasts + 1 end
     end
     F.check("surf: no roaming beast was met in Petalburg City", beasts == 0, table.concat(seen, ","))
+    F.check("surf: no roaming beast walked the pond", beastSeen == nil, "species " .. tostring(beastSeen))
     for i = 0, ROAMER_COUNT - 1 do
       F.check("surf: roamer " .. i .. " is still roaming", roamer(i).active)
     end

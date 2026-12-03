@@ -245,6 +245,7 @@ is clean; keep it that way.
 | [`RangeInteractMashAdded.lua`](#rangeinteractmashlua) | fresh new game | Part of `RangeInteractMash.lua`: the 54 subjects the range added, each talked to and then mashed with every button while its script holds control. |
 | [`SaveV14FirstWrite.lua`](#savev14firstwritelua) | `fixtures/v14.srm` (loaded by the suite) | A real v14 save migrates on Continue, and a power cut on every sampled frame of its first v15 write loads the v14 save or the v15 save whole, with every stored record untitled and intact. |
 | [`TimerBallLongBattle.lua`](#timerballlongbattlelua) | fresh new game | A Timer Ball thrown after 10, 49, 50, 51 and 52 real turns of a wild battle, and with the turn counter at its ceiling of 255, is the 4x Ball it should be and catches a full-HP Caterpie for certain. |
+| [`SeaCottageCellSeparator.lua`](#seacottagecellseparatorlua) | fresh new game | Bill's Sea Cottage PC (#977) played for both genders: Bill walks into the teleporter, a save and Continue, the cell separator's blinking monitor under a mash, the S.S. Ticket refused with a full Key Items pocket, and the archive monitor and Eevee list across a re-entry and a Continue. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -5317,6 +5318,12 @@ that was already cleared or already lost. YES then ended a cleared board as a ca
 intact. `last_then_b` and `voltorb_then_b` press A then B on consecutive frames: **372/374** unfixed,
 **370/370** fixed (a mashed talk asserts per board, so the total moves with the path). `PW_VF_SEED=<n>` reseeds the mashes, `PW_VF_ONLY=<text>` picks scenarios,
 `PW_VF_ROUNDS=<n>` sets the number of mashed talks.
+**Soft reset (stress pass 13):** `reset` saves beside the table with a seeded balance (the last round
+one coin under the cap), talks, and soft resets at a seeded frame (in the messages, the menu, the fade
+or on the board) or after two multipliers are flipped with winnings pending. Continue must put the
+player back beside the table with the saved coins, one Coin Case, no board allocated and the table at
+Lv. 1, and the next talk must deal, clear and pay as before. No defect found: **94/94** for `reset`
+alone on `74849422a4`.
 **Retry limit (#1027):** the last scenario, `retry`, patches every layout's `maxFreeTotal` to 0 in the
 loaded ROM image (`memory.write_rom_u8`, added to the shim for this), so `VoltorbFlipRetryBoardGen`
 rejects every deal, then plays a clear and a loss and puts the bytes back. The redeal loop counted to
@@ -6028,3 +6035,21 @@ Ball was spent. `PW_TB_ONLY=<n>` runs one turn count, `PW_TB_TRACE=<n>` logs the
 
 **Discrimination:** on `stress12/land` at `b0d2b7761d` the Caterpie breaks free at 50, 51 and 52
 turns, 39/42; fixed, **42/42**.
+
+### `SeaCottageCellSeparator.lua`
+
+Bill's Sea Cottage PC (#977). `RangeInteractMash` reads the PC only in a fresh game's state, so the
+two states #977 drew, the cell indicator that blinks with each beep of the cell separator and the
+Eevee monitor shown while the archive is open, had never been played. Setup gives one Pokemon (the
+follower), sets the gender and warps in; every talk, answer, step, door, save and Continue is real
+input. For each gender Bill, still a Clefairy, is talked to from the side that sends him on his
+longer or shorter walk, and NO is answered first. With him in the teleporter (a temp flag kept in the
+save) the game is saved, soft reset and Continued. The PC then runs the cell separator under a seeded
+mash of every key; the monitor metatile is read every frame and must go PC, indicator A, then B and A
+twelve times, then PC, with a camera pan, Bill in the middle of the room and control back. A full Key
+Items pocket refuses the S.S. Ticket with nothing changed, one free slot takes it, and the monitor
+stays the PC until the player leaves through the mat's arrow warp and comes back. Then the archive
+monitor shows, each of the four Eeveelutions is viewed from the list (each marked seen) and B leaves
+it; after a save, soft reset and Continue in the cottage the archive monitor and list are still
+there. Party and money are compared after each part. No defect found: **121/121** on `74849422a4`.
+`PW_SCS_SEED=<n>` reseeds the mash, `PW_SCS_ONLY=<male|female>` runs one gender.

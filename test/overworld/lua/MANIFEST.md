@@ -5323,7 +5323,7 @@ one coin under the cap), talks, and soft resets at a seeded frame (in the messag
 or on the board) or after two multipliers are flipped with winnings pending. Continue must put the
 player back beside the table with the saved coins, one Coin Case, no board allocated and the table at
 Lv. 1, and the next talk must deal, clear and pay as before. No defect found: **94/94** for `reset`
-alone on `74849422a4`.
+alone and **485/485** for the whole suite on `74849422a4`.
 **Retry limit (#1027):** the last scenario, `retry`, patches every layout's `maxFreeTotal` to 0 in the
 loaded ROM image (`memory.write_rom_u8`, added to the shim for this), so `VoltorbFlipRetryBoardGen`
 rejects every deal, then plays a clear and a loss and puts the bytes back. The redeal loop counted to

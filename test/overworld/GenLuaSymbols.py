@@ -145,6 +145,7 @@ WANT = [
     # RelearnerLongLearnset.lua reads the relearner's list and its cursor.
     "sMoveRelearnerStruct", "sMoveRelearnerScrollState",
     "Task_MoveRelearner_HandleInput", "Task_MoveRelearner_Giveup_Answer", "Task_MoveRelearner_LearnMove", "gRelearnMode",
+    "gMoveRelearnerState",
     # HatchMetLocation.lua counts the turns an OHKO takes to see a traded Pokemon disobey.
     "gBattleTurnCounter",
     # ResortGorgeousRequest.lua reads a requested species' enabled bit, base form and dex number.

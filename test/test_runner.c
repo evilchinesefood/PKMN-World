@@ -488,7 +488,7 @@ top:
             else if (gTestRunnerState.result == TEST_RESULT_TODO)
                 Test_MgbaPrintf(":T%s%s\e[0m", color, result);
             else if (gTestRunnerState.expectedResult == gTestRunnerState.result
-                 && gTestRunnerState.result == TEST_RESULT_CRASH)
+                 && (gTestRunnerState.result == TEST_RESULT_CRASH || gTestRunnerState.result == TEST_RESULT_INVALID))
                 Test_MgbaPrintf(":E%s%s\e[0m", color, result);
             else if (gTestRunnerState.expectedResult == gTestRunnerState.result
                  && gTestRunnerState.result == TEST_RESULT_FAIL

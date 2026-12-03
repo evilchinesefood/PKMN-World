@@ -1,4 +1,6 @@
 #include "global.h"
+#include "battle_anim.h"
+#include "decompress.h"
 #include "main.h"
 #include "malloc.h"
 #include "random.h"
@@ -11,6 +13,69 @@ EWRAM_DATA static u16 sSpritePriorities[MAX_SPRITES] = {0};
 EWRAM_DATA static u8 sSpriteOrder[MAX_SPRITES] = {0};
 
 static void Old_BuildOamBuffer(void);
+
+static struct SpriteTemplate LoadDirectAnimSprite(void)
+{
+    struct SpritePalette palette = gBattleAnimTable[GET_TRUE_SPRITE_INDEX(ANIM_TAG_BONE)].palette;
+    struct SpriteTemplate template = gDummySpriteTemplate;
+    template.tileTag = ANIM_TAG_BONE;
+    template.paletteTag = ANIM_TAG_SAFARI_BAIT;
+    palette.tag = template.paletteTag;
+    ResetSpriteData();
+    FreeAllSpritePalettes();
+    ClearBattleAnimationVars();
+    LoadCompressedSpriteSheetUsingHeap(&gBattleAnimTable[GET_TRUE_SPRITE_INDEX(template.tileTag)].pic);
+    LoadSpritePalette(&palette);
+    EXPECT_NE(GetSpriteTileStartByTag(template.tileTag), TAG_NONE);
+    EXPECT_NE(IndexOfSpritePaletteTag(template.paletteTag), 0xFF);
+    return template;
+}
+
+TEST("Battle animation tags: creating a sprite rejects missing graphics at the first tag")
+{
+    struct SpriteTemplate template = LoadDirectAnimSprite();
+    EXPECT(StorePalTag(template.paletteTag));
+    gAnimScriptActive = TRUE;
+
+    Test_ExpectedResult(TEST_RESULT_INVALID);
+    CreateSprite(&template, 0, 0, 0);
+    EXPECT(FALSE);
+}
+
+TEST("Battle animation tags: creating a sprite rejects a missing palette at the last tag")
+{
+    struct SpriteTemplate template = LoadDirectAnimSprite();
+    EXPECT(StoreGfxTag(template.tileTag));
+    gAnimScriptActive = TRUE;
+
+    Test_ExpectedResult(TEST_RESULT_INVALID);
+    CreateSprite(&template, 0, 0, 0);
+    EXPECT(FALSE);
+}
+
+TEST("Battle animation tags: direct owners, registered assets and adjacent non-animation tags are accepted")
+{
+    struct SpriteTemplate template = LoadDirectAnimSprite();
+    u32 spriteId = CreateSprite(&template, 0, 0, 0);
+    EXPECT_LT(spriteId, MAX_SPRITES);
+    DestroySprite(&gSprites[spriteId]);
+
+    EXPECT(StoreGfxTag(template.tileTag));
+    EXPECT(StorePalTag(template.paletteTag));
+    gAnimScriptActive = TRUE;
+    spriteId = CreateSprite(&template, 0, 0, 0);
+    EXPECT_LT(spriteId, MAX_SPRITES);
+    DestroySprite(&gSprites[spriteId]);
+    FreeSpriteTilesByTag(template.tileTag);
+    FreeSpritePaletteByTag(template.paletteTag);
+
+    template.tileTag = ANIM_TAG_BONE - 1;
+    template.paletteTag = ANIM_TAG_SAFARI_BAIT + 1;
+    spriteId = CreateSprite(&template, 0, 0, 0);
+    EXPECT_LT(spriteId, MAX_SPRITES);
+    DestroySprite(&gSprites[spriteId]);
+    ClearBattleAnimationVars();
+}
 
 static void ExpectEqOamBuffers(const struct OamData *oldOamBuffer, const struct OamData *newOamBuffer)
 {

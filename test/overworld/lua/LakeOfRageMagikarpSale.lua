@@ -17,6 +17,9 @@
 -- In 3 and 5 the Magikarp sold is the party lead, the Pokemon walking behind the player. Once it
 -- is sold the follower must be the new lead at once: the sold Magikarp may not trail the player
 -- around the room.
+-- Stress pass 13 added the party menu's Follow choice: selling a slot 1 Magikarp while Pikachu is
+-- chosen keeps Pikachu following, selling the chosen Magikarp from slot 2 hands the follower back to
+-- the lead, a Magikarp beside a fainted Bulbasaur is refused, and a fainted Magikarp lead sells.
 --
 -- Run via test/overworld/mgba-run.sh test/overworld/lua/LakeOfRageMagikarpSale.lua <rom.gba>
 
@@ -160,6 +163,50 @@ end
 local function inPartyMenu() return F.cb2() == (S.CB2_UpdatePartyMenu & ~1) end
 local function scriptDone() return F.r8(S.sGlobalScriptContextStatus) == CONTEXT_SHUTDOWN end
 
+
+-- The party menu's Follow (src/swsh_party_menu.c): the field action list ends Follow, Nickname,
+-- Cancel. Real input from the Start menu.
+local USM_ICO_PARTY = 1
+local function followerSlot() return F.r8(F.sb2() + S.SaveBlock2.followerSlot) end
+local function partyFollow(slot, tag)
+  F.press("Start", 2); F.idle(60)
+  if not F.selectStartIcon(USM_ICO_PARTY) then return false end
+  F.press("A", 2); F.idle(90)
+  if not inPartyMenu() then return false end
+  for _ = 1, slot do F.press("Down", 2); F.idle(12) end
+  F.press("A", 2); F.idle(40)
+  for _ = 1, F.rs8(S.sMenu + S.Menu.maxCursorPos) - 2 do F.press("Down", 2); F.idle(12) end
+  F.shot(tag:gsub("%W", "_") .. "_follow_row")
+  F.press("A", 2); F.idle(60)
+  F.press("A", 2); F.idle(40)
+  for _ = 1, 4 do
+    F.press("B", 2); F.idle(60)
+    if F.ow() then break end
+  end
+  -- The Start menu stays open over the field: close it too.
+  for _ = 1, 3 do F.press("B", 2); F.idle(30) end
+  F.idle(40)
+  return F.ow() and F.r8(S.sLockFieldControls) == 0 and scriptDone()
+end
+-- The follower must draw `want` right after a sale and after three steps bring it out.
+local function checkFollowerIs(tag, want)
+  local f = follower()
+  F.check(tag .. ": the follower draws species " .. want .. " at once", f ~= nil and f.species == want, followerText())
+  local walked = F.step("Down") and F.step("Left") and F.step("Left")
+  F.idle(30)
+  f = follower()
+  F.shot(tag:gsub("%W", "_") .. "_follower")
+  F.check(tag .. ": the player walked three steps", walked, followerText())
+  F.check(tag .. ": species " .. want .. " walks behind the player", f ~= nil and f.shown and f.species == want,
+    followerText())
+end
+local function setHp(slot, hp) F.w16(party(slot) + 0x56, hp) end
+local function partyOk(tag, n)
+  local ok = count() == n
+  for i = 0, n - 1 do ok = ok and F.r32(party(i)) ~= 0 and checksumOk(party(i)) end
+  F.check(tag .. ": the party has " .. n .. " Pokemon with valid checksums", ok, "count=" .. count())
+end
+
 -- Talk to the fisherman, answer Yes, pick party slot `slot`, then clear every message.
 local function sell(slot, tag, declineOffer)
   if not F.leg(FISHER_APPROACH[1], FISHER_APPROACH[2]) then F.check(tag .. ": reached the fisherman", false); return end
@@ -274,6 +321,72 @@ F.run(function()
       F.check(case.name .. ": the Magikarp is sold and the wallet stops at 999,999",
         count() == 1 and not hasMagikarp() and F.money() == 999999, string.format("count %d money %d", count(), F.money()))
     end
+  end
+
+  -- Stress pass 13: the follower chosen with the party menu's Follow, and a fainted party.
+  local SPECIES_PIKACHU = 25
+  F.w32(F.sb1() + S.SaveBlock1.money, 10000 ~ F.r32(F.sb2() + S.SaveBlock2.encryptionKey))
+  do
+    local tag = "slot 1 Magikarp, Pikachu chosen to follow"
+    clearParty()
+    F.check(tag .. ": setup", giveMon(SPECIES_MAGIKARP, 20) and giveMon(SPECIES_BULBASAUR, 20)
+      and giveMon(SPECIES_PIKACHU, 20) and count() == 3)
+    F.check(tag .. ": Follow chosen on Pikachu", partyFollow(2, tag) and followerSlot() == 3, "slot=" .. followerSlot())
+    local f = follower()
+    F.check(tag .. ": Pikachu follows before the sale", f ~= nil and f.species == SPECIES_PIKACHU, followerText())
+    local money, pika = F.money(), F.r32(party(2))
+    sell(0, tag)
+    F.check(tag .. ": the Magikarp was sold for 2,000", count() == 2 and not hasMagikarp() and F.money() == money + 2000,
+      string.format("count=%d money %d -> %d", count(), money, F.money()))
+    F.check(tag .. ": Pikachu moved up to slot 2", F.r32(party(1)) == pika, "")
+    checkFollowerIs(tag, SPECIES_PIKACHU)
+    F.check(tag .. ": the choice now names Pikachu's new slot", followerSlot() == 2, "slot=" .. followerSlot())
+    partyOk(tag, 2)
+  end
+
+  do
+    local tag = "the chosen follower is the Magikarp in slot 2"
+    clearParty()
+    F.check(tag .. ": setup", giveMon(SPECIES_BULBASAUR, 20) and giveMon(SPECIES_MAGIKARP, 20)
+      and giveMon(SPECIES_PIKACHU, 20) and count() == 3)
+    F.check(tag .. ": Follow chosen on the Magikarp", partyFollow(1, tag) and followerSlot() == 2, "slot=" .. followerSlot())
+    local f = follower()
+    F.check(tag .. ": the Magikarp follows before the sale", f ~= nil and f.species == SPECIES_MAGIKARP, followerText())
+    local money = F.money()
+    sell(1, tag)
+    F.check(tag .. ": the Magikarp was sold for 2,000", count() == 2 and not hasMagikarp() and F.money() == money + 2000,
+      string.format("count=%d money %d -> %d", count(), money, F.money()))
+    checkFollowerIs(tag, SPECIES_BULBASAUR)
+    F.check(tag .. ": the lead follows again", followerSlot() == 0, "slot=" .. followerSlot())
+    partyOk(tag, 2)
+  end
+
+  do
+    local tag = "the last Pokemon standing"
+    clearParty()
+    F.check(tag .. ": setup", giveMon(SPECIES_BULBASAUR, 20) and giveMon(SPECIES_MAGIKARP, 20) and count() == 2)
+    setHp(0, 0)
+    local pid, money = F.r32(party(1)), F.money()
+    sell(1, tag)
+    F.check(tag .. ": the Magikarp is still in the party", count() == 2 and F.r32(party(1)) == pid,
+      string.format("count=%d", count()))
+    F.check(tag .. ": nothing was paid", F.money() == money, string.format("%d -> %d", money, F.money()))
+    local f = follower()
+    F.check(tag .. ": the Magikarp still follows", f ~= nil and f.species == SPECIES_MAGIKARP, followerText())
+    partyOk(tag, 2)
+  end
+
+  do
+    local tag = "a fainted Magikarp lead"
+    clearParty()
+    F.check(tag .. ": setup", giveMon(SPECIES_MAGIKARP, 20) and giveMon(SPECIES_BULBASAUR, 20) and count() == 2)
+    setHp(0, 0)
+    local money = F.money()
+    sell(0, tag)
+    F.check(tag .. ": the fainted Magikarp was sold for 2,000", count() == 1 and not hasMagikarp() and F.money() == money + 2000,
+      string.format("count=%d money %d -> %d", count(), money, F.money()))
+    checkFollowerIs(tag, SPECIES_BULBASAUR)
+    partyOk(tag, 1)
   end
 
   F.check("no crash", not F.reportCrash("end"))

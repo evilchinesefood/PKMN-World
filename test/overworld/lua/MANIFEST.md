@@ -219,6 +219,8 @@ is clean; keep it that way.
 | [`RidingMusicOption.lua`](#ridingmusicoptionlua) | fresh new game | The Ride Music option switched on the real Options screen while biking and surfing, from the Start menu and from the main menu before Continue, and Fallarbor Town's night track across nightfall, daybreak, a route seam, a door and a Continue. |
 | [`RoamerColdContinue.lua`](#roamercoldcontinuelua) | fresh new game | Entei and Raikou after six cold Continues in Petalburg City (map 0/0): both are already on a Johto route before any map change, and the pond beside the save spot gives only its own wild Pokemon. |
 | [`JohtoContactDays.lua`](#johtocontactdayslua) | fresh new game | Joey, Wade and Liz on the day the number is swapped: the first battle uses up that day's rematch, and a number swapped on a later day leaves the rematch and the Berry on offer. |
+| [`JohtoContactRollover.lua`](#johtocontactrolloverlua) | fresh new game | Joey, Wade and Liz registered on one day and played across a real clock day change, with midnight passing on the Match Call list: one rematch or Berry each per game day, and the list and the phone agree with the flags. |
+| [`MatchCallFullList.lua`](#matchcallfulllistlua) | fresh new game | The Match Call list holding all 88 contacts a save can register, opened in Johto: every row valid and in order, scrolled and paged to both ends, the last, a middle and Joey's rows called and checked, and a seeded mash. |
 | [`KirkShuckieReturn.lua`](#kirkshuckiereturnlua) | fresh new game | Handing Kirk's SHUCKIE back from the tile it sits on puts it at Kirk's other side, not under the player. |
 | [`OldSaveAppendedObjects.lua`](#oldsaveappendedobjectslua) | fresh new game | A save made in a house before an object was appended to it resumes with no second player sprite at the map origin, and the new object is shown or hidden as on a fresh visit. |
 | [`OldSaveAddedObjects.lua`](#oldsaveaddedobjectslua) | fresh new game | A save made inside Bill's House, the Weather Institute's upper floor or Silph Co. 7F before each gained its gift Pokemon object, resumed by Continue: nothing spawns from the empty template slot, the room's objects come back as saved, and the next entry loads the full table. |
@@ -2239,6 +2241,14 @@ player: **35/41** on the parent ROM, **41/41** with the fix.
 Stress pass 12 added the wallet limit: with 999,000 and with 999,999 in the wallet the fisherman
 says how much fits and asks again; declining keeps the Magikarp and the money, accepting sells it
 and leaves the wallet at 999,999.
+
+Stress pass 13 added the party menu's Follow choice and a fainted party, all by real input: with
+Pikachu chosen to follow, selling the Magikarp in slot 1 keeps Pikachu following (the choice moves to
+its new slot 2); selling the Magikarp that was chosen to follow from slot 2 hands the follower back to
+the lead; a Magikarp beside a fainted Bulbasaur is refused as the last Pokemon standing and keeps
+following; a fainted Magikarp lead sells and the healthy Bulbasaur follows. After each sale the party
+decodes with valid checksums and the follower is checked at once and after three steps. **93/93**, no
+defect.
 ### `ResortGorgeousRequest.lua`
 
 Selphy's wish at Resort Gorgeous must name a Pokemon the player can show. With every Gen 1 to 3
@@ -5491,6 +5501,37 @@ page of each second talk fully printed. Before the fix the number swap itself se
 so Joey and Liz said "We already battled today." and Wade "No more BERRIES today." on a day with
 no battle and no Berry: **47/53** on the parent ROM.
 
+
+### `JohtoContactRollover.lua`
+
+Stress pass 13 on the Johto contacts (#989, #1015) with the clock, not hand-cleared flags, turning the
+day. A level 10 Jolteon with Thunderbolt leads; the contact menu flags, Wade's defeat flag and the
+clock flag are setup, and every talk, answer, battle, list scroll and call is real input. Day 1: Joey's
+and Liz's first battles and number swaps register two contacts on one day, and Wade, beaten earlier,
+swaps numbers and hands over the day's Berry. The Match Call list is opened, each contact is called
+(each says the day is used up), and `localTimeOffset` is wound a day on while the list is on screen.
+Daily state turns over at the next map load, as every daily flag does (`DoTimeBasedEvents` runs from
+the map loaders and Continue), so after closing the list the flags and `VAR_DAYS` still count day 1
+and Liz starts no battle. After the next map load `VAR_DAYS` moves on once, all three daily flags are
+clear, the list shows the waiting mark on all three and each phone message offers the day's battle or
+Berry; Liz and Joey each fight exactly one rematch (Liz hands over the Lemonade), Wade gives one Berry,
+and the phone then says the day is used up again. It found no defect: **84/84**.
+
+### `MatchCallFullList.lua`
+
+Stress pass 13 on the Match Call list at its limit. `LoopedTask_BuildMatchCallList` fills
+`matchCallEntries[MAX_REMATCH_ENTRIES - 1]` (99) with the enabled special headers and every registered
+Hoenn rematch entry no header owns. With one rival per gender that is 24 + 64 = 88 rows, the most a
+save can hold. Setup sets every header's enable flag (Baoba and the three Johto contacts included)
+and every Hoenn registered-trainer flag and warps to Violet City; opening the list, scrolling, paging,
+Call, Check and a seeded mash (`PW_MCF_SEED`, default 8801) are real input. **Oracle:** 88 rows built
+and 88 in the list window; header rows first, then rematch rows, each in ascending id order with no
+repeat; Down stops on row 87 and Right (page down) stays there, Left pages back to row 0; calls to the
+last row (Kira and Dan), row 44 and Joey print that contact's own message inside the buffer and return
+to the list; each Check page opens and B closes it; after the mash the player is back on a walkable
+field in Violet City with every flag unchanged, and a reopened list has the same rows. The list has no
+delete option (Call, Check, Cancel). Entry rows are 8 bytes (`mapSec` is a u16 since the MAPSEC widening
+and the ABI pads the struct). It found no defect: **40/40**.
 ### `KirkShuckieReturn.lua`
 
 SHUCKIE stands on the tile west of Kirk while Kirk has it, and that tile is one of the three Kirk can

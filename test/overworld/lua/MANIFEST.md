@@ -147,6 +147,7 @@ is clean; keep it that way.
 | [`JohtoFlyTeleport.lua`](#johtoflyteleportlua) | fresh new game | Fly and Teleport land on Johto heal aprons, not Center doors. |
 | [`IcePathDoor.lua`](#icepathdoorlua) | fresh new game | Route 44's Ice Path door can be walked into: nothing stands on (68,13), its only approach tile. |
 | [`AmbientWanderBlockers.lua`](#ambientwanderblockerslua) | fresh new game | Wandering Pokemon in Ecruteak, Blackthorn, Mt. Silver and Route 26 never stand on a door, its approach tile or the Burned Tower stair corridor. |
+| [`WalkerPocketTraps.lua`](#walkerpockettrapslua) | fresh new game | Back-and-forth walkers beside one-cell pockets (Route 39's Derek at night, beaten and unbeaten, and Eugene; the Bug Contest Pinsir in a real contest) never pin the player. |
 | [`JohtoHofLegendaries.lua`](#johtohoflegendarieslua) | fresh new game | Johto HOF rematch does not re-arm already-caught Mew/Deoxys. |
 | [`JohtoMusicPass.lua`](#johtomusicpasslua) | fresh new game | Johto outdoor maps, cycling, and Radio Tower occupation play MUS_HG_*. |
 | [`JohtoWhirlpool.lua`](#johtowhirlpoollua) | fresh new game | Whirlpool without the Glacier Badge refuses; with it, the slide walks over the blockers. |
@@ -740,6 +741,21 @@ suite watches the four daylight cases with a warp nearby (Ecruteak's pair, Black
 the Ice Path entrance, Mt. Silver's Venusaur at the cave, Route 26's Charmander at house 1) for 15,000
 frames each after parking the player with real input, and fails if one stands on a cell the audit
 names. Ecruteak then walks up the stairs into the Burned Tower. 14/19 on the unfixed ROM, 19/19 fixed.
+
+### `WalkerPocketTraps.lua`
+
+A night world campaign gave up on Route 39 at (29,40), the pocket at the end of Derek's lane (object 4,
+WALK_LEFT_AND_RIGHT, range 6), with Derek walking in place on (28,40). Its path finder treats the
+night Magnemite on the ledge landing (29,42) as a wall; the game does not, since `ShouldJumpLedge`
+never looks at objects (as in pokeemerald). Riding the Acro Bike so no follower takes the bump, the
+suite enters the pocket at 22:30 while Derek is away, waits for him to come home beaten (he walks in
+place against the player) and unbeaten (he battles them, the battle is won, and he stands on (28,40)
+for good), then hops the ledge onto the Magnemite's cell and walks off it. Eugene's home (22,42) is
+played the same way. The Bug Contest Pinsir (object 15, WALK_UP_AND_DOWN, range 5) parks for good in
+the one-cell pocket (35,42) four steps after it spawns: the suite enters a real contest at the gate,
+finds the pocket held, walks out of view so the Pinsir despawns, comes back and finds it held again.
+`ValidatePinTraps.py` checks every back-and-forth walker from the map data. No defect found:
+**35/35** on `80d128869c`.
 
 ### `RedGyarados.lua`
 

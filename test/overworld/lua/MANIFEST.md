@@ -205,6 +205,9 @@ is clean; keep it that way.
 | [`VoltorbFlipStress.lua`](#voltorbflipstresslua) | fresh new game | Goldenrod's Voltorb Flip table played with real input: no Coin Case, a Voltorb on the first flip, clears, cash-outs, memo marks, the coin cap, the climb to Lv. 8 and back, B on the frame after a deciding flip, and seeded mashes. |
 | [`MomSavingsStress.lua`](#momsavingsstresslua) | fresh new game | Mom's savings account in New Bark Town driven with real input: the one-time offer, refusals with an empty wallet or account, the amount picker's limits, deposits and withdrawals, both 999,999 caps, the saving switch, the share of real trainer winnings, and a seeded mash. |
 | [`PokedexRegionCursor.lua`](#pokedexregioncursorlua) | fresh new game | The numerical Pokedex list collapses unseen runs to one row each, and the list opens on a real row after the player changes region in REGION DEX mode. |
+| [`RoamerArrivalCue.lua`](#roamerarrivalcuelua) | fresh new game | Entei and Raikou roam freely while the player crosses the Route 30 / Route 31 seam and a house door about 180 times: the "?" and cry fire exactly on the loads that leave a beast on the player's route, and never after a Continue beside Petalburg City. |
+| [`RidingMusicOption.lua`](#ridingmusicoptionlua) | fresh new game | The Ride Music option switched on the real Options screen while biking and surfing, from the Start menu and from the main menu before Continue, and Fallarbor Town's night track across nightfall, daybreak, a route seam, a door and a Continue. |
+| [`JohtoContactDays.lua`](#johtocontactdayslua) | fresh new game | Joey, Wade and Liz on the day the number is swapped: the first battle uses up that day's rematch, and a number swapped on a later day leaves the rematch and the Berry on offer. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -2100,6 +2103,13 @@ a Magikarp next to a healthy Bulbasaur (control) sells for 2,000; and a second M
 Orange Mail (letter in mailbox slot 0, linked) sells and frees its letter. Before the fix the script
 refused only a party of one, the species check read through Eggs and the slot was zeroed with the
 letter still allocated: **18/23** on the unfixed ROM, **23/23** with the fix.
+
+Stress pass 12 added the follower: in the control and in the level 100 (100,000) sale the Magikarp
+sold is the party lead, the Pokemon walking behind the player. Right after the sale, and again after
+three steps that bring the follower out onto the floor, the follower object must draw the new lead
+(Bulbasaur). `removegenericmon` never refreshed the follower, so the sold Magikarp kept trailing the
+player: **35/41** on the parent ROM, **41/41** with the fix.
+
 ### `ResortGorgeousRequest.lua`
 
 Selphy's wish at Resort Gorgeous must name a Pokemon the player can show. With every Gen 1 to 3
@@ -5195,3 +5205,54 @@ list, views the last entry, closes the Pokedex, arrives in Pallet Town and opens
 checked against the list being opened. The Kanto regional list is shorter than the Hoenn one, so the
 list opened past its own end with every row blank and no picture until the player scrolled back up:
 **18/20** unfixed, **20/20** fixed.
+
+### `RoamerArrivalCue.lua`
+
+Stress pass 12 on the roamer arrival cue (#947, #1007). `InitJohtoBeastRoamers` releases Entei and
+Raikou (setup), a level 100 Jolteon and a Repel keep the walk clear, and nothing else is written:
+the beasts move by the game's own rules. The player holds Up and Down across the Route 30 /
+Route 31 seam (120 crossings by default), then walks in and out of the Route 30 house 30 times.
+A per-frame sampler watches the map id, both roamer maps, the queued cue species, the "?" icon
+sprites and the cry player. For each load it judges the roamers once the load has run (the save
+block's map id changes a few frames before the roamers move): the cue must be queued exactly when
+an active roamer is on the player's route, the frame it is consumed a "?" must rise and the cry must
+start, on that route, and nothing may queue a cue between loads. The route's own wild Pokemon raise
+"?" marks, so a bare icon is not counted. The last part saves on Route 102, soft resets and
+continues three times, and walks into Petalburg City (map 0/0): no cue may be queued by the reload
+or fire in the city. A typical run judges about 180 loads, some 25 with a beast on the route
+(the beasts bounce between Routes 29, 30 and 31, so runs of several loads in a row are normal).
+No bug found: **280/280** on `4354136b20`.
+
+### `RidingMusicOption.lua`
+
+Stress pass 12 on the Ride Music option (#948, #1007) and the per-map night track (#988). A Mach
+Bike, the Surf tool, a Lapras and the fifth Badge are given by script; every mount, Surf, option
+change, save, Continue and step is real input, and the song is read from the BGM player after each
+one. Bike, Route 102 and Petalburg City: Theme plays the cycling theme, switching to Area on the
+Options screen while riding returns the route's music at once and clears the saved music, the seam
+changes the song, switching back restores the cycling theme, mounting in Area changes nothing, a
+save on the bike continues with the right song in either setting, and changing the option on the
+main menu (where nothing re-applies music) before Continue still plays the route and leaves no
+cycling theme behind after dismounting. Surf, Petalburg pond: the same switches on the water, a
+main-menu change before Continue, and stepping ashore. Night, Fallarbor Town: the clock is moved
+with `localTimeOffset`; nightfall and daybreak while sitting on the bike, the option switched both
+ways across each, Route 113 and back at night on the bike and on foot, the Pokemon Center door, and
+a Continue at night must each play the day track, the night track or the cycling theme as the
+setting and clock say. No bug found: **179/179** on `4354136b20`.
+
+### `JohtoContactDays.lua`
+
+Stress pass 12 on the Johto route-trainer contacts (#989). A level 10 Jolteon with Thunderbolt
+leads (one met at a higher level disobeys without Badges and the battles drag); the contact
+menu flags and Joey's Route 30 object are set as Mom's Pokegear scene leaves them; every talk,
+answer and battle is real input (A answers each prompt and picks the first move). For Joey
+(Route 30) and Liz (Route 32) the suite plays two days. First day: the real first battle, Yes to
+the number; the daily flag must be set and talking again must start no battle. Later day: the two
+flags a declined number would leave clear the next morning (registered, daily) are cleared, the
+player swaps numbers, and the daily flag must stay clear, the next talk must offer and fight the
+rematch, the rematch must set the daily flag, and a third talk must start no battle; Liz must hand
+over the Lemonade. For Wade (Route 31), beaten on an earlier day: Yes to the number must leave
+today's Berry waiting, and the next talk must hand it over. Screenshots are taken with the first
+page of each second talk fully printed. Before the fix the number swap itself set the daily flag,
+so Joey and Liz said "We already battled today." and Wade "No more BERRIES today." on a day with
+no battle and no Berry: **47/53** on the parent ROM.

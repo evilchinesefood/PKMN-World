@@ -1,0 +1,408 @@
+-- The Ride Music option (#948, #1007) and the per-map night track (#988), played through.
+--
+-- The option is only ever changed on the real Options screen, from the Start menu while riding
+-- and from the main menu before Continue. The song is read from the BGM player after each step:
+--
+--   bike  Route 102 / Petalburg City: mount, switch to Area, cross the seam, switch back, dismount,
+--         mount again in Area, save on the bike and continue, then switch the option on the main
+--         menu (where nothing re-applies the music) and continue again.
+--   surf  Petalburg pond: start Surf in Area, switch to Theme and back on the water, save and
+--         continue on the water, step ashore.
+--   night Fallarbor Town (the one map with a night track): the clock rolls over while the player
+--         sits on the bike, the option is switched both ways, and the town is left and re-entered
+--         at night and by day, on the bike and on foot through a door.
+--
+-- Run: test/overworld/mgba-run.sh test/overworld/lua/RidingMusicOption.lua pokemonworld.gba
+
+local here = (debug.getinfo(1, "S").source:sub(2)):match("^(.*[/\\])") or ""
+package.path = here .. "?.lua;" .. package.path
+local S = require("symbols")
+local F = require("lib").new(S, "RidingMusicOption")
+
+local ROUTE102, PETALBURG = { 0, 17 }, { 0, 0 }
+local FALLARBOR, ROUTE113 = { 0, 13 }, { 0, 28 }
+local SPECIES_JOLTEON, MOVE_NUZZLE = 135, 609
+local SPECIES_LAPRAS, MOVE_SURF = 131, 57
+local ITEM_MACH_BIKE, ITEM_SURF_TOOL = 707, 876
+local FLAG_BADGE05_GET = 2387
+local VARS_START, VAR_REPEL_STEP_COUNT = 0x4000, 0x4021
+local AVATAR_BIKE, AVATAR_SURFING = (1 << 1) | (1 << 2), 1 << 3
+local CONTEXT_RUNNING = 0
+local USM_ICO_SAVE, USM_ICO_OPTIONS = 7, 9
+local ROW_RIDE_MUSIC, SLOT_AREA_MUSIC = 7, 12
+local OPTION_AREA_BIT = 1 << 10
+local SAVED_MUSIC = 0x2C
+local SENTINEL = 0xFFFF
+local DAY_HOUR, NIGHT_HOUR = 12, 22
+
+local MUS = { CYCLING = 403, SURF = 365, PETALBURG = 362, ROUTE101 = 359, FALLARBOR = 437, RG_MT_MOON = 500,
+              ROUTE113 = 418, POKE_CENTER = 400 }
+local NAMES = { [0] = "none" }
+for k, v in pairs(MUS) do NAMES[v] = k end
+local function musName(id) return (NAMES[id] or "song") .. "(" .. tostring(id) .. ")" end
+
+local function where() local x, y = F.pos(); return string.format("%d/%d (%d,%d)", F.grp(), F.mapn(), x, y) end
+local function mapIs(m) return F.grp() == m[1] and F.mapn() == m[2] end
+local function avatar() return F.r8(S.gPlayerAvatar) end
+local function onBike() return (avatar() & AVATAR_BIKE) ~= 0 end
+local function surfing() return (avatar() & AVATAR_SURFING) ~= 0 end
+local function savedMusic() return F.r16(F.sb1() + SAVED_MUSIC) end
+local function areaOption() return (F.r16(F.sb2() + S.SaveBlock2.ratesU16) & OPTION_AREA_BIT) ~= 0 end
+local function hasControl()
+  return F.ow() and F.r8(S.sLockFieldControls) == 0 and F.r8(S.sGlobalScriptContextStatus) ~= CONTEXT_RUNNING
+end
+
+local function playingSong()
+  local hdr = F.r32(S.gMPlayInfo_BGM)
+  if hdr == 0 then return 0 end
+  for id = 0, 800 do
+    if F.r32(S.gSongTable + id * 8) == hdr then return id end
+  end
+  return -1
+end
+-- The song once it has stopped changing: a fade swaps the header late, so wait for `want`, then
+-- make sure it holds.
+local function settledSong(want)
+  for _ = 1, 400 do
+    if playingSong() == want then break end
+    F.idle(1)
+  end
+  F.idle(90)
+  return playingSong()
+end
+local function expect(tag, want, savedWant)
+  local p = settledSong(want)
+  F.L(string.format("  %s: playing %s saved %s area=%s avatar=0x%02X at %s", tag, musName(p), musName(savedMusic()),
+    tostring(areaOption()), avatar(), where()))
+  F.check(tag .. ": plays " .. musName(want), p == want, musName(p))
+  if savedWant then
+    F.check(tag .. ": saved music is " .. musName(savedWant), savedMusic() == savedWant, musName(savedMusic()))
+  end
+end
+
+-- ---- setup scripts --------------------------------------------------------------------------
+local SCRIPT_BUF = S.gStringVar4 + 960
+local function le16(t, v) t[#t + 1] = v & 0xFF; t[#t + 1] = (v >> 8) & 0xFF end
+local function le32(t, v) le16(t, v & 0xFFFF); le16(t, (v >> 16) & 0xFFFF) end
+local function runScript(bytes)
+  for i, b in ipairs(bytes) do F.w8(SCRIPT_BUF + i - 1, b) end
+  F.w8(S.sGlobalScriptContext, 0)
+  F.w8(S.sGlobalScriptContext + 1, 1)
+  F.w32(S.sGlobalScriptContext + 4, 0)
+  F.w32(S.sGlobalScriptContext + S.ScriptCtx.scriptPtr, SCRIPT_BUF)
+  F.w8(S.sGlobalScriptContextStatus, CONTEXT_RUNNING)
+  F.idle(20)
+end
+local function giveMon(species, level, moves)
+  local b = { 0x23 }; le32(b, S.ScrCmd_createmon | 1)
+  b[#b + 1] = 0; b[#b + 1] = 6
+  le16(b, species); le16(b, level)
+  le32(b, (1 << 3) | (1 << 17) | (1 << 18) | (1 << 19) | (1 << 20))
+  le16(b, 0)
+  for k = 1, 4 do le16(b, moves[k] or 0) end
+  b[#b + 1] = 0x02
+  runScript(b)
+end
+local function setupItems()
+  local b = {}
+  b[#b + 1] = 0x44; le16(b, ITEM_MACH_BIKE); le16(b, 1)
+  b[#b + 1] = 0x44; le16(b, ITEM_SURF_TOOL); le16(b, 1)
+  b[#b + 1] = 0x29; le16(b, FLAG_BADGE05_GET)
+  b[#b + 1] = 0x02
+  runScript(b)
+end
+local function repel()
+  F.w16(F.sb1() + S.SaveBlock1.vars + (VAR_REPEL_STEP_COUNT - VARS_START) * 2, 250)
+end
+local function scriptWarp(map, x, y)
+  local b = { 0x39, map[1], map[2], 0xFF }; le16(b, x); le16(b, y)
+  b[#b + 1] = 0x27; b[#b + 1] = 0x02
+  for i, v in ipairs(b) do F.w8(SCRIPT_BUF + i - 1, v) end
+  F.w8(S.sGlobalScriptContext, 0)
+  F.w8(S.sGlobalScriptContext + 1, 1)
+  F.w32(S.sGlobalScriptContext + 4, 0)
+  F.w32(S.sGlobalScriptContext + S.ScriptCtx.scriptPtr, SCRIPT_BUF)
+  F.w8(S.sGlobalScriptContextStatus, CONTEXT_RUNNING)
+  for _ = 1, 900 do
+    F.idle(1)
+    if mapIs(map) and hasControl() then F.idle(40); repel(); return true end
+  end
+  return false
+end
+
+-- ---- real input -----------------------------------------------------------------------------
+local function tap(key) F.press(key, 2); F.idle(12) end
+local function hold(dir, done, budget)
+  for _ = 1, budget or 900 do
+    if done() then joypad.set({}); F.idle(20); return true end
+    if hasControl() then joypad.set({ [dir] = true }) else joypad.set({}) end
+    emu.frameadvance()
+  end
+  joypad.set({})
+  return done()
+end
+local function toggleBike()
+  F.w16(F.sb1() + S.SaveBlock1.registeredItem, ITEM_MACH_BIKE)
+  F.press("Select", 2); F.idle(60)
+  for _ = 1, 6 do
+    if hasControl() then break end
+    F.press("B", 2); F.idle(40)
+  end
+end
+
+local function optionTask()
+  for i = 0, S.Task.count - 1 do
+    local a = S.gTasks + i * S.Task.stride
+    if F.r8(a + S.Task.isActive) ~= 0 and (F.r32(a + S.Task.func) & ~1) == S.Task_OptionMenuProcessInput then return a end
+  end
+end
+local function staged(slot) local t = optionTask(); return t and F.r16(t + S.Task.data + slot * 2) or -1 end
+local function awaitOptions()
+  for _ = 1, 150 do
+    if optionTask() then F.idle(20); return true end
+    F.idle(4)
+  end
+  return false
+end
+-- On the open Options screen: move to Ride Music and leave it on Theme (false) or Area (true).
+local function chooseRideMusic(tag, area)
+  for _ = 1, 30 do
+    local c = staged(0)
+    if c == ROW_RIDE_MUSIC or c < 0 then break end
+    tap(c > ROW_RIDE_MUSIC and "Up" or "Down")
+  end
+  F.check(tag .. ": cursor on the Ride Music row", staged(0) == ROW_RIDE_MUSIC, "row=" .. staged(0))
+  local want = area and 1 or 0
+  if staged(SLOT_AREA_MUSIC) ~= want then tap(area and "Right" or "Left") end
+  F.check(tag .. ": Ride Music shows " .. (area and "Area" or "Theme"), staged(SLOT_AREA_MUSIC) == want,
+    "staged=" .. staged(SLOT_AREA_MUSIC))
+end
+-- Start menu -> Options -> Ride Music -> back to the field.
+local function setFromField(tag, area)
+  tap("Start"); F.idle(50)
+  if not F.selectStartIcon(USM_ICO_OPTIONS) then F.check(tag .. ": Options icon on the Start menu", false); return end
+  tap("A")
+  if not F.check(tag .. ": Options opens", awaitOptions()) then F.shot(tag:gsub("[^%w]", "_") .. "_no_options"); return end
+  chooseRideMusic(tag, area)
+  tap("B")
+  for _ = 1, 120 do if not optionTask() then break end F.idle(2) end
+  F.idle(90)
+  tap("B"); F.idle(60)
+  F.check(tag .. ": the field resumes", hasControl() and not F.reportCrash(tag), where())
+  F.check(tag .. ": the option is stored", areaOption() == area)
+end
+local function setFromMainMenu(tag, area)
+  for _ = 1, 600 do
+    if F.cb2() == S.CB2_MainMenu then break end
+    F.press("Start", 2); F.idle(20)
+  end
+  if not F.check(tag .. ": main menu reached", F.cb2() == S.CB2_MainMenu) then return false end
+  F.idle(60)
+  tap("Down"); F.idle(10); tap("Down"); F.idle(10)
+  tap("A")
+  if not F.check(tag .. ": Options opens from the main menu", awaitOptions()) then
+    F.shot(tag:gsub("[^%w]", "_") .. "_no_options")
+    return false
+  end
+  chooseRideMusic(tag, area)
+  tap("B")
+  for _ = 1, 200 do if F.cb2() == S.CB2_MainMenu and not optionTask() then break end F.idle(2) end
+  F.idle(60)
+  tap("Up"); F.idle(10); tap("Up"); F.idle(10)
+  return true
+end
+
+local function driveSave()
+  F.w16(S.gSaveAttemptStatus, SENTINEL)
+  F.press("Start", 2); F.idle(60)
+  if not F.selectStartIcon(USM_ICO_SAVE) then return "noicon" end
+  for i = 1, 3000 do
+    if F.r16(S.gSaveAttemptStatus) ~= SENTINEL then
+      F.idle(30)
+      for _ = 1, 6 do F.press("B", 2); F.idle(20) end
+      return F.r16(S.gSaveAttemptStatus) == 1 and "done" or "failed"
+    end
+    if i % 20 == 1 then joypad.set({ A = true }) else joypad.set({}) end
+    emu.frameadvance()
+  end
+  return "timeout"
+end
+local function softReset()
+  for _ = 1, 8 do joypad.set({ A = true, B = true, Start = true, Select = true }); emu.frameadvance() end
+  joypad.set({})
+  F.idle(60)
+end
+local function continueGame(tag, map)
+  local ok = F.boot(nil, true)
+  for _ = 1, 600 do if hasControl() then break end F.idle(1) end
+  F.check(tag .. ": Continue returns to the saved map", ok and mapIs(map), where())
+  repel()
+end
+
+-- gLocalTime = RTC - localTimeOffset, so winding the offset forward winds the clock back.
+local function setClock(targetHour)
+  local off = F.sb2() + S.SaveBlock2.localTimeOffset
+  local h, m = F.rs8(S.gLocalTime + S.Time.hours), F.rs8(S.gLocalTime + S.Time.minutes)
+  local deltaMin = ((h * 60 + m) - (targetHour * 60 + 30)) % (24 * 60)
+  local newMin = F.rs8(off + S.Time.minutes) + (deltaMin % 60)
+  local carry = 0
+  if newMin >= 60 then newMin, carry = newMin - 60, 1 end
+  F.w8(off + S.Time.minutes, newMin % 60)
+  F.w8(off + S.Time.hours, (F.rs8(off + S.Time.hours) + (deltaMin // 60) + carry) % 24)
+  F.w16(S.gTimeUpdateCounter, 0)
+  F.idle(10)
+  F.L(string.format("  clock now %02d:%02d", F.rs8(S.gLocalTime + S.Time.hours), F.rs8(S.gLocalTime + S.Time.minutes)))
+end
+
+local function intoPetalburg() return hold("Left", function() local x = F.pos(); return mapIs(PETALBURG) and x <= 27 end) end
+local function intoRoute102() return hold("Right", function() local x = F.pos(); return mapIs(ROUTE102) and x >= 2 end) end
+local function intoRoute113() return hold("Right", function() local x = F.pos(); return mapIs(ROUTE113) and x >= 2 end) end
+local function intoFallarbor() return hold("Left", function() local x = F.pos(); return mapIs(FALLARBOR) and x <= 17 end) end
+
+F.run(function()
+  if not F.boot(100) then F.check("boot", false); F.finish(); return end
+  giveMon(SPECIES_JOLTEON, 100, { MOVE_NUZZLE })
+  giveMon(SPECIES_LAPRAS, 50, { MOVE_SURF })
+  setupItems()
+  F.check("setup: Theme is the new-game default", not areaOption())
+  setClock(DAY_HOUR)
+
+  -- ---- bike -------------------------------------------------------------------------------
+  F.L("== bike ==")
+  F.check("bike: on Route 102", scriptWarp(ROUTE102, 3, 9), where())
+  expect("bike: on foot on Route 102", MUS.ROUTE101, 0)
+  toggleBike()
+  F.check("bike: mounted", onBike(), where())
+  expect("bike: Theme, mounted", MUS.CYCLING, MUS.CYCLING)
+  setFromField("bike: Theme to Area while riding", true)
+  expect("bike: Area, still riding", MUS.ROUTE101, 0)
+  F.shot("bike_area_route102")
+  F.check("bike: rode into Petalburg City", intoPetalburg(), where())
+  expect("bike: Area, rode into Petalburg City", MUS.PETALBURG, 0)
+  setFromField("bike: Area to Theme while riding", false)
+  expect("bike: Theme again, still riding", MUS.CYCLING, MUS.CYCLING)
+  toggleBike()
+  F.check("bike: dismounted", not onBike(), where())
+  expect("bike: Theme, on foot in Petalburg City", MUS.PETALBURG, 0)
+  setFromField("bike: Theme to Area on foot", true)
+  expect("bike: Area, on foot", MUS.PETALBURG, 0)
+  toggleBike()
+  F.check("bike: mounted in Area", onBike(), where())
+  expect("bike: Area, mounted", MUS.PETALBURG, 0)
+  F.check("bike: rode back to Route 102", intoRoute102(), where())
+  expect("bike: Area, rode onto Route 102", MUS.ROUTE101, 0)
+
+  local saved = driveSave()
+  F.check("bike: saved on the bike in Area", saved == "done", saved)
+  softReset()
+  continueGame("bike: Area", ROUTE102)
+  F.check("bike: still on the bike after Continue", onBike(), where())
+  expect("bike: Area, after Continue", MUS.ROUTE101)
+  setFromField("bike: Area to Theme after Continue", false)
+  expect("bike: Theme after Continue", MUS.CYCLING, MUS.CYCLING)
+
+  -- The main menu's Options screen stores the option and nothing else: the save still holds the
+  -- cycling theme as its saved music.
+  saved = driveSave()
+  F.check("bike: saved on the bike in Theme", saved == "done", saved)
+  softReset()
+  if setFromMainMenu("bike: main menu Theme to Area", true) then
+    continueGame("bike: main menu Area", ROUTE102)
+    F.check("bike: on the bike after the main-menu change", onBike(), where())
+    expect("bike: Area chosen on the main menu", MUS.ROUTE101)
+    F.shot("bike_main_menu_area")
+    toggleBike()
+    F.check("bike: dismounted after the main-menu change", not onBike(), where())
+    expect("bike: on foot after the main-menu change", MUS.ROUTE101, 0)
+    setFromField("bike: Area to Theme on foot", false)
+    expect("bike: Theme on foot plays the route", MUS.ROUTE101, 0)
+  end
+
+  -- ---- surf -------------------------------------------------------------------------------
+  F.L("== surf ==")
+  setFromField("surf: Area before Surf", true)
+  F.check("surf: below the Petalburg pond", scriptWarp(PETALBURG, 22, 9), where())
+  expect("surf: on foot in Petalburg City", MUS.PETALBURG, 0)
+  F.face("Up"); F.idle(20)
+  for _ = 1, 8 do
+    F.press("A", 2); F.idle(40)
+    if surfing() then break end
+  end
+  F.idle(200)
+  if F.check("surf: on the water", surfing() and hasControl(), where()) then
+    expect("surf: Area, surfing", MUS.PETALBURG, 0)
+    F.shot("surf_area")
+    setFromField("surf: Area to Theme on the water", false)
+    expect("surf: Theme, surfing", MUS.SURF, 0)
+    setFromField("surf: Theme to Area on the water", true)
+    expect("surf: Area again, surfing", MUS.PETALBURG, 0)
+    setFromField("surf: back to Theme on the water", false)
+    expect("surf: Theme again, surfing", MUS.SURF, 0)
+    saved = driveSave()
+    F.check("surf: saved on the water in Theme", saved == "done", saved)
+    softReset()
+    if setFromMainMenu("surf: main menu Theme to Area", true) then
+      continueGame("surf: main menu Area", PETALBURG)
+      F.check("surf: on the water after Continue", surfing(), where())
+      expect("surf: Area chosen on the main menu", MUS.PETALBURG, 0)
+      setFromField("surf: Area to Theme after Continue", false)
+      expect("surf: Theme after Continue", MUS.SURF, 0)
+    end
+    F.check("surf: stepped ashore", hold("Down", function() return not surfing() and hasControl() end, 600), where())
+    expect("surf: ashore", MUS.PETALBURG, 0)
+  else
+    F.shot("surf_refused")
+  end
+
+  -- ---- Fallarbor night track ----------------------------------------------------------------
+  F.L("== night ==")
+  setFromField("night: Area before Fallarbor", true)
+  setClock(DAY_HOUR)
+  F.check("night: in Fallarbor Town by day", scriptWarp(FALLARBOR, 17, 10), where())
+  expect("night: day track on foot", MUS.FALLARBOR, 0)
+  toggleBike()
+  F.check("night: mounted in Fallarbor Town", onBike(), where())
+  expect("night: Area, mounted by day", MUS.FALLARBOR, 0)
+  setClock(NIGHT_HOUR)
+  F.idle(240)
+  F.L("  after the clock rolled over: playing " .. musName(playingSong()))
+  setFromField("night: Area to Theme after nightfall", false)
+  expect("night: Theme after nightfall", MUS.CYCLING, MUS.CYCLING)
+  setFromField("night: Theme to Area after nightfall", true)
+  expect("night: Area after nightfall", MUS.RG_MT_MOON, 0)
+  F.shot("night_area_fallarbor")
+  F.check("night: rode onto Route 113", intoRoute113(), where())
+  expect("night: Route 113 has no night track", MUS.ROUTE113, 0)
+  F.check("night: rode back into Fallarbor Town", intoFallarbor(), where())
+  expect("night: Area, rode in at night", MUS.RG_MT_MOON, 0)
+  -- Day breaks while the night track plays; Theme must still take over at once (#1007's mirror).
+  setClock(DAY_HOUR)
+  F.idle(240)
+  F.L("  after daybreak: playing " .. musName(playingSong()))
+  setFromField("night: Area to Theme after daybreak", false)
+  expect("night: Theme after daybreak", MUS.CYCLING, MUS.CYCLING)
+  setClock(NIGHT_HOUR)
+  F.check("night: Theme, rode onto Route 113", intoRoute113(), where())
+  F.check("night: Theme, rode back into Fallarbor Town", intoFallarbor(), where())
+  expect("night: Theme, rode in at night", MUS.RG_MT_MOON, 0)
+  toggleBike()
+  F.check("night: dismounted", not onBike(), where())
+  expect("night: on foot at night", MUS.RG_MT_MOON, 0)
+
+  -- Through the Pokemon Center door and back at night.
+  F.check("night: below the Pokemon Center door", scriptWarp(FALLARBOR, 14, 8), where())
+  expect("night: warped in at night", MUS.RG_MT_MOON, 0)
+  F.check("night: inside the Pokemon Center", hold("Up", function() return not mapIs(FALLARBOR) and hasControl() end, 900), where())
+  expect("night: Pokemon Center", MUS.POKE_CENTER, 0)
+  F.check("night: back outside", hold("Down", function() return mapIs(FALLARBOR) and hasControl() end, 900), where())
+  expect("night: outside again at night", MUS.RG_MT_MOON, 0)
+  F.shot("night_fallarbor_door")
+  saved = driveSave()
+  F.check("night: saved in Fallarbor Town at night", saved == "done", saved)
+  softReset()
+  continueGame("night", FALLARBOR)
+  expect("night: Continue at night", MUS.RG_MT_MOON, 0)
+
+  F.check("no crash screen", not F.reportCrash("end"))
+  F.finish()
+end)

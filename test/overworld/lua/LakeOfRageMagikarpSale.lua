@@ -12,7 +12,11 @@
 --   1. Magikarp and an Egg: selling the Magikarp must be refused, nothing paid;
 --   2. a Magikarp Egg and a Bulbasaur: picking the Egg must be refused as not a Magikarp;
 --   3. control: Magikarp, Egg and Bulbasaur: the Magikarp sells for 2,000;
---   4. a second Magikarp holding Orange Mail: it sells, and its letter is freed.
+--   4. a second Magikarp holding Orange Mail: it sells, and its letter is freed;
+--   5. a level 100 Magikarp: the 100,000 offer can be declined and accepted.
+-- In 3 and 5 the Magikarp sold is the party lead, the Pokemon walking behind the player. Once it
+-- is sold the follower must be the new lead at once: the sold Magikarp may not trail the player
+-- around the room.
 --
 -- Run via test/overworld/mgba-run.sh test/overworld/lua/LakeOfRageMagikarpSale.lua <rom.gba>
 
@@ -120,6 +124,39 @@ local function hasMagikarp()
   end
   return false
 end
+-- The Pokemon walking behind the player: the species its object event draws and its tile, or nil.
+local ID_FOLLOWER, OBJ_GRAPHICS_ID, OBJ_SPECIES_MASK, OBJ_INVISIBLE = 254, 0x04, 0x0FFF, 1 << 13
+local function follower()
+  for i = 0, 15 do
+    local b = S.gObjectEvents + i * S.ObjectEvent.stride
+    if (F.r8(b) & 1) == 1 and F.r8(b + S.ObjectEvent.localId) == ID_FOLLOWER then
+      return { species = F.r16(b + OBJ_GRAPHICS_ID) & OBJ_SPECIES_MASK, x = F.r16(b + S.ObjectEvent.x) - 7,
+               y = F.r16(b + S.ObjectEvent.y) - 7, shown = (F.r32(b) & OBJ_INVISIBLE) == 0 }
+    end
+  end
+end
+local function followerText()
+  local f = follower()
+  local x, y = F.pos()
+  if not f then return string.format("no follower, player at (%d,%d)", x, y) end
+  return string.format("follower species %d at (%d,%d) shown=%s, player at (%d,%d)", f.species, f.x, f.y,
+    tostring(f.shown), x, y)
+end
+local function checkFollower(tag)
+  local f = follower()
+  F.check(tag .. ": the sold Magikarp does not keep following the player", not f or f.species ~= SPECIES_MAGIKARP,
+    followerText())
+  F.check(tag .. ": the new lead follows at once", f ~= nil and f.species == SPECIES_BULBASAUR, followerText())
+  -- Walk a loop so the follower is out on the floor behind the player.
+  local walked = F.step("Down") and F.step("Left") and F.step("Left")
+  F.idle(30)
+  f = follower()
+  F.shot(tag:gsub("%W", "_") .. "_follower")
+  F.check(tag .. ": the player walked three steps", walked, followerText())
+  F.check(tag .. ": the new lead is the one behind the player", f ~= nil and f.shown and f.species == SPECIES_BULBASAUR,
+    followerText())
+end
+
 local function inPartyMenu() return F.cb2() == (S.CB2_UpdatePartyMenu & ~1) end
 local function scriptDone() return F.r8(S.sGlobalScriptContextStatus) == CONTEXT_SHUTDOWN end
 
@@ -193,6 +230,7 @@ F.run(function()
     sell(0, tag)
     F.check(tag .. ": the Magikarp was sold", count() == 2 and not hasMagikarp(), string.format("count=%d", count()))
     F.check(tag .. ": 2,000 was paid", F.money() == money + 2000, string.format("%d -> %d", money, F.money()))
+    checkFollower(tag)
   end
 
   do
@@ -218,6 +256,7 @@ F.run(function()
     F.check("declining 100,000 keeps the same Magikarp and money", count() == 2 and F.r32(party(0)) == personality and F.money() == money)
     sell(0, "accept premium offer")
     F.check("premium sale removes one Magikarp and pays 100,000", count() == 1 and not hasMagikarp() and F.money() == money + 100000)
+    checkFollower("premium sale")
   end
 
   F.check("no crash", not F.reportCrash("end"))

@@ -381,3 +381,6 @@ BoxRibbonTitles	lua/BoxRibbonTitles.lua	fresh	0	required
 VoltorbFlipStress	lua/VoltorbFlipStress.lua	fresh	0	required
 MomSavingsStress	lua/MomSavingsStress.lua	fresh	0	required
 PokedexRegionCursor	lua/PokedexRegionCursor.lua	fresh	0	required
+RoamerArrivalCue	lua/RoamerArrivalCue.lua	fresh	0	required
+RidingMusicOption	lua/RidingMusicOption.lua	fresh	0	required
+JohtoContactDays	lua/JohtoContactDays.lua	fresh	0	required

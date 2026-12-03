@@ -402,12 +402,12 @@ local function said(r, needle)
 end
 
 -- The room before the scene: three grunts and Lorelei in place, no Lapras.
-local function checkBefore(tag, oldSave)
+local function checkBefore(tag)
   local objs = objects()
   local ok = at(objs[1], HOME[1]) and at(objs[2], HOME[2]) and at(objs[3], HOME[3]) and at(objs[4], HOME[4])
   F.check(tag .. ": before the scene the grunts and Lorelei stand in place", ok and sceneVar() == 0, describe(objs) .. " var=" .. sceneVar())
   F.check(tag .. ": no Lapras on the floor, its hide flag set", objs[LID.LAPRAS] == nil and objs[0] == nil
-    and (oldSave or flagGet(FLAG_TEMP_1)), describe(objs) .. " temp1=" .. tostring(flagGet(FLAG_TEMP_1)))
+    and flagGet(FLAG_TEMP_1), describe(objs) .. " temp1=" .. tostring(flagGet(FLAG_TEMP_1)))
 end
 
 -- After a won scene.
@@ -421,7 +421,7 @@ local function checkAfter(tag, r, before, o)
   local x, y = F.pos()
   F.L("  after: " .. describe(objs) .. string.format(" player=(%d,%d) var=%d", x, y, sceneVar()))
   F.check(tag .. ": the grunt was beaten", r.outcome == OUT.WON, "outcome=" .. tostring(r.outcome))
-  if not o.noLapras then
+  do
     F.check(tag .. ": the Lapras came out at (12,15) on the ICE BEAM line", r.laprasFrames > 0 and r.laprasAt
       and r.laprasAt[1] == 12 and r.laprasAt[2] == 15 and (r.laprasTextIn or ""):find("ICE BEAM", 1, true) ~= nil,
       string.format("frames=%d at=%s text=%s", r.laprasFrames, r.laprasAt and (r.laprasAt[1] .. "," .. r.laprasAt[2]) or "never",
@@ -432,9 +432,6 @@ local function checkAfter(tag, r, before, o)
       and at(r.cue[LID.PLAYER], { 13, 15 }), tostring(r.sceneAtCue))
     F.check(tag .. ": it was recalled after the grunt's confession, before the grunts ran",
       (r.laprasTextOut or ""):find("Heheheheh", 1, true) ~= nil, tostring(r.laprasTextOut):sub(-40) .. " | " .. tostring(r.sceneAfterRecall))
-  else
-    F.check(tag .. ": the save has no Lapras template, so none came out and nothing else spawned", r.laprasFrames == 0 and objs[0] == nil,
-      "frames=" .. r.laprasFrames)
   end
   F.check(tag .. ": every line of the scene was shown", said(r, "Keep your filthy hands") and said(r, "shut it") and said(r, "kick these poachers")
     and said(r, "Who says we can") and said(r, "despicably weak") and said(r, "not telling you") and said(r, "ICE BEAM")
@@ -444,7 +441,7 @@ local function checkAfter(tag, r, before, o)
       and at(objs[LID.LORELEI], { 12, 15 }) and not objs[LID.LORELEI].invisible and x == 13 and y == 15
       and objs[LID.PLAYER].facing == DIR_WEST, describe(objs))
   F.check(tag .. ": scene var 1 and the flags as the script leaves them",
-    sceneVar() == 1 and flagGet(FLAG_HIDE_ROCKETS) and (o.noLapras or flagGet(FLAG_TEMP_1)) and flagGet(FLAG_HIDE_SCIENTIST)
+    sceneVar() == 1 and flagGet(FLAG_HIDE_ROCKETS) and flagGet(FLAG_TEMP_1) and flagGet(FLAG_HIDE_SCIENTIST)
       and not flagGet(FLAG_HIDE_LORELEI_HOUSE) and not flagGet(FLAG_HIDE_LORELEI),
     string.format("var=%d rockets=%s temp1=%s scientist=%s house=%s lorelei=%s", sceneVar(), tostring(flagGet(FLAG_HIDE_ROCKETS)),
       tostring(flagGet(FLAG_TEMP_1)), tostring(flagGet(FLAG_HIDE_SCIENTIST)), tostring(flagGet(FLAG_HIDE_LORELEI_HOUSE)),
@@ -514,14 +511,14 @@ F.run(function()
     if not F.check("Continue lands in the back room", F.boot(GRP, true) and F.mapn() == MAP) then F.finish(); return end
     waitControl(600); F.idle(60)
     F.L(string.format("  ROM objects=%d, template slot 4 local id=%d", F.r8(F.r32(S.gMapHeader + 4)), F.r8(templateAddr(4))))
-    F.check("real save: the save holds no Lapras template", F.r8(templateAddr(4)) == 0)
-    checkBefore("real save", true)
+    F.check("real save: Continue reloaded the room, so the Lapras template is back", F.r8(templateAddr(4)) == LID.LAPRAS)
+    checkBefore("real save")
     F.shot("real_continue")
     local before = census()
     F.check("real save: walked to the tile before the trigger", walkTo(BEFORE_TRIGGER))
     local r = playScene({ tag = "real" })
     F.check("real save: the step onto (12,18) starts the scene", r.started)
-    checkAfter("real save", r, before, { noLapras = true })
+    checkAfter("real save", r, before)
     checkReentry("real save re-entry")
     F.finish(); return
   end
@@ -637,8 +634,9 @@ F.run(function()
   end
 
   -- 7. A save in the room in the layout a ROM from before #970 wrote: five object slots became
-  --    four, so slot 4 was never filled. Continue, then the scene: it plays to the end without the
-  --    Lapras, and nothing spawns from the empty slot.
+  --    four, so slot 4 was never filled. Continue reloads a map whose save predates an appended
+  --    object (SavedMapPredatesAppendedObjects), so the template and its hide flag come back and
+  --    the scene plays in full, with the Lapras and nothing stray from the empty slot.
   if not ONLY or ("old_layout"):find(ONLY, 1, true) then
     F.L("== old_layout")
     resetScene(); party({ ACE }); setTextSpeed(2)
@@ -651,12 +649,14 @@ F.run(function()
       softReset()
       if F.check("old_layout: Continue lands in the back room", F.boot(GRP, true) and F.mapn() == MAP) then
         waitControl(600); F.idle(60)
-        checkBefore("old_layout", true)
+        F.check("old_layout: Continue reloaded the room, so the Lapras template is back", F.r8(templateAddr(4)) == LID.LAPRAS,
+          "slot4=" .. F.r8(templateAddr(4)))
+        checkBefore("old_layout")
         F.shot("old_layout_continue")
         local before = census()
         F.check("old_layout: walked to the tile before the trigger", walkTo(BEFORE_TRIGGER))
         local r = playScene({ tag = "old_layout" })
-        checkAfter("old_layout", r, before, { noLapras = true })
+        checkAfter("old_layout", r, before)
         checkReentry("old_layout re-entry")
         F.check("old_layout: the full table loads on the next entry", F.r8(templateAddr(4)) == LID.LAPRAS)
       end

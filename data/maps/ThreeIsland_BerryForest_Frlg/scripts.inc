@@ -33,6 +33,8 @@ ThreeIsland_BerryForest_EventScript_Lostelle::
 	setflag FLAG_TEMP_1
 	setwildbattle SPECIES_HYPNO, 30
 	dowildbattle
+	@ The flag only stops a respawn on a later load. The object that walked up is still active after the battle.
+	removeobject LOCALID_BERRY_FOREST_HYPNO
 	applymovement LOCALID_BERRY_FOREST_LOSTELLE, Common_Movement_FacePlayer
 	waitmovement 0
 	msgbox ThreeIsland_BerryForest_Text_ThankYouHaveThis

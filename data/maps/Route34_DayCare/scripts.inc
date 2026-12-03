@@ -36,7 +36,7 @@ Route34_DayCare_Text_Bookshelf2:
 	.string "{PLAYER} put away the book.$"
 
 Route34_DayCare_Text_Bookshelf3:
-	.string "A book of word assocations!\p"
+	.string "A book of word associations!\p"
 	.string "{PLAYER} flipped through\n"
 	.string "the book.\p"
 	.string "PICHU -> CUTE\l"

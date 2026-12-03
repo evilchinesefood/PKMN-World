@@ -33,6 +33,7 @@ KantoBerrySites	lua/KantoBerrySites.lua	fresh	0	required
 KantoBerryOldSaves	lua/KantoBerryOldSaves.lua	fresh	0	required
 ContinueGainedObjectsGameCorner	lua/ContinueGainedObjects.lua	lua/fixtures/v14_game_corner.srm	0	required
 ContinueGainedObjectsCozmo	lua/ContinueGainedObjects.lua	lua/fixtures/v14_cozmos_house.srm	0	required
+ContinueChangedSpriteMirageTower	lua/ContinueGainedObjects.lua	lua/fixtures/v14_mirage_tower_fossils.srm	0	required
 AzaleaGymRide	lua/AzaleaGymRide.lua	fresh	0	required
 DayCareFlowers	lua/DayCareFlowers.lua	fresh	0	required
 DaycareFullPartyEgg	lua/DaycareFullPartyEgg.lua	fresh	0	required

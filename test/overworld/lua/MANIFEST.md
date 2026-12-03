@@ -132,7 +132,7 @@ is clean; keep it that way.
 | [`JohtoViridianIndigoTiles.lua`](#johtoviridianindigotileslua) | fresh new game | Route 28, Route 26 North and the Johto Indigo Plateau draw pokemonHnS's art, and their window glass is blue by day and amber at night. |
 | [`JohtoBerrySlots.lua`](#johtoberryslotslua) | fresh new game | Nine Johto berry trees no longer share save slots with nine other Johto trees. |
 | [`KantoBerryOldSaves.lua`](#kantoberryoldsaveslua) | fresh new game | A save made beside a Kanto berry tree before the 5fac7e7f4d revision, resumed by Continue: every moved tree answers on its new tile and nothing stays on the old one, the added Route 6 and Route 25 plots appear, each harvest empties only its own slot, and a second save, reload and map change agree. |
-| [`ContinueGainedObjects.lua`](#continuegainedobjectslua) | `fixtures/v14_game_corner.srm`, `fixtures/v14_cozmos_house.srm` | A real save from before PR #870, made in a map that has gained an object event since, resumed by Continue: every saved template slot names the map's object, no stray object stands at the map corner, and the new object is on its tile and answers A (or stays hidden). |
+| [`ContinueGainedObjects.lua`](#continuegainedobjectslua) | `fixtures/v14_game_corner.srm`, `fixtures/v14_cozmos_house.srm`, `fixtures/v14_mirage_tower_fossils.srm` | A real save from before PR #870, made in a map that has gained an object event or changed an object's sprite since, resumed by Continue: every saved template slot names the map's object, no stray object stands at the map corner, every live object wears its template's sprite, and the new object is on its tile and answers A (or stays hidden). |
 | [`LabHealerStress.lua`](#labhealerstresslua) | fresh new game | The four laboratory healers with a wholly fainted party and a seeded mash of every button through the heal, then a save and Continue in front of the machine. |
 | [`JohtoContactFullBag.lua`](#johtocontactfullbaglua) | fresh new game | Wade's daily Berry and Liz's rematch Lemonade against a full Bag pocket: nothing is lost, nothing is given twice. |
 | [`AzaleaGymRide.lua`](#azaleagymridelua) | fresh new game | Azalea Gym Ariados ride carriers are species graphics, not a generic Lass. |
@@ -568,6 +568,15 @@ map's own object table in ROM: every saved slot holds the same local id, every l
 template, the game corner table stands on its tile and answers A, Cozmo's Meteorite has its hide
 flag set and is not drawn, and a save on the current ROM and a second Continue agree. Before the
 template check in `CB2_ContinueSavedGame` both cases failed on the stale slot and the stray object.
+
+The third fixture covers a map that kept its object count but changed sprites: Mirage Tower 4F at
+(1,4), saved on the same parent ROM, where PR #931 turned two generic fossils into the Root and Claw
+Fossils. Every live object whose template names a fixed sprite must wear that sprite, on Continue,
+after walking, and after a save on the current ROM and a second Continue. Variable, Pokemon and
+clone sprites are skipped because they resolve at spawn. Before the sprite check joined the
+template check, Continue kept the old fossil sprite on both until the player changed maps. The walk
+for this case leaves the stairs tile without stepping back onto it, and overworld wild encounter
+ids (249 to 252) count as part of the map.
 
 ### `LabHealerStress.lua`
 

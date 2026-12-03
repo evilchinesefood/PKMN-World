@@ -248,6 +248,7 @@ is clean; keep it that way.
 | [`SaveV14FirstWrite.lua`](#savev14firstwritelua) | `fixtures/v14.srm` (loaded by the suite) | A real v14 save migrates on Continue, and a power cut on every sampled frame of its first v15 write loads the v14 save or the v15 save whole, with every stored record untitled and intact. |
 | [`TimerBallLongBattle.lua`](#timerballlongbattlelua) | fresh new game | A Timer Ball thrown after 10, 49, 50, 51 and 52 real turns of a wild battle, and with the turn counter at its ceiling of 255, is the 4x Ball it should be and catches a full-HP Caterpie for certain. |
 | [`SeaCottageCellSeparator.lua`](#seacottagecellseparatorlua) | fresh new game | Bill's Sea Cottage PC (#977) played for both genders: Bill walks into the teleporter, a save and Continue, the cell separator's blinking monitor under a mash, the S.S. Ticket refused with a full Key Items pocket, and the archive monitor and Eevee list across a re-entry and a Continue. |
+| [`OldSaveNewWalls.lua`](#oldsavenewwallslua) | eight saves from the parent ROM (loaded by the suite) | A save made before #870 on a cell that is a wall on this ROM (the Goldenrod Game Corner's Voltorb Flip table, TwoIsland, both Safari Zones, Johto Route 23), resumed by Continue: the player stands on an open tile and walks out along a path the live map grid allows. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -6173,3 +6174,19 @@ monitor shows, each of the four Eeveelutions is viewed from the list (each marke
 it; after a save, soft reset and Continue in the cottage the archive monitor and list are still
 there. Party and money are compared after each part. No defect found: **121/121** on `74849422a4`.
 `PW_SCS_SEED=<n>` reseeds the mash, `PW_SCS_ONLY=<male|female>` runs one gender.
+
+### `OldSaveNewWalls.lua`
+
+Cells that were open floor on `8024639d41` and are walls on this ROM, found by comparing every
+layout's collision: TwoIsland (32,10), the Johto Safari Zone middle area (21,27), Hoenn's Safari Zone
+South (30,34), Johto Route 23 (19,21), and the Goldenrod Game Corner's Voltorb Flip table, which walls
+in (18..19,10..11) with the table object on (18,10). Eight saves from the parent ROM (MD5
+`decd404b55899b5d607875dbecac8ded`), one per cell (all four table cells), each a new game warped onto
+the cell and saved from the Start menu: `fixtures/v14_wall_*.srm`. After Continue the player must be
+on the saved map with control, on an open tile with no object on it, and must walk out: a
+breadth-first search over the live map grid (collision, elevation and live objects) must find a path
+to a warp or to a cell outside the saved view, and the walk along it with real input must arrive. The
+four maps without a reload keep the saved view of the old floor around the player and walk out. The
+Game Corner gained an object, so Continue reloads it in place with this ROM's walls.
+`PW_WALL_CASE=<suffix>` runs one fixture (`gamecorner_19_10`, `johto_route23`, ...).
+

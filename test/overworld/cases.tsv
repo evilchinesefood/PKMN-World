@@ -435,3 +435,4 @@ BattleComboStress	lua/BattleComboStress.lua	fresh	0	required
 ContinueOnAddedObjectTile	lua/ContinueOnAddedObjectTile.lua	fresh	0	required
 HeldItemIconStress	lua/HeldItemIconStress.lua	fresh	0	required
 SeaCottageCellSeparator	lua/SeaCottageCellSeparator.lua	fresh	0	required
+OldSaveNewWalls	lua/OldSaveNewWalls.lua	fresh	0	required

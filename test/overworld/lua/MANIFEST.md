@@ -1064,9 +1064,12 @@ there is no walkable north path from the dock across the building wall.
 
 ### `FamilyOptions.lua`
 
-Exercises every rate and text selection in both directions, including wraparound. Verifies staged
-values, unchanged adjacent settings, real save/Continue, and global settings across Kanto, Johto,
-and Hoenn travel. Captures each row for native label review. Target C tests verify the option layout.
+Exercises every rate, Text Speed and Ride Music selection in both directions, including wraparound.
+Verifies staged values, unchanged adjacent settings, real save/Continue, and global settings across
+Kanto, Johto, and Hoenn travel. Shared Exp and Foe HP %, which write their flag at once, are toggled
+both ways and must leave every staged row alone and survive the save. The cursor wraps between
+Cancel and Text Speed. Captures each row for native label review. Target C tests verify the option
+layout. Row numbers follow `MENUITEM_` in `src/option_menu.c`: a new row above the rates moves them.
 
 ### `FamilyOptionsFieldStress.lua`
 
@@ -1576,7 +1579,9 @@ Mashes every button at the World Transit wardrobe for eight rounds of 1200 frame
 out, so presses land on the wardrobe message, the picker's first frame, Apply, Cancel and the field
 reload after it. After each round the field must settle with the picker closed, the committed
 outfit must be a valid selection, the follower must still be out and the task and sprite counts
-must match the field before the mash. Measured **52/52**; no defect found.
+must match the field before the mash. The mash also walks the player, so each round first walks
+back to the wardrobe and counts from the tile the baseline was taken on. Measured **60/60**; no
+defect found.
 
 ### `FlowerCrownQuestStorage.lua`
 

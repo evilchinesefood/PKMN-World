@@ -23,14 +23,14 @@ local GRP_INDOOR_BLACKTHORN, MAP_DRAGONS_DEN_CAVERN = 94, 12
 local GRP_CIANWOOD, MAP_CIANWOOD = 89, 0
 local FLAG_HIDE_DEN = { 0x6000 + 0x169, 0x6000 + 0x16A, 0x6000 + 0x16B, 0x6000 + 0x1B3 }
 local DEN_TRAINERS = { 1005, 1008, 1014 }
-local OPTION_ROWS = 13
+local OPTION_ROWS = 15 -- every MENUITEM_ above Cancel in src/option_menu.c
 
 -- column order on screen is 0.5x, 1x, 1.5x, 2x; each preference stores its own value per column
 local RATES = {
-  { name = "Exp Rate", row = 8, slot = 13, byColumn = { 1, 0, 2, 3 }, shift = 0 },
-  { name = "Catch Rate", row = 9, slot = 14, byColumn = { 3, 0, 1, 2 }, shift = 2 },
-  { name = "Encounter Rate", row = 10, slot = 2, byColumn = { 1, 0, 2, 3 }, shift = 6 },
-  { name = "Money Loss", row = 11, slot = 4, byColumn = { 1, 0, 2, 3 }, shift = 8 },
+  { name = "Exp Rate", row = 9, slot = 13, byColumn = { 1, 0, 2, 3 }, shift = 0 },
+  { name = "Catch Rate", row = 10, slot = 14, byColumn = { 3, 0, 1, 2 }, shift = 2 },
+  { name = "Encounter Rate", row = 11, slot = 2, byColumn = { 1, 0, 2, 3 }, shift = 6 },
+  { name = "Money Loss", row = 12, slot = 4, byColumn = { 1, 0, 2, 3 }, shift = 8 },
 }
 
 local function tap(key) F.press(key, 2); F.idle(12) end

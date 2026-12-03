@@ -2563,6 +2563,50 @@ static void MoveSavedPlayerOffVermilionTerminal(void)
         gSaveBlock1Ptr->pos = (struct Coords16){34, 31};
 }
 
+// An appended object can stand on the tile an older save was made on. Reloading that save in
+// place would spawn the object under the player, so the player resumes on a free tile beside it.
+static void MoveSavedPlayerOffAppendedObject(void)
+{
+    static const s8 sNeighbours[][2] = {{0, 1}, {0, -1}, {-1, 0}, {1, 0}};
+    const struct ObjectEventTemplate *templates = gMapHeader.events->objectEvents;
+    u32 count = min(gMapHeader.events->objectEventCount, OBJECT_EVENT_TEMPLATES_COUNT);
+    s32 x = gSaveBlock1Ptr->pos.x;
+    s32 y = gSaveBlock1Ptr->pos.y;
+    u32 i, j;
+
+    for (i = 0; i < count; i++)
+    {
+        if (gSaveBlock1Ptr->objectEventTemplates[i].localId == 0 && templates[i].x == x && templates[i].y == y)
+            break;
+    }
+    if (i == count)
+        return;
+
+    for (i = 0; i < ARRAY_COUNT(sNeighbours); i++)
+    {
+        s32 nx = x + sNeighbours[i][0];
+        s32 ny = y + sNeighbours[i][1];
+        u32 behavior = MapGridGetMetatileBehaviorAt(nx + MAP_OFFSET, ny + MAP_OFFSET);
+
+        if (MapGridGetCollisionAt(nx + MAP_OFFSET, ny + MAP_OFFSET)
+         || MapGridGetElevationAt(nx + MAP_OFFSET, ny + MAP_OFFSET) != MapGridGetElevationAt(x + MAP_OFFSET, y + MAP_OFFSET)
+         || MetatileBehavior_IsForcedMovementTile(behavior)
+         || MetatileBehavior_IsWarpDoor(behavior)
+         || MetatileBehavior_IsNonAnimDoor(behavior))
+            continue;
+        for (j = 0; j < count; j++)
+        {
+            if (templates[j].x == nx && templates[j].y == ny)
+                break;
+        }
+        if (j == count)
+        {
+            gSaveBlock1Ptr->pos = (struct Coords16){nx, ny};
+            return;
+        }
+    }
+}
+
 void CB2_ContinueSavedGame(void)
 {
     u8 trainerHillMapId;
@@ -2627,6 +2671,7 @@ void CB2_ContinueSavedGame(void)
     else if (SavedCinnabarBerthNeedsReload() || RefreshSavedIcePath() || SavedMapPredatesAppendedObjects())
     {
         MoveSavedPlayerOffVermilionTerminal();
+        MoveSavedPlayerOffAppendedObject();
         ResetInitialPlayerAvatarState();
         TryPutTodaysRivalTrainerOnAir();
         gFieldCallback = FieldCB_FadeTryShowMapPopup;

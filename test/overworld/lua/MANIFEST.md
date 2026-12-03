@@ -6050,7 +6050,7 @@ asserts the object is back on its own tile, no map object shares the player's ti
 returns, and stepping back toward the tile is blocked by the object. Cases: the Petalburg Woods
 ranger (19,36), the Ilex Forest ranger (20,61) and the Viridian Forest camper (26,60), each added in
 the #870 to #1008 range with no hide flag. **28/31** unfixed (the player shares the tile with local
-ids 14, 20 and 12), **31/31** fixed (Refs #1058).
+ids 14, 20 and 12), **34/34** fixed (the three blocked-tile steps run once the player is off the tile) (Refs #1058).
 
 ### `HeldItemIconStress.lua`
 

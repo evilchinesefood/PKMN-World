@@ -253,6 +253,7 @@ struct BattleMsgData
 };
 
 void BufferStringBattle(enum StringID stringID, enum BattlerId battler);
+const u8 *GetOpponentTrainerNameForBattler(u8 *text, enum BattlerId battler);
 u32 BattleStringExpandPlaceholdersToDisplayedString(const u8 *src);
 u32 BattleStringExpandPlaceholders(const u8 *src, u8 *dst, u32 dstSize);
 void BattlePutTextOnWindow(const u8 *text, u8 windowId);

@@ -2938,6 +2938,19 @@ static const u8 *BattleStringGetOpponentName(u8 *text, u8 multiplayerId, enum Ba
     return toCpy;
 }
 
+// The same resolution battle messages use, for screens that print an opponent's name outside a message.
+const u8 *GetOpponentTrainerNameForBattler(u8 *text, enum BattlerId battler)
+{
+    u8 multiplayerId;
+
+    if (gBattleTypeFlags & BATTLE_TYPE_RECORDED_LINK)
+        multiplayerId = gRecordedBattleMultiplayerId;
+    else
+        multiplayerId = GetMultiplayerId();
+
+    return BattleStringGetOpponentName(text, multiplayerId, battler);
+}
+
 static const u8 *BattleStringGetPlayerName(u8 *text, enum BattlerId battler)
 {
     const u8 *toCpy = NULL;

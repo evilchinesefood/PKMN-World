@@ -204,6 +204,7 @@ is clean; keep it that way.
 | [`DexNavFogGrass.lua`](#dexnavfoggrasslua) | fresh new game | DexNav's shaking grass under clear weather, horizontal fog and diagonal fog, by day and by night: the drawn 16x16 target cell's mean colour stays within 20 of the same cell with the sprite hidden (#739). |
 | [`VoltorbFlipStress.lua`](#voltorbflipstresslua) | fresh new game | Goldenrod's Voltorb Flip table played with real input: no Coin Case, a Voltorb on the first flip, clears, cash-outs, memo marks, the coin cap, the climb to Lv. 8 and back, B on the frame after a deciding flip, and seeded mashes. |
 | [`MomSavingsStress.lua`](#momsavingsstresslua) | fresh new game | Mom's savings account in New Bark Town driven with real input: the one-time offer, refusals with an empty wallet or account, the amount picker's limits, deposits and withdrawals, both 999,999 caps, the saving switch, the share of real trainer winnings, and a seeded mash. |
+| [`PokedexRegionCursor.lua`](#pokedexregioncursorlua) | fresh new game | The numerical Pokedex list collapses unseen runs to one row each, and the list opens on a real row after the player changes region in REGION DEX mode. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -5181,3 +5182,16 @@ nothing, and at the account limit only the room left is taken. A seeded mash of 
 whole conversation keeps wallet plus account constant. After every talk the field must be walkable
 with no window or task left behind. No bug found: **168/168**. `PW_MOM_SEED=<n>` reseeds the mash,
 `PW_MOM_ONLY=<text>` picks scenarios.
+
+### `PokedexRegionCursor.lua`
+
+Two scenarios on the Pokedex list, with seen flags and the warp as setup and every menu step as real
+input. `collapse` sees six scattered species and requires the numerical list to hold each seen entry,
+one row for each run of unseen entries behind it, and nothing after the last seen entry. Down walks to
+the last row and stops, and A on a collapsed row opens nothing. `travel` sees the first 386 species,
+switches to REGION DEX through the search menu (SELECT, Shift, Mode), pages to the end of the Hoenn
+list, views the last entry, closes the Pokedex, arrives in Pallet Town and opens it again.
+**The bug it found:** the Pokedex reopens on the row of the last entry viewed, and that row was never
+checked against the list being opened. The Kanto regional list is shorter than the Hoenn one, so the
+list opened past its own end with every row blank and no picture until the player scrolled back up:
+**18/20** unfixed, **20/20** fixed.

@@ -381,6 +381,8 @@ WANT = [
     "Task_VoltorbFlipHandleQuitInput", "Task_VoltorbFlipFadeOut", "Task_HandleScrollingMultichoiceInput",
     # MomSavingsStress.lua: the amount picker and the figure it is showing.
     "Task_AmountInput", "sAmount", "sMaxAmount", "gBattleTextBuff2",
+    # PokedexRegionCursor.lua: the open Pokedex list and the National Dex grant.
+    "sPokedexView", "EnableNationalPokedex",
 ]
 # name -> emitted as <name>_size, the ELF symbol size in bytes, so a suite can walk a table.
 SIZE_OF = ["sHealLocations", "gSaveblock1", "gSaveblock2", "gSaveblock3", "gPokemonStorage"]

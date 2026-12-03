@@ -380,3 +380,4 @@ DexNavFogGrass	lua/DexNavFogGrass.lua	fresh	0	required
 BoxRibbonTitles	lua/BoxRibbonTitles.lua	fresh	0	required
 VoltorbFlipStress	lua/VoltorbFlipStress.lua	fresh	0	required
 MomSavingsStress	lua/MomSavingsStress.lua	fresh	0	required
+PokedexRegionCursor	lua/PokedexRegionCursor.lua	fresh	0	required

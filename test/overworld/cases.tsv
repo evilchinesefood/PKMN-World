@@ -380,3 +380,6 @@ DexNavFogGrass	lua/DexNavFogGrass.lua	fresh	0	required
 BoxRibbonTitles	lua/BoxRibbonTitles.lua	fresh	0	required
 OldSaveAddedObjects	lua/OldSaveAddedObjects.lua	fresh	0	required
 KurtBallAffinityTalk	lua/KurtBallAffinityTalk.lua	fresh	0	required
+VictoryCatchStress	lua/VictoryCatchStress.lua	fresh	0	required
+PichuChaseStress	lua/PichuChaseStress.lua	fresh	0	required
+GiftCompanions	lua/GiftCompanions.lua	fresh	0	required

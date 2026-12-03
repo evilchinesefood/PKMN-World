@@ -204,6 +204,9 @@ is clean; keep it that way.
 | [`DexNavFogGrass.lua`](#dexnavfoggrasslua) | fresh new game | DexNav's shaking grass under clear weather, horizontal fog and diagonal fog, by day and by night: the drawn 16x16 target cell's mean colour stays within 20 of the same cell with the sprite hidden (#739). |
 | [`OldSaveAddedObjects.lua`](#oldsaveaddedobjectslua) | fresh new game | A save made inside Bill's House, the Weather Institute's upper floor or Silph Co. 7F before each gained its gift Pokemon object, resumed by Continue: nothing spawns from the empty template slot, the room's objects come back as saved, and the next entry loads the full table. |
 | [`KurtBallAffinityTalk.lua`](#kurtballaffinitytalklua) | fresh new game | Kurt's line naming the types each of his seven BALLS favours: the BALL and type names per menu row, No returns to the menu with the berries kept, Yes makes five BALLS, and with no berries he names them in the plural. |
+| [`VictoryCatchStress.lua`](#victorycatchstresslua) | fresh new game | The Union Cave Lapras and its Victory Catch with real input: Yes and No, an empty Ball pocket, no room, the locked Ball pocket, a Ball before the win, a full party to the PC and swapped in, a poison faint, Explosion, Final Gambit, Perish Song, running, an evolution on the catch EXP, other weekdays and seeded mashes. |
+| [`PichuChaseStress.lua`](#pichuchasestresslua) | fresh new game | The spiky-eared Pichu chase in Viridian Forest with real input: no Pichu before the Celebi, both hints, a save and Continue beside it, a run, a knock-out, a whiteout, a catch with a full party, and the chase again under seeded mashes. |
+| [`GiftCompanions.lua`](#giftcompanionslua) | fresh new game | Bill's Eevee, the Weather Institute Castform, the Silph Co. Lapras and the Dragon's Den Dratini standing beside their givers: there before the gift, still there when the gift is refused for lack of room, gone at once when it is given, and still gone after a save and Continue in the room and on the next visit. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -5171,3 +5174,44 @@ answered Yes: five berries become five BALLS and control returns. Each of the th
 screenshotted on both visits. A last talk asks for Love Balls with no Pecha Berries left; Kurt must
 name the missing berries in the plural. He said "I don't see 5 Pecha Berrys!" (the text appended an
 "s" to the item name): **39/40** unfixed, **40/40** fixed.
+
+### `VictoryCatchStress.lua`
+
+The Friday Lapras of Union Cave B2F and the Victory Catch it offers. Setup builds the party, the
+Balls, the PC and a Friday on the clock and warps to the shore; from there the player Surfs out, talks
+to the wandering Lapras and plays the battle through the real menus. Cases: Yes with one Poke Ball
+(nickname declined); the caught Lapras never returns; No by B and by the cursor; an empty Ball pocket
+and a full party with full boxes (told so, no offer); backing out of the Ball pocket; Left, Right, L
+and R in the locked Ball pocket; a Ball tried before the win (refused in the Bag, nothing spent, no R
+shortcut); a full party with the catch sent to a box, and swapped into the party with a typed
+nickname; a faint by poison at the end of the turn; the lead fainting first to Explosion, Final
+Gambit and Perish Song with a second Pokemon behind it, accepted and declined; running; a level-up
+and evolution on the catch EXP; four seeded mashes from the offer on; and a Saturday with no Lapras.
+After every battle: no crash or freeze, control on the field, the one-battle flag clear, the party
+and PC decode with nothing duplicated or lost, the Balls spent match, and the Lapras object and its
+hide and caught flags agree with the outcome. `PW_VC_ONLY=<text>` picks cases, `PW_VC_SEED=<n>`
+reseeds the mashes, `PW_VC_TRACE=<n>` logs the driver. It found no defect: **332/332**.
+
+### `PichuChaseStress.lua`
+
+The spiky-eared Pichu of Viridian Forest. Setup gives the party, Master Balls and the caught-Celebi
+flag and warps two tiles from each of the Pichu's three spots; the step up to it, the talk, the battle
+menus, the Bag, the save and Continue are real input. In order: no Pichu before the Celebi is caught;
+the first hint, which names the middle sand and leaves nothing on the south sand; the flowers are
+empty while the Pichu is on the middle sand; a save beside it, a soft reset and Continue, then the
+second hint; at the flowers a run (it stays), a knock-out (it slips away and is back on the next
+visit), a whiteout with a lone Lv. 2 Magikarp (control returns outside the forest and the Pichu is
+back), and a Master Ball with a full party (it goes to the PC, the chase var reaches 3 and all three
+spots stay empty). The chase then runs twice more under seeded mashes with only the invariants
+asserted. Every step checks the chase var, the Pichu's object and template, the party and PC, and
+that control returns. `PW_PC_SEED=<n>` reseeds the mashes. It found no defect: **108/108**.
+
+### `GiftCompanions.lua`
+
+The gift Pokemon that stand beside their givers. Setup sets the story state each giver needs and warps
+beside them; the talks, the save and Continue are real input. With a full party and full boxes the
+giver refuses and the Pokemon stays on its tile. With room: the Pokemon stands on its tile
+(screenshot), the Castform answers with its cry line when talked to and gives nothing, the giver hands
+the Pokemon over and the one on the floor is gone at once (screenshot), it is still gone after a
+Start-menu save, a soft reset and Continue in the room, the giver gives nothing a second time, and
+it is gone on the next visit. It found no defect: **71/71**.

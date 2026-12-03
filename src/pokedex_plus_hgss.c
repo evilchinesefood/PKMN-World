@@ -2088,6 +2088,13 @@ void CB2_OpenPokedexPlusHGSS(void)
         SetVBlankCallback(VBlankCB_Pokedex);
         SetMainCallback2(CB2_Pokedex);
         CreatePokedexList(sPokedexView->dexMode, sPokedexView->dexOrder);
+        // The remembered row belongs to the list last viewed. A regional list changes with the
+        // region, so the row can be past the end of this one.
+        if (sPokedexView->selectedPokemon >= sPokedexView->pokemonListCount)
+        {
+            sPokedexView->selectedPokemon = 0;
+            sPokedexView->pokeBallRotation = POKEBALL_ROTATION_TOP;
+        }
         m4aMPlayVolumeControl(&gMPlayInfo_BGM, TRACKS_ALL, 0x80);
         break;
     }

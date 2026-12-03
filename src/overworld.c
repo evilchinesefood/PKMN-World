@@ -2572,46 +2572,82 @@ static void MoveSavedPlayerOffVermilionTerminal(void)
         gSaveBlock1Ptr->pos = (struct Coords16){34, 31};
 }
 
-// An appended object can stand on the tile an older save was made on. Reloading that save in
-// place would spawn the object under the player, so the player resumes on a free tile beside it.
-static void MoveSavedPlayerOffAppendedObject(void)
+// The reload draws this ROM's layout and objects, so a tile is judged from those, not from the
+// saved view still in the map grid: a wall built since the save is open floor in that view.
+static bool32 IsOpenTileAfterReload(s32 x, s32 y, u32 elevation)
+{
+    const struct MapLayout *layout = gMapHeader.mapLayout;
+    const struct ObjectEventTemplate *templates = gMapHeader.events->objectEvents;
+    u32 count = min(gMapHeader.events->objectEventCount, OBJECT_EVENT_TEMPLATES_COUNT);
+    u32 block, behavior, i;
+
+    if (x < 0 || y < 0 || x >= layout->width || y >= layout->height)
+        return FALSE;
+    block = layout->map[x + layout->width * y];
+    behavior = GetAttributeByMetatileIdAndMapLayout(UNPACK_METATILE(block), METATILE_ATTRIBUTE_BEHAVIOR);
+    if ((block & MAPGRID_COLLISION_MASK)
+     || UNPACK_ELEVATION(block) != elevation
+     || MetatileBehavior_IsForcedMovementTile(behavior)
+     || MetatileBehavior_IsWarpDoor(behavior)
+     || MetatileBehavior_IsNonAnimDoor(behavior))
+        return FALSE;
+    for (i = 0; i < count; i++)
+    {
+        if (templates[i].x == x && templates[i].y == y)
+            return FALSE;
+    }
+    return TRUE;
+}
+
+// An older save can stand where this ROM has a wall, or where an appended object stands. Reloading
+// that save in place would wall the player in or spawn the object under them, so the player resumes
+// on the nearest open tile instead: a neighbour if one is open, else the nearest beyond (the
+// Goldenrod Game Corner's Voltorb Flip table closes every side of one of its old floor cells).
+static void MoveSavedPlayerOntoOpenTile(void)
 {
     static const s8 sNeighbours[][2] = {{0, 1}, {0, -1}, {-1, 0}, {1, 0}};
     const struct ObjectEventTemplate *templates = gMapHeader.events->objectEvents;
     u32 count = min(gMapHeader.events->objectEventCount, OBJECT_EVENT_TEMPLATES_COUNT);
+    const struct MapLayout *layout = gMapHeader.mapLayout;
     s32 x = gSaveBlock1Ptr->pos.x;
     s32 y = gSaveBlock1Ptr->pos.y;
-    u32 i, j;
+    u32 elevation = MapGridGetElevationAt(x + MAP_OFFSET, y + MAP_OFFSET);
+    s32 distance, dx;
+    u32 i;
 
+    if (x < 0 || y < 0 || x >= layout->width || y >= layout->height)
+        return;
     for (i = 0; i < count; i++)
     {
         if (gSaveBlock1Ptr->objectEventTemplates[i].localId == 0 && templates[i].x == x && templates[i].y == y)
             break;
     }
-    if (i == count)
+    if (i == count && !(layout->map[x + layout->width * y] & MAPGRID_COLLISION_MASK))
         return;
 
     for (i = 0; i < ARRAY_COUNT(sNeighbours); i++)
     {
-        s32 nx = x + sNeighbours[i][0];
-        s32 ny = y + sNeighbours[i][1];
-        u32 behavior = MapGridGetMetatileBehaviorAt(nx + MAP_OFFSET, ny + MAP_OFFSET);
-
-        if (MapGridGetCollisionAt(nx + MAP_OFFSET, ny + MAP_OFFSET)
-         || MapGridGetElevationAt(nx + MAP_OFFSET, ny + MAP_OFFSET) != MapGridGetElevationAt(x + MAP_OFFSET, y + MAP_OFFSET)
-         || MetatileBehavior_IsForcedMovementTile(behavior)
-         || MetatileBehavior_IsWarpDoor(behavior)
-         || MetatileBehavior_IsNonAnimDoor(behavior))
-            continue;
-        for (j = 0; j < count; j++)
+        if (IsOpenTileAfterReload(x + sNeighbours[i][0], y + sNeighbours[i][1], elevation))
         {
-            if (templates[j].x == nx && templates[j].y == ny)
-                break;
-        }
-        if (j == count)
-        {
-            gSaveBlock1Ptr->pos = (struct Coords16){nx, ny};
+            gSaveBlock1Ptr->pos = (struct Coords16){x + sNeighbours[i][0], y + sNeighbours[i][1]};
             return;
+        }
+    }
+    for (distance = 2; distance <= 3; distance++)
+    {
+        for (dx = -distance; dx <= distance; dx++)
+        {
+            s32 dy = distance - abs(dx);
+            if (IsOpenTileAfterReload(x + dx, y + dy, elevation))
+            {
+                gSaveBlock1Ptr->pos = (struct Coords16){x + dx, y + dy};
+                return;
+            }
+            if (dy != 0 && IsOpenTileAfterReload(x + dx, y - dy, elevation))
+            {
+                gSaveBlock1Ptr->pos = (struct Coords16){x + dx, y - dy};
+                return;
+            }
         }
     }
 }
@@ -2680,7 +2716,7 @@ void CB2_ContinueSavedGame(void)
     else if (SavedCinnabarBerthNeedsReload() || RefreshSavedIcePath() || SavedMapPredatesAppendedObjects())
     {
         MoveSavedPlayerOffVermilionTerminal();
-        MoveSavedPlayerOffAppendedObject();
+        MoveSavedPlayerOntoOpenTile();
         ResetInitialPlayerAvatarState();
         TryPutTodaysRivalTrainerOnAir();
         gFieldCallback = FieldCB_FadeTryShowMapPopup;

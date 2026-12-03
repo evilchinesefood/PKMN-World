@@ -31,7 +31,7 @@ WILD_BATTLE_TEST("Heavy Ball: the penalty on a light target never drops the catc
     } SCENE {
         CATCHING_CHANCE(&recordedOdds);
     } THEN {
-        EXPECT_EQ(0, recordedOdds);
+        EXPECT_EQ(1, recordedOdds); // Odds never reach 0, which no Ball could catch with
     }
 }
 
@@ -42,7 +42,7 @@ WILD_BATTLE_TEST("Heavy Ball: a light target is never easier to catch than with 
     u32 expectedOdds, recordedOdds;
 
     PARAMETRIZE { item = ITEM_POKE_BALL;  species = SPECIES_LATIAS;  expectedOdds = 1; }
-    PARAMETRIZE { item = ITEM_HEAVY_BALL; species = SPECIES_LATIAS;  expectedOdds = 0; }
+    PARAMETRIZE { item = ITEM_HEAVY_BALL; species = SPECIES_LATIAS;  expectedOdds = 1; }
     PARAMETRIZE { item = ITEM_POKE_BALL;  species = SPECIES_CHANSEY; expectedOdds = 10; }
     PARAMETRIZE { item = ITEM_HEAVY_BALL; species = SPECIES_CHANSEY; expectedOdds = 3; }
 

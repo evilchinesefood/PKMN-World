@@ -152,6 +152,8 @@ WANT = [
     # struct (currentPhrase at 0x3C) where the word picker leaves the chosen words.
     "CB2_EasyChatScreen", "sEasyChatScreen",
     "gSpecialVar_Result", "gSpecialVar_0x8004",
+    # SafariFeederPair.lua asks the feeder lookup the wild nature roll uses and reads the loaded feeders.
+    "GetPokeblockFeederWithinRange", "sPokeblockFeeders",
     # VsSeekerRematch.lua / MatchCallRematch.lua: the trainer a battle was set up for, the Kanto
     # rematch states held in EWRAM (table ids >= MAX_REMATCH_ENTRIES), and the seeker's tasks.
     "gTrainerBattleParameter", "sKantoRematches", "sMatchCallState",

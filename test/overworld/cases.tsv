@@ -414,3 +414,8 @@ BattleItemBossStress	lua/BattleItemBossStress.lua	fresh	0	required
 FrontierBattleStatus	lua/FrontierBattleStatus.lua	fresh	0	required
 RangeInteractMash	lua/RangeInteractMash.lua	fresh	0	required
 SaveV14FirstWrite	lua/SaveV14FirstWrite.lua	fresh	0	required
+VermilionHarborOldSave	lua/VermilionHarborOldSave.lua	fresh	0	required
+KirkShuckieOldSave	lua/KirkShuckieOldSave.lua	fresh	0	required
+DaisyBrushSameVisit	lua/DaisyBrushSameVisit.lua	fresh	0	required
+CopycatDollShelf	lua/CopycatDollShelf.lua	fresh	0	required
+SafariFeederPair	lua/SafariFeederPair.lua	fresh	0	required

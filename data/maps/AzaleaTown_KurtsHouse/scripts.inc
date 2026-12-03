@@ -176,7 +176,7 @@ AzaleaTown_KurtsHouse_EventScript_KurtMakeBall::
 	msgbox KurtsHouse_Text_KurtBallAffinity, MSGBOX_YESNO
 	closemessage
 	goto_if_eq VAR_RESULT, NO, AzaleaTown_KurtsHouse_EventScript_Kurt2
-	bufferitemname STR_VAR_1, VAR_0x8008
+	bufferitemnameplural STR_VAR_1, VAR_0x8008, 5
 	checkitem VAR_0x8008, 5
 	goto_if_eq VAR_RESULT, FALSE, AzaleaTown_KurtsHouse_EventScript_DontHaveBerry
 	checkitemspace VAR_0x8009, 5
@@ -362,7 +362,7 @@ KurtsHouse_Text_KurtBallAffinity:
 	.string "Shall I make five?$"
 
 KurtsHouse_Text_KurtThatsALetdown:
-	.string "KURT: I don't see 5 {STR_VAR_1}s!$"
+	.string "KURT: I don't see 5 {STR_VAR_1}!$"
 
 KurtsHouse_Text_KurtJustFinishedYourBall:
 	.string "KURT: Ah, {PLAYER}!\p"

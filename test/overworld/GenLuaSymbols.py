@@ -53,6 +53,8 @@ WANT = [
     # BattleUiStress.lua: the sprite sheet tag table Battle Status must hand back in full, the menu's
     # own callback and input task, and the battle state its rows are read against.
     "sSpriteTileRangeTags", "BattleInfoMainCB", "Task_BattleMenuStatus_HandleInput",
+    # BattleStatusFacts.lua: the name and description of every Battle Status row (with its size below).
+    "sBattleInfoEffects",
     "gSideStatuses", "gSideTimers", "gFieldTimers", "gLastUsedItem", "gProtectSpriteTemplate",
     "gActionSelectionCursor", "gBattleAnimAttacker", "gBattleAnimTarget",
     "AnimKnockOffItem", "AnimKnockOffOpponentsItem", "AnimItemSteal", "AnimItemSteal_Step1", "AnimItemSteal_Step2", "AnimItemSteal_Step3",
@@ -405,7 +407,7 @@ WANT = [
     "gMPlay_PokemonCry", "sCurrentMapMusic",
 ]
 # name -> emitted as <name>_size, the ELF symbol size in bytes, so a suite can walk a table.
-SIZE_OF = ["sHealLocations", "gSaveblock1", "gSaveblock2", "gSaveblock3", "gPokemonStorage"]
+SIZE_OF = ["sHealLocations", "gSaveblock1", "gSaveblock2", "gSaveblock3", "gPokemonStorage", "sBattleInfoEffects"]
 # name -> exact byte size to pick among duplicates. sMessageWindowSpriteIds: the PC storage
 # screen's u8[6] (src/swsh_storage_system.c), not the party menu's u8[16].
 SIZED = {"sMenu": 12, "sMessageWindowSpriteIds": 6}

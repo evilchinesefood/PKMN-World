@@ -9105,6 +9105,9 @@ static bool32 TryRemoveScreens(enum BattlerId battler)
     if (gSideStatuses[battlerSide] & SIDE_STATUS_SCREEN_ANY)
     {
         gSideStatuses[battlerSide] &= ~SIDE_STATUS_SCREEN_ANY;
+        gSideTimers[battlerSide].reflectTimer = 0;
+        gSideTimers[battlerSide].lightscreenTimer = 0;
+        gSideTimers[battlerSide].auroraVeilTimer = 0;
         removed = TRUE;
     }
 
@@ -9112,6 +9115,9 @@ static bool32 TryRemoveScreens(enum BattlerId battler)
     if (gSideStatuses[enemySide] & SIDE_STATUS_SCREEN_ANY)
     {
         gSideStatuses[enemySide] &= ~SIDE_STATUS_SCREEN_ANY;
+        gSideTimers[enemySide].reflectTimer = 0;
+        gSideTimers[enemySide].lightscreenTimer = 0;
+        gSideTimers[enemySide].auroraVeilTimer = 0;
         removed = TRUE;
     }
 

@@ -296,6 +296,7 @@ static const u8 sTextColor_BattleInfo_Female[] =
 
 static const u8 sText_BattleInfo_DetailLButtonGlyph[] = _("{L_BUTTON}");
 static const u8 sText_BattleInfo_DetailRButtonGlyph[] = _("{R_BUTTON}");
+static const u8 sText_BattleInfo_WeatherNegated[] = _("The weather has no effect while a Pokémon with Cloud Nine or Air Lock is in battle.");
 
 static const u8 *const sBattleInfoDetailStatLabels[B_INFO_DETAIL_STAT_ROW_COUNT] =
 {
@@ -520,7 +521,11 @@ static const struct BattleInfoEffectData sBattleInfoEffects[INFO_COUNT] =
     [INFO_MUD_SPORT] =
     {
         COMPOUND_STRING("Mud Sport"),
+    #if B_SPORT_DMG_REDUCTION >= GEN_5
+        COMPOUND_STRING("The power of Electric-type moves is cut to 1/3.")
+    #else
         COMPOUND_STRING("The power of Electric-type moves will be halved.")
+    #endif
     },
     [INFO_WISH] =
     {
@@ -575,7 +580,11 @@ static const struct BattleInfoEffectData sBattleInfoEffects[INFO_COUNT] =
     [INFO_WATER_SPORT] =
     {
         COMPOUND_STRING("Water Sport"),
+    #if B_SPORT_DMG_REDUCTION >= GEN_5
+        COMPOUND_STRING("The power of Fire-type moves is cut to 1/3.")
+    #else
         COMPOUND_STRING("The power of Fire-type moves will be halved.")
+    #endif
     },
     [INFO_DESTINY_BOND] =
     {
@@ -741,7 +750,7 @@ static const struct BattleInfoEffectData sBattleInfoEffects[INFO_COUNT] =
     [INFO_SALT_CURE] =
     {
         COMPOUND_STRING("Salt Cured"),
-        COMPOUND_STRING("The Pokémon takes damage equal to 1/16 of its max HP at the end of every turn. If the Pokémon is a Steel type or Water type, it takes damage equal to 1/8 of its max HP instead.")
+        COMPOUND_STRING("The Pokémon takes damage equal to 1/8 of its max HP at the end of every turn. If the Pokémon is a Steel type or Water type, it takes damage equal to 1/4 of its max HP instead.")
     },
     [INFO_SYRUPY] =
     {
@@ -792,6 +801,11 @@ static const struct BattleInfoEffectData sBattleInfoEffects[INFO_COUNT] =
     {
         COMPOUND_STRING("Concealed"), // Shadow Force, Phantom Force
         COMPOUND_STRING("The Pokémon cannot be hit by moves and is unaffected by the terrain.")
+    },
+    [INFO_SUBSTITUTE] =
+    {
+        COMPOUND_STRING("Substitute"),
+        COMPOUND_STRING("A substitute takes attacks in the Pokémon's place and blocks most status moves until it breaks.")
     },
     [INFO_MINIMIZED] =
     {
@@ -2198,7 +2212,9 @@ static void Detail_BuildActiveEffectsForBattler(void)
     TryAddActiveSideStatus(INFO_G_MAX_STEELSURGE, IsHazardOnSide(side, HAZARDS_STEELSURGE), 0, 0, side);
     TryAddActiveDamageNonTypes(side);
 
+    TryAddActiveStatus(INFO_BADLY_POISONED, (gBattleMons[battler].status1 & STATUS1_TOXIC_POISON) != 0, side);
     TryAddActiveStatus(GetInfoFromSemiInvulnerableState(vol->semiInvulnerable), vol->semiInvulnerable, side);
+    TryAddActiveStatus(INFO_SUBSTITUTE, vol->substitute, side);
     TryAddActiveStatus(INFO_INFATUATION, vol->infatuation, side);
     TryAddActiveStatus(INFO_NIGHTMARE, vol->nightmare, side);
     TryAddActiveStatus(INFO_TORMENT, vol->torment, side);
@@ -2332,7 +2348,7 @@ static void TryAddActiveScreen(enum BattleInfoLabels label, u32 sideStatus, u32 
 
         if (ShouldShowIncreasedDuration(side))
         {
-            TryAddActiveStatusTimer(label, timer.remaining, timer.extendedTotal, side);
+            TryAddActiveSideStatus(label, sideStatus, timer.remaining, timer.extendedTotal, side);
         }
         else
         {
@@ -2892,6 +2908,10 @@ static void Detail_RefreshDescriptionWindow(void)
     }
     else
     {
+        // Cloud Nine and Air Lock leave the weather and its turn count running and switch off what it does.
+        if (label == GetStatusEffectFromWeather() && !HasWeatherEffect())
+            desc = sText_BattleInfo_WeatherNegated;
+
         Detail_SetDescriptionPlaceholder(label);
         StringExpandPlaceholders(descriptionBuffer, desc);
     }

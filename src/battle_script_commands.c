@@ -3347,6 +3347,9 @@ void SetMoveEffect(enum BattlerId battlerAtk, enum BattlerId effectBattler, enum
                     gBattleCommunication[MULTISTRING_CHOOSER] |= 1 << 2;
 
                 gSideStatuses[i] &= ~SIDE_STATUS_SCREEN_ANY;
+                gSideTimers[i].reflectTimer = 0;
+                gSideTimers[i].lightscreenTimer = 0;
+                gSideTimers[i].auroraVeilTimer = 0;
                 gBattleScripting.animTurn = 1;
                 gBattleScripting.animTargetsHit = 1;
                 gBattleStruct->attackAnimPlayed = TRUE; // The whole brick break animation is covered by the move so don't play twice

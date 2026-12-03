@@ -181,7 +181,7 @@ WILD_BATTLE_TEST("Kurt Ball affinity: other Balls ignore the target's type")
     PARAMETRIZE { item = ITEM_POKE_BALL;  species = SPECIES_ZUBAT;    expectedOdds = 85; }
     PARAMETRIZE { item = ITEM_GREAT_BALL; species = SPECIES_PIKACHU;  expectedOdds = 94; }
     PARAMETRIZE { item = ITEM_ULTRA_BALL; species = SPECIES_GEODUDE;  expectedOdds = 170; }
-    PARAMETRIZE { item = ITEM_DUSK_BALL;  species = SPECIES_GRIMER;   expectedOdds = 63; }
+    PARAMETRIZE { item = ITEM_NET_BALL;   species = SPECIES_GRIMER;   expectedOdds = 63; } // Not the Dusk Ball: its bonus follows the clock
 
     GIVEN {
         WITH_CONFIG(B_MISSING_BADGE_CATCH_MALUS, GEN_7);

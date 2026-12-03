@@ -10052,8 +10052,6 @@ static u32 ComputeCaptureOdds(u32 wildMonBattler, u32 playerBattler)
     {
     case OPTIONS_CATCH_MULT_0_5X:
         odds /= 2;
-        if (odds == 0)
-            odds = 1;
         break;
     case OPTIONS_CATCH_MULT_1_5X:
         odds = odds * 15 / 10;
@@ -10062,6 +10060,11 @@ static u32 ComputeCaptureOdds(u32 wildMonBattler, u32 playerBattler)
         odds *= 2;
         break;
     }
+
+    // As in the main games, the odds bottom out at 1. Zero would divide by zero in ComputeBallShakeOdds
+    // and could never catch, whatever the HP or status.
+    if (odds == 0)
+        odds = 1;
 
     return odds;
 }

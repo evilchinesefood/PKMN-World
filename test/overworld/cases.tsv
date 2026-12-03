@@ -378,3 +378,5 @@ BagPartyStates	lua/BagPartyStates.lua	fresh	0	required
 BattleYesNoFrames	lua/BattleYesNoFrames.lua	fresh	0	required
 DexNavFogGrass	lua/DexNavFogGrass.lua	fresh	0	required
 BoxRibbonTitles	lua/BoxRibbonTitles.lua	fresh	0	required
+RangeInteractMash	lua/RangeInteractMash.lua	fresh	0	required
+SaveV14FirstWrite	lua/SaveV14FirstWrite.lua	fresh	0	required

@@ -295,6 +295,10 @@ WANT = [
     # still holds it" without stepping the player. sOWESpawnCountdown is zeroed to spawn an
     # encounter now; the debug Give Egg task's input is where the suite writes the species.
     "sLockFieldControls", "sOWESpawnCountdown", "DebugAction_Give_Pokemon_SelectId",
+    # RangeInteractMash.lua: the picture window of OpenScopeView must be closed after every script.
+    "sScopeViewOpen",
+    # InputSpamStress.lua: the Battle Status screen's main callback, to prove an L mash opened it.
+    "BattleInfoMainCB",
     # lib.lua's warpTo types its spinner keys only once the debug menu's input task is live.
     "DebugTask_HandleMenuInput_General",
     # RegisteredItemDecline.lua: the `lock` wait that a frozen, mid-animation follower never ends.

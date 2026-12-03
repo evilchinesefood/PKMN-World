@@ -322,21 +322,41 @@ local function terminalMenu(path)
   return true
 end
 
-local function battleMash(tag, frames)
-  local w = { A = 45, B = 20, Start = 4, Select = 4, dir = 40 }
-  local entered = false
+local statusVisits = 0
+-- `openStatus` presses L on the first action menu, so the mash starts inside Battle Status
+-- whatever the seed; later visits are the mash's own.
+local function battleMash(tag, frames, w, openStatus)
+  w = w or { A = 45, B = 20, Start = 4, Select = 4, dir = 40 }
+  local entered, inStatus = false, false
+  statusVisits = 0
+  if openStatus then
+    for i = 1, 3000 do
+      if inBattle() and actionMenu(0) then break end
+      if F.reportCrash(tag) then return "crash", 0 end
+      joypad.set({}); emu.frameadvance()
+      if i % 40 == 0 then F.press("A", 2) end
+    end
+    F.press("L", 2)
+  end
+  local function watchStatus()
+    local now = F.cb2() == (S.BattleInfoMainCB & ~1)
+    if now and not inStatus then statusVisits = statusVisits + 1 end
+    inStatus = now
+    return now
+  end
   local result, at = mash(tag, frames, w, function()
-    if inBattle() then entered = true end
+    if inBattle() or watchStatus() then entered = true end
     return entered and F.ow()
   end)
   if result == "ok" and entered and not F.ow() then
     -- Still trading blows: assist the battle to its end and keep mashing through it.
     result, at = mash(tag .. "_end", 4000, w, function(i)
-      assistBattle(i)
+      if not watchStatus() then assistBattle(i) end
       return F.ow()
     end)
   end
-  F.L(string.format("  %s: entered=%s result=%s at=%d outcome=%d", tag, tostring(entered), result, at, F.outcome()))
+  F.L(string.format("  %s: entered=%s result=%s at=%d outcome=%d status screens=%d", tag, tostring(entered), result, at,
+    F.outcome(), statusVisits))
   F.check(tag .. ": the battle started", entered)
   return result, at
 end
@@ -452,6 +472,64 @@ F.run(function()
     F.w16(a, F.r16(a) & ~7)
     if not terminalMenu({ 1, 0, 0 }) then F.L("  terminal refused"); return "skip", 0 end
     return battleMash("roxanne_slow", 9000)
+  end)
+  toHub()
+
+  -- L on the command menu opens Battle Status and Start toggles the opposing HP percentage. The
+  -- mashes above never press L or R, so these ride the same two fights with both in the mix: the
+  -- overview, a battler's card, L and R between cards, and whatever the turn does once it closes.
+  local STATUS_MASH = { A = 34, B = 22, Start = 10, Select = 4, L = 24, R = 12, dir = 45 }
+  scenario("battle status mash in a single battle", function()
+    if not terminalMenu({ 1, 0, 0 }) then F.L("  terminal refused"); return "skip", 0 end
+    local result, at = battleMash("roxanne_status", 9000, STATUS_MASH, true)
+    F.check("battle status mash in a single battle: the mash opened Battle Status", statusVisits > 0, "opened " .. statusVisits)
+    return result, at
+  end)
+  toHub()
+
+  scenario("battle status mash in a double battle", function()
+    if not terminalMenu({ 1, 0, 4, 2 }) then F.L("  terminal refused"); return "skip", 0 end
+    local result, at = battleMash("tate_liza_status", 12000, STATUS_MASH, true)
+    F.check("battle status mash in a double battle: the mash opened Battle Status", statusVisits > 0, "opened " .. statusVisits)
+    return result, at
+  end)
+  toHub()
+
+  -- The summary's Move Relearner on the lead (Start on the moves page): L and R switch the move
+  -- category inside the list.
+  scenario("move relearner category mash", function()
+    F.press("Start", 2); F.idle(60)
+    if not F.selectStartIcon(1) then return "skip", 0 end
+    F.press("A", 3); F.idle(120); F.press("A", 3); F.idle(50); F.press("A", 3); F.idle(150)
+    F.press("Right", 2); F.idle(60); F.press("Right", 2); F.idle(60)
+    F.press("Start", 2)
+    for _ = 1, 300 do if F.taskLive(S.Task_MoveRelearner_HandleInput) then break end; F.idle(1) end
+    if not F.taskLive(S.Task_MoveRelearner_HandleInput) then return "skip", 0 end
+    F.shot("relearner_before")
+    return mash("relearner", 1800, { A = 30, B = 10, Start = 6, Select = 6, L = 22, R = 22, dir = 55 })
+  end)
+  toHub()
+
+  -- The summary of a lead that holds an earned Champion ribbon with its title equipped, so the
+  -- info page offers the Title prompt. Whatever the mash picks, the record keeps a title its
+  -- ribbons grant.
+  scenario("summary title prompt mash", function()
+    local T = require("fixtures.facility_title")
+    local mon = T.equip(F, S, S.gParties)
+    F.press("Start", 2); F.idle(60)
+    if not F.selectStartIcon(1) then return "skip", 0 end
+    F.press("A", 3); F.idle(120); F.press("A", 3); F.idle(50); F.press("A", 3); F.idle(150)
+    if F.ow() then return "skip", 0 end
+    F.shot("summary_title_before")
+    local result, at = mash("title", 2400, { A = 45, B = 5, Start = 8, Select = 8, L = 8, R = 8, dir = 40 })
+    F.shot("summary_title_after")
+    local id
+    for i = 0, 5 do
+      local a = S.gParties + i * S.Pokemon.size
+      if F.r32(a) == mon.pid and F.r32(a + 4) == mon.ot then id = T.id(F, a) end
+    end
+    F.check("summary title prompt mash: the lead keeps no title or its Champion title", id == 0 or id == 1, "title " .. tostring(id))
+    return result, at
   end)
   toHub()
 

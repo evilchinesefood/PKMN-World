@@ -1370,6 +1370,14 @@ void Overworld_PlayBikeMusic(void)
     Overworld_ChangeMusicTo(GetRegionalBikeMusic());
 }
 
+// Dismounting ends the cycling theme only. In Area mode the bike never replaced a story track
+// saved by a script, so that track keeps playing on foot.
+void Overworld_ClearSavedBikeMusic(void)
+{
+    if (IsBikeMusic(gSaveBlock1Ptr->savedMusic))
+        Overworld_ClearSavedMusic();
+}
+
 void Overworld_PlaySurfMusic(void)
 {
     Overworld_ClearSavedMusic();

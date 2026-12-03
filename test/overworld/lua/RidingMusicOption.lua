@@ -467,6 +467,17 @@ F.run(function()
   toggleBike()
   F.check("takeover: dismounted in Theme", not onBike(), where())
   expect("takeover: Theme, dismounted", MUS.HG_GOLDENROD, 0)
+  -- Riding over the trigger in Theme: the script's track takes over from the cycling theme and
+  -- outlives the ride.
+  F.check("takeover: below the trigger a third time", scriptWarp(GOLDENROD, 33, 29), where())
+  toggleBike()
+  F.check("takeover: mounted below the trigger in Theme", onBike(), where())
+  expect("takeover: Theme, mounted below the trigger", MUS.HG_CYCLING, MUS.HG_CYCLING)
+  F.check("takeover: rode over the trigger in Theme", overTrigger(), where())
+  expect("takeover: Theme, rode over the trigger", MUS.HG_ROCKET_TAKEOVER, MUS.HG_ROCKET_TAKEOVER)
+  toggleBike()
+  F.check("takeover: dismounted past the trigger in Theme", not onBike(), where())
+  expect("takeover: Theme, dismounted after riding over the trigger", MUS.HG_ROCKET_TAKEOVER, MUS.HG_ROCKET_TAKEOVER)
 
   -- The story is over: the trigger is silent and the bike behaves as in any other city.
   setCityState(11)

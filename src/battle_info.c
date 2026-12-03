@@ -347,6 +347,11 @@ static const struct BattleInfoEffectData sBattleInfoEffects[INFO_COUNT] =
         COMPOUND_STRING("Snow"),
         COMPOUND_STRING("Boosts the Defense stats of Ice-type Pokémon by 50%.")
     },
+    [INFO_HAIL] =
+    {
+        COMPOUND_STRING("Hail"),
+        COMPOUND_STRING("Pokémon that are not Ice types take damage equal to 1/16 of their max HP at the end of every turn.")
+    },
     [INFO_ELECTRIC_TERRAIN] =
     {
         COMPOUND_STRING("Electric Terrain"),
@@ -439,7 +444,7 @@ static const struct BattleInfoEffectData sBattleInfoEffects[INFO_COUNT] =
     },
     [INFO_IDENTIFIED] =
     {
-        COMPOUND_STRING("-"),
+        COMPOUND_STRING("Identified"),
         COMPOUND_STRING("The Pokémon will be hit by certain moves that usually wouldn't affect it. If the Pokémon's evasiveness has been boosted, the benefits will be ignored when it is attacked.")
     },
     [INFO_MOVE_DISABLED] =
@@ -530,7 +535,7 @@ static const struct BattleInfoEffectData sBattleInfoEffects[INFO_COUNT] =
     [INFO_INGRAIN] =
     {
         COMPOUND_STRING("Ingrained"),
-        COMPOUND_STRING("The Pokémon loses 1/4 of its max HP at the end of every turn.")
+        COMPOUND_STRING("The Pokémon restores 1/16 of its max HP at the end of every turn. It cannot switch out or be forced out, and Ground-type moves can hit it.")
     },
     [INFO_CURSE] =
     {
@@ -1844,7 +1849,7 @@ static void Detail_RefreshHeader(void)
 
     Detail_ResetWithTransparentTextColor(windowId);
     s32 genderX = WindowWidthPx(windowId) - 2 - B_INFO_GENDER_W;
-    u8 maxLevelText[2] = { CHAR_EXTRA_SYMBOL, CHAR_LV_2 };
+    u8 maxLevelText[6] = { CHAR_EXTRA_SYMBOL, CHAR_LV_2 }; // Two glyph bytes, three digits, EOS
 
     ConvertIntToDecimalStringN(maxLevelText + 2, 999, STR_CONV_MODE_LEFT_ALIGN, 3);
 
@@ -1901,7 +1906,7 @@ static void Detail_DisplayMonGender(struct PrintText text, struct Pokemon *mon, 
 static void Detail_DisplayMonLevel(struct PrintText text, struct Pokemon *mon, s32 levelX)
 {
     u32 level = GetMonData(mon, MON_DATA_LEVEL);
-    u8 levelText[2] = { CHAR_EXTRA_SYMBOL, CHAR_LV_2 };
+    u8 levelText[6] = { CHAR_EXTRA_SYMBOL, CHAR_LV_2 }; // Two glyph bytes, three digits, EOS
     ConvertIntToDecimalStringN(levelText + 2, level, STR_CONV_MODE_LEFT_ALIGN, 3);
 
     text.font = FONT_SMALL;
@@ -2225,7 +2230,9 @@ static void Detail_BuildActiveEffectsForBattler(void)
     TryAddActiveStatus(INFO_MINIMIZED, vol->minimize, side);
     TryAddActiveStatus(INFO_RECHARGING, vol->rechargeTimer, side);
     TryAddActiveStatus(INFO_FLASH_FIRE, vol->flashFireBoosted, side);
-    TryAddActiveStatus(INFO_CHARGING, gProtectStructs[battler].chargingTurn, side);
+    // chargingTurn is cleared before the next action choice. The locked two-turn move is what lasts until then.
+    TryAddActiveStatus(INFO_CHARGING, (vol->multipleTurns && vol->semiInvulnerable == STATE_NONE
+                                       && gBattleMoveEffects[GetMoveEffect(gLockedMoves[battler])].twoTurnEffect), side);
     TryAddActiveStatus(INFO_MICLE_BERRY, gBattleStruct->battlerState[battler].usedMicleBerry, side);
     TryAddActiveStatusTimer(INFO_DROWSY, vol->yawn, 2, side);
     TryAddActiveStatusTimer(INFO_HEALING_PREVENTED, vol->healBlockTimer, B_HEAL_BLOCK_TIMER, side);
@@ -2239,7 +2246,9 @@ static void Detail_BuildActiveEffectsForBattler(void)
     TryAddActiveStatusTimer(INFO_SLOW_START, vol->slowStartTimer, B_SLOW_START_TIMER, side);
     TryAddActiveStatusTimer(INFO_SYRUPY, vol->syrupBombTimer, B_SYRUP_BOMB_TIMER, side);
     TryAddActiveStatusTimer(INFO_WISH, gBattleStruct->wish[battler].counter, 2, side);
-    TryAddActiveStatusTimer(INFO_PERISHING, vol->perishSongTimer, 3, side);
+    // The timer is one below the announced perish count and reads 0 on the turn the Pokémon faints.
+    if (vol->perishSong)
+        TryAddActiveStatusTimer(INFO_PERISHING, vol->perishSongTimer + 1, 3, side);
     TryAddActiveStatusTimer(INFO_STOCKPILING, vol->stockpileCounter, 3, side);
 
     TryAddActiveThirdType(battler, side);
@@ -2356,7 +2365,7 @@ static void SetRemainingDuration(struct DisplayTimer *timer)
 
     s32 durationDifference = timer->extendedTotal - timer->baseTotal;
 
-    if (timer->remaining == durationDifference)
+    if (timer->remaining <= durationDifference)
         timer->baseTotal = timer->extendedTotal;
     else
         timer->remaining = timer->remaining - durationDifference;
@@ -2453,7 +2462,9 @@ static enum BattleInfoLabels GetStatusEffectFromWeather(void)
         return INFO_HARSH_SUNLIGHT;
     if (gBattleWeather & B_WEATHER_SANDSTORM)
         return INFO_SANDSTORM;
-    if (gBattleWeather & B_WEATHER_ICY_ANY)
+    if (gBattleWeather & B_WEATHER_HAIL)
+        return INFO_HAIL;
+    if (gBattleWeather & B_WEATHER_SNOW)
         return INFO_SNOW;
     if (gBattleWeather & B_WEATHER_FOG)
         return INFO_FOG;
@@ -3301,11 +3312,9 @@ static const u8 *GetTrainerNameForBattler(enum BattlerId battler)
         return gSaveBlock2Ptr->playerName;
     }
 
-    u32 trainerId = (GetBattlerPosition(battler) == B_POSITION_OPPONENT_RIGHT && GetOpponentTrainerCount() >= 2)
-                   ? TRAINER_BATTLE_PARAM.opponentB
-                   : TRAINER_BATTLE_PARAM.opponentA;
-
-    return GetTrainerNameFromId(trainerId);
+    // Frontier, Secret Base and similar opponents are not in the story Trainer table.
+    static u8 opponentName[32];
+    return GetOpponentTrainerNameForBattler(opponentName, battler);
 }
 
 static void Overview_DrawMultiTrainerNameBoxes(enum BattleSide side)
@@ -3498,7 +3507,7 @@ static const u8 *GetSideTrainerName(enum BattleSide side)
 {
     if (side == B_SIDE_PLAYER)
         return gSaveBlock2Ptr->playerName;
-    return GetTrainerNameFromId(TRAINER_BATTLE_PARAM.opponentA);
+    return GetTrainerNameForBattler(GetBattlerAtPosition(B_POSITION_OPPONENT_LEFT));
 }
 
 static u32 GetOpponentTrainerCount(void)
@@ -3880,6 +3889,10 @@ static u32 GetCardCount(void)
 
 static bool32 CanViewCard(enum BattlerId battler)
 {
+    // Without the Silph Scope the ghost's species, types and gender stay hidden here too.
+    if (!IsOnPlayerSide(battler) && IsGhostBattleWithoutScope())
+        return FALSE;
+
     return IsBattlerAlive(battler);
 }
 

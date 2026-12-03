@@ -3359,6 +3359,12 @@ void TrySpawnObjectEvents(s16 cameraX, s16 cameraY)
             s16 npcX = template->x + MAP_OFFSET;
             s16 npcY = template->y + MAP_OFFSET;
 
+            // The count is the ROM's, the templates are the save's. A save made on this map before
+            // an object was added to it has an empty slot here (local ids start at 1) until the
+            // map is next loaded, and an empty slot is not an object at (0,0).
+            if (template->localId == LOCALID_NONE)
+                continue;
+
             if (top <= npcY && bottom >= npcY && left <= npcX && right >= npcX && !FlagGet(template->flagId))
             {
                 if (template->graphicsId == OBJ_EVENT_GFX_LIGHT_SPRITE)

@@ -101,6 +101,7 @@ TEST("Sprite exhaustion audit: map light skips allocation and retries when a slo
     OccupySpriteSlots(MAX_SPRITES);
     gMapHeader.events = &events;
     gSaveBlock1Ptr->objectEventTemplates[0] = (struct ObjectEventTemplate){
+        .localId = 1,
         .graphicsId = OBJ_EVENT_GFX_LIGHT_SPRITE,
     };
     TrySpawnObjectEvents(0, 0);

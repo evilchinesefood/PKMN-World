@@ -329,6 +329,9 @@ WANT = [
     "gBallToDisplay", "gLastThrownBall", "gLastUsedBallMenuPresent",
     "gAbsentBattlerFlags", "gChosenActionByBattler", "CB2_EvolutionSceneUpdate",
     "BattleScript_BallThrow", "ScrCmd_createmon", "gPartyMenu",
+    # KurtBallThrows.lua reads each throw's shake count from the animation the engine asked for
+    # (BattleAnimationInfo.ballThrowCaseId) through this pointer.
+    "gBattleSpritesDataPtr", "StartMarowakBattle",
     # DoubleBattleStress.lua opens the forced switch's Send Out box on the fainted Pokemon: the
     # party list's input task, then the box's.
     "Task_HandleChooseMonInput", "Task_HandleSelectionMenuInput",

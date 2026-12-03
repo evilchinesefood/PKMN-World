@@ -219,6 +219,10 @@ is clean; keep it that way.
 | [`KurtBallAffinityTalk.lua`](#kurtballaffinitytalklua) | fresh new game | Kurt's line naming the types each of his seven BALLS favours: the BALL and type names per menu row, No returns to the menu with the berries kept, Yes makes five BALLS, and with no berries he names them in the plural. |
 | [`VictoryCatchStress.lua`](#victorycatchstresslua) | fresh new game | The Union Cave Lapras and its Victory Catch with real input: Yes and No, an empty Ball pocket, no room, the locked Ball pocket, a Ball before the win, a full party to the PC and swapped in, a poison faint, Explosion, Final Gambit, Perish Song, running, an evolution on the catch EXP, other weekdays and seeded mashes. |
 | [`PichuChaseStress.lua`](#pichuchasestresslua) | fresh new game | The spiky-eared Pichu chase in Viridian Forest with real input: no Pichu before the Celebi, both hints, a save and Continue beside it, a run, a knock-out, a whiteout, a catch with a full party, and the chase again under seeded mashes. |
+| [`PichuChaseLeftovers.lua`](#pichuchaseleftoverslua) | fresh new game, or an old save | Leaving Viridian Forest in the middle of the spiky-eared Pichu chase by Escape Rope, Dig, Teleport, Fly and the Hub Pass and coming back; the hints and the battle under Instant text, Set and Shift; and saves from before the chase had its own var, split forest first and Mt. Moon first. |
+| [`IcefallLoreleiLapras.lua`](#icefallloreleilapraslua) | fresh new game | Lorelei's Lapras in the back of Icefall Cave, played through the real scene with real input: Mid and Instant text, both genders, a full party led by a Lapras, an Onix following, a loss to the grunt and the replay, a save before the trigger cut by a soft reset at the Lapras cue, a save and Continue after the scene, re-entry, a save in the pre-#970 layout, wild Pokemon let into the room, and seeded mashes. |
+| [`KurtBallThrows.lua`](#kurtballthrowslua) | fresh new game | Kurt's seven BALLS thrown through the Bag at matching and non-matching types, at catch rate 3 and 255, at Lv. 1 and Lv. 100, by weight for the Heavy Ball and under every CATCH RATE option, with the shake checks counted against odds the suite works out itself; then the Ball on the summary screen, through the PC, a save and Continue. |
+| [`CaptureLines.lua`](#capturelineslua) | fresh new game | The lines a catch prints with NICKNAMES off: room in the party, a full party in every region before and after its PC owner is known, a full box, a Safari Zone catch, and one of Kurt's BALLS blocked by a trainer and dodged by the Pokemon Tower ghost. |
 | [`GiftCompanions.lua`](#giftcompanionslua) | fresh new game | Bill's Eevee, the Weather Institute Castform, the Silph Co. Lapras and the Dragon's Den Dratini standing beside their givers: there before the gift, still there when the gift is refused for lack of room, gone at once when it is given, and still gone after a save and Continue in the room and on the next visit. |
 | [`VermilionHarborRoof.lua`](#vermilionharborrooflua) | fresh new game | A surfer beside Vermilion's ferry pier cannot ride onto the Port Terminal's roof corners at (32,33) and (36,33). |
 | [`DecorWalk.lua`](#decorwalklua-manual) | fresh new game, or a save made on one map | Manual. Reads every sign and talks to every object on the 127 maps the map-decoration work of #870 to #982 touched, walks the 30 most-changed with seeded button noise on foot, by bike or surfing, by day or night, and resumes a save made on the parent ROM standing on one of them. |
@@ -5492,6 +5496,135 @@ back), and a Master Ball with a full party (it goes to the PC, the chase var rea
 spots stay empty). The chase then runs twice more under seeded mashes with only the invariants
 asserted. Every step checks the chase var, the Pichu's object and template, the party and PC, and
 that control returns. `PW_PC_SEED=<n>` reseeds the mashes. It found no defect: **108/108**.
+
+### `PichuChaseLeftovers.lua`
+
+What happens around the spiky-eared Pichu chase (PRs #986, #998). `PichuChaseStress.lua` plays the
+chase itself.
+
+**Fresh game.** Setup gives a Lv. 100 lead that knows Fly, Dig and Teleport, Master Balls, an Escape
+Rope, the Hub Pass and the caught-Celebi flag, and walks in from Route 2 so the forest has a real
+way out. Real input does the rest. After the first hint and after the second: an Escape Rope from
+the Bag on the spot the Pichu just left, then Dig, Teleport, Fly (picked on the Kanto fly map) and
+the registered Hub Pass, each used right beside the Pichu on its new spot. At the flowers: an Escape
+Rope after running from the battle, Teleport chosen as a move in the battle, Teleport from the party
+menu after a knock-out, and Dig after the catch. After every exit the chase var is unchanged, the
+party and PC census is unchanged, the landing is walkable, and on coming back the Pichu stands on
+the right spot and on neither other spot, with the object, the saved template and `FLAG_TEMP_1` in
+agreement. The first hint and all four battles run under Instant text, the second hint under Slow;
+the battles run under Set (run, catch) and Shift (knock-out), and both options still hold at the end.
+
+It then checks the split of the var the chase once shared with Mt. Moon B2F's Miguel scene. The
+suite writes the shared var and Miguel's defeat flag to each value a save from that window can hold
+(chase 0 to 3 with Miguel unbeaten, Miguel beaten alone, chase 2 and 3 over a beaten Miguel) and
+enters Viridian Forest first, then again Mt. Moon B2F first. Both vars, the Pichu's spot, a second
+entry that must change nothing, Miguel's forced battle (it fires when he is unbeaten and is fought
+to the end, it stays quiet when he is beaten) and the chase var after his battle are all asserted.
+This half is old-save emulation: the three values are written, not played.
+
+**Old save.** Passed a save whose caught-Celebi flag is set, the suite runs the same split checks on
+what the save really holds: forest first, then after a soft reset Mt. Moon first, then the next
+chase step is played. A save made inside the forest is first checked where Continue puts it: no
+object from an empty template slot, a walkable field, a clean party. A save made in the forest with
+the Pichu in sight, or on Mt. Moon B2F, instead plays one thing before any transition and ends:
+talking to the Pichu, which must act its real progress, or walking up to Miguel, whose forced
+battle must fire and must not cost the chase its progress. `PW_PL_TALK_FIRST=0` runs the split
+checks on such a save.
+
+The saves were made with real input by `PichuFixtureMaker.lua` on the pre-chase ROM (`8024639d41`,
+save format 14) and on the shared-var ROM (`b9533b506d`). Tracked fixtures:
+`lua/fixtures/pichu_pre986_forest.srm` (saved in the forest before the chase existed),
+`lua/fixtures/pichu_window_HHC.srm` (caught on the shared var, Miguel unbeaten),
+`lua/fixtures/pichu_window_HH_forest.srm` and `lua/fixtures/pichu_window_HH_moon.srm` (two hints,
+saved beside the Pichu and beside Miguel).
+
+Discrimination: on ROM `970b881c91ab3097745f42bae8f331f9`, before the split also ran on Continue,
+`pichu_window_HH_forest.srm` fails "talk before leaving: at the flowers it battles" (the Pichu gives
+the first hint and runs to the middle sand) and `pichu_window_HH_moon.srm` fails "unbeaten Miguel's
+forced battle fires" and the chase checks after it (his battle overwrites the chase progress).
+
+### `IcefallLoreleiLapras.lua`
+
+Lorelei's Lapras (#970) in `FourIsland_IcefallCave_Back_Frlg`, through the room's own script. Setup
+builds the party and options and warps to (12,21); the walk onto the trigger at (12,18), every
+message, the battle with the grunt, the Start-menu save, the soft reset and Continue are real input.
+
+While the scene runs the suite reads the live objects every other frame. It asserts the Lapras comes
+out at (12,15) on the "ICE BEAM" line, stays visible, in place and alone on its tile with Lorelei at
+(11,15) and the player at (13,15), and is recalled after the grunt's confession, before the grunts
+leave. After every play: no crash or freeze, control back, the field walkable, the party and PC
+unchanged, `VAR_MAP_SCENE_ICEFALL_CAVE_BACK`, `FLAG_HIDE_ICEFALL_CAVE_ROCKETS`,
+`FLAG_HIDE_ICEFALL_CAVE_LORELEI`, `FLAG_HIDE_LORELEI_IN_HER_HOUSE`, `FLAG_HIDE_RUIN_VALLEY_SCIENTIST`
+and `FLAG_TEMP_1` as the script leaves them, and the object list.
+
+Cases: Mid text as the boy with one follower; Instant text as the girl with a full party led by a
+Lapras; a save beside Lorelei after the scene, a soft reset and Continue (no Lapras, no grunts, the
+trigger row walked both ways with no scene); an Onix following; a loss to the grunt with a lone
+Lv. 2 Magikarp (whiteout, nothing changed, the scene plays again in full); a save one step before
+the trigger, a soft reset while the Lapras is on the floor, Continue (no Lapras, var 0) and the scene
+again; a save in the room with the Lapras template slot zeroed as a ROM from before #970 wrote it
+(nothing spawns on Continue, the scene plays to the end with no Lapras, the next entry loads the full
+table); wild Pokemon let into the room first; four seeded mashes of every button.
+
+The trigger row has three coord events as in FireRed. (11,18) is wall and (13,18) is only reachable
+from the north, so every play enters at (12,18). A Pokemon always follows the player in this cave, so
+there is no play without one. Wild Pokemon walk the room and a repel-less step can start a battle, so
+every case but "wild" holds a repel and the spawn timer up on each frame.
+
+`PW_IL_ONLY=<text>` runs the cases whose tag contains the text. `PW_IL_SEED=<n>` reseeds the mashes.
+`PW_IL_REAL=1` with a save from a ROM older than #970, made at (12,21) in the room before the scene,
+runs the Continue half on that real save.
+
+### `KurtBallThrows.lua`
+
+Kurt's seven BALLS thrown for real (PRs #991, #996, #1004). Setup builds the party, the Ball pocket,
+all the badges and the CATCH RATE option and starts each wild battle from an EWRAM script; the wild
+Pokemon's moves become Splash so a long row of throws is safe. Every throw is real input: BAG, the
+Ball pocket, the Ball, USE. The suite never writes the odds or the RNG. It reads each throw back from
+the animation the engine asked for (0 to 3 shakes, or a catch) at the moment the result line prints,
+checks the line against it, and so counts shake checks passed and failed. The expected odds are
+worked out in the suite from the species' catch rate, weight and types.
+
+Cases: a matching type for every Ball and every type in the table, first and second type (340 at
+catch rate 255, a certain catch); no matching type (85, or 78 for a light target in a Heavy Ball),
+where the pass rate of the shake checks must sit within 3.5 standard deviations and the catch must
+not be certain; a Ball's own effect together with a matching type, which takes the better one and
+never both (Moon Ball on Nidorina 160, Fast Ball on Jolteon 60, Level Ball on a Lv. 60 Tauros 60);
+the Level Ball's own 2x, 4x and 8x; the Heavy Ball on Onix, Snorlax and Groudon; catch rate 3 at
+Lv. 1 and Lv. 100, where a light target in a Heavy Ball has odds of 1 and is not a certain catch;
+the 0.5x, 1.5x and 2x CATCH RATE options on a matching throw, a plain throw and the floor; and forty
+throws with a full Pokedex, where critical captures are live. Each case also checks one Ball left
+the Bag per throw, every catch is stored in the Ball that was thrown, a Friend Ball catch starts at
+150 friendship, and nothing in the party or the PC is lost or doubled. At the end every caught
+Pokemon still holds its Ball, the summary screen is opened (screenshot), the game is saved from the
+Start menu, soft reset and continued, and the Balls and the summary are checked again.
+
+`PW_KB_ONLY=<text>` picks cases, `PW_KB_SCALE=<n>` multiplies the throws, `PW_KB_TRACE=<n>` logs the
+driver. It found no defect: **293/293**.
+
+### `CaptureLines.lua`
+
+The lines a catch prints with NICKNAMES off (PR #995). The battle driver is the one from
+`KurtBallThrows.lua`; every battle's lines are read from the battle text buffer as they print and
+the caught Pokemon is then looked for in the party and the PC. The PC owner follows the map's
+region, so the suite warps to Littleroot Town, Pallet Town and New Bark Town for each region's cases.
+
+With room in the party (a new species, an owned species, five in the party): the catch line and the
+Pokedex line name the Pokemon, no nickname is asked, no transfer line prints and the Pokemon is in
+the next party slot. With a full party: "Add <name> to your party?" opens, No is chosen, and the
+transfer line names the Pokemon (not the Ball), the right owner and the box it really went to, for
+Hoenn, Kanto and Johto before and after `FLAG_SYS_PC_LANETTE`, `FLAG_GOT_SS_TICKET` and
+`FLAG_SYS_PC_BILL`, for Kanto with only the other two regions' flags set, and for an owned species.
+With the current box full the full-box line names the owner, the Pokemon and both boxes. A control
+case with NICKNAMES on sees the nickname question through the same driver.
+
+It then throws one of Kurt's BALLS where nothing can be caught: a Level Ball at a trainer's Pokemon
+(blocked, the Ball stays in the Bag, the battle is then won) and a Moon Ball at the Pokemon Tower
+ghost started the way the tower's script starts it (dodged, then a run). Last, a real grass
+encounter in Safari Zone South with a full party and Lure Balls in the Bag: only Safari Balls are
+thrown, the catch is in a Safari Ball and goes to LANETTE'S PC by name with no nickname question.
+
+`PW_CL_ONLY=<text>` picks cases, `PW_CL_TRACE=<n>` logs the driver. It found no defect: **138/138**.
 
 ### `GiftCompanions.lua`
 

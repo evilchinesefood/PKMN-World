@@ -397,6 +397,14 @@ OldSaveAddedObjects	lua/OldSaveAddedObjects.lua	fresh	0	required
 KurtBallAffinityTalk	lua/KurtBallAffinityTalk.lua	fresh	0	required
 VictoryCatchStress	lua/VictoryCatchStress.lua	fresh	0	required
 PichuChaseStress	lua/PichuChaseStress.lua	fresh	0	required
+PichuChaseLeftovers	lua/PichuChaseLeftovers.lua	fresh	0	required
+PichuChaseLeftoversPre986	lua/PichuChaseLeftovers.lua	lua/fixtures/pichu_pre986_forest.srm	0	required
+PichuChaseLeftoversCaught	lua/PichuChaseLeftovers.lua	lua/fixtures/pichu_window_HHC.srm	0	required
+PichuChaseLeftoversForestSave	lua/PichuChaseLeftovers.lua	lua/fixtures/pichu_window_HH_forest.srm	0	required
+PichuChaseLeftoversMoonSave	lua/PichuChaseLeftovers.lua	lua/fixtures/pichu_window_HH_moon.srm	0	required
+IcefallLoreleiLapras	lua/IcefallLoreleiLapras.lua	fresh	0	required
+KurtBallThrows	lua/KurtBallThrows.lua	fresh	0	required
+CaptureLines	lua/CaptureLines.lua	fresh	0	required
 GiftCompanions	lua/GiftCompanions.lua	fresh	0	required
 VermilionHarborRoof	lua/VermilionHarborRoof.lua	fresh	0	required
 DecorWalk	lua/DecorWalk.lua	fresh	0	manual

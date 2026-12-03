@@ -1,6 +1,13 @@
 MtMoon_B2F_Frlg_MapScripts::
 	map_script MAP_SCRIPT_ON_TRANSITION, MtMoon_B2F_OnTransition
+	map_script MAP_SCRIPT_ON_RESUME, MtMoon_B2F_OnResume
 	.byte 0
+
+@ Continue runs ON_RESUME but not ON_TRANSITION. A save made in here with chase progress in
+@ Miguel's var is split here, before his trigger or his battle can read or overwrite it.
+MtMoon_B2F_OnResume::
+	call ViridianForest_EventScript_SplitPichuChaseFromMtMoon
+	end
 
 MtMoon_B2F_OnTransition::
 	call ViridianForest_EventScript_SplitPichuChaseFromMtMoon

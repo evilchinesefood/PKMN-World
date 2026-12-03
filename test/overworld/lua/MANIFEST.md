@@ -249,6 +249,8 @@ is clean; keep it that way.
 | [`TimerBallLongBattle.lua`](#timerballlongbattlelua) | fresh new game | A Timer Ball thrown after 10, 49, 50, 51 and 52 real turns of a wild battle, and with the turn counter at its ceiling of 255, is the 4x Ball it should be and catches a full-HP Caterpie for certain. |
 | [`SeaCottageCellSeparator.lua`](#seacottagecellseparatorlua) | fresh new game | Bill's Sea Cottage PC (#977) played for both genders: Bill walks into the teleporter, a save and Continue, the cell separator's blinking monitor under a mash, the S.S. Ticket refused with a full Key Items pocket, and the archive monitor and Eevee list across a re-entry and a Continue. |
 | [`OldSaveNewWalls.lua`](#oldsavenewwallslua) | eight saves from the parent ROM (loaded by the suite) | A save made before #870 on a cell that is a wall on this ROM (the Goldenrod Game Corner's Voltorb Flip table, TwoIsland, both Safari Zones, Johto Route 23), resumed by Continue: the player stands on an open tile and walks out along a path the live map grid allows. |
+| [`DunsparceTunnelVein.lua`](#dunsparcetunnelveinlua) | fresh new game | The gold vein in the dug-out Dunsparce Tunnel read from both open sides before and after the Nugget behind its boulder is found, after a revisit and after a save, soft reset and Continue; without the National Pokedex the vein's cell is solid rock. |
+| [`RelearnerCategorySwitch.lua`](#relearnercategoryswitchlua) | fresh new game | Select switching categories in the summary's Move Relearner: the cycle skips an empty TM category, a switch from the bottom row, teaching a TM and a Tutor move then switching, B on and after the Select frame, the forget-move screen, and a seeded mash at Instant text. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -5450,7 +5452,13 @@ Route 34; in Theme the cycling theme replaces it on mounting, and riding over th
 back for the rest of the ride and after it; with the state at 11 the trigger is silent and the bike
 behaves as in any city. Unfixed, every dismount cleared the saved track and the city's own music
 came back. Whole suite **244/250** on `stress12/land` `b0d2b7761d`, **250/250** fixed.
-`PW_RMO_ONLY=<bike|surf|night|takeover>` runs one part.
+**Warps (pass 13, #1037):** after riding in Theme, Petalburg's Pokemon Center door (in on the bike,
+out on foot), a scripted wild battle won on the bike in Theme (the cycling theme comes back) and in
+Area (the city's song), Fly from the real party menu and fly map while riding, and a whiteout from an
+Explosion draw while riding with the cycling theme saved must each land on the map's own song with
+nothing saved. A Theme seam crossing on the bike plays the next map's song, as `TransitionMapMusic`
+does in pokeemerald. No defect found: whole suite **306/306** on `f58a0f59`.
+`PW_RMO_ONLY=<bike|surf|night|takeover|warps>` runs one part.
 
 ### `RoamerColdContinue.lua`
 
@@ -5697,6 +5705,12 @@ back), and a Master Ball with a full party (it goes to the PC, the chase var rea
 spots stay empty). The chase then runs twice more under seeded mashes with only the invariants
 asserted. Every step checks the chase var, the Pichu's object and template, the party and PC, and
 that control returns. `PW_PC_SEED=<n>` reseeds the mashes. It found no defect: **108/108**.
+**Continue (pass 13, #998):** a fresh chase is saved, soft reset and continued at every stage
+(beside the south sand, right after each hint, beside the flowers, after the catch) and the next step
+is played each time; then three saves made on `4354136b20` (MD5 `4c249ba21a32ee4380afd85298302b54`)
+at chase stages 0, 1 and 2, before the var split ran on Continue (`fixtures/pichu_4354136b20_stage{0,1,2}.srm`,
+loaded by the suite), must show the Pichu where the stage puts it and run to the catch. No defect
+found: whole suite **210/210** on `f58a0f59`. `PW_PC_ONLY=continue` runs only this part.
 
 ### `PichuChaseLeftovers.lua`
 
@@ -6188,5 +6202,39 @@ breadth-first search over the live map grid (collision, elevation and live objec
 to a warp or to a cell outside the saved view, and the walk along it with real input must arrive. The
 four maps without a reload keep the saved view of the old floor around the player and walk out. The
 Game Corner gained an object, so Continue reloads it in place with this ROM's walls.
+Unfixed (#1063), the mover for an appended object judged tiles from the saved view, where the table
+is old floor: the saves at (18,10), (18,11) and (19,11) resumed on table walls and (19,10) was shut in
+on all four sides. **58/63** on `d87fa5d9`, **64/64** fixed on `f58a0f59`.
 `PW_WALL_CASE=<suffix>` runs one fixture (`gamecorner_19_10`, `johto_route23`, ...).
+
+### `DunsparceTunnelVein.lua`
+
+Stress pass 13 on the Dunsparce Tunnel gold vein (8b4e974f31), judged "not a bug" from source by an
+earlier lane and here played on the real layout. Setup enables the National Pokedex by script and
+warps in at the west end; every step, facing and A press is real input. Without the National Pokedex
+the short layout is loaded and the vein's cell (21,2) is solid rock that no open tile touches. With
+it the tunnel's ON_TRANSITION swaps in the dug-out layout, metatile 0x329 is drawn at (21,2), and
+the vein read from the left (20,2) and from above (21,1) says it dips behind the boulder. A at the
+boulder from (20,3) finds one Nugget and sets its hidden-item flag; a second A finds nothing. The vein
+then reports the seam picked clean from both sides, after leaving for Three Island and coming back,
+and after a save, soft reset and Continue in the tunnel (still on the dug-out layout, still one
+Nugget). No defect found: **42/42** on `f58a0f59` (ROM MD5 `f58a0f590ac7329672eb8b98dfd67630`).
+
+### `RelearnerCategorySwitch.lua`
+
+Stress pass 13 on the summary Move Relearner's category switch (#943). Setup gives two level-50
+Charizard (three moves, then four) and, mid-suite, one TM Dragon Claw; the relearner is opened from
+the summary's moves page with real input, and the category (`gMoveRelearnerState`), the list and its
+cursor are read from the relearner's own state after every press. Parts: with no TM in the Bag,
+Select cycles Level-up, Egg, Tutor and back and never stops on the empty TM category, each list
+fresh with the cursor on its first row; Select from the last row (Cancel) starts the next list at
+the top; with the TM, teaching its only move leaves the TM list with Cancel alone and the cycle
+skips TM from then on (TMs are reusable, so it stays in the Bag); a taught Tutor move leaves the list
+and the cursor stays inside it; B on the Select frame and 12 frames after it asks to stop, and No
+(Down, A) keeps the new category's list; a Level-up move on the four-move Charizard goes through the
+forget-move screen and back to the same category; a seeded mash of Select, the D-pad, L, R and B at
+Instant text keeps the cursor inside a list whose count matches its category at every settled read.
+A B pressed within about six frames of a switch is dropped while the new list builds: that is the
+relearner's own lag, not a lost input. No defect found: **83/83** on `f58a0f59`.
+`PW_RCS_SEED=<n>` reseeds the mash (default 9431), `PW_RCS_FRAMES=<n>` sets its length.
 

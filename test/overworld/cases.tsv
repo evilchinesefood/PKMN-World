@@ -379,3 +379,4 @@ BattleYesNoFrames	lua/BattleYesNoFrames.lua	fresh	0	required
 DexNavFogGrass	lua/DexNavFogGrass.lua	fresh	0	required
 BoxRibbonTitles	lua/BoxRibbonTitles.lua	fresh	0	required
 VermilionHarborRoof	lua/VermilionHarborRoof.lua	fresh	0	required
+DecorWalk	lua/DecorWalk.lua	fresh	0	manual

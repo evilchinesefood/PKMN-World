@@ -203,6 +203,7 @@ is clean; keep it that way.
 | [`BagPartyStates.lua`](#bagpartystateslua) | fresh new game | The SwSh Bag's party slot art with a held item, a fainted Pokemon, an Egg, poison, paralysis and sleep at three and six members, through Potion > Use and Give target walks: every slot's BG2 pixels and palettes read back exact. |
 | [`DexNavFogGrass.lua`](#dexnavfoggrasslua) | fresh new game | DexNav's shaking grass under clear weather, horizontal fog and diagonal fog, by day and by night: the drawn 16x16 target cell's mean colour stays within 20 of the same cell with the sprite hidden (#739). |
 | [`VermilionHarborRoof.lua`](#vermilionharborrooflua) | fresh new game | A surfer beside Vermilion's ferry pier cannot ride onto the Port Terminal's roof corners at (32,33) and (36,33). |
+| [`DecorWalk.lua`](#decorwalklua-manual) | fresh new game, or a save made on one map | Manual. Reads every sign and talks to every object on the 127 maps the map-decoration work of #870 to #982 touched, walks the 30 most-changed with seeded button noise on foot, by bike or surfing, by day or night, and resumes a save made on the parent ROM standing on one of them. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -5151,3 +5152,43 @@ onto (32,32) and holds Down, then repeats to the east from (36,32). The player m
 must still float on ocean water. Against the parent ROM both sides fail: the surfer moves onto the roof
 corner, a passable land cell at the water's elevation (10/14). The debug warp spinner cannot reach
 Vermilion's warp 10, so the suite enters through the terminal (map 43/2, warp 0) and walks Up.
+
+### `DecorWalk.lua` (manual)
+
+The map-decoration work of #870 to #982 changed 127 maps. For each one the suite debug-warps onto its
+first warp with a Lv100 party under a long Repel, every badge, the HM tools and the Mach Bike on Select.
+
+**Talk phase.** It reads the header's sign events, the live objects and the header's object templates
+(an object far from the camera has no live slot until the player walks near), plans a path over the
+live map grid to a tile each can be read from, faces it and presses A. Each read logs a `TALK` line
+with the text the game showed and takes a screenshot of the first box once it has printed. A target
+with no path logs `UNREACHED`; an object template with nothing on its tile logs `ABSENT`.
+`PW_DECOR_WARPS=<n>` re-enters by warps 1 to n and tries what is left, which reaches other rooms and
+islands. After every read it checks: no crash screen, control returns, the game keeps running, the
+player object sits on the saved tile and on a passable block, and a surfing player floats on water.
+
+**Walk phase** (the first `PW_DECOR_TOP` maps, default 30). A walker plans a path to a random warp or
+open tile and holds each step while a seeded noise source taps A, B, Start, Select, L and R.
+`PW_DECOR_MODE=bike` mounts the Mach Bike first; `surf` walks to a shore, starts Surf through the
+field prompt and wanders the water. `PW_DECOR_HOUR=22` sets the game clock for a night run (a new game
+starts its own clock, so the runner's `--rtc` does not pick the time of day).
+
+**Old saves.** `PW_DECOR_STAGE=save` with `PW_DECOR_ONLY=<map>` (and `PW_DECOR_AT=x,y`,
+`PW_DECOR_VIA=x,y`) walks to a tile, saves from the Start menu and ends; run it on the parent ROM with
+that tree's runner. `PW_DECOR_STAGE=continue` with the first 131072 bytes of that save boots through
+Continue on the new ROM, checks the field and that no object shares a tile, reads everything, leaves,
+re-enters and reads everything again.
+
+Other knobs: `PW_DECOR_LIST=<a,b,c>`, `PW_DECOR_FIRST` / `PW_DECOR_LAST`, `PW_DECOR_WARP=<0..9>`,
+`PW_DECOR_BASE=<seed>`, `PW_DECOR_FRAMES`, `PW_DECOR_TALK=0`. The whole list needs
+`--env PW_MAX_FRAMES=900000` and about 40 minutes; run it in ranges.
+
+It found the Vermilion Port Terminal roof corners a surfer could ride onto (`VermilionHarborRoof`,
+#1012) and the Route 34 Day Care bookshelf typo (#1022). **Traps it paid for:** a debug warp lands on
+a door warp, which is a wall block, so the passable-block check skips warp tiles. A stray direction in
+a battle parks the action cursor on BAG or RUN and an A mash never ends the fight, so the walker
+presses only A in battle and pins the cursor. A foe that Traces Lapras's Water Absorb heals from Surf
+forever, so Ice Beam leads. A wall clock's YES/NO opens on NO. A Start-menu Bag opened by the noise
+closes only with B, so the wait cycles Up, A, B, B once B alone has changed nothing. A save resumed on
+a map whose layout changed shows the saved map view around the player until the map reloads, so the
+old tiles stay walkable there; that is the game's own design.

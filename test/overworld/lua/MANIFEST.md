@@ -256,6 +256,7 @@ is clean; keep it that way.
 | [`RelearnerCategorySwitch.lua`](#relearnercategoryswitchlua) | fresh new game | Select switching categories in the summary's Move Relearner: the cycle skips an empty TM category, a switch from the bottom row, teaching a TM and a Tutor move then switching, B on and after the Select frame, the forget-move screen, and a seeded mash at Instant text. |
 | [`TownMapScreenStress.lua`](#townmapscreenstresslua) | fresh new game | The TOWN MAP key item's screen in the Hub, Hoenn, Johto, Kanto and the Sevii Islands: the right region map, every one of the 28x15 cells swept for a map section from another region, all four corners, the title window per region, a button mash and the heap. |
 | [`PokenavCityZoomKey.lua`](#pokenavcityzoomkeylua) | fresh new game | The zoomed PokeNav map's city panel in Hoenn, Johto, Kanto and Sevii: the animated city-map key may only be on screen when a city picture is actually drawn behind it. |
+| [`ResetTransitStress.lua`](#resettransitstresslua) | fresh new game | Save then soft reset inside a transition, under a seeded button mash: Escape Rope, Dig, Teleport, a door warp, a stair warp, a wild battle's opening, and each of the hub attendants' crossings to Kanto, Johto and Hoenn; the post-league save in all three regions; a reset at three points of the Johto and Kanto Hall of Fame, holding the chord through the induction's own save; a whiteout's respawn; and the Johto league badge gate across a reset. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -6371,3 +6372,34 @@ tile; the Hoenn control asserts the panel does read as drawn, so the oracle cann
 whether the key sprites are visible. The key must be on screen exactly when a picture is.
 **Discrimination:** **11/17** on `2bf503afeb` (Johto, Kanto and Sevii show the key over an empty
 panel), **17/17** fixed.
+
+### `ResetTransitStress.lua`
+
+Soft reset (A+B+Start+Select) and save at the moments a player is least likely to be left alone in:
+inside a transition, during the endgame, and after a whiteout. Every case saves from the Start
+menu's graphical wheel first, arms the transition with real input, mashes a seeded stream of A, B,
+Start, Select, L, R and the D-pad through it (never the reset chord itself), holds the chord until
+the game actually leaves what it was doing, then continues the file and compares the map, tile,
+party bytes, count, money, saved region and whiteout point against the snapshot taken before the
+save, waits for control and walks a step. Each case also asserts that the reset landed *inside* the
+transition, so none of them can pass by resetting on an ordinary field.
+
+Transitions: an Escape Rope out of Granite Cave, Dig from the party menu, Teleport, a Pokemon Center
+door warp, the stairs in the player's own house, the opening of a wild battle forced by a zeroed
+`sOWESpawnCountdown`, and each of the three World Transit attendants' crossings to Kanto, Johto and
+Hoenn, boarded through the attendant's own YES.
+
+Endgame: the post-league save and reset in all three regions, which checks the Continue warp
+`GameClear()` writes per region (New Bark Town for Johto, the player's own house otherwise) and that
+the league state survives it; and a reset at 2, 40 and 400 frames into the Johto and Kanto Hall of
+Fame, where the induction is saving the game itself and the chord has to be held through
+`gSoftResetDisabled`. Continue must then load either the save made before the induction or the
+post-league respawn, never a half-written file. A whiteout's respawn is saved and reset the same
+way, and the Johto Reception Gate's badge check is played with all eight Johto badges cleared,
+before and after a save and reset, because the gate's coord trigger at (11,14) is the only thing
+between a badgeless player and Victory Road: column 11 is the single path north through the gate's
+collision, and the script that arms the trigger is also the one that spawns the Black Belts plugging
+the side exits to Route 28 and Route 26 North.
+
+No defect found: **204/204** on `2bf503af`, holding across seeds 141414, 20261203 and 777.
+`PW_RESET_SEED=<n>` reseeds the mash (default 141414), `PW_RESET_ONLY=<substring>` runs one case.

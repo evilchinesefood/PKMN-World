@@ -444,3 +444,4 @@ RelearnerCategorySwitch	lua/RelearnerCategorySwitch.lua	fresh	0	required
 TownMapScreenStress	lua/TownMapScreenStress.lua	fresh	0	required
 PokenavCityZoomKey	lua/PokenavCityZoomKey.lua	fresh	0	required
 BattleSelfKoStress	lua/BattleSelfKoStress.lua	fresh	0	required
+ResetTransitStress	lua/ResetTransitStress.lua	fresh	0	required

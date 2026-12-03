@@ -274,6 +274,7 @@ CyclingRoadAnyBike	lua/CyclingRoadAnyBike.lua	fresh	0	required
 PokegearKeepsHoennPokenav	lua/PokegearKeepsHoennPokenav.lua	fresh	0	required
 SkyCharmMahoganySetup	lua/SkyCharmMahoganySetup.lua	fresh	0	required
 LotteryCountersPerRegion	lua/LotteryCountersPerRegion.lua	fresh	0	required
+LotteryTerminalLamp	lua/LotteryTerminalLamp.lua	fresh	0	required
 SkyCharmLockedGymDoors	lua/SkyCharmLockedGymDoors.lua	fresh	0	required
 HeldItemTradeEvolution	lua/HeldItemTradeEvolution.lua	fresh	0	required
 SageLiAfterHoennFlash	lua/SageLiAfterHoennFlash.lua	fresh	0	required

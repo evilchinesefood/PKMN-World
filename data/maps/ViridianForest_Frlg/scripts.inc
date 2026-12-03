@@ -1,6 +1,13 @@
 ViridianForest_Frlg_MapScripts::
 	map_script MAP_SCRIPT_ON_TRANSITION, ViridianForest_OnTransition
+	map_script MAP_SCRIPT_ON_RESUME, ViridianForest_OnResume
 	.byte 0
+
+@ Continue runs ON_RESUME but not ON_TRANSITION. A save made in here while the chase was still on
+@ Mt. Moon B2F's var is split here, before the Pichu can be talked to.
+ViridianForest_OnResume::
+	call ViridianForest_EventScript_SplitPichuChaseFromMtMoon
+	end
 
 ViridianForest_OnTransition::
 	setworldmapflag FLAG_WORLD_MAP_VIRIDIAN_FOREST

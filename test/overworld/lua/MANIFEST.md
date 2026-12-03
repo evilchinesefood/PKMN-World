@@ -202,6 +202,7 @@ is clean; keep it that way.
 | [`HofKantoFrames.lua`](#hofkantoframeslua) | fresh new game | The Kanto Hall of Fame trainer panel with all 20 Options frame types (three under a mash): the frame tiles and palette 14 in VRAM are that frame's ROM art, the panel uses them with its text on palette 15; then the Viridian PC's Hall of Fame viewer. |
 | [`BagPartyStates.lua`](#bagpartystateslua) | fresh new game | The SwSh Bag's party slot art with a held item, a fainted Pokemon, an Egg, poison, paralysis and sleep at three and six members, through Potion > Use and Give target walks: every slot's BG2 pixels and palettes read back exact. |
 | [`DexNavFogGrass.lua`](#dexnavfoggrasslua) | fresh new game | DexNav's shaking grass under clear weather, horizontal fog and diagonal fog, by day and by night: the drawn 16x16 target cell's mean colour stays within 20 of the same cell with the sprite hidden (#739). |
+| [`VermilionHarborRoof.lua`](#vermilionharborrooflua) | fresh new game | A surfer beside Vermilion's ferry pier cannot ride onto the Port Terminal's roof corners at (32,33) and (36,33). |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -5141,3 +5142,12 @@ diagonal fog by day 104 and night 42 (an unfogged dark tile); with the fix the w
 ### `BoxRibbonTitles.lua`
 
 Opens the Viridian, Violet, and Oldale Pokémon Center PCs and uses Withdraw → Summary to clear and equip a boxed Pokémon's earned Champion title. Checks the boxed record, party lead, and Hoenn PokéNav and Match Call flags in each region.
+
+### `VermilionHarborRoof.lua`
+
+Vermilion's Port Terminal stands in the harbor water south of the ferry pier. The suite walks out of the
+terminal's north door onto the pier at (34,32), steps one tile west, starts Surf through the field prompt
+onto (32,32) and holds Down, then repeats to the east from (36,32). The player must not change tile and
+must still float on ocean water. Against the parent ROM both sides fail: the surfer moves onto the roof
+corner, a passable land cell at the water's elevation (10/14). The debug warp spinner cannot reach
+Vermilion's warp 10, so the suite enters through the terminal (map 43/2, warp 0) and walks Up.

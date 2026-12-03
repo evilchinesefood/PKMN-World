@@ -68,6 +68,8 @@ WANT = [
     "sBattlerRecordSizes", "sDroppedRecordBytes",
     "gProtectStructs", "gChosenMoveByBattler",
     "gBattleTypeFlags", "gBattlersCount", "gBattleOutcome", "gBattleMons", "gBattleHistory",
+    # TimerBallLongBattle.lua reads the completed-turn counter (battleTurnCounter).
+    "gBattleResults",
     # Issue #120 playtests A/B. gDisplayedStringBattle is the expanded battle line
     # (u8[425]); CatchTutorial pokeStrs it for "old man" vs "WALLY". gNumSafariBalls
     # is the leftover-ball counter UpdateLeftNoOfBallsTextOnHealthbox prints at

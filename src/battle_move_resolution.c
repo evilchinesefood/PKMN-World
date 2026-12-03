@@ -2888,6 +2888,30 @@ static enum MoveEndResult MoveEndSubstitute(struct BattleCalcValues *cv)
     return result;
 }
 
+static enum MoveEndResult TryMoveRecoil(struct BattleCalcValues *cv);
+
+// Recoil and the Life Orb come after the faint block, where a catch would end the battle before them. They are
+// taken ahead of the offer instead, one script at a time, and their own steps then pass over them.
+static bool32 TryVictoryCatchSelfDamage(struct BattleCalcValues *cv)
+{
+    if (!gBattleStruct->victoryCatchRecoilDone)
+    {
+        gBattleStruct->victoryCatchRecoilDone = TRUE;
+        if (TryMoveRecoil(cv) == MOVEEND_RESULT_RUN_SCRIPT)
+            return TRUE;
+    }
+
+    if (!gBattleStruct->victoryCatchItemDone)
+    {
+        gBattleStruct->victoryCatchItemDone = TRUE;
+        if (!IsSheerForceAffected(cv->move, cv->abilities[cv->battlerAtk])
+         && ItemBattleEffects(cv->battlerAtk, 0, cv->holdEffects[cv->battlerAtk], IsLifeOrbShellBellActivation))
+            return TRUE;
+    }
+
+    return FALSE;
+}
+
 static enum MoveEndResult MoveEndFaintBlock(struct BattleCalcValues *cv)
 {
     enum MoveEndResult result = MOVEEND_RESULT_CONTINUE;
@@ -2923,6 +2947,9 @@ static enum MoveEndResult MoveEndFaintBlock(struct BattleCalcValues *cv)
         case FAINT_BLOCK_VICTORY_CATCH:
             if (ShouldOfferVictoryCatch(cv->battlerDef))
             {
+                // This case runs again after each cost, so the offer is dropped if one took the player's last Pokémon.
+                if (TryVictoryCatchSelfDamage(cv))
+                    return MOVEEND_RESULT_RUN_SCRIPT;
                 gBattleScripting.battler = cv->battlerDef;
                 BattleScriptCall(BattleScript_VictoryCatch);
                 result = MOVEEND_RESULT_RUN_SCRIPT;
@@ -3349,7 +3376,7 @@ static enum MoveEndResult MoveEndDefrost(struct BattleCalcValues *cv)
     return MOVEEND_RESULT_CONTINUE;
 }
 
-static enum MoveEndResult MoveEndMoveBlockRecoil(struct BattleCalcValues *cv)
+static enum MoveEndResult TryMoveRecoil(struct BattleCalcValues *cv)
 {
     enum MoveEndResult result = MOVEEND_RESULT_CONTINUE;
 
@@ -3417,6 +3444,18 @@ static enum MoveEndResult MoveEndMoveBlockRecoil(struct BattleCalcValues *cv)
     default:
         break;
     }
+
+    return result;
+}
+
+static enum MoveEndResult MoveEndMoveBlockRecoil(struct BattleCalcValues *cv)
+{
+    enum MoveEndResult result = MOVEEND_RESULT_CONTINUE;
+
+    if (gBattleStruct->victoryCatchRecoilDone)
+        gBattleStruct->victoryCatchRecoilDone = FALSE; // Taken before the Victory Catch offer
+    else
+        result = TryMoveRecoil(cv);
 
     gBattleScripting.moveendState++;
     return result;
@@ -3889,7 +3928,9 @@ static enum MoveEndResult MoveEndLifeOrbShellBell(struct BattleCalcValues *cv)
 {
     enum MoveEndResult result = MOVEEND_RESULT_CONTINUE;
 
-    if (ItemBattleEffects(cv->battlerAtk, 0, cv->holdEffects[cv->battlerAtk], IsLifeOrbShellBellActivation))
+    if (gBattleStruct->victoryCatchItemDone)
+        gBattleStruct->victoryCatchItemDone = FALSE; // Taken before the Victory Catch offer
+    else if (ItemBattleEffects(cv->battlerAtk, 0, cv->holdEffects[cv->battlerAtk], IsLifeOrbShellBellActivation))
         result = MOVEEND_RESULT_RUN_SCRIPT;
 
     gBattleScripting.moveendState++;

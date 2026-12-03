@@ -11,7 +11,9 @@
 -- the pocket lock (Left, Right, L and R in the Ball pocket); a faint by poison at the end of the
 -- turn; the lead fainting first (Explosion, Final Gambit, Perish Song with a second Pokemon behind
 -- it); running; nicknames on (naming screen) and off; a level-up with an evolution after the
--- catch; leaving and coming back after each outcome; another weekday; seeded mashes.
+-- catch; the recoil of the move that wins (paid once whether the Ball is thrown or not, and no
+-- offer when it takes the last Pokemon); leaving and coming back after each outcome; another
+-- weekday; seeded mashes.
 --
 -- After every case: no crash, the field is walkable, the party and PC decode cleanly with nothing
 -- duplicated or lost, the Ball count is what the case spent, the one-battle flag is clear, and the
@@ -42,10 +44,11 @@ local WEEKDAY_FRI = 5
 local VAR_REPEL_STEP_COUNT = 0x4021
 local POCKET_BALLS = 1
 local ITEM_POKE_BALL, ITEM_GREAT_BALL, ITEM_MASTER_BALL, ITEM_SURF_TOOL = 1, 2, 4, 876
+local ITEM_LIFE_ORB = 479
 local SP = { LAPRAS = 131, MEWTWO = 9, CATERPIE = 10, METAPOD = 11, MAGIKARP = 129, PIDGEY = 16,
              RATTATA = 19, WEEDLE = 13, ZIGZAGOON = 263, POOCHYENA = 261 }
 local MV = { SWIFT = 129, FALSE_SWIPE = 206, TOXIC = 92, EXPLOSION = 153, FINAL_GAMBIT = 515,
-             PERISH_SONG = 195, CELEBRATE = 606, SPLASH = 150, TACKLE = 33 }
+             PERISH_SONG = 195, CELEBRATE = 606, SPLASH = 150, TACKLE = 33, DOUBLE_EDGE = 38 }
 local OUT = { WON = 1, LOST = 2, DREW = 3, RAN = 4, CAUGHT = 7 }
 local STATUS1_PSN_ANY = 0x08 | 0x80
 local PLAYER_AVATAR_FLAG_SURFING = 1 << 3
@@ -127,12 +130,14 @@ local function runScript(bytes)
   F.w32(S.sGlobalScriptContext + S.ScriptCtx.scriptPtr, SCRIPT_BUF)
   F.w8(S.sGlobalScriptContextStatus, 0)
 end
-local function giveMon(species, lv, moves)
+local function giveMon(species, lv, moves, heldItem)
   local b = { 0x23 }; le32(b, S.ScrCmd_createmon | 1)
   b[#b + 1] = 0; b[#b + 1] = PARTY_SIZE
   le16(b, species); le16(b, lv)
   if moves then
-    le32(b, (1 << 17) | (1 << 18) | (1 << 19) | (1 << 20))
+    -- createmon reads a flag word, then one halfword per flagged field: bit 0 the held item, bits 17 to 20 the moves.
+    le32(b, (1 << 17) | (1 << 18) | (1 << 19) | (1 << 20) | (heldItem and 1 or 0))
+    if heldItem then le16(b, heldItem) end
     for k = 1, 4 do le16(b, moves[k] or 0) end
   else
     le32(b, 0)
@@ -329,7 +334,9 @@ end
 local MASH = { "A", "B", "Start", "Select", "L", "R", "Up", "Down", "Left", "Right", "A", "B", "A" }
 local function drive(o)
   local r = { texts = {}, offerSeen = false, offers = 0, bagVisits = 0, nickPrompt = false, swapPrompt = false,
-              named = false, evo = false, crash = false, frozen = false, field = false, turns = 0 }
+              named = false, evo = false, crash = false, frozen = false, field = false, turns = 0,
+              selfLost = 0, foeDealt = 0 }
+  local lastLead
   local lastVb, stall, pending, lastText = vblank(), 0, nil, ""
   local bagKeys, partyKey, wasBag, wasAction = nil, nil, false, false
   local mashing, bagNext = false, 0
@@ -344,6 +351,14 @@ local function drive(o)
     local battle = inBattle()
     if battle then
       r.sawBattle = true
+      -- HP the lead loses once the Lapras is down is what its own move or item cost it; before that it is
+      -- the Lapras's doing (an Ice Shard goes first).
+      local hp, fmax = leadHp(), F.r16(foe() + S.BattlePokemon.maxHP)
+      if fmax > 0 and fmax < 1000 then r.foeMax = fmax end
+      if lastLead and hp < lastLead and F.outcome() == 0 then      -- the battle's memory is cleared once it is over
+        if foeHp() == 0 then r.selfLost = r.selfLost + (lastLead - hp) else r.foeDealt = r.foeDealt + (lastLead - hp) end
+      end
+      if F.battlers() >= 2 then lastLead = hp end
       if F.outcome() ~= 0 then r.outcome = F.outcome() end
       local t = battleText()
       if t ~= lastText then
@@ -499,7 +514,8 @@ local function visit(o)
   F.L("== " .. o.tag)
   CUR = o.tag
   clearParty()
-  for _, m in ipairs(o.party) do giveMon(m[1], m[2], m[3]) end
+  for _, m in ipairs(o.party) do giveMon(m[1], m[2], m[3], m[4]) end
+  if o.leadHp then F.w16(partyAddr(0) + S.Pokemon.hp, o.leadHp) end   -- the lead walks in already hurt
   clearBoxes()
   if o.boxesFull then fillBoxes(o.boxFree or 0) end
   clearBalls()
@@ -518,6 +534,7 @@ local function visit(o)
 
   local before = census()
   local ballsBefore = ballCount()
+  local hp0, max0 = F.r16(partyAddr(0) + S.Pokemon.hp), F.r16(partyAddr(0) + S.Pokemon.maxHP)
   if not F.check(o.tag .. ": surfed up to the Lapras", surfToLapras(o.tag), string.format("pos=(%d,%d)", F.pos())) then
     F.shot(o.tag .. "_nav"); return nil
   end
@@ -525,6 +542,9 @@ local function visit(o)
   F.L(string.format("  drive: outcome=%s turns=%d offer=%s bag=%d(pocket %s) nick=%s swap=%s named=%s evo=%s field=%s crash=%s frozen=%s",
     tostring(r.outcome), r.turns, tostring(r.offerSeen), r.bagVisits, tostring(r.bagPocket), tostring(r.nickPrompt),
     tostring(r.swapPrompt), tostring(r.named), tostring(r.evo), tostring(r.field), tostring(r.crash), tostring(r.frozen)))
+  r.hp0, r.max0 = hp0, max0
+  F.L(string.format("  lead hp %d/%d -> %d/%d, %d to itself and %d to the Lapras (max HP %s)", hp0, max0,
+    F.r16(partyAddr(0) + S.Pokemon.hp), F.r16(partyAddr(0) + S.Pokemon.maxHP), r.selfLost, r.foeDealt, tostring(r.foeMax)))
   F.check(o.tag .. ": no crash or freeze", not r.crash and not r.frozen)
   F.check(o.tag .. ": the flag was set during the battle", r.flagInBattle == true)
   if not F.check(o.tag .. ": control returns on the field", r.field and waitControl(600)) then
@@ -550,6 +570,14 @@ local function visit(o)
       after.dups, after.bad, after.lapras, tostring(after.laprasWhere)))
   F.check(o.tag .. ": Balls spent " .. (caught and 1 or (o.spend or 0)), r.ballsSpent == (caught and 1 or (o.spend or 0)),
     "spent=" .. r.ballsSpent)
+  if o.whiteout then
+    -- The battle was lost, so the player is at the last heal point and the cave is left behind.
+    F.check(o.tag .. ": the caught flag is clear", not flagGet(FLAG_CAUGHT_LAPRAS))
+    F.check(o.tag .. ": the player left the cave", not (F.grp() == GRP_CAVE and F.mapn() == MAP_B2F),
+      string.format("grp=%d map=%d", F.grp(), F.mapn()))
+    if o.check then o.check(r) end
+    return r
+  end
   -- The object and the two flags after each outcome.
   local ran = r.outcome == OUT.RAN or r.outcome == 5
   F.check(o.tag .. ": the Lapras " .. (ran and "is still in the water" or "has left the water"),
@@ -687,12 +715,80 @@ F.run(function()
       F.check("evolve: the Caterpie evolved after the catch", r.evo and monAt(partyAddr(1)).species ~= SP.CATERPIE,
         "species=" .. tostring(monAt(partyAddr(1)).species))
     end })
-  -- 18. Seeded mashes from the offer on. Outcomes are free; the invariants in visit() are not.
+  -- 18. The move that wins has recoil (#1023). The catch ends the battle, so the recoil is paid before the
+  -- offer: once, the same with a Ball thrown as without, and with no offer when it takes the last Pokemon.
+  local EDGE = { SP.MEWTWO, 100, { MV.DOUBLE_EDGE } }
+  local MASTER = { { ITEM_MASTER_BALL, 1 } }
+  local function leadHpNow() return F.r16(partyAddr(0) + S.Pokemon.hp), F.r16(partyAddr(0) + S.Pokemon.maxHP) end
+  -- Double-Edge takes a third (33%) of the damage dealt, and the one hit deals the Lapras's whole HP.
+  local function paidRecoil(tag)
+    return function(r)
+      local hp, mx = leadHpNow()
+      local want = (r.foeMax or 0) * 33 // 100
+      F.check(tag .. ": offer shown, recoil message shown", r.offerSeen and sawText(r, "recoil"))
+      F.check(tag .. ": the attacker paid the recoil once", want > 0 and r.selfLost == want and mx - hp == want + r.foeDealt,
+        string.format("recoil=%d want=%d hp=%d/%d", r.selfLost, want, hp, mx))
+    end
+  end
+  visit({ tag = "recoil_yes", party = { EDGE }, balls = MASTER, move = swift, offer = "yes", nicknames = false, want = "CAUGHT",
+    check = paidRecoil("recoil_yes") })
+  visit({ tag = "recoil_decline", party = { EDGE }, balls = MASTER, move = swift, offer = "b", want = "WON",
+    check = paidRecoil("recoil_decline") })
+  -- The lead at 10 HP with a second Pokemon behind it: it faints to the recoil, and the win still gets its offer.
+  visit({ tag = "recoil_faint_bench", party = { EDGE, BENCH }, leadHp = 10, balls = MASTER, move = swift, offer = "yes",
+    nicknames = false, want = "CAUGHT",
+    check = function(r)
+      local hp = leadHpNow()
+      F.check("recoil_faint_bench: offer shown", r.offerSeen)
+      F.check("recoil_faint_bench: the attacker fainted to its recoil", hp == 0 and sawText(r, "recoil"), "hp=" .. hp)
+    end })
+  -- The only Pokemon, too hurt to take the recoil: both faint, the battle is not won, and there is no offer
+  -- and no Ball spent. 10 HP outlasts a level 20 Ice Shard, so the Lapras cannot settle it first.
+  local lastOutcome = {}
+  for _, answer in ipairs({ "yes", "b" }) do
+    visit({ tag = "recoil_last_" .. answer, party = { EDGE }, leadHp = 10, balls = MASTER, move = swift, offer = answer,
+      whiteout = true, maxFrames = 60000,
+      check = function(r)
+        lastOutcome[answer] = r.outcome
+        F.check("recoil_last_" .. answer .. ": both fainted, so the battle was drawn or lost",
+          r.outcome == OUT.DREW or r.outcome == OUT.LOST, "outcome=" .. tostring(r.outcome))
+        F.check("recoil_last_" .. answer .. ": no offer, the Bag never opened", not r.offerSeen and r.bagVisits == 0,
+          string.format("offer=%s bag=%d", tostring(r.offerSeen), r.bagVisits))
+        F.check("recoil_last_" .. answer .. ": the recoil was shown", sawText(r, "recoil"))
+      end })
+  end
+  F.check("recoil_last: the same outcome whichever answer was ready", ONLY ~= nil and lastOutcome.yes == nil
+    or lastOutcome.yes == lastOutcome.b, string.format("yes=%s b=%s", tostring(lastOutcome.yes), tostring(lastOutcome.b)))
+  -- The same for a Life Orb, whose cost is also paid after the hit that wins.
+  local ORB = { SP.MEWTWO, 100, { MV.SWIFT }, ITEM_LIFE_ORB }
+  local function paidOrb(tag)
+    return function(r)
+      local hp, mx = leadHpNow()
+      F.check(tag .. ": offer shown", r.offerSeen)
+      F.check(tag .. ": the Life Orb took a tenth of its holder's HP once", r.selfLost == mx // 10 and mx - hp == mx // 10 + r.foeDealt,
+        string.format("cost=%d want=%d hp=%d/%d", r.selfLost, mx // 10, hp, mx))
+    end
+  end
+  visit({ tag = "orb_yes", party = { ORB }, balls = MASTER, move = swift, offer = "yes", nicknames = false, want = "CAUGHT",
+    check = paidOrb("orb_yes") })
+  visit({ tag = "orb_decline", party = { ORB }, balls = MASTER, move = swift, offer = "b", want = "WON",
+    check = paidOrb("orb_decline") })
+  for _, answer in ipairs({ "yes", "b" }) do
+    visit({ tag = "orb_last_" .. answer, party = { ORB }, leadHp = 10, balls = MASTER, move = swift, offer = answer,
+      whiteout = true, maxFrames = 60000,
+      check = function(r)
+        F.check("orb_last_" .. answer .. ": both fainted, so the battle was drawn or lost",
+          r.outcome == OUT.DREW or r.outcome == OUT.LOST, "outcome=" .. tostring(r.outcome))
+        F.check("orb_last_" .. answer .. ": no offer, the Bag never opened", not r.offerSeen and r.bagVisits == 0,
+          string.format("offer=%s bag=%d", tostring(r.offerSeen), r.bagVisits))
+      end })
+  end
+  -- 19. Seeded mashes from the offer on. Outcomes are free; the invariants in visit() are not.
   for k = 1, 4 do
     visit({ tag = "mash" .. k, party = (k % 2 == 0) and FULL or { ACE, BENCH }, balls = { { ITEM_POKE_BALL, 2 }, { ITEM_GREAT_BALL, 1 } },
       move = swift, offer = "mash", spend = 0, maxFrames = 30000 })
   end
-  -- 19. Any other weekday: no Lapras.
+  -- 20. Any other weekday: no Lapras.
   windTo(friday + 1, 14, 0); F.idle(4)
   visit({ tag = "saturday", party = { ACE }, expectAbsent = true })
 

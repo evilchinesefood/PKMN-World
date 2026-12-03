@@ -123,7 +123,7 @@ is clean; keep it that way.
 | [`KantoPortedScenes.lua`](#kantoportedsceneslua) | fresh new game | The Viridian school whiteboard explains the condition its cell names, the Pewter gym guide and Jigglypuff scenes play FRLG's songs, and the Route 12 fishing guru's brother calls the record Magikarp the same size: the pokefirered scripts' names mean the same thing here. |
 | [`JohtoPlaceNames.lua`](#johtoplacenameslua) | fresh new game | Goldenrod's coin clerk, the Johto Safari Zone's welcome attendant and Victory Road's Owen name Johto places, not Mauville, Hoenn and Petalburg. |
 | [`GoldenrodPrizeClerk.lua`](#goldenrodprizeclerklua) | fresh new game | Goldenrod's Pokemon prize clerk: her own no-Coin-Case line, refusals at 0 and 119 coins, Abra at exactly 120, no charge for a NO, and a full-party Dratini to box 1 with the PC notice. |
-| [`LotteryTerminalLamp.lua`](#lotteryterminallamplua) | fresh new game | The Radio Tower lottery terminal's lamp against the clerk: green on entry, gold for a prize kept for a full Bag, red after the draw, and green again when the clerk offers the next day's draw to a player who stayed at the counter over midnight. |
+| [`LotteryTerminalLamp.lua`](#lotteryterminallamplua) | fresh new game | The Radio Tower lottery terminal's lamp against the clerk: green on entry, gold for a prize kept for a full Bag, red after the draw, green again when the clerk offers the next day's draw to a player who stayed at the counter over midnight, and green when midnight passes while the player stands in the lobby talking to nobody. |
 | [`RibbonTitleAfterDetour.lua`](#ribbontitleafterdetourlua) | fresh new game | The summary's A Title prompt still works on the Info page after the Move Relearner returns to a party Pokemon's summary and after START Rename returns to a boxed Pokemon's summary. |
 | [`GoldenrodNameRaterShelves.lua`](#goldenrodnameratershelveslua) | fresh new game | The Name Rater house shelves read as bookshelves and no longer offer a Unique Shiny Colors setting or a Challenge Viewer, neither of which exists. |
 | [`GoldenrodElevatorRides.lua`](#goldenrodelevatorrideslua) | fresh new game | The Goldenrod Department Store elevator to every floor and the basement, the current floor, both cancels, and seeded mashes through the doors and fades. |
@@ -222,6 +222,8 @@ is clean; keep it that way.
 | [`KirkShuckieReturn.lua`](#kirkshuckiereturnlua) | fresh new game | Handing Kirk's SHUCKIE back from the tile it sits on puts it at Kirk's other side, not under the player. |
 | [`OldSaveAppendedObjects.lua`](#oldsaveappendedobjectslua) | fresh new game | A save made in a house before an object was appended to it resumes with no second player sprite at the map origin, and the new object is shown or hidden as on a fresh visit. |
 | [`OldSaveAddedObjects.lua`](#oldsaveaddedobjectslua) | fresh new game | A save made inside Bill's House, the Weather Institute's upper floor or Silph Co. 7F before each gained its gift Pokemon object, resumed by Continue: nothing spawns from the empty template slot, the room's objects come back as saved, and the next entry loads the full table. |
+| [`ContinueOnAddedObjectTile.lua`](#continueonaddedobjecttilelua) | fresh new game | A save made on the tile where a later ROM put a new object (the Petalburg Woods and Ilex Forest rangers, the Viridian Forest camper), resumed by Continue: the object is back on its tile and the player resumes beside it, not under it. |
+| [`HeldItemIconStress.lua`](#helditemiconstresslua) | fresh new game | The held item icon of Knock Off, Thief and Covet after #1054, by the player and by the foes, in a wild single, a wild double and the tag battle beside Steven, with rain, the HP percentage, Instant text, Battle Status between turns and A/B mashed through the animations. |
 | [`KurtBallAffinityTalk.lua`](#kurtballaffinitytalklua) | fresh new game | Kurt's line naming the types each of his seven BALLS favours: the BALL and type names per menu row, No returns to the menu with the berries kept, Yes makes five BALLS, and with no berries he names them in the plural. |
 | [`VictoryCatchStress.lua`](#victorycatchstresslua) | fresh new game | The Union Cave Lapras and its Victory Catch with real input: Yes and No, an empty Ball pocket, no room, the locked Ball pocket, a Ball before the win, a full party to the PC and swapped in, a poison faint, Explosion, Final Gambit, Perish Song, running, an evolution on the catch EXP, the winning move's recoil and Life Orb cost paid once before the offer, other weekdays and seeded mashes. |
 | [`PichuChaseStress.lua`](#pichuchasestresslua) | fresh new game | The spiky-eared Pichu chase in Viridian Forest with real input: no Pichu before the Celebi, both hints, a save and Continue beside it, a run, a knock-out, a whiteout, a catch with a full party, and the chase again under seeded mashes. |
@@ -3627,6 +3629,12 @@ draw under the red "ticket drawn" lamp. The suite reads the lamp while her Yes/N
 and ends with a seeded mash of the counter and terminal (`PW_LOTTO_SEED`). Measured **30/32** on the
 unfixed ROM (the lamp is red at the offer and after NO) and **32/32** fixed.
 
+`idle` (stress pass 13) draws once more, winds the clock past midnight and walks away from the
+counter, then stands with control. The field's periodic time check (`Task_RunTimeBasedEvents`, every
+8,192 frames) clears the daily flag, and the lamp must turn green with it. Before the fix it stayed
+red until the counter or the terminal was used or the room was re-entered: **38/40** unfixed
+(`lamp=used prize=0 drawn=false`), **40/40** fixed (Refs #1057).
+
 ### `LotteryCountersPerRegion.lua`
 
 The Goldenrod Radio Tower lottery reused Lilycove's `FLAG_DAILY_PICKED_LOTO_TICKET` and its held-prize
@@ -6047,3 +6055,38 @@ Ball was spent. `PW_TB_ONLY=<n>` runs one turn count, `PW_TB_TRACE=<n>` logs the
 
 **Discrimination:** on `stress12/land` at `b0d2b7761d` the Caterpie breaks free at 50, 51 and 52
 turns, 39/42; fixed, **42/42**.
+
+### `ContinueOnAddedObjectTile.lua`
+
+Pass 12 made Continue reload a map whose object table grew since the save
+(`SavedMapPredatesAppendedObjects`), so the new object spawns from this ROM's template. A save made
+on the very tile the new object stands on resumed with the object under the player: one figure
+hidden under the other until the player walked off (the picture #1011 fixed for Kirk's Shuckie).
+Each case warps beside the tile, takes the added object out and zero-fills its template slot (the
+layout the older ROM saved; the Viridian Forest case clears the camper and the Pichu, both added),
+walks onto the tile with real input, saves from the Start menu, soft resets and picks Continue. It
+asserts the object is back on its own tile, no map object shares the player's tile, control
+returns, and stepping back toward the tile is blocked by the object. Cases: the Petalburg Woods
+ranger (19,36), the Ilex Forest ranger (20,61) and the Viridian Forest camper (26,60), each added in
+the #870 to #1008 range with no hide flag. **28/31** unfixed (the player shares the tile with local
+ids 14, 20 and 12), **34/34** fixed (the three blocked-tile steps run once the player is off the tile) (Refs #1058).
+
+### `HeldItemIconStress.lua`
+
+The fourth part of `BattleUiStress.lua` (`PW_BUI_PART = 4`, scenario `icons`), for #1054, which
+registers the Knock Off, Thief and Covet icon's sheet and palette with the animation until it ends
+instead of freeing them as soon as the sprite exists. Instant text and the opposing HP percentage
+are on throughout. A wild single plays the three moves by the player and by the foe three times
+under rain (Rain Dance each turn): one round shot, one with A and B mashed whenever
+`gAnimScriptActive` is set, one with Battle Status opened between turns. A wild double does the same
+with both foes, both player Pokemon and the HP numbers shown with Start. The tag battle beside Steven
+(the debug multi battle) plays the moves by the player against two trainers and by the trainers
+against the player and Steven's Metang, with Battle Status after each round. Every turn asserts one
+icon per item that left its holder, never two at once, each with at least 20 inked words and four
+colours, and the sprite sheets, OBJ tiles, palette tags, sprites, affine matrices and heap the turn
+found (compared on turns where the rain and the fainted count did not change, since the weather icon
+and a fainted Pokemon's sprites come and go with them). Wild foes' Knock Off and Thief take nothing
+from the player (`B_TRAINERS_KNOCK_OFF_ITEMS` lets only trainers), so no icon shows; the trainers'
+do. No defect found: **249/249** on `74849422a4`. The test ROM's new check in `CreateSpriteAt`
+(`src/sprite.c`) is compiled only with `TESTING` (`-DTESTING=$(TEST)`), so it cannot fire in the
+shipped ROM.

@@ -1804,7 +1804,8 @@ return function(F, S)
     -- Arrow warps fire when pushed in their arrow's direction; doors in walls when pushed into.
     local x, y = F.pos()
     if x == ex.x and y == ex.y then
-      if N.pushWarp() then N.settle(opts); waitStill(60); return true end
+      -- A ladder or step-on warp we arrived on does not fire again until we step off it.
+      if N.pushWarp() or N.reenterWarp() then N.settle(opts); waitStill(60); return true end
     else
       for d = 1, 4 do
         if x + DX[d] == ex.x and y + DY[d] == ex.y then

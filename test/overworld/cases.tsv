@@ -441,3 +441,4 @@ SeaCottageCellSeparator	lua/SeaCottageCellSeparator.lua	fresh	0	required
 OldSaveNewWalls	lua/OldSaveNewWalls.lua	fresh	0	required
 DunsparceTunnelVein	lua/DunsparceTunnelVein.lua	fresh	0	required
 RelearnerCategorySwitch	lua/RelearnerCategorySwitch.lua	fresh	0	required
+BattleKoEdgeStress	lua/BattleKoEdgeStress.lua	fresh	0	required

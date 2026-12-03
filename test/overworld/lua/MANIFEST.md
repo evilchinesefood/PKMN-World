@@ -6295,3 +6295,41 @@ A B pressed within about six frames of a switch is dropped while the new list bu
 relearner's own lag, not a lost input. No defect found: **83/83** on `f58a0f59`.
 `PW_RCS_SEED=<n>` reseeds the mash (default 9431), `PW_RCS_FRAMES=<n>` sets its length.
 
+
+### `BattleKoEdgeStress.lua`
+
+Stress pass 14, the eighth part of `BattleUiStress.lua` (`PW_BUI_PART = 8`, same file and helpers):
+knockouts with no damage step of their own, the two moves that stand on an exact HP threshold, and
+Roxanne's line for the player's last Pokémon played after five different ways for the Pokémon before
+it to go down. The opposing HP percentage is on for the battle scenarios. No defect found; it is
+coverage over what pass 13's `hpsync` and `bosssub` left unplayed.
+
+`koedge` (wild single, a level 100 Blissey against a Snorlax): the player's own Destiny Bond, set and
+cashed in on one turn, takes a full-HP foe down with no damage step, and every frame its box is up at
+0 HP must show neither the bar nor the percentage it had; Endeavor from either side sets the target's
+HP to the user's and both boxes must match what a Battle Status round trip redraws; Counter and Mirror
+Coat knock the foe out with twice the damage they took, measured on one turn and cashed on the next
+against four fifths of it. Belly Drum needs more than half its HP and Substitute more than a quarter:
+on the threshold itself both fail, say so, and leave the HP, the bar and the HP numbers untouched; one
+point above it both work, leave the user on 1 HP, and Substitute puts the doll up. The message naming
+a two-word move is shot while it is on screen, because a substituted name carries a non-breaking space
+(`CHAR_NBSP`, `src/battle_message.c`) that has to draw as an ordinary space.
+
+`kodouble` plays the player's own Memento and Explosion in the tag battle beside Steven, with Start
+pressed so both opposing percentages are up: four boxes, two of them the doubles layout, and every one
+still standing must read its real HP after the turn. The player's reserve is taken off the board before
+the Explosion so the battle ends on it.
+
+`kodraw` sends both sides down on the same move: Explosion, Self-Destruct, and Double-Edge recoil with
+both on 1 HP, in a wild single the player enters with one Pokémon. Each is a draw (`gBattleOutcome == 3`),
+both boxes must drain, and the field may never come back with a party that cannot battle. `kodraw boss`
+does the same to Roxanne's last Pokémon: a draw counts as a defeat, so the leader may not be marked
+beaten and the gym may not be marked cleared.
+
+`slide8` plays Roxanne's "Your last Pokémon?" line (#985) after the Pokémon before it went down five
+ways: her attack, her attack into the player's Rough Skin, the player's own Double-Edge recoil, poison
+at the end of the turn, and the player's own Life Orb. The line must show once, her Pokémon's sprite tiles must be the same after her picture
+slid through them (#1056), and `gBattleScripting.battler`, which the restore reads, must be the foe
+that slid in. Roxanne is still the only trainer in the three regions with any slide line at all
+(`sTrainerSlides`, `src/trainer_slide.c`), so there is no second trainer to play.
+Knobs: `PW_BUI_SEED=<n>`, `PW_BUI_ONLY=<text>` (`koedge`, `kodouble`, `kodraw`, `slide8`).

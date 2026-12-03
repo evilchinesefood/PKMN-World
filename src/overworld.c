@@ -2523,6 +2523,23 @@ static bool32 RefreshSavedIcePath(void)
     return FALSE;
 }
 
+// Local ids start at 1 and a map load zeroes the slots it does not fill, so a zeroed slot inside
+// this ROM's object table means the save was made here before objects were appended to the map.
+// TrySpawnObjectEvents() would spawn that empty template at the map origin. Re-enter the saved
+// position once so the templates and the hide flags ON_TRANSITION sets for them are this ROM's.
+static bool32 SavedMapPredatesAppendedObjects(void)
+{
+    if (gMapHeader.mapLayoutId == LAYOUT_BATTLE_FRONTIER_BATTLE_PYRAMID_FLOOR || InTrainerHill())
+        return FALSE;
+
+    for (u32 i = 0; i < gMapHeader.events->objectEventCount && i < OBJECT_EVENT_TEMPLATES_COUNT; i++)
+    {
+        if (gSaveBlock1Ptr->objectEventTemplates[i].localId == 0)
+            return TRUE;
+    }
+    return FALSE;
+}
+
 void CB2_ContinueSavedGame(void)
 {
     u8 trainerHillMapId;
@@ -2584,7 +2601,7 @@ void CB2_ContinueSavedGame(void)
         TryPutTodaysRivalTrainerOnAir();
         SetMainCallback2(CB2_LoadMap);
     }
-    else if (SavedCinnabarBerthNeedsReload() || RefreshSavedIcePath())
+    else if (SavedCinnabarBerthNeedsReload() || RefreshSavedIcePath() || SavedMapPredatesAppendedObjects())
     {
         ResetInitialPlayerAvatarState();
         TryPutTodaysRivalTrainerOnAir();

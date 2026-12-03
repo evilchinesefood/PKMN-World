@@ -220,7 +220,7 @@ is clean; keep it that way.
 | [`OldSaveAppendedObjects.lua`](#oldsaveappendedobjectslua) | fresh new game | A save made in a house before an object was appended to it resumes with no second player sprite at the map origin, and the new object is shown or hidden as on a fresh visit. |
 | [`OldSaveAddedObjects.lua`](#oldsaveaddedobjectslua) | fresh new game | A save made inside Bill's House, the Weather Institute's upper floor or Silph Co. 7F before each gained its gift Pokemon object, resumed by Continue: nothing spawns from the empty template slot, the room's objects come back as saved, and the next entry loads the full table. |
 | [`KurtBallAffinityTalk.lua`](#kurtballaffinitytalklua) | fresh new game | Kurt's line naming the types each of his seven BALLS favours: the BALL and type names per menu row, No returns to the menu with the berries kept, Yes makes five BALLS, and with no berries he names them in the plural. |
-| [`VictoryCatchStress.lua`](#victorycatchstresslua) | fresh new game | The Union Cave Lapras and its Victory Catch with real input: Yes and No, an empty Ball pocket, no room, the locked Ball pocket, a Ball before the win, a full party to the PC and swapped in, a poison faint, Explosion, Final Gambit, Perish Song, running, an evolution on the catch EXP, other weekdays and seeded mashes. |
+| [`VictoryCatchStress.lua`](#victorycatchstresslua) | fresh new game | The Union Cave Lapras and its Victory Catch with real input: Yes and No, an empty Ball pocket, no room, the locked Ball pocket, a Ball before the win, a full party to the PC and swapped in, a poison faint, Explosion, Final Gambit, Perish Song, running, an evolution on the catch EXP, the winning move's recoil and Life Orb cost paid once before the offer, other weekdays and seeded mashes. |
 | [`PichuChaseStress.lua`](#pichuchasestresslua) | fresh new game | The spiky-eared Pichu chase in Viridian Forest with real input: no Pichu before the Celebi, both hints, a save and Continue beside it, a run, a knock-out, a whiteout, a catch with a full party, and the chase again under seeded mashes. |
 | [`PichuChaseLeftovers.lua`](#pichuchaseleftoverslua) | fresh new game, or an old save | Leaving Viridian Forest in the middle of the spiky-eared Pichu chase by Escape Rope, Dig, Teleport, Fly and the Hub Pass and coming back; the hints and the battle under Instant text, Set and Shift; and saves from before the chase had its own var, split forest first and Mt. Moon first. |
 | [`IcefallLoreleiLapras.lua`](#icefallloreleilapraslua) | fresh new game | Lorelei's Lapras in the back of Icefall Cave, played through the real scene with real input: Mid and Instant text, both genders, a full party led by a Lapras, an Onix following, a loss to the grunt and the replay, a save before the trigger cut by a soft reset at the Lapras cue, a save and Continue after the scene, re-entry, a save in the pre-#970 layout, wild Pokemon let into the room, and seeded mashes. |
@@ -5499,11 +5499,22 @@ and R in the locked Ball pocket; a Ball tried before the win (refused in the Bag
 shortcut); a full party with the catch sent to a box, and swapped into the party with a typed
 nickname; a faint by poison at the end of the turn; the lead fainting first to Explosion, Final
 Gambit and Perish Song with a second Pokemon behind it, accepted and declined; running; a level-up
-and evolution on the catch EXP; four seeded mashes from the offer on; and a Saturday with no Lapras.
+and evolution on the catch EXP; the recoil of the Double-Edge that wins and the cost of a Life Orb,
+each taken once before the offer whether the Ball is thrown or not, fainting a hurt lead with a second
+Pokemon behind it (the offer still comes) and ending the battle with no offer and no Ball spent when
+it takes the only Pokemon; four seeded mashes from the offer on; and a Saturday with no Lapras.
 After every battle: no crash or freeze, control on the field, the one-battle flag clear, the party
 and PC decode with nothing duplicated or lost, the Balls spent match, and the Lapras object and its
 hide and caught flags agree with the outcome. `PW_VC_ONLY=<text>` picks cases, `PW_VC_SEED=<n>`
-reseeds the mashes, `PW_VC_TRACE=<n>` logs the driver. It found no defect: **332/332**.
+reseeds the mashes, `PW_VC_TRACE=<n>` logs the driver. It found no defect at first: **332/332**.
+
+The recoil and Life Orb cases came with #1023 and #1050. The driver reads the lead's HP on every
+frame of the battle and counts what it loses once the Lapras is down (its own move or item) apart
+from what the Lapras dealt (a level 20 Ice Shard goes first), so the cost is checked to the point:
+33% of the Lapras's HP for Double-Edge, a tenth of the holder's HP for the Life Orb. **Discrimination:**
+on `stress12/land` at `b0d2b7761d` these cases fail 16 checks, 455/471 (no recoil or Life Orb cost when the
+Ball is thrown, the Lapras caught by a lone Pokemon at 10 HP where declining draws the battle);
+fixed, **471/471**.
 
 ### `PichuChaseStress.lua`
 

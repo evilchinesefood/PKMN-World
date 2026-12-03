@@ -471,13 +471,32 @@ bool8 IsRoamerAt(u32 roamerIndex, u8 mapGroup, u8 mapNum)
 
 static EWRAM_DATA u16 sRoamerArrivalCueSpecies = SPECIES_NONE;
 
+// sRoamerLocation is not saved, so it reads map 0/0 (Petalburg City) after a continue until the roamer next moves.
+static bool32 IsMapInRoamerLocations(u32 roamerIndex, u8 mapGroup, u8 mapNum)
+{
+    u8 numSets;
+    const u16 (*table)[6] = GetRoamerLocations(roamerIndex, &numSets);
+    u16 mapId = (mapGroup << 8) | mapNum;
+
+    for (u32 set = 0; set < numSets; set++)
+    {
+        for (u32 i = 0; i < NUM_LOCATIONS_PER_SET; i++)
+        {
+            if (table[set][i] == mapId)
+                return TRUE;
+        }
+    }
+    return FALSE;
+}
+
 // Call after the roamers have moved for a map load. Reads their locations only.
 void QueueRoamerArrivalCue(void)
 {
     sRoamerArrivalCueSpecies = SPECIES_NONE;
     for (u32 i = 0; i < ROAMER_COUNT; i++)
     {
-        if (IsRoamerAt(i, gSaveBlock1Ptr->location.mapGroup, gSaveBlock1Ptr->location.mapNum))
+        if (IsRoamerAt(i, gSaveBlock1Ptr->location.mapGroup, gSaveBlock1Ptr->location.mapNum)
+         && IsMapInRoamerLocations(i, gSaveBlock1Ptr->location.mapGroup, gSaveBlock1Ptr->location.mapNum))
         {
             sRoamerArrivalCueSpecies = ROAMER(i)->species;
             return;

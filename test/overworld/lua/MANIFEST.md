@@ -202,6 +202,7 @@ is clean; keep it that way.
 | [`HofKantoFrames.lua`](#hofkantoframeslua) | fresh new game | The Kanto Hall of Fame trainer panel with all 20 Options frame types (three under a mash): the frame tiles and palette 14 in VRAM are that frame's ROM art, the panel uses them with its text on palette 15; then the Viridian PC's Hall of Fame viewer. |
 | [`BagPartyStates.lua`](#bagpartystateslua) | fresh new game | The SwSh Bag's party slot art with a held item, a fainted Pokemon, an Egg, poison, paralysis and sleep at three and six members, through Potion > Use and Give target walks: every slot's BG2 pixels and palettes read back exact. |
 | [`DexNavFogGrass.lua`](#dexnavfoggrasslua) | fresh new game | DexNav's shaking grass under clear weather, horizontal fog and diagonal fog, by day and by night: the drawn 16x16 target cell's mean colour stays within 20 of the same cell with the sprite hidden (#739). |
+| [`LiveSignsStress.lua`](#livesignsstresslua) | fresh new game | The Safari trail boards of Hoenn, Kanto and Johto against the live step counter in sessions entered through the gates, all 11 Hoenn Pokeblock feeders loaded from the case, the Berry Forest and Mt. Moon harvest marks across regrowth and pickup, the Goldenrod salon notice across dusk, midnight and morning, and the Shoal Cave expert at each tide change. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -5141,3 +5142,21 @@ diagonal fog by day 104 and night 42 (an unfogged dark tile); with the fix the w
 ### `BoxRibbonTitles.lua`
 
 Opens the Viridian, Violet, and Oldale Pokémon Center PCs and uses Withdraw → Summary to clear and equip a boxed Pokémon's earned Champion title. Checks the boxed record, party lead, and Hoenn PokéNav and Match Call flags in each region.
+
+### `LiveSignsStress.lua`
+
+Stress pass 12 play of the state-dependent signs and markers added in PRs #937 to #968. Setup gives
+one Pokemon, a Pokeblock case, money and a set clock, and warps to each spot; every read, pickup,
+haircut, Pokeblock and Safari step is real input. Hoenn: the Route 121 gate opens a 500-step
+session, the South board shows the live count and then 100, 10 and 1, each of the 11 feeders takes a
+block from the case and draws that block's colour, and after a reload every feeder is still drawn
+and reports its steps. Kanto and Johto: the Fuchsia and Johto gates open 600 and 500 steps, the
+Center and Central boards follow the counter, and with one step left beside the board the step
+raises time's up; paying refills in place and the board follows, declining returns to the gate with
+the session closed. Harvest: nothing is ripe on a new save; after each regrowth every ripe site in
+Berry Forest and Mt. Moon B1F is picked with A, its mark must clear at once, a second A finds
+nothing, and no mark is left on re-entry. Salon: the notice reports both brothers by day, after the
+older brother's cut, after dusk falls in the tunnel, after the younger brother's cut, after midnight
+and the next morning. Shoal Cave: the expert's advice names the tide in the room at 02, 03, 08, 09,
+15 and 21 hours. Measured **143/143**. `PW_SIGNS_ONLY=<section>` runs one of `hoenn`, `kanto`,
+`johto`, `harvest`, `salon`, `shoal`; `PW_SIGNS_ROUNDS` sets the regrowth rounds (default 4).

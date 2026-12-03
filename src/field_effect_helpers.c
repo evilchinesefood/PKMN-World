@@ -514,7 +514,10 @@ static u32 LoadShakingGrassPalette(s16 x, s16 y)
     if (gWeatherPtr->currWeather != WEATHER_FOG_HORIZONTAL && gWeatherPtr->currWeather != WEATHER_FOG_DIAGONAL)
         return LoadGrassFieldEffectPalette(x, y, TRUE);
     palette.tag = FLDEFF_PAL_TAG_FOGGED_GRASS;
-    paletteNum = LoadSpritePalette(&palette);
+    // Only a free slot: LoadSpritePalette would remove wild Pokemon from the route to make one.
+    paletteNum = IndexOfSpritePaletteTag(palette.tag);
+    if (paletteNum == 0xFF)
+        paletteNum = AllocSpritePalette(palette.tag);
     if (paletteNum >= 16)
         return LoadGrassFieldEffectPalette(x, y, TRUE);
     LoadPalette(palette.data, OBJ_PLTT_ID(paletteNum), PLTT_SIZE_4BPP); // green or frosty, as this tile needs
@@ -1230,6 +1233,8 @@ u32 FldEff_ShakingGrass(void)
     }
     else
     {
+        if (paletteNum < 16) // 0xFF when even the ordinary grass palette found no slot
+            FieldEffectFreePaletteIfUnused(paletteNum);
         FieldEffectActiveListRemove(FLDEFF_SHAKING_GRASS);
     }
 

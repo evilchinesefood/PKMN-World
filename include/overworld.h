@@ -138,6 +138,7 @@ void Overworld_PlaySpecialMapMusic(void);
 void Overworld_SetSavedMusic(u16 songNum);
 void Overworld_ClearSavedMusic(void);
 void Overworld_PlayBikeMusic(void);
+void Overworld_ClearSavedBikeMusic(void);
 void Overworld_PlaySurfMusic(void);
 void Overworld_ApplyRidingMusicOption(void);
 void Overworld_ChangeMusicToDefault(void);

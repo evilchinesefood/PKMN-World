@@ -53,6 +53,8 @@ WANT = [
     # BattleUiStress.lua: the sprite sheet tag table Battle Status must hand back in full, the menu's
     # own callback and input task, and the battle state its rows are read against.
     "sSpriteTileRangeTags", "BattleInfoMainCB", "Task_BattleMenuStatus_HandleInput",
+    # BattleStatusFacts.lua: the name and description of every Battle Status row (with its size below).
+    "sBattleInfoEffects",
     "gSideStatuses", "gSideTimers", "gFieldTimers", "gLastUsedItem", "gProtectSpriteTemplate",
     "gActionSelectionCursor", "gBattleAnimAttacker", "gBattleAnimTarget",
     "AnimKnockOffItem", "AnimKnockOffOpponentsItem", "AnimItemSteal", "AnimItemSteal_Step1", "AnimItemSteal_Step2", "AnimItemSteal_Step3",
@@ -66,6 +68,8 @@ WANT = [
     "sBattlerRecordSizes", "sDroppedRecordBytes",
     "gProtectStructs", "gChosenMoveByBattler",
     "gBattleTypeFlags", "gBattlersCount", "gBattleOutcome", "gBattleMons", "gBattleHistory",
+    # TimerBallLongBattle.lua reads the completed-turn counter (battleTurnCounter).
+    "gBattleResults",
     # Issue #120 playtests A/B. gDisplayedStringBattle is the expanded battle line
     # (u8[425]); CatchTutorial pokeStrs it for "old man" vs "WALLY". gNumSafariBalls
     # is the leftover-ball counter UpdateLeftNoOfBallsTextOnHealthbox prints at
@@ -152,6 +156,8 @@ WANT = [
     # struct (currentPhrase at 0x3C) where the word picker leaves the chosen words.
     "CB2_EasyChatScreen", "sEasyChatScreen",
     "gSpecialVar_Result", "gSpecialVar_0x8004",
+    # SafariFeederPair.lua asks the feeder lookup the wild nature roll uses and reads the loaded feeders.
+    "GetPokeblockFeederWithinRange", "sPokeblockFeeders",
     # VsSeekerRematch.lua / MatchCallRematch.lua: the trainer a battle was set up for, the Kanto
     # rematch states held in EWRAM (table ids >= MAX_REMATCH_ENTRIES), and the seeker's tasks.
     "gTrainerBattleParameter", "sKantoRematches", "sMatchCallState",
@@ -395,6 +401,7 @@ WANT = [
     # VoltorbFlipStress.lua: the live board, its coin counter, the board's tasks and the table menu.
     "sVoltorbFlipState", "sVflip", "Task_VoltorbFlipFadeIn", "Task_VoltorbFlipWaitForKeyPress",
     "Task_VoltorbFlipHandleQuitInput", "Task_VoltorbFlipFadeOut", "Task_HandleScrollingMultichoiceInput",
+    "sBoardConfigs",
     # MomSavingsStress.lua: the amount picker and the figure it is showing.
     "Task_AmountInput", "sAmount", "sMaxAmount", "gBattleTextBuff2",
     # PokedexRegionCursor.lua: the open Pokedex list and the National Dex grant.
@@ -405,7 +412,7 @@ WANT = [
     "gMPlay_PokemonCry", "sCurrentMapMusic",
 ]
 # name -> emitted as <name>_size, the ELF symbol size in bytes, so a suite can walk a table.
-SIZE_OF = ["sHealLocations", "gSaveblock1", "gSaveblock2", "gSaveblock3", "gPokemonStorage"]
+SIZE_OF = ["sHealLocations", "gSaveblock1", "gSaveblock2", "gSaveblock3", "gPokemonStorage", "sBattleInfoEffects"]
 # name -> exact byte size to pick among duplicates. sMessageWindowSpriteIds: the PC storage
 # screen's u8[6] (src/swsh_storage_system.c), not the party menu's u8[16].
 SIZED = {"sMenu": 12, "sMessageWindowSpriteIds": 6}

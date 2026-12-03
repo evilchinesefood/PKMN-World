@@ -118,6 +118,9 @@ memory = {
   write_u8     = function(a, v) core:write8(a, v & 0xFF) end,
   write_u16_le = function(a, v) wu16(a, v & 0xFFFF) end,
   write_u32_le = function(a, v) wu32(a, v & 0xFFFFFFFF) end,
+  -- The bus ignores writes to the cartridge. This patches the loaded ROM image (the runner's
+  -- throwaway copy), for suites that must change read-only game data to reach a branch.
+  write_rom_u8 = function(a, v) core.memory.cart0:write8(a & 0x01FFFFFF, v & 0xFF) end,
   readbyterange = function(a, n) return core:readRange(a, n) end,
 }
 

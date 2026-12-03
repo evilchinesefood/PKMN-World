@@ -277,3 +277,37 @@ SINGLE_BATTLE_TEST("Brick Break, Psychic Fangs, and Raging Bull remove screens i
         MESSAGE("The opposing team's Aurora Veil wore off!");
     }
 }
+
+SINGLE_BATTLE_TEST("Brick Break leaves no screen timer behind to wear off a second time")
+{
+    enum Move move;
+
+    PARAMETRIZE { move = MOVE_LIGHT_SCREEN; }
+    PARAMETRIZE { move = MOVE_REFLECT; }
+    PARAMETRIZE { move = MOVE_AURORA_VEIL; }
+
+    GIVEN {
+        PLAYER(SPECIES_WOBBUFFET);
+        OPPONENT(SPECIES_WOBBUFFET);
+    } WHEN {
+        TURN { MOVE(player, MOVE_SNOWSCAPE); }
+        TURN { MOVE(opponent, move); MOVE(player, MOVE_BRICK_BREAK); }
+        TURN {}
+        TURN {}
+        TURN {}
+        TURN {}
+        TURN {}
+    } SCENE {
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_BRICK_BREAK, player);
+        HP_BAR(opponent);
+        NONE_OF {
+            MESSAGE("The opposing team's Reflect wore off!");
+            MESSAGE("The opposing team's Light Screen wore off!");
+            MESSAGE("The opposing team's Aurora Veil wore off!");
+        }
+    } THEN {
+        EXPECT_EQ(gSideTimers[B_SIDE_OPPONENT].reflectTimer, 0);
+        EXPECT_EQ(gSideTimers[B_SIDE_OPPONENT].lightscreenTimer, 0);
+        EXPECT_EQ(gSideTimers[B_SIDE_OPPONENT].auroraVeilTimer, 0);
+    }
+}

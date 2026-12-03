@@ -217,12 +217,13 @@ is clean; keep it that way.
 | [`PokedexRegionCursor.lua`](#pokedexregioncursorlua) | fresh new game | The numerical Pokedex list collapses unseen runs to one row each, and the list opens on a real row after the player changes region in REGION DEX mode. |
 | [`RoamerArrivalCue.lua`](#roamerarrivalcuelua) | fresh new game | Entei and Raikou roam freely while the player crosses the Route 30 / Route 31 seam and a house door about 180 times: the "?" and cry fire exactly on the loads that leave a beast on the player's route, and never after a Continue beside Petalburg City. |
 | [`RidingMusicOption.lua`](#ridingmusicoptionlua) | fresh new game | The Ride Music option switched on the real Options screen while biking and surfing, from the Start menu and from the main menu before Continue, and Fallarbor Town's night track across nightfall, daybreak, a route seam, a door and a Continue. |
+| [`RoamerColdContinue.lua`](#roamercoldcontinuelua) | fresh new game | Entei and Raikou after six cold Continues in Petalburg City (map 0/0): both are already on a Johto route before any map change, and the pond beside the save spot gives only its own wild Pokemon. |
 | [`JohtoContactDays.lua`](#johtocontactdayslua) | fresh new game | Joey, Wade and Liz on the day the number is swapped: the first battle uses up that day's rematch, and a number swapped on a later day leaves the rematch and the Berry on offer. |
 | [`KirkShuckieReturn.lua`](#kirkshuckiereturnlua) | fresh new game | Handing Kirk's SHUCKIE back from the tile it sits on puts it at Kirk's other side, not under the player. |
 | [`OldSaveAppendedObjects.lua`](#oldsaveappendedobjectslua) | fresh new game | A save made in a house before an object was appended to it resumes with no second player sprite at the map origin, and the new object is shown or hidden as on a fresh visit. |
 | [`OldSaveAddedObjects.lua`](#oldsaveaddedobjectslua) | fresh new game | A save made inside Bill's House, the Weather Institute's upper floor or Silph Co. 7F before each gained its gift Pokemon object, resumed by Continue: nothing spawns from the empty template slot, the room's objects come back as saved, and the next entry loads the full table. |
 | [`KurtBallAffinityTalk.lua`](#kurtballaffinitytalklua) | fresh new game | Kurt's line naming the types each of his seven BALLS favours: the BALL and type names per menu row, No returns to the menu with the berries kept, Yes makes five BALLS, and with no berries he names them in the plural. |
-| [`VictoryCatchStress.lua`](#victorycatchstresslua) | fresh new game | The Union Cave Lapras and its Victory Catch with real input: Yes and No, an empty Ball pocket, no room, the locked Ball pocket, a Ball before the win, a full party to the PC and swapped in, a poison faint, Explosion, Final Gambit, Perish Song, running, an evolution on the catch EXP, other weekdays and seeded mashes. |
+| [`VictoryCatchStress.lua`](#victorycatchstresslua) | fresh new game | The Union Cave Lapras and its Victory Catch with real input: Yes and No, an empty Ball pocket, no room, the locked Ball pocket, a Ball before the win, a full party to the PC and swapped in, a poison faint, Explosion, Final Gambit, Perish Song, running, an evolution on the catch EXP, the winning move's recoil and Life Orb cost paid once before the offer, other weekdays and seeded mashes. |
 | [`PichuChaseStress.lua`](#pichuchasestresslua) | fresh new game | The spiky-eared Pichu chase in Viridian Forest with real input: no Pichu before the Celebi, both hints, a save and Continue beside it, a run, a knock-out, a whiteout, a catch with a full party, and the chase again under seeded mashes. |
 | [`PichuChaseLeftovers.lua`](#pichuchaseleftoverslua) | fresh new game, or an old save | Leaving Viridian Forest in the middle of the spiky-eared Pichu chase by Escape Rope, Dig, Teleport, Fly and the Hub Pass and coming back; the hints and the battle under Instant text, Set and Shift; and saves from before the chase had its own var, split forest first and Mt. Moon first. |
 | [`IcefallLoreleiLapras.lua`](#icefallloreleilapraslua) | fresh new game | Lorelei's Lapras in the back of Icefall Cave, played through the real scene with real input: Mid and Instant text, both genders, a full party led by a Lapras, an Onix following, a loss to the grunt and the replay, a save before the trigger cut by a soft reset at the Lapras cue, a save and Continue after the scene, re-entry, a save in the pre-#970 layout, wild Pokemon let into the room, and seeded mashes. |
@@ -234,10 +235,16 @@ is clean; keep it that way.
 | [`CaptureLines.lua`](#capturelineslua) | fresh new game | The lines a catch prints with NICKNAMES off: room in the party, a full party in every region before and after its PC owner is known, a full box, a Safari Zone catch, and one of Kurt's BALLS blocked by a trainer and dodged by the Pokemon Tower ghost. |
 | [`GiftCompanions.lua`](#giftcompanionslua) | fresh new game | Bill's Eevee, the Weather Institute Castform, the Silph Co. Lapras and the Dragon's Den Dratini standing beside their givers: there before the gift, still there when the gift is refused for lack of room, gone at once when it is given, and still gone after a save and Continue in the room and on the next visit. |
 | [`VermilionHarborRoof.lua`](#vermilionharborrooflua) | fresh new game | A surfer beside Vermilion's ferry pier cannot ride onto the Port Terminal's roof corners at (32,33) and (36,33). |
+| [`VermilionHarborOldSave.lua`](#vermilionharboroldsavelua) | fresh new game, and three saves from the parent ROM | A save made in Vermilion's harbor before the Port Terminal was built, continued: the harbor is this ROM's on the first frame, the new door works both ways, and a surfer saved where the terminal stands resumes on the pier, not under its roof. |
+| [`KirkShuckieOldSave.lua`](#kirkshuckieoldsavelua) | fresh new game, and three saves from the parent ROM | A save from before Kirk's errand told its two endings apart: no SHUCKIE stands beside Kirk while the player still owns it in the party or a PC box, and one handed back still does. |
+| [`DaisyBrushSameVisit.lua`](#daisybrushsamevisitlua) | fresh new game | DAISY's grooming brush is on her table the moment a champion of another region is handed the TOWN MAP, and stays off it without a Hall of Fame entry. |
+| [`CopycatDollShelf.lua`](#copycatdollshelflua) | fresh new game | Copycat's shelf shows the POKé DOLL as soon as the MIMIC lesson ends, stays empty when the offer is declined or the party screen is cancelled, and holds one doll after re-entry. |
+| [`SafariFeederPair.lua`](#safarifeederpairlua) | fresh new game | Two loaded Pokeblock feeders in the Hoenn Safari Zone's Northwest area, in both placement orders: the nearer feeder's block is the active one inside its five-step radius, none is outside both, and wild natures beside the second feeder follow its block. |
 | [`DecorWalk.lua`](#decorwalklua-manual) | fresh new game, or a save made on one map | Manual. Reads every sign and talks to every object on the 127 maps the map-decoration work of #870 to #982 touched, walks the 30 most-changed with seeded button noise on foot, by bike or surfing, by day or night, and resumes a save made on the parent ROM standing on one of them. |
 | [`RangeInteractMash.lua`](#rangeinteractmashlua) | fresh new game | Every sign, object and NPC whose script changed in PRs #870 to #1008 (136 listed), talked to, mashed and, for the picture windows, boards, terminals and paid talks, soft reset mid-script: control returns, no window or scope view stays open, and with everything full nothing is received or lost. |
 | [`RangeInteractMashAdded.lua`](#rangeinteractmashlua) | fresh new game | Part of `RangeInteractMash.lua`: the 54 subjects the range added, each talked to and then mashed with every button while its script holds control. |
 | [`SaveV14FirstWrite.lua`](#savev14firstwritelua) | `fixtures/v14.srm` (loaded by the suite) | A real v14 save migrates on Continue, and a power cut on every sampled frame of its first v15 write loads the v14 save or the v15 save whole, with every stored record untitled and intact. |
+| [`TimerBallLongBattle.lua`](#timerballlongbattlelua) | fresh new game | A Timer Ball thrown after 10, 49, 50, 51 and 52 real turns of a wild battle, and with the turn counter at its ceiling of 255, is the 4x Ball it should be and catches a full-HP Caterpie for certain. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -5273,6 +5280,17 @@ Each channel must agree within 20 (8-bit units). Clear weather is the control (w
 parent ROM the five fog cases fail: horizontal fog by day 27, evening 34, night 112 (the pale square),
 diagonal fog by day 104 and night 42 (an unfogged dark tile); with the fix the worst is 12.
 `PW_DFG_ONLY=<text>` picks cases.
+**Out of room (#1035):** three more cases stage a full pool for the length of one R press (free
+slots are marked used, then handed back) and run the real search. `no_sprites_fog_horizontal` and
+`no_sprites_fog_diagonal`: with all 64 sprite slots taken the search says the Pokemon could not be
+found, and the fog palette (tag 0x1018) the grass took first must be gone and the free palette count
+unchanged, three times over; with the slots back the grass shakes, wears 0x1018 and frees it when the
+search ends. Unfixed the tag stayed loaded (free palettes 9 to 8). `no_palettes_fog_horizontal`: the
+Repel is switched off until a wild Pokemon walks the route, every free palette slot is taken, and the
+search must draw its grass with the ordinary grass palette (0x1005) and its HUD icon with a loaded
+icon palette. Unfixed the grass evicted the wild Pokemon for 0x1018 and the icon found no slot. The
+HUD icon still takes a slot from a wild Pokemon when the pool is full; that is the generic allocator
+and not the grass. Whole suite **74/90** on `stress12/land` `b0d2b7761d`, **90/90** fixed.
 
 ### `BoxRibbonTitles.lua`
 
@@ -5299,6 +5317,11 @@ that was already cleared or already lost. YES then ended a cleared board as a ca
 intact. `last_then_b` and `voltorb_then_b` press A then B on consecutive frames: **372/374** unfixed,
 **370/370** fixed (a mashed talk asserts per board, so the total moves with the path). `PW_VF_SEED=<n>` reseeds the mashes, `PW_VF_ONLY=<text>` picks scenarios,
 `PW_VF_ROUNDS=<n>` sets the number of mashed talks.
+**Retry limit (#1027):** the last scenario, `retry`, patches every layout's `maxFreeTotal` to 0 in the
+loaded ROM image (`memory.write_rom_u8`, added to the shim for this), so `VoltorbFlipRetryBoardGen`
+rejects every deal, then plays a clear and a loss and puts the bytes back. The redeal loop counted to
+1000 in a `u8`, so it never ended: the screen stayed black and the board never took input. Whole suite
+**374/384** on `stress12/land` `b0d2b7761d`, **391/391** fixed.
 
 ### `MomSavingsStress.lua`
 
@@ -5362,6 +5385,28 @@ with `localTimeOffset`; nightfall and daybreak while sitting on the bike, the op
 ways across each, Route 113 and back at night on the bike and on foot, the Pokemon Center door, and
 a Continue at night must each play the day track, the night track or the cycling theme as the
 setting and clock say. No bug found: **179/179** on `4354136b20`.
+**Takeover (#1037):** `VAR_GOLDENROD_CITY_STATE` is set to 6 by script and the player walks up over
+Goldenrod City's music trigger at (33,26), which starts the Rocket takeover theme and saves it. In
+Area the theme must play through a mount, a dismount and three more rides, and end on riding out to
+Route 34; in Theme the cycling theme replaces it on mounting, and riding over the trigger puts it
+back for the rest of the ride and after it; with the state at 11 the trigger is silent and the bike
+behaves as in any city. Unfixed, every dismount cleared the saved track and the city's own music
+came back. Whole suite **244/250** on `stress12/land` `b0d2b7761d`, **250/250** fixed.
+`PW_RMO_ONLY=<bike|surf|night|takeover>` runs one part.
+
+### `RoamerColdContinue.lua`
+
+Issue #1031 expected a Johto beast on Petalburg City's ponds after a reset, because the roamers'
+current maps are not saved and an unset map reads 0/0, which is Petalburg City. Played, it cannot
+happen: `CB2_ContinueSavedGame` runs `UpdateMiscOverworldStates`, which moves every active roamer to
+the first map of one of its location sets before the player has control. `InitJohtoBeastRoamers`
+releases Entei and Raikou (setup), the game is saved below the pond at (22,9), and after each of six
+soft resets and Continues both roamer maps are read at once: active, not 0/0, and in a Johto route
+group every time. The player then Surfs the pond until four wild Pokemon are met (about 1,300 steps):
+all Marill, no roamer battle, and no beast walking the pond as an overworld Pokemon. `PW_RCC_UNSET=1`
+is the control: it zeroes both roamer maps before the surf, and Entei walks the pond within 45 steps,
+so the suite fails as it should. **59/59** on `stress12/land` `b0d2b7761d` and on the fixed ROM; no
+game change. `PW_RCC_CONTINUES`, `PW_RCC_STEPS` and `PW_RCC_BATTLES` size the run.
 
 ### `JohtoContactDays.lua`
 
@@ -5426,6 +5471,29 @@ Silph Scope, checks the blank foe card opens nothing, and counts visible sprites
 Battle Status and the Bag (Refs #1019: a shadow of the hidden species appeared under the ghost).
 Knobs: `PW_BUI_SEED=<n>` mash seed, `PW_BUI_ONLY=<text>` scenario filter, `PW_BUI_CYCLES=<n>`.
 The held item icon and the boss line for the last Pokémon are in `BattleItemBossStress.lua`.
+
+### `BattleStatusFacts.lua`
+
+The third part of `BattleUiStress.lua` (`PW_BUI_PART = 3`): what Battle Status says against what the
+battle does. Each state is built with real moves from both sides, the card is opened with L and A, and
+the suite counts the rows the effects list drew and sums the pixels of the description box.
+`brick` puts Reflect and Light Screen on the player's side with Light Clay, lets the foe's Brick Break
+break them and checks both rows leave at once (Refs #1024: the player's rows stayed until the old turn
+count ran out), then plays seven more turns and fails on a second "wore off" line (Refs #1049), and
+repeats the break on the foe's side and with Aurora Veil. `sub` checks an intact Substitute is one
+row on its owner's card only, leaves when the foe breaks it or the owner switches out, shows on the
+foe's card for the foe's own, and is one row among four cards in a double battle (Refs #1028: no row).
+`cloud` sets rain, brings Rayquaza in with Baton Pass and checks the rain keeps its row while the
+description changes, on the foe's card too, and changes back when Rayquaza leaves; meets wild Golduck
+until one has Cloud Nine; and does the same across all four cards of a double battle (Refs #1030: the
+row promised the Water boost). `toxic` badly poisons the foe with Toxic (a row), cures it with the
+foe's Refresh (no row), poisons it with Poison Powder (no row), and repeats on the player's side
+(Refs #1034: both kinds looked the same). `facts` measures Thunderbolt and Flamethrower with and
+without Mud Sport and Water Sport, and the Salt Cure loss of a Normal and a Water type at the end of
+a turn, and compares them with the row text read from the ROM (Refs #1041: "halved" for a third,
+1/16 and 1/8 for 1/8 and 1/4). `sub` and `toxic` also mash the screen open and shut six times with the new
+row up and compare sprites, sheets, palettes, heap and music.
+Knob: `PW_BUI_ONLY=<text>` scenario filter (`brick`, `sub`, `cloud`, `toxic`, `facts`).
 
 ### `BattleItemBossStress.lua`
 
@@ -5506,11 +5574,22 @@ and R in the locked Ball pocket; a Ball tried before the win (refused in the Bag
 shortcut); a full party with the catch sent to a box, and swapped into the party with a typed
 nickname; a faint by poison at the end of the turn; the lead fainting first to Explosion, Final
 Gambit and Perish Song with a second Pokemon behind it, accepted and declined; running; a level-up
-and evolution on the catch EXP; four seeded mashes from the offer on; and a Saturday with no Lapras.
+and evolution on the catch EXP; the recoil of the Double-Edge that wins and the cost of a Life Orb,
+each taken once before the offer whether the Ball is thrown or not, fainting a hurt lead with a second
+Pokemon behind it (the offer still comes) and ending the battle with no offer and no Ball spent when
+it takes the only Pokemon; four seeded mashes from the offer on; and a Saturday with no Lapras.
 After every battle: no crash or freeze, control on the field, the one-battle flag clear, the party
 and PC decode with nothing duplicated or lost, the Balls spent match, and the Lapras object and its
 hide and caught flags agree with the outcome. `PW_VC_ONLY=<text>` picks cases, `PW_VC_SEED=<n>`
-reseeds the mashes, `PW_VC_TRACE=<n>` logs the driver. It found no defect: **332/332**.
+reseeds the mashes, `PW_VC_TRACE=<n>` logs the driver. It found no defect at first: **332/332**.
+
+The recoil and Life Orb cases came with #1023 and #1050. The driver reads the lead's HP on every
+frame of the battle and counts what it loses once the Lapras is down (its own move or item) apart
+from what the Lapras dealt (a level 20 Ice Shard goes first), so the cost is checked to the point:
+33% of the Lapras's HP for Double-Edge, a tenth of the holder's HP for the Life Orb. **Discrimination:**
+on `stress12/land` at `b0d2b7761d` these cases fail 16 checks, 455/471 (no recoil or Life Orb cost when the
+Ball is thrown, the Lapras caught by a lone Pokemon at 10 HP where declining draws the battle);
+fixed, **471/471**.
 
 ### `PichuChaseStress.lua`
 
@@ -5681,6 +5760,82 @@ onto (32,32) and holds Down, then repeats to the east from (36,32). The player m
 must still float on ocean water. Against the parent ROM both sides fail: the surfer moves onto the roof
 corner, a passable land cell at the water's elevation (10/14). The debug warp spinner cannot reach
 Vermilion's warp 10, so the suite enters through the terminal (map 43/2, warp 0) and walks Up.
+
+### `VermilionHarborOldSave.lua`
+
+Vermilion's harbor changed in #870 and #871: the harbor office door at (26,29) became boardwalk, the
+Port Terminal was built on the water south of the pier with its door at (34,32), and the city gained
+an eleventh object (#1025, #1051). Three cases, each first with a save the suite makes itself (the
+eleventh object removed with `removeobject`, its template zeroed and the parent ROM's two door
+blocks written into the saved view) and then with a real save from the parent ROM `8024639d41`
+(MD5 `decd404b55899b5d607875dbecac8ded`): `fixtures/v14_vermilion_office.srm` saved at (26,30) below
+the office door, `v14_vermilion_door.srm` at (34,30) and `v14_vermilion_surf.srm` afloat at (34,35),
+each a new game warped to the tile and saved from the Start menu. After Continue both door blocks
+must be this ROM's, no object may come from an empty template, the office tile is walked over with
+no warp, walking down from (34,30) enters the terminal and walking back out lands on (34,32), and
+the surfer must stand on an open tile with an open neighbour and walk away.
+
+On `stress12/land` before the fix **69/73**: both surf cases resume at (34,35) under the roof with
+every side blocked. **73/73** with the fix (the surfer resumes on foot at (34,31)). A build without
+the reload for a grown object table (`SavedMapPredatesAppendedObjects`) scores 59/73: the old door
+block `069E` is back at (26,29), (34,32) is water `112B` and the terminal cannot be entered, which
+is #1025 as filed. `PW_CASE=<office|door|surf>` runs one case.
+
+### `KirkShuckieOldSave.lua`
+
+Before #972 Kirk's errand var ended at 3 for both endings, and his house had no SHUCKIE object. Now
+3 means handed back and shows SHUCKIE beside him, so a save whose player kept SHUCKIE showed a
+second one (#1040). The house's entry script now asks whether the player owns Kirk's own SHUCKIE
+(species, name and Kirk's trainer id, in the party or any PC box) and records the keep ending.
+
+Fresh run, real input for the loan (YES, B on the nickname) and the return (YES): a real hand-back
+shows SHUCKIE on re-entry; then SHUCKIE is borrowed again and the var set to 3 with SHUCKIE still
+owned, in the party and then moved to a PC box (both setup), and re-entry must show no SHUCKIE, read
+the errand as kept and get Kirk's closing line. Then three saves from the parent ROM `8024639d41`
+are continued inside the house and checked on the first frame and after re-entry:
+`fixtures/v14_kirk_kept.srm` (the errand played with real input, friendship raised to 255 before
+the return so Kirk lets the player keep SHUCKIE), `v14_kirk_kept_pc.srm` (the same, SHUCKIE then
+moved to the first box slot) and `v14_kirk_returned.srm` (handed back). **58/70** on the unfixed ROM
+(a SHUCKIE at (3,4) in all six kept checks), **70/70** with the fix. Not covered: a kept SHUCKIE left
+at a Day Care.
+
+### `DaisyBrushSameVisit.lua`
+
+The brush on DAISY's table is drawn by the map's load script once the TOWN MAP is handed over and
+the player has a Hall of Fame entry, and its sign answers on the same two conditions (#1039). A
+champion of another region can take the map with the entry already earned. Real input for every
+talk, the two steps to the table and every read. Round 1, no Hall of Fame entry: the hand-over
+leaves the table bare, the field tilemaps unchanged and the sign silent. Round 2, with the entry and
+the hand-over pending again (setup): bare and silent before the hand-over; after it the brush block
+is on (7,4), the field tilemaps in VRAM changed, the sign reads as the grooming brush, and the brush
+is still there after re-entry. **21/23** on the unfixed ROM (the sign answers over a bare table),
+**23/23** with the fix. A full Bag cannot refuse the hand-over: the Key Items pocket has 99 slots
+and the game has 99 key items.
+
+### `CopycatDollShelf.lua`
+
+Copycat's room hides the gifted doll's shelf object on entry until the gift flag is set (#921), so
+the lesson has to put the doll out itself (#1032). With a PIKACHU and one POKé DOLL the suite talks
+to Copycat three times with real input: B on her offer, A then B in the party screen, then A all
+the way. After each it compares the Bag, the gift flag, MIMIC in the move list and the shelf object;
+then it walks to the tile below the shelf and reads it, leaves, re-enters and counts the doll again.
+**29/31** on the unfixed ROM (no object after the lesson, and the tile below the shelf reads the
+wall picture), **31/31** with the fix.
+
+### `SafariFeederPair.lua`
+
+The wild nature roll asks `GetPokeblockFeederWithinRange` for a loaded feeder within five steps. It
+measured the second feeder from the first one's distance, so with two feeders loaded on one map the
+later slot was never found unless the player also stood near the first (#1026). The suite enters
+through the Route 121 gate, fills the case with pure spicy and pure dry blocks in turn (setup) and
+loads the Northwest feeders at (33,15) and (31,29) from the case with real input, north first. At
+eight tiles (one and five steps from each feeder, six steps from each, far from both) it calls the
+game's own lookup and compares the active block's colour with the nearby feeder's. It then walks the
+grass two steps from the south feeder, runs from 12 wild Pokemon and reads their natures, loading
+both feeders again whenever they run down. Both feeders are then walked down and loaded south
+first, and the eight tiles are asked again. **19/25** on the unfixed ROM (no active block near
+whichever feeder was loaded second; 3 of 12 natures like the dry block), **25/25** with the fix
+(11 of 12). `PW_FEEDER_MEETS=<n>` sets the sample size.
 
 ### `DecorWalk.lua` (manual)
 
@@ -5854,3 +6009,22 @@ more and loads that save clean. `PW_V14_STEP`, `PW_V14_FROM` and `PW_V14_TO` pic
 **255/255** on `4354136b20` (52 cuts: 51 kept the v14 save, the cut after the write kept the v15
 one). A mutant ROM whose migration skips the PC boxes fails every record check ("box 7 slot 18
 title 15"), 20/27 over three cuts. No defect found.
+
+### `TimerBallLongBattle.lua`
+
+The Timer Ball's multiplier (1 + 0.3 per completed turn, capped at 4x) was built in a 16-bit field
+before the cap, so at 50 completed turns `4096 + 50 * 1229 = 65546` wrapped to 10/4096 and the Ball
+all but stopped working; 51 and 52 turns gave 0.3x and 0.6x (#1036). Each case is a real wild battle
+against a level 14 Caterpie (catch rate 255; 95 PP between Tackle, String Shot and Bug Bite, so it
+never has to Struggle; too high a level for the low-level bonus) with a level 100 Snorlax that only
+knows Celebrate (no Pressure, which would halve that PP). The suite picks Celebrate on the move menu
+until the game's own turn counter reads the wanted number, then opens the Bag, goes to the Ball
+pocket and throws the one Timer Ball. At full HP a 4x Ball on catch rate 255 has odds of 340, a
+certain catch, so every case must end caught: 10 turns (where the cap is first reached), 49 (the last
+count before the wrap), 50, 51 and 52. A last case plays one real turn, writes 255 to the counter
+(its ceiling; no wild Pokemon has the PP for 255 real turns) and throws. Each case also checks the
+counter rose by one for each turn the suite played, that the Caterpie was at full HP and that the
+Ball was spent. `PW_TB_ONLY=<n>` runs one turn count, `PW_TB_TRACE=<n>` logs the driver.
+
+**Discrimination:** on `stress12/land` at `b0d2b7761d` the Caterpie breaks free at 50, 51 and 52
+turns, 39/42; fixed, **42/42**.

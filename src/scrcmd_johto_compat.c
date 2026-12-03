@@ -238,6 +238,40 @@ void ScrCmd_removenamedmon_Compat(struct ScriptContext *ctx)
     gSpecialVar_Result = REMOVE_NAMED_MON_REMOVED;
 }
 
+static bool32 IsKirksShuckie(struct BoxPokemon *boxMon)
+{
+    u8 nickname[POKEMON_NAME_LENGTH + 1];
+
+    if (GetBoxMonData(boxMon, MON_DATA_SPECIES) != SPECIES_SHUCKLE
+     || GetBoxMonData(boxMon, MON_DATA_OT_ID) != SHUCKIE_OT_ID)
+        return FALSE;
+    GetBoxMonData(boxMon, MON_DATA_NICKNAME, nickname);
+    return StringCompare(nickname, sShuckieNickname) == 0;
+}
+
+// Whether Kirk's own SHUCKIE (the one removenamedmon 2 takes back) is in the party or a PC box.
+// A hand-back removes it, so owning it with the errand closed means Kirk let the player keep it.
+void Script_CheckPlayerOwnsShuckie(struct ScriptContext *ctx)
+{
+    u32 i, j;
+
+    gSpecialVar_Result = TRUE;
+    for (i = 0; i < PARTY_SIZE; i++)
+    {
+        if (IsKirksShuckie(&gParties[B_TRAINER_PLAYER][i].box))
+            return;
+    }
+    for (i = 0; i < TOTAL_BOXES_COUNT; i++)
+    {
+        for (j = 0; j < IN_BOX_COUNT; j++)
+        {
+            if (IsKirksShuckie(GetBoxedMonPtr(i, j)))
+                return;
+        }
+    }
+    gSpecialVar_Result = FALSE;
+}
+
 // HnS `giveoddegg <1..7>` (Route 34 Day-Care): the Odd Egg, which hatches into a baby
 // (Pichu/Cleffa/Igglybuff/Tyrogue/Smoochum/Elekid/Magby) knowing Dizzy Punch. The species
 // index is chosen by the caller. Built on the expansion CreateEgg helper. v1 uses the engine's

@@ -3347,6 +3347,9 @@ void SetMoveEffect(enum BattlerId battlerAtk, enum BattlerId effectBattler, enum
                     gBattleCommunication[MULTISTRING_CHOOSER] |= 1 << 2;
 
                 gSideStatuses[i] &= ~SIDE_STATUS_SCREEN_ANY;
+                gSideTimers[i].reflectTimer = 0;
+                gSideTimers[i].lightscreenTimer = 0;
+                gSideTimers[i].auroraVeilTimer = 0;
                 gBattleScripting.animTurn = 1;
                 gBattleScripting.animTargetsHit = 1;
                 gBattleStruct->attackAnimPlayed = TRUE; // The whole brick break animation is covered by the move so don't play twice
@@ -9814,18 +9817,22 @@ static void ComputeBallData(u32 wildMonBattler, u32 playerBattler, struct BallDa
             ball->multiplier = (B_DUSK_BALL_MODIFIER >= GEN_7 ? 300 : 350);
         break;
     case BALL_TIMER:
+    {
+        // Capped before it is stored: the 16-bit field cannot hold the uncapped Gen 5 value past 49 turns.
+        u32 multiplier;
+
         if (B_TIMER_BALL_MODIFIER >= GEN_5)
         {
-            ball->multiplier = 4096 + gBattleResults.battleTurnCounter * 1229;
+            multiplier = 4096 + gBattleResults.battleTurnCounter * 1229;
             ball->divider = 4096;
         }
         else
         {
-            ball->multiplier = 100 + gBattleResults.battleTurnCounter * 10;
+            multiplier = 100 + gBattleResults.battleTurnCounter * 10;
         }
-        if (ball->multiplier > (4 * ball->divider))
-            ball->multiplier = 4 * ball->divider;
+        ball->multiplier = min(multiplier, 4u * ball->divider);
         break;
+    }
     case BALL_QUICK:
         if (gBattleResults.battleTurnCounter == 0)
             ball->multiplier = (B_QUICK_BALL_MODIFIER >= GEN_5 ? 500 : 400);

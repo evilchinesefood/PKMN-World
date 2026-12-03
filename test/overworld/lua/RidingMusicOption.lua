@@ -11,7 +11,11 @@
 --   night Fallarbor Town (the one map with a night track): the clock rolls over while the player
 --         sits on the bike, the option is switched both ways, and the town is left and re-entered
 --         at night and by day, on the bike and on foot through a door.
+--   takeover Goldenrod City while Team Rocket holds it (#1037): the music trigger starts the
+--         takeover theme, and in Area the bike keeps it through a mount and a dismount. Riding
+--         out to Route 34 ends it. After the story the city plays its own track on and off the bike.
 --
+-- PW_RMO_ONLY=<bike|surf|night|takeover> runs one part.
 -- Run: test/overworld/mgba-run.sh test/overworld/lua/RidingMusicOption.lua pokemonworld.gba
 
 local here = (debug.getinfo(1, "S").source:sub(2)):match("^(.*[/\\])") or ""
@@ -21,6 +25,10 @@ local F = require("lib").new(S, "RidingMusicOption")
 
 local ROUTE102, PETALBURG = { 0, 17 }, { 0, 0 }
 local FALLARBOR, ROUTE113 = { 0, 13 }, { 0, 28 }
+local GOLDENROD, ROUTE34 = { 83, 0 }, { 80, 2 }
+local VAR_GOLDENROD_CITY_STATE = 0xA080 + 0x03
+local ONLY = os.getenv("PW_RMO_ONLY")
+local function wanted(part) return not ONLY or ONLY == part end
 local SPECIES_JOLTEON, MOVE_NUZZLE = 135, 609
 local SPECIES_LAPRAS, MOVE_SURF = 131, 57
 local ITEM_MACH_BIKE, ITEM_SURF_TOOL = 707, 876
@@ -36,7 +44,8 @@ local SENTINEL = 0xFFFF
 local DAY_HOUR, NIGHT_HOUR = 12, 22
 
 local MUS = { CYCLING = 403, SURF = 365, PETALBURG = 362, ROUTE101 = 359, FALLARBOR = 437, RG_MT_MOON = 500,
-              ROUTE113 = 418, POKE_CENTER = 400 }
+              ROUTE113 = 418, POKE_CENTER = 400, HG_GOLDENROD = 624, HG_ROCKET_TAKEOVER = 641, HG_ROUTE34 = 645,
+              HG_CYCLING = 669 }
 local NAMES = { [0] = "none" }
 for k, v in pairs(MUS) do NAMES[v] = k end
 local function musName(id) return (NAMES[id] or "song") .. "(" .. tostring(id) .. ")" end
@@ -267,6 +276,7 @@ F.run(function()
   F.check("setup: Theme is the new-game default", not areaOption())
   setClock(DAY_HOUR)
 
+  if wanted("bike") then
   -- ---- bike -------------------------------------------------------------------------------
   F.L("== bike ==")
   F.check("bike: on Route 102", scriptWarp(ROUTE102, 3, 9), where())
@@ -318,6 +328,9 @@ F.run(function()
     expect("bike: Theme on foot plays the route", MUS.ROUTE101, 0)
   end
 
+  end
+
+  if wanted("surf") then
   -- ---- surf -------------------------------------------------------------------------------
   F.L("== surf ==")
   setFromField("surf: Area before Surf", true)
@@ -354,6 +367,9 @@ F.run(function()
     F.shot("surf_refused")
   end
 
+  end
+
+  if wanted("night") then
   -- ---- Fallarbor night track ----------------------------------------------------------------
   F.L("== night ==")
   setFromField("night: Area before Fallarbor", true)
@@ -402,6 +418,85 @@ F.run(function()
   softReset()
   continueGame("night", FALLARBOR)
   expect("night: Continue at night", MUS.RG_MT_MOON, 0)
+  end
+
+  if wanted("takeover") then
+  -- ---- Goldenrod City under Team Rocket (#1037) -----------------------------------------------
+  -- The city state is set up; the music comes from the city's own trigger row at y = 26, walked over.
+  F.L("== takeover ==")
+  setClock(DAY_HOUR)
+  local function setCityState(v)
+    local b = { 0x16 }; le16(b, VAR_GOLDENROD_CITY_STATE); le16(b, v); b[#b + 1] = 0x02
+    runScript(b)
+  end
+  local function overTrigger() return hold("Up", function() local _, y = F.pos(); return mapIs(GOLDENROD) and y <= 24 end) end
+  if not areaOption() then setFromField("takeover: Area before Goldenrod", true) end
+  setCityState(6)
+  F.check("takeover: below the music trigger in Goldenrod City", scriptWarp(GOLDENROD, 33, 29), where())
+  expect("takeover: the city's own track before the trigger", MUS.HG_GOLDENROD, 0)
+  F.check("takeover: walked over the trigger", overTrigger(), where())
+  expect("takeover: the trigger starts the takeover theme", MUS.HG_ROCKET_TAKEOVER, MUS.HG_ROCKET_TAKEOVER)
+  toggleBike()
+  F.check("takeover: mounted in Area", onBike(), where())
+  expect("takeover: Area, mounted", MUS.HG_ROCKET_TAKEOVER, MUS.HG_ROCKET_TAKEOVER)
+  toggleBike()
+  F.check("takeover: dismounted in Area", not onBike(), where())
+  expect("takeover: Area, dismounted", MUS.HG_ROCKET_TAKEOVER, MUS.HG_ROCKET_TAKEOVER)
+  F.shot("takeover_dismounted")
+  for n = 1, 3 do
+    toggleBike(); toggleBike()
+  end
+  F.check("takeover: on foot after three more rides", not onBike(), where())
+  expect("takeover: Area, after three more rides", MUS.HG_ROCKET_TAKEOVER, MUS.HG_ROCKET_TAKEOVER)
+  -- Leaving the city ends the theme (#204), on the bike as on foot.
+  toggleBike()
+  F.check("takeover: rode out to Route 34", hold("Down", function() local _, y = F.pos(); return mapIs(ROUTE34) and y >= 2 end, 2400), where())
+  expect("takeover: Area, Route 34 on the bike", MUS.HG_ROUTE34, 0)
+  toggleBike()
+  F.check("takeover: dismounted on Route 34", not onBike(), where())
+  expect("takeover: Route 34 on foot", MUS.HG_ROUTE34, 0)
+
+  -- Theme: the cycling theme replaces the takeover theme, as it replaces any other saved track.
+  setFromField("takeover: Area to Theme", false)
+  F.check("takeover: below the trigger again", scriptWarp(GOLDENROD, 33, 29), where())
+  F.check("takeover: walked over the trigger in Theme", overTrigger(), where())
+  expect("takeover: Theme, on foot past the trigger", MUS.HG_ROCKET_TAKEOVER, MUS.HG_ROCKET_TAKEOVER)
+  toggleBike()
+  F.check("takeover: mounted in Theme", onBike(), where())
+  expect("takeover: Theme, mounted", MUS.HG_CYCLING, MUS.HG_CYCLING)
+  toggleBike()
+  F.check("takeover: dismounted in Theme", not onBike(), where())
+  expect("takeover: Theme, dismounted", MUS.HG_GOLDENROD, 0)
+  -- Riding over the trigger in Theme: the script's track takes over from the cycling theme and
+  -- outlives the ride.
+  F.check("takeover: below the trigger a third time", scriptWarp(GOLDENROD, 33, 29), where())
+  toggleBike()
+  F.check("takeover: mounted below the trigger in Theme", onBike(), where())
+  expect("takeover: Theme, mounted below the trigger", MUS.HG_CYCLING, MUS.HG_CYCLING)
+  F.check("takeover: rode over the trigger in Theme", overTrigger(), where())
+  expect("takeover: Theme, rode over the trigger", MUS.HG_ROCKET_TAKEOVER, MUS.HG_ROCKET_TAKEOVER)
+  toggleBike()
+  F.check("takeover: dismounted past the trigger in Theme", not onBike(), where())
+  expect("takeover: Theme, dismounted after riding over the trigger", MUS.HG_ROCKET_TAKEOVER, MUS.HG_ROCKET_TAKEOVER)
+
+  -- The story is over: the trigger is silent and the bike behaves as in any other city.
+  setCityState(11)
+  F.check("takeover: Goldenrod City after the story", scriptWarp(GOLDENROD, 33, 29), where())
+  F.check("takeover: walked over the silent trigger", overTrigger(), where())
+  expect("takeover: after the story, on foot", MUS.HG_GOLDENROD, 0)
+  toggleBike()
+  expect("takeover: after the story, Theme, mounted", MUS.HG_CYCLING, MUS.HG_CYCLING)
+  toggleBike()
+  expect("takeover: after the story, Theme, dismounted", MUS.HG_GOLDENROD, 0)
+  setFromField("takeover: Theme to Area after the story", true)
+  toggleBike()
+  F.check("takeover: mounted after the story", onBike(), where())
+  expect("takeover: after the story, Area, mounted", MUS.HG_GOLDENROD, 0)
+  toggleBike()
+  F.check("takeover: dismounted after the story", not onBike(), where())
+  expect("takeover: after the story, Area, dismounted", MUS.HG_GOLDENROD, 0)
+  F.check("takeover: the field is walkable", F.step("Up") or F.step("Down") or F.step("Left") or F.step("Right"), where())
+  end
 
   F.check("no crash screen", not F.reportCrash("end"))
   F.finish()

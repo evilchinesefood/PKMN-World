@@ -12,6 +12,8 @@
 -- product; every memo mark on every card, erased again, then flipped through; a win one coin under
 -- the cap (trimmed to 1 and announced as 1); a full case (the table refuses); B pressed on the frame
 -- after the last multiplier; and seeded mashes of every key from the first message to the last.
+-- The last scenario makes the board check reject every deal (#1027), by patching the layouts' free
+-- multiplier limit to 0 in the loaded ROM: the table must still deal a board after its retry limit.
 -- After every exit the field must be walkable with no window, sprite or heap block left behind.
 --
 -- PW_VF_SEED=<n> reseeds the mashes, PW_VF_ONLY=<text> runs matching scenarios, PW_VF_ROUNDS=<n>
@@ -645,6 +647,34 @@ F.run(function()
       F.check(tag .. ": coins never fall and never pass the cap", okMono and coins() <= MAX_COINS and coins() >= start,
         "coins seen " .. table.concat(session.coinsSeen, ","))
     end
+  end
+
+  -- Every deal is rejected: VoltorbFlipRetryBoardGen turns a board down when its free multipliers
+  -- reach maxFreeTotal, and 0 is always reached. The retry loop must stop at its limit and keep the
+  -- last deal. This runs last because the ROM image stays patched until it is put back.
+  if wanted("retry") then
+    local CONFIG_SIZE, MAX_FREE_TOTAL, N_CONFIGS = 8, 4, 8 * 10 -- five bytes, padded to 8 under -mabi=apcs-gnu
+    local old = {}
+    for n = 0, N_CONFIGS - 1 do
+      local a = S.sBoardConfigs + n * CONFIG_SIZE + MAX_FREE_TOTAL
+      old[n] = F.r8(a)
+      memory.write_rom_u8(a, 0)
+    end
+    local patched = true
+    for n = 0, N_CONFIGS - 1 do
+      if F.r8(S.sBoardConfigs + n * CONFIG_SIZE + MAX_FREE_TOTAL) ~= 0 or old[n] < 2 or old[n] > 6 then patched = false end
+    end
+    F.check("retry: every layout now rejects every deal", patched, "first limit was " .. tostring(old[0]))
+    setCoins(0)
+    F.L("  retry: opening the table (a ROM without the retry limit never returns from this)")
+    talk("retry", { "play:clear", "play:lose", "quit" })
+    boardChecks("retry")
+    local b1 = session.boards[1] or {}
+    F.check("retry: two boards were dealt", #session.boards == 2, "boards=" .. #session.boards)
+    F.check("retry: the fallback board clears and pays its product", b1.flipOk and (b1.product or 0) > 0 and coins() == b1.product,
+      "coins=" .. coins() .. " product=" .. tostring(b1.product))
+    for n = 0, N_CONFIGS - 1 do memory.write_rom_u8(S.sBoardConfigs + n * CONFIG_SIZE + MAX_FREE_TOTAL, old[n]) end
+    F.check("retry: the layouts are put back", F.r8(S.sBoardConfigs + MAX_FREE_TOTAL) == old[0], "")
   end
 
   F.finish()

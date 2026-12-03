@@ -20,6 +20,8 @@ envs=(
     --env "PW_A_V5=$(addr gSpecialVar_0x8005)"
     --env "PW_A_V6=$(addr gSpecialVar_0x8006)"
     --env "PW_A_V7=$(addr gSpecialVar_0x8007)"
+    --env "PW_A_ANIM=$(addr gAnimScriptActive)"
+    --env "PW_WI_GFX=$repo/build/assets/graphics/battle_interface/weather_indicators"
 )
 mkdir -p "$out"
 python3 test/overworld/visual-features/build_fixture.py --repo . --rom pokemonworld.gba --elf pokemonworld.elf \

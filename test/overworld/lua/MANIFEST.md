@@ -130,6 +130,9 @@ is clean; keep it that way.
 | [`JohtoViridianIndigoTiles.lua`](#johtoviridianindigotileslua) | fresh new game | Route 28, Route 26 North and the Johto Indigo Plateau draw pokemonHnS's art, and their window glass is blue by day and amber at night. |
 | [`JohtoBerrySlots.lua`](#johtoberryslotslua) | fresh new game | Nine Johto berry trees no longer share save slots with nine other Johto trees. |
 | [`KantoBerryOldSaves.lua`](#kantoberryoldsaveslua) | fresh new game | A save made beside a Kanto berry tree before the 5fac7e7f4d revision, resumed by Continue: every moved tree answers on its new tile and nothing stays on the old one, the added Route 6 and Route 25 plots appear, each harvest empties only its own slot, and a second save, reload and map change agree. |
+| [`ContinueGainedObjects.lua`](#continuegainedobjectslua) | `fixtures/v14_game_corner.srm`, `fixtures/v14_cozmos_house.srm` | A real save from before PR #870, made in a map that has gained an object event since, resumed by Continue: every saved template slot names the map's object, no stray object stands at the map corner, and the new object is on its tile and answers A (or stays hidden). |
+| [`LabHealerStress.lua`](#labhealerstresslua) | fresh new game | The four laboratory healers with a wholly fainted party and a seeded mash of every button through the heal, then a save and Continue in front of the machine. |
+| [`JohtoContactFullBag.lua`](#johtocontactfullbaglua) | fresh new game | Wade's daily Berry and Liz's rematch Lemonade against a full Bag pocket: nothing is lost, nothing is given twice. |
 | [`AzaleaGymRide.lua`](#azaleagymridelua) | fresh new game | Azalea Gym Ariados ride carriers are species graphics, not a generic Lass. |
 | [`DayCareFlowers.lua`](#daycareflowerslua) | fresh new game | Route 34 Day Care and Goldenrod Flower Shop flower tiles actually animate. |
 | [`DaycareFullPartyEgg.lua`](#daycarefullpartyegglua) | fresh new game | A Route 34 daycare egg with a full party of 6 does not overwrite slot 5. |
@@ -526,6 +529,42 @@ second save and Continue and after leaving and re-entering the map. Before the R
 24 hooks the tree stayed in the tree wall on its old tile and A at the new plot did nothing until
 the player changed maps (issue #737). `PW_CASE=<map>` runs one route; `PW_MAP=<map>` with a save
 argument resumes a real parent-ROM save instead (`PW_PATHS`, `PW_HARVEST` as in the case table).
+
+### `ContinueGainedObjects.lua`
+
+A Continue re-points the saved object templates at their scripts but keeps the saved table, and the
+camera spawns objects by walking the map's object count over that table. A save made before a map
+gained an object event has a zeroed slot there, so the new object never appeared and the zeroed slot
+spawned as a stray player-shaped object with local id 0 at map (0, 0) as soon as that corner came
+into spawn range. The two fixtures are real saves made from the Start menu on the ROM built from
+8024639d41 (save format 14): the Goldenrod Game Corner at (0,4), whose Voltorb Flip table (local
+id 12) is new, and Professor Cozmo's house at (1,2), whose Meteorite (local id 3) is new and must
+stay hidden until it is delivered. The suite continues the fixture and reads its oracle from the
+map's own object table in ROM: every saved slot holds the same local id, every live object has a
+template, the game corner table stands on its tile and answers A, Cozmo's Meteorite has its hide
+flag set and is not drawn, and a save on the current ROM and a second Continue agree. Before the
+template check in `CB2_ContinueSavedGame` both cases failed on the stale slot and the stray object.
+
+### `LabHealerStress.lua`
+
+Stress pass 12 on the laboratory healers of PR #874. At both interaction tiles of Oak's, Elm's,
+Birch's and the Ruins of Alph machine the whole party is fainted and poisoned by setup, A starts the
+heal and a seeded mash of A, B, Start, Select, L, R and the D-pad runs through the fade, the fanfare
+and the fade back. Control must return, every member must be at full HP with no status, the player
+must still be in the lab and the follower must be out again. In Oak's lab and the Ruins of Alph lab
+the suite then heals with plain input, saves from the Start menu, soft resets and continues: same
+tile, party still healed, display still lit, and the machine heals again. `PW_SEED` picks the mash.
+
+### `JohtoContactFullBag.lua`
+
+The two Johto contact gifts of PR #989 with no room for them. Wade (Route 31), beaten and registered
+on an earlier day, faces a Berries pocket whose 46 slots hold other Berries: two talks leave the
+day's Berry with him (no daily flag, nothing added), and after one slot is freed the next talk hands
+over exactly one Berry and uses the day up. Liz (Route 32) faces a full Items pocket: the real
+rematch is won, the Lemonade waits behind `FLAG_CONTACT_LIZ_PRIZE_WAITING` with the day's battle
+used up, a second talk starts no battle and adds nothing, and with one slot free the next talk hands
+over exactly one Lemonade and a further talk none. The pockets are filled by setup writes; every
+talk, answer and battle is real input.
 
 ### `AzaleaGymRide.lua`
 
@@ -2125,6 +2164,9 @@ three steps that bring the follower out onto the floor, the follower object must
 (Bulbasaur). `removegenericmon` never refreshed the follower, so the sold Magikarp kept trailing the
 player: **35/41** on the parent ROM, **41/41** with the fix.
 
+Stress pass 12 added the wallet limit: with 999,000 and with 999,999 in the wallet the fisherman
+says how much fits and asks again; declining keeps the Magikarp and the money, accepting sells it
+and leaves the wallet at 999,999.
 ### `ResortGorgeousRequest.lua`
 
 Selphy's wish at Resort Gorgeous must name a Pokemon the player can show. With every Gen 1 to 3

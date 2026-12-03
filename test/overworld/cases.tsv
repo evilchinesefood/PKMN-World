@@ -31,6 +31,8 @@ JohtoVictoryRoadTiles	lua/JohtoVictoryRoadTiles.lua	fresh	0	required
 JohtoBerrySlots	lua/JohtoBerrySlots.lua	fresh	0	required
 KantoBerrySites	lua/KantoBerrySites.lua	fresh	0	required
 KantoBerryOldSaves	lua/KantoBerryOldSaves.lua	fresh	0	required
+ContinueGainedObjectsGameCorner	lua/ContinueGainedObjects.lua	lua/fixtures/v14_game_corner.srm	0	required
+ContinueGainedObjectsCozmo	lua/ContinueGainedObjects.lua	lua/fixtures/v14_cozmos_house.srm	0	required
 AzaleaGymRide	lua/AzaleaGymRide.lua	fresh	0	required
 DayCareFlowers	lua/DayCareFlowers.lua	fresh	0	required
 DaycareFullPartyEgg	lua/DaycareFullPartyEgg.lua	fresh	0	required
@@ -228,6 +230,8 @@ BattleXItemBenchLead	lua/BattleXItemBenchLead.lua	fresh	0	required
 TrainerDoubleBallRefund	lua/TrainerDoubleBallRefund.lua	fresh	0	required
 AlphFossilLab	lua/AlphFossilLab.lua	fresh	0	required
 LabHealingStations	lua/LabHealingStations.lua	fresh	0	required
+LabHealerStress	lua/LabHealerStress.lua	fresh	0	required
+JohtoContactFullBag	lua/JohtoContactFullBag.lua	fresh	0	required
 StarterIndexPerRegion	lua/StarterIndexPerRegion.lua	fresh	0	required
 TrainerCardRegionPages	lua/TrainerCardRegionPages.lua	fresh	0	required
 BagSortTwoItems	lua/BagSortTwoItems.lua	fresh	0	required

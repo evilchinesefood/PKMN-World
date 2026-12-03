@@ -24,9 +24,11 @@ local J_PLATEAU = { g = 99, m = 3 }
 local J_ROUTE23 = { g = 99, m = 11 }
 local J_STAIR_FOOT = { 11, 18 }
 local J_EXIT = { 39, 5 }
-local J_UP_TO_PATH = { { 21, 21 }, { 21, 17 }, { 20, 17 }, { 20, 12 } }
+-- A sign stands at (19,21), right of the landing, so the walk east goes round it by row 22.
+local J_SIGN = { 19, 21 }
+local J_UP_TO_PATH = { { 18, 22 }, { 21, 22 }, { 21, 17 }, { 20, 17 }, { 20, 12 } }
 local J_UP_TO_PLATEAU = { { 20, 9 }, { 11, 9 }, { 11, 0 } }
-local J_DOWN_TO_MOUTH = { { 11, 9 }, { 20, 9 }, { 20, 17 }, { 21, 17 }, { 21, 21 }, { 18, 21 } }
+local J_DOWN_TO_MOUTH = { { 11, 9 }, { 20, 9 }, { 20, 17 }, { 21, 17 }, { 21, 22 }, { 18, 22 }, { 18, 21 } }
 
 local K_PLATEAU = { g = 37, m = 9, w = 0 }
 local K_ROUTE23 = { g = 37, m = 42 }
@@ -109,6 +111,28 @@ local function dayAndNight(tag)
   clock(14, 30)
 end
 
+-- The landing's sign is solid and names the plateau; a Right press against it must not move the
+-- player, and A facing it must print its line and hand control back.
+local function readSign()
+  local x0, y0 = F.pos()
+  F.step("Right")
+  F.check("the sign beside the landing is solid", on(x0, y0) and x0 + 1 == J_SIGN[1] and y0 == J_SIGN[2], where())
+  F.face("Right")
+  F.w8(S.gStringVar4, 0xFF)
+  F.press("A", 2)
+  F.idle(180)
+  local first = { F.r8(S.gStringVar4), F.r8(S.gStringVar4 + 1), F.r8(S.gStringVar4 + 2), F.r8(S.gStringVar4 + 3) }
+  F.shot("j_sign")
+  -- "INDI" in the game's charset
+  F.check("the sign reads INDIGO PLATEAU", first[1] == 0xC3 and first[2] == 0xC8 and first[3] == 0xBE and first[4] == 0xC3,
+          string.format("%02X %02X %02X %02X", first[1], first[2], first[3], first[4]))
+  for _ = 1, 20 do
+    if hasControl() then break end
+    F.press("A", 2); F.idle(20)
+  end
+  F.check("control returns after the sign", hasControl() and on(x0, y0), where())
+end
+
 local function johto()
   F.L("== Johto: Victory Road 1F top exit and the Indigo Plateau ==")
   if not F.check("warp onto Johto Victory Road 1F's top exit", warp(J_VR1F, "j_vr1f"), where()) then return end
@@ -120,6 +144,7 @@ local function johto()
   dayAndNight("j_exit_landing")
 
   if at(J_ROUTE23) then
+    readSign()
     if F.route(J_UP_TO_PATH, "j_path") then dayAndNight("j_route23_path") end
     F.route(J_UP_TO_PLATEAU, "j_up")
     cross("Up", J_PLATEAU, 2)
@@ -130,7 +155,7 @@ local function johto()
   dayAndNight("j_stair_foot")
 
   local downOff = cross("Down", J_ROUTE23, 3)
-  F.check("walking down from the stair foot leaves the plateau", not at(J_PLATEAU), where())
+  F.check("walking down from the stair foot reaches Route 23", downOff, where())
   F.shot("j_stairs_down")
   local atMouth = downOff and F.route(J_DOWN_TO_MOUTH, "j_down") and on(18, 21)
   F.check("walks on to the cave mouth below the plateau", atMouth, where())

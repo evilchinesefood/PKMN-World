@@ -4415,7 +4415,9 @@ Castform, Beldum, Devon's Lileep, Birch's Cyndaquil, the Lavaridge Egg, the Silp
 Magikarp sale, the Celadon Eevee, the Dojo Hitmonlee, the Cianwood Tentacool, Kiyo's Tyrogue, the Ruins
 of Alph Kabuto, the Goldenrod Abra prize, Elm's aide's Togepi Egg, Devon's Anorith, the Ruins of Alph
 Aerodactyl, the Cinnabar Lab's Omanyte, the Dragon's Den elder's plain Dratini (a missed quiz answer)
-and the Five Island Water Labyrinth Togepi Egg. `AuditCapacity.py` proves each
+and the Five Island Water Labyrinth Togepi Egg. The Weather Institute scientist stands in a gap in the
+wall, so the Castform is asked for from his right and from his left; the Castform shown at (5,7) must
+stay through every refusal and be gone once it is given (**709/709**). `AuditCapacity.py` proves each
 script tests its result; this plays the path it cannot see. Setup gives six Pokémon with `createmon`,
 fills the boxes with debug Fill PC Boxes Fast, seeds the story state each giver waits on and warps next
 to the giver; facing the giver, every press is real input. Each giver is talked to with A answering
@@ -4514,10 +4516,11 @@ to Route 23, which holds the cave mouth; the Johto League port left Route 23 out
 player on Victory Road's top exit and everything after is real input: Down leaves the cave, the player
 walks on to the plateau and to the stair foot, then walks down the stairs and on to the cave mouth, Up
 enters Victory Road (it must land on the top exit), and Down leaves again (it must land on the first
-landing). The first landing, Route 23's path at (20,12) and the stair foot are shot at 14:30 and 22:30. Kanto (the plateau's stairs
+landing). The landing's sign at (19,21) must be solid, read "INDIGO PLATEAU" and hand control back, and
+the walk east goes round it by row 22. The first landing, Route 23's path at (20,12) and the stair foot are shot at 14:30 and 22:30. Kanto (the plateau's stairs
 onto Route 23, Victory Road 2F's exit and the cave mouth back) and Hoenn (Victory Road 1F's top exit
 into Ever Grande City and back) are controls that pass on both ROMs. Measured **15/20** on the unfixed
-ROM, stuck at (11,19), and **20/20** fixed.
+ROM, stuck at (11,19), and **20/20** fixed. With the sign: **23/23**, and 20/23 on a ROM without it.
 
 ### `SkyCharmSeams.lua`
 
@@ -4651,7 +4654,8 @@ Fishing in all three regions through the SELECT key-item path. Each cast warps t
 the water, registers one rod and presses SELECT; the suite reads `Task_Fishing`'s step and presses A on
 "Oh! A bite!" (step 9: `I_FISHING_MINIGAME` is `GEN_2`, so the rod waits for A with no timeout) and on
 "A POKéMON's on the hook!", then flees with a level-100 Lapras. **Oracle:** a cast ends in a battle whose
-foe (`gBattleMons[1]`) is in that map's `fishing_mons`, or in "Not even a nibble"; the rod is put away
+foe (`gBattleMons[1]`) is in that map's `fishing_mons` (Vermilion's is `sVermilionCity_FireRed`: Magikarp, Horsea, Krabby, Shellder, Gyarados,
+Psyduck), or in "Not even a nibble"; the rod is put away
 (player graphics restored), the field unlocks, a step away from the shore lands and the follower walks
 out beside the player. New Bark Town, Vermilion City and Route 104 must start at least one fishing
 battle across the three rods; Kanto Route 18, Johto's Bellchime Trail and the Battle

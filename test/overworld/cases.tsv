@@ -392,3 +392,5 @@ KurtBallAffinityTalk	lua/KurtBallAffinityTalk.lua	fresh	0	required
 VictoryCatchStress	lua/VictoryCatchStress.lua	fresh	0	required
 PichuChaseStress	lua/PichuChaseStress.lua	fresh	0	required
 GiftCompanions	lua/GiftCompanions.lua	fresh	0	required
+VermilionHarborRoof	lua/VermilionHarborRoof.lua	fresh	0	required
+DecorWalk	lua/DecorWalk.lua	fresh	0	manual

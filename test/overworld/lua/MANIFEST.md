@@ -215,6 +215,8 @@ is clean; keep it that way.
 | [`VictoryCatchStress.lua`](#victorycatchstresslua) | fresh new game | The Union Cave Lapras and its Victory Catch with real input: Yes and No, an empty Ball pocket, no room, the locked Ball pocket, a Ball before the win, a full party to the PC and swapped in, a poison faint, Explosion, Final Gambit, Perish Song, running, an evolution on the catch EXP, other weekdays and seeded mashes. |
 | [`PichuChaseStress.lua`](#pichuchasestresslua) | fresh new game | The spiky-eared Pichu chase in Viridian Forest with real input: no Pichu before the Celebi, both hints, a save and Continue beside it, a run, a knock-out, a whiteout, a catch with a full party, and the chase again under seeded mashes. |
 | [`GiftCompanions.lua`](#giftcompanionslua) | fresh new game | Bill's Eevee, the Weather Institute Castform, the Silph Co. Lapras and the Dragon's Den Dratini standing beside their givers: there before the gift, still there when the gift is refused for lack of room, gone at once when it is given, and still gone after a save and Continue in the room and on the next visit. |
+| [`VermilionHarborRoof.lua`](#vermilionharborrooflua) | fresh new game | A surfer beside Vermilion's ferry pier cannot ride onto the Port Terminal's roof corners at (32,33) and (36,33). |
+| [`DecorWalk.lua`](#decorwalklua-manual) | fresh new game, or a save made on one map | Manual. Reads every sign and talks to every object on the 127 maps the map-decoration work of #870 to #982 touched, walks the 30 most-changed with seeded button noise on foot, by bike or surfing, by day or night, and resumes a save made on the parent ROM standing on one of them. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -5384,3 +5386,52 @@ giver refuses and the Pokemon stays on its tile. With room: the Pokemon stands o
 the Pokemon over and the one on the floor is gone at once (screenshot), it is still gone after a
 Start-menu save, a soft reset and Continue in the room, the giver gives nothing a second time, and
 it is gone on the next visit. It found no defect: **71/71**.
+
+### `VermilionHarborRoof.lua`
+
+Vermilion's Port Terminal stands in the harbor water south of the ferry pier. The suite walks out of the
+terminal's north door onto the pier at (34,32), steps one tile west, starts Surf through the field prompt
+onto (32,32) and holds Down, then repeats to the east from (36,32). The player must not change tile and
+must still float on ocean water. Against the parent ROM both sides fail: the surfer moves onto the roof
+corner, a passable land cell at the water's elevation (10/14). The debug warp spinner cannot reach
+Vermilion's warp 10, so the suite enters through the terminal (map 43/2, warp 0) and walks Up.
+
+### `DecorWalk.lua` (manual)
+
+The map-decoration work of #870 to #982 changed 127 maps. For each one the suite debug-warps onto its
+first warp with a Lv100 party under a long Repel, every badge, the HM tools and the Mach Bike on Select.
+
+**Talk phase.** It reads the header's sign events, the live objects and the header's object templates
+(an object far from the camera has no live slot until the player walks near), plans a path over the
+live map grid to a tile each can be read from, faces it and presses A. Each read logs a `TALK` line
+with the text the game showed and takes a screenshot of the first box once it has printed. A target
+with no path logs `UNREACHED`; an object template with nothing on its tile logs `ABSENT`.
+`PW_DECOR_WARPS=<n>` re-enters by warps 1 to n and tries what is left, which reaches other rooms and
+islands. After every read it checks: no crash screen, control returns, the game keeps running, the
+player object sits on the saved tile and on a passable block, and a surfing player floats on water.
+
+**Walk phase** (the first `PW_DECOR_TOP` maps, default 30). A walker plans a path to a random warp or
+open tile and holds each step while a seeded noise source taps A, B, Start, Select, L and R.
+`PW_DECOR_MODE=bike` mounts the Mach Bike first; `surf` walks to a shore, starts Surf through the
+field prompt and wanders the water. `PW_DECOR_HOUR=22` sets the game clock for a night run (a new game
+starts its own clock, so the runner's `--rtc` does not pick the time of day).
+
+**Old saves.** `PW_DECOR_STAGE=save` with `PW_DECOR_ONLY=<map>` (and `PW_DECOR_AT=x,y`,
+`PW_DECOR_VIA=x,y`) walks to a tile, saves from the Start menu and ends; run it on the parent ROM with
+that tree's runner. `PW_DECOR_STAGE=continue` with the first 131072 bytes of that save boots through
+Continue on the new ROM, checks the field and that no object shares a tile, reads everything, leaves,
+re-enters and reads everything again.
+
+Other knobs: `PW_DECOR_LIST=<a,b,c>`, `PW_DECOR_FIRST` / `PW_DECOR_LAST`, `PW_DECOR_WARP=<0..9>`,
+`PW_DECOR_BASE=<seed>`, `PW_DECOR_FRAMES`, `PW_DECOR_TALK=0`. The whole list needs
+`--env PW_MAX_FRAMES=900000` and about 40 minutes; run it in ranges.
+
+It found the Vermilion Port Terminal roof corners a surfer could ride onto (`VermilionHarborRoof`,
+#1012) and the Route 34 Day Care bookshelf typo (#1022). **Traps it paid for:** a debug warp lands on
+a door warp, which is a wall block, so the passable-block check skips warp tiles. A stray direction in
+a battle parks the action cursor on BAG or RUN and an A mash never ends the fight, so the walker
+presses only A in battle and pins the cursor. A foe that Traces Lapras's Water Absorb heals from Surf
+forever, so Ice Beam leads. A wall clock's YES/NO opens on NO. A Start-menu Bag opened by the noise
+closes only with B, so the wait cycles Up, A, B, B once B alone has changed nothing. A save resumed on
+a map whose layout changed shows the saved map view around the player until the map reloads, so the
+old tiles stay walkable there; that is the game's own design.

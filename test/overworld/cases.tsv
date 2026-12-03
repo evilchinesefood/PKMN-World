@@ -379,3 +379,5 @@ BattleYesNoFrames	lua/BattleYesNoFrames.lua	fresh	0	required
 DexNavFogGrass	lua/DexNavFogGrass.lua	fresh	0	required
 BoxRibbonTitles	lua/BoxRibbonTitles.lua	fresh	0	required
 BattleUiStress	lua/BattleUiStress.lua	fresh	0	required
+BattleItemBossStress	lua/BattleItemBossStress.lua	fresh	0	required
+FrontierBattleStatus	lua/FrontierBattleStatus.lua	fresh	0	required

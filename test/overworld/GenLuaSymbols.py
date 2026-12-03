@@ -53,7 +53,7 @@ WANT = [
     "sSpriteTileRangeTags", "BattleInfoMainCB", "Task_BattleMenuStatus_HandleInput",
     "gSideStatuses", "gSideTimers", "gFieldTimers", "gLastUsedItem", "gProtectSpriteTemplate",
     "gActionSelectionCursor", "gBattleAnimAttacker", "gBattleAnimTarget",
-    "AnimKnockOffItem", "AnimItemSteal", "AnimItemSteal_Step1", "AnimItemSteal_Step2", "AnimItemSteal_Step3",
+    "AnimKnockOffItem", "AnimKnockOffOpponentsItem", "AnimItemSteal", "AnimItemSteal_Step1", "AnimItemSteal_Step2", "AnimItemSteal_Step3",
     "AnimProtect", "AnimProtect_Step", "StartMarowakBattle", "gBattleSpritesDataPtr", "HandleInputShowTargets", "HandleInputShowEntireFieldTargets",
     # The heap. Alloc/AllocZeroed FATAL on exhaustion (src/malloc.c:209/226) and InitWindows
     # fatals at window.c:51 when its buffer alloc fails, so "is the heap draining as you play"

@@ -2533,8 +2533,11 @@ static bool32 RefreshSavedIcePath(void)
 
 // Local ids start at 1 and a map load zeroes the slots it does not fill, so a zeroed slot inside
 // this ROM's object table means the save was made here before objects were appended to the map.
-// TrySpawnObjectEvents() would spawn that empty template at the map origin. Re-enter the saved
-// position once so the templates and the hide flags ON_TRANSITION sets for them are this ROM's.
+// TrySpawnObjectEvents() would spawn that empty template at the map origin. A slot whose sprite
+// differs from this ROM's means the object was redrawn since, and Continue would keep the old
+// sprite until the next map change. Re-enter the saved position once so the templates and the
+// hide flags ON_TRANSITION sets for them are this ROM's. Clones copy their target's sprite and the
+// Battle Tower multi partner room rewrites its sprites, so neither compares.
 static bool32 SavedMapPredatesAppendedObjects(void)
 {
     if (gMapHeader.mapLayoutId == LAYOUT_BATTLE_FRONTIER_BATTLE_PYRAMID_FLOOR || InTrainerHill())
@@ -2542,7 +2545,13 @@ static bool32 SavedMapPredatesAppendedObjects(void)
 
     for (u32 i = 0; i < gMapHeader.events->objectEventCount && i < OBJECT_EVENT_TEMPLATES_COUNT; i++)
     {
-        if (gSaveBlock1Ptr->objectEventTemplates[i].localId == 0)
+        const struct ObjectEventTemplate *saved = &gSaveBlock1Ptr->objectEventTemplates[i];
+        const struct ObjectEventTemplate *current = &gMapHeader.events->objectEvents[i];
+
+        if (saved->localId == 0)
+            return TRUE;
+        if (current->kind != OBJ_KIND_CLONE && saved->graphicsId != current->graphicsId
+         && gMapHeader.mapLayoutId != LAYOUT_BATTLE_FRONTIER_BATTLE_TOWER_MULTI_PARTNER_ROOM)
             return TRUE;
     }
     return FALSE;

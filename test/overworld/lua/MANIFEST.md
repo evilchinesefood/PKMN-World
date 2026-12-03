@@ -208,6 +208,8 @@ is clean; keep it that way.
 | [`PichuChaseStress.lua`](#pichuchasestresslua) | fresh new game | The spiky-eared Pichu chase in Viridian Forest with real input: no Pichu before the Celebi, both hints, a save and Continue beside it, a run, a knock-out, a whiteout, a catch with a full party, and the chase again under seeded mashes. |
 | [`PichuChaseLeftovers.lua`](#pichuchaseleftoverslua) | fresh new game, or an old save | Leaving Viridian Forest in the middle of the spiky-eared Pichu chase by Escape Rope, Dig, Teleport, Fly and the Hub Pass and coming back; the hints and the battle under Instant text, Set and Shift; and saves from before the chase had its own var, split forest first and Mt. Moon first. |
 | [`IcefallLoreleiLapras.lua`](#icefallloreleilapraslua) | fresh new game | Lorelei's Lapras in the back of Icefall Cave, played through the real scene with real input: Mid and Instant text, both genders, a full party led by a Lapras, an Onix following, a loss to the grunt and the replay, a save before the trigger cut by a soft reset at the Lapras cue, a save and Continue after the scene, re-entry, a save in the pre-#970 layout, wild Pokemon let into the room, and seeded mashes. |
+| [`KurtBallThrows.lua`](#kurtballthrowslua) | fresh new game | Kurt's seven BALLS thrown through the Bag at matching and non-matching types, at catch rate 3 and 255, at Lv. 1 and Lv. 100, by weight for the Heavy Ball and under every CATCH RATE option, with the shake checks counted against odds the suite works out itself; then the Ball on the summary screen, through the PC, a save and Continue. |
+| [`CaptureLines.lua`](#capturelineslua) | fresh new game | The lines a catch prints with NICKNAMES off: room in the party, a full party in every region before and after its PC owner is known, a full box, a Safari Zone catch, and one of Kurt's BALLS blocked by a trainer and dodged by the Pokemon Tower ghost. |
 | [`GiftCompanions.lua`](#giftcompanionslua) | fresh new game | Bill's Eevee, the Weather Institute Castform, the Silph Co. Lapras and the Dragon's Den Dratini standing beside their givers: there before the gift, still there when the gift is refused for lack of room, gone at once when it is given, and still gone after a save and Continue in the room and on the next visit. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
@@ -5285,6 +5287,57 @@ every case but "wild" holds a repel and the spawn timer up on each frame.
 `PW_IL_ONLY=<text>` runs the cases whose tag contains the text. `PW_IL_SEED=<n>` reseeds the mashes.
 `PW_IL_REAL=1` with a save from a ROM older than #970, made at (12,21) in the room before the scene,
 runs the Continue half on that real save.
+
+### `KurtBallThrows.lua`
+
+Kurt's seven BALLS thrown for real (PRs #991, #996, #1004). Setup builds the party, the Ball pocket,
+all the badges and the CATCH RATE option and starts each wild battle from an EWRAM script; the wild
+Pokemon's moves become Splash so a long row of throws is safe. Every throw is real input: BAG, the
+Ball pocket, the Ball, USE. The suite never writes the odds or the RNG. It reads each throw back from
+the animation the engine asked for (0 to 3 shakes, or a catch) at the moment the result line prints,
+checks the line against it, and so counts shake checks passed and failed. The expected odds are
+worked out in the suite from the species' catch rate, weight and types.
+
+Cases: a matching type for every Ball and every type in the table, first and second type (340 at
+catch rate 255, a certain catch); no matching type (85, or 78 for a light target in a Heavy Ball),
+where the pass rate of the shake checks must sit within 3.5 standard deviations and the catch must
+not be certain; a Ball's own effect together with a matching type, which takes the better one and
+never both (Moon Ball on Nidorina 160, Fast Ball on Jolteon 60, Level Ball on a Lv. 60 Tauros 60);
+the Level Ball's own 2x, 4x and 8x; the Heavy Ball on Onix, Snorlax and Groudon; catch rate 3 at
+Lv. 1 and Lv. 100, where a light target in a Heavy Ball has odds of 1 and is not a certain catch;
+the 0.5x, 1.5x and 2x CATCH RATE options on a matching throw, a plain throw and the floor; and forty
+throws with a full Pokedex, where critical captures are live. Each case also checks one Ball left
+the Bag per throw, every catch is stored in the Ball that was thrown, a Friend Ball catch starts at
+150 friendship, and nothing in the party or the PC is lost or doubled. At the end every caught
+Pokemon still holds its Ball, the summary screen is opened (screenshot), the game is saved from the
+Start menu, soft reset and continued, and the Balls and the summary are checked again.
+
+`PW_KB_ONLY=<text>` picks cases, `PW_KB_SCALE=<n>` multiplies the throws, `PW_KB_TRACE=<n>` logs the
+driver. It found no defect: **293/293**.
+
+### `CaptureLines.lua`
+
+The lines a catch prints with NICKNAMES off (PR #995). The battle driver is the one from
+`KurtBallThrows.lua`; every battle's lines are read from the battle text buffer as they print and
+the caught Pokemon is then looked for in the party and the PC. The PC owner follows the map's
+region, so the suite warps to Littleroot Town, Pallet Town and New Bark Town for each region's cases.
+
+With room in the party (a new species, an owned species, five in the party): the catch line and the
+Pokedex line name the Pokemon, no nickname is asked, no transfer line prints and the Pokemon is in
+the next party slot. With a full party: "Add <name> to your party?" opens, No is chosen, and the
+transfer line names the Pokemon (not the Ball), the right owner and the box it really went to, for
+Hoenn, Kanto and Johto before and after `FLAG_SYS_PC_LANETTE`, `FLAG_GOT_SS_TICKET` and
+`FLAG_SYS_PC_BILL`, for Kanto with only the other two regions' flags set, and for an owned species.
+With the current box full the full-box line names the owner, the Pokemon and both boxes. A control
+case with NICKNAMES on sees the nickname question through the same driver.
+
+It then throws one of Kurt's BALLS where nothing can be caught: a Level Ball at a trainer's Pokemon
+(blocked, the Ball stays in the Bag, the battle is then won) and a Moon Ball at the Pokemon Tower
+ghost started the way the tower's script starts it (dodged, then a run). Last, a real grass
+encounter in Safari Zone South with a full party and Lure Balls in the Bag: only Safari Balls are
+thrown, the catch is in a Safari Ball and goes to LANETTE'S PC by name with no nickname question.
+
+`PW_CL_ONLY=<text>` picks cases, `PW_CL_TRACE=<n>` logs the driver. It found no defect: **138/138**.
 
 ### `GiftCompanions.lua`
 

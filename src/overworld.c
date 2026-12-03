@@ -1383,7 +1383,10 @@ void Overworld_ApplyRidingMusicOption(void)
 {
     u16 current = GetCurrentMapMusic();
 
-    if (current != GetCurrLocationDefaultMusic() && current != GetRegionalSurfMusic() && !IsBikeMusic(current))
+    // The map keeps its day or night track until the next transition, so either one counts as the area's music.
+    if (current != GetCurrLocationDefaultMusic() && current != gMapHeader.music
+     && (gMapHeader.nightMusic == MUS_NONE || current != gMapHeader.nightMusic)
+     && current != GetRegionalSurfMusic() && !IsBikeMusic(current))
         return;
 
     if (!UsesRidingThemes())

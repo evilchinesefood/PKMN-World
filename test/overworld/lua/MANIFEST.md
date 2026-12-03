@@ -207,6 +207,9 @@ is clean; keep it that way.
 | [`HofKantoFrames.lua`](#hofkantoframeslua) | fresh new game | The Kanto Hall of Fame trainer panel with all 20 Options frame types (three under a mash): the frame tiles and palette 14 in VRAM are that frame's ROM art, the panel uses them with its text on palette 15; then the Viridian PC's Hall of Fame viewer. |
 | [`BagPartyStates.lua`](#bagpartystateslua) | fresh new game | The SwSh Bag's party slot art with a held item, a fainted Pokemon, an Egg, poison, paralysis and sleep at three and six members, through Potion > Use and Give target walks: every slot's BG2 pixels and palettes read back exact. |
 | [`DexNavFogGrass.lua`](#dexnavfoggrasslua) | fresh new game | DexNav's shaking grass under clear weather, horizontal fog and diagonal fog, by day and by night: the drawn 16x16 target cell's mean colour stays within 20 of the same cell with the sprite hidden (#739). |
+| [`LiveSignsStress.lua`](#livesignsstresslua) | fresh new game | The state-dependent signs and markers of PRs #873 to #968 in play: the three Safari trail boards, all 11 Hoenn Pokeblock feeders plus one seen and crossed from the neighbouring area and run down to its last step, harvest marks, the Goldenrod salon notice, the Shoal Cave expert, every Silph Co. warp pad label, the Kanto Route 23 badge plaques and guards, the gift Castform with no room, the National Park contest mats, the Olivine beacon, the Union Cave Friday clue, the Ilex Forest Farfetch'd prints, and the Sprout Tower and Johto Route 23 signs. |
+| [`PikeFortuneEye.lua`](#pikefortuneeyelua) | fresh new game | The Battle Pike fortune teller's gold eye over five whole challenges: it lies before the arch she names and nowhere else, the room behind that arch is of the kind her fortune describes, a decline draws none, and the Pike Queen's warning draws none. |
+
 | [`VoltorbFlipStress.lua`](#voltorbflipstresslua) | fresh new game | Goldenrod's Voltorb Flip table played with real input: no Coin Case, a Voltorb on the first flip, clears, cash-outs, memo marks, the coin cap, the climb to Lv. 8 and back, B on the frame after a deciding flip, and seeded mashes. |
 | [`MomSavingsStress.lua`](#momsavingsstresslua) | fresh new game | Mom's savings account in New Bark Town driven with real input: the one-time offer, refusals with an empty wallet or account, the amount picker's limits, deposits and withdrawals, both 999,999 caps, the saving switch, the share of real trainer winnings, and a seeded mash. |
 | [`PokedexRegionCursor.lua`](#pokedexregioncursorlua) | fresh new game | The numerical Pokedex list collapses unseen runs to one row each, and the list opens on a real row after the player changes region in REGION DEX mode. |
@@ -226,7 +229,6 @@ is clean; keep it that way.
 | [`GiftCompanions.lua`](#giftcompanionslua) | fresh new game | Bill's Eevee, the Weather Institute Castform, the Silph Co. Lapras and the Dragon's Den Dratini standing beside their givers: there before the gift, still there when the gift is refused for lack of room, gone at once when it is given, and still gone after a save and Continue in the room and on the next visit. |
 | [`VermilionHarborRoof.lua`](#vermilionharborrooflua) | fresh new game | A surfer beside Vermilion's ferry pier cannot ride onto the Port Terminal's roof corners at (32,33) and (36,33). |
 | [`DecorWalk.lua`](#decorwalklua-manual) | fresh new game, or a save made on one map | Manual. Reads every sign and talks to every object on the 127 maps the map-decoration work of #870 to #982 touched, walks the 30 most-changed with seeded button noise on foot, by bike or surfing, by day or night, and resumes a save made on the parent ROM standing on one of them. |
-| [`LiveSignsStress.lua`](#livesignsstresslua) | fresh new game | The Safari trail boards of Hoenn, Kanto and Johto against the live step counter in sessions entered through the gates, all 11 Hoenn Pokeblock feeders loaded from the case, the Berry Forest and Mt. Moon harvest marks across regrowth and pickup, the Goldenrod salon notice across dusk, midnight and morning, and the Shoal Cave expert at each tide change. |
 | [`RangeInteractMash.lua`](#rangeinteractmashlua) | fresh new game | Every sign, object and NPC whose script changed in PRs #870 to #1008 (136 listed), talked to, mashed and, for the picture windows, boards, terminals and paid talks, soft reset mid-script: control returns, no window or scope view stays open, and with everything full nothing is received or lost. |
 | [`SaveV14FirstWrite.lua`](#savev14firstwritelua) | `fixtures/v14.srm` (loaded by the suite) | A real v14 save migrates on Continue, and a power cut on every sampled frame of its first v15 write loads the v14 save or the v15 save whole, with every stored record untitled and intact. |
 
@@ -5707,7 +5709,7 @@ old tiles stay walkable there; that is the game's own design.
 
 ### `LiveSignsStress.lua`
 
-Stress pass 12 play of the state-dependent signs and markers added in PRs #937 to #968. Setup gives
+Stress pass 12 play of the state-dependent signs and markers added in PRs #873 to #968. Setup gives
 one Pokemon, a Pokeblock case, money and a set clock, and warps to each spot; every read, pickup,
 haircut, Pokeblock and Safari step is real input. Hoenn: the Route 121 gate opens a 500-step
 session, the South board shows the live count and then 100, 10 and 1, each of the 11 feeders takes a
@@ -5720,8 +5722,46 @@ Berry Forest and Mt. Moon B1F is picked with A, its mark must clear at once, a s
 nothing, and no mark is left on re-entry. Salon: the notice reports both brothers by day, after the
 older brother's cut, after dusk falls in the tunnel, after the younger brother's cut, after midnight
 and the next morning. Shoal Cave: the expert's advice names the tide in the room at 02, 03, 08, 09,
-15 and 21 hours. Measured **143/143**. `PW_SIGNS_ONLY=<section>` runs one of `hoenn`, `kanto`,
-`johto`, `harvest`, `salon`, `shoal`; `PW_SIGNS_ROUNDS` sets the regrowth rounds (default 4).
+15 and 21 hours.
+
+Feeders: with blocks in the North and Northeast feeders, the Northeast block must show in North's
+border strip, survive the walk across the boundary and back, and the North feeder is read at "Steps
+remaining: 1" after a counted walk, emptied by the next step and then asks for a new block; a second
+Northeast block is watched from North until the step that clears it across the boundary. Wild
+encounters on the way are answered with Run. On the ROM before the border-strip fix this section
+scores 13/17. Silph Co.: all 70 warp pads on floors 2 to 11 are stepped on, and the floor each one
+leads to must be the number its label metatile shows. Kanto Route 23: at each of the seven gates the
+plaques name the badge, the trigger refuses with one badge too few and names the same badge, admits
+with it, and the opened gate is crossed north, south and north again unchallenged (the two southern
+gates lie past y 127, out of reach of a script warp, so the player walks there from the Route 22
+gatehouse door; at the two water gates the arrival warp sets the player down in the lane). Castform:
+with six in the party and all 420 box slots full, Shelly is beaten on the real move menu, CASTFORM
+appears beside the scientist and stays through a refused offer, and is handed over once one slot is
+freed. Contest: the mats are absent on the plain park, present through a contest's judging and gone
+after it. Beacon: the lens tiles and the city's night glow are dark while AMPHY is sick, a declined
+offer changes nothing, the cure lights the lens before control returns, and it stays lit over a save
+and Continue and a later visit. Union Cave: on seven consecutive days Bill's clue must agree with
+whether LAPRAS is on B2F, exactly one day has the cry, and after the catch he hears only water.
+Ilex Forest: 13 FARFETCH'D runs from every bird and both sides are watched cell by cell; the prints
+must mark exactly the cells it ran over, pointing its way, with every other cell of the clearing
+untouched, across two saves and Continues, and all are gone once it is herded home. Sprout Tower 3F
+and Johto Route 23: the painting, each statue from every open side and the signs read as written.
+
+Measured **374/374**. `PW_SIGNS_ONLY=<section>` runs one of `hoenn`, `feeders`, `kanto`, `johto`,
+`harvest`, `salon`, `shoal`, `silph`, `route23`, `castform`, `contest`, `beacon`, `union`, `ilex`,
+`sprout`, `johto23`; `PW_SIGNS_ROUNDS` sets the regrowth rounds (default 4).
+
+### `PikeFortuneEye.lua`
+
+The Battle Pike fortune teller's gold eye (PR #955), on the shared driver `pike_challenge.lua`. In
+every three-path room the player walks to the teller and asks. A seeded choice accepts (the eye
+metatile must lie before the arch she names and nowhere else, and her words must name that side and
+one of the five fortunes), accepts and declines a second ask (the eye stays), or declines (no eye).
+The player then walks through the marked arch and the room behind it must be of a kind that fortune
+describes. Each new three-path room must start with no eye. `eye_queen` starts from a streak of 14:
+before the last room the teller walks up with her warning, and no eye is drawn. Five challenges are
+35 three-path rooms. Measured **219/219**. `PW_CASE=<text>` runs the matching cases; `PW_PIKE_SEED=<n>`
+reseeds the answers and the doors of declined rooms (default 20261119).
 
 ### `RangeInteractMash.lua`
 

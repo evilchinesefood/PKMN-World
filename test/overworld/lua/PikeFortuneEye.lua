@@ -1,0 +1,24 @@
+-- The Battle Pike fortune teller's gold eye, played over whole challenges on pike_challenge.lua.
+--
+-- In every three-path room the player walks to the fortune teller and asks. A seeded choice accepts
+-- (the eye must lie before the arch she names and nowhere else, and her words must name that side),
+-- accepts and then declines a second ask (the eye stays), or declines (no eye). The player then
+-- walks through the marked arch, and the room behind it must be of a kind her fortune describes.
+-- Each new three-path room must start with no eye. In the `queen` case the last room is the Pike
+-- Queen's: the teller walks up with her warning, and asking her again draws no eye.
+--
+-- Five challenges are 35 three-path rooms. `--env PW_CASE=<text>` runs the cases whose name contains
+-- the text; `--env PW_PIKE_SEED=<n>` reseeds the answers and the doors of declined rooms.
+--
+-- Run via: test/overworld/mgba-run.sh test/overworld/lua/PikeFortuneEye.lua <rom.gba>
+
+local here = (debug.getinfo(1, "S").source:sub(2)):match("^(.*[/\\])") or ""
+package.path = here .. "?.lua;" .. package.path
+
+require("pike_challenge")("PikeFortuneEye", {
+  { name = "eye_a", fortune = true, salt = 0 },
+  { name = "eye_b", fortune = true, salt = 7919, open = true },
+  { name = "eye_c", fortune = true, salt = 15838, picks = { 4, 5, 6 } },
+  { name = "eye_d", fortune = true, salt = 23757, picks = { 2, 4, 3 }, follow = 4 },
+  { name = "eye_queen", fortune = true, salt = 31676, streak = 14 },
+})

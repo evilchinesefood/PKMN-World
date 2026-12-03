@@ -164,8 +164,55 @@ static bool32 SetPokeblockFeederMetatile(s32 x, s32 y, u32 color)
     return TRUE;
 }
 
+// Finds a feeder's cell in the loaded map grid. A feeder of a connected area lies in the border
+// strip drawn from that area, where the player can see it across the boundary and where the
+// map view carried over a crossing is copied from. Returns FALSE if the feeder is on neither.
+static bool32 GetPokeblockFeederGridPos(const struct PokeblockFeeder *feeder, s32 *x, s32 *y)
+{
+    const struct MapConnections *connections = gMapHeader.connections;
+    s32 i;
+
+    *x = feeder->x;
+    *y = feeder->y;
+    if (feeder->mapNum == gSaveBlock1Ptr->location.mapNum)
+        return TRUE;
+    if (connections == NULL)
+        return FALSE;
+
+    for (i = 0; i < connections->count; i++)
+    {
+        const struct MapConnection *connection = &connections->connections[i];
+        const struct MapLayout *layout;
+
+        if (connection->mapGroup != gSaveBlock1Ptr->location.mapGroup || connection->mapNum != feeder->mapNum)
+            continue;
+
+        layout = GetMapHeaderFromConnection(connection)->mapLayout;
+        switch (connection->direction)
+        {
+        case CONNECTION_SOUTH:
+            *x += connection->offset;
+            *y += gMapHeader.mapLayout->height;
+            return TRUE;
+        case CONNECTION_NORTH:
+            *x += connection->offset;
+            *y -= layout->height;
+            return TRUE;
+        case CONNECTION_WEST:
+            *x -= layout->width;
+            *y += connection->offset;
+            return TRUE;
+        case CONNECTION_EAST:
+            *x += gMapHeader.mapLayout->width;
+            *y += connection->offset;
+            return TRUE;
+        }
+    }
+    return FALSE;
+}
+
 // Run when a map loads. A saved map view can hold a block whose feeder has since emptied,
-// so every loaded tile is cleared before the live feeders on this map are drawn.
+// so every loaded tile is cleared before the live feeders in the grid are drawn.
 void SafariZoneRefreshPokeblockFeederTiles(void)
 {
     s32 x, y;
@@ -185,8 +232,8 @@ void SafariZoneRefreshPokeblockFeederTiles(void)
 
     for (i = 0; i < NUM_POKEBLOCK_FEEDERS; i++)
     {
-        if (sPokeblockFeeders[i].stepCounter != 0 && sPokeblockFeeders[i].mapNum == gSaveBlock1Ptr->location.mapNum)
-            SetPokeblockFeederMetatile(sPokeblockFeeders[i].x, sPokeblockFeeders[i].y, sPokeblockFeeders[i].pokeblock.color);
+        if (sPokeblockFeeders[i].stepCounter != 0 && GetPokeblockFeederGridPos(&sPokeblockFeeders[i], &x, &y))
+            SetPokeblockFeederMetatile(x, y, sPokeblockFeeders[i].pokeblock.color);
     }
 }
 
@@ -293,9 +340,11 @@ static void DecrementFeederStepCounters(void)
             sPokeblockFeeders[i].stepCounter--;
             if (sPokeblockFeeders[i].stepCounter == 0)
             {
-                if (sPokeblockFeeders[i].mapNum == gSaveBlock1Ptr->location.mapNum
-                 && SetPokeblockFeederMetatile(sPokeblockFeeders[i].x, sPokeblockFeeders[i].y, PBLOCK_CLR_NONE))
-                    CurrentMapDrawMetatileAt(sPokeblockFeeders[i].x, sPokeblockFeeders[i].y);
+                s32 x, y;
+
+                if (GetPokeblockFeederGridPos(&sPokeblockFeeders[i], &x, &y)
+                 && SetPokeblockFeederMetatile(x, y, PBLOCK_CLR_NONE))
+                    CurrentMapDrawMetatileAt(x, y);
                 ClearPokeblockFeeder(i);
             }
         }

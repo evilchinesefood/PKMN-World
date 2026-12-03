@@ -147,6 +147,7 @@ local function pickSlots(slots)
   return not inPartyMenu()
 end
 
+local switchKey = F.forcedSwitchKeys()
 local function steerBattle(f)
   for b = 1, 3, 2 do
     local a = S.gBattleMons + b * S.BattlePokemon.size
@@ -240,6 +241,86 @@ local function nextDir(grid, tx, ty)
   return nil
 end
 
+-- The fortune teller of the three-path room (cases with `fortune`). She stands at (8,5) and is
+-- talked to from (8,6). Accepting her fortune must put the gold eye on the carpet before the arch
+-- she names, (2,5), (6,5) or (10,5), and nowhere else; declining and the Pike Queen warning draw none.
+local EYE, EYES = 0x35B, { { 2, 5 }, { 6, 5 }, { 10, 5 } }
+local SIDES = { "on the left", "in the center", "on the right" }
+local HINTS = { [0] = "nostalgia", "whispering", "aroma", "presence of people" }
+local ROOM_HINT = { [0] = 3, 3, 1, 0, 0, 2, 2, 1, 4 }
+local HINTED = 0xE10
+local function tile(x, y)
+  local w = F.r32(S.gBackupMapLayout)
+  return F.r16(F.r32(S.gBackupMapLayout + 8) + 2 * ((x + 7) + w * (y + 7))) & 0x3FF
+end
+local function eyeMask()
+  local m = 0
+  for i, p in ipairs(EYES) do if tile(p[1], p[2]) == EYE then m = m | (1 << (i - 1)) end end
+  return m
+end
+local function decode(addr)
+  local out = {}
+  for i = 0, 300 do
+    local ch = F.r8(addr + i)
+    if ch == 0xFF then break end
+    if ch >= 0xBB and ch <= 0xD4 then out[#out + 1] = string.char(65 + ch - 0xBB)
+    elseif ch >= 0xD5 and ch <= 0xEE then out[#out + 1] = string.char(97 + ch - 0xD5)
+    else out[#out + 1] = " " end
+  end
+  return table.concat(out)
+end
+-- Talk once and answer the Yes/No with `accept`. Returns the pages shown and whether she asked.
+local function askFortune(accept)
+  local pages, last, asked = {}, nil, false
+  F.w8(S.gStringVar4, 0xFF)
+  F.face("Up"); F.press("A", 2)
+  for i = 1, 4000 do
+    F.idle(1)
+    local t = decode(S.gStringVar4)
+    if t ~= "" and t ~= last then pages[#pages + 1] = t; last = t end
+    if liveMenu() == "yesno" then
+      F.idle(20); choose(accept and 0 or 1); asked = true
+    elseif i > 60 and settled() then
+      break
+    elseif i % 24 == 0 then
+      F.press("A", 2)
+    end
+  end
+  return table.concat(pages, " // "), asked
+end
+-- Returns the door the fortune names (1 to 3) and its hint, or nil when none was given.
+local function fortune(tag, room, mode)
+  local name = string.format("%s room %d fortune", tag, room)
+  local hinted = F.r8(F.sb2() + HINTED)
+  local idx, rtype = hinted & 7, (hinted >> 3) & 0xF
+  F.check(name .. ": no eye before she is asked", eyeMask() == 0, "mask=" .. eyeMask())
+  local text, asked = askFortune(mode ~= "decline")
+  local mask = eyeMask()
+  if rtype == 8 then
+    F.check(name .. ": the Pike Queen warning draws no eye", not asked and mask == 0 and text:find("dreadful") ~= nil,
+      string.format("mask=%d %s", mask, text))
+    return nil
+  end
+  if mode == "decline" then
+    F.check(name .. ": declining draws no eye", asked and mask == 0 and text:find("impertinence") ~= nil,
+      string.format("mask=%d %s", mask, text))
+    return nil
+  end
+  local hint = ROOM_HINT[rtype]
+  F.check(name .. ": the eye lies before the " .. SIDES[idx + 1]:sub(8) .. " arch only", asked and mask == 1 << idx,
+    string.format("mask=%d index=%d", mask, idx))
+  F.check(name .. ": she names the path " .. SIDES[idx + 1], text:find("path " .. SIDES[idx + 1], 1, true) ~= nil, text)
+  F.check(name .. ": she gives the " .. HINTS[hint] .. " fortune", text:find(HINTS[hint], 1, true) ~= nil, text)
+  if room <= 2 or mode == "twice" then F.shot(string.format("%s_eye%d_%d", tag, room, idx)) end
+  if mode == "twice" then
+    -- Asked again and declined: the fortune already given keeps its mark.
+    local again = askFortune(false)
+    F.check(name .. ": declining a second ask keeps the eye", eyeMask() == 1 << idx and again:find("impertinence") ~= nil,
+      string.format("mask=%d %s", eyeMask(), again))
+  end
+  return idx + 1, hint
+end
+
 -- One planned step toward (tx, ty); true once there.
 local function walkTo(grid, tx, ty)
   local x, y = F.pos()
@@ -276,11 +357,12 @@ local function runCase(c, base, seed)
   took = took and menu(0, tag .. "_save")
   if not F.check(tag .. ": took the challenge", took) then return end
 
-  local rng = seed
+  local rng = seed + (c.salt or 0)
   local function roll() rng = (rng * 1103515245 + 12345) % 2147483648; return rng end
   local doors, rooms, pauseDone, resumed, ended = 0, {}, false, false, false
   local answers = {}
   local lastMap, talked, door, inB, battles, wilds, lastNum = -1, false, nil, false, 0, 0, -1
+  local asked, wantHint, fortunes, queenWarnings, declines = false, nil, 0, 0, 0
   local resumeParty = nil
   for f = 1, 160000 do
     if F.reportCrash(tag .. "_" .. f) then break end
@@ -298,8 +380,13 @@ local function runCase(c, base, seed)
         local rt = F.r8(S.sRoomType)
         rooms[#rooms + 1] = ROOMS[rt] or tostring(rt)
         F.L(string.format("  %s: room %d (battle num %d) %s at frame %d", tag, doors, num, rooms[#rooms], f))
+        if wantHint then
+          F.check(string.format("%s room %d: the room behind the marked arch matches the fortune", tag, doors),
+            ROOM_HINT[rt] == wantHint, string.format("room %s, fortune %s", rooms[#rooms], HINTS[wantHint]))
+          wantHint = nil
+        end
       end
-      lastMap, talked, door = m, false, nil
+      lastMap, talked, door, asked = m, false, nil, false
     end
     if inBattle() then
       if not inB then
@@ -307,6 +394,9 @@ local function runCase(c, base, seed)
         if F.mapn() == WILD then wilds = wilds + 1 end
       end
       steerBattle(f)
+    elseif inB and inPartyMenu() then
+      -- A faint mid-battle opens the forced switch on the fainted Pokemon, where A alone loops.
+      if f % 20 == 0 then F.press(switchKey(), 2) else F.idle(1) end
     elseif atTitle() then
       F.shot(tag .. "_title")
       local booted = F.boot(nil, true)
@@ -334,6 +424,16 @@ local function runCase(c, base, seed)
               answers = { 1, 0 } -- "Continue?" NO, then "Save and quit?" YES
               pauseDone = true
               F.press("A", 2); F.idle(30)
+            end
+          elseif c.fortune and not asked then
+            if walkTo(GRID[THREE], 8, 6) then
+              asked = true
+              local queen = (F.r8(F.sb2() + HINTED) >> 3) & 0xF == 8
+              local mode = ({ "accept", "accept", "twice", "decline" })[roll() % 4 + 1]
+              local d, hint = fortune(tag, doors + 1, mode)
+              if d then door, wantHint, fortunes = DOORS[d], hint, fortunes + 1
+              elseif queen then queenWarnings = queenWarnings + 1
+              else declines = declines + 1 end
             end
           else
             door = door or DOORS[roll() % 3 + 1]
@@ -384,6 +484,12 @@ local function runCase(c, base, seed)
     F.check(tag .. ": one more completed challenge", total == total0 + 1, string.format("%d -> %d", total0, total))
     local award = c.streak and 11 or 1
     F.check(tag .. ": the Battle Point award was added", bp - bp0 == award, string.format("%d -> %d (want +%d)", bp0, bp, award))
+  end
+  if c.fortune then
+    F.L(string.format("  %s: %d fortunes followed, %d declined, %d Pike Queen warnings", tag, fortunes, declines, queenWarnings))
+    F.check(tag .. ": she was asked in every three-path room", fortunes + declines + queenWarnings == doors,
+      string.format("%d of %d", fortunes + declines + queenWarnings, doors))
+    if c.streak then F.check(tag .. ": the last room's ask was the Pike Queen warning", queenWarnings == 1, "n=" .. queenWarnings) end
   end
   if c.streak then
     F.check(tag .. ": the last room was the Pike Queen's", rooms[#rooms] == "queen", tostring(rooms[#rooms]))

@@ -202,6 +202,7 @@ is clean; keep it that way.
 | [`HofKantoFrames.lua`](#hofkantoframeslua) | fresh new game | The Kanto Hall of Fame trainer panel with all 20 Options frame types (three under a mash): the frame tiles and palette 14 in VRAM are that frame's ROM art, the panel uses them with its text on palette 15; then the Viridian PC's Hall of Fame viewer. |
 | [`BagPartyStates.lua`](#bagpartystateslua) | fresh new game | The SwSh Bag's party slot art with a held item, a fainted Pokemon, an Egg, poison, paralysis and sleep at three and six members, through Potion > Use and Give target walks: every slot's BG2 pixels and palettes read back exact. |
 | [`DexNavFogGrass.lua`](#dexnavfoggrasslua) | fresh new game | DexNav's shaking grass under clear weather, horizontal fog and diagonal fog, by day and by night: the drawn 16x16 target cell's mean colour stays within 20 of the same cell with the sprite hidden (#739). |
+| [`VoltorbFlipStress.lua`](#voltorbflipstresslua) | fresh new game | Goldenrod's Voltorb Flip table played with real input: no Coin Case, a Voltorb on the first flip, clears, cash-outs, memo marks, the coin cap, the climb to Lv. 8 and back, B on the frame after a deciding flip, and seeded mashes. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -5141,3 +5142,25 @@ diagonal fog by day 104 and night 42 (an unfogged dark tile); with the fix the w
 ### `BoxRibbonTitles.lua`
 
 Opens the Viridian, Violet, and Oldale Pokémon Center PCs and uses Withdraw → Summary to clear and equip a boxed Pokémon's earned Champion title. Checks the boxed record, party lead, and Hoenn PokéNav and Match Call flags in each region.
+
+### `VoltorbFlipStress.lua`
+
+Goldenrod Game Corner's Voltorb Flip table (`src/voltorb_flip.c`, #990 and #1002), which no suite had
+played. The Coin Case comes from a script `additem` and only the coin balance is seeded; the table is
+talked to, PLAY, RULES and QUIT are picked from its menu and the board is played with the D-pad, A, B, L
+and R. The hidden cards are read from RAM only to choose which card to flip. Every board must deal one
+of its level's ten layouts with the cursor in the middle and the counter at 0. **Scenarios:** no Coin
+Case; a Voltorb on the first flip from 0 coins; two clears (payout equals the product of the flipped
+cards, Lv. 2 then Lv. 3); B then NO by B and by A, then YES with nothing flipped; a cash-out after four
+flips at Lv. 3; all four memo marks on all 25 cards, erased again, then a clear; a win at 9,998 coins
+(trimmed to 1 and announced as 1), a full case (refused) and a payout that fits; twelve clears with
+eight or more cards flipped (Lv. 1 to 7, the streak into Lv. 8, never past it) and a first-flip
+Voltorb at Lv. 8 (back to Lv. 1); and six seeded mashes of every key through the messages, the menu and
+the boards with the case near empty and near full. After every talk the field must be walkable with
+the same windows, sprites, tasks and heap bytes as before, the board freed and the table back at Lv. 1.
+**The bug it found:** B pressed on the frame after the deciding flip opened "Quit the game?" on a board
+that was already cleared or already lost. YES then ended a cleared board as a cash-out (coins paid, no
+"Board cleared!", no level up) and ended a lost round with no "A VOLTORB!" line and its Lv. 8 streak
+intact. `last_then_b` and `voltorb_then_b` press A then B on consecutive frames: **372/374** unfixed,
+**374/374** fixed. `PW_VF_SEED=<n>` reseeds the mashes, `PW_VF_ONLY=<text>` picks scenarios,
+`PW_VF_ROUNDS=<n>` sets the number of mashed talks.

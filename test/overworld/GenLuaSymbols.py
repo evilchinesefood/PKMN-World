@@ -376,6 +376,9 @@ WANT = [
     "ShowStartMenu", "BattleSetup_StartWildBattle", "ChangePokemonNickname",
     # The BW action box art under the four labels; the label pixels are the window's differences.
     "sBWBattleUI_ActionBox",
+    # VoltorbFlipStress.lua: the live board, its coin counter, the board's tasks and the table menu.
+    "sVoltorbFlipState", "sVflip", "Task_VoltorbFlipFadeIn", "Task_VoltorbFlipWaitForKeyPress",
+    "Task_VoltorbFlipHandleQuitInput", "Task_VoltorbFlipFadeOut", "Task_HandleScrollingMultichoiceInput",
 ]
 # name -> emitted as <name>_size, the ELF symbol size in bytes, so a suite can walk a table.
 SIZE_OF = ["sHealLocations", "gSaveblock1", "gSaveblock2", "gSaveblock3", "gPokemonStorage"]

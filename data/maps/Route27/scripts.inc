@@ -126,7 +126,7 @@ Route27_Text_FisherHey:
 
 Route27_Text_FisherMessage:
     .string "These falls mark the edge of\n"
-    .string "JOHTO-the POKéMON LEAGUE\l"
+    .string "JOHTO. The POKéMON LEAGUE\l"
     .string "is just ahead.$"
 
 Route27_Text_CooltrainermBlakeSeen:

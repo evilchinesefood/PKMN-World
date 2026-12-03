@@ -227,6 +227,8 @@ is clean; keep it that way.
 | [`VermilionHarborRoof.lua`](#vermilionharborrooflua) | fresh new game | A surfer beside Vermilion's ferry pier cannot ride onto the Port Terminal's roof corners at (32,33) and (36,33). |
 | [`DecorWalk.lua`](#decorwalklua-manual) | fresh new game, or a save made on one map | Manual. Reads every sign and talks to every object on the 127 maps the map-decoration work of #870 to #982 touched, walks the 30 most-changed with seeded button noise on foot, by bike or surfing, by day or night, and resumes a save made on the parent ROM standing on one of them. |
 | [`LiveSignsStress.lua`](#livesignsstresslua) | fresh new game | The Safari trail boards of Hoenn, Kanto and Johto against the live step counter in sessions entered through the gates, all 11 Hoenn Pokeblock feeders loaded from the case, the Berry Forest and Mt. Moon harvest marks across regrowth and pickup, the Goldenrod salon notice across dusk, midnight and morning, and the Shoal Cave expert at each tide change. |
+| [`RangeInteractMash.lua`](#rangeinteractmashlua) | fresh new game | Every sign, object and NPC whose script changed in PRs #870 to #1008 (136 listed), talked to, mashed and, for the picture windows, boards, terminals and paid talks, soft reset mid-script: control returns, no window or scope view stays open, and with everything full nothing is received or lost. |
+| [`SaveV14FirstWrite.lua`](#savev14firstwritelua) | `fixtures/v14.srm` (loaded by the suite) | A real v14 save migrates on Continue, and a power cut on every sampled frame of its first v15 write loads the v14 save or the v15 save whole, with every stored record untitled and intact. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -1726,6 +1728,24 @@ whose cursor sat on BAG; the Bag's back-out keys closed it and the next A opened
 this loop. The keys now steer whichever player battler holds the menu, and on battler 2's menu
 press B to hand the choice back to battler 0, which can forfeit (battler 2 steers to RUN only when
 battler 0 is gone). Measured **91/91** at base 1618033 Fast text, **90/91** before.
+
+New surfaces (stress pass 12). Four scenarios cover screens added by PRs #870 to #1008: the Battle
+Status screen in a single and in a double trainer battle (L at weight 24 on the action menu; the
+scenario counts entries into `BattleInfoMainCB` and fails if the mash never opened the screen), the
+summary's Move Relearner with L and R switching the move category, and the summary of a lead whose
+earned Champion title is equipped, where A opens the Title prompt (the record must end with no title
+or the Champion title). The relearner and title scenarios open their screen from the Start menu and
+skip, failing the "reached its subject" check, when it does not come up. **108/108** at the default
+base and at base 1414213 with Fast text, inside the default frame budget.
+
+The pass 12 reseed ran fourteen seeded suites at five new bases (314159, 577215, 1414213, 6022141,
+2997924): this battery at Fast text and as the girl at Mid text, `ChaosWalk`, `DoubleBattleStress`
+and eleven more. Three runs failed on the bot, none on the game. `ChaosWalk` at 6022141 landed in a
+trainer battle whose Poliwhirl has Water Absorb, and its Lapras leads with Surf. `EconomyStress` at
+2997924 mashed Start in an empty sell pocket ("There's nothing to sort!"), a bag error message that
+only A dismisses, as in Emerald, while the suite leaves a shop with B; the parent ROM scores the
+same 225/237. `DoubleBattleStress` at 2997924 ran out its mash with the second battler trapped, and
+its closing keys steer both battlers to RUN, so "Can't escape!" repeated for the whole budget.
 ### `OakPokeBallsFullPocket.lua`
 
 Oak's five POKé BALLS when the 16-slot POKé BALLS pocket is full. A player who starts Kanto after
@@ -5702,3 +5722,72 @@ older brother's cut, after dusk falls in the tunnel, after the younger brother's
 and the next morning. Shoal Cave: the expert's advice names the tide in the room at 02, 03, 08, 09,
 15 and 21 hours. Measured **143/143**. `PW_SIGNS_ONLY=<section>` runs one of `hoenn`, `kanto`,
 `johto`, `harvest`, `salon`, `shoal`; `PW_SIGNS_ROUNDS` sets the regrowth rounds (default 4).
+
+### `RangeInteractMash.lua`
+
+Whole-range interaction mash for stress pass 12. The table in the file lists every object and sign
+whose script, or a script it reaches, differs between the tree before #870 and `4354136b20`: 136
+subjects in three regions, 54 of them added by the range (the Route 23 badge plaques, the Tanoby
+nameplates, the rangers' habitat surveys, the telescope, binoculars and other picture windows, the
+Voltorb Flip table, the lottery terminal, the Trainer School board, DAISY's brush, the gift
+CASTFORM). Setup is debug-side: a script warp onto a tile beside the subject (a tile past 127 is
+written into the pending warp, since `SetWarpDestination` takes `s8`), the hide flag cleared, and for
+three subjects the story state they need. Everything after that is input. Each subject is talked
+through with A and B, then (the default run: only the 54 added ones) visited again and mashed with
+seeded A, B, Start, Select, L, R and D-pad for as long as the script holds control, and 22 picture
+windows, boards, terminals, menus and paid talks are saved beside, opened, paged a seeded number of
+frames, soft reset, Continued and opened again. After each: no crash screen, control returns, the
+window count is back to the map's settled count, `sScopeViewOpen` is clear and a step works.
+Trainers met on the way are fought and a wandering subject is waited for.
+
+`PW_RIM_FULL=1` plays with six in the party, 420 boxed, full Items, Balls and Berries pockets, a
+full decoration inventory, 999,999 money and 9,999 coins, and adds: nothing received or lost (party
+identities, every box slot, the three pockets, the decorations, money and coins; a fee alone is
+allowed). `PW_RIM_BROKE=1` plays with no money and no coins and logs every change. `PW_RIM_MASH=all`
+mashes the 82 changed subjects too. Those three need `--env PW_MAX_FRAMES=900000`; the default run
+fits the default budget. `PW_RIM_SEED`, `PW_RIM_TEXT=<0..3>`, `PW_RIM_ONLY=<tag,tag>` and
+`PW_RIM_SHOTS=1` are the other knobs.
+
+Measured on `4354136b20`: **1073/1073** default (126 played, 10 hidden in a fresh game's state),
+**1468/1468** with `PW_RIM_MASH=all` at seed 8675309 and Mid text, **1534/1534** with everything
+full at seed 27182 and Fast text, **1461/1461** with no money at seed 161803 and Slow text, where the
+only changes logged were free gifts (Kirk's Shuckle, Bill's Eevee, the berry girl, the CASTFORM,
+the Silph Lapras, Lostelle's berry) and trainers' prize money. No defect found.
+
+Two harness lessons are built in. A setup script must never start while another script or a battle
+transition is running: an injected warp over a step's wild encounter left a battle with an empty
+foe that no key could end, which looked like a softlock and was the harness. `runScript` now plays
+out whatever holds the field first. And a warp must wait for trainers who see the arrival tile.
+
+The run did find that
+`CapacityArrivals.lua` walked its castform probe onto the tile where #870 to #1008 put the gift
+CASTFORM, 659/663 on master; its probe now steps Right and asserts that the CASTFORM stays when the
+gift is refused.
+
+`AuditCapacity.py` was extended for the same range. It now follows `callnative` targets and the
+macros that wrap them into C and reports any that give or take a Pokémon, an item or money
+(`native`), and treats `addmoney` as a gift that needs a wallet-room guard (`payout`): 902 sites,
+0 unguarded (889 before). The Route 31 and Cianwood trades back, the Lake of Rage Magikarp sale and
+the National Park contest removals are allow-listed as takes; the four Baoba bounty payouts are
+allow-listed because `ScrCmd_baobacheckmon_Compat` always answers no, so they cannot run. They need
+a wallet guard if that quest is ever wired up.
+
+### `SaveV14FirstWrite.lua`
+
+Save format v15 (#872) reuses four spare bits of every stored Pokémon record for the assigned title
+and migrates a v14 file in RAM on Continue; the cart keeps v14 data until the next save lands.
+`fixtures/v14.srm` is a save from the parent ROM (`8024639d41`, MD5
+`decd404b55899b5d607875dbecac8ded`): a new game at the World Transit hub given six Pokémon, with
+copies of party 0, 3 and 5 written to the first, a middle and the last box slot, the four reused
+bits set by hand on party 1 and on the middle boxed record (which also carries 37 HP lost), saved
+twice from the Start menu. The suite loads that image as the cart (`client.loadsave`, a fresh copy
+per trial, because the loaded file becomes the cart), Continues, and checks that the save is at the
+current format, every one of the nine records is present, untitled, byte-equal to its party twin
+outside the title bits and keeps its lost HP. It then steps aside, saves, and cuts the power 0, 5,
+10 ... frames into the 254-frame flash write, boots and Continues: the v14 save (re-migrated) or
+the v15 save must come back on its own tile with the same records, and every sixth trial saves once
+more and loads that save clean. `PW_V14_STEP`, `PW_V14_FROM` and `PW_V14_TO` pick the offsets.
+
+**255/255** on `4354136b20` (52 cuts: 51 kept the v14 save, the cut after the write kept the v15
+one). A mutant ROM whose migration skips the PC boxes fails every record check ("box 7 slot 18
+title 15"), 20/27 over three cuts. No defect found.

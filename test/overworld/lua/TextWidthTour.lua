@@ -259,6 +259,7 @@ local function allDexFlags()
   F.sel(2); F.idle(120); F.bOut(6); F.idle(60)
 end
 
+local OPTION_ROWS = 15 -- every MENUITEM_ above Cancel in src/option_menu.c; Down from the top reaches Cancel
 local function optionTask()
   for i = 0, S.Task.count - 1 do
     local a = S.gTasks + i * S.Task.stride
@@ -285,7 +286,7 @@ local function frontEnd()
   for _ = 1, 150 do if optionTask() then break end F.idle(4) end
   F.check("main menu Options opens", optionTask() ~= nil)
   F.idle(40); snap("main_options_top")
-  for i = 1, 12 do key("Down", 12); if i % 4 == 0 then snap("main_options_row" .. i) end end
+  for i = 1, OPTION_ROWS do key("Down", 12); if i % 4 == 0 or i == OPTION_ROWS then snap("main_options_row" .. i) end end
   key("B", 10)
   for _ = 1, 200 do if F.cb2() == S.CB2_MainMenu and not optionTask() then break end F.idle(2) end
   F.idle(60)
@@ -322,7 +323,7 @@ F.run(function()
     for _ = 1, 150 do if optionTask() then break end F.idle(4) end
     F.check("Options opens from the classic Start menu", optionTask() ~= nil)
     F.idle(40); snap("options_top")
-    for i = 1, 12 do key("Down", 12); if i % 4 == 0 then snap("options_row" .. i) end end
+    for i = 1, OPTION_ROWS do key("Down", 12); if i % 4 == 0 or i == OPTION_ROWS then snap("options_row" .. i) end end
   end)
 
   scene("bag pockets", function()

@@ -215,6 +215,7 @@ is clean; keep it that way.
 | [`PokedexRegionCursor.lua`](#pokedexregioncursorlua) | fresh new game | The numerical Pokedex list collapses unseen runs to one row each, and the list opens on a real row after the player changes region in REGION DEX mode. |
 | [`RoamerArrivalCue.lua`](#roamerarrivalcuelua) | fresh new game | Entei and Raikou roam freely while the player crosses the Route 30 / Route 31 seam and a house door about 180 times: the "?" and cry fire exactly on the loads that leave a beast on the player's route, and never after a Continue beside Petalburg City. |
 | [`RidingMusicOption.lua`](#ridingmusicoptionlua) | fresh new game | The Ride Music option switched on the real Options screen while biking and surfing, from the Start menu and from the main menu before Continue, and Fallarbor Town's night track across nightfall, daybreak, a route seam, a door and a Continue. |
+| [`RoamerColdContinue.lua`](#roamercoldcontinuelua) | fresh new game | Entei and Raikou after six cold Continues in Petalburg City (map 0/0): both are already on a Johto route before any map change, and the pond beside the save spot gives only its own wild Pokemon. |
 | [`JohtoContactDays.lua`](#johtocontactdayslua) | fresh new game | Joey, Wade and Liz on the day the number is swapped: the first battle uses up that day's rematch, and a number swapped on a later day leaves the rematch and the Berry on offer. |
 | [`KirkShuckieReturn.lua`](#kirkshuckiereturnlua) | fresh new game | Handing Kirk's SHUCKIE back from the tile it sits on puts it at Kirk's other side, not under the player. |
 | [`OldSaveAppendedObjects.lua`](#oldsaveappendedobjectslua) | fresh new game | A save made in a house before an object was appended to it resumes with no second player sprite at the map origin, and the new object is shown or hidden as on a fresh visit. |
@@ -5266,6 +5267,17 @@ Each channel must agree within 20 (8-bit units). Clear weather is the control (w
 parent ROM the five fog cases fail: horizontal fog by day 27, evening 34, night 112 (the pale square),
 diagonal fog by day 104 and night 42 (an unfogged dark tile); with the fix the worst is 12.
 `PW_DFG_ONLY=<text>` picks cases.
+**Out of room (#1035):** three more cases stage a full pool for the length of one R press (free
+slots are marked used, then handed back) and run the real search. `no_sprites_fog_horizontal` and
+`no_sprites_fog_diagonal`: with all 64 sprite slots taken the search says the Pokemon could not be
+found, and the fog palette (tag 0x1018) the grass took first must be gone and the free palette count
+unchanged, three times over; with the slots back the grass shakes, wears 0x1018 and frees it when the
+search ends. Unfixed the tag stayed loaded (free palettes 9 to 8). `no_palettes_fog_horizontal`: the
+Repel is switched off until a wild Pokemon walks the route, every free palette slot is taken, and the
+search must draw its grass with the ordinary grass palette (0x1005) and its HUD icon with a loaded
+icon palette. Unfixed the grass evicted the wild Pokemon for 0x1018 and the icon found no slot. The
+HUD icon still takes a slot from a wild Pokemon when the pool is full; that is the generic allocator
+and not the grass. Whole suite **74/90** on `stress12/land` `b0d2b7761d`, **90/90** fixed.
 
 ### `BoxRibbonTitles.lua`
 
@@ -5292,6 +5304,11 @@ that was already cleared or already lost. YES then ended a cleared board as a ca
 intact. `last_then_b` and `voltorb_then_b` press A then B on consecutive frames: **372/374** unfixed,
 **370/370** fixed (a mashed talk asserts per board, so the total moves with the path). `PW_VF_SEED=<n>` reseeds the mashes, `PW_VF_ONLY=<text>` picks scenarios,
 `PW_VF_ROUNDS=<n>` sets the number of mashed talks.
+**Retry limit (#1027):** the last scenario, `retry`, patches every layout's `maxFreeTotal` to 0 in the
+loaded ROM image (`memory.write_rom_u8`, added to the shim for this), so `VoltorbFlipRetryBoardGen`
+rejects every deal, then plays a clear and a loss and puts the bytes back. The redeal loop counted to
+1000 in a `u8`, so it never ended: the screen stayed black and the board never took input. Whole suite
+**374/384** on `stress12/land` `b0d2b7761d`, **391/391** fixed.
 
 ### `MomSavingsStress.lua`
 
@@ -5355,6 +5372,28 @@ with `localTimeOffset`; nightfall and daybreak while sitting on the bike, the op
 ways across each, Route 113 and back at night on the bike and on foot, the Pokemon Center door, and
 a Continue at night must each play the day track, the night track or the cycling theme as the
 setting and clock say. No bug found: **179/179** on `4354136b20`.
+**Takeover (#1037):** `VAR_GOLDENROD_CITY_STATE` is set to 6 by script and the player walks up over
+Goldenrod City's music trigger at (33,26), which starts the Rocket takeover theme and saves it. In
+Area the theme must play through a mount, a dismount and three more rides, and end on riding out to
+Route 34; in Theme the cycling theme replaces it on mounting, and riding over the trigger puts it
+back for the rest of the ride and after it; with the state at 11 the trigger is silent and the bike
+behaves as in any city. Unfixed, every dismount cleared the saved track and the city's own music
+came back. Whole suite **244/250** on `stress12/land` `b0d2b7761d`, **250/250** fixed.
+`PW_RMO_ONLY=<bike|surf|night|takeover>` runs one part.
+
+### `RoamerColdContinue.lua`
+
+Issue #1031 expected a Johto beast on Petalburg City's ponds after a reset, because the roamers'
+current maps are not saved and an unset map reads 0/0, which is Petalburg City. Played, it cannot
+happen: `CB2_ContinueSavedGame` runs `UpdateMiscOverworldStates`, which moves every active roamer to
+the first map of one of its location sets before the player has control. `InitJohtoBeastRoamers`
+releases Entei and Raikou (setup), the game is saved below the pond at (22,9), and after each of six
+soft resets and Continues both roamer maps are read at once: active, not 0/0, and in a Johto route
+group every time. The player then Surfs the pond until four wild Pokemon are met (about 1,300 steps):
+all Marill, no roamer battle, and no beast walking the pond as an overworld Pokemon. `PW_RCC_UNSET=1`
+is the control: it zeroes both roamer maps before the surf, and Entei walks the pond within 45 steps,
+so the suite fails as it should. **59/59** on `stress12/land` `b0d2b7761d` and on the fixed ROM; no
+game change. `PW_RCC_CONTINUES`, `PW_RCC_STEPS` and `PW_RCC_BATTLES` size the run.
 
 ### `JohtoContactDays.lua`
 

@@ -489,15 +489,22 @@ u32 CreateInvisibleSprite(void (*callback)(struct Sprite *))
     }
 }
 
+static bool32 IsBattleAnimTag(u32 tag)
+{
+    return tag >= ANIM_SPRITES_START && tag < ANIM_SPRITES_START + ANIM_TAG_COUNT;
+}
+
 u32 CreateSpriteAt(u32 index, const struct SpriteTemplate *template, s16 x, s16 y, u32 subpriority)
 {
-    if (TESTING && template->tileTag > ANIM_SPRITES_START && template->tileTag < ANIM_TAG_COUNT && !IsGfxLoaded(template->tileTag))
+    if (TESTING && IsBattleAnimTag(template->tileTag))
     {
-        assertf(FALSE, "createsprite with unloaded gfx: %u", template->tileTag);
+        bool32 loaded = gAnimScriptActive ? IsGfxLoaded(template->tileTag) : GetSpriteTileStartByTag(template->tileTag) != TAG_NONE;
+        assertf(loaded, "missing sprite graphics tag %d", template->tileTag);
     }
-    if (TESTING && template->paletteTag > ANIM_SPRITES_START && template->paletteTag < ANIM_TAG_COUNT && !IsPalLoaded(template->paletteTag))
+    if (TESTING && IsBattleAnimTag(template->paletteTag))
     {
-        assertf(FALSE, "createsprite with unloaded pal: %u", template->paletteTag);
+        bool32 loaded = gAnimScriptActive ? IsPalLoaded(template->paletteTag) : IndexOfSpritePaletteTag(template->paletteTag) != 0xFF;
+        assertf(loaded, "missing sprite palette tag %d", template->paletteTag);
     }
     struct Sprite *sprite = &gSprites[index];
 

@@ -1069,6 +1069,7 @@ TEST("Sprite exhaustion recovery: Mew grass skips creation and can retry")
     FillPool();
     gSaveBlock1Ptr->location.mapGroup = 0;
     gSaveBlock1Ptr->location.mapNum = 0;
+    gSpecialVar_0x8004 = 0; // The encounter script requests emerging grass; 1 is the post-battle mode.
     SetMewAboveGrass();
     DestroyMewEmergingGrassSprite();
     ExpectFullPoolUnchanged();

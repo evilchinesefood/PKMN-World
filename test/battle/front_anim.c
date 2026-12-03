@@ -9,7 +9,7 @@ WILD_BATTLE_TEST("Front anims work")
     {
         for (enum Species tempSpecies = SPECIES_NONE + 1; tempSpecies < NUM_SPECIES; tempSpecies++)
         {
-            if (gSpeciesInfo[tempSpecies].frontAnimId == animId)
+            if (IsSpeciesEnabled(tempSpecies) && gSpeciesInfo[tempSpecies].frontAnimId == animId)
             {
                 PARAMETRIZE { species = tempSpecies; }
                 break;
@@ -23,6 +23,7 @@ WILD_BATTLE_TEST("Front anims work")
     } WHEN {
         TURN { }
     } THEN {
+        EXPECT(gBattleResults.shinyWildMon);
         FORCE_MOVE_ANIM(FALSE);
     }
 }

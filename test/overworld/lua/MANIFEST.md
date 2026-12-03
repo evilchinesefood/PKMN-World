@@ -6080,7 +6080,7 @@ ids 14, 20 and 12), **34/34** fixed (the three blocked-tile steps run once the p
 
 ### `HeldItemIconStress.lua`
 
-The fourth part of `BattleUiStress.lua` (`PW_BUI_PART = 4`, scenario `icons`), for #1054, which
+The fifth part of `BattleUiStress.lua` (`PW_BUI_PART = 5`, scenario `icons`), for #1054, which
 registers the Knock Off, Thief and Covet icon's sheet and palette with the animation until it ends
 instead of freeing them as soon as the sprite exists. Instant text and the opposing HP percentage
 are on throughout. A wild single plays the three moves by the player and by the foe three times

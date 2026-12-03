@@ -4373,11 +4373,18 @@ static void AnimKnockOffItem(struct Sprite *sprite)
     }
 }
 
-// Shows the icon of the held item that was just removed (gLastUsedItem) and hands it to the given bag callback.
-// The icon's tiles and palette are released at once. The sprite keeps drawing them until the animation ends.
 static void StartHeldItemIconAnim(u8 taskId, SpriteCallback callback)
 {
-    u8 iconSpriteId = AddItemIconSprite(ANIM_TAG_ITEM_BAG, ANIM_TAG_ITEM_BAG, gLastUsedItem);
+    u8 iconSpriteId;
+
+    // AddItemIconSprite loads the item's own art. The animation releases both tags after the sprite finishes.
+    if (!StoreGfxTag(ANIM_TAG_ITEM_BAG) || !StorePalTag(ANIM_TAG_ITEM_BAG))
+    {
+        DestroyAnimVisualTask(taskId);
+        return;
+    }
+
+    iconSpriteId = AddItemIconSprite(ANIM_TAG_ITEM_BAG, ANIM_TAG_ITEM_BAG, gLastUsedItem);
 
     if (iconSpriteId != MAX_SPRITES)
     {
@@ -4394,8 +4401,6 @@ static void StartHeldItemIconAnim(u8 taskId, SpriteCallback callback)
         gAnimVisualTaskCount++;
     }
 
-    FreeSpriteTilesByTag(ANIM_TAG_ITEM_BAG);
-    FreeSpritePaletteByTag(ANIM_TAG_ITEM_BAG);
     DestroyAnimVisualTask(taskId);
 }
 

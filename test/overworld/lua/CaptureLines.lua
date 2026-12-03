@@ -519,7 +519,36 @@ local function isGrass(x, y)
   local b = tileBehavior(x, y)
   return b == MB_TALL_GRASS or b == MB_LONG_GRASS or b == MB_SHORT_GRASS
 end
--- Walks the grass until a Safari battle starts. Returns true once the battle screen is up.
+-- Walks to a tile round whatever stands in the way: the step that closes the distance first, then
+-- a sidestep, never straight back. The warp sets the player down between the exit attendant, the
+-- hut wall and the notice board, so a straight line to the grass is shut from the first step.
+local function walkRound(tx, ty)
+  local back = { Up = "Down", Down = "Up", Left = "Right", Right = "Left" }
+  local last
+  for _ = 1, 120 do
+    local x, y = F.pos()
+    if (x == tx and y == ty) or not F.ow() then return true end
+    local h = x < tx and "Right" or "Left"
+    local v = y < ty and "Down" or "Up"
+    local order
+    if x == tx then order = { v, "Left", "Right", back[v] }
+    elseif y == ty then order = { h, "Down", "Up", back[h] }
+    elseif math.abs(tx - x) >= math.abs(ty - y) then order = { h, v, back[v], back[h] }
+    else order = { v, h, back[h], back[v] } end
+    local moved
+    for _, dir in ipairs(order) do
+      if dir ~= (last and back[last]) and F.step(dir) then moved = dir; break end
+      if not F.ow() then return true end
+    end
+    if not moved and last and F.step(back[last]) then moved = back[last] end
+    if not moved then return false end
+    last = moved
+  end
+  return false
+end
+-- Walks the grass until a Safari battle starts. Returns true once the battle screen is up. The
+-- battle type flags keep the last battle's Safari bit after it ends, so the walk watches the field
+-- callback and reads the flags only once a battle is on screen.
 local function safariEncounter()
   local px, py = F.pos()
   local gx, gy
@@ -531,11 +560,14 @@ local function safariEncounter()
     end end
   end
   if not gx then return false end
-  if not (px == gx and py == gy) then F.route({ { gx, gy } }, "to_safari_grass") end
+  if not (px == gx and py == gy) and not walkRound(gx, gy) then
+    local x, y = F.pos()
+    F.L(string.format("  safari: no way to the grass at (%d,%d) from (%d,%d)", gx, gy, x, y)); F.shot("to_safari_grass_stuck")
+  end
   local dirs, di = { "Up", "Right", "Down", "Left" }, 1
   local delta = { Up = { 0, -1 }, Down = { 0, 1 }, Left = { -1, 0 }, Right = { 1, 0 } }
   for _ = 1, 600 do
-    if (F.battleFlags() & B_SAFARI) ~= 0 or not F.ow() then break end
+    if not F.ow() then break end
     local x, y = F.pos()
     local moved = false
     for k = 0, 3 do
@@ -543,7 +575,7 @@ local function safariEncounter()
       if isGrass(x + delta[dir][1], y + delta[dir][2]) then
         if F.step(dir) then moved = true; di = (di + k - 1) % 4 + 1; break end
       end
-      if (F.battleFlags() & B_SAFARI) ~= 0 or not F.ow() then moved = true; break end
+      if not F.ow() then moved = true; break end
     end
     if not moved then di = di % 4 + 1; F.step(dirs[di]) end
     if math.random(6) == 1 then di = di % 4 + 1 end
@@ -669,7 +701,13 @@ F.run(function()
       tries = tries + 1
       F.w8(S.gNumSafariBalls, 30); F.w16(S.gSafariZoneStepCounter, 500)
       local before = census()
-      if not safariEncounter() then F.check("safari: a grass encounter starts a Safari battle", false, "try " .. tries); break end
+      if not safariEncounter() then
+        local x, y = F.pos()
+        F.shot("safari_no_encounter")
+        F.check("safari: a grass encounter starts a Safari battle", false, string.format("try %d at %d/%d (%d,%d) field=%s script=%d flags=%08X",
+          tries, F.grp(), F.mapn(), x, y, tostring(F.ow()), scriptStatus(), F.battleFlags()))
+        break
+      end
       local opt = { tag = "safari", species = 0, level = 0, ball = ITEM.LURE, throws = 0, started = true, safari = true, finish = "fight" }
       opt.onText = function(t, i)
         if t:find("transferred", 1, true) and not opt.shotDone then opt.shotDone = true; opt.shotAt = { i + 45, "safari_transfer" } end

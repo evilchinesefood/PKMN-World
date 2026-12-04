@@ -260,6 +260,7 @@ is clean; keep it that way.
 | [`ResetTransitStress.lua`](#resettransitstresslua) | fresh new game | Save then soft reset inside a transition, under a seeded button mash: Escape Rope, Dig, Teleport, a door warp, a stair warp, a wild battle's opening, and each of the hub attendants' crossings to Kanto, Johto and Hoenn; the post-league save in all three regions; a reset at three points of the Johto and Kanto Hall of Fame, holding the chord through the induction's own save; a whiteout's respawn; and the Johto league badge gate across a reset. |
 | [`LeagueLossRetry.lua`](#leaguelossretrylua) | fresh new game | Losing the real champion battle in each region: where the whiteout lands, the heal, the money charged against the region's own badges, the Elite Four reset, the first member having to be refought, and a champion rematch won through to the Hall of Fame. |
 | [`WhiteoutAdvice.lua`](#whiteoutadvicelua) | fresh new game | The nurse's post-whiteout advice follows the region the player is in: the beginner POTIONS line appears only before that region's first gym, read out of `gStringVar4` in Hoenn, Kanto and Johto. |
+| [`HoennHofResetSweep.lua`](#hoennhofresetsweeplua) | fresh new game | Soft resets and power cuts swept across the whole Hall of Fame sequence: a real champion win, the post-battle scene, the walk in, every frame offset of the induction's own save (each slot sector and both Hall of Fame sectors), the record displays, the warp home, two inductions back to back, the PC's HALL OF FAME viewer, and the same write swept in Kanto and Johto. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -6551,3 +6552,91 @@ redrawing the box fails exactly the four comparisons that read the box and nothi
 box readings are not vacuous. Knobs: `PW_HSS_SEED=<n>` (default 1) reseeds the sweep,
 `PW_HSS_ONLY=<scenario>` filters (`wishplayer`, `wishfoe`, `nowish`, `hpedge`, `splitmash`,
 `dblwish`, `dbledge`).
+
+### `HoennHofResetSweep.lua`
+
+Stress pass 14 on soft resets and power cuts across the whole Hall of Fame sequence, which
+`HofCreditsMash` only reset at three points of the Hoenn induction screen and `ResetTransitStress`
+never swept. A power cut is `client.reboot_core()` (flash survives a core reset); a soft reset is
+the A+B+Start+Select chord.
+
+**Segment A plays the real champion battle**, because a sequence reached only by a debug warp
+proves nothing about the one the player gets to. The league is armed one step short, the
+Champion's-room ON_FRAME script starts Wallace, and every press is A on the real battle menu while
+the foe is clamped to 1 HP and the player topped up, so the knock-out is the player's own move
+through the engine's faint path (the mechanism `LeagueLossRetry` and `BattleUiStress` use). One
+case carries the win through the ceremony and the save; the others cut the power or hold the chord
+in the post-battle scene and the walk to the room, where nothing has saved yet.
+
+**Segment B is the sweep, and its offsets are measured rather than assumed.** One calibration
+induction records the frame of every landmark by watching `gReadWriteSector`'s footer: a sector
+whose signature is `0x08012025` and whose counter equals `gSaveCounter` is one of the fourteen slot
+sectors (its id says which), and a counter of 0 is a Hall of Fame sector. On `359ef7e5c4` the
+induction screen comes up at ceremony frame 1025, the write starts 33 frames later, runs 275
+frames, and the Hall of Fame sectors are written from write frame 240. The sweep then cuts before
+the write, every `PW_HOF_STEP` frames of the slot write, **every** frame of the two Hall of Fame
+sectors, after the write, and at five points of the record displays that follow it, and reports the
+phase each cut actually landed in, so the coverage assertions ("cut inside every sector of the
+slot", "inside both Hall of Fame sectors") are observed and not hoped for.
+
+**Every trial marks the save with the trial's own number** in the lead's level, so the lead's level
+after the reboot says whether the slot write committed. Two more markers go in the SaveBlock3
+chunk, which is not a sector of its own: `CopyFromSaveBlock3` rides 116 bytes of it in every slot
+sector, so a half-written slot that still loaded could pair SaveBlock1 with somebody else's
+SaveBlock3. The markers sit in different chunks (the last Johto flag byte in sector 7's, a Johto
+trainer flag byte in sector 11's) and must always travel with the rest of the save. Each trial then
+asserts the whole pair a torn save would split: a committed save means the Hall of Fame game stat
+went up by one, the champion flags are set, the Elite Four is reset for the rematch, the landing is
+the region's own respawn and SaveBlock3 is this induction's; a lost save means the stat, the lead's
+level, the flags and SaveBlock3 are all exactly what the file held. The main menu's status must be
+OK or "previous save loaded" (the backup slot), never CORRUPT or EMPTY, and the save-error window
+may only appear for a cut that really landed inside the write.
+
+**Segments C and D read the records back through the PC**, with real input on the Center's HALL OF
+FAME row, and judge what must hold however much of the write the flash kept: one record per
+committed induction, oldest first, none repeated, the newest one the last induction that wrote both
+Hall of Fame sectors whole, never more records than entries, and every record holding the three
+Rayquaza that were inducted (so a garbled team cannot pass as a record). Segment D plays two
+inductions back to back with a cut in the second, then the viewer over a torn Hall of Fame sector
+and over the induction that rewrote it. Segment E cuts the power through the post-Hall-of-Fame warp
+home, which saves nothing, so Continue must land there again with the record untouched. Segment F
+sweeps the same write in Kanto, whose induction screen is the other file (`hall_of_fame_frlg.c`),
+and in Johto.
+
+**★ A soft reset cannot tear this write, and no guard makes that true: the loop does.** `ReadKeys`
+checks the chord, and `TrySavingData` blocks the main loop for the whole flash write, so the chord
+can only be seen before or after it. `gSoftResetDisabled` is never set on this path. Only a power
+cut reaches the inside of the write, which is why the sweep uses both.
+
+**★ A torn Hall of Fame sector loses the records, which is parity, not a defect.** The two Hall
+of Fame sectors have no backup slot and no checksum fallback, so a cut inside them leaves the
+viewer on `Task_HofPC_PrintDataIsCorrupted` and the next induction memsets the buffer and starts a
+new list, while the save slot in front of them is whole and the champion keeps everything else.
+Upstream pokeemerald does the same, and this fork has never touched that code: `git log -S` on
+`Task_Hof_TrySaveData`, `SECTOR_ID_HOF_1` and `Task_HofPC_PrintDataIsCorrupted` returns only the
+initial import. The suite asserts that shape instead of calling it a bug: the slot committed, the
+stat went up, the records are gone, the screen says so, and the next induction records cleanly.
+
+**★ Three traps this suite paid for.** Marking the save by setting the lead's level *before* the
+champion battle hung the fight for 120,000 frames: the level no longer matched the experience, so
+the first knock-out ran about eighty level-ups. The mark is now written after the win, and
+`LeagueLossRetry` was run unchanged as the control that cleared the harness. The "data is
+corrupted" viewer screen is `Task_HofPC_ExitOnButtonPress`, which prints `gText_AButtonExit` and
+takes **only A**, and an exit loop that presses only B strands every later case, so the suite tries B
+then A and uses which key worked as the detector for which screen the player is on (B for the
+records list, A for the corrupted one). And the first Hoenn induction plays Birch's doorstep scene,
+which walks the player into his lab, so the landing has to be sampled right after Continue rather
+than after control returns.
+
+Knobs: `PW_HOF_ONLY=<text>` runs matching segments ("A" to "F"), `PW_HOF_SEED=<n>` reseeds the
+mash, `PW_HOF_STEP=<n>` keeps every n-th frame offset of the slot write (default 4, about four cuts
+inside each of its fourteen sectors; 1 sweeps every frame), and `PW_HOF_TAMPER=dup|garble|state` is
+the control.
+
+No defect found: **2688/2688** on `2660cb4cb0` (ROM MD5 `359ef7e5c43020619f5ba568e198c9e4`), 170
+inductions and 161 cuts, 41 minutes of wall time. The three controls each fail only their own
+assertions and nothing else: `dup` 112/114 ("no record is duplicated", "the records are oldest
+first"), `garble` 110/114 ("every record holds the three Rayquaza that were inducted", at all four
+viewers), `state` 59/72 ("a committed save counts one more Hall of Fame entry", "is a champion",
+"carries this induction's SaveBlock3 with it", and the PC menu's HALL OF FAME row, which
+`FLAG_SYS_GAME_CLEAR` is what puts there).

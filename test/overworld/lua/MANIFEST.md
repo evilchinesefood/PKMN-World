@@ -6576,7 +6576,8 @@ base PP, and that the poof line names whatever was in the slot that moved. `hm` 
 into a full moveset and then teaches a TM over the HM move, which `P_CAN_FORGET_HIDDEN_MOVE` TRUE
 allows. `reset` soft resets on the forget-move screen and after a teach, then Continues and
 compares the loaded party against the save, not against the abandoned teach. `mash` is three
-seeded sweeps of every button across the teach prompts at Instant text. `field` teaches Cut from
+seeded sweeps of every button across the teach prompts at Instant text. `give` opens the pocket's
+own action menu on a TM and on an HM and reads what its second row answers. `field` teaches Cut from
 HM01 and then selects the party menu's CUT row in Hoenn (Petalburg), Kanto (Viridian) and Johto
 (New Bark), adding badges one at a time and never clearing them, so each region also proves the
 previous region's badge does not carry: Hoenn Cut opens at Stone, Kanto refuses at Boulder and
@@ -6597,9 +6598,19 @@ state-driven rather than press-counted: the Yes/No is `Task_CallYesOrNoCallback`
 is seeded with EOS before every press that should print, because it otherwise keeps the previous
 case's text forever.
 
-No defect found: **157/157** on `2660cb4cb0` (ROM MD5 `22f472a23158998467190bf98c4b0d3f`), 214
-seconds. **Discrimination:** a control ROM that drops the `GetItemImportance` test in
-`Task_BagMenu_TMHMLearnDone`, so a teach consumes the TM against `I_REUSABLE_TMS`, fails the
-reusable-TM reading and then the teach cases that have no TM left, **27/32** against **32/32**
-clean on the `teach` segment. Knobs: `PW_TMHM_ONLY=<text>` runs the matching segments,
-`PW_TMHM_SEED=<n>` reseeds the mashes.
+The teaching itself held up: 157/157 on `2660cb4cb0` (ROM MD5
+`22f472a23158998467190bf98c4b0d3f`). The pocket's menu did not. Every TM carries importance under
+`I_REUSABLE_TMS` and every HM carries it outright, so `ItemMenu_Give` answered "The TM06 can't be
+held." for every item the pocket can hold, while `sContextMenuItems_TmHmPocket` still listed GIVE
+beside USE: a row that could never do anything, in the one pocket where the Key Items convention of
+blanking the slot had not been applied. The template has been unchanged since the SwSh bag port
+(`0268972935`), which predates the pocket's items all becoming important. The fix copies the
+template into `contextMenuItemsBuffer` and blanks the GIVE slot when the hovered item has
+importance, testing the item rather than the config so `I_REUSABLE_TMS` FALSE still gives TMs and
+still refuses HMs. **Discrimination:** `give` is **8/10** unfixed (`THE TM06 CAN T BE HELD`, `THE
+HM01 CAN T BE HELD`) and **10/10** fixed, where Right no longer reaches a row and A boots the TM up
+instead. A second control, a ROM that drops the `GetItemImportance` test in
+`Task_BagMenu_TMHMLearnDone` so a teach consumes the TM against `I_REUSABLE_TMS`, fails the
+reusable-TM reading and then the teach cases left with no TM, **27/32** against **32/32** clean on
+the `teach` segment. Knobs: `PW_TMHM_ONLY=<text>` runs the matching segments, `PW_TMHM_SEED=<n>`
+reseeds the mashes.

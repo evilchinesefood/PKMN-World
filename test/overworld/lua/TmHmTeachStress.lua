@@ -28,7 +28,8 @@
 --
 -- Oracles: the field/bag message read from gStringVar4 (where the game expands it), the decoded
 -- party Pokemon (species, four moves, four PP, checksum), the TM/HM pocket slot count and
--- quantity, and screenshots after the palette settles.
+-- quantity, and screenshots after the palette settles. The party menu's badge refusal is the one
+-- message the game does NOT expand into gStringVar4, so `field` reads its follow-up task instead.
 --
 -- Run via test/overworld/mgba-run.sh test/overworld/lua/TmHmTeachStress.lua <rom>
 -- PW_TMHM_ONLY=<text> runs matching segments, PW_TMHM_SEED=<n> reseeds the mashes.

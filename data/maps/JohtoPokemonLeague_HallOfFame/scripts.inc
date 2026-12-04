@@ -103,6 +103,11 @@ JohtoPokemonLeague_HallOfFame_EventScript_SetGameClearFlags::
 	call_if_unset FLAG_FOUGHT_MOLTRES, JohtoHoF_RespawnMoltres
 	clearflag FLAG_ITEM_GS_BALL
 	setflag FLAG_HIDE_BATTLEFRONTIER_ENGINEER
+	@ HnS's "beat the Kanto league" bit. In HnS a second visit to this room IS the Kanto title;
+	@ here KANTO is a region with its own league and its own FLAG_KANTO_CHAMPION, so this records
+	@ nothing but "JOHTO cleared again". No in-game script reads it any more (OLIVINE's ticket
+	@ woman did, and was wrong in both directions); the suites use it as the marker that this
+	@ branch ran. Do not gate player-facing content on it.
 	setflag FLAG_IS_KANTO_CHAMPION
 	@ Region-merge champion flag. Also set on the rematch branch, or a player who became champion
 	@ of another region first would clear Johto via this branch and never record it (breaking

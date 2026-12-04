@@ -309,6 +309,9 @@
 #define FLAG_HIDE_SSAQUA_CAPTAINS_ROOM_GRANDDAUGHTER   FLAG_JOHTO_SLICE(0x13A)
 #define FLAG_HIDE_SSAQUA_ROOM_SSE_GRANDDAUGHTER        FLAG_JOHTO_SLICE(0x13B)
 #define FLAG_HIDE_SSAQUA_SAILOR                        FLAG_JOHTO_SLICE(0x13C)
+// HnS's "beat the Kanto league" bit. KANTO is a real region here with its own
+// FLAG_KANTO_CHAMPION, so this only records a second JOHTO clear and no in-game script reads
+// it. Never gate player-facing content on it -- see OlivineCity_EventScript_EonTicketWoman.
 #define FLAG_IS_KANTO_CHAMPION                         FLAG_JOHTO_SLICE(0x13D)
 #define FLAG_NO_SHINY                                  FLAG_JOHTO_SLICE(0x13E)
 #define FLAG_OLIVINE_NPC_TRADE_COMPLETED               FLAG_JOHTO_SLICE(0x13F)

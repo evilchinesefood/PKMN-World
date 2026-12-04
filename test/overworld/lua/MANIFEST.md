@@ -286,6 +286,10 @@ is clean; keep it that way.
 | [`DayCareMailPc.lua`](#daycaremailpclua) | fresh new game | Route 117 (and, through `DayCareMailRoute34.lua` and `DayCareMailRoute5.lua`, the other two Day Cares): a Mail holder handed over and taken back keeps its letter byte for byte. `DayCareRefusalPc.lua`: Route 117's refusals while the PC holds Pokemon, a boxed Pokemon taken through the storage picker. |
 | [`RecallFullPcEggs.lua`](#recallfullpceggslua) | fresh new game | Gate recall into every PC box full with a full party, Eggs and a Mail holder: both previews list Eggs without their species, the exact six-for-six swap keeps every Pokemon, Egg and letter, and a short recall is refused with keep-current still crossing. |
 | [`BagAfterTmMenu.lua`](#bagaftertmmenulua) | fresh new game | After the TM/HM pocket's USE/CANCEL menu: REGISTER in the same Bag visit and SELECT mounting the bike (twice), then the battle Bag opening on the TM pocket with its one-row CANCEL menu and a Potion used on the lead. |
+| [`SecretBaseMidFlow.lua`](#secretbasemidflowlua) | fresh new game | Leaving the red cave base's PC flow at every prompt with B or NO (PC menu, PACK UP, DECORATE lists, placing, PUT AWAY, TOSS), the exit mat refused while a desk and a mat are held, walking out and back, both genders with a save and reset, then a seeded mash. |
+| [`SecretBaseDeskLoad.lua`](#secretbasedeskloadlua) | fresh new game | Each of the nine desks loaded with a doll, a cushion and a second doll (plants and the small desks refused), then put away with them on it: the list, doll objects, flags, tiles and PC counts after, with saves and resets. |
+| [`SecretBaseFullMove.lua`](#secretbasefullmovelua) | fresh new game | Filling the red cave base to sixteen decorations (the seventeenth refused), then as May moving the base with Secret Power: the old base emptied, the new base clean, every decoration still owned, and a NO to moving back. |
+| [`NamingKeyboardStress.lua`](#namingkeyboardstresslua) | fresh new game | The naming keyboard for the player name, a box name and a Name Rater nickname: Select cycling every page, the automatic case flip, full names then B and Start, Back at 0 letters, all-space names and a seeded mash, each checked in save data and on screen. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -7352,3 +7356,53 @@ still mount. In a wild battle BAG must open on the TM pocket the field Bag was l
 must be the one-row CANCEL menu, and the Potion's menu (`BATTLE_USE CANCEL`, drawn as Use / Cancel)
 must heal the hurt lead, spend one Potion and return to the battle. **42/42** on `65c395b9dc` plus
 the two fixes; no defect found.
+
+### `SecretBaseMidFlow.lua`
+
+Stress pass 15, lane `basekeys`: leaving the secret base PC part way. In the Route 118 red cave base
+Brendan presses B at the PC menu, answers NO to PACK UP, backs out of the actions, categories and
+items lists, answers NO then YES to "Cancel decorating?" while placing, and holds a SMALL DESK and a
+SURF MAT over the exit mat, both refused ("It can't be placed here"). He answers NO to "Place it
+here?", places the desk, backs out of PUT AWAY with B, NO and the PC square's "Stop putting away?",
+and answers NO to tossing the SURF MAT, which stays owned. He walks out over the exit mat and back
+in, saves, soft resets and continues. The gender is switched, saved and reset, and May repeats the
+menu exits and the SURF MAT over the exit mat is shot. A seeded mash (`--env PW_SBM_SEED=<n>`, default 15) then drives
+the PC flow, reopening the PC whenever control returns; each round checks control, a walkable map
+and that every placed decoration is still owned. Measured **82/82** on `ee860dcc43`; seeds 1 to 6
+also passed. No defect found.
+
+### `SecretBaseDeskLoad.lua`
+
+Stress pass 15, lane `basekeys`: decorations on desks. For each of the nine desks, placed at the red
+cave base's bottom left, a RED PLANT on top is refused. On the SMALL and POKEMON desks a doll is
+refused too; on the other seven a PICHU DOLL, a PIKA CUSHION and a SNORLAX DOLL go on the desk's
+holding squares and three doll objects appear. PUT AWAY on the desk must say it was returned to the
+PC, empty the base's list, remove the doll objects, free all fourteen decoration flags, restore the
+layout's tiles and keep every decoration owned. Save, soft reset and Continue after the COMFORT desk
+and at the end. Measured **137/137** on `ee860dcc43`; no defect found. `--env PW_SBD_ONLY=<desk id>`
+runs one desk.
+
+### `SecretBaseFullMove.lua`
+
+Stress pass 15, lane `basekeys`: a full base, then moving it. Brendan fills the red cave base to
+sixteen decorations (a HEAVY DESK carrying two dolls, the small desks, chairs and TVs): sixteen
+listed, fourteen drawn, two dolls. A seventeenth must say no more decorations can be placed, name
+all sixteen and open no cursor. Save, reset, Continue; the gender is switched to May, saved and
+reset. Secret Power at the Route 114 brown cave must name the base "near Route 118" and say its
+decorations go to the PC; the new base lists nothing, has no dolls and frees every flag, and all
+seventeen decorations stay owned. A SMALL DESK placed there is accepted; save, reset, Continue.
+Back at the red cave the move question names "near Route 114", and NO leaves the brown base intact.
+Measured **46/46** on `ee860dcc43`; no defect found.
+
+### `NamingKeyboardStress.lua`
+
+Stress pass 15, lane `basekeys`: the naming keyboard in three modes. Player name (Oak's intro): the
+keyboard opens upper case and empty, Select cycles lower, symbols and upper with the cursor clamped
+on the symbols page, and Back at 0 letters does nothing. The first capital flips to lower case;
+"Ab1CDEF" fills to OK and Oak repeats it; "Ghijklm", B, Start gives "Ghijkl"; seven spaces give the
+preset name; a seeded mash (`--env PW_NK_SEED=<n>`) gives 1 to 7 valid characters; "Red" is saved
+and survives a reset. Box name (debug PC storage): eight spaces keep BOX1; "PArtybox", B, Start
+leaves "PArtybo", saved and shown in the box title. Nickname (Slateport Name Rater, a Zigzagoon of
+the player's own): twelve spaces keep the name ("no different"); a name built across every page,
+"Zigzagoon20X", B, Start leaves "Zigzagoon20" with a valid checksum, and the rater repeats it.
+Measured **47/47** on `ee860dcc43`; no defect found.

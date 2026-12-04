@@ -487,3 +487,7 @@ DayCareMailRoute5	lua/DayCareMailRoute5.lua	fresh	0	required
 DayCareRefusalPc	lua/DayCareRefusalPc.lua	fresh	0	required
 RecallFullPcEggs	lua/RecallFullPcEggs.lua	fresh	0	required
 BagAfterTmMenu	lua/BagAfterTmMenu.lua	fresh	0	required
+SecretBaseMidFlow	lua/SecretBaseMidFlow.lua	fresh	0	required
+SecretBaseDeskLoad	lua/SecretBaseDeskLoad.lua	fresh	0	required
+SecretBaseFullMove	lua/SecretBaseFullMove.lua	fresh	0	required
+NamingKeyboardStress	lua/NamingKeyboardStress.lua	fresh	0	required

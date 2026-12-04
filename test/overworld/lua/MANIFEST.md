@@ -263,6 +263,7 @@ is clean; keep it that way.
 | [`CeladonRoofDrinkTrade.lua`](#celadonroofdrinktradelua) | fresh new game | The Celadon dept. store roof: the vending machine's repeat loop and its money and full-pocket edges, and the thirsty girl's drink-for-TM trade with the TM pocket full, where the can used to be taken before the TM's room was checked. |
 | [`Route43Toll.lua`](#route43tolllua) | fresh new game | The Route 43 gate while Mahogany's Rocket plot runs: the toll at 2,000, 300, 0, 499 and the money cap, a second pass charged again, and the gate after the Rockets leave, where the policeman's TM must not set its flag without reaching the Bag. |
 | [`CeladonPrizeRoomEdges.lua`](#celadonprizeroomedgeslua) | fresh new game | The Celadon Game Corner prize room's two item clerks at their coin and pocket edges: no Coin Case, one coin short, exact price, a TM already owned, and a full TM Case or Items pocket. |
+| [`HiddenItemPocketEdges.lua`](#hiddenitempocketedgeslua) | fresh new game | Hidden items dug into the two one-stack pockets: the SS Anne kitchen berries against a full Berry Pouch, a 999 stack and a 998 stack, and Route 113's hidden TM against a full TM Case. |
 | [`LeagueLossRetry.lua`](#leaguelossretrylua) | fresh new game | Losing the real champion battle in each region: where the whiteout lands, the heal, the money charged against the region's own badges, the Elite Four reset, the first member having to be refought, and a champion rematch won through to the Hall of Fame. |
 | [`WhiteoutAdvice.lua`](#whiteoutadvicelua) | fresh new game | The nurse's post-whiteout advice follows the region the player is in: the beginner POTIONS line appears only before that region's first gym, read out of `gStringVar4` in Hoenn, Kanto and Johto. |
 | [`EarlyLeagueGates.lua`](#earlyleaguegateslua) | fresh new game | A player handed a flier and HM moves but no badges is driven at all three league frontiers, over all three fly maps and up to the hub's Sky Charm counter: every gate refuses in-world, the fly maps list only visited towns of their own region, and the charm follows the Fly badge. |
@@ -7462,3 +7463,25 @@ TM slots full of other TMs the clerk says the BAG is full, 9,999 coins stay and 
 and with the pocket cleared exactly 800 buys it. Navigation climbs column 4 and crosses row 4: the
 balding man on (2,6) and the old man on (6,7) stand in the clerks' own aisles, so a straight walk
 up either column talks to a loiterer instead. Measured **27/27**; no defect found.
+
+### `HiddenItemPocketEdges.lua`
+
+Hidden items dropped into the two pockets that hold one stack per item. #1096 was `checkitemspace`
+overstating the room in exactly those pockets, so an item ball could announce a find and then lose
+it; `EventScript_HiddenItemScript` takes the other route -- `additem` first, branch on
+`VAR_RESULT` -- so its check and its add are the same call and cannot disagree. That claim had
+never been played. What each case asserts is the pair: an item that reaches the Bag sets its
+hidden-item flag, and one that does not leaves the flag clear so the tile stays diggable.
+**Berry Pouch** (SS Anne kitchen, the PECHA tile at (14,4)): a pouch full of 46 other berries gives
+"TOSH found one Pecha Berry!" then "Too bad! The BAG is full", no berry and the flag clear; a lone
+999 stack with 45 empty slots is refused the same way and the stack is untouched, which is the
+trap #1096 was about -- free slots a one-stack pocket cannot use; a cleared pouch takes it and sets
+the flag; a second press on the spent tile gives "It's empty." and no second berry; and the CHERI
+tile at (14,6) with 998 held and every other slot taken tops the existing stack up to 999 rather
+than looking for a slot that is not there. **TM Case** (Route 113 (22,5), the game's only hidden
+TM): 64 slots of other TMs refuse DOUBLE TEAM with the flag clear, and one freed slot lands it.
+Two navigation notes: the kitchen berries sit in the counter wall, so facing them can never walk
+onto them, but Route 113's TM is on open ground, so the approach reads the player's object-event
+facing instead of trusting `F.face`, which walks when the player already faces that way; and the
+line in from the workshop door runs row 6 to the ledge at column 26 and hops west, touching no
+ash-grass tile, so no wild encounter can interrupt the run. Measured **41/41**; no defect found.

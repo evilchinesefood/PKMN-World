@@ -325,7 +325,19 @@ static u32 NONNULL BagPocket_GetFreeSpaceForItem(struct BagPocket *pocket, enum 
     {
         tempItem = BagPocket_GetSlotData(pocket, i);
         if (tempItem.itemId == ITEM_NONE || tempItem.itemId == itemId)
-            spaceForItem += (tempItem.itemId ? (MAX_BAG_ITEM_CAPACITY - tempItem.quantity) : MAX_BAG_ITEM_CAPACITY);
+        {
+            u32 slotSpace = (tempItem.itemId ? (MAX_BAG_ITEM_CAPACITY - tempItem.quantity) : MAX_BAG_ITEM_CAPACITY);
+
+            // BagPocket_AddItem gives up on these two pockets as soon as the first slot it would
+            // use cannot take the whole amount, so only that slot is space. Adding the later
+            // slots up answered checkitemspace with room additem then refused, and Std_FindItem
+            // asks checkitemspace before it calls removeobject: the ball went, its flag was set
+            // and the berry never reached the pocket.
+            if (pocket->id == POCKET_TM_HM || pocket->id == POCKET_BERRIES)
+                return slotSpace;
+
+            spaceForItem += slotSpace;
+        }
     }
 
     return spaceForItem;

@@ -346,6 +346,11 @@ WANT = [
     # DoubleBattleStress.lua opens the forced switch's Send Out box on the fainted Pokemon: the
     # party list's input task, then the box's.
     "Task_HandleChooseMonInput", "Task_HandleSelectionMenuInput",
+    # TmHmTeachStress.lua tells the party menu's two field-move refusals apart. The badge refusal
+    # hands gText_CantUseUntilNewBadge to DisplayPartyMenuMessage RAW, so it never reaches
+    # gStringVar4 and cannot be read there; the "nothing to CUT" refusal expands into gStringVar4
+    # first. The follow-up task is the branch, so read that for the badge case.
+    "Task_ReturnToChooseMonAfterText", "Task_CancelAfterAorBPress",
     # DefaultBoxCatchMessages.lua: the givecaughtmon step, where "add it to your party?" waits.
     "BattleScript_GiveCaughtMonAfterNick",
     # AutosaveStress.lua. The QoL #7 autosave is armed by CB2_LoadMap (sAutosaveSettleTimer) and

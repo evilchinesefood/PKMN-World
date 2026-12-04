@@ -6551,3 +6551,55 @@ redrawing the box fails exactly the four comparisons that read the box and nothi
 box readings are not vacuous. Knobs: `PW_HSS_SEED=<n>` (default 1) reseeds the sweep,
 `PW_HSS_ONLY=<scenario>` filters (`wishplayer`, `wishfoe`, `nowish`, `hpedge`, `splitmash`,
 `dblwish`, `dbledge`).
+
+### `TmHmTeachStress.lua`
+
+TM and HM teaching played end to end through the Bag's TM/HM pocket. `SWSH_ITEM_MENU_ACTION_IN_BAG`
+is TRUE, so Using a TM never opens the party menu: `src/swsh_item_menu.c` draws a party panel in the
+Bag and runs its own teach flow (`BagMenu_UseTMHM`, `Task_BagMenu_RotomMoveReplaceYesNo`,
+`BagMenu_CB2_SummaryForMoveForget`, `Task_BagMenu_MoveLearnAfterForget`,
+`Task_BagMenu_TMHMLearnDone`) beside the party-menu one in `src/swsh_party_menu.c`
+(`ItemUseCB_TMHM`). Everything here goes through the Bag path, the only one a player reaches, with
+real input at every prompt. Written against `I_REUSABLE_TMS` TRUE (every TM and HM has importance
+1, so a teach must not consume it), `P_ASK_MOVE_CONFIRMATION` FALSE and `P_CAN_FORGET_HIDDEN_MOVE`
+TRUE (an HM move may be replaced).
+
+Seven segments. `pocket` fills the pocket with the 58 TMs and HMs the game ships (TM01..TM50,
+HM01..HM08, against a cap of 64), scrolls to the bottom row and back, wraps both ways, and leaves
+it scrolled while L and R switch pockets and come back; the CLOSE BAG row is hidden here
+(`hideCloseBagText`), so the last index is 57. `teach` gives TM06 Toxic to every kind of party
+slot: room for a fifth move, a Magikarp that cannot learn it, a mon that already knows it, a
+fainted mon, an Egg (which prints nothing at all and keeps its own moves), and a full moveset.
+`forget` plays the full-moveset flows: forget a move, decline the replace, and B at each prompt,
+asserting position-independently that exactly one move slot changed, that it holds the new move at
+base PP, and that the poof line names whatever was in the slot that moved. `hm` teaches HM01 Cut
+into a full moveset and then teaches a TM over the HM move, which `P_CAN_FORGET_HIDDEN_MOVE` TRUE
+allows. `reset` soft resets on the forget-move screen and after a teach, then Continues and
+compares the loaded party against the save, not against the abandoned teach. `mash` is three
+seeded sweeps of every button across the teach prompts at Instant text. `field` teaches Cut from
+HM01 and then selects the party menu's CUT row in Hoenn (Petalburg), Kanto (Viridian) and Johto
+(New Bark), adding badges one at a time and never clearing them, so each region also proves the
+previous region's badge does not carry: Hoenn Cut opens at Stone, Kanto refuses at Boulder and
+opens at Cascade, Johto refuses at Zephyr and opens at Hive, matching `sFieldMoveBadges` in
+`src/field_move.c`. `JohtoBadgeFieldMoves.lua` already plays Johto's gates against real field
+targets; what is new here is the cross-region isolation, Kanto's own index, and using an HM
+immediately after teaching it.
+
+Oracles: the message the game expands into `gStringVar4`, the decoded party Pokemon (species, four
+moves, four PP, checksum), the TM/HM pocket's slot count and quantity, `gSpecialVar_ItemId` to
+confirm the row the prompt came from, and screenshots after the palette settles. The party menu's
+two field-move refusals are read differently on purpose: the badge refusal hands
+`gText_CantUseUntilNewBadge` to `DisplayPartyMenuMessage` raw, so it never reaches `gStringVar4`
+and is read from the follow-up task (`Task_ReturnToChooseMonAfterText`), while the "nothing to CUT"
+refusal expands into `gStringVar4` first and parks on `Task_CancelAfterAorBPress`. Driving is
+state-driven rather than press-counted: the Yes/No is `Task_CallYesOrNoCallback`, the item list is
+`Task_BagMenu_HandleInput`, the forget screen is `Task_HandleReplaceMoveInput`, and `gStringVar4`
+is seeded with EOS before every press that should print, because it otherwise keeps the previous
+case's text forever.
+
+No defect found: **157/157** on `2660cb4cb0` (ROM MD5 `22f472a23158998467190bf98c4b0d3f`), 214
+seconds. **Discrimination:** a control ROM that drops the `GetItemImportance` test in
+`Task_BagMenu_TMHMLearnDone`, so a teach consumes the TM against `I_REUSABLE_TMS`, fails the
+reusable-TM reading and then the teach cases that have no TM left, **27/32** against **32/32**
+clean on the `teach` segment. Knobs: `PW_TMHM_ONLY=<text>` runs the matching segments,
+`PW_TMHM_SEED=<n>` reseeds the mashes.

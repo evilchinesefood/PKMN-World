@@ -20,6 +20,7 @@
 --   forget   the full-moveset flows: forget slot 3, decline the replace, and B at each prompt.
 --   hm       HM01 (Cut) taught into a full moveset, then a TM taught over the HM move.
 --   reset    soft reset on the forget-move screen and after a teach, then Continue.
+--   give     the pocket's action menu: no row may answer that the item cannot be held.
 --   mash     seeded mashes of every button on the Yes/No and forget-move screens at Instant text.
 --   field    Cut taught from an HM, then the party menu's CUT field move in Hoenn, Kanto and
 --            Johto, with and without each region's OWN badge for it. Runs last: it warps away
@@ -694,6 +695,46 @@ local function segHm()
   F.check("no crash screen during the HM flow", not F.crashScreen())
 end
 
+-- ------------------------------------------------- the pocket's action menu
+
+-- Every TM has importance 1 under I_REUSABLE_TMS and every HM has it outright, so ItemMenu_Give
+-- answers "The <item> can't be held." for every single item this pocket can hold. A pocket whose
+-- items can never be held must not offer GIVE, the way the Key Items pocket already does not.
+local function segGive()
+  setPocketList(POCKET_TMS, { ITEM_TM06, ITEM_HM01 })
+  clearParty()
+  createMon(SPECIES_BULBASAUR, 20, { MOVE_TACKLE })
+  if not openBag(POCKET_TMS) then F.check("bag opened for the action-menu cases", false); return end
+
+  for _, c in ipairs({ { row = 0, item = ITEM_TM06, tag = "give_tm" },
+                       { row = 1, item = ITEM_HM01, tag = "give_hm" } }) do
+    F.check(c.tag .. ": back on the item list", backToList(c.tag))
+    for _ = 1, c.row do F.press("Down", 2); F.idle(14) end
+    clearMsg()
+    F.press("A", 2); F.idle(50)   -- open the action menu
+    F.check(c.tag .. ": the action menu opened on the intended item",
+      F.r16(S.gSpecialVar_ItemId) == c.item,
+      string.format("item=%d want=%d", F.r16(S.gSpecialVar_ItemId), c.item))
+    F.press("Right", 2); F.idle(20)
+    clearMsg()
+    F.press("A", 2); F.idle(70)
+    local m = message()
+    F.shot(c.tag)
+    F.L("    " .. c.tag .. ": " .. m)
+    F.check(c.tag .. ": no action-menu row answers that the item cannot be held",
+      m:find("CAN T BE HELD") == nil, "msg=" .. m)
+    -- A refusal parks on HandleErrorMessage and a Use parks on the teach prompt; either way the
+    -- item list is only back once the message has been answered, so press A before backing out.
+    for _ = 1, 8 do
+      if onItemList() then break end
+      F.press("A", 2); F.idle(30)
+    end
+  end
+  F.check("back on the item list after the action-menu cases", backToList("give"))
+  F.check("leaving the bag after the action-menu cases", leaveBag("give"))
+  F.check("no crash screen during the action-menu cases", not F.crashScreen())
+end
+
 -- ------------------------------------------------- field moves after an HM teach
 
 local function openParty()
@@ -917,6 +958,7 @@ local SEGMENTS = {
   { tag = "teach", fn = segTeachMatrix, party = true },
   { tag = "forget", fn = segForget, party = true },
   { tag = "hm", fn = segHm, party = false },
+  { tag = "give", fn = segGive, party = false },
   { tag = "mash", fn = segMash, party = false },
   { tag = "reset", fn = segReset, party = false },
   -- last: it warps out of the hub, which the segments above boot into.

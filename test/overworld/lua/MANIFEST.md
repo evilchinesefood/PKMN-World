@@ -149,6 +149,7 @@ is clean; keep it that way.
 | [`AmbientWanderBlockers.lua`](#ambientwanderblockerslua) | fresh new game | Wandering Pokemon in Ecruteak, Blackthorn, Mt. Silver and Route 26 never stand on a door, its approach tile or the Burned Tower stair corridor. |
 | [`WalkerPocketTraps.lua`](#walkerpockettrapslua) | fresh new game | Back-and-forth walkers beside one-cell pockets (Route 39's Derek at night, beaten and unbeaten, and Eugene; the Bug Contest Pinsir in a real contest) never pin the player. |
 | [`JohtoHofLegendaries.lua`](#johtohoflegendarieslua) | fresh new game | Johto HOF rematch does not re-arm already-caught Mew/Deoxys. |
+| [`SouthernIslandLatiHofRespawn.lua`](#southernislandlatihofrespawnlua) | fresh new game | Southern Island's Lati knocked out through the pedestal's own script, proved gone, then a real Hall of Fame ceremony and a Continue from the title: the title must bring the unresolved encounter back. Registered for Johto; a `…Hoenn` `PW_CASE_NAME` plays the control round. |
 | [`JohtoMusicPass.lua`](#johtomusicpasslua) | fresh new game | Johto outdoor maps, cycling, and Radio Tower occupation play MUS_HG_*. |
 | [`JohtoWhirlpool.lua`](#johtowhirlpoollua) | fresh new game | Whirlpool without the Glacier Badge refuses; with it, the slide walks over the blockers. |
 | [`JohtoBadgeFieldMoves.lua`](#johtobadgefieldmoveslua) | fresh new game | Johto Flash and Rock Smash work from the Zephyr Badge, Cut from Hive, Strength from Plain, Fly from Storm, as the gym leaders, the HM givers and pokemonHnS say. |
@@ -722,6 +723,24 @@ Johto HOF rematch must not re-arm already-caught Mew/Deoxys.
 `JohtoPokemonLeague_HallOfFame_EventScript_SetGameClearFlags` clears `FLAG_DEFEATED_MEW` /
 `FLAG_DEFEATED_DEOXYS` (unresolved retries) and must leave `FLAG_CAUGHT_MEW` and
 `FLAG_BATTLED_DEOXYS` (the caught markers) and the hide flags set.
+
+### `SouthernIslandLatiHofRespawn.lua`
+
+The Eon Ticket is a championship reward (the World Transit harbor desk hands it over once any one
+region's league is cleared), so Southern Island's Latios/Latias is postgame content. Knocking it
+out sets `FLAG_DEFEATED_LATIAS_OR_LATIOS` and the pedestal prints only its sign afterwards. Both
+Hall of Fame scripts mean to undo that for a player who never caught it: Hoenn's
+`EverGrandeCity_HallOfFame_EventScript_ResetDefeatedEventLegendaries` clears the flag, and Johto's
+`SetGameClearFlags` calls `JohtoHoF_RespawnLatis` under `call_if_unset FLAG_CAUGHT_LATIAS_OR_LATIOS`.
+
+Nothing is hand-set: a Lv100 Rayquaza knocks the Lati out through the pedestal's own script, the
+Hall of Fame room's own `ON_FRAME` ceremony runs, the file is continued from the title with real
+input, and the pedestal is pressed again to see whether the encounter is live. The registered case
+plays Johto. A `PW_CASE_NAME` ending in `Hoenn` plays the same round in Hoenn as a control: it
+proves the knockout, the refusal and the respawn all work, so a Johto failure is the Johto script
+and not the harness. The two are separate runs because `cases.tsv` allows one row per suite file,
+and because chaining them re-enters the island before the player object is back in
+`gObjectEvents`.
 
 ### `JohtoMusicPass.lua`
 

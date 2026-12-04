@@ -291,6 +291,7 @@ is clean; keep it that way.
 | [`SecretBaseFullMove.lua`](#secretbasefullmovelua) | fresh new game | Filling the red cave base to sixteen decorations (the seventeenth refused), then as May moving the base with Secret Power: the old base emptied, the new base clean, every decoration still owned, and a NO to moving back. |
 | [`NamingKeyboardStress.lua`](#namingkeyboardstresslua) | fresh new game | The naming keyboard for the player name, a box name and a Name Rater nickname: Select cycling every page, the automatic case flip, full names then B and Start, Back at 0 letters, all-space names and a seeded mash, each checked in save data and on screen. |
 | [`ChampionTicketGate.lua`](#championticketgatelua) | fresh new game | Olivine's ticket woman played by a real KANTO LEAGUE CHAMPION: the title earned in the Kanto Hall of Fame itself, then the AURORA TICKET and the Birth Island ship flag handed over on one A press, once. |
+| [`JohtoHofSnorlaxRespawn.lua`](#johtohofsnorlaxrespawnlua) | fresh new game | A Route 12 SNORLAX knocked out for good, then the Johto league cleared twice: the first title restores nothing, the second puts both Kanto SNORLAX back and the encounter plays again. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -7423,3 +7424,18 @@ exactly one ticket plus `FLAG_ENABLE_SHIP_BIRTH_ISLAND`, and a second talk must 
 Discriminates: on `bb98186946` (issue #1098) **19/22**, the three champion-branch rows red, because
 the gate read the HnS `FLAG_IS_KANTO_CHAMPION`, which only a second JOHTO clear sets. **22/22**
 with the gate on `FLAG_SYS_GAME_CLEAR`.
+
+### `JohtoHofSnorlaxRespawn.lua`
+
+Stress pass 16, lane `endgame2`. KANTO's two SNORLAX (ROUTE 12 and ROUTE 16) are the only ones in
+the game: no wild table lists the species and there is no MUNCHLAX, and each route sets its hide
+flag *before* the battle, so a catch, a faint and a flight all use the encounter up. The suite
+plays that: POKe FLUTE in the bag, a real A press and YES on the ROUTE 12 SNORLAX, the wild battle
+won, the route confirmed empty across a re-entry, then JOHTO's league cleared twice through the
+Hall of Fame's own ON_FRAME ceremony. The first clear must restore nothing (that branch has no
+respawn list); the second must clear both hide flags, put SNORLAX back on (14,70) and let the
+encounter run again. `PW_SNORLAX_SEED=<n>` reseeds the induction mash.
+
+Discriminates: on `bb98186946` (issue #1100) **23/25**, the two ROUTE 12 rows red, because the
+rematch branch cleared HnS's `FLAG_HIDE_VERMILION_SNORLAX`, a flag with no object and no reader.
+**27/27** with `JohtoHoF_RespawnSnorlax`.

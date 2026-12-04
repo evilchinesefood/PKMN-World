@@ -263,6 +263,11 @@ is clean; keep it that way.
 | [`LeagueLossRetry.lua`](#leaguelossretrylua) | fresh new game | Losing the real champion battle in each region: where the whiteout lands, the heal, the money charged against the region's own badges, the Elite Four reset, the first member having to be refought, and a champion rematch won through to the Hall of Fame. |
 | [`WhiteoutAdvice.lua`](#whiteoutadvicelua) | fresh new game | The nurse's post-whiteout advice follows the region the player is in: the beginner POTIONS line appears only before that region's first gym, read out of `gStringVar4` in Hoenn, Kanto and Johto. |
 | [`EarlyLeagueGates.lua`](#earlyleaguegateslua) | fresh new game | A player handed a flier and HM moves but no badges is driven at all three league frontiers, over all three fly maps and up to the hub's Sky Charm counter: every gate refuses in-world, the fly maps list only visited towns of their own region, and the charm follows the Fly badge. |
+| [`ElevatorRidesStress.lua`](#elevatorridesstresslua) | fresh new game | The Celadon, Rocket Hideout and Lilycove elevators to every floor, the current floor, EXIT and B, seeded mashes, the Lift Key refusal, walking out onto each floor's door with the follower, and a soft reset mid-ride after a save inside the Celadon car. |
+| [`CableCarRides.lua`](#cablecarrideslua) | fresh new game | The Mt. Chimney cable car: NO, both directions plain and mashed, a ride at Instant text, the walk out, the follower, the station exits, and a soft reset mid-scene after a save in the station. |
+| [`BugContestJudgingText.lua`](#bugcontestjudgingtextlua) | fresh new game | The contest judge's lines as they print: "Are you ready for this?", and each placing named once, with the player's catch placed second and third by branching the judge's roll. |
+| [`BugContestOutOfBalls.lua`](#bugcontestoutofballslua) | fresh new game | Throwing the last contest ball ends the contest once the battle is over: judging after a catch, the forfeit after a miss, the team back at the gate. |
+| [`VsSeekerRegions.lua`](#vsseekerregionslua) | fresh new game | The VS Seeker on Johto and Hoenn routes refuses without touching the shared step counter, rematch offers, flags or trainers, charged, uncharged and mashed; indoors in Kanto it gives OAK's line. |
 | [`HoennHofResetSweep.lua`](#hoennhofresetsweeplua-manual) | fresh new game | Manual. Soft resets and power cuts swept across the whole Hall of Fame sequence: a real champion win, the post-battle scene, the walk in, every frame offset of the induction's own save (each slot sector and both Hall of Fame sectors), the record displays, the warp home, two inductions back to back, the PC's HALL OF FAME viewer, and the same write swept in Kanto and Johto. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
@@ -6913,3 +6918,108 @@ closes the PokeNav from them. RIBBONS is listed only with `FLAG_SYS_RIBBON_GET` 
 party holds.
 
 Knob: `PW_PNX_SEED=<n>` reseeds the mash (default 1514).
+
+### `ElevatorRidesStress.lua`
+
+Stress pass 15 (travel). The Celadon Department Store, Rocket Hideout and Lilycove Department Store
+elevators, which no suite rode (`GoldenrodElevatorRides` covers Goldenrod's). Celadon and the
+Rocket Hideout run the FireRed panel (`GetElevatorFloor`, `InitElevatorFloorSelectMenuPos`,
+`AnimateElevator`, `DrawElevatorCurrentFloorWindow`, `VAR_ELEVATOR_FLOOR`); Lilycove runs Emerald's
+attendant (`VAR_DEPT_STORE_FLOOR`). Each car remembers the floor it was entered from in the dynamic
+warp, so `GenLuaSymbols.py` gains `SaveBlock1.dynamicWarp`.
+
+Setup gives one Pokemon so a follower walks behind the player, and warps beside the ground floor's
+door. Walking in, the panel or attendant, the floor list, the ride, walking out and walking back in
+are real input. Each ride must open the list with the cursor on the current floor and "Now on"
+naming it, end with the floor variable and dynamic warp on the chosen floor and control back, and
+walking out must land one tile below that floor's door with the follower out beside the player
+after a step. Rides cover every floor, the current floor, EXIT, B, seeded mashes, and the Rocket
+Hideout's refusal without the Lift Key. The `reset` part saves inside the Celadon car, soft resets
+in the middle of the next ride and continues: the player stands in the car, which still knows the
+saved floor, and the next ride works. Temporary flags and the floor variable surviving Continue is
+vanilla behaviour, not checked as a defect.
+
+Knobs: `PW_ELEV_ONLY=<celadon|rocket|lilycove|reset>`, `PW_SEED=<n>`.
+
+No defect found: **260/260** on `6b56e26b4d` (ROM MD5 `7cf4cbf3fc83080be353547cbdbb166d`) and on
+the fixed ROM of #1084.
+
+### `CableCarRides.lua`
+
+Stress pass 15 (travel). The Mt. Chimney cable car, which no suite rode. The attendants at the
+Route 112 and Mt. Chimney stations ask YES/NO, lead the player into the car, run the `CableCar`
+scene and warp; the far station's ON_FRAME table walks the player out while
+`VAR_CABLE_CAR_STATION_STATE` is set.
+
+Setup gives one Pokemon and warps into the Route 112 station; everything after that is real input.
+NO first, then YES up, a seeded mash down, a mash up and a ride down at Instant text. Each ride must
+arrive at (6,7) walked out of the car, with the station state cleared, the cable car game stat up
+by one, control back and the follower beside the player after a step. The station door exit
+works, and a save in the station followed by a soft reset in the middle of the scene and Continue
+leaves the player where the save was, with the state clear, able to ride again.
+
+Knob: `PW_SEED=<n>`.
+
+No defect found: **56/56** on `6b56e26b4d` (ROM MD5 `7cf4cbf3fc83080be353547cbdbb166d`) and on the
+fixed ROM of #1084.
+
+### `BugContestJudgingText.lua`
+
+Stress pass 15 (travel), #1083. `JudgeBugContestMon` places the kept Pokemon first, second or
+third, and the script reads three lines: third place, second place, then the winner. Each placing
+has its own set of lines, and the player's name must sit in the line for the place it got, with no
+place announced twice. The line before the placings must read "Are you ready for this?".
+
+Setup gives a debug team and a Weedle (level 18, HP IV 0, so 42 max HP: second or third by the
+judge's roll) created inside the contest. Entry through the attendant, retiring at the exit,
+choosing the Weedle and the judging are real input. The judge's roll is varied by saving a state at
+the "winners" line and paging it a different number of frames later until both placings have been
+read; the last branch finishes the contest, which must end at the gate with mode off and the team
+back.
+
+Discrimination: **16/18** on `6b56e26b4d` (ROM MD5 `7cf4cbf3fc83080be353547cbdbb166d`): "We have
+chosen the winners! Are ready for this?" and, with the player second, "Placing second is the
+COOLTRAINER BELINDA" before "Placing second is" the player. **18/18** with the fix.
+
+### `BugContestOutOfBalls.lua`
+
+Stress pass 15 (travel), #1084. The gate attendant's rules say "If you run out of SAFARI BALLS,
+you're done.", as in Gold, Silver and Crystal, where the contest ends once the last Park Ball is
+used (pokecrystal's `BugCatchingContestOutOfBallsScript`). Before the fix nothing checked: the
+player walked on with no balls until the 8-minute timer, and a catch with the last ball also left
+the contest running. `CB2_EndBugContestBattle` now runs `BugContest_EventScript_OutOfBalls`
+("Ding-dong! The contest is over!") when a contest battle ends with no contest ball left, which
+then shares the Time's up ending.
+
+Setup gives a debug team; the ball count is cut to one after the real attendant hands out its 30.
+The grass walk, the battle, the throw (the R last-ball shortcut), fleeing if the Pokemon broke free,
+the steps afterwards and the judging are real input. The contest must end within 12 steps, far
+inside the time limit, judging after a catch and with the team back and no contest balls left.
+Three contests run; the last puts the foe at 1 HP and asleep before the throw so the catch branch is
+always played. After the throw B pages the text, which also declines the nickname screen (A opened
+it and stalled the harness, not the game).
+
+Knob: `PW_BALLS_TRIES=<n>` (default 3).
+
+Discrimination: **10/14** on `6b56e26b4d` (ROM MD5 `7cf4cbf3fc83080be353547cbdbb166d`): the contest
+still running 12 steps after the last ball, after a catch and after a miss, and the third contest
+unable to start. **26/26** with the fix.
+
+### `VsSeekerRegions.lua`
+
+Stress pass 15 (travel). The VS Seeker is a Kanto mechanic; Johto and Hoenn keep Match Call and
+share the low byte of `trainerRematchStepCounter`. Used through SELECT on Johto Route 30 and Hoenn
+Route 102 with trainers on screen, uncharged, charged and at Match Call's full count, plain and
+with a seeded mash, it must say there are no Trainers within range and give control back, leaving
+the shared step byte, the rematch offers, the flags and every object's movement type untouched
+(an active seeker rewrites trainers' movement types; wandering NPCs move on their own, so only
+fixed-facing objects have their facing compared). Indoors in Kanto (Pewter Gym) it gives OAK's
+"not the time" line and keeps the charge.
+
+`IsValidLocationForVsSeeker` follows expansion's list, which allows Viridian Forest, Mt. Ember's
+exterior, Berry Forest and Pattern Bush where FireRed refused; none of them has a rematch table
+entry, so the difference is read, not played, and not counted as a defect.
+
+Knob: `PW_SEED=<n>`.
+
+No defect found: **51/51** on the fixed ROM of #1084 (the seeker code is untouched).

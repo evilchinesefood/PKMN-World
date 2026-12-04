@@ -453,6 +453,11 @@ BattleHealSacrificeStress	lua/BattleHealSacrificeStress.lua	fresh	0	required
 EarlyLeagueGates	lua/EarlyLeagueGates.lua	fresh	0	required
 PokedexSearchStress	lua/PokedexSearchStress.lua	fresh	0	required
 TmHmTeachStress	lua/TmHmTeachStress.lua	fresh	0	required
+ElevatorRidesStress	lua/ElevatorRidesStress.lua	fresh	0	required
+CableCarRides	lua/CableCarRides.lua	fresh	0	required
+BugContestJudgingText	lua/BugContestJudgingText.lua	fresh	0	required
+BugContestOutOfBalls	lua/BugContestOutOfBalls.lua	fresh	0	required
+VsSeekerRegions	lua/VsSeekerRegions.lua	fresh	0	required
 HoennHofResetSweep	lua/HoennHofResetSweep.lua	fresh	0	manual
 PokeRiderFlyFrees	lua/PokeRiderFlyFrees.lua	fresh	0	manual
 BagActionMenuReach	lua/BagActionMenuReach.lua	fresh	0	required

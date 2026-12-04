@@ -514,7 +514,7 @@ OFFSETS_LUA = """  -- struct offsets (ABI-fixed; verify with an offsetof probe i
                                                             --   pocketed by ScriptHideFollower stays active at its last tile with
                                                             --   this bit set, so an active-only check reads it as still on the map.
                                                             -- facing: low nibble of the u16 at 0x18 (DIR_SOUTH 1 / NORTH 2 / WEST 3 / EAST 4)
-  SaveBlock1   = { x = 0, y = 2, mapGroup = 4, mapNum = 5, lastHealLocation = 0x1C,
+  SaveBlock1   = { x = 0, y = 2, mapGroup = 4, mapNum = 5, dynamicWarp = 0x14, lastHealLocation = 0x1C,
                    coins = 0x494, registeredItem = 0x496, @SB1@ },
                                                             -- lastHealLocation is the BASE of a
                                                             --   struct WarpData (global.h:710):

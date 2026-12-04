@@ -457,3 +457,4 @@ HoennHofResetSweep	lua/HoennHofResetSweep.lua	fresh	0	manual
 PokeRiderFlyFrees	lua/PokeRiderFlyFrees.lua	fresh	0	manual
 BirchRatingRegions	lua/BirchRatingRegions.lua	fresh	0	required
 OakRatingKantoComplete	lua/OakRatingKantoComplete.lua	fresh	0	required
+RegionTransitChaos	lua/RegionTransitChaos.lua	fresh	0	required

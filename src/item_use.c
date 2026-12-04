@@ -244,12 +244,13 @@ static void DisplayCannotUseItemMessage(u8 taskId, bool8 isUsingRegisteredKeyIte
     }
 }
 
-// Each region keeps its source game's line: FireRed's Oak, pokemonHnS's Elm, Emerald's Dad.
+// Each region keeps its source game's line: FireRed's Oak, pokemonHnS's Elm, Emerald's Dad. The
+// campaign picks it, so the hub and the Frontier (Hoenn maps) give the player's own mentor's line.
 void DisplayDadsAdviceCannotUseItemMessage(u8 taskId, bool8 isUsingRegisteredKeyItemOnField)
 {
     const u8 *str;
 
-    switch (GetCurrentRegion())
+    switch (GetActiveRegion())
     {
     case REGION_KANTO:
         str = gText_OakForbidsUseOfItemHere;

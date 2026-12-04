@@ -1,7 +1,7 @@
 -- Day Care edges no suite played: a Pokemon holding Mail handed over and taken back, and Route 117's
 -- refusals while the PC holds Pokemon.
 --
--- Mail (cases DayCareMailRoute117, DayCareMailRoute34, DayCareMailRoute5): a Rattata holds Orange
+-- Mail (cases DayCareMailPc for Route 117, DayCareMailRoute34, DayCareMailRoute5): a Rattata holds Orange
 -- Mail, its letter in mailbox slot 0 the way GiveMailToMonByItemId leaves it. It goes in through
 -- each Day Care's own picker (the storage screen at Route 117, the party menu at Route 34 and
 -- Route 5). The letter must move into the Day Care's mail record byte for byte, the mailbox slot
@@ -20,7 +20,11 @@
 -- Every scenario checks for a crash screen, control, a walkable field, party checksums and money.
 -- Setup (party, Mail, box, money, warps) is by script; every talk, answer and pick is real input.
 --
--- Run: test/overworld/mgba-run.sh test/overworld/lua/DayCareMailPc.lua <rom> --env PW_CASE_NAME=<case>
+-- Each case is its own file so it fits the runner's frame budget: this file plays the Route 117 Mail
+-- case, and DayCareMailRoute34.lua, DayCareMailRoute5.lua and DayCareRefusalPc.lua run this driver
+-- for theirs. The runner's case name (PW_CASE_NAME, or --case-name) picks the case.
+--
+-- Run: test/overworld/mgba-run.sh test/overworld/lua/DayCareMailPc.lua <rom>
 
 local here = (debug.getinfo(1, "S").source:sub(2)):match("^(.*[/\\])") or ""
 package.path = here .. "?.lua;" .. package.path
@@ -28,12 +32,6 @@ local S = require("symbols")
 local CASE = os.getenv("PW_CASE_NAME") or "DayCareMailPc"
 local F = require("lib").new(S, CASE)
 
-
-local here = (debug.getinfo(1, "S").source:sub(2)):match("^(.*[/\\])") or ""
-package.path = here .. "?.lua;" .. package.path
-local S = require("symbols")
-local CASE = os.getenv("PW_CASE_NAME") or "DayCareRegionsStress"
-local F = require("lib").new(S, CASE)
 
 local HUB_GROUP = 100
 local MON = S.Pokemon.size
@@ -591,10 +589,11 @@ flag(FLAG_SYS_B_DASH, true)
 instantText()
 local c = CASE:lower()
 local ran = false
+if c == "daycaremailpc" then c = "daycaremailroute117" end
 for _, name in ipairs({ "route117", "route34", "route5" }) do
-  if c == "daycaremailpc" or c:find("mail" .. name, 1, true) then F.L("== mail " .. name); mailCase(name); ran = true end
+  if c:find("mail" .. name, 1, true) then F.L("== mail " .. name); mailCase(name); ran = true end
 end
-if c == "daycaremailpc" or c:find("refusal", 1, true) then F.L("== refusal"); refusalCase(); ran = true end
+if c:find("refusal", 1, true) then F.L("== refusal"); refusalCase(); ran = true end
 F.check("a scenario ran", ran, CASE)
 F.L(string.format("  frames used: %d", emu.framecount()))
 F.finish()

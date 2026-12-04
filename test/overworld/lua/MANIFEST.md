@@ -279,7 +279,7 @@ is clean; keep it that way.
 | [`SecretBaseDecorFlow.lua`](#secretbasedecorflowlua) | fresh new game | Decorating the Route 118 red cave base as Brendan, then as May: place a desk, TOSS refused while in use, a soft reset at a chair's "place it here?" prompt after a save, then PUT AWAY. |
 | [`HofPcMixedRegions.lua`](#hofpcmixedregionslua) | fresh new game | The Hall of Fame PC viewer at a Johto PC (the Emerald viewer's Johto branch) and the Viridian PC, paging three records inducted in Hoenn, Johto and Kanto (two, three and six members, one an Egg): member and record steps, both ends, A off the oldest and B mid-way back to the PC menu. |
 | [`PokedexEmptyListEnds.lua`](#pokedexemptylistendslua) | fresh new game | REGION DEX with nothing seen from the region's dex is an empty list: the D-pad, A, LIST TOP and LIST BOTTOM must keep the cursor on row 0; with one row both ends land on it and open it. |
-| [`DayCareMailPc.lua`](#daycaremailpclua) | fresh new game | Cases `DayCareMailRoute117`, `DayCareMailRoute34`, `DayCareMailRoute5`: a Mail holder handed over and taken back keeps its letter byte for byte. `DayCareRefusalPc`: Route 117's refusals while the PC holds Pokemon, a boxed Pokemon taken through the storage picker. |
+| [`DayCareMailPc.lua`](#daycaremailpclua) | fresh new game | Route 117 (and, through `DayCareMailRoute34.lua` and `DayCareMailRoute5.lua`, the other two Day Cares): a Mail holder handed over and taken back keeps its letter byte for byte. `DayCareRefusalPc.lua`: Route 117's refusals while the PC holds Pokemon, a boxed Pokemon taken through the storage picker. |
 | [`RecallFullPcEggs.lua`](#recallfullpceggslua) | fresh new game | Gate recall into every PC box full with a full party, Eggs and a Mail holder: both previews list Eggs without their species, the exact six-for-six swap keeps every Pokemon, Egg and letter, and a short recall is refused with keep-current still crossing. |
 | [`BagAfterTmMenu.lua`](#bagaftertmmenulua) | fresh new game | After the TM/HM pocket's USE/CANCEL menu: REGISTER in the same Bag visit and SELECT mounting the bike (twice), then the battle Bag opening on the TM pocket with its one-row CANCEL menu and a Potion used on the lead. |
 
@@ -7199,8 +7199,10 @@ array. **19/21** on the integration ROM `ee860dcc43` (MD5 `7020C5BE4EE68E1BEC648
 
 ### `DayCareMailPc.lua`
 
-Stress pass 15, lane `leftovers`. Four cases, picked by case name.
-`DayCareMailRoute117`, `DayCareMailRoute34` and `DayCareMailRoute5`: a Rattata holds Orange Mail
+Stress pass 15, lane `leftovers`. Four cases, each its own `cases.tsv` row and file so it fits the
+frame budget: `DayCareMailPc.lua` plays Route 117, and the thin `DayCareMailRoute34.lua`,
+`DayCareMailRoute5.lua` and `DayCareRefusalPc.lua` run the same driver, which picks the case from
+the case name. The Mail cases: a Rattata holds Orange Mail
 (its letter in mailbox slot 0, linked the way `GiveMailToMonByItemId` leaves it) and a Zubat holds
 Harbor Mail in slot 1. The Rattata goes in through each Day Care's own picker (the storage screen at
 Route 117, the party menu at Route 34 and Route 5). Its letter must move into the Day Care's mail

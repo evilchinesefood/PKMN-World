@@ -475,9 +475,9 @@ DecorShopStress	lua/DecorShopStress.lua	fresh	0	required
 SecretBaseDecorFlow	lua/SecretBaseDecorFlow.lua	fresh	0	required
 HofPcMixedRegions	lua/HofPcMixedRegions.lua	fresh	0	required
 PokedexEmptyListEnds	lua/PokedexEmptyListEnds.lua	fresh	0	required
-DayCareMailRoute117	lua/DayCareMailPc.lua	fresh	0	required
-DayCareMailRoute34	lua/DayCareMailPc.lua	fresh	0	required
-DayCareMailRoute5	lua/DayCareMailPc.lua	fresh	0	required
-DayCareRefusalPc	lua/DayCareMailPc.lua	fresh	0	required
+DayCareMailPc	lua/DayCareMailPc.lua	fresh	0	required
+DayCareMailRoute34	lua/DayCareMailRoute34.lua	fresh	0	required
+DayCareMailRoute5	lua/DayCareMailRoute5.lua	fresh	0	required
+DayCareRefusalPc	lua/DayCareRefusalPc.lua	fresh	0	required
 RecallFullPcEggs	lua/RecallFullPcEggs.lua	fresh	0	required
 BagAfterTmMenu	lua/BagAfterTmMenu.lua	fresh	0	required

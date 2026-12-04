@@ -465,3 +465,7 @@ OakDexRatingComplete	lua/OakDexRatingComplete.lua	fresh	0	required
 PokedexHubRegionDex	lua/PokedexHubRegionDex.lua	fresh	0	required
 BirchRatingRegions	lua/BirchRatingRegions.lua	fresh	0	required
 PokenavExitStress	lua/PokenavExitStress.lua	fresh	0	required
+BirchRatingNoMythicals	lua/BirchRatingNoMythicals.lua	fresh	0	required
+OakRatingKantoComplete	lua/OakRatingKantoComplete.lua	fresh	0	required
+RegionTransitChaos	lua/RegionTransitChaos.lua	fresh	0	required
+OldSavePass14	lua/OldSavePass14.lua	fresh	0	required

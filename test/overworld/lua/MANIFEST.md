@@ -269,6 +269,10 @@ is clean; keep it that way.
 | [`BugContestOutOfBalls.lua`](#bugcontestoutofballslua) | fresh new game | Throwing the last contest ball ends the contest once the battle is over: judging after a catch, the forfeit after a miss, the team back at the gate. |
 | [`VsSeekerRegions.lua`](#vsseekerregionslua) | fresh new game | The VS Seeker on Johto and Hoenn routes refuses without touching the shared step counter, rematch offers, flags or trainers, charged, uncharged and mashed; indoors in Kanto it gives OAK's line. |
 | [`HoennHofResetSweep.lua`](#hoennhofresetsweeplua-manual) | fresh new game | Manual. Soft resets and power cuts swept across the whole Hall of Fame sequence: a real champion win, the post-battle scene, the walk in, every frame offset of the induction's own save (each slot sector and both Hall of Fame sectors), the record displays, the warp home, two inductions back to back, the PC's HALL OF FAME viewer, and the same write swept in Kanto and Johto. |
+| [`BirchRatingNoMythicals.lua`](#birchratingnomythicalslua) | fresh new game | Prof. Birch's Match Call rating of a complete Hoenn Pokedex says it is complete when he is called from Hoenn, Johto and Kanto alike. |
+| [`OakRatingKantoComplete.lua`](#oakratingkantocompletelua) | fresh new game | Prof. Oak rates a complete Kanto Pokedex, with or without Mew, as entirely complete, and one species short as not. |
+| [`RegionTransitChaos.lua`](#regiontransitchaoslua) | fresh new game | Soft resets and power cuts inside FLY in all three regions, the Magnet Train, the S.S. Aqua and the hub attendants, with a full party, a full Items pocket and the wallet at an edge, continue with nothing lost and the crossing still works. |
+| [`OldSavePass14.lua`](#oldsavepass14lua) | `fixtures/v15_p14_hoenn_feebas.srm`, `fixtures/v15_p14_johto_fly.srm`, `fixtures/v15_p14_kanto_dex.srm` (loaded by the suite) | Saves made on the ROM before stress pass 14 continue where they were saved, and pass 14's Prism Scale, Johto REGION DEX, Sky Charm keeper and Kanto PokeNav zoom fixes reach them. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -7023,3 +7027,77 @@ entry, so the difference is read, not played, and not counted as a defect.
 Knob: `PW_SEED=<n>`.
 
 No defect found: **51/51** on the fixed ROM of #1084 (the seeker code is untouched).
+
+
+Stress pass 15. Prof. Birch's Match Call (`BufferPokedexRatingForMatchCall`) counts the Hoenn dex and
+hands the caught count to `GetPokedexRatingText` (`src/birch_pc.c`), which takes the mythicals the
+rating does not require (Jirachi, Deoxys) off the count and the total. It walked the dex through
+`RegionalToNationalOrder`, which follows the region the player stands in, so from Kanto it dropped Mew
+and from Johto Celebi instead, kept Jirachi and Deoxys, and rated a complete Hoenn dex "very close to
+completing" (the Johto arm since pass 14's #1068 gave Johto its own regional order; before it Johto
+fell through to the Hoenn order). Setup: the PokeNav, Match Call, Birch's contact and every species
+caught except Mew, Celebi, Jirachi and Deoxys. Opening the PokeNav, the Match Call list and the call
+are real input in Oldale Town, Cherrygrove City and Pallet Town. **Oracle:** each call says "Your
+POKeDEX is complete!" and the three Hoenn ratings match (the nationwide line after the rating follows
+the National Dex flag and is left out of the comparison).
+
+### `BirchRatingNoMythicals.lua`
+
+Stress pass 15. Prof. Birch's Match Call (`BufferPokedexRatingForMatchCall`) counts the Hoenn dex and
+hands the caught count to `GetPokedexRatingText` (`src/birch_pc.c`), which takes the mythicals the
+rating does not require (Jirachi, Deoxys) off the count and the total. It walked the dex through
+`RegionalToNationalOrder`, which follows the region the player stands in, so from Kanto it dropped Mew
+and from Johto Celebi instead, kept Jirachi and Deoxys, and rated a complete Hoenn dex "very close to
+completing" (the Johto arm since pass 14's #1068 gave Johto its own regional order; before it Johto
+fell through to the Hoenn order). Setup: the PokeNav, Match Call, Birch's contact and every species
+caught except Mew, Celebi, Jirachi and Deoxys. Opening the PokeNav, the Match Call list and the call
+are real input in Oldale Town, Cherrygrove City and Pallet Town. **Oracle:** each call says "Your
+POKeDEX is complete!" and the three Hoenn ratings match (the nationwide line after the rating follows
+the National Dex flag and is left out of the comparison).
+
+### `OakRatingKantoComplete.lua`
+
+Stress pass 15. `GetProfOaksRatingMessageByCount` (`src/birch_pc.c`) takes Mew off the Kanto caught
+count and called the dex complete at `KANTO_DEX_COUNT - 1`. In FRLG `KANTO_DEX_COUNT` was the dex's
+151 entries; here it is `KANTO_DEX_MEW + 1`, one more than the 188 entries, so the count without Mew
+(187 at most) never reached the bar and a full Kanto dex got "I have nothing left to say! You're the
+POKeMON PROFESSOR now!" with the ordinary jingle instead of "Your POKeDEX is entirely complete!".
+Setup: a party, Oak back in his lab (`FLAG_HIDE_OAK_IN_HIS_LAB` clear), the lab scene at 6 (he rates
+the dex on talk) and the caught flags. Walking up to Oak and talking through the rating at Instant
+text is real input. **Oracle:** `VAR_RESULT` after `GetProfOaksRatingMessage` (nothing later in the
+script writes it while the National Dex is off) is TRUE with every Kanto species but Mew (count 187)
+and with Mew too (188), and FALSE one species short (186), the control. The STR_VAR_2 count and
+screenshots of every page are logged.
+
+### `RegionTransitChaos.lua`
+
+Stress pass 15. `ResetTransitStress` soft resets inside the hub attendants' crossings and the field
+moves; this suite takes the other ways across. FLY from the party menu in Hoenn, Johto and Kanto (the
+destination picked by a seeded walk of the map cursor), the Magnet Train out of Goldenrod, the S.S.
+Aqua from Olivine to Vermilion and the three hub attendants. Every case saves from the Start wheel,
+starts the crossing with real input, mashes a seeded stream of buttons through it (never the reset
+chord), then soft resets or cuts the power and continues the file. Setup: six Pokemon with a Mew that
+knows FLY leading, the PASS, a full Items pocket and 999,999 money. Knobs: `PW_RTC_ONLY`,
+`PW_RTC_SEED`, `PW_RTC_GENDER`, `PW_RTC_TEXT` (default Instant), `PW_RTC_FRAME`, `PW_RTC_MONEY`;
+night is the runner's `--rtc`. A row named `RegionTransitChaos<Part>` (Fly, Rail, Hub) runs one part.
+**Oracle:** after each reset the map, tile, party bytes and count, Items pocket, money, saved region
+and whiteout point equal the snapshot before the save, control returns and the field is walkable;
+the crossing run again without a reset arrives (another town, the hub, Vermilion's port in Kanto)
+with the same party members (boarding stamps their regional ids), Bag and money. All of it fits the
+default 300,000-frame budget at every text speed.
+
+### `OldSavePass14.lua`
+
+Stress pass 15. Three saves made on 2bf503afeb, the master before stress pass 14, with that tree's own
+runner: a new game given the state, warped in, stepped off the door and saved from the Start wheel.
+`v15_p14_hoenn_feebas` is Petalburg City (20,18) with a Feebas and two Prism Scales first in the Items
+pocket; `v15_p14_johto_fly` is Cherrygrove City (41,9) with five Johto badges, HM02, no SKY CHARM, the
+PokeNav and every Gen 1-3 species caught; `v15_p14_kanto_dex` is Pallet Town (6,9) with the PokeNav
+and the same dex. The suite writes each into the cart, reboots and continues it with real input.
+**Oracle:** each save continues on its map, tile and party with control and no crash screen; the
+Prism Scale used from the Bag evolves Feebas into Milotic and spends one scale (#1065); REGION DEX
+in Johto lists 100 rows from Chikorita (152) to Celebi (251) (#1068); the hub's Sky Charm keeper,
+walked to and talked to, hands over the SKY CHARM at the Storm Badge (#1072); the PokeNav map zoomed
+on Pallet Town shows no city picture and no Hoenn key sprites (#1067); the field is walkable after
+each. On the pre-pass-14 ROM itself the suite gets 32/39 (all seven fix checks fail), so each check
+tells the fix apart. `PW_OLD14_CASE=<text>` runs matching fixtures.

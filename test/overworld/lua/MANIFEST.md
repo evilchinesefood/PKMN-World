@@ -6889,3 +6889,27 @@ Found #1082 on `6b56e26b4d` (ROM MD5 `7CF4CBF3FC83080BE353547CBDBB166D`), **17/1
 the map's region, so from Johto and Kanto it removed Celebi or Mew instead of Jirachi and Deoxys
 and Birch said "You're very close" about the dex he calls complete in Hoenn. Johto read the Hoenn
 order by accident until stress pass 14 (#1068).
+
+### `PokenavExitStress.lua`
+
+Every way out of the PokeNav, in every region, after stress pass 14 (#1075) moved the main menu's
+teardown into its own `PokenavMenuCallbacks` free functions around `FreePokenavMainMenuFrame`. At
+Oldale, Cherrygrove and Pallet each case opens the PokeNav from the Start menu with real input,
+plays one feature (the MAP with a zoom; CONDITION's party graph and search menu; a MATCH CALL
+contact's menu; RIBBONS' summary), backs out to the main menu and leaves with B or SWITCH OFF while
+a seeded stream of random buttons mashes the shutdown fade. After each exit: control back on the
+field, `gPokenavResources` NULL, the heap's free bytes unchanged, the live sprite count unchanged
+(object events and their shadows are left out, since wandering NPCs spawn and despawn both), and
+the Bag opens and closes cleanly. The last case saves through the Start menu, soft resets in the
+middle of the PokeNav's shutdown fade, and Continues to the saved map.
+
+No defect found: **152/152** on `6b56e26b4d` (ROM MD5 `7CF4CBF3FC83080BE353547CBDBB166D`) with the
+default seed and with `PW_PNX_SEED=77`.
+
+**Traps.** Each PokeNav screen sets its menu index before its slide-in ends and ignores input
+until it has, so the suite waits 90 frames after each index change. The CONDITION and SEARCH menus
+are the main menu redrawn (same index, `Pokenav_Menu.menuType` 3 and 4), so a B-until-main loop
+closes the PokeNav from them. RIBBONS is listed only with `FLAG_SYS_RIBBON_GET` set, whatever the
+party holds.
+
+Knob: `PW_PNX_SEED=<n>` reseeds the mash (default 1514).

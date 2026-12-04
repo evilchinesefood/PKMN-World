@@ -459,3 +459,4 @@ BagActionMenuReach	lua/BagActionMenuReach.lua	fresh	0	required
 OakDexRatingComplete	lua/OakDexRatingComplete.lua	fresh	0	required
 PokedexHubRegionDex	lua/PokedexHubRegionDex.lua	fresh	0	required
 BirchRatingRegions	lua/BirchRatingRegions.lua	fresh	0	required
+PokenavExitStress	lua/PokenavExitStress.lua	fresh	0	required

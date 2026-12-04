@@ -308,6 +308,8 @@ WANT = [
     "Task_BagMenu_HandleInput", "Task_ItemContext_MultipleRows", "Task_ContinueTaskAfterMessagePrints",
     # BagActionMenuReach.lua reads the open action menu's rows and tells the one-column menu apart.
     "gBagMenu", "Task_ItemContext_SingleRow",
+    # PokenavExitStress.lua leaves shadow sprites out of its count: they follow wandering NPCs.
+    "UpdateShadowFieldEffect",
     "HandleErrorMessage",
     "Task_OakSpeech_HandleConfirmNameInput",
     # OweEggOnlyParty.lua. sLockFieldControls is what ArePlayerFieldControlsLocked() reads; with

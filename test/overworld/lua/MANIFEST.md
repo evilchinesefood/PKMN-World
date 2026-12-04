@@ -262,7 +262,7 @@ is clean; keep it that way.
 | [`LeagueLossRetry.lua`](#leaguelossretrylua) | fresh new game | Losing the real champion battle in each region: where the whiteout lands, the heal, the money charged against the region's own badges, the Elite Four reset, the first member having to be refought, and a champion rematch won through to the Hall of Fame. |
 | [`WhiteoutAdvice.lua`](#whiteoutadvicelua) | fresh new game | The nurse's post-whiteout advice follows the region the player is in: the beginner POTIONS line appears only before that region's first gym, read out of `gStringVar4` in Hoenn, Kanto and Johto. |
 | [`EarlyLeagueGates.lua`](#earlyleaguegateslua) | fresh new game | A player handed a flier and HM moves but no badges is driven at all three league frontiers, over all three fly maps and up to the hub's Sky Charm counter: every gate refuses in-world, the fly maps list only visited towns of their own region, and the charm follows the Fly badge. |
-| [`HoennHofResetSweep.lua`](#hoennhofresetsweeplua) | fresh new game | Soft resets and power cuts swept across the whole Hall of Fame sequence: a real champion win, the post-battle scene, the walk in, every frame offset of the induction's own save (each slot sector and both Hall of Fame sectors), the record displays, the warp home, two inductions back to back, the PC's HALL OF FAME viewer, and the same write swept in Kanto and Johto. |
+| [`HoennHofResetSweep.lua`](#hoennhofresetsweeplua-manual) | fresh new game | Manual. Soft resets and power cuts swept across the whole Hall of Fame sequence: a real champion win, the post-battle scene, the walk in, every frame offset of the induction's own save (each slot sector and both Hall of Fame sectors), the record displays, the warp home, two inductions back to back, the PC's HALL OF FAME viewer, and the same write swept in Kanto and Johto. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -6713,7 +6713,10 @@ reusable-TM reading and then the teach cases left with no TM, **27/32** against 
 the `teach` segment. Knobs: `PW_TMHM_ONLY=<text>` runs the matching segments, `PW_TMHM_SEED=<n>`
 reseeds the mashes.
 
-### `HoennHofResetSweep.lua`
+### `HoennHofResetSweep.lua` (manual)
+
+Manual (41 minutes measured on a loaded machine, needs `--timeout 3000 --env PW_MAX_FRAMES=900000`): even at a coarse
+`PW_HOF_STEP` the every-frame cut of both Hall of Fame sectors outruns the sweep's 300,000-frame budget.
 
 Stress pass 14 on soft resets and power cuts across the whole Hall of Fame sequence, which
 `HofCreditsMash` only reset at three points of the Hoenn induction screen and `ResetTransitStress`

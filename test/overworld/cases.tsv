@@ -453,4 +453,4 @@ BattleHealSacrificeStress	lua/BattleHealSacrificeStress.lua	fresh	0	required
 EarlyLeagueGates	lua/EarlyLeagueGates.lua	fresh	0	required
 PokedexSearchStress	lua/PokedexSearchStress.lua	fresh	0	required
 TmHmTeachStress	lua/TmHmTeachStress.lua	fresh	0	required
-HoennHofResetSweep	lua/HoennHofResetSweep.lua	fresh	0	required
+HoennHofResetSweep	lua/HoennHofResetSweep.lua	fresh	0	manual

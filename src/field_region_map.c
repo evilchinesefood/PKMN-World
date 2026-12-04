@@ -42,7 +42,7 @@ enum {
 
 static EWRAM_DATA struct {
     MainCallback callback;
-    u32 unused;
+    bool32 flyOnExit;
     struct RegionMap regionMap;
     u16 state;
 } *sFieldRegionMapHandler = NULL;
@@ -118,6 +118,7 @@ void FieldInitRegionMap(MainCallback callback)
     sFieldRegionMapHandler = Alloc(sizeof(*sFieldRegionMapHandler));
     sFieldRegionMapHandler->state = 0;
     sFieldRegionMapHandler->callback = callback;
+    sFieldRegionMapHandler->flyOnExit = FALSE;
     SetMainCallback2(MCB2_InitRegionMapRegisters);
 }
 
@@ -210,8 +211,10 @@ static void FieldUpdateRegionMap(void)
                     PlaySE(SE_SELECT);
                     if (!SetFlyDestination(&sFieldRegionMapHandler->regionMap))
                         break;
+                    // Leave through the fade and frees below, as the Fly map does.
                     gSkipShowMonAnim = TRUE;
-                    ReturnToFieldFromFlyMapSelect();
+                    sFieldRegionMapHandler->flyOnExit = TRUE;
+                    sFieldRegionMapHandler->state++;
                 }
         }
         break;
@@ -223,7 +226,10 @@ static void FieldUpdateRegionMap(void)
         if (!gPaletteFade.active)
         {
             FreeRegionMapIconResources();
-            SetMainCallback2(sFieldRegionMapHandler->callback);
+            if (sFieldRegionMapHandler->flyOnExit)
+                ReturnToFieldFromFlyMapSelect();
+            else
+                SetMainCallback2(sFieldRegionMapHandler->callback);
             TRY_FREE_AND_SET_NULL(sFieldRegionMapHandler);
             FreeAllWindowBuffers();
         }

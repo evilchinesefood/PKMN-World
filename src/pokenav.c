@@ -3,6 +3,7 @@
 #include "task.h"
 #include "main.h"
 #include "overworld.h"
+#include "field_effect.h"
 #include "field_weather.h"
 #include "palette.h"
 #include "pokemon_storage_system.h"
@@ -430,6 +431,7 @@ static void VBlankCB_Pokenav(void)
 }
 
 #define tState data[0]
+#define tFly   data[1]
 
 static void Task_Pokenav(u8 taskId)
 {
@@ -455,8 +457,9 @@ static void Task_Pokenav(u8 taskId)
         tState = 3;
     case 3:
         menuId = GetCurrentMenuCB();
-        if (menuId == POKENAV_MENU_FUNC_EXIT)
+        if (menuId == POKENAV_MENU_FUNC_EXIT || menuId == POKENAV_MENU_FUNC_FLY)
         {
+            tFly = (menuId == POKENAV_MENU_FUNC_FLY);
             ShutdownPokenav();
             tState = 5;
         }
@@ -486,13 +489,19 @@ static void Task_Pokenav(u8 taskId)
             tState = 3;
         break;
     case 5:
-        if (!WaitForPokenavShutdownFade())
+        if (!gPaletteFade.active)
         {
             bool32 calledFromScript = (gPokenavResources->mode != POKENAV_MODE_NORMAL);
+            u32 menuIndex = gPokenavResources->currentMenuIndex;
 
-            FreeMenuHandlerSubstruct1();
+            // Free the open menu, which is the main menu on EXIT and the region map on FLY.
+            PokenavMenuCallbacks[menuIndex].free2();
+            FreePokenavMainMenuFrame();
+            PokenavMenuCallbacks[menuIndex].free1();
             FreePokenavResources();
-            if (calledFromScript)
+            if (tFly)
+                ReturnToFieldFromFlyMapSelect();
+            else if (calledFromScript)
                 SetMainCallback2(CB2_ReturnToFieldContinueScriptPlayMapMusic);
             else
                 SetMainCallback2(CB2_ReturnToFieldWithOpenMenu);
@@ -502,6 +511,7 @@ static void Task_Pokenav(u8 taskId)
 }
 
 #undef tState
+#undef tFly
 
 static bool32 SetActivePokenavMenu(u32 menuId)
 {

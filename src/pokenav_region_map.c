@@ -52,6 +52,7 @@ struct CityMapEntry
 static u32 HandleRegionMapInput(struct Pokenav_RegionMapMenu *);
 static u32 HandleRegionMapInputZoomDisabled(struct Pokenav_RegionMapMenu *);
 static u32 GetExitRegionMapMenuId(struct Pokenav_RegionMapMenu *);
+static u32 GetFlyRegionMapMenuId(struct Pokenav_RegionMapMenu *);
 static u32 LoopedTask_OpenRegionMap(s32);
 static u32 LoopedTask_DecompressCityMaps(s32);
 static bool32 GetCurrentLoopedTaskActive(void);
@@ -242,6 +243,11 @@ static u32 HandleRegionMapInputZoomDisabled(struct Pokenav_RegionMapMenu *state)
 static u32 GetExitRegionMapMenuId(struct Pokenav_RegionMapMenu *state)
 {
     return POKENAV_MAIN_MENU_CURSOR_ON_MAP;
+}
+
+static u32 GetFlyRegionMapMenuId(struct Pokenav_RegionMapMenu *state)
+{
+    return POKENAV_MENU_FUNC_FLY;
 }
 
 bool32 GetZoomDisabled(void)
@@ -502,7 +508,8 @@ static u32 LoopedTask_TreatAsPokeNavFlyMap(s32 taskState)
         if (!SetFlyDestination(regionMap))
             return LT_FINISH;
         gSkipShowMonAnim = TRUE;
-        ReturnToFieldFromFlyMapSelect();
+        // Leave through the PokeNav's own shutdown, which frees this menu and the PokeNav.
+        ((struct Pokenav_RegionMapMenu *)GetSubstructPtr(POKENAV_SUBSTRUCT_REGION_MAP_STATE))->callback = GetFlyRegionMapMenuId;
 
         return LT_FINISH;
     }

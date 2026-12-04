@@ -319,17 +319,12 @@ void ShutdownPokenav(void)
     BeginNormalPaletteFade(PALETTES_ALL, -1, 0, 16, RGB_BLACK);
 }
 
-bool32 WaitForPokenavShutdownFade(void)
+// Frees the frame every menu sits in. The open menu's own free2 must run first, since it removes
+// its windows before the window buffers go.
+void FreePokenavMainMenuFrame(void)
 {
-    if (!gPaletteFade.active)
-    {
-        FreeMenuHandlerSubstruct2();
-        CleanupPokenavMainMenuResources();
-        FreeAllWindowBuffers();
-        return FALSE;
-    }
-
-    return TRUE;
+    CleanupPokenavMainMenuResources();
+    FreeAllWindowBuffers();
 }
 
 static u32 LoopedTask_InitPokenavMenu(s32 state)

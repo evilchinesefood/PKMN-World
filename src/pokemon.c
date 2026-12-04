@@ -5236,16 +5236,12 @@ u16 SpeciesToPokedexNum(enum Species species)
     }
     else
     {
-        // The summary prints no regional number at all in Johto. Johto's regional dex (the Gen 2
-        // native block) exists for the Pokedex's own REGION DEX list, but Elm hands the Pokedex
-        // over before any of it is meaningful, so the pre-Pokedex summary stays blank there -
-        // SummaryDexNumberNoDex.lua covers that. The regional lookups return 0 for a species
-        // outside their dex.
-        if (GetCurrentRegion() == REGION_JOHTO)
-            return 0xFFFF;
-        species = SpeciesToRegionalPokedexNum(species);
-        if (species != 0 && species <= REGIONAL_DEX_COUNT)
-            return species;
+        // The current region's own dex number, Johto's included (the Gen 2 native block). The
+        // regional lookups return 0 for a species outside their dex, which prints no number.
+        u32 regionalNum = SpeciesToRegionalPokedexNum(species);
+
+        if (regionalNum != 0 && regionalNum <= GetRegionalDexCount())
+            return regionalNum;
         return 0xFFFF;
     }
 }

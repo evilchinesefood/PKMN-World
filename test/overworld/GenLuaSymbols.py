@@ -281,6 +281,8 @@ WANT = [
     "CB2_Pokedex", "RunCollection",
     # BaobaMatchCall.lua reads the PokeNav Match Call list and waits for a call to end.
     "gPokenavResources", "CB2_HandleMatchCallInput",
+    # PokeRiderFlyFrees.lua checks the TOWN MAP's handler is freed after an R-to-Fly.
+    "sFieldRegionMapHandler",
     "Task_CallYesOrNoCallback", "Task_HandleYesNoInput", "Task_HandleMultichoiceInput",
     # InputSpamStress confirms Dig's "Escape from here?" before its mash.
     "Task_HandleFieldMoveExitAreaYesNoInput",

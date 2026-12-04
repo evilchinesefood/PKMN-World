@@ -273,6 +273,7 @@ enum
 };
 
 #define POKENAV_MENU_FUNC_EXIT  -1
+#define POKENAV_MENU_FUNC_FLY   -2 // Poke Rider: leave the PokeNav and fly to the region map selection
 
 enum
 {
@@ -386,7 +387,7 @@ void HideMainOrSubMenuLeftHeader(u32 id, bool32 onRightSide);
 void SlideMenuHeaderUp(void);
 void PokenavFillPalette(u32 palIndex, u16 fillValue);
 u32 PokenavMainMenuLoopedTaskIsActive(void);
-bool32 WaitForPokenavShutdownFade(void);
+void FreePokenavMainMenuFrame(void);
 void SetActiveMenuLoopTasks(void *createLoopTask, void *isLoopTaskActive); // Fix types later.
 void ShutdownPokenav(void);
 

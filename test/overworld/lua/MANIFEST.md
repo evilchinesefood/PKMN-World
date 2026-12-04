@@ -6833,3 +6833,24 @@ and `key_register` (REGISTER, then DESELECT on the second open).
 Found #1078 on `6b56e26b4d` (ROM MD5 `7CF4CBF3FC83080BE353547CBDBB166D`): stress pass 14's #1073
 built the TM/HM menu as `{USE, DUMMY, DUMMY, CANCEL}`, which left CANCEL diagonal to USE with no
 path to it, **106/109** (`tm`, `hm`, `tm_again`: "row 3 (CANCEL) is reachable with the D-pad").
+
+### `OakDexRatingComplete.lua`
+
+Prof. Oak's Kanto Pokedex rating, played in his lab. Setup puts the lab in its post-National-Dex
+state (`VAR_MAP_SCENE_PALLET_TOWN_PROFESSOR_OAKS_LAB` 9, Oak home) and marks Pokedex flags; walking
+up to Oak and paging his speech are real input, and each page is read from `gStringVar4`. Cases:
+`two_short` (Mew and Pikachu missing, `VAR_0x8004` at 0: 186 Kanto owned, not complete, the
+control), `after_item` (the same Pokedex after picking up Route 10's hidden CHERI BERRY with real
+input, which leaves the hidden item's flag id in `VAR_0x8004`), `one_short` (every Kanto entry but
+Mew: complete, since the ladder never asks for Mew) and `complete` (every species).
+
+Found two bugs on `6b56e26b4d` (ROM MD5 `7CF4CBF3FC83080BE353547CBDBB166D`), **26/30**. #1079:
+`PokedexRating_EventScript_Rate` lost pokefirered's `setvar VAR_0x8004, 0`, so after the pickup
+`GetFrlgPokedexCount` returned the National count, the first page read "1023 seen, 1023 owned" and
+the Kanto ladder called a dex missing Pikachu "entirely complete". #1080: the complete branch of
+`GetProfOaksRatingMessageByCount` compares a Mew-less count against `KANTO_DEX_COUNT - 1`, which
+counts Mew (the enum has a `KANTO_DEX_NONE` slot), so 187 and 188 owned both got "I have nothing
+left to say!".
+
+**Trap.** A new game hides Oak (`FLAG_HIDE_OAK_IN_HIS_LAB`) and the lab places him on load, so the
+var and the flag are set while standing in Pallet Town, before the warp into the lab.

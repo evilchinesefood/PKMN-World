@@ -792,6 +792,14 @@ void UpdateRegionMapHelpBarText(void)
 {
     struct RegionMap* regionMap = GetSubstructPtr(POKENAV_SUBSTRUCT_REGION_MAP);
 
+    // Off the map, HandleRegionMapInputZoomDisabled answers B and nothing else, so A neither
+    // zooms nor returns to the full view. Saying so is the whole bar.
+    if (GetZoomDisabled())
+    {
+        PrintHelpBarText(HELPBAR_MAP_NO_ZOOM);
+        return;
+    }
+
     if (regionMap->mapSecType == MAPSECTYPE_CITY_CANFLY && FlagGet(OW_FLAG_POKE_RIDER)
         && Overworld_MapTypeAllowsTeleportAndFly(gMapHeader.mapType) == TRUE)
     {

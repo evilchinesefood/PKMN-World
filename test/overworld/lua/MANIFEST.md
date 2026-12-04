@@ -267,6 +267,7 @@ is clean; keep it that way.
 | [`BirchRatingRegions.lua`](#birchratingregionslua) | fresh new game | Prof. Birch's Match Call rating of a complete Hoenn Pokedex says it is complete when he is called from Hoenn, Johto and Kanto alike. |
 | [`OakRatingKantoComplete.lua`](#oakratingkantocompletelua) | fresh new game | Prof. Oak rates a complete Kanto Pokedex, with or without Mew, as entirely complete, and one species short as not. |
 | [`RegionTransitChaos.lua`](#regiontransitchaoslua) | fresh new game | Soft resets and power cuts inside FLY in all three regions, the Magnet Train, the S.S. Aqua and the hub attendants, with a full party, a full Items pocket and the wallet at an edge, continue with nothing lost and the crossing still works. |
+| [`OldSavePass14.lua`](#oldsavepass14lua) | `fixtures/v15_p14_hoenn_feebas.srm`, `fixtures/v15_p14_johto_fly.srm`, `fixtures/v15_p14_kanto_dex.srm` (loaded by the suite) | Saves made on the ROM before stress pass 14 continue where they were saved, and pass 14's Prism Scale, Johto REGION DEX, Sky Charm keeper and Kanto PokeNav zoom fixes reach them. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -6865,3 +6866,19 @@ and whiteout point equal the snapshot before the save, control returns and the f
 the crossing run again without a reset arrives (another town, the hub, Vermilion's port in Kanto)
 with the same party members (boarding stamps their regional ids), Bag and money. All of it fits the
 default 300,000-frame budget at every text speed.
+
+### `OldSavePass14.lua`
+
+Stress pass 15. Three saves made on 2bf503afeb, the master before stress pass 14, with that tree's own
+runner: a new game given the state, warped in, stepped off the door and saved from the Start wheel.
+`v15_p14_hoenn_feebas` is Petalburg City (20,18) with a Feebas and two Prism Scales first in the Items
+pocket; `v15_p14_johto_fly` is Cherrygrove City (41,9) with five Johto badges, HM02, no SKY CHARM, the
+PokeNav and every Gen 1-3 species caught; `v15_p14_kanto_dex` is Pallet Town (6,9) with the PokeNav
+and the same dex. The suite writes each into the cart, reboots and continues it with real input.
+**Oracle:** each save continues on its map, tile and party with control and no crash screen; the
+Prism Scale used from the Bag evolves Feebas into Milotic and spends one scale (#1065); REGION DEX
+in Johto lists 100 rows from Chikorita (152) to Celebi (251) (#1068); the hub's Sky Charm keeper,
+walked to and talked to, hands over the SKY CHARM at the Storm Badge (#1072); the PokeNav map zoomed
+on Pallet Town shows no city picture and no Hoenn key sprites (#1067); the field is walkable after
+each. On the pre-pass-14 ROM itself the suite gets 32/39 (all seven fix checks fail), so each check
+tells the fix apart. `PW_OLD14_CASE=<text>` runs matching fixtures.

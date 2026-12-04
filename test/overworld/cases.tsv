@@ -458,3 +458,4 @@ PokeRiderFlyFrees	lua/PokeRiderFlyFrees.lua	fresh	0	manual
 BirchRatingRegions	lua/BirchRatingRegions.lua	fresh	0	required
 OakRatingKantoComplete	lua/OakRatingKantoComplete.lua	fresh	0	required
 RegionTransitChaos	lua/RegionTransitChaos.lua	fresh	0	required
+OldSavePass14	lua/OldSavePass14.lua	fresh	0	required

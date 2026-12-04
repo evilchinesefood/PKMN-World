@@ -264,6 +264,7 @@ is clean; keep it that way.
 | [`Route43Toll.lua`](#route43tolllua) | fresh new game | The Route 43 gate while Mahogany's Rocket plot runs: the toll at 2,000, 300, 0, 499 and the money cap, a second pass charged again, and the gate after the Rockets leave, where the policeman's TM must not set its flag without reaching the Bag. |
 | [`CeladonPrizeRoomEdges.lua`](#celadonprizeroomedgeslua) | fresh new game | The Celadon Game Corner prize room's two item clerks at their coin and pocket edges: no Coin Case, one coin short, exact price, a TM already owned, and a full TM Case or Items pocket. |
 | [`HiddenItemPocketEdges.lua`](#hiddenitempocketedgeslua) | fresh new game | Hidden items dug into the two one-stack pockets: the SS Anne kitchen berries against a full Berry Pouch, a 999 stack and a 998 stack, and Route 113's hidden TM against a full TM Case. |
+| [`MoveManiacMushroomFee.lua`](#movemaniacmushroomfeelua) | fresh new game | Two Island's Move Maniac, the only move tutor in this world that charges: the fee gate at nothing and at one tiny mushroom, a lesson declined at the "Teach X?" prompt, and the fee board billing the mushroom the player picked. |
 | [`LeagueLossRetry.lua`](#leaguelossretrylua) | fresh new game | Losing the real champion battle in each region: where the whiteout lands, the heal, the money charged against the region's own badges, the Elite Four reset, the first member having to be refought, and a champion rematch won through to the Hall of Fame. |
 | [`WhiteoutAdvice.lua`](#whiteoutadvicelua) | fresh new game | The nurse's post-whiteout advice follows the region the player is in: the beginner POTIONS line appears only before that region's first gym, read out of `gStringVar4` in Hoenn, Kanto and Johto. |
 | [`EarlyLeagueGates.lua`](#earlyleaguegateslua) | fresh new game | A player handed a flier and HM moves but no badges is driven at all three league frontiers, over all three fly maps and up to the hub's Sky Charm counter: every gate refuses in-world, the fly maps list only visited towns of their own region, and the charm follows the Fly badge. |
@@ -7485,3 +7486,25 @@ onto them, but Route 113's TM is on open ground, so the approach reads the playe
 facing instead of trusting `F.face`, which walks when the player already faces that way; and the
 line in from the workshop door runs row 6 to the ledge at column 26 and hops west, touching no
 ash-grass tile, so no wild encounter can interrupt the run. Measured **41/41**; no defect found.
+
+### `MoveManiacMushroomFee.lua`
+
+Two Island's Move Maniac is the only move tutor in this world that charges for the lesson -- one
+BIG MUSHROOM, or two TINY MUSHROOMs -- and the only one that charges a choice of fees. No suite had
+talked to him. Two things can go wrong with a fee like that and both are silent. The first is the
+shape #992 and `RelearnerDeclineHeartScale` found at Fallarbor: the script checks the fee, runs the
+relearner and takes the fee on the way back, so a decline that leaves `VAR_RESULT` stale is billed
+for a lesson that never happened. The second is the fee the player did not pick: the board lists
+"2 TINYMUSHROOMS" on row 0 and "1 BIG MUSHROOM" on row 1, and the `switch` under it maps case 0 to
+the tiny pair and case 1 to the big one, so a list written in the other order would quietly bill
+the wrong mushroom.
+
+Every talk is real input; setup gives the debug party, writes the mushrooms into the Items pocket
+and warps into the house. An empty bag and a single TINY MUSHROOM are both one short, because the
+tiny fee is two, and neither may reach a Yes/No. With both fees held, the lesson is taken as far as
+"TEACH SAFEGUARD?" and declined with a cursor-verified NO: nothing is handed over and the bag still
+holds two tiny and one big. The same bag is then taken through to the fee board, row 1 is picked by
+cursor, and exactly the one big mushroom leaves while the tiny pair the player did not pick stays.
+One navigation note: B at the relearner's "Give up?" prompt answers NO and drops straight back onto
+the move list, so a B-only exit flip-flops forever -- the exit here answers by what is on screen,
+A at the give-up prompt and B at the list and the party chooser. Measured **27/27**; no defect found.

@@ -494,3 +494,4 @@ NamingKeyboardStress	lua/NamingKeyboardStress.lua	fresh	0	required
 CeladonRoofDrinkTrade	lua/CeladonRoofDrinkTrade.lua	fresh	0	required
 CeladonPrizeRoomEdges	lua/CeladonPrizeRoomEdges.lua	fresh	0	required
 HiddenItemPocketEdges	lua/HiddenItemPocketEdges.lua	fresh	0	required
+MoveManiacMushroomFee	lua/MoveManiacMushroomFee.lua	fresh	0	required

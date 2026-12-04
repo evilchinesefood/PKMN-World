@@ -715,6 +715,7 @@ local function segGive()
     F.check(c.tag .. ": the action menu opened on the intended item",
       F.r16(S.gSpecialVar_ItemId) == c.item,
       string.format("item=%d want=%d", F.r16(S.gSpecialVar_ItemId), c.item))
+    F.shot(c.tag .. "_menu")
     F.press("Right", 2); F.idle(20)
     clearMsg()
     F.press("A", 2); F.idle(70)

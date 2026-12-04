@@ -163,6 +163,7 @@ is clean; keep it that way.
 | [`WaterFieldMoves.lua`](#waterfieldmoveslua) | fresh new game | Surf on and off ten times with a follower (sprite slots, tile VRAM and palette tags stay flat), Waterfall up and back down in all three regions, no Dive on Route 41's deep water, and Dive and emerge on Route 124. |
 | [`ContinueDarkCave.lua`](#continuedarkcavelua) | fresh new game | Save then Continue in Flash-dark Dark Cave on the arrow warp the player arrived on, and again after FLASH: tile, facing, song, follower and flash state come back, and the warp still leaves. |
 | [`ItemBallFullPocket.lua`](#itemballfullpocketlua) | fresh new game | An item ball with a full Items pocket and 999 Potions: refused and left alone; with one free slot, taken onto a new stack. |
+| [`ItemPcStorageEdges.lua`](#itempcstorageedgeslua) | fresh new game | The bedroom PC's ITEM STORAGE at its edges: the withdraw and toss rollers, 999 in and out, a full Items pocket, a full 150-slot PC, a key item refused and SORT. |
 | [`MauvilleGymFollowerBarrier.lua`](#mauvillegymfollowerbarrierlua) | fresh new game | Mauville Gym switch 2 pressed from the tiles its barriers cover: the follower goes into its ball instead of standing in the beam, and comes back out on the next step. |
 | [`CianwoodFlyGate.lua`](#cianwoodflygatelua) | fresh new game | Chuck's wife follows `VAR_GETFLY`, not a held HM02: no "lost to you" before Chuck, the already-have line on the give, then the repeat line. |
 | [`CardKeyDescription.lua`](#cardkeydescriptionlua) | fresh new game | The Radio Tower Director's CARD KEY obtain box names no Silph Co.; Bag shots of the CARD KEY and BASEMENT KEY descriptions. |
@@ -4359,6 +4360,22 @@ A on the ball must print the bag-full line, give control back and leave the ball
 999 Potions alone. With one slot emptied, the same A takes the Potion: the 999 stack stays, a new
 stack of 1 appears and the ball goes. The full-bag line is the vanilla pair "Obtained the Potion!"
 then "Too bad! The BAG is full". Measured **12/12**; no defect found.
+
+### `ItemPcStorageEdges.lua`
+
+Stress pass 16, lane `economy`: the bedroom PC's ITEM STORAGE screen, which #24 grew from 50 to 150
+slots without anything ever driving it. The player walks to the PC, opens ITEM STORAGE and works
+each row with real input. WITHDRAW: the how-many roller opens at 1, Down wraps to the whole 999
+stack, Up at the top wraps back to 1, Right steps by ten and Left steps back; 999 taken out reach
+the Bag, the PC slot goes and the list drops to CANCEL. WITHDRAW with every Items slot used and
+999 Potions in it is refused with "There is no more room in the BAG.", the PC keeps all five and
+the list comes back. TOSS: 989 of 999 thrown away leaves ten, nothing reaches the Bag, the roller
+reopens capped at ten and the emptied slot disappears. DEPOSIT: a full 999 stack goes into one PC
+slot and leaves the Bag empty; a key item is refused with "Important items can't be stored in the
+PC!"; a Potion against 150 used PC slots is refused with "There's no room to store items." and
+stays in the Bag. SORT keeps every stack and its own count and closes the holes. PC quantities are
+stored in the clear (only the Bag XORs them), so each move is read straight out of the save block.
+Measured **60/60** on `bb98186946`; no defect found.
 
 ### `BattleBgFrostGrass.lua`
 

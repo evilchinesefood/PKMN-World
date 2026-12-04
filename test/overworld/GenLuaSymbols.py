@@ -394,6 +394,15 @@ WANT = [
     "sShopData", "CB2_BuyMenu", "Task_ShopMenu", "Task_BuyMenu", "Task_BuyHowManyDialogueHandleInput",
     "Task_ReturnToItemListAfterItemPurchase", "Task_ReturnToShopMenu", "Task_ChooseHowManyToSell",
     "gBattleTextBuff1",
+    # ItemPcStorageEdges.lua. The item PC's own task functions are how a suite tells the item list,
+    # the "how many" roller, the post-action message and an error message apart -- all four run
+    # inside CB2_Overworld with no callback change, so a screen-state heuristic cannot separate
+    # them. gPlayerPCItemPageInfo carries the list's row count (slots + Cancel) and cursor, which
+    # is the only read that proves a deposit or a withdrawal changed the PC's slot count.
+    # Task_ChooseHowManyToDeposit and WaitDepositErrorMessage are the bag side of the same flow.
+    "gPlayerPCItemPageInfo", "ItemStorageMenuProcessInput", "ItemStorage_ProcessInput",
+    "ItemStorage_HandleQuantityRolling", "ItemStorage_HandleRemoveItem",
+    "ItemStorage_HandleErrorMessageInput", "Task_ChooseHowManyToDeposit", "WaitDepositErrorMessage",
     # PCStorageMashStress.lua: PC storage screen tasks, read to leave the PC from any of them.
     "Task_PokeStorageMain", "Task_OnSelectedMon", "Task_OnBPressed", "Task_CloseBoxWhileHoldingItem",
     # InstantTextStress.lua starts these shared scripts the way their bg events do.
@@ -650,7 +659,7 @@ SB3_FIELDS = ["regionVars", "johtoFlags", "usmSaved", "kantoTrainerFlags",
 # hardcoded in the table above and silently rotted across save format v7: flags moved 4728 -> 5524
 # and vars 5246 -> 6042, so a suite writing a flag wrote into neighbouring save data, read its own
 # write back, and agreed with itself while the game saw nothing.
-SB1_FIELDS = ["flags", "vars", "money", "berryTrees", "daycare", "mail", "dexSeen", "dexCaught", "roamer", "gameStats", "pokeblocks", "playerPartyCount", "playerParty", "trainerRematchStepCounter", "trainerRematches"]
+SB1_FIELDS = ["flags", "vars", "money", "pcItems", "berryTrees", "daycare", "mail", "dexSeen", "dexCaught", "roamer", "gameStats", "pokeblocks", "playerPartyCount", "playerParty", "trainerRematchStepCounter", "trainerRematches"]
 
 
 def load_save_src(root):

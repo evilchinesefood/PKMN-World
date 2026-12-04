@@ -165,6 +165,10 @@ STATIC_ASSERT(offsetof(struct SaveBlock2, regionChecksum) == 0x94, SaveBlock2Reg
 STATIC_ASSERT(offsetof(struct SaveBlock1, flags) == 5524, SaveBlock1FlagsMoved_RegenLuaSymbols);
 STATIC_ASSERT(offsetof(struct SaveBlock1, vars) == 6042, SaveBlock1VarsMoved_RegenLuaSymbols);
 STATIC_ASSERT(offsetof(struct SaveBlock1, money) == 1168, SaveBlock1MoneyMoved_RegenLuaSymbols);
+// ItemPcStorageEdges.lua reads the item PC's slots straight out of the save block to prove a
+// withdraw, a toss and a deposit moved exactly the quantity the menu announced. PC quantities are
+// stored in the clear (only the bag XORs them), so the read compares against what the menu did.
+STATIC_ASSERT(offsetof(struct SaveBlock1, pcItems) == 1184, SaveBlock1PcItemsMoved_RegenLuaSymbols);
 // NewGameOverSave.lua decrypts the game stats (XORed with the roaming encryption key) before it
 // compares save images. Probe-verified with the repo CFLAGS.
 STATIC_ASSERT(offsetof(struct SaveBlock1, gameStats) == 6556, SaveBlock1GameStatsMoved_RegenLuaSymbols);

@@ -160,7 +160,9 @@ static const u8 *GetProfOaksRatingMessageByCount(u16 count)
     if (count < 140)
         return PokedexRating_Text_LessThan140;
 
-    if (count < KANTO_DEX_COUNT - 1)
+    // KANTO_DEX_COUNT is KANTO_DEX_MEW + 1, one more than the dex's entries, and Mew is not
+    // required: every entry but Mew is KANTO_DEX_COUNT - 2.
+    if (count < KANTO_DEX_COUNT - 2)
         return PokedexRating_Text_LessThan150;
 
     gSpecialVar_Result = TRUE;

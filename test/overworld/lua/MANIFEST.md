@@ -260,6 +260,7 @@ is clean; keep it that way.
 | [`PokeRiderFlyFrees.lua`](#pokeriderflyfreeslua-manual) | fresh new game, ROM built with `OW_FLAG_POKE_RIDER` on | Manual. R-to-Fly from the TOWN MAP and the PokeNav map: each fades out and frees its screen (handler and `gPokenavResources` back to NULL), lands in the chosen town, and leaves the heap as the field had it. |
 | [`PokenavCityZoomKey.lua`](#pokenavcityzoomkeylua) | fresh new game | The zoomed PokeNav map's city panel in Hoenn, Johto, Kanto and Sevii: the animated city-map key may only be on screen when a city picture is actually drawn behind it. |
 | [`ResetTransitStress.lua`](#resettransitstresslua) | fresh new game | Save then soft reset inside a transition, under a seeded button mash: Escape Rope, Dig, Teleport, a door warp, a stair warp, a wild battle's opening, and each of the hub attendants' crossings to Kanto, Johto and Hoenn; the post-league save in all three regions; a reset at three points of the Johto and Kanto Hall of Fame, holding the chord through the induction's own save; a whiteout's respawn; and the Johto league badge gate across a reset. |
+| [`CeladonRoofDrinkTrade.lua`](#celadonroofdrinktradelua) | fresh new game | The Celadon dept. store roof: the vending machine's repeat loop and its money and full-pocket edges, and the thirsty girl's drink-for-TM trade with the TM pocket full, where the can used to be taken before the TM's room was checked. |
 | [`LeagueLossRetry.lua`](#leaguelossretrylua) | fresh new game | Losing the real champion battle in each region: where the whiteout lands, the heal, the money charged against the region's own badges, the Elite Four reset, the first member having to be refought, and a champion rematch won through to the Hall of Fame. |
 | [`WhiteoutAdvice.lua`](#whiteoutadvicelua) | fresh new game | The nurse's post-whiteout advice follows the region the player is in: the beginner POTIONS line appears only before that region's first gym, read out of `gStringVar4` in Hoenn, Kanto and Johto. |
 | [`EarlyLeagueGates.lua`](#earlyleaguegateslua) | fresh new game | A player handed a flier and HM moves but no badges is driven at all three league frontiers, over all three fly maps and up to the hub's Sky Charm counter: every gate refuses in-world, the fly maps list only visited towns of their own region, and the charm follows the Fly badge. |
@@ -7406,3 +7407,23 @@ leaves "PArtybo", saved and shown in the box title. Nickname (Slateport Name Rat
 the player's own): twelve spaces keep the name ("no different"); a name built across every page,
 "Zigzagoon20X", B, Start leaves "Zigzagoon20" with a valid checksum, and the rater repeats it.
 Measured **47/47** on `ee860dcc43`; no defect found.
+
+### `CeladonRoofDrinkTrade.lua`
+
+The Celadon Department Store roof, which no suite had driven. Setup only warps, sets Kanto, picks
+Instant text and writes bag slots and the wallet; every purchase and every line of the trade is
+real input, and both boards (the machine's and the girl's) open on the row the suite wants, so a
+pure-A mash with no directional press cannot slide onto a neighbouring row. **Machine:** a 1,000
+wallet A-mashed through the `ChooseNewDrink` loop must buy exactly five FRESH WATER at 200 and end
+at 0 with "Oops, not enough money!"; 199 buys nothing and keeps the 199; a full Items pocket at
+999,999 is refused with "There's no more room for stuff!" and the wallet untouched. **The girl**
+is `MOVEMENT_TYPE_WANDER_AROUND` over x 3..7, y 3..5, so the suite reads her live object-event
+position each attempt, stands on a walkable neighbour and turns into her; a fixed approach tile
+walked onto her empty home tile and talked to nobody. **The bug it found:**
+`CeladonCity_DepartmentStore_Roof_EventScript_GiveDrink` ran `removeitem <drink>` *before*
+`checkitemspace <TM>`, so with all 64 TM slots full of other TMs she said "Yay! FRESH WATER!
+Thank you! You can have this from me!", took the can, then said "You don't have space for this!" --
+the can gone, no TM16 in the bag and `FLAG_GOT_TM16_FROM_THIRSTY_GIRL` still clear, so those 200
+bought nothing. The two lines are now swapped. The no-regression half frees one TM slot and trades
+the same can for TM16 (one can spent, TM16 in the pocket, flag set, LIGHT SCREEN explained).
+Measured **30/32** unfixed, the two failures being the can counts, and **32/32** fixed.

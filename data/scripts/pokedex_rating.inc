@@ -31,6 +31,7 @@ PokedexRating_EventScript_DexCompleteFanfare::
 	return
 
 PokedexRating_EventScript_Rate::
+	setvar VAR_0x8004, 0  @ Kanto counts; a hidden item pickup leaves its flag id here
 	specialvar VAR_RESULT, GetFrlgPokedexCount
 	copyvar VAR_0x8008, VAR_0x8005
 	copyvar VAR_0x8009, VAR_0x8006

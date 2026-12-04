@@ -3627,10 +3627,11 @@ bool8 ShouldShowBoxWasFullMessage(void)
 }
 
 // Each region's storage PC keeps its source game's owner and unlock: Lanette in Hoenn, Bill in
-// Johto and Kanto. FireRed names Bill's PC in the script that hands over the S.S. Ticket.
+// Johto and Kanto. FireRed names Bill's PC in the script that hands over the S.S. Ticket. The
+// campaign picks the owner, so the hub's and the Frontier's PCs (Hoenn maps) keep the player's.
 enum PcCreator GetPcCreator(void)
 {
-    switch (GetCurrentRegion())
+    switch (GetActiveRegion())
     {
     case REGION_KANTO:
         return FlagGet(FLAG_GOT_SS_TICKET) ? PC_CREATOR_BILL : PC_CREATOR_SOMEONE;

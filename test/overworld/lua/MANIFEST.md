@@ -4671,7 +4671,9 @@ met-location and `IsOtherTrainer` changes, it scores **51/66**: Route 46, Ice Pa
 code, and the prefix Lapras gets no EXP boost and obeys.
 
 Stress pass 15 (lane `hubregion`) adds a hatch on the hub's 1F crest, which must record
-`MAPSEC_SPECIAL_AREA` and a SPECIAL AREA memo like 2F. `PW_MET_ONLY=Region` runs it with the 2F case.
+`MAPSEC_SPECIAL_AREA` and a SPECIAL AREA memo like 2F. `PW_MET_ONLY=Region` runs it with the 2F case. On the
+integration ROM `7020c5be` the 1F hatch recorded 0x57 (FERRY, `MAPSEC_DYNAMIC`), #1091; with the
+fix the suite scores **75/75**.
 
 ### `RelearnerLongLearnset.lua`
 
@@ -7184,8 +7186,12 @@ to the hub with the script `warp` the train and the Hub Pass use, reads the same
 boots the hub's storage PC (the "Accessed ...'s PC." line). Johto goes on through the hub's
 Frontier attendant to the reception gate (save window and rod; the first visit hands over the
 FRONTIER PASS, which TRAINER then opens instead of the card) and the Frontier Pokemon Center's PC.
-Hoenn is the control. Three `cases.tsv` rows run one region each (`HubCampaignRegionKanto`,
-`HubCampaignRegionHoenn`, `HubCampaignRegionJohto`); any other case name runs all three.
+Hoenn is the control. The `cases.tsv` row `HubCampaignRegion` runs all three in one boot; the case
+names `HubCampaignRegionKanto`, `HubCampaignRegionHoenn` and `HubCampaignRegionJohto` run one region.
+`HubCampaignRegion` scores **93/104** on the integration ROM `7020c5be` (the save window's BADGES,
+the rod's advice and the PC owner wrong for Kanto in the hub and Johto in the hub and at the
+Frontier, the card on the HOENN page in the hub; #1087 to #1090) and **104/104** with the fixes,
+about 20,000 frames.
 
 ### `HubMapSection.lua`
 
@@ -7198,4 +7204,6 @@ control (this region's map, the player placed in it, the icon drawn). Back in th
 `warp`, the TOWN MAP on 1F and on 2F must place the player in no section from another map and draw
 no player icon, and the save window's location line (pixels from the window's tile buffer) must
 read the same on 1F as on 2F. Reads `struct RegionMap` at `sRegionMap` with TownMapScreenStress's
-offsets plus `playerIconSprite` (0x20).
+offsets plus `playerIconSprite` (0x20). Measured **85/96** on the integration ROM `7020c5be` (Celadon's
+section on Hoenn's map in the hub, the icon in the map's corner on 2F, FERRY on 1F against SPECIAL
+AREA on 2F; #1091, #1092) and **96/96** with the fixes.

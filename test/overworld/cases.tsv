@@ -473,7 +473,5 @@ DayCareRegionsStress	lua/DayCareRegionsStress.lua	fresh	0	required
 NameRaterRegions	lua/NameRaterRegions.lua	fresh	0	required
 DecorShopStress	lua/DecorShopStress.lua	fresh	0	required
 SecretBaseDecorFlow	lua/SecretBaseDecorFlow.lua	fresh	0	required
-HubCampaignRegionKanto	lua/HubCampaignRegionText.lua	fresh	0	required
-HubCampaignRegionHoenn	lua/HubCampaignRegionText.lua	fresh	0	required
-HubCampaignRegionJohto	lua/HubCampaignRegionText.lua	fresh	0	required
+HubCampaignRegion	lua/HubCampaignRegionText.lua	fresh	0	required
 HubMapSection	lua/HubMapSection.lua	fresh	0	required

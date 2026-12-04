@@ -26,8 +26,9 @@
 -- what a real player carries, only reached faster. Distinct counts per region (Kanto 3, Hoenn 2,
 -- Johto 5) make a Hoenn count in the wrong place visible.
 --
--- The sweep runs one region per case: HubCampaignRegionKanto, HubCampaignRegionHoenn and
--- HubCampaignRegionJohto (PW_CASE_NAME). Any other case name runs all three.
+-- The sweep's case (HubCampaignRegion) runs all three regions in one boot, Kanto, Hoenn, Johto.
+-- A case name HubCampaignRegionKanto, HubCampaignRegionHoenn or HubCampaignRegionJohto
+-- (--case-name, PW_CASE_NAME) runs that region alone.
 --
 -- Run via: test/overworld/mgba-run.sh test/overworld/lua/HubCampaignRegionText.lua <rom.gba>
 

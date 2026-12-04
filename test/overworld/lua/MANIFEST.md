@@ -280,6 +280,7 @@ is clean; keep it that way.
 | [`HofPcMixedRegions.lua`](#hofpcmixedregionslua) | fresh new game | The Hall of Fame PC viewer at a Johto PC (the Emerald viewer's Johto branch) and the Viridian PC, paging three records inducted in Hoenn, Johto and Kanto (two, three and six members, one an Egg): member and record steps, both ends, A off the oldest and B mid-way back to the PC menu. |
 | [`PokedexEmptyListEnds.lua`](#pokedexemptylistendslua) | fresh new game | REGION DEX with nothing seen from the region's dex is an empty list: the D-pad, A, LIST TOP and LIST BOTTOM must keep the cursor on row 0; with one row both ends land on it and open it. |
 | [`DayCareMailPc.lua`](#daycaremailpclua) | fresh new game | Cases `DayCareMailRoute117`, `DayCareMailRoute34`, `DayCareMailRoute5`: a Mail holder handed over and taken back keeps its letter byte for byte. `DayCareRefusalPc`: Route 117's refusals while the PC holds Pokemon, a boxed Pokemon taken through the storage picker. |
+| [`RecallFullPcEggs.lua`](#recallfullpceggslua) | fresh new game | Gate recall into every PC box full with a full party, Eggs and a Mail holder: both previews list Eggs without their species, the exact six-for-six swap keeps every Pokemon, Egg and letter, and a short recall is refused with keep-current still crossing. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -7212,3 +7213,16 @@ and the boxed one open the picker, and the boxed Pikachu must be taken with its 
 the party unchanged. With the second party Pokemon fainted and the PC empty, the healthy one must be
 refused ("what will you battle with?"). Measured **17/17** for each mail case and **12/12** for the
 refusals on `ee860dcc43`; no defect found.
+
+### `RecallFullPcEggs.lua`
+
+Stress pass 15, lane `leftovers`. Hoenn remembers team A (five Pokemon and an Egg); in the hub the
+player carries Y (two Eggs, a Mail holder and three Pokemon) with A boxed and every other PC slot
+full. `keep_preview` and `recall_preview` read the gate's previews through real talk and menus and B
+out at the confirmation; `exact` recalls A, withdrawing six and depositing six into the full PC, and
+checks order, Eggs, the Mail moving to the PC mailbox byte for byte, no Pokemon lost or doubled and
+every Pokemon decrypting; `short` releases one of A and checks the "will not fit" refusal, then a
+keep-current crossing with the PC still full. About 16 seconds.
+**The bug it found (#1086):** both previews printed an Egg's real species under its EGG name
+(`1. EGG` / `Togepi`). **30/32** on the integration ROM `ee860dcc43` (MD5
+`7020C5BE4EE68E1BEC6482CA63331419`).

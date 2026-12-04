@@ -479,3 +479,4 @@ DayCareMailRoute117	lua/DayCareMailPc.lua	fresh	0	required
 DayCareMailRoute34	lua/DayCareMailPc.lua	fresh	0	required
 DayCareMailRoute5	lua/DayCareMailPc.lua	fresh	0	required
 DayCareRefusalPc	lua/DayCareMailPc.lua	fresh	0	required
+RecallFullPcEggs	lua/RecallFullPcEggs.lua	fresh	0	required

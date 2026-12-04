@@ -2023,7 +2023,7 @@ void BufferSaveMenuText(u8 textId, u8 *dest, u8 color)
     case SAVE_MENU_BADGES:
         for (curFlag = 0, flagCount = 0, endOfString = string + 1; curFlag < NUM_BADGES; curFlag++)
         {
-            if (HasCurrentRegionBadge(curFlag)) // current region's badges (per-region bank)
+            if (HasActiveRegionBadge(curFlag)) // the campaign's badges, as the Continue screen counts them
                 flagCount++;
         }
         *string = flagCount + CHAR_0;

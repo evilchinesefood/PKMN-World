@@ -473,3 +473,9 @@ DayCareRegionsStress	lua/DayCareRegionsStress.lua	fresh	0	required
 NameRaterRegions	lua/NameRaterRegions.lua	fresh	0	required
 DecorShopStress	lua/DecorShopStress.lua	fresh	0	required
 SecretBaseDecorFlow	lua/SecretBaseDecorFlow.lua	fresh	0	required
+HofPcMixedRegions	lua/HofPcMixedRegions.lua	fresh	0	required
+PokedexEmptyListEnds	lua/PokedexEmptyListEnds.lua	fresh	0	required
+DayCareMailRoute117	lua/DayCareMailPc.lua	fresh	0	required
+DayCareMailRoute34	lua/DayCareMailPc.lua	fresh	0	required
+DayCareMailRoute5	lua/DayCareMailPc.lua	fresh	0	required
+DayCareRefusalPc	lua/DayCareMailPc.lua	fresh	0	required

@@ -277,6 +277,9 @@ is clean; keep it that way.
 | [`NameRaterRegions.lua`](#nameraterregionslua) | fresh new game | The Slateport, Goldenrod and Lavender Name Raters: NO, backing out of the picker, an Egg, another trainer's Pokemon, NO to a new name, an unchanged and an emptied name, a twelve-letter name typed on the keyboard, a second visit, and (Slateport) a Pokemon in a PC box. |
 | [`DecorShopStress.lua`](#decorshopstresslua) | fresh new game | Lilycove 5F's doll clerk and Fortree's desk clerk one dollar short, at the exact price and with that decoration category's PC space full. |
 | [`SecretBaseDecorFlow.lua`](#secretbasedecorflowlua) | fresh new game | Decorating the Route 118 red cave base as Brendan, then as May: place a desk, TOSS refused while in use, a soft reset at a chair's "place it here?" prompt after a save, then PUT AWAY. |
+| [`HofPcMixedRegions.lua`](#hofpcmixedregionslua) | fresh new game | The Hall of Fame PC viewer at a Johto PC (the Emerald viewer's Johto branch) and the Viridian PC, paging three records inducted in Hoenn, Johto and Kanto (two, three and six members, one an Egg): member and record steps, both ends, A off the oldest and B mid-way back to the PC menu. |
+| [`PokedexEmptyListEnds.lua`](#pokedexemptylistendslua) | fresh new game | REGION DEX with nothing seen from the region's dex is an empty list: the D-pad, A, LIST TOP and LIST BOTTOM must keep the cursor on row 0; with one row both ends land on it and open it. |
+| [`DayCareMailPc.lua`](#daycaremailpclua) | fresh new game | Cases `DayCareMailRoute117`, `DayCareMailRoute34`, `DayCareMailRoute5`: a Mail holder handed over and taken back keeps its letter byte for byte. `DayCareRefusalPc`: Route 117's refusals while the PC holds Pokemon, a boxed Pokemon taken through the storage picker. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -7165,3 +7168,47 @@ decoration was returned to the PC."), restore the layout's tile and keep it owne
 AWAY must say there are no decorations in use. Brendan plays it, then the gender is switched, the
 game saved and soft reset, and May plays it again (her placement prompt is shot). Measured **48/48**
 on `6b56e26b4d`; no defect found.
+
+### `HofPcMixedRegions.lua`
+
+Stress pass 15, lane `leftovers`. HofEggRecord and HofSharedCap open the Hall of Fame viewer at the
+Viridian PC (`hall_of_fame_frlg.c`) and the Oldale PC; a Johto Center PC takes the Emerald viewer's
+other branch of `AccessHallOfFamePC`, which no suite opened. Three real inductions through each
+room's script make the records, each team different: Hoenn inducts Mewtwo and Pidgey, Johto adds a
+Togepi Egg, Kanto adds three more (six, the full-team layout). HALL OF FAME is then opened at the
+Cherrygrove PC and the Viridian PC with real input. Every record must show its own member count;
+Down must stop on the last member and Up on the first; A must step to the next older record and, on
+the oldest, hand back to the PC menu; a second Cherrygrove pass leaves with B on the middle record.
+The field must come back with control and the party intact. Measured **67/67** on `ee860dcc43`; no
+defect found.
+
+### `PokedexEmptyListEnds.lua`
+
+Stress pass 15, lane `leftovers`. REGION DEX lists only the region's own dex, so a player whose
+seen Pokemon are all from another region (a Johto starter's team in Hoenn, a Hoenn team in Johto or
+Kanto) gets an empty list. In the Oldale Pokemon Center with only Chikorita seen and caught, the
+suite switches to REGION DEX through the real search menu and checks the empty list: the cursor on
+row 0, the D-pad and A doing nothing, then Start, LIST BOTTOM: the cursor must stay on row 0 and the
+D-pad and A must still do nothing, and LIST TOP and B must work. With Treecko seen too (one row),
+LIST BOTTOM and LIST TOP must land on it and A must open it.
+**The bug it found (#1085):** LIST BOTTOM set the cursor to `pokemonListCount - 1`, which for an
+empty list is row 65535; Up then walked rows 65534, 65533 and on, reading list entries far past the
+array. **19/21** on the integration ROM `ee860dcc43` (MD5 `7020C5BE4EE68E1BEC6482CA63331419`).
+
+### `DayCareMailPc.lua`
+
+Stress pass 15, lane `leftovers`. Four cases, picked by case name.
+`DayCareMailRoute117`, `DayCareMailRoute34` and `DayCareMailRoute5`: a Rattata holds Orange Mail
+(its letter in mailbox slot 0, linked the way `GiveMailToMonByItemId` leaves it) and a Zubat holds
+Harbor Mail in slot 1. The Rattata goes in through each Day Care's own picker (the storage screen at
+Route 117, the party menu at Route 34 and Route 5). Its letter must move into the Day Care's mail
+record byte for byte, slot 0 must free, the Rattata in care must hold nothing and the Zubat must
+keep its letter. After 120 real steps a paid withdrawal must return it holding the Orange Mail,
+linked to a party mailbox slot with the same letter, with the Day Care record clear and exactly two
+letters left. `DayCareRefusalPc`: Route 117's lady picks from the storage screen. Her first check
+counts only the party, so one party Pokemon and one boxed gets "you have just one", as in
+pokeemerald-expansion's script. Her second check counts the PC too, so two healthy party Pokemon
+and the boxed one open the picker, and the boxed Pikachu must be taken with its box slot emptied and
+the party unchanged. With the second party Pokemon fainted and the PC empty, the healthy one must be
+refused ("what will you battle with?"). Measured **17/17** for each mail case and **12/12** for the
+refusals on `ee860dcc43`; no defect found.

@@ -261,6 +261,7 @@ is clean; keep it that way.
 | [`PokenavCityZoomKey.lua`](#pokenavcityzoomkeylua) | fresh new game | The zoomed PokeNav map's city panel in Hoenn, Johto, Kanto and Sevii: the animated city-map key may only be on screen when a city picture is actually drawn behind it. |
 | [`ResetTransitStress.lua`](#resettransitstresslua) | fresh new game | Save then soft reset inside a transition, under a seeded button mash: Escape Rope, Dig, Teleport, a door warp, a stair warp, a wild battle's opening, and each of the hub attendants' crossings to Kanto, Johto and Hoenn; the post-league save in all three regions; a reset at three points of the Johto and Kanto Hall of Fame, holding the chord through the induction's own save; a whiteout's respawn; and the Johto league badge gate across a reset. |
 | [`CeladonRoofDrinkTrade.lua`](#celadonroofdrinktradelua) | fresh new game | The Celadon dept. store roof: the vending machine's repeat loop and its money and full-pocket edges, and the thirsty girl's drink-for-TM trade with the TM pocket full, where the can used to be taken before the TM's room was checked. |
+| [`Route43Toll.lua`](#route43tolllua) | fresh new game | The Route 43 gate while Mahogany's Rocket plot runs: the toll at 2,000, 300, 0, 499 and the money cap, a second pass charged again, and the gate after the Rockets leave, where the policeman's TM must not set its flag without reaching the Bag. |
 | [`LeagueLossRetry.lua`](#leaguelossretrylua) | fresh new game | Losing the real champion battle in each region: where the whiteout lands, the heal, the money charged against the region's own badges, the Elite Four reset, the first member having to be refought, and a champion rematch won through to the Hall of Fame. |
 | [`WhiteoutAdvice.lua`](#whiteoutadvicelua) | fresh new game | The nurse's post-whiteout advice follows the region the player is in: the beginner POTIONS line appears only before that region's first gym, read out of `gStringVar4` in Hoenn, Kanto and Johto. |
 | [`EarlyLeagueGates.lua`](#earlyleaguegateslua) | fresh new game | A player handed a flier and HM moves but no badges is driven at all three league frontiers, over all three fly maps and up to the hub's Sky Charm counter: every gate refuses in-world, the fly maps list only visited towns of their own region, and the charm follows the Fly badge. |
@@ -7427,3 +7428,20 @@ the can gone, no TM16 in the bag and `FLAG_GOT_TM16_FROM_THIRSTY_GIRL` still cle
 bought nothing. The two lines are now swapped. The no-regression half frees one TM slot and trades
 the same can for TM16 (one can spent, TM16 in the pocket, flag set, LIGHT SCREEN explained).
 Measured **30/32** unfixed, the two failures being the can counts, and **32/32** fixed (#1097).
+
+### `Route43Toll.lua`
+
+The Route 43 gate's Rocket shakedown, which had a `cases.tsv` row and no entry here. Setup writes
+money, the region, the Mahogany story var and (for the last part) the gate's hide flags; the toll
+itself runs off the map's real `ON_FRAME` entry script and every talk is real input. 2,000 pays
+500; 300 and 499 pay everything and end at 0; 0 gets the "totally broke" wave-through and the
+player walks out of the north door onto Route 43; the money cap pays 500 and keeps 999,499. The
+toll is charged per entry, so a 1,200 wallet that passes twice ends at 200. **After the Rockets
+leave** (`VAR_MAHOGANY_TOWN_STATE` 14, `FLAG_HIDE_MAHOGANY_ROCKETS` set and
+`FLAG_HIDE_MAHOGANY_COP` clear, as `MahoganyHideout_B2F`'s Ariana scene leaves them): entering
+takes nothing, neither Rocket object is alive, and the policeman is. His TM is then asked for with
+all 64 TM slots full of other TMs -- "Too bad! The BAG is full", no SLUDGE BOMB and
+`FLAG_GOT_TM_FROM_MAHOGANY_COP` still clear -- and again with one slot free, where it lands and the
+flag is set; a third talk gives the grass line and no second copy. He stands at (3,5) inside the
+gate's wall band and is only talkable from (5,5) across the counter metatile at (4,5), which is
+what `ValidateReachability.py` calls his "face" route. Measured **29/29**; no defect found.

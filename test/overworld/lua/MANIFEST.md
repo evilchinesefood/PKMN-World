@@ -281,6 +281,7 @@ is clean; keep it that way.
 | [`PokedexEmptyListEnds.lua`](#pokedexemptylistendslua) | fresh new game | REGION DEX with nothing seen from the region's dex is an empty list: the D-pad, A, LIST TOP and LIST BOTTOM must keep the cursor on row 0; with one row both ends land on it and open it. |
 | [`DayCareMailPc.lua`](#daycaremailpclua) | fresh new game | Cases `DayCareMailRoute117`, `DayCareMailRoute34`, `DayCareMailRoute5`: a Mail holder handed over and taken back keeps its letter byte for byte. `DayCareRefusalPc`: Route 117's refusals while the PC holds Pokemon, a boxed Pokemon taken through the storage picker. |
 | [`RecallFullPcEggs.lua`](#recallfullpceggslua) | fresh new game | Gate recall into every PC box full with a full party, Eggs and a Mail holder: both previews list Eggs without their species, the exact six-for-six swap keeps every Pokemon, Egg and letter, and a short recall is refused with keep-current still crossing. |
+| [`BagAfterTmMenu.lua`](#bagaftertmmenulua) | fresh new game | After the TM/HM pocket's USE/CANCEL menu: REGISTER in the same Bag visit and SELECT mounting the bike (twice), then the battle Bag opening on the TM pocket with its one-row CANCEL menu and a Potion used on the lead. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -7226,3 +7227,14 @@ keep-current crossing with the PC still full. About 16 seconds.
 **The bug it found (#1086):** both previews printed an Egg's real species under its EGG name
 (`1. EGG` / `Togepi`). **30/32** on the integration ROM `ee860dcc43` (MD5
 `7020C5BE4EE68E1BEC6482CA63331419`).
+
+### `BagAfterTmMenu.lua`
+
+Stress pass 15, lane `leftovers`. What the player does after the TM/HM pocket's action menu
+(USE / CANCEL since #1078), which BagActionMenuReach does not reach. In Petalburg City the field Bag
+opens on the TM pocket, the TM's menu opens and closes, Right twice reaches Key Items and REGISTER
+puts the Mach Bike on SELECT; SELECT must mount and dismount, and after a second TM menu SELECT must
+still mount. In a wild battle BAG must open on the TM pocket the field Bag was left on, the TM's menu
+must be the one-row CANCEL menu, and the Potion's menu (`BATTLE_USE CANCEL`, drawn as Use / Cancel)
+must heal the hurt lead, spend one Potion and return to the battle. **42/42** on `65c395b9dc` plus
+the two fixes; no defect found.

@@ -6938,9 +6938,10 @@ the field with the heap's free bytes and the live sprite count unchanged. Slatep
 control, where the same keys move the cursor, zoom, and change the bar. Last, a save and a soft reset
 held on the frozen map, and Continue back to it.
 
-Found #1095 on the pass 15 tree (ROM MD5 `E68C4424268D6A76AA79F2E6B406EBC9`): the hub's help bar was
-byte-for-byte Slateport's `{A}Zoom {B}Cancel` while A did nothing, **35/39**. **63/63** with the fix,
-about 11,000 frames.
+Found #1095: the hub's help bar was byte-for-byte Slateport's `{A}Zoom {B}Cancel` while A did
+nothing. Without the fix (ROM MD5 `5EF02F77EFAC49A86EF46115F7F8EA91`) both hub cases fail on
+`hub 5830D63A, zoomable map 5830D63A`, **61/63**; with it the hub's bar reads `30FFDC80` and the run
+is **63/63**, about 11,000 frames.
 
 ### `PokenavExitStress.lua`
 

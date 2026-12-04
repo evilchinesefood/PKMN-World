@@ -262,6 +262,7 @@ is clean; keep it that way.
 | [`ResetTransitStress.lua`](#resettransitstresslua) | fresh new game | Save then soft reset inside a transition, under a seeded button mash: Escape Rope, Dig, Teleport, a door warp, a stair warp, a wild battle's opening, and each of the hub attendants' crossings to Kanto, Johto and Hoenn; the post-league save in all three regions; a reset at three points of the Johto and Kanto Hall of Fame, holding the chord through the induction's own save; a whiteout's respawn; and the Johto league badge gate across a reset. |
 | [`CeladonRoofDrinkTrade.lua`](#celadonroofdrinktradelua) | fresh new game | The Celadon dept. store roof: the vending machine's repeat loop and its money and full-pocket edges, and the thirsty girl's drink-for-TM trade with the TM pocket full, where the can used to be taken before the TM's room was checked. |
 | [`Route43Toll.lua`](#route43tolllua) | fresh new game | The Route 43 gate while Mahogany's Rocket plot runs: the toll at 2,000, 300, 0, 499 and the money cap, a second pass charged again, and the gate after the Rockets leave, where the policeman's TM must not set its flag without reaching the Bag. |
+| [`CeladonPrizeRoomEdges.lua`](#celadonprizeroomedgeslua) | fresh new game | The Celadon Game Corner prize room's two item clerks at their coin and pocket edges: no Coin Case, one coin short, exact price, a TM already owned, and a full TM Case or Items pocket. |
 | [`LeagueLossRetry.lua`](#leaguelossretrylua) | fresh new game | Losing the real champion battle in each region: where the whiteout lands, the heal, the money charged against the region's own badges, the Elite Four reset, the first member having to be refought, and a champion rematch won through to the Hall of Fame. |
 | [`WhiteoutAdvice.lua`](#whiteoutadvicelua) | fresh new game | The nurse's post-whiteout advice follows the region the player is in: the beginner POTIONS line appears only before that region's first gym, read out of `gStringVar4` in Hoenn, Kanto and Johto. |
 | [`EarlyLeagueGates.lua`](#earlyleaguegateslua) | fresh new game | A player handed a flier and HM moves but no badges is driven at all three league frontiers, over all three fly maps and up to the hub's Sky Charm counter: every gate refuses in-world, the fly maps list only visited towns of their own region, and the charm follows the Fly badge. |
@@ -7445,3 +7446,19 @@ all 64 TM slots full of other TMs -- "Too bad! The BAG is full", no SLUDGE BOMB 
 flag is set; a third talk gives the grass line and no second copy. He stands at (3,5) inside the
 gate's wall band and is only talkable from (5,5) across the counter metatile at (4,5), which is
 what `ValidateReachability.py` calls his "face" route. Measured **29/29**; no defect found.
+
+### `CeladonPrizeRoomEdges.lua`
+
+The Celadon Game Corner prize room's two clerks that hand over an ITEM; `CeladonSlotsPrizes` drives
+the third (the Pokemon one) and the machines, so the pair that spends coins and then calls
+`additem` had never been played. Setup warps, sets Kanto, picks Instant text and writes the Coin
+Case, the coin balance and bag slots; every prize is chosen through the real multichoice and
+Yes/No boards with A presses only, both of which open on the row the suite wants. **TM clerk:**
+with no Coin Case the board never opens and 9,999 coins stay put; 3,999 is refused with "you need
+more COINS" and nothing moves; exactly 4,000 buys TM13 and empties the case; a second attempt at
+TM13 is refused in its own words ("you already have that TM") with the coins kept; and with all 64
+TM slots full of other TMs the clerk says the BAG is full, 9,999 coins stay and no TM13 arrives.
+**Battle-item clerk:** a full Items pocket refuses the 800-coin SMOKE BALL with the coins intact,
+and with the pocket cleared exactly 800 buys it. Navigation climbs column 4 and crosses row 4: the
+balding man on (2,6) and the old man on (6,7) stand in the clerks' own aisles, so a straight walk
+up either column talks to a loiterer instead. Measured **27/27**; no defect found.

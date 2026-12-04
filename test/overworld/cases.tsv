@@ -492,3 +492,4 @@ SecretBaseDeskLoad	lua/SecretBaseDeskLoad.lua	fresh	0	required
 SecretBaseFullMove	lua/SecretBaseFullMove.lua	fresh	0	required
 NamingKeyboardStress	lua/NamingKeyboardStress.lua	fresh	0	required
 CeladonRoofDrinkTrade	lua/CeladonRoofDrinkTrade.lua	fresh	0	required
+CeladonPrizeRoomEdges	lua/CeladonPrizeRoomEdges.lua	fresh	0	required

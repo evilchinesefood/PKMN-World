@@ -264,6 +264,7 @@ is clean; keep it that way.
 | [`WhiteoutAdvice.lua`](#whiteoutadvicelua) | fresh new game | The nurse's post-whiteout advice follows the region the player is in: the beginner POTIONS line appears only before that region's first gym, read out of `gStringVar4` in Hoenn, Kanto and Johto. |
 | [`EarlyLeagueGates.lua`](#earlyleaguegateslua) | fresh new game | A player handed a flier and HM moves but no badges is driven at all three league frontiers, over all three fly maps and up to the hub's Sky Charm counter: every gate refuses in-world, the fly maps list only visited towns of their own region, and the charm follows the Fly badge. |
 | [`HoennHofResetSweep.lua`](#hoennhofresetsweeplua-manual) | fresh new game | Manual. Soft resets and power cuts swept across the whole Hall of Fame sequence: a real champion win, the post-battle scene, the walk in, every frame offset of the induction's own save (each slot sector and both Hall of Fame sectors), the record displays, the warp home, two inductions back to back, the PC's HALL OF FAME viewer, and the same write swept in Kanto and Johto. |
+| [`BirchRatingRegions.lua`](#birchratingregionslua) | fresh new game | Prof. Birch's Match Call rating of a complete Hoenn Pokedex says it is complete when he is called from Hoenn, Johto and Kanto alike. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -6817,3 +6818,17 @@ first"), `garble` 110/114 ("every record holds the three Rayquaza that were indu
 viewers), `state` 59/72 ("a committed save counts one more Hall of Fame entry", "is a champion",
 "carries this induction's SaveBlock3 with it", and the PC menu's HALL OF FAME row, which
 `FLAG_SYS_GAME_CLEAR` is what puts there).
+
+### `BirchRatingRegions.lua`
+
+Stress pass 15. Prof. Birch's Match Call (`BufferPokedexRatingForMatchCall`) counts the Hoenn dex and
+hands the caught count to `GetPokedexRatingText` (`src/birch_pc.c`), which takes the mythicals the
+rating does not require (Jirachi, Deoxys) off the count and the total. It walked the dex through
+`RegionalToNationalOrder`, which follows the region the player stands in, so from Kanto it dropped Mew
+and from Johto Celebi instead, kept Jirachi and Deoxys, and rated a complete Hoenn dex "very close to
+completing" (the Johto arm since pass 14's #1068 gave Johto its own regional order; before it Johto
+fell through to the Hoenn order). Setup: the PokeNav, Match Call, Birch's contact and every species
+caught except Mew, Celebi, Jirachi and Deoxys. Opening the PokeNav, the Match Call list and the call
+are real input in Oldale Town, Cherrygrove City and Pallet Town. **Oracle:** each call says "Your
+POKeDEX is complete!" and the three Hoenn ratings match (the nationwide line after the rating follows
+the National Dex flag and is left out of the comparison).

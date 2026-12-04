@@ -6854,3 +6854,23 @@ left to say!".
 
 **Trap.** A new game hides Oak (`FLAG_HIDE_OAK_IN_HIS_LAB`) and the lab places him on load, so the
 var and the flag are set while standing in Pallet Town, before the warp into the lab.
+
+### `PokedexHubRegionDex.lua`
+
+In the World Transit hub the Pokedex's REGION DEX must list the dex its readout names. The readout
+counts `GetActiveRegion()` (the campaign region a hub gate sets); the list is built by
+`NationalToRegionalOrder`, `RegionalToNationalOrder` and `GetRegionalDexCount` in `src/pokemon.c`.
+Each case crosses into Johto, Kanto or Hoenn through its hub attendant with real input (talk, YES),
+opens REGION DEX there through SELECT, SHIFT, MODE and OK, reads the built list out of
+`sPokedexView`, then returns to the hub by debug warp (standing in for the train and the other
+ways home, which leave the campaign region alone) and opens it again. The hub list must be the one
+the region showed. Hoenn is the control.
+
+Found #1081 on `6b56e26b4d` (ROM MD5 `7CF4CBF3FC83080BE353547CBDBB166D`), **49/55**: stress pass 14
+keyed those lookups on `GetCurrentRegion()`, the map's region, and the hub's `MAPSEC_DYNAMIC` reads
+as Hoenn, so Johto (100 rows from #152) and Kanto (185 rows from #1) both got Hoenn's 214 rows from
+#252 in the hub.
+
+**Trap.** The attendant's question is a `yesnobox`, which runs `Task_HandleYesNoInput`, not
+`Task_CallYesOrNoCallback`, and at the default text speed a fixed count of A presses runs out
+before the box appears. The suite sets Instant text and waits for the task.

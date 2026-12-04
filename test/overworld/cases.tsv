@@ -457,3 +457,4 @@ HoennHofResetSweep	lua/HoennHofResetSweep.lua	fresh	0	manual
 PokeRiderFlyFrees	lua/PokeRiderFlyFrees.lua	fresh	0	manual
 BagActionMenuReach	lua/BagActionMenuReach.lua	fresh	0	required
 OakDexRatingComplete	lua/OakDexRatingComplete.lua	fresh	0	required
+PokedexHubRegionDex	lua/PokedexHubRegionDex.lua	fresh	0	required

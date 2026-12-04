@@ -450,3 +450,7 @@ WhiteoutAdvice	lua/WhiteoutAdvice.lua	fresh	0	required
 PokedexJohtoRegionDex	lua/PokedexJohtoRegionDex.lua	fresh	0	required
 BattleKoEdgeStress	lua/BattleKoEdgeStress.lua	fresh	0	required
 BattleHealSacrificeStress	lua/BattleHealSacrificeStress.lua	fresh	0	required
+EarlyLeagueGates	lua/EarlyLeagueGates.lua	fresh	0	required
+PokedexSearchStress	lua/PokedexSearchStress.lua	fresh	0	required
+TmHmTeachStress	lua/TmHmTeachStress.lua	fresh	0	required
+HoennHofResetSweep	lua/HoennHofResetSweep.lua	fresh	0	manual

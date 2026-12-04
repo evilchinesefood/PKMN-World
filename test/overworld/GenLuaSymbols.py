@@ -346,6 +346,11 @@ WANT = [
     # DoubleBattleStress.lua opens the forced switch's Send Out box on the fainted Pokemon: the
     # party list's input task, then the box's.
     "Task_HandleChooseMonInput", "Task_HandleSelectionMenuInput",
+    # TmHmTeachStress.lua tells the party menu's two field-move refusals apart. The badge refusal
+    # hands gText_CantUseUntilNewBadge to DisplayPartyMenuMessage RAW, so it never reaches
+    # gStringVar4 and cannot be read there; the "nothing to CUT" refusal expands into gStringVar4
+    # first. The follow-up task is the branch, so read that for the badge case.
+    "Task_ReturnToChooseMonAfterText", "Task_CancelAfterAorBPress",
     # DefaultBoxCatchMessages.lua: the givecaughtmon step, where "add it to your party?" waits.
     "BattleScript_GiveCaughtMonAfterNick",
     # AutosaveStress.lua. The QoL #7 autosave is armed by CB2_LoadMap (sAutosaveSettleTimer) and
@@ -407,6 +412,13 @@ WANT = [
     "Task_AmountInput", "sAmount", "sMaxAmount", "gBattleTextBuff2",
     # PokedexRegionCursor.lua: the open Pokedex list and the National Dex grant.
     "sPokedexView", "EnableNationalPokedex",
+    # PokedexSearchStress.lua: which search screen owns the input. The whole search flow is one
+    # task whose func moves between the top bar, the menu, the scrolling parameter box, the
+    # "SEARCHING..." wait and the results list, and the task func is the only observable that
+    # tells them apart (currentPage sits behind three nested structs in PokedexView).
+    "Task_HandleSearchTopBarInput", "Task_HandleSearchMenuInput", "Task_HandleSearchParameterInput",
+    "Task_StartPokedexSearch", "Task_WaitAndCompleteSearch", "Task_SearchCompleteWaitForInput",
+    "Task_HandleSearchResultsInput", "Task_HandleSearchResultsStartMenuInput",
     # RoamerArrivalCue.lua: the queued cue species, the "?" icon's sprite callback, the cry
     # player and the Burned Tower beast release. RidingMusicOption.lua reads the map music id.
     "sRoamerArrivalCueSpecies", "SpriteCB_TrainerIcons", "InitJohtoBeastRoamers",

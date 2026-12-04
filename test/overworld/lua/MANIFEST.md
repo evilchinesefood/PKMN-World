@@ -217,6 +217,7 @@ is clean; keep it that way.
 | [`MomSavingsStress.lua`](#momsavingsstresslua) | fresh new game | Mom's savings account in New Bark Town driven with real input: the one-time offer, refusals with an empty wallet or account, the amount picker's limits, deposits and withdrawals, both 999,999 caps, the saving switch, the share of real trainer winnings, and a seeded mash. |
 | [`PokedexRegionCursor.lua`](#pokedexregioncursorlua) | fresh new game | The numerical Pokedex list collapses unseen runs to one row each, and the list opens on a real row after the player changes region in REGION DEX mode. |
 | [`PokedexJohtoRegionDex.lua`](#pokedexjohtoregiondexlua) | fresh new game | REGION DEX mode lists the region the player stands in: the Gen 2 natives in Johto, Kanto's dex in Pallet Town, Hoenn's in Oldale Town. |
+| [`PokedexSearchStress.lua`](#pokedexsearchstresslua) | fresh new game | The Pokedex search played in all three regions with and without the National Dex: every first-letter group, every body colour, one and two types, all six sort orders, an empty dex, one result, none, the result pages, the row the list comes back to, and seeded mashes. It also reads the list page's SEEN/CAUGHT figures off their digit sprites and compares them with the list beside them. |
 | [`RoamerArrivalCue.lua`](#roamerarrivalcuelua) | fresh new game | Entei and Raikou roam freely while the player crosses the Route 30 / Route 31 seam and a house door about 180 times: the "?" and cry fire exactly on the loads that leave a beast on the player's route, and never after a Continue beside Petalburg City. |
 | [`RidingMusicOption.lua`](#ridingmusicoptionlua) | fresh new game | The Ride Music option switched on the real Options screen while biking and surfing, from the Start menu and from the main menu before Continue, and Fallarbor Town's night track across nightfall, daybreak, a route seam, a door and a Continue. |
 | [`RoamerColdContinue.lua`](#roamercoldcontinuelua) | fresh new game | Entei and Raikou after six cold Continues in Petalburg City (map 0/0): both are already on a Johto route before any map change, and the pond beside the save spot gives only its own wild Pokemon. |
@@ -260,6 +261,8 @@ is clean; keep it that way.
 | [`ResetTransitStress.lua`](#resettransitstresslua) | fresh new game | Save then soft reset inside a transition, under a seeded button mash: Escape Rope, Dig, Teleport, a door warp, a stair warp, a wild battle's opening, and each of the hub attendants' crossings to Kanto, Johto and Hoenn; the post-league save in all three regions; a reset at three points of the Johto and Kanto Hall of Fame, holding the chord through the induction's own save; a whiteout's respawn; and the Johto league badge gate across a reset. |
 | [`LeagueLossRetry.lua`](#leaguelossretrylua) | fresh new game | Losing the real champion battle in each region: where the whiteout lands, the heal, the money charged against the region's own badges, the Elite Four reset, the first member having to be refought, and a champion rematch won through to the Hall of Fame. |
 | [`WhiteoutAdvice.lua`](#whiteoutadvicelua) | fresh new game | The nurse's post-whiteout advice follows the region the player is in: the beginner POTIONS line appears only before that region's first gym, read out of `gStringVar4` in Hoenn, Kanto and Johto. |
+| [`EarlyLeagueGates.lua`](#earlyleaguegateslua) | fresh new game | A player handed a flier and HM moves but no badges is driven at all three league frontiers, over all three fly maps and up to the hub's Sky Charm counter: every gate refuses in-world, the fly maps list only visited towns of their own region, and the charm follows the Fly badge. |
+| [`HoennHofResetSweep.lua`](#hoennhofresetsweeplua-manual) | fresh new game | Manual. Soft resets and power cuts swept across the whole Hall of Fame sequence: a real champion win, the post-battle scene, the walk in, every frame offset of the induction's own save (each slot sector and both Hall of Fame sectors), the record displays, the warp home, two inductions back to back, the PC's HALL OF FAME viewer, and the same write swept in Kanto and Johto. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -4194,8 +4197,8 @@ build change re-rolls it. `PW_CHAOS_ONLY`, `PW_CHAOS_BASE`, `PW_CHAOS_HOPS`, `PW
 one) are documented in the file. The whole battery needs `--env PW_MAX_FRAMES=900000`.
 ### `JohtoBadgeFieldMoves.lua`
 
-Johto's field moves unlocked on Hoenn's badge order: Cut at the Zephyr Badge, Flash at Hive, Rock
-Smash at Plain, Strength at Fog and Fly at Mineral. Falkner and Sage Li say the ZEPHYRBADGE lets
+Johto's field moves on Johto's own badge order: Flash and Rock Smash at the Zephyr Badge, Cut at
+Hive, Strength at Plain, Surf at Fog and Fly at Storm. Falkner and Sage Li say the ZEPHYRBADGE lets
 FLASH work, Bugsy and the Ilex charcoal master say CUT needs Azalea's badge, Whitney's gym guide
 says the PLAINBADGE unlocks STRENGTH, and Chuck's wife says FLY needs Cianwood's badge; pokemonHnS
 gates the same way and also allows ROCK SMASH from the ZEPHYRBADGE. `sFieldMoveBadges`
@@ -6551,3 +6554,252 @@ redrawing the box fails exactly the four comparisons that read the box and nothi
 box readings are not vacuous. Knobs: `PW_HSS_SEED=<n>` (default 1) reseeds the sweep,
 `PW_HSS_ONLY=<scenario>` filters (`wishplayer`, `wishfoe`, `nowish`, `hpedge`, `splitmash`,
 `dblwish`, `dbledge`).
+
+### `EarlyLeagueGates.lua`
+
+Early flight toward each region's Pokemon League. A Mew that knows FLY, SURF, WATERFALL and
+STRENGTH is handed to a player with no badges and no story flags, and every frontier is then
+driven by real input rather than read out of the scripts. Hoenn's `EverGrandeCity_PokemonLeague_1F`
+is pushed from below and from both sides: the two guards hold the only approach tiles to the Hall 5
+doors, both of the script's own `PlayerMoveToFrontFrom` side branches are played, each refusal must
+leave the player on a walkable tile with `FLAG_ENTERED_ELITE_FOUR` still clear, and with eight
+badges the same talk steps the guards aside and the door warps through. Kanto's Indigo Plateau
+Pokemon Center is the same gate built from `ON_TRANSITION` plus `setobjectxyperm`, so the lobby is
+saved and soft reset and the guard must still be on the door tile after Continue, which
+`ON_TRANSITION` alone would not guarantee; the eighth Kanto badge and a re-entry open Lorelei's
+door. Johto's `ReceptionGate` is a coord trigger instead of a guard, so the trigger tile is stepped
+on three times over and each step must refuse, push the player back and leave `VAR_ROUTE27_STATE`
+at 1, and the pocket beside it must dead-end; eight badges with fewer than eight Kimono Girls still
+refuses with the Kimono line, and both together latch state 2 and open the corridor to Victory
+Road. The three fly maps are then rastered cell by cell with the cursor, reading `mapSecId` and
+`mapSecType` out of the live `RegionMap`: no map section of another region may appear, a city may
+read `CITY_CANFLY` only when its own VISITED flag is set, A on a `CANTFLY` city must not fly, and a
+city visited for real must become flyable and fly. Last, the hub's Sky Charm keeper is walked up to
+and talked to with four, five and six Johto badges, with HM02 added through the real `additem`
+command and the fly map opened from the party menu first, so the counter is asked only after the
+player has been seen to fly. **One defect:** the keeper's give-gate asked for Johto badge index 5
+while Fly unlocks at index 4, so a Johto player who had just earned the Storm Badge, been handed
+HM02 by Chuck's wife and flown could still be told "the wild flyers won't heed you yet". Fixed by
+reading `sFieldMoveBadges` through `HasFieldMoveBadge` instead of restating its indices in
+`src/region_switch.c` (Refs #1072). **Discrimination:** segment G unfixed 17/19, fixed 19/19; full
+suite **135/135** on the fixed ROM. The three league gates, the three fly maps and the save-reset
+leg found nothing. Knob: `PW_EARLYFLIGHT_ONLY=<letter>` runs one segment (`A` Hoenn league, `B`
+Kanto league, `C` Johto reception gate, `D`/`E`/`F` the Johto, Hoenn and Kanto fly maps, `G` the
+Sky Charm keeper).
+
+### `PokedexSearchStress.lua`
+
+Stress pass 14b on the Pokedex's SEARCH, which pass 14 left unplayed after fixing the REGION DEX
+list (#1068). `DoPokedexSearch` calls the same `CreatePokedexList` and then filters it by first
+letter, body colour and one or two types under any of the six sort orders, so every region and
+dex-mode path through the builder is reachable a second time, from a different screen, with a
+different count readout beside it.
+
+Everything is real input. SELECT opens the search menu; the top bar, each parameter row, each
+scrolling option list and OK are driven by D-pad and A, and the task that owns the input
+(`Task_HandleSearchTopBarInput` / `MenuInput` / `ParameterInput` / `SearchCompleteWaitForInput` /
+`HandleSearchResultsInput`, added to `GenLuaSymbols.py`) is read out of `gTasks` before any key is
+pressed, so a screen that did not open is a failure and not a blind press. Setup only warps, grants
+the dex and writes seen/caught flags. Option lists are floored with Ups (option 0 is a hard stop)
+and stepped down, so no scenario depends on where the previous one left a cursor.
+
+No expected species list is hardcoded. The checks are invariants the game's own data has to
+satisfy, so a renamed, re-typed or re-coloured species cannot make the suite lie:
+
+- the nine first-letter groups PARTITION the searchable list, since every species name starts with
+  a letter A-Z: disjoint, and their union and their counts add up to the unfiltered search;
+- the ten body colours partition it the same way;
+- LIGHTEST is the exact reverse of HEAVIEST and SMALLEST the exact reverse of TALLEST (one builder
+  walks `gPokedexOrder_Weight` / `_Height` forwards and the other backwards through the same
+  filter), HEAVIEST and TALLEST hold the same species, NUMERICAL and A TO Z hold the same species
+  as each other, and the four weight and height orders hold only caught ones, proved with one
+  species left seen-but-not-caught;
+- a two-type search is inside each of its one-type searches, the two type slots are symmetric, a
+  type in the right slot alone searches that one type, the same type twice returns a strict subset
+  of that type, FIRE + WATER returns nothing, and the eighteen one-type searches cover exactly the
+  caught rows of the unfiltered list;
+- every result is a member of the dex being searched, and no row anywhere carries dex number 0, a
+  number past `NATIONAL_DEX_COUNT`, a repeat, an unseen row or species 0;
+- the count readout stops at the list's `0xFFFF` terminator, and the count the search reported at
+  SEARCH COMPLETED is the count the results page shows.
+
+Scenarios (`PW_DSS_ONLY=<name>`): `partition` and `orders` in Cherrygrove City; `types` in Pallet
+Town; `readout`; `national` in Oldale Town (a NATIONAL search has to reach outside the Hoenn dex,
+and REGION DEX in the same place has to shrink back to it); `nonat` with the grant revoked (the
+MODE row is off the movement map, OK sits one row higher, and a Down past OK must still run the
+search); `one` with exactly one species registered (searches that must return one row, searches
+that must return none, and that row's info, area, size, evolution and forms pages opened and backed
+out of); `empty` with nothing seen; `scroll` (the main list's row survives a search, the results
+row survives a page trip, and the list comes back the whole region dex on the row it was left on);
+`mash` (seeded A/B/START/SELECT/L/R/D-pad over the search screen, the SEARCHING text and the
+results page build, three passes, `PW_DSS_SEED=<n>`).
+
+`readout` is the one that found a bug. The Kanto dex is not National 1-151: it is the hand-ordered
+`FOREACH_SPECIES_IN_KANTO_DEX_ORDER` list, 188 species with the expansion's cross-generation
+evolutions on, whose National numbers run past its own length. `GetKantoPokedexCount` passed the
+regional number straight to `GetSetPokedexFlag`, so the list page in Pallet Town counted 31 Johto
+natives as Kanto and never counted Espeon, Steelix, Blissey and 28 others. The scenario registers
+Chikorita, Bayleef, Meganium and Blissey, switches each region to REGION DEX through the SHIFT
+page, counts the seen and caught rows of the built list, and reads the panel's figures back off
+their digit sprites (`PrintDexReadoutRow` draws each as four sprites whose anim number is the
+digit, at x 212/218/224/230 and y 38/52/66, leading zeros made invisible). Kanto shows one row,
+`131 Blissey`, under `KANTO SEEN 3 / CAUGHT 3`; with every Gen 1-3 species registered it shows 170
+rows under `SEEN 188`. Johto and Hoenn agree exactly on the same flags, which is what makes the
+check non-vacuous. **456/460** on the unfixed tree (only the four Kanto checks), **460/460** fixed,
+about 58 seconds. Refs #1071.
+
+Knobs: `PW_DSS_ONLY=<name>`, `PW_DSS_SEED=<n>` (default 1). Needs `PW_MAX_FRAMES=900000`.
+
+### `TmHmTeachStress.lua`
+
+TM and HM teaching played end to end through the Bag's TM/HM pocket. `SWSH_ITEM_MENU_ACTION_IN_BAG`
+is TRUE, so Using a TM never opens the party menu: `src/swsh_item_menu.c` draws a party panel in the
+Bag and runs its own teach flow (`BagMenu_UseTMHM`, `Task_BagMenu_RotomMoveReplaceYesNo`,
+`BagMenu_CB2_SummaryForMoveForget`, `Task_BagMenu_MoveLearnAfterForget`,
+`Task_BagMenu_TMHMLearnDone`) beside the party-menu one in `src/swsh_party_menu.c`
+(`ItemUseCB_TMHM`). Everything here goes through the Bag path, the only one a player reaches, with
+real input at every prompt. Written against `I_REUSABLE_TMS` TRUE (every TM and HM has importance
+1, so a teach must not consume it), `P_ASK_MOVE_CONFIRMATION` FALSE and `P_CAN_FORGET_HIDDEN_MOVE`
+TRUE (an HM move may be replaced).
+
+Seven segments. `pocket` fills the pocket with the 58 TMs and HMs the game ships (TM01..TM50,
+HM01..HM08, against a cap of 64), scrolls to the bottom row and back, wraps both ways, and leaves
+it scrolled while L and R switch pockets and come back; the CLOSE BAG row is hidden here
+(`hideCloseBagText`), so the last index is 57. `teach` gives TM06 Toxic to every kind of party
+slot: room for a fifth move, a Magikarp that cannot learn it, a mon that already knows it, a
+fainted mon, an Egg (which prints nothing at all and keeps its own moves), and a full moveset.
+`forget` plays the full-moveset flows: forget a move, decline the replace, and B at each prompt,
+asserting position-independently that exactly one move slot changed, that it holds the new move at
+base PP, and that the poof line names whatever was in the slot that moved. `hm` teaches HM01 Cut
+into a full moveset and then teaches a TM over the HM move, which `P_CAN_FORGET_HIDDEN_MOVE` TRUE
+allows. `reset` soft resets on the forget-move screen and after a teach, then Continues and
+compares the loaded party against the save, not against the abandoned teach. `mash` is three
+seeded sweeps of every button across the teach prompts at Instant text. `give` opens the pocket's
+own action menu on a TM and on an HM and reads what its second row answers. `field` teaches Cut from
+HM01 and then selects the party menu's CUT row in Hoenn (Petalburg), Kanto (Viridian) and Johto
+(New Bark), adding badges one at a time and never clearing them, so each region also proves the
+previous region's badge does not carry: Hoenn Cut opens at Stone, Kanto refuses at Boulder and
+opens at Cascade, Johto refuses at Zephyr and opens at Hive, matching `sFieldMoveBadges` in
+`src/field_move.c`. `JohtoBadgeFieldMoves.lua` already plays Johto's gates against real field
+targets; what is new here is the cross-region isolation, Kanto's own index, and using an HM
+immediately after teaching it.
+
+Oracles: the message the game expands into `gStringVar4`, the decoded party Pokemon (species, four
+moves, four PP, checksum), the TM/HM pocket's slot count and quantity, `gSpecialVar_ItemId` to
+confirm the row the prompt came from, and screenshots after the palette settles. The party menu's
+two field-move refusals are read differently on purpose: the badge refusal hands
+`gText_CantUseUntilNewBadge` to `DisplayPartyMenuMessage` raw, so it never reaches `gStringVar4`
+and is read from the follow-up task (`Task_ReturnToChooseMonAfterText`), while the "nothing to CUT"
+refusal expands into `gStringVar4` first and parks on `Task_CancelAfterAorBPress`. Driving is
+state-driven rather than press-counted: the Yes/No is `Task_CallYesOrNoCallback`, the item list is
+`Task_BagMenu_HandleInput`, the forget screen is `Task_HandleReplaceMoveInput`, and `gStringVar4`
+is seeded with EOS before every press that should print, because it otherwise keeps the previous
+case's text forever.
+
+The teaching itself held up: 157/157 on `2660cb4cb0` (ROM MD5
+`22f472a23158998467190bf98c4b0d3f`). The pocket's menu did not. Every TM carries importance under
+`I_REUSABLE_TMS` and every HM carries it outright, so `ItemMenu_Give` answered "The TM06 can't be
+held." for every item the pocket can hold, while `sContextMenuItems_TmHmPocket` still listed GIVE
+beside USE: a row that could never do anything, in the one pocket where the Key Items convention of
+blanking the slot had not been applied. The template has been unchanged since the SwSh bag port
+(`0268972935`), which predates the pocket's items all becoming important. The fix copies the
+template into `contextMenuItemsBuffer` and blanks the GIVE slot when the hovered item has
+importance, testing the item rather than the config so `I_REUSABLE_TMS` FALSE still gives TMs and
+still refuses HMs. **Discrimination:** `give` is **8/10** unfixed (`THE TM06 CAN T BE HELD`, `THE
+HM01 CAN T BE HELD`) and **10/10** fixed, where Right no longer reaches a row and A boots the TM up
+instead. A second control, a ROM that drops the `GetItemImportance` test in
+`Task_BagMenu_TMHMLearnDone` so a teach consumes the TM against `I_REUSABLE_TMS`, fails the
+reusable-TM reading and then the teach cases left with no TM, **27/32** against **32/32** clean on
+the `teach` segment. Knobs: `PW_TMHM_ONLY=<text>` runs the matching segments, `PW_TMHM_SEED=<n>`
+reseeds the mashes.
+
+### `HoennHofResetSweep.lua` (manual)
+
+Manual (41 minutes measured on a loaded machine, needs `--timeout 3000 --env PW_MAX_FRAMES=900000`): even at a coarse
+`PW_HOF_STEP` the every-frame cut of both Hall of Fame sectors outruns the sweep's 300,000-frame budget.
+
+Stress pass 14 on soft resets and power cuts across the whole Hall of Fame sequence, which
+`HofCreditsMash` only reset at three points of the Hoenn induction screen and `ResetTransitStress`
+never swept. A power cut is `client.reboot_core()` (flash survives a core reset); a soft reset is
+the A+B+Start+Select chord.
+
+**Segment A plays the real champion battle**, because a sequence reached only by a debug warp
+proves nothing about the one the player gets to. The league is armed one step short, the
+Champion's-room ON_FRAME script starts Wallace, and every press is A on the real battle menu while
+the foe is clamped to 1 HP and the player topped up, so the knock-out is the player's own move
+through the engine's faint path (the mechanism `LeagueLossRetry` and `BattleUiStress` use). One
+case carries the win through the ceremony and the save; the others cut the power or hold the chord
+in the post-battle scene and the walk to the room, where nothing has saved yet.
+
+**Segment B is the sweep, and its offsets are measured rather than assumed.** One calibration
+induction records the frame of every landmark by watching `gReadWriteSector`'s footer: a sector
+whose signature is `0x08012025` and whose counter equals `gSaveCounter` is one of the fourteen slot
+sectors (its id says which), and a counter of 0 is a Hall of Fame sector. On `359ef7e5c4` the
+induction screen comes up at ceremony frame 1025, the write starts 33 frames later, runs 275
+frames, and the Hall of Fame sectors are written from write frame 240. The sweep then cuts before
+the write, every `PW_HOF_STEP` frames of the slot write, **every** frame of the two Hall of Fame
+sectors, after the write, and at five points of the record displays that follow it, and reports the
+phase each cut actually landed in, so the coverage assertions ("cut inside every sector of the
+slot", "inside both Hall of Fame sectors") are observed and not hoped for.
+
+**Every trial marks the save with the trial's own number** in the lead's level, so the lead's level
+after the reboot says whether the slot write committed. Two more markers go in the SaveBlock3
+chunk, which is not a sector of its own: `CopyFromSaveBlock3` rides 116 bytes of it in every slot
+sector, so a half-written slot that still loaded could pair SaveBlock1 with somebody else's
+SaveBlock3. The markers sit in different chunks (the last Johto flag byte in sector 7's, a Johto
+trainer flag byte in sector 11's) and must always travel with the rest of the save. Each trial then
+asserts the whole pair a torn save would split: a committed save means the Hall of Fame game stat
+went up by one, the champion flags are set, the Elite Four is reset for the rematch, the landing is
+the region's own respawn and SaveBlock3 is this induction's; a lost save means the stat, the lead's
+level, the flags and SaveBlock3 are all exactly what the file held. The main menu's status must be
+OK or "previous save loaded" (the backup slot), never CORRUPT or EMPTY, and the save-error window
+may only appear for a cut that really landed inside the write.
+
+**Segments C and D read the records back through the PC**, with real input on the Center's HALL OF
+FAME row, and judge what must hold however much of the write the flash kept: one record per
+committed induction, oldest first, none repeated, the newest one the last induction that wrote both
+Hall of Fame sectors whole, never more records than entries, and every record holding the three
+Rayquaza that were inducted (so a garbled team cannot pass as a record). Segment D plays two
+inductions back to back with a cut in the second, then the viewer over a torn Hall of Fame sector
+and over the induction that rewrote it. Segment E cuts the power through the post-Hall-of-Fame warp
+home, which saves nothing, so Continue must land there again with the record untouched. Segment F
+sweeps the same write in Kanto, whose induction screen is the other file (`hall_of_fame_frlg.c`),
+and in Johto.
+
+**★ A soft reset cannot tear this write, and no guard makes that true: the loop does.** `ReadKeys`
+checks the chord, and `TrySavingData` blocks the main loop for the whole flash write, so the chord
+can only be seen before or after it. `gSoftResetDisabled` is never set on this path. Only a power
+cut reaches the inside of the write, which is why the sweep uses both.
+
+**★ A torn Hall of Fame sector loses the records, which is parity, not a defect.** The two Hall
+of Fame sectors have no backup slot and no checksum fallback, so a cut inside them leaves the
+viewer on `Task_HofPC_PrintDataIsCorrupted` and the next induction memsets the buffer and starts a
+new list, while the save slot in front of them is whole and the champion keeps everything else.
+Upstream pokeemerald does the same, and this fork has never touched that code: `git log -S` on
+`Task_Hof_TrySaveData`, `SECTOR_ID_HOF_1` and `Task_HofPC_PrintDataIsCorrupted` returns only the
+initial import. The suite asserts that shape instead of calling it a bug: the slot committed, the
+stat went up, the records are gone, the screen says so, and the next induction records cleanly.
+
+**★ Three traps this suite paid for.** Marking the save by setting the lead's level *before* the
+champion battle hung the fight for 120,000 frames: the level no longer matched the experience, so
+the first knock-out ran about eighty level-ups. The mark is now written after the win, and
+`LeagueLossRetry` was run unchanged as the control that cleared the harness. The "data is
+corrupted" viewer screen is `Task_HofPC_ExitOnButtonPress`, which prints `gText_AButtonExit` and
+takes **only A**, and an exit loop that presses only B strands every later case, so the suite tries B
+then A and uses which key worked as the detector for which screen the player is on (B for the
+records list, A for the corrupted one). And the first Hoenn induction plays Birch's doorstep scene,
+which walks the player into his lab, so the landing has to be sampled right after Continue rather
+than after control returns.
+
+Knobs: `PW_HOF_ONLY=<text>` runs matching segments ("A" to "F"), `PW_HOF_SEED=<n>` reseeds the
+mash, `PW_HOF_STEP=<n>` keeps every n-th frame offset of the slot write (default 4, about four cuts
+inside each of its fourteen sectors; 1 sweeps every frame), and `PW_HOF_TAMPER=dup|garble|state` is
+the control.
+
+No defect found: **2688/2688** on `2660cb4cb0` (ROM MD5 `359ef7e5c43020619f5ba568e198c9e4`), 170
+inductions and 161 cuts, 41 minutes of wall time. The three controls each fail only their own
+assertions and nothing else: `dup` 112/114 ("no record is duplicated", "the records are oldest
+first"), `garble` 110/114 ("every record holds the three Rayquaza that were inducted", at all four
+viewers), `state` 59/72 ("a committed save counts one more Hall of Fame entry", "is a champion",
+"carries this induction's SaveBlock3 with it", and the PC menu's HALL OF FAME row, which
+`FLAG_SYS_GAME_CLEAR` is what puts there).

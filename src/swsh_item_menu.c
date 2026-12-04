@@ -3394,8 +3394,13 @@ static void OpenContextMenu(u8 taskId)
                 gBagMenu->contextMenuNumItems = ARRAY_COUNT(sContextMenuItems_BallsPocket);
                 break;
             case POCKET_TM_HM:
-                gBagMenu->contextMenuItemsPtr = sContextMenuItems_TmHmPocket;
+                gBagMenu->contextMenuItemsPtr = gBagMenu->contextMenuItemsBuffer;
                 gBagMenu->contextMenuNumItems = ARRAY_COUNT(sContextMenuItems_TmHmPocket);
+                memcpy(&gBagMenu->contextMenuItemsBuffer, &sContextMenuItems_TmHmPocket, sizeof(sContextMenuItems_TmHmPocket));
+                // An HM always, and a TM under I_REUSABLE_TMS, carries importance, so Give can
+                // only ever answer "can't be held". Blank the slot as the Key Items pocket does.
+                if (GetItemImportance(gSpecialVar_ItemId))
+                    gBagMenu->contextMenuItemsBuffer[1] = ACTION_DUMMY;
                 break;
             case POCKET_BERRIES:
                 gBagMenu->contextMenuItemsPtr = sContextMenuItems_BerriesPocket;

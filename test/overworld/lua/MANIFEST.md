@@ -263,7 +263,33 @@ is clean; keep it that way.
 | [`LeagueLossRetry.lua`](#leaguelossretrylua) | fresh new game | Losing the real champion battle in each region: where the whiteout lands, the heal, the money charged against the region's own badges, the Elite Four reset, the first member having to be refought, and a champion rematch won through to the Hall of Fame. |
 | [`WhiteoutAdvice.lua`](#whiteoutadvicelua) | fresh new game | The nurse's post-whiteout advice follows the region the player is in: the beginner POTIONS line appears only before that region's first gym, read out of `gStringVar4` in Hoenn, Kanto and Johto. |
 | [`EarlyLeagueGates.lua`](#earlyleaguegateslua) | fresh new game | A player handed a flier and HM moves but no badges is driven at all three league frontiers, over all three fly maps and up to the hub's Sky Charm counter: every gate refuses in-world, the fly maps list only visited towns of their own region, and the charm follows the Fly badge. |
+| [`ElevatorRidesStress.lua`](#elevatorridesstresslua) | fresh new game | The Celadon, Rocket Hideout and Lilycove elevators to every floor, the current floor, EXIT and B, seeded mashes, the Lift Key refusal, walking out onto each floor's door with the follower, and a soft reset mid-ride after a save inside the Celadon car. |
+| [`CableCarRides.lua`](#cablecarrideslua) | fresh new game | The Mt. Chimney cable car: NO, both directions plain and mashed, a ride at Instant text, the walk out, the follower, the station exits, and a soft reset mid-scene after a save in the station. |
+| [`BugContestJudgingText.lua`](#bugcontestjudgingtextlua) | fresh new game | The contest judge's lines as they print: "Are you ready for this?", and each placing named once, with the player's catch placed second and third by branching the judge's roll. |
+| [`BugContestOutOfBalls.lua`](#bugcontestoutofballslua) | fresh new game | Throwing the last contest ball ends the contest once the battle is over: judging after a catch, the forfeit after a miss, the team back at the gate. |
+| [`VsSeekerRegions.lua`](#vsseekerregionslua) | fresh new game | The VS Seeker on Johto and Hoenn routes refuses without touching the shared step counter, rematch offers, flags or trainers, charged, uncharged and mashed; indoors in Kanto it gives OAK's line. |
 | [`HoennHofResetSweep.lua`](#hoennhofresetsweeplua-manual) | fresh new game | Manual. Soft resets and power cuts swept across the whole Hall of Fame sequence: a real champion win, the post-battle scene, the walk in, every frame offset of the induction's own save (each slot sector and both Hall of Fame sectors), the record displays, the warp home, two inductions back to back, the PC's HALL OF FAME viewer, and the same write swept in Kanto and Johto. |
+| [`BirchRatingNoMythicals.lua`](#birchratingnomythicalslua) | fresh new game | Prof. Birch's Match Call rating of a complete Hoenn Pokedex says it is complete when he is called from Hoenn, Johto and Kanto alike. |
+| [`OakRatingKantoComplete.lua`](#oakratingkantocompletelua) | fresh new game | Prof. Oak rates a complete Kanto Pokedex, with or without Mew, as entirely complete, and one species short as not. |
+| [`RegionTransitChaos.lua`](#regiontransitchaoslua) | fresh new game | Soft resets and power cuts inside FLY in all three regions, the Magnet Train, the S.S. Aqua and the hub attendants, with a full party, a full Items pocket and the wallet at an edge, continue with nothing lost and the crossing still works. |
+| [`OldSavePass14.lua`](#oldsavepass14lua) | `fixtures/v15_p14_hoenn_feebas.srm`, `fixtures/v15_p14_johto_fly.srm`, `fixtures/v15_p14_kanto_dex.srm` (loaded by the suite) | Saves made on the ROM before stress pass 14 continue where they were saved, and pass 14's Prism Scale, Johto REGION DEX, Sky Charm keeper and Kanto PokeNav zoom fixes reach them. |
+| [`DayCareRegionsStress.lua`](#daycareregionsstresslua) | fresh new game | Day Care and breeding at Route 117, Four Island, Route 34 and Route 5 with real input: deposits through each picker, the man's verdict and Egg spot, Egg moves, a Flame Body hatch met in the right place, full-party and 0-money refusals, levels and a move learned in care; a boxed Ditto with another trainer's Charmander, and a pair with no shared Egg group. |
+| [`NameRaterRegions.lua`](#nameraterregionslua) | fresh new game | The Slateport, Goldenrod and Lavender Name Raters: NO, backing out of the picker, an Egg, another trainer's Pokemon, NO to a new name, an unchanged and an emptied name, a twelve-letter name typed on the keyboard, a second visit, and (Slateport) a Pokemon in a PC box. |
+| [`DecorShopStress.lua`](#decorshopstresslua) | fresh new game | Lilycove 5F's doll clerk and Fortree's desk clerk one dollar short, at the exact price and with that decoration category's PC space full. |
+| [`SecretBaseDecorFlow.lua`](#secretbasedecorflowlua) | fresh new game | Decorating the Route 118 red cave base as Brendan, then as May: place a desk, TOSS refused while in use, a soft reset at a chair's "place it here?" prompt after a save, then PUT AWAY. |
+| [`FishingWaterKinds.lua`](#fishingwaterkindslua) | fresh new game | Old, Good and Super Rod at sea, lake, river, pond, cave and Safari Zone water in all three regions by day, and one spot per region at night: each bite is from that map's fishing table, a Safari battle only in Safari mode, no Safari step or ball spent by a cast, control back with the rod away. |
+| [`FishingFeebasRoute119.lua`](#fishingfeebasroute119lua) | fresh new game | Feebas on Route 119 at the spot the save's trend seed picks (Emerald's algorithm reproduced over the shipped layout), level 20-25, the rest from Route 119's table; a neighbouring water tile never gives Feebas. |
+| [`FishingChainStress.lua`](#fishingchainstresslua) | fresh new game | The fishing chain counter (a bite adds one, a nibble and a map load reset it), a bite with a full party and full boxes, soft resets at four points of a cast, and the rod used from the Bag at night and facing land. |
+| [`BugContestTimeLastBall.lua`](#bugcontesttimelastballlua) | fresh new game | The contest's 8-minute limit running out during a battle: with the last ball thrown the contest ends once ("The contest is over!"), with a ball left "Time's up!" comes on the first step, never both. |
+| [`HofPcMixedRegions.lua`](#hofpcmixedregionslua) | fresh new game | The Hall of Fame PC viewer at a Johto PC (the Emerald viewer's Johto branch) and the Viridian PC, paging three records inducted in Hoenn, Johto and Kanto (two, three and six members, one an Egg): member and record steps, both ends, A off the oldest and B mid-way back to the PC menu. |
+| [`PokedexEmptyListEnds.lua`](#pokedexemptylistendslua) | fresh new game | REGION DEX with nothing seen from the region's dex is an empty list: the D-pad, A, LIST TOP and LIST BOTTOM must keep the cursor on row 0; with one row both ends land on it and open it. |
+| [`DayCareMailPc.lua`](#daycaremailpclua) | fresh new game | Route 117 (and, through `DayCareMailRoute34.lua` and `DayCareMailRoute5.lua`, the other two Day Cares): a Mail holder handed over and taken back keeps its letter byte for byte. `DayCareRefusalPc.lua`: Route 117's refusals while the PC holds Pokemon, a boxed Pokemon taken through the storage picker. |
+| [`RecallFullPcEggs.lua`](#recallfullpceggslua) | fresh new game | Gate recall into every PC box full with a full party, Eggs and a Mail holder: both previews list Eggs without their species, the exact six-for-six swap keeps every Pokemon, Egg and letter, and a short recall is refused with keep-current still crossing. |
+| [`BagAfterTmMenu.lua`](#bagaftertmmenulua) | fresh new game | After the TM/HM pocket's USE/CANCEL menu: REGISTER in the same Bag visit and SELECT mounting the bike (twice), then the battle Bag opening on the TM pocket with its one-row CANCEL menu and a Potion used on the lead. |
+| [`SecretBaseMidFlow.lua`](#secretbasemidflowlua) | fresh new game | Leaving the red cave base's PC flow at every prompt with B or NO (PC menu, PACK UP, DECORATE lists, placing, PUT AWAY, TOSS), the exit mat refused while a desk and a mat are held, walking out and back, both genders with a save and reset, then a seeded mash. |
+| [`SecretBaseDeskLoad.lua`](#secretbasedeskloadlua) | fresh new game | Each of the nine desks loaded with a doll, a cushion and a second doll (plants and the small desks refused), then put away with them on it: the list, doll objects, flags, tiles and PC counts after, with saves and resets. |
+| [`SecretBaseFullMove.lua`](#secretbasefullmovelua) | fresh new game | Filling the red cave base to sixteen decorations (the seventeenth refused), then as May moving the base with Secret Power: the old base emptied, the new base clean, every decoration still owned, and a NO to moving back. |
+| [`NamingKeyboardStress.lua`](#namingkeyboardstresslua) | fresh new game | The naming keyboard for the player name, a box name and a Name Rater nickname: Select cycling every page, the automatic case flip, full names then B and Start, Back at 0 letters, all-space names and a seeded mash, each checked in save data and on screen. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -4657,6 +4683,11 @@ met-location and `IsOtherTrainer` changes, it scores **51/66**: Route 46, Ice Pa
 0xFF, the special met codes), the memos name those places, the Protein adds the bonus on a special
 code, and the prefix Lapras gets no EXP boost and obeys.
 
+Stress pass 15 (lane `hubregion`) adds a hatch on the hub's 1F crest, which must record
+`MAPSEC_SPECIAL_AREA` and a SPECIAL AREA memo like 2F. `PW_MET_ONLY=Region` runs it with the 2F case. On the
+integration ROM `7020c5be` the 1F hatch recorded 0x57 (FERRY, `MAPSEC_DYNAMIC`), #1091; with the
+fix the suite scores **75/75**.
+
 ### `RelearnerLongLearnset.lua`
 
 The Move Relearner must list the whole level-up learnset of the longest learnsets.
@@ -6817,3 +6848,561 @@ first"), `garble` 110/114 ("every record holds the three Rayquaza that were indu
 viewers), `state` 59/72 ("a committed save counts one more Hall of Fame entry", "is a champion",
 "carries this induction's SaveBlock3 with it", and the PC menu's HALL OF FAME row, which
 `FLAG_SYS_GAME_CLEAR` is what puts there).
+
+### `BagActionMenuReach.lua`
+
+Every row the Bag's action menu draws must be reachable with the D-pad. The menu is a flat 2x2 grid
+(`src/swsh_item_menu.c`), and `Task_ItemContext_MultipleRows` will not move the cursor onto an
+`ACTION_DUMMY` cell, so a row with blank cells on both sides can be drawn but never selected. Each
+case opens the menu on one item with real input, reads the rows from `gBagMenu`, walks every D-pad
+move from the first row (checking that each one can be undone), then drives the cursor to CANCEL
+and presses A, which must return to the list with the item untouched. Cases: `tm`, `hm` and
+`tm_again` (the TM/HM pocket, opened twice so the second open reuses the buffer), `items`
+(`USE GIVE TOSS CANCEL`), `balls` (`GIVE - TOSS CANCEL`), `berries`, `key` (`USE REGISTER - CANCEL`)
+and `key_register` (REGISTER, then DESELECT on the second open).
+
+Found #1078 on `6b56e26b4d` (ROM MD5 `7CF4CBF3FC83080BE353547CBDBB166D`): stress pass 14's #1073
+built the TM/HM menu as `{USE, DUMMY, DUMMY, CANCEL}`, which left CANCEL diagonal to USE with no
+path to it, **106/109** (`tm`, `hm`, `tm_again`: "row 3 (CANCEL) is reachable with the D-pad").
+
+### `OakDexRatingComplete.lua`
+
+Prof. Oak's Kanto Pokedex rating, played in his lab. Setup puts the lab in its post-National-Dex
+state (`VAR_MAP_SCENE_PALLET_TOWN_PROFESSOR_OAKS_LAB` 9, Oak home) and marks Pokedex flags; walking
+up to Oak and paging his speech are real input, and each page is read from `gStringVar4`. Cases:
+`two_short` (Mew and Pikachu missing, `VAR_0x8004` at 0: 186 Kanto owned, not complete, the
+control), `after_item` (the same Pokedex after picking up Route 10's hidden CHERI BERRY with real
+input, which leaves the hidden item's flag id in `VAR_0x8004`), `one_short` (every Kanto entry but
+Mew: complete, since the ladder never asks for Mew) and `complete` (every species).
+
+Found two bugs on `6b56e26b4d` (ROM MD5 `7CF4CBF3FC83080BE353547CBDBB166D`), **26/30**. #1079:
+`PokedexRating_EventScript_Rate` lost pokefirered's `setvar VAR_0x8004, 0`, so after the pickup
+`GetFrlgPokedexCount` returned the National count, the first page read "1023 seen, 1023 owned" and
+the Kanto ladder called a dex missing Pikachu "entirely complete". #1080: the complete branch of
+`GetProfOaksRatingMessageByCount` compares a Mew-less count against `KANTO_DEX_COUNT - 1`, which
+counts Mew (the enum has a `KANTO_DEX_NONE` slot), so 187 and 188 owned both got "I have nothing
+left to say!".
+
+**Trap.** A new game hides Oak (`FLAG_HIDE_OAK_IN_HIS_LAB`) and the lab places him on load, so the
+var and the flag are set while standing in Pallet Town, before the warp into the lab.
+
+### `PokedexHubRegionDex.lua`
+
+In the World Transit hub the Pokedex's REGION DEX must list the dex its readout names. The readout
+counts `GetActiveRegion()` (the campaign region a hub gate sets); the list is built by
+`NationalToRegionalOrder`, `RegionalToNationalOrder` and `GetRegionalDexCount` in `src/pokemon.c`.
+Each case crosses into Johto, Kanto or Hoenn through its hub attendant with real input (talk, YES),
+opens REGION DEX there through SELECT, SHIFT, MODE and OK, reads the built list out of
+`sPokedexView`, then returns to the hub by debug warp (standing in for the train and the other
+ways home, which leave the campaign region alone) and opens it again. The hub list must be the one
+the region showed. Hoenn is the control.
+
+Found #1081 on `6b56e26b4d` (ROM MD5 `7CF4CBF3FC83080BE353547CBDBB166D`), **49/55**: stress pass 14
+keyed those lookups on `GetCurrentRegion()`, the map's region, and the hub's `MAPSEC_DYNAMIC` reads
+as Hoenn, so Johto (100 rows from #152) and Kanto (185 rows from #1) both got Hoenn's 214 rows from
+#252 in the hub.
+
+**Trap.** The attendant's question is a `yesnobox`, which runs `Task_HandleYesNoInput`, not
+`Task_CallYesOrNoCallback`, and at the default text speed a fixed count of A presses runs out
+before the box appears. The suite sets Instant text and waits for the task.
+
+### `BirchRatingRegions.lua`
+
+Prof. Birch's Match Call rating of the Hoenn Pokedex must not depend on where the player calls
+from. Setup gives the PokeNav with Match Call and Birch's contact, and marks every species seen and
+caught except Jirachi and Deoxys, which the rating does not ask for: a complete Hoenn dex. Opening
+the PokeNav, the Match Call list and each call are real input, and the call text is read from
+`gStringVar4`. Oldale (Hoenn) is the control; Cherrygrove (Johto) and Pallet (Kanto) must give the
+same text.
+
+Found #1082 on `6b56e26b4d` (ROM MD5 `7CF4CBF3FC83080BE353547CBDBB166D`), **17/19**:
+`GetPokedexRatingText` takes the mythicals out through `RegionalToNationalOrder`, which followed
+the map's region, so from Johto and Kanto it removed Celebi or Mew instead of Jirachi and Deoxys
+and Birch said "You're very close" about the dex he calls complete in Hoenn. Johto read the Hoenn
+order by accident until stress pass 14 (#1068).
+
+### `PokenavExitStress.lua`
+
+Every way out of the PokeNav, in every region, after stress pass 14 (#1075) moved the main menu's
+teardown into its own `PokenavMenuCallbacks` free functions around `FreePokenavMainMenuFrame`. At
+Oldale, Cherrygrove and Pallet each case opens the PokeNav from the Start menu with real input,
+plays one feature (the MAP with a zoom; CONDITION's party graph and search menu; a MATCH CALL
+contact's menu; RIBBONS' summary), backs out to the main menu and leaves with B or SWITCH OFF while
+a seeded stream of random buttons mashes the shutdown fade. After each exit: control back on the
+field, `gPokenavResources` NULL, the heap's free bytes unchanged, the live sprite count unchanged
+(object events and their shadows are left out, since wandering NPCs spawn and despawn both), and
+the Bag opens and closes cleanly. The last case saves through the Start menu, soft resets in the
+middle of the PokeNav's shutdown fade, and Continues to the saved map.
+
+No defect found: **152/152** on `6b56e26b4d` (ROM MD5 `7CF4CBF3FC83080BE353547CBDBB166D`) with the
+default seed and with `PW_PNX_SEED=77`.
+
+**Traps.** Each PokeNav screen sets its menu index before its slide-in ends and ignores input
+until it has, so the suite waits 90 frames after each index change. The CONDITION and SEARCH menus
+are the main menu redrawn (same index, `Pokenav_Menu.menuType` 3 and 4), so a B-until-main loop
+closes the PokeNav from them. RIBBONS is listed only with `FLAG_SYS_RIBBON_GET` set, whatever the
+party holds.
+
+Knob: `PW_PNX_SEED=<n>` reseeds the mash (default 1514).
+
+### `ElevatorRidesStress.lua`
+
+Stress pass 15 (travel). The Celadon Department Store, Rocket Hideout and Lilycove Department Store
+elevators, which no suite rode (`GoldenrodElevatorRides` covers Goldenrod's). Celadon and the
+Rocket Hideout run the FireRed panel (`GetElevatorFloor`, `InitElevatorFloorSelectMenuPos`,
+`AnimateElevator`, `DrawElevatorCurrentFloorWindow`, `VAR_ELEVATOR_FLOOR`); Lilycove runs Emerald's
+attendant (`VAR_DEPT_STORE_FLOOR`). Each car remembers the floor it was entered from in the dynamic
+warp, so `GenLuaSymbols.py` gains `SaveBlock1.dynamicWarp`.
+
+Setup gives one Pokemon so a follower walks behind the player, and warps beside the ground floor's
+door. Walking in, the panel or attendant, the floor list, the ride, walking out and walking back in
+are real input. Each ride must open the list with the cursor on the current floor and "Now on"
+naming it, end with the floor variable and dynamic warp on the chosen floor and control back, and
+walking out must land one tile below that floor's door with the follower out beside the player
+after a step. Rides cover every floor, the current floor, EXIT, B, seeded mashes, and the Rocket
+Hideout's refusal without the Lift Key. The `reset` part saves inside the Celadon car, soft resets
+in the middle of the next ride and continues: the player stands in the car, which still knows the
+saved floor, and the next ride works. Temporary flags and the floor variable surviving Continue is
+vanilla behaviour, not checked as a defect.
+
+Knobs: `PW_ELEV_ONLY=<celadon|rocket|lilycove|reset>`, `PW_SEED=<n>`.
+
+No defect found: **260/260** on `6b56e26b4d` (ROM MD5 `7cf4cbf3fc83080be353547cbdbb166d`) and on
+the fixed ROM of #1084.
+
+### `CableCarRides.lua`
+
+Stress pass 15 (travel). The Mt. Chimney cable car, which no suite rode. The attendants at the
+Route 112 and Mt. Chimney stations ask YES/NO, lead the player into the car, run the `CableCar`
+scene and warp; the far station's ON_FRAME table walks the player out while
+`VAR_CABLE_CAR_STATION_STATE` is set.
+
+Setup gives one Pokemon and warps into the Route 112 station; everything after that is real input.
+NO first, then YES up, a seeded mash down, a mash up and a ride down at Instant text. Each ride must
+arrive at (6,7) walked out of the car, with the station state cleared, the cable car game stat up
+by one, control back and the follower beside the player after a step. The station door exit
+works, and a save in the station followed by a soft reset in the middle of the scene and Continue
+leaves the player where the save was, with the state clear, able to ride again.
+
+Knob: `PW_SEED=<n>`.
+
+No defect found: **56/56** on `6b56e26b4d` (ROM MD5 `7cf4cbf3fc83080be353547cbdbb166d`) and on the
+fixed ROM of #1084.
+
+### `BugContestJudgingText.lua`
+
+Stress pass 15 (travel), #1083. `JudgeBugContestMon` places the kept Pokemon first, second or
+third, and the script reads three lines: third place, second place, then the winner. Each placing
+has its own set of lines, and the player's name must sit in the line for the place it got, with no
+place announced twice. The line before the placings must read "Are you ready for this?".
+
+Setup gives a debug team and a Weedle (level 18, HP IV 0, so 42 max HP: second or third by the
+judge's roll) created inside the contest. Entry through the attendant, retiring at the exit,
+choosing the Weedle and the judging are real input. The judge's roll is varied by saving a state at
+the "winners" line and paging it a different number of frames later until both placings have been
+read; the last branch finishes the contest, which must end at the gate with mode off and the team
+back.
+
+Discrimination: **16/18** on `6b56e26b4d` (ROM MD5 `7cf4cbf3fc83080be353547cbdbb166d`): "We have
+chosen the winners! Are ready for this?" and, with the player second, "Placing second is the
+COOLTRAINER BELINDA" before "Placing second is" the player. **18/18** with the fix.
+
+### `BugContestOutOfBalls.lua`
+
+Stress pass 15 (travel), #1084. The gate attendant's rules say "If you run out of SAFARI BALLS,
+you're done.", as in Gold, Silver and Crystal, where the contest ends once the last Park Ball is
+used (pokecrystal's `BugCatchingContestOutOfBallsScript`). Before the fix nothing checked: the
+player walked on with no balls until the 8-minute timer, and a catch with the last ball also left
+the contest running. `CB2_EndBugContestBattle` now runs `BugContest_EventScript_OutOfBalls`
+("Ding-dong! The contest is over!") when a contest battle ends with no contest ball left, which
+then shares the Time's up ending.
+
+Setup gives a debug team; the ball count is cut to one after the real attendant hands out its 30.
+The grass walk, the battle, the throw (the R last-ball shortcut), fleeing if the Pokemon broke free,
+the steps afterwards and the judging are real input. The contest must end within 12 steps, far
+inside the time limit, judging after a catch and with the team back and no contest balls left.
+Three contests run; the last puts the foe at 1 HP and asleep before the throw so the catch branch is
+always played. After the throw B pages the text, which also declines the nickname screen (A opened
+it and stalled the harness, not the game).
+
+Knob: `PW_BALLS_TRIES=<n>` (default 3).
+
+Discrimination: **10/14** on `6b56e26b4d` (ROM MD5 `7cf4cbf3fc83080be353547cbdbb166d`): the contest
+still running 12 steps after the last ball, after a catch and after a miss, and the third contest
+unable to start. **26/26** with the fix.
+
+### `VsSeekerRegions.lua`
+
+Stress pass 15 (travel). The VS Seeker is a Kanto mechanic; Johto and Hoenn keep Match Call and
+share the low byte of `trainerRematchStepCounter`. Used through SELECT on Johto Route 30 and Hoenn
+Route 102 with trainers on screen, uncharged, charged and at Match Call's full count, plain and
+with a seeded mash, it must say there are no Trainers within range and give control back, leaving
+the shared step byte, the rematch offers, the flags and every object's movement type untouched
+(an active seeker rewrites trainers' movement types; wandering NPCs move on their own, so only
+fixed-facing objects have their facing compared). Indoors in Kanto (Pewter Gym) it gives OAK's
+"not the time" line and keeps the charge.
+
+`IsValidLocationForVsSeeker` follows expansion's list, which allows Viridian Forest, Mt. Ember's
+exterior, Berry Forest and Pattern Bush where FireRed refused; none of them has a rematch table
+entry, so the difference is read, not played, and not counted as a defect.
+
+Knob: `PW_SEED=<n>`.
+
+No defect found: **51/51** on the fixed ROM of #1084 (the seeker code is untouched).
+
+
+Stress pass 15. Prof. Birch's Match Call (`BufferPokedexRatingForMatchCall`) counts the Hoenn dex and
+hands the caught count to `GetPokedexRatingText` (`src/birch_pc.c`), which takes the mythicals the
+rating does not require (Jirachi, Deoxys) off the count and the total. It walked the dex through
+`RegionalToNationalOrder`, which follows the region the player stands in, so from Kanto it dropped Mew
+and from Johto Celebi instead, kept Jirachi and Deoxys, and rated a complete Hoenn dex "very close to
+completing" (the Johto arm since pass 14's #1068 gave Johto its own regional order; before it Johto
+fell through to the Hoenn order). Setup: the PokeNav, Match Call, Birch's contact and every species
+caught except Mew, Celebi, Jirachi and Deoxys. Opening the PokeNav, the Match Call list and the call
+are real input in Oldale Town, Cherrygrove City and Pallet Town. **Oracle:** each call says "Your
+POKeDEX is complete!" and the three Hoenn ratings match (the nationwide line after the rating follows
+the National Dex flag and is left out of the comparison).
+
+### `BirchRatingNoMythicals.lua`
+
+Stress pass 15. Prof. Birch's Match Call (`BufferPokedexRatingForMatchCall`) counts the Hoenn dex and
+hands the caught count to `GetPokedexRatingText` (`src/birch_pc.c`), which takes the mythicals the
+rating does not require (Jirachi, Deoxys) off the count and the total. It walked the dex through
+`RegionalToNationalOrder`, which follows the region the player stands in, so from Kanto it dropped Mew
+and from Johto Celebi instead, kept Jirachi and Deoxys, and rated a complete Hoenn dex "very close to
+completing" (the Johto arm since pass 14's #1068 gave Johto its own regional order; before it Johto
+fell through to the Hoenn order). Setup: the PokeNav, Match Call, Birch's contact and every species
+caught except Mew, Celebi, Jirachi and Deoxys. Opening the PokeNav, the Match Call list and the call
+are real input in Oldale Town, Cherrygrove City and Pallet Town. **Oracle:** each call says "Your
+POKeDEX is complete!" and the three Hoenn ratings match (the nationwide line after the rating follows
+the National Dex flag and is left out of the comparison).
+
+### `OakRatingKantoComplete.lua`
+
+Stress pass 15. `GetProfOaksRatingMessageByCount` (`src/birch_pc.c`) takes Mew off the Kanto caught
+count and called the dex complete at `KANTO_DEX_COUNT - 1`. In FRLG `KANTO_DEX_COUNT` was the dex's
+151 entries; here it is `KANTO_DEX_MEW + 1`, one more than the 188 entries, so the count without Mew
+(187 at most) never reached the bar and a full Kanto dex got "I have nothing left to say! You're the
+POKeMON PROFESSOR now!" with the ordinary jingle instead of "Your POKeDEX is entirely complete!".
+Setup: a party, Oak back in his lab (`FLAG_HIDE_OAK_IN_HIS_LAB` clear), the lab scene at 6 (he rates
+the dex on talk) and the caught flags. Walking up to Oak and talking through the rating at Instant
+text is real input. **Oracle:** `VAR_RESULT` after `GetProfOaksRatingMessage` (nothing later in the
+script writes it while the National Dex is off) is TRUE with every Kanto species but Mew (count 187)
+and with Mew too (188), and FALSE one species short (186), the control. The STR_VAR_2 count and
+screenshots of every page are logged.
+
+### `RegionTransitChaos.lua`
+
+Stress pass 15. `ResetTransitStress` soft resets inside the hub attendants' crossings and the field
+moves; this suite takes the other ways across. FLY from the party menu in Hoenn, Johto and Kanto (the
+destination picked by a seeded walk of the map cursor), the Magnet Train out of Goldenrod, the S.S.
+Aqua from Olivine to Vermilion and the three hub attendants. Every case saves from the Start wheel,
+starts the crossing with real input, mashes a seeded stream of buttons through it (never the reset
+chord), then soft resets or cuts the power and continues the file. Setup: six Pokemon with a Mew that
+knows FLY leading, the PASS, a full Items pocket and 999,999 money. Knobs: `PW_RTC_ONLY`,
+`PW_RTC_SEED`, `PW_RTC_GENDER`, `PW_RTC_TEXT` (default Instant), `PW_RTC_FRAME`, `PW_RTC_MONEY`;
+night is the runner's `--rtc`. A row named `RegionTransitChaos<Part>` (Fly, Rail, Hub) runs one part.
+**Oracle:** after each reset the map, tile, party bytes and count, Items pocket, money, saved region
+and whiteout point equal the snapshot before the save, control returns and the field is walkable;
+the crossing run again without a reset arrives (another town, the hub, Vermilion's port in Kanto)
+with the same party members (boarding stamps their regional ids), Bag and money. All of it fits the
+default 300,000-frame budget at every text speed.
+
+### `OldSavePass14.lua`
+
+Stress pass 15. Three saves made on 2bf503afeb, the master before stress pass 14, with that tree's own
+runner: a new game given the state, warped in, stepped off the door and saved from the Start wheel.
+`v15_p14_hoenn_feebas` is Petalburg City (20,18) with a Feebas and two Prism Scales first in the Items
+pocket; `v15_p14_johto_fly` is Cherrygrove City (41,9) with five Johto badges, HM02, no SKY CHARM, the
+PokeNav and every Gen 1-3 species caught; `v15_p14_kanto_dex` is Pallet Town (6,9) with the PokeNav
+and the same dex. The suite writes each into the cart, reboots and continues it with real input.
+**Oracle:** each save continues on its map, tile and party with control and no crash screen; the
+Prism Scale used from the Bag evolves Feebas into Milotic and spends one scale (#1065); REGION DEX
+in Johto lists 100 rows from Chikorita (152) to Celebi (251) (#1068); the hub's Sky Charm keeper,
+walked to and talked to, hands over the SKY CHARM at the Storm Badge (#1072); the PokeNav map zoomed
+on Pallet Town shows no city picture and no Hoenn key sprites (#1067); the field is walkable after
+each. On the pre-pass-14 ROM itself the suite gets 32/39 (all seven fix checks fail), so each check
+tells the fix apart. `PW_OLD14_CASE=<text>` runs matching fixtures.
+
+### `DayCareRegionsStress.lua`
+
+Stress pass 15, lane `life`: Day Care and breeding in every region, which no suite drove end to end.
+One case plays five scenarios in turn. **Route 117, Four Island and Route 34:** a
+female and a male Pikachu (the male knows FAKE OUT, a Pichu Egg move) go in through the lady's own
+picker (the storage screen at Route 117, the party menu elsewhere), with a Flame Body Slugma and a
+Rattata left in the party and $0. In care the female must learn FAKE OUT (Gen 8 transfer); the man
+must name both and give a verdict; real steps must produce an Egg; the lady must send the player to
+her husband, who must stand on his Egg spot. With six in the party the Egg is refused and kept; with
+room it joins as a Pichu Egg that knows FAKE OUT with Pichu's 10 cycles, and it hatches from real
+steps through the hatch scene in under half the cycles into a level 1 Pichu met in that Day Care's
+section. A second Egg turned down twice is kept by the man; withdrawal with $0 and with six in the
+party is refused; a paid withdrawal returns both, the female levelled with ELECTRO BALL learned at
+12. **Route 5:** the single-slot Day Care's deposit, level report, refusals and a fee equal to
+the one quoted. **Pairs (Route 117):** a Ditto in a PC box, deposited through the storage
+picker, with a female Charmander from another trainer: the box slot empties, the man says they "seem
+to get along", the Egg is a Charmander, and the Ditto comes back with its stats rebuilt; then that
+Charmander with a male Pikachu (no shared Egg group): "prefer to play with other" Pokemon and no Egg
+in 1100 steps. Party, money and decorations are set by script or RAM; every talk, answer, picker
+choice, step and hatch is real input. Measured **112/112** on `6b56e26b4d` (116 s, inside the default
+frame budget); no defect found. `--env PW_DC_REGION=<route117|fourisland|route34|route5|pairs>` runs one
+scenario.
+
+### `NameRaterRegions.lua`
+
+Stress pass 15, lane `life`: the Name Raters of all three regions. Slateport's uses the storage
+picker (it reaches the PC boxes); Goldenrod's and Lavender's use the party menu. At each: NO to the
+first question, YES then backing out of the picker, an Egg (`giveegg`), a Pokemon whose trainer ID
+is re-keyed to someone else's, YES then NO to a new name, OK on the empty naming screen (a nickname
+screen opens empty, so the name is kept and the rater says it "looks no different"), fourteen
+Backspaces then OK, and twelve A presses on W. The first letter flips the keyboard to lower case, so
+the name is `Wwwwwwwwwwww`, two of its letters stored in substruct 0; it must read back from RAM
+with a valid checksum, be spoken back, and be quoted on a second visit. Slateport also renames a
+Pokemon in box 1 through the storage picker. Goldenrod offers to rename another trainer's Pokemon
+(pokemonHnS comments out the OT check); Slateport and Lavender praise its name and leave it alone.
+Measured **73/73** on `6b56e26b4d`; no defect found. `--env PW_NR_REGION=<slateport|goldenrod|lavender>`
+runs one rater.
+
+### `DecorShopStress.lua`
+
+Stress pass 15, lane `life`: buying decorations, which no suite did with money. Lilycove Department
+Store 5F's doll clerk ("You wanted PICHU DOLL?") and Fortree's desk clerk ("SMALL DESK, is it?"),
+each with real input through BUY, the list and YES: $2,999 is refused with "You don't have enough
+money." and nothing charged or sent; $3,000 buys the first item into the PC and leaves $0; with the
+category's PC space full (40 dolls, 10 desks) the clerk says "The space for ... is full." and charges
+nothing. Control and a walkable map after each. Measured **18/18** on `6b56e26b4d`; no defect found.
+`--env PW_DS_SHOP=<lilycove|fortree>` runs one shop.
+
+### `SecretBaseDecorFlow.lua`
+
+Stress pass 15, lane `life`: decorating past a single placement. In the Route 118 red cave base a
+SMALL DESK is placed and drawn; TOSS on it must refuse ("This decoration is in use") and keep it
+drawn and owned. After a save, a SMALL CHAIR is taken to its "Place it here?" prompt and the console
+is soft reset there: on Continue the player must be on the saved tile with control, the desk drawn,
+the chair's tile the layout's own and both still in the PC. PUT AWAY must return the desk ("The
+decoration was returned to the PC."), restore the layout's tile and keep it owned, and a second PUT
+AWAY must say there are no decorations in use. Brendan plays it, then the gender is switched, the
+game saved and soft reset, and May plays it again (her placement prompt is shot). Measured **48/48**
+on `6b56e26b4d`; no defect found.
+
+### `HubCampaignRegionText.lua`
+
+Stress pass 15, lane `hubregion`: the field readouts a Kanto or Johto player meets in the World
+Transit hub and on the Battle Frontier must follow the campaign region (`GetActiveRegion()`, which
+only a hub gate or a region-changing boat sets), not the region of the map underfoot
+(`GetCurrentRegion()`), which reads Hoenn on every hub and Frontier map. #1081 was the Pokedex's
+case of this. Each case crosses into its region through the hub attendant with real input (talk,
+YES), sets that region's badges (Kanto 3, Hoenn 2, Johto 5) and its storage PC owner's flag, and
+reads, with real input: the save window (Start > SAVE, the BADGES line's pixels out of the window's
+tile buffer), the SUPER ROD on SELECT on a floor tile (the advice line in `gStringVar4`: OAK, ELM or
+DAD) and the Trainer Card's opening badge page (non-blank cells of BG3's badge row). It then returns
+to the hub with the script `warp` the train and the Hub Pass use, reads the same three again and
+boots the hub's storage PC (the "Accessed ...'s PC." line). Johto goes on through the hub's
+Frontier attendant to the reception gate (save window and rod; the first visit hands over the
+FRONTIER PASS, which TRAINER then opens instead of the card) and the Frontier Pokemon Center's PC.
+Hoenn is the control. The `cases.tsv` row `HubCampaignRegion` runs all three in one boot; the case
+names `HubCampaignRegionKanto`, `HubCampaignRegionHoenn` and `HubCampaignRegionJohto` run one region.
+`HubCampaignRegion` scores **93/104** on the integration ROM `7020c5be` (the save window's BADGES,
+the rod's advice and the PC owner wrong for Kanto in the hub and Johto in the hub and at the
+Frontier, the card on the HOENN page in the hub; #1087 to #1090) and **104/104** with the fixes,
+about 20,000 frames.
+
+### `HubMapSection.lua`
+
+Stress pass 15, lane `hubregion`: the hub's 1F was `MAPSEC_DYNAMIC`, the S.S. Tidal's section,
+which names itself FERRY and locates the player by `SaveBlock1.dynamicWarp`. Each case crosses into
+its region through the hub attendant, walks into the city's department store from the street and,
+where its elevator is a warp tile (Celadon, Lilycove; Goldenrod's runs from a script trigger),
+rides in and steps back out, which writes `dynamicWarp`. The TOWN MAP on SELECT there is the
+control (this region's map, the player placed in it, the icon drawn). Back in the hub by script
+`warp`, the TOWN MAP on 1F and on 2F must place the player in no section from another map and draw
+no player icon, and the save window's location line (pixels from the window's tile buffer) must
+read the same on 1F as on 2F. Reads `struct RegionMap` at `sRegionMap` with TownMapScreenStress's
+offsets plus `playerIconSprite` (0x20). Measured **85/96** on the integration ROM `7020c5be` (Celadon's
+section on Hoenn's map in the hub, the icon in the map's corner on 2F, FERRY on 1F against SPECIAL
+AREA on 2F; #1091, #1092) and **96/96** with the fixes.
+
+### `FishingWaterKinds.lua`
+
+Stress pass 15, lane `fishing`. `FishingAcrossRegions` fishes three shores; this suite fishes every
+kind of water. Fifteen on-foot shore cells, picked from `ValidateReachability`'s flood (elevation 3,
+facing fishable water, as `CanFish` needs): sea (Route 40, Route 19, Route 110), lake (Lake of Rage),
+river (Route 24, Route 120), pond (Route 42, Celadon, Route 102), cave water (Union Cave B1F, Seafoam
+B4F, Meteor Falls 1F) and each region's Safari Zone. At each, the Old and Good Rod are cast once and
+the Super Rod until a fish bites (at most eight casts), all through SELECT. **Oracle:** each foe is in
+that map's `fishing_mons` (species ids listed in the suite from `wild_encounters.json`); the battle has
+`BATTLE_TYPE_SAFARI` exactly when Safari mode is on (entered with `EnterSafariMode`, as the gate
+attendants call it); a cast spends no Safari step or ball; after fleeing the rod is away (player
+graphics restored), a step lands and the follower walks out beside the player. The night pass winds
+`localTimeOffset` to 22:30 and fishes one spot per region with screenshots of the cast, the bite and
+the battle, checking `gTimeOfDay` is night. The encounter tables have no time-of-day variants
+(`OW_TIME_OF_DAY_ENCOUNTERS` is FALSE), so night only changes the tint. Measured **334/334** on the
+pass 15 integration tree (`stress15/land`); no defect found. About 150,000 frames.
+
+### `FishingFeebasRoute119.lua`
+
+Stress pass 15, lane `fishing`. No suite had fished up a Feebas, the only Milotic route since link
+trade is compiled out. Emerald hides Feebas on six of Route 119's 447 fishing spots, numbered left to
+right and top to bottom in three bands (y 0-45, 46-91, 92-139, with 131, 167 and 149 spots; the shipped
+layout still has exactly those counts). The suite reads the save's `dewfordTrends[0].rand` (SaveBlock1
+offset 12908, probed with the build's flags), reproduces `FeebasRandom`'s pick (ISO_RANDOMIZE2,
+spots 1-3 skipped) over a spot list generated from the layout with each spot's facing from a reachable
+surf cell, surfs beside the first reachable Feebas spot and casts with all three rods until twelve fish
+have bitten. **Oracle:** at least one bite is Feebas at level 20-25 (half the casts there should be),
+every other bite is from Route 119's table (Magikarp, Tentacool, Carvanha), and the player stays
+surfing on the cell with the rod put away. The nearest reachable non-Feebas spot is the control: six
+bites, no Feebas. Measured **28/28** on the integration tree (9 Feebas in 12 bites at spot 9, none
+in 6 at spot 10); no defect found. About 75,000 frames.
+
+### `FishingChainStress.lua`
+
+Stress pass 15, lane `fishing`, on New Bark Town's shore. **Chain:** `I_FISHING_CHAIN` (upstream
+expansion's XY approximation) adds one to `gChainFishingDexNavStreak` per hooked fish of any species,
+resets it on "Not even a nibble" and on every map load, and keeps it while walking on the same map;
+upstream has no step reset either (only `overworld.c`'s map load, the nibble, the got-away and a shiny
+catch clear it). **Full:** a party of six and all 420 box slots filled; a bite still starts a battle,
+the last-ball shortcut is hidden (`CanThrowLastUsedBall` asks `CanThrowBall`, which refuses with no
+room) and R throws nothing, no Poke Ball is spent, and fleeing leaves the party and every box slot
+byte-identical. **Reset:** after a Start-menu save on the shore, the soft-reset chord is held with the
+rod out (dots), at "Oh! A bite!", at "A POKeMON's on the hook!" and on the battle transition; Continue
+must land on the saved tile with normal graphics, a free field, no fishing task, the saved party, the
+rods in the Bag, a step that lands and a new cast that works. **Bag:** at night the Super Rod is used
+from the Key Items pocket (USE on the action menu): the Bag closes, the cast runs and bites, and facing
+land the Bag shows "ELM's advice" and gives the field back. A follower placed by a warp stays hidden
+until the first step, also across a save and Continue; that is the follower system's normal emergence,
+not a fishing effect. Measured **96/96** on the integration tree; no defect found. About 35,000 frames.
+
+### `BugContestTimeLastBall.lua`
+
+Stress pass 15, lane `fishing`, a regression check on #1084. The contest has two endings:
+`BugContestCheckTimeLimit` runs "Time's up!" on a field step once the wall-clock limit (28,800 frames,
+counting through battles) has passed, and #1084's `CB2_EndBugContestBattle` runs "The contest is
+over!" when a battle ends with no contest ball left, turning the timer off first. Three contests with
+real input, each waiting in battle until the limit really passes: the last ball thrown at a weakened
+foe 60 frames before the limit (caught), the last ball thrown at a full-HP foe 60 frames before the
+limit, and two balls with one thrown 200 frames before the limit and the battle fled. The
+announcements are read from `gStringVar4` as they print. **Oracle:** with no ball left exactly one
+"The contest is over!", no "Time's up!", no step needed, one judging after a catch and none after a
+miss; with a ball left exactly one "Time's up!" on the first step; each time the team is back at the
+gate with contest mode and the timer off and no contest balls. An overworld Pokemon can charge the
+player after the battle and before the first step; that battle is fled. Measured **47/47** on the
+integration tree; the two endings never both fired. About 130,000 frames.
+
+### `HofPcMixedRegions.lua`
+
+Stress pass 15, lane `leftovers`. HofEggRecord and HofSharedCap open the Hall of Fame viewer at the
+Viridian PC (`hall_of_fame_frlg.c`) and the Oldale PC; a Johto Center PC takes the Emerald viewer's
+other branch of `AccessHallOfFamePC`, which no suite opened. Three real inductions through each
+room's script make the records, each team different: Hoenn inducts Mewtwo and Pidgey, Johto adds a
+Togepi Egg, Kanto adds three more (six, the full-team layout). HALL OF FAME is then opened at the
+Cherrygrove PC and the Viridian PC with real input. Every record must show its own member count;
+Down must stop on the last member and Up on the first; A must step to the next older record and, on
+the oldest, hand back to the PC menu; a second Cherrygrove pass leaves with B on the middle record.
+The field must come back with control and the party intact. Measured **67/67** on `ee860dcc43`; no
+defect found.
+
+### `PokedexEmptyListEnds.lua`
+
+Stress pass 15, lane `leftovers`. REGION DEX lists only the region's own dex, so a player whose
+seen Pokemon are all from another region (a Johto starter's team in Hoenn, a Hoenn team in Johto or
+Kanto) gets an empty list. In the Oldale Pokemon Center with only Chikorita seen and caught, the
+suite switches to REGION DEX through the real search menu and checks the empty list: the cursor on
+row 0, the D-pad and A doing nothing, then Start, LIST BOTTOM: the cursor must stay on row 0 and the
+D-pad and A must still do nothing, and LIST TOP and B must work. With Treecko seen too (one row),
+LIST BOTTOM and LIST TOP must land on it and A must open it.
+**The bug it found (#1085):** LIST BOTTOM set the cursor to `pokemonListCount - 1`, which for an
+empty list is row 65535; Up then walked rows 65534, 65533 and on, reading list entries far past the
+array. **19/21** on the integration ROM `ee860dcc43` (MD5 `7020C5BE4EE68E1BEC6482CA63331419`).
+
+### `DayCareMailPc.lua`
+
+Stress pass 15, lane `leftovers`. Four cases, each its own `cases.tsv` row and file so it fits the
+frame budget: `DayCareMailPc.lua` plays Route 117, and the thin `DayCareMailRoute34.lua`,
+`DayCareMailRoute5.lua` and `DayCareRefusalPc.lua` run the same driver, which picks the case from
+the case name. The Mail cases: a Rattata holds Orange Mail
+(its letter in mailbox slot 0, linked the way `GiveMailToMonByItemId` leaves it) and a Zubat holds
+Harbor Mail in slot 1. The Rattata goes in through each Day Care's own picker (the storage screen at
+Route 117, the party menu at Route 34 and Route 5). Its letter must move into the Day Care's mail
+record byte for byte, slot 0 must free, the Rattata in care must hold nothing and the Zubat must
+keep its letter. After 120 real steps a paid withdrawal must return it holding the Orange Mail,
+linked to a party mailbox slot with the same letter, with the Day Care record clear and exactly two
+letters left. `DayCareRefusalPc`: Route 117's lady picks from the storage screen. Her first check
+counts only the party, so one party Pokemon and one boxed gets "you have just one", as in
+pokeemerald-expansion's script. Her second check counts the PC too, so two healthy party Pokemon
+and the boxed one open the picker, and the boxed Pikachu must be taken with its box slot emptied and
+the party unchanged. With the second party Pokemon fainted and the PC empty, the healthy one must be
+refused ("what will you battle with?"). Measured **17/17** for each mail case and **12/12** for the
+refusals on `ee860dcc43`; no defect found.
+
+### `RecallFullPcEggs.lua`
+
+Stress pass 15, lane `leftovers`. Hoenn remembers team A (five Pokemon and an Egg); in the hub the
+player carries Y (two Eggs, a Mail holder and three Pokemon) with A boxed and every other PC slot
+full. `keep_preview` and `recall_preview` read the gate's previews through real talk and menus and B
+out at the confirmation; `exact` recalls A, withdrawing six and depositing six into the full PC, and
+checks order, Eggs, the Mail moving to the PC mailbox byte for byte, no Pokemon lost or doubled and
+every Pokemon decrypting; `short` releases one of A and checks the "will not fit" refusal, then a
+keep-current crossing with the PC still full. About 16 seconds.
+**The bug it found (#1086):** both previews printed an Egg's real species under its EGG name
+(`1. EGG` / `Togepi`). **30/32** on the integration ROM `ee860dcc43` (MD5
+`7020C5BE4EE68E1BEC6482CA63331419`).
+
+### `BagAfterTmMenu.lua`
+
+Stress pass 15, lane `leftovers`. What the player does after the TM/HM pocket's action menu
+(USE / CANCEL since #1078), which BagActionMenuReach does not reach. In Petalburg City the field Bag
+opens on the TM pocket, the TM's menu opens and closes, Right twice reaches Key Items and REGISTER
+puts the Mach Bike on SELECT; SELECT must mount and dismount, and after a second TM menu SELECT must
+still mount. In a wild battle BAG must open on the TM pocket the field Bag was left on, the TM's menu
+must be the one-row CANCEL menu, and the Potion's menu (`BATTLE_USE CANCEL`, drawn as Use / Cancel)
+must heal the hurt lead, spend one Potion and return to the battle. **42/42** on `65c395b9dc` plus
+the two fixes; no defect found.
+
+### `SecretBaseMidFlow.lua`
+
+Stress pass 15, lane `basekeys`: leaving the secret base PC part way. In the Route 118 red cave base
+Brendan presses B at the PC menu, answers NO to PACK UP, backs out of the actions, categories and
+items lists, answers NO then YES to "Cancel decorating?" while placing, and holds a SMALL DESK and a
+SURF MAT over the exit mat, both refused ("It can't be placed here"). He answers NO to "Place it
+here?", places the desk, backs out of PUT AWAY with B, NO and the PC square's "Stop putting away?",
+and answers NO to tossing the SURF MAT, which stays owned. He walks out over the exit mat and back
+in, saves, soft resets and continues. The gender is switched, saved and reset, and May repeats the
+menu exits and the SURF MAT over the exit mat is shot. A seeded mash (`--env PW_SBM_SEED=<n>`, default 15) then drives
+the PC flow, reopening the PC whenever control returns; each round checks control, a walkable map
+and that every placed decoration is still owned. Measured **82/82** on `ee860dcc43`; seeds 1 to 6
+also passed. No defect found.
+
+### `SecretBaseDeskLoad.lua`
+
+Stress pass 15, lane `basekeys`: decorations on desks. For each of the nine desks, placed at the red
+cave base's bottom left, a RED PLANT on top is refused. On the SMALL and POKEMON desks a doll is
+refused too; on the other seven a PICHU DOLL, a PIKA CUSHION and a SNORLAX DOLL go on the desk's
+holding squares and three doll objects appear. PUT AWAY on the desk must say it was returned to the
+PC, empty the base's list, remove the doll objects, free all fourteen decoration flags, restore the
+layout's tiles and keep every decoration owned. Save, soft reset and Continue after the COMFORT desk
+and at the end. Measured **137/137** on `ee860dcc43`; no defect found. `--env PW_SBD_ONLY=<desk id>`
+runs one desk.
+
+### `SecretBaseFullMove.lua`
+
+Stress pass 15, lane `basekeys`: a full base, then moving it. Brendan fills the red cave base to
+sixteen decorations (a HEAVY DESK carrying two dolls, the small desks, chairs and TVs): sixteen
+listed, fourteen drawn, two dolls. A seventeenth must say no more decorations can be placed, name
+all sixteen and open no cursor. Save, reset, Continue; the gender is switched to May, saved and
+reset. Secret Power at the Route 114 brown cave must name the base "near Route 118" and say its
+decorations go to the PC; the new base lists nothing, has no dolls and frees every flag, and all
+seventeen decorations stay owned. A SMALL DESK placed there is accepted; save, reset, Continue.
+Back at the red cave the move question names "near Route 114", and NO leaves the brown base intact.
+Measured **46/46** on `ee860dcc43`; no defect found.
+
+### `NamingKeyboardStress.lua`
+
+Stress pass 15, lane `basekeys`: the naming keyboard in three modes. Player name (Oak's intro): the
+keyboard opens upper case and empty, Select cycles lower, symbols and upper with the cursor clamped
+on the symbols page, and Back at 0 letters does nothing. The first capital flips to lower case;
+"Ab1CDEF" fills to OK and Oak repeats it; "Ghijklm", B, Start gives "Ghijkl"; seven spaces give the
+preset name; a seeded mash (`--env PW_NK_SEED=<n>`) gives 1 to 7 valid characters; "Red" is saved
+and survives a reset. Box name (debug PC storage): eight spaces keep BOX1; "PArtybox", B, Start
+leaves "PArtybo", saved and shown in the box title. Nickname (Slateport Name Rater, a Zigzagoon of
+the player's own): twelve spaces keep the name ("no different"); a name built across every page,
+"Zigzagoon20X", B, Start leaves "Zigzagoon20" with a valid checksum, and the rater repeats it.
+Measured **47/47** on `ee860dcc43`; no defect found.

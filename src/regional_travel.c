@@ -439,7 +439,7 @@ static enum RegionalTravelResult PlanExchange(const struct RegionalTravelRequest
             preview->partial = TRUE;
             continue;
         }
-        preview->species[i] = ReadBoxData(location.mon, MON_DATA_SPECIES);
+        preview->species[i] = ReadBoxData(location.mon, MON_DATA_SPECIES_OR_EGG);
         ReadBoxNickname(location.mon, preview->names[i]);
         if (location.inParty)
         {
@@ -523,7 +523,7 @@ enum RegionalTravelResult RegionalTravel_Preview(const struct RegionalTravelRequ
             struct Pokemon *mon = &gParties[B_TRAINER_PLAYER][i];
             if (!HasMon(&mon->box))
                 continue;
-            preview->species[sPlan.partyCount] = ReadMonData(mon, MON_DATA_SPECIES);
+            preview->species[sPlan.partyCount] = ReadMonData(mon, MON_DATA_SPECIES_OR_EGG);
             ReadBoxNickname(&mon->box, preview->names[sPlan.partyCount]);
             sPlan.party[sPlan.partyCount++] = *mon;
         }
@@ -645,8 +645,11 @@ static void BufferPreview(const struct RegionalTravelRequest *request)
         if (sPreview.memberState[i] == REGIONAL_MEMBER_AVAILABLE)
         {
             text = StringCopy(text, sPreview.names[i]);
-            text = StringCopy(text, COMPOUND_STRING("\n"));
-            text = StringCopy(text, GetSpeciesName(sPreview.species[i]));
+            if (sPreview.species[i] != SPECIES_EGG)
+            {
+                text = StringCopy(text, COMPOUND_STRING("\n"));
+                text = StringCopy(text, GetSpeciesName(sPreview.species[i]));
+            }
         }
         else
         {

@@ -221,6 +221,8 @@ WANT = [
     # gWindows[sMenu.windowId].window.height IS the drawn frame — AddWindow copies the template
     # verbatim (src/window.c) — so the "snug box" is assertable in RAM, not screenshot-only.
     "gWindows", "gMapHeader", "sGlobalScriptContext",
+    # HubCampaignRegionText.lua waits for the Trainer Card to own the screen before reading its badge row.
+    "CB2_TrainerCard",
     # Animated doors. sDoorAnimGraphicsTable is the table GetDoorGraphics() walks, and it is the
     # only place the (metatile id, tileset POINTER) pairing exists at runtime -- a tileset that
     # borrows another tileset's door metatile and has no row of its own simply fails the lookup,
@@ -284,6 +286,12 @@ WANT = [
     # PokeRiderFlyFrees.lua checks the TOWN MAP's handler is freed after an R-to-Fly.
     "sFieldRegionMapHandler",
     "Task_CallYesOrNoCallback", "Task_HandleYesNoInput", "Task_HandleMultichoiceInput",
+    # SecretBaseMidFlow.lua / SecretBaseDeskLoad.lua tell the decoration menus and the placing and
+    # putting-away cursor apart by their task funcs.
+    "HandleDecorationActionsMenuInput", "HandleDecorationCategoriesMenuInput",
+    "HandleDecorationItemsMenuInput", "Task_SelectLocation",
+    # NamingKeyboardStress.lua reads the naming screen's buffer, page and state.
+    "sNamingScreen", "Task_NamingScreen",
     # InputSpamStress confirms Dig's "Escape from here?" before its mash.
     "Task_HandleFieldMoveExitAreaYesNoInput",
     "Task_HandleDaycareLevelMenuInput",
@@ -306,6 +314,10 @@ WANT = [
     "CB2_InitPartyMenu", "CB2_Bag",
     # BagSortChord.lua tells the bag's list, its context menu and its message apart by task func.
     "Task_BagMenu_HandleInput", "Task_ItemContext_MultipleRows", "Task_ContinueTaskAfterMessagePrints",
+    # BagActionMenuReach.lua reads the open action menu's rows and tells the one-column menu apart.
+    "gBagMenu", "Task_ItemContext_SingleRow",
+    # PokenavExitStress.lua leaves shadow sprites out of its count: they follow wandering NPCs.
+    "UpdateShadowFieldEffect",
     "HandleErrorMessage",
     "Task_OakSpeech_HandleConfirmNameInput",
     # OweEggOnlyParty.lua. sLockFieldControls is what ArePlayerFieldControlsLocked() reads; with
@@ -510,7 +522,7 @@ OFFSETS_LUA = """  -- struct offsets (ABI-fixed; verify with an offsetof probe i
                                                             --   pocketed by ScriptHideFollower stays active at its last tile with
                                                             --   this bit set, so an active-only check reads it as still on the map.
                                                             -- facing: low nibble of the u16 at 0x18 (DIR_SOUTH 1 / NORTH 2 / WEST 3 / EAST 4)
-  SaveBlock1   = { x = 0, y = 2, mapGroup = 4, mapNum = 5, lastHealLocation = 0x1C,
+  SaveBlock1   = { x = 0, y = 2, mapGroup = 4, mapNum = 5, dynamicWarp = 0x14, lastHealLocation = 0x1C,
                    coins = 0x494, registeredItem = 0x496, @SB1@ },
                                                             -- lastHealLocation is the BASE of a
                                                             --   struct WarpData (global.h:710):

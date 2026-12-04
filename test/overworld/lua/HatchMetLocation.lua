@@ -13,7 +13,9 @@
 -- from the Bag on the spot must add 3 friendship, plus the met-location bonus of 1 only where the
 -- stored met location is the section the player stands in and neither a special code nor
 -- MAPSEC_SPECIAL_AREA. A sixth Togepi hatched in Ice Path gets its Protein in the Region Hub 2F,
--- whose own section is MAPSEC_SPECIAL_AREA: no bonus there either.
+-- whose own section is MAPSEC_SPECIAL_AREA: no bonus there either. The hub's 1F is the same special
+-- area, so a Togepi hatched on its crest records MAPSEC_SPECIAL_AREA too (it used to record the
+-- ferry's MAPSEC_DYNAMIC, and the memo named the location FERRY).
 -- Gift: a createmon gift (the command `givemon` runs) on Mt. Silver and in Dragon's Den must record
 -- MAPSEC_SPECIAL_AREA at the gift's level and the memo must say it was met there.
 -- OT name: the player's name is seven letters. A Lapras whose OT name is a prefix of it (same ID) is an
@@ -279,6 +281,8 @@ local HATCHES = {
   { tag = "Ice Path", g = 94, m = 7, w = 1, dir = "Left", met = MAPSEC_SPECIAL_AREA, place = "SPECIAL AREA" },
   { tag = "Dragon's Den", g = 94, m = 12, w = 0, dir = "Left", met = MAPSEC_SPECIAL_AREA, place = "SPECIAL AREA" },
   { tag = "Mt. Silver", g = 97, m = 0, w = 0, dir = "Left", met = MAPSEC_SPECIAL_AREA, place = "SPECIAL AREA" },
+  -- The hub's 1F is region-agnostic like its 2F: an Egg hatched there is met in the special area.
+  { tag = "the Region Hub", g = 100, m = 0, w = 0, dir = "Left", met = MAPSEC_SPECIAL_AREA, place = "SPECIAL AREA" },
   { tag = "Ice Path, Protein in the Region Hub 2F", g = 94, m = 7, w = 1, dir = "Left", met = MAPSEC_SPECIAL_AREA,
     place = "SPECIAL AREA", proteinIn = { 100, 1, 0 } },
 }

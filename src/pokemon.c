@@ -4740,9 +4740,12 @@ enum Species NationalPokedexNumToSpecies(enum NationalDexOrder nationalNum)
     return GET_BASE_SPECIES_ID(species);
 }
 
+// The regional dex is the campaign's, the region the Pokedex readout counts: GetActiveRegion(),
+// not GetCurrentRegion(). The two differ only in the World Transit hub and on the Frontier maps,
+// which read as Hoenn underfoot whatever region the player is travelling.
 u32 NationalToRegionalOrder(enum NationalDexOrder nationalNum)
 {
-    switch (GetCurrentRegion())
+    switch (GetActiveRegion())
     {
     case REGION_KANTO: return NationalToKantoOrder(nationalNum);
     case REGION_JOHTO: return NationalToJohtoOrder(nationalNum);
@@ -4775,7 +4778,7 @@ enum NationalDexOrder JohtoToNationalOrder(u32 johtoNum)
 // the real end - which fed 0 to GetSetPokedexFlag and read out of bounds of dexSeen/dexCaught.
 u32 GetRegionalDexCount(void)
 {
-    switch (GetCurrentRegion())
+    switch (GetActiveRegion())
     {
     case REGION_KANTO: return KANTO_DEX_COUNT;
     case REGION_JOHTO: return JOHTO_REGIONAL_DEX_COUNT;
@@ -4852,7 +4855,7 @@ enum HoennDexOrder SpeciesToHoennPokedexNum(enum Species species)
 
 enum NationalDexOrder RegionalToNationalOrder(u32 regionalNum)
 {
-    switch (GetCurrentRegion())
+    switch (GetActiveRegion())
     {
     case REGION_KANTO: return KantoToNationalOrder(regionalNum);
     case REGION_JOHTO: return JohtoToNationalOrder(regionalNum);

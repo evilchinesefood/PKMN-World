@@ -407,6 +407,13 @@ WANT = [
     "Task_AmountInput", "sAmount", "sMaxAmount", "gBattleTextBuff2",
     # PokedexRegionCursor.lua: the open Pokedex list and the National Dex grant.
     "sPokedexView", "EnableNationalPokedex",
+    # PokedexSearchStress.lua: which search screen owns the input. The whole search flow is one
+    # task whose func moves between the top bar, the menu, the scrolling parameter box, the
+    # "SEARCHING..." wait and the results list, and the task func is the only observable that
+    # tells them apart (currentPage sits behind three nested structs in PokedexView).
+    "Task_HandleSearchTopBarInput", "Task_HandleSearchMenuInput", "Task_HandleSearchParameterInput",
+    "Task_StartPokedexSearch", "Task_WaitAndCompleteSearch", "Task_SearchCompleteWaitForInput",
+    "Task_HandleSearchResultsInput", "Task_HandleSearchResultsStartMenuInput",
     # RoamerArrivalCue.lua: the queued cue species, the "?" icon's sprite callback, the cry
     # player and the Burned Tower beast release. RidingMusicOption.lua reads the map music id.
     "sRoamerArrivalCueSpecies", "SpriteCB_TrainerIcons", "InitJohtoBeastRoamers",

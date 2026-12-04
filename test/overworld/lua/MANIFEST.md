@@ -281,6 +281,11 @@ is clean; keep it that way.
 | [`FishingFeebasRoute119.lua`](#fishingfeebasroute119lua) | fresh new game | Feebas on Route 119 at the spot the save's trend seed picks (Emerald's algorithm reproduced over the shipped layout), level 20-25, the rest from Route 119's table; a neighbouring water tile never gives Feebas. |
 | [`FishingChainStress.lua`](#fishingchainstresslua) | fresh new game | The fishing chain counter (a bite adds one, a nibble and a map load reset it), a bite with a full party and full boxes, soft resets at four points of a cast, and the rod used from the Bag at night and facing land. |
 | [`BugContestTimeLastBall.lua`](#bugcontesttimelastballlua) | fresh new game | The contest's 8-minute limit running out during a battle: with the last ball thrown the contest ends once ("The contest is over!"), with a ball left "Time's up!" comes on the first step, never both. |
+| [`HofPcMixedRegions.lua`](#hofpcmixedregionslua) | fresh new game | The Hall of Fame PC viewer at a Johto PC (the Emerald viewer's Johto branch) and the Viridian PC, paging three records inducted in Hoenn, Johto and Kanto (two, three and six members, one an Egg): member and record steps, both ends, A off the oldest and B mid-way back to the PC menu. |
+| [`PokedexEmptyListEnds.lua`](#pokedexemptylistendslua) | fresh new game | REGION DEX with nothing seen from the region's dex is an empty list: the D-pad, A, LIST TOP and LIST BOTTOM must keep the cursor on row 0; with one row both ends land on it and open it. |
+| [`DayCareMailPc.lua`](#daycaremailpclua) | fresh new game | Route 117 (and, through `DayCareMailRoute34.lua` and `DayCareMailRoute5.lua`, the other two Day Cares): a Mail holder handed over and taken back keeps its letter byte for byte. `DayCareRefusalPc.lua`: Route 117's refusals while the PC holds Pokemon, a boxed Pokemon taken through the storage picker. |
+| [`RecallFullPcEggs.lua`](#recallfullpceggslua) | fresh new game | Gate recall into every PC box full with a full party, Eggs and a Mail holder: both previews list Eggs without their species, the exact six-for-six swap keeps every Pokemon, Egg and letter, and a short recall is refused with keep-current still crossing. |
+| [`BagAfterTmMenu.lua`](#bagaftertmmenulua) | fresh new game | After the TM/HM pocket's USE/CANCEL menu: REGISTER in the same Bag visit and SELECT mounting the bike (twice), then the battle Bag opening on the TM pocket with its one-row CANCEL menu and a Potion used on the lead. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -7277,3 +7282,73 @@ miss; with a ball left exactly one "Time's up!" on the first step; each time the
 gate with contest mode and the timer off and no contest balls. An overworld Pokemon can charge the
 player after the battle and before the first step; that battle is fled. Measured **47/47** on the
 integration tree; the two endings never both fired. About 130,000 frames.
+
+### `HofPcMixedRegions.lua`
+
+Stress pass 15, lane `leftovers`. HofEggRecord and HofSharedCap open the Hall of Fame viewer at the
+Viridian PC (`hall_of_fame_frlg.c`) and the Oldale PC; a Johto Center PC takes the Emerald viewer's
+other branch of `AccessHallOfFamePC`, which no suite opened. Three real inductions through each
+room's script make the records, each team different: Hoenn inducts Mewtwo and Pidgey, Johto adds a
+Togepi Egg, Kanto adds three more (six, the full-team layout). HALL OF FAME is then opened at the
+Cherrygrove PC and the Viridian PC with real input. Every record must show its own member count;
+Down must stop on the last member and Up on the first; A must step to the next older record and, on
+the oldest, hand back to the PC menu; a second Cherrygrove pass leaves with B on the middle record.
+The field must come back with control and the party intact. Measured **67/67** on `ee860dcc43`; no
+defect found.
+
+### `PokedexEmptyListEnds.lua`
+
+Stress pass 15, lane `leftovers`. REGION DEX lists only the region's own dex, so a player whose
+seen Pokemon are all from another region (a Johto starter's team in Hoenn, a Hoenn team in Johto or
+Kanto) gets an empty list. In the Oldale Pokemon Center with only Chikorita seen and caught, the
+suite switches to REGION DEX through the real search menu and checks the empty list: the cursor on
+row 0, the D-pad and A doing nothing, then Start, LIST BOTTOM: the cursor must stay on row 0 and the
+D-pad and A must still do nothing, and LIST TOP and B must work. With Treecko seen too (one row),
+LIST BOTTOM and LIST TOP must land on it and A must open it.
+**The bug it found (#1085):** LIST BOTTOM set the cursor to `pokemonListCount - 1`, which for an
+empty list is row 65535; Up then walked rows 65534, 65533 and on, reading list entries far past the
+array. **19/21** on the integration ROM `ee860dcc43` (MD5 `7020C5BE4EE68E1BEC6482CA63331419`).
+
+### `DayCareMailPc.lua`
+
+Stress pass 15, lane `leftovers`. Four cases, each its own `cases.tsv` row and file so it fits the
+frame budget: `DayCareMailPc.lua` plays Route 117, and the thin `DayCareMailRoute34.lua`,
+`DayCareMailRoute5.lua` and `DayCareRefusalPc.lua` run the same driver, which picks the case from
+the case name. The Mail cases: a Rattata holds Orange Mail
+(its letter in mailbox slot 0, linked the way `GiveMailToMonByItemId` leaves it) and a Zubat holds
+Harbor Mail in slot 1. The Rattata goes in through each Day Care's own picker (the storage screen at
+Route 117, the party menu at Route 34 and Route 5). Its letter must move into the Day Care's mail
+record byte for byte, slot 0 must free, the Rattata in care must hold nothing and the Zubat must
+keep its letter. After 120 real steps a paid withdrawal must return it holding the Orange Mail,
+linked to a party mailbox slot with the same letter, with the Day Care record clear and exactly two
+letters left. `DayCareRefusalPc`: Route 117's lady picks from the storage screen. Her first check
+counts only the party, so one party Pokemon and one boxed gets "you have just one", as in
+pokeemerald-expansion's script. Her second check counts the PC too, so two healthy party Pokemon
+and the boxed one open the picker, and the boxed Pikachu must be taken with its box slot emptied and
+the party unchanged. With the second party Pokemon fainted and the PC empty, the healthy one must be
+refused ("what will you battle with?"). Measured **17/17** for each mail case and **12/12** for the
+refusals on `ee860dcc43`; no defect found.
+
+### `RecallFullPcEggs.lua`
+
+Stress pass 15, lane `leftovers`. Hoenn remembers team A (five Pokemon and an Egg); in the hub the
+player carries Y (two Eggs, a Mail holder and three Pokemon) with A boxed and every other PC slot
+full. `keep_preview` and `recall_preview` read the gate's previews through real talk and menus and B
+out at the confirmation; `exact` recalls A, withdrawing six and depositing six into the full PC, and
+checks order, Eggs, the Mail moving to the PC mailbox byte for byte, no Pokemon lost or doubled and
+every Pokemon decrypting; `short` releases one of A and checks the "will not fit" refusal, then a
+keep-current crossing with the PC still full. About 16 seconds.
+**The bug it found (#1086):** both previews printed an Egg's real species under its EGG name
+(`1. EGG` / `Togepi`). **30/32** on the integration ROM `ee860dcc43` (MD5
+`7020C5BE4EE68E1BEC6482CA63331419`).
+
+### `BagAfterTmMenu.lua`
+
+Stress pass 15, lane `leftovers`. What the player does after the TM/HM pocket's action menu
+(USE / CANCEL since #1078), which BagActionMenuReach does not reach. In Petalburg City the field Bag
+opens on the TM pocket, the TM's menu opens and closes, Right twice reaches Key Items and REGISTER
+puts the Mach Bike on SELECT; SELECT must mount and dismount, and after a second TM menu SELECT must
+still mount. In a wild battle BAG must open on the TM pocket the field Bag was left on, the TM's menu
+must be the one-row CANCEL menu, and the Potion's menu (`BATTLE_USE CANCEL`, drawn as Use / Cancel)
+must heal the hurt lead, spend one Potion and return to the battle. **42/42** on `65c395b9dc` plus
+the two fixes; no defect found.

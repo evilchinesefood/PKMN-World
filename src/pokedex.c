@@ -4633,24 +4633,22 @@ u16 GetHoennPokedexCount(u8 caseID)
     return count;
 }
 
+// A Kanto dex number is not a National dex number here. The Kanto dex is the hand-ordered
+// FOREACH_SPECIES_IN_KANTO_DEX_ORDER list, and with the expansion's cross-generation evolutions
+// on it holds species whose National numbers run past its own length: Espeon, Steelix, Blissey.
+// So map through the table, the way GetHoennPokedexCount above does. KantoToNationalOrder
+// returns NATIONAL_DEX_NONE for the one unused slot the table's length leaves at the end.
 u16 GetKantoPokedexCount(u8 caseID)
 {
     u16 count = 0;
     u16 i;
 
-    for (i = 0; i < KANTO_DEX_COUNT - 1; i++)
+    for (i = 0; i < KANTO_DEX_COUNT; i++)
     {
-        switch (caseID)
-        {
-        case FLAG_GET_SEEN:
-            if (GetSetPokedexFlag(i + 1, FLAG_GET_SEEN))
-                count++;
-            break;
-        case FLAG_GET_CAUGHT:
-            if (GetSetPokedexFlag(i + 1, FLAG_GET_CAUGHT))
-                count++;
-            break;
-        }
+        enum NationalDexOrder nationalNum = KantoToNationalOrder(i + 1);
+
+        if (nationalNum != NATIONAL_DEX_NONE && GetSetPokedexFlag(nationalNum, caseID))
+            count++;
     }
     return count;
 }

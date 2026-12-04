@@ -451,3 +451,4 @@ PokedexJohtoRegionDex	lua/PokedexJohtoRegionDex.lua	fresh	0	required
 BattleKoEdgeStress	lua/BattleKoEdgeStress.lua	fresh	0	required
 BattleHealSacrificeStress	lua/BattleHealSacrificeStress.lua	fresh	0	required
 EarlyLeagueGates	lua/EarlyLeagueGates.lua	fresh	0	required
+PokedexSearchStress	lua/PokedexSearchStress.lua	fresh	0	required

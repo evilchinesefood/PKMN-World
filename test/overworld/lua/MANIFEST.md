@@ -217,6 +217,7 @@ is clean; keep it that way.
 | [`MomSavingsStress.lua`](#momsavingsstresslua) | fresh new game | Mom's savings account in New Bark Town driven with real input: the one-time offer, refusals with an empty wallet or account, the amount picker's limits, deposits and withdrawals, both 999,999 caps, the saving switch, the share of real trainer winnings, and a seeded mash. |
 | [`PokedexRegionCursor.lua`](#pokedexregioncursorlua) | fresh new game | The numerical Pokedex list collapses unseen runs to one row each, and the list opens on a real row after the player changes region in REGION DEX mode. |
 | [`PokedexJohtoRegionDex.lua`](#pokedexjohtoregiondexlua) | fresh new game | REGION DEX mode lists the region the player stands in: the Gen 2 natives in Johto, Kanto's dex in Pallet Town, Hoenn's in Oldale Town. |
+| [`PokedexSearchStress.lua`](#pokedexsearchstresslua) | fresh new game | The Pokedex search played in all three regions with and without the National Dex: every first-letter group, every body colour, one and two types, all six sort orders, an empty dex, one result, none, the result pages, the row the list comes back to, and seeded mashes. It also reads the list page's SEEN/CAUGHT figures off their digit sprites and compares them with the list beside them. |
 | [`RoamerArrivalCue.lua`](#roamerarrivalcuelua) | fresh new game | Entei and Raikou roam freely while the player crosses the Route 30 / Route 31 seam and a house door about 180 times: the "?" and cry fire exactly on the loads that leave a beast on the player's route, and never after a Continue beside Petalburg City. |
 | [`RidingMusicOption.lua`](#ridingmusicoptionlua) | fresh new game | The Ride Music option switched on the real Options screen while biking and surfing, from the Start menu and from the main menu before Continue, and Fallarbor Town's night track across nightfall, daybreak, a route seam, a door and a Continue. |
 | [`RoamerColdContinue.lua`](#roamercoldcontinuelua) | fresh new game | Entei and Raikou after six cold Continues in Petalburg City (map 0/0): both are already on a Johto route before any map change, and the pond beside the save spot gives only its own wild Pokemon. |
@@ -6584,3 +6585,66 @@ suite **135/135** on the fixed ROM. The three league gates, the three fly maps a
 leg found nothing. Knob: `PW_EARLYFLIGHT_ONLY=<letter>` runs one segment (`A` Hoenn league, `B`
 Kanto league, `C` Johto reception gate, `D`/`E`/`F` the Johto, Hoenn and Kanto fly maps, `G` the
 Sky Charm keeper).
+
+### `PokedexSearchStress.lua`
+
+Stress pass 14b on the Pokedex's SEARCH, which pass 14 left unplayed after fixing the REGION DEX
+list (#1068). `DoPokedexSearch` calls the same `CreatePokedexList` and then filters it by first
+letter, body colour and one or two types under any of the six sort orders, so every region and
+dex-mode path through the builder is reachable a second time, from a different screen, with a
+different count readout beside it.
+
+Everything is real input. SELECT opens the search menu; the top bar, each parameter row, each
+scrolling option list and OK are driven by D-pad and A, and the task that owns the input
+(`Task_HandleSearchTopBarInput` / `MenuInput` / `ParameterInput` / `SearchCompleteWaitForInput` /
+`HandleSearchResultsInput`, added to `GenLuaSymbols.py`) is read out of `gTasks` before any key is
+pressed, so a screen that did not open is a failure and not a blind press. Setup only warps, grants
+the dex and writes seen/caught flags. Option lists are floored with Ups (option 0 is a hard stop)
+and stepped down, so no scenario depends on where the previous one left a cursor.
+
+No expected species list is hardcoded. The checks are invariants the game's own data has to
+satisfy, so a renamed, re-typed or re-coloured species cannot make the suite lie:
+
+- the nine first-letter groups PARTITION the searchable list, since every species name starts with
+  a letter A-Z: disjoint, and their union and their counts add up to the unfiltered search;
+- the ten body colours partition it the same way;
+- LIGHTEST is the exact reverse of HEAVIEST and SMALLEST the exact reverse of TALLEST (one builder
+  walks `gPokedexOrder_Weight` / `_Height` forwards and the other backwards through the same
+  filter), HEAVIEST and TALLEST hold the same species, NUMERICAL and A TO Z hold the same species
+  as each other, and the four weight and height orders hold only caught ones, proved with one
+  species left seen-but-not-caught;
+- a two-type search is inside each of its one-type searches, the two type slots are symmetric, a
+  type in the right slot alone searches that one type, the same type twice returns a strict subset
+  of that type, FIRE + WATER returns nothing, and the eighteen one-type searches cover exactly the
+  caught rows of the unfiltered list;
+- every result is a member of the dex being searched, and no row anywhere carries dex number 0, a
+  number past `NATIONAL_DEX_COUNT`, a repeat, an unseen row or species 0;
+- the count readout stops at the list's `0xFFFF` terminator, and the count the search reported at
+  SEARCH COMPLETED is the count the results page shows.
+
+Scenarios (`PW_DSS_ONLY=<name>`): `partition` and `orders` in Cherrygrove City; `types` in Pallet
+Town; `readout`; `national` in Oldale Town (a NATIONAL search has to reach outside the Hoenn dex,
+and REGION DEX in the same place has to shrink back to it); `nonat` with the grant revoked (the
+MODE row is off the movement map, OK sits one row higher, and a Down past OK must still run the
+search); `one` with exactly one species registered (searches that must return one row, searches
+that must return none, and that row's info, area, size, evolution and forms pages opened and backed
+out of); `empty` with nothing seen; `scroll` (the main list's row survives a search, the results
+row survives a page trip, and the list comes back the whole region dex on the row it was left on);
+`mash` (seeded A/B/START/SELECT/L/R/D-pad over the search screen, the SEARCHING text and the
+results page build, three passes, `PW_DSS_SEED=<n>`).
+
+`readout` is the one that found a bug. The Kanto dex is not National 1-151: it is the hand-ordered
+`FOREACH_SPECIES_IN_KANTO_DEX_ORDER` list, 188 species with the expansion's cross-generation
+evolutions on, whose National numbers run past its own length. `GetKantoPokedexCount` passed the
+regional number straight to `GetSetPokedexFlag`, so the list page in Pallet Town counted 31 Johto
+natives as Kanto and never counted Espeon, Steelix, Blissey and 28 others. The scenario registers
+Chikorita, Bayleef, Meganium and Blissey, switches each region to REGION DEX through the SHIFT
+page, counts the seen and caught rows of the built list, and reads the panel's figures back off
+their digit sprites (`PrintDexReadoutRow` draws each as four sprites whose anim number is the
+digit, at x 212/218/224/230 and y 38/52/66, leading zeros made invisible). Kanto shows one row,
+`131 Blissey`, under `KANTO SEEN 3 / CAUGHT 3`; with every Gen 1-3 species registered it shows 170
+rows under `SEEN 188`. Johto and Hoenn agree exactly on the same flags, which is what makes the
+check non-vacuous. **456/460** on the unfixed tree (only the four Kanto checks), **460/460** fixed,
+about 58 seconds. Refs #1071.
+
+Knobs: `PW_DSS_ONLY=<name>`, `PW_DSS_SEED=<n>` (default 1). Needs `PW_MAX_FRAMES=900000`.

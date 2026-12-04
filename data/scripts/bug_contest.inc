@@ -6,10 +6,20 @@ BugContest_EventScript_WhiteOut::
 	goto BugContest_EventScript_End
 	end
 
+@ CB2_EndBugContestBattle runs this once the battle that used the last contest ball is over, as
+@ the attendant's rules promise ("If you run out of SAFARI BALLS, you're done.") and as Crystal does.
+BugContest_EventScript_OutOfBalls::
+	lockall
+	playse SE_DING_DONG
+	msgbox BugContest_Text_ContestIsOver, MSGBOX_DEFAULT
+	goto BugContest_EventScript_Concluded
+	end
+
 BugContest_EventScript_TimesUp::
 	lockall
 	playse SE_DING_DONG
 	msgbox BugContest_Text_TimesUp, MSGBOX_DEFAULT
+BugContest_EventScript_Concluded:
 	closemessage
 	waitse
 	getpartysize
@@ -169,8 +179,8 @@ BugContest_Text_Judging1::
 	.string "you've caught.\p"
 	.string "………………\n"
 	.string "………………\p"
-	.string "We have chosen the winners! Are\n"
-	.string "ready for this?$"
+	.string "We have chosen the winners!\n"
+	.string "Are you ready for this?$"
 
 BugContest_Text_WrongChoiceMon:
 	.string "Please pick the POKéMON you would\n"
@@ -183,6 +193,9 @@ BugContest_Text_DidntCatch:
 
 BugContest_Text_TimesUp:
 	.string "Ding-dong! Time's up!$"
+
+BugContest_Text_ContestIsOver:
+	.string "Ding-dong! The contest is over!$"
 
 BugContest_Text_WhiteOut:
 	.string "{PLAYER} is out of useable POKéMON.\n"
@@ -203,7 +216,7 @@ BugContest_Text_First3:
 	.string "{STR_VAR_1}!$"
 
 BugContest_Text_Second1:
-	.string "Placing second is the COOLTRAINER\n"
+	.string "Placing third is the COOLTRAINER\n"
 	.string "BELINDA, who caught a wriggling\l"
 	.string "BUTTERFREE!$"
 BugContest_Text_Second2:

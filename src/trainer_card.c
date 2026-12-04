@@ -898,8 +898,9 @@ static void SetDataFromTrainerCard(void)
     if (sData->trainerCard.battleTowerWins || sData->trainerCard.battleTowerStraightWins)
         sData->hasBattleTowerWins++;
 
-    // Region merge: open on the current region's badge page (link cards keep the Hoenn page).
-    sData->badgePage = sData->isLink ? CardPageForRegion(REGION_HOENN) : CardPageForRegion(GetCurrentRegion());
+    // Region merge: open on the campaign's badge page (link cards keep the Hoenn page). The hub and
+    // the Frontier are Hoenn maps, so the map's region would open a Kanto or Johto player on Hoenn.
+    sData->badgePage = sData->isLink ? CardPageForRegion(REGION_HOENN) : CardPageForRegion(GetActiveRegion());
     ReadBadgesForPage(sData->badgePage);
 }
 

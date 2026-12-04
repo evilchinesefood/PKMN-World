@@ -260,6 +260,7 @@ is clean; keep it that way.
 | [`ResetTransitStress.lua`](#resettransitstresslua) | fresh new game | Save then soft reset inside a transition, under a seeded button mash: Escape Rope, Dig, Teleport, a door warp, a stair warp, a wild battle's opening, and each of the hub attendants' crossings to Kanto, Johto and Hoenn; the post-league save in all three regions; a reset at three points of the Johto and Kanto Hall of Fame, holding the chord through the induction's own save; a whiteout's respawn; and the Johto league badge gate across a reset. |
 | [`LeagueLossRetry.lua`](#leaguelossretrylua) | fresh new game | Losing the real champion battle in each region: where the whiteout lands, the heal, the money charged against the region's own badges, the Elite Four reset, the first member having to be refought, and a champion rematch won through to the Hall of Fame. |
 | [`WhiteoutAdvice.lua`](#whiteoutadvicelua) | fresh new game | The nurse's post-whiteout advice follows the region the player is in: the beginner POTIONS line appears only before that region's first gym, read out of `gStringVar4` in Hoenn, Kanto and Johto. |
+| [`EarlyLeagueGates.lua`](#earlyleaguegateslua) | fresh new game | A player handed a flier and HM moves but no badges is driven at all three league frontiers, over all three fly maps and up to the hub's Sky Charm counter: every gate refuses in-world, the fly maps list only visited towns of their own region, and the charm follows the Fly badge. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -4194,8 +4195,8 @@ build change re-rolls it. `PW_CHAOS_ONLY`, `PW_CHAOS_BASE`, `PW_CHAOS_HOPS`, `PW
 one) are documented in the file. The whole battery needs `--env PW_MAX_FRAMES=900000`.
 ### `JohtoBadgeFieldMoves.lua`
 
-Johto's field moves unlocked on Hoenn's badge order: Cut at the Zephyr Badge, Flash at Hive, Rock
-Smash at Plain, Strength at Fog and Fly at Mineral. Falkner and Sage Li say the ZEPHYRBADGE lets
+Johto's field moves on Johto's own badge order: Flash and Rock Smash at the Zephyr Badge, Cut at
+Hive, Strength at Plain, Surf at Fog and Fly at Storm. Falkner and Sage Li say the ZEPHYRBADGE lets
 FLASH work, Bugsy and the Ilex charcoal master say CUT needs Azalea's badge, Whitney's gym guide
 says the PLAINBADGE unlocks STRENGTH, and Chuck's wife says FLY needs Cianwood's badge; pokemonHnS
 gates the same way and also allows ROCK SMASH from the ZEPHYRBADGE. `sFieldMoveBadges`
@@ -6551,3 +6552,35 @@ redrawing the box fails exactly the four comparisons that read the box and nothi
 box readings are not vacuous. Knobs: `PW_HSS_SEED=<n>` (default 1) reseeds the sweep,
 `PW_HSS_ONLY=<scenario>` filters (`wishplayer`, `wishfoe`, `nowish`, `hpedge`, `splitmash`,
 `dblwish`, `dbledge`).
+
+### `EarlyLeagueGates.lua`
+
+Early flight toward each region's Pokemon League. A Mew that knows FLY, SURF, WATERFALL and
+STRENGTH is handed to a player with no badges and no story flags, and every frontier is then
+driven by real input rather than read out of the scripts. Hoenn's `EverGrandeCity_PokemonLeague_1F`
+is pushed from below and from both sides: the two guards hold the only approach tiles to the Hall 5
+doors, both of the script's own `PlayerMoveToFrontFrom` side branches are played, each refusal must
+leave the player on a walkable tile with `FLAG_ENTERED_ELITE_FOUR` still clear, and with eight
+badges the same talk steps the guards aside and the door warps through. Kanto's Indigo Plateau
+Pokemon Center is the same gate built from `ON_TRANSITION` plus `setobjectxyperm`, so the lobby is
+saved and soft reset and the guard must still be on the door tile after Continue, which
+`ON_TRANSITION` alone would not guarantee; the eighth Kanto badge and a re-entry open Lorelei's
+door. Johto's `ReceptionGate` is a coord trigger instead of a guard, so the trigger tile is stepped
+on three times over and each step must refuse, push the player back and leave `VAR_ROUTE27_STATE`
+at 1, and the pocket beside it must dead-end; eight badges with fewer than eight Kimono Girls still
+refuses with the Kimono line, and both together latch state 2 and open the corridor to Victory
+Road. The three fly maps are then rastered cell by cell with the cursor, reading `mapSecId` and
+`mapSecType` out of the live `RegionMap`: no map section of another region may appear, a city may
+read `CITY_CANFLY` only when its own VISITED flag is set, A on a `CANTFLY` city must not fly, and a
+city visited for real must become flyable and fly. Last, the hub's Sky Charm keeper is walked up to
+and talked to with four, five and six Johto badges, with HM02 added through the real `additem`
+command and the fly map opened from the party menu first, so the counter is asked only after the
+player has been seen to fly. **One defect:** the keeper's give-gate asked for Johto badge index 5
+while Fly unlocks at index 4, so a Johto player who had just earned the Storm Badge, been handed
+HM02 by Chuck's wife and flown could still be told "the wild flyers won't heed you yet". Fixed by
+reading `sFieldMoveBadges` through `HasFieldMoveBadge` instead of restating its indices in
+`src/region_switch.c` (Refs #1072). **Discrimination:** segment G unfixed 17/19, fixed 19/19; full
+suite **135/135** on the fixed ROM. The three league gates, the three fly maps and the save-reset
+leg found nothing. Knob: `PW_EARLYFLIGHT_ONLY=<letter>` runs one segment (`A` Hoenn league, `B`
+Kanto league, `C` Johto reception gate, `D`/`E`/`F` the Johto, Hoenn and Kanto fly maps, `G` the
+Sky Charm keeper).

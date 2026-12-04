@@ -469,3 +469,7 @@ BirchRatingNoMythicals	lua/BirchRatingNoMythicals.lua	fresh	0	required
 OakRatingKantoComplete	lua/OakRatingKantoComplete.lua	fresh	0	required
 RegionTransitChaos	lua/RegionTransitChaos.lua	fresh	0	required
 OldSavePass14	lua/OldSavePass14.lua	fresh	0	required
+DayCareRegionsStress	lua/DayCareRegionsStress.lua	fresh	0	required
+NameRaterRegions	lua/NameRaterRegions.lua	fresh	0	required
+DecorShopStress	lua/DecorShopStress.lua	fresh	0	required
+SecretBaseDecorFlow	lua/SecretBaseDecorFlow.lua	fresh	0	required

@@ -273,6 +273,10 @@ is clean; keep it that way.
 | [`OakRatingKantoComplete.lua`](#oakratingkantocompletelua) | fresh new game | Prof. Oak rates a complete Kanto Pokedex, with or without Mew, as entirely complete, and one species short as not. |
 | [`RegionTransitChaos.lua`](#regiontransitchaoslua) | fresh new game | Soft resets and power cuts inside FLY in all three regions, the Magnet Train, the S.S. Aqua and the hub attendants, with a full party, a full Items pocket and the wallet at an edge, continue with nothing lost and the crossing still works. |
 | [`OldSavePass14.lua`](#oldsavepass14lua) | `fixtures/v15_p14_hoenn_feebas.srm`, `fixtures/v15_p14_johto_fly.srm`, `fixtures/v15_p14_kanto_dex.srm` (loaded by the suite) | Saves made on the ROM before stress pass 14 continue where they were saved, and pass 14's Prism Scale, Johto REGION DEX, Sky Charm keeper and Kanto PokeNav zoom fixes reach them. |
+| [`DayCareRegionsStress.lua`](#daycareregionsstresslua) | fresh new game | Day Care and breeding at Route 117, Four Island, Route 34 and Route 5 with real input: deposits through each picker, the man's verdict and Egg spot, Egg moves, a Flame Body hatch met in the right place, full-party and 0-money refusals, levels and a move learned in care; a boxed Ditto with another trainer's Charmander, and a pair with no shared Egg group. |
+| [`NameRaterRegions.lua`](#nameraterregionslua) | fresh new game | The Slateport, Goldenrod and Lavender Name Raters: NO, backing out of the picker, an Egg, another trainer's Pokemon, NO to a new name, an unchanged and an emptied name, a twelve-letter name typed on the keyboard, a second visit, and (Slateport) a Pokemon in a PC box. |
+| [`DecorShopStress.lua`](#decorshopstresslua) | fresh new game | Lilycove 5F's doll clerk and Fortree's desk clerk one dollar short, at the exact price and with that decoration category's PC space full. |
+| [`SecretBaseDecorFlow.lua`](#secretbasedecorflowlua) | fresh new game | Decorating the Route 118 red cave base as Brendan, then as May: place a desk, TOSS refused while in use, a soft reset at a chair's "place it here?" prompt after a save, then PUT AWAY. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -7101,3 +7105,63 @@ walked to and talked to, hands over the SKY CHARM at the Storm Badge (#1072); th
 on Pallet Town shows no city picture and no Hoenn key sprites (#1067); the field is walkable after
 each. On the pre-pass-14 ROM itself the suite gets 32/39 (all seven fix checks fail), so each check
 tells the fix apart. `PW_OLD14_CASE=<text>` runs matching fixtures.
+
+### `DayCareRegionsStress.lua`
+
+Stress pass 15, lane `life`: Day Care and breeding in every region, which no suite drove end to end.
+One case plays five scenarios in turn. **Route 117, Four Island and Route 34:** a
+female and a male Pikachu (the male knows FAKE OUT, a Pichu Egg move) go in through the lady's own
+picker (the storage screen at Route 117, the party menu elsewhere), with a Flame Body Slugma and a
+Rattata left in the party and $0. In care the female must learn FAKE OUT (Gen 8 transfer); the man
+must name both and give a verdict; real steps must produce an Egg; the lady must send the player to
+her husband, who must stand on his Egg spot. With six in the party the Egg is refused and kept; with
+room it joins as a Pichu Egg that knows FAKE OUT with Pichu's 10 cycles, and it hatches from real
+steps through the hatch scene in under half the cycles into a level 1 Pichu met in that Day Care's
+section. A second Egg turned down twice is kept by the man; withdrawal with $0 and with six in the
+party is refused; a paid withdrawal returns both, the female levelled with ELECTRO BALL learned at
+12. **Route 5:** the single-slot Day Care's deposit, level report, refusals and a fee equal to
+the one quoted. **Pairs (Route 117):** a Ditto in a PC box, deposited through the storage
+picker, with a female Charmander from another trainer: the box slot empties, the man says they "seem
+to get along", the Egg is a Charmander, and the Ditto comes back with its stats rebuilt; then that
+Charmander with a male Pikachu (no shared Egg group): "prefer to play with other" Pokemon and no Egg
+in 1100 steps. Party, money and decorations are set by script or RAM; every talk, answer, picker
+choice, step and hatch is real input. Measured **112/112** on `6b56e26b4d` (116 s, inside the default
+frame budget); no defect found. `--env PW_DC_REGION=<route117|fourisland|route34|route5|pairs>` runs one
+scenario.
+
+### `NameRaterRegions.lua`
+
+Stress pass 15, lane `life`: the Name Raters of all three regions. Slateport's uses the storage
+picker (it reaches the PC boxes); Goldenrod's and Lavender's use the party menu. At each: NO to the
+first question, YES then backing out of the picker, an Egg (`giveegg`), a Pokemon whose trainer ID
+is re-keyed to someone else's, YES then NO to a new name, OK on the empty naming screen (a nickname
+screen opens empty, so the name is kept and the rater says it "looks no different"), fourteen
+Backspaces then OK, and twelve A presses on W. The first letter flips the keyboard to lower case, so
+the name is `Wwwwwwwwwwww`, two of its letters stored in substruct 0; it must read back from RAM
+with a valid checksum, be spoken back, and be quoted on a second visit. Slateport also renames a
+Pokemon in box 1 through the storage picker. Goldenrod offers to rename another trainer's Pokemon
+(pokemonHnS comments out the OT check); Slateport and Lavender praise its name and leave it alone.
+Measured **73/73** on `6b56e26b4d`; no defect found. `--env PW_NR_REGION=<slateport|goldenrod|lavender>`
+runs one rater.
+
+### `DecorShopStress.lua`
+
+Stress pass 15, lane `life`: buying decorations, which no suite did with money. Lilycove Department
+Store 5F's doll clerk ("You wanted PICHU DOLL?") and Fortree's desk clerk ("SMALL DESK, is it?"),
+each with real input through BUY, the list and YES: $2,999 is refused with "You don't have enough
+money." and nothing charged or sent; $3,000 buys the first item into the PC and leaves $0; with the
+category's PC space full (40 dolls, 10 desks) the clerk says "The space for ... is full." and charges
+nothing. Control and a walkable map after each. Measured **18/18** on `6b56e26b4d`; no defect found.
+`--env PW_DS_SHOP=<lilycove|fortree>` runs one shop.
+
+### `SecretBaseDecorFlow.lua`
+
+Stress pass 15, lane `life`: decorating past a single placement. In the Route 118 red cave base a
+SMALL DESK is placed and drawn; TOSS on it must refuse ("This decoration is in use") and keep it
+drawn and owned. After a save, a SMALL CHAIR is taken to its "Place it here?" prompt and the console
+is soft reset there: on Continue the player must be on the saved tile with control, the desk drawn,
+the chair's tile the layout's own and both still in the PC. PUT AWAY must return the desk ("The
+decoration was returned to the PC."), restore the layout's tile and keep it owned, and a second PUT
+AWAY must say there are no decorations in use. Brendan plays it, then the gender is switched, the
+game saved and soft reset, and May plays it again (her placement prompt is shot). Measured **48/48**
+on `6b56e26b4d`; no defect found.

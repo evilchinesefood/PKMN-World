@@ -284,6 +284,12 @@ WANT = [
     # PokeRiderFlyFrees.lua checks the TOWN MAP's handler is freed after an R-to-Fly.
     "sFieldRegionMapHandler",
     "Task_CallYesOrNoCallback", "Task_HandleYesNoInput", "Task_HandleMultichoiceInput",
+    # SecretBaseMidFlow.lua / SecretBaseDeskLoad.lua tell the decoration menus and the placing and
+    # putting-away cursor apart by their task funcs.
+    "HandleDecorationActionsMenuInput", "HandleDecorationCategoriesMenuInput",
+    "HandleDecorationItemsMenuInput", "Task_SelectLocation",
+    # NamingKeyboardStress.lua reads the naming screen's buffer, page and state.
+    "sNamingScreen", "Task_NamingScreen",
     # InputSpamStress confirms Dig's "Escape from here?" before its mash.
     "Task_HandleFieldMoveExitAreaYesNoInput",
     "Task_HandleDaycareLevelMenuInput",

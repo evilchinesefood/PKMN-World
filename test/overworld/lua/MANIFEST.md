@@ -265,6 +265,7 @@ is clean; keep it that way.
 | [`EarlyLeagueGates.lua`](#earlyleaguegateslua) | fresh new game | A player handed a flier and HM moves but no badges is driven at all three league frontiers, over all three fly maps and up to the hub's Sky Charm counter: every gate refuses in-world, the fly maps list only visited towns of their own region, and the charm follows the Fly badge. |
 | [`HoennHofResetSweep.lua`](#hoennhofresetsweeplua-manual) | fresh new game | Manual. Soft resets and power cuts swept across the whole Hall of Fame sequence: a real champion win, the post-battle scene, the walk in, every frame offset of the induction's own save (each slot sector and both Hall of Fame sectors), the record displays, the warp home, two inductions back to back, the PC's HALL OF FAME viewer, and the same write swept in Kanto and Johto. |
 | [`BirchRatingRegions.lua`](#birchratingregionslua) | fresh new game | Prof. Birch's Match Call rating of a complete Hoenn Pokedex says it is complete when he is called from Hoenn, Johto and Kanto alike. |
+| [`OakRatingKantoComplete.lua`](#oakratingkantocompletelua) | fresh new game | Prof. Oak rates a complete Kanto Pokedex, with or without Mew, as entirely complete, and one species short as not. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -6832,3 +6833,17 @@ caught except Mew, Celebi, Jirachi and Deoxys. Opening the PokeNav, the Match Ca
 are real input in Oldale Town, Cherrygrove City and Pallet Town. **Oracle:** each call says "Your
 POKeDEX is complete!" and the three Hoenn ratings match (the nationwide line after the rating follows
 the National Dex flag and is left out of the comparison).
+
+### `OakRatingKantoComplete.lua`
+
+Stress pass 15. `GetProfOaksRatingMessageByCount` (`src/birch_pc.c`) takes Mew off the Kanto caught
+count and called the dex complete at `KANTO_DEX_COUNT - 1`. In FRLG `KANTO_DEX_COUNT` was the dex's
+151 entries; here it is `KANTO_DEX_MEW + 1`, one more than the 188 entries, so the count without Mew
+(187 at most) never reached the bar and a full Kanto dex got "I have nothing left to say! You're the
+POKeMON PROFESSOR now!" with the ordinary jingle instead of "Your POKeDEX is entirely complete!".
+Setup: a party, Oak back in his lab (`FLAG_HIDE_OAK_IN_HIS_LAB` clear), the lab scene at 6 (he rates
+the dex on talk) and the caught flags. Walking up to Oak and talking through the rating at Instant
+text is real input. **Oracle:** `VAR_RESULT` after `GetProfOaksRatingMessage` (nothing later in the
+script writes it while the National Dex is off) is TRUE with every Kanto species but Mew (count 187)
+and with Mew too (188), and FALSE one species short (186), the control. The STR_VAR_2 count and
+screenshots of every page are logged.

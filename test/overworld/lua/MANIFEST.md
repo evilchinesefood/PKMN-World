@@ -6874,3 +6874,18 @@ as Hoenn, so Johto (100 rows from #152) and Kanto (185 rows from #1) both got Ho
 **Trap.** The attendant's question is a `yesnobox`, which runs `Task_HandleYesNoInput`, not
 `Task_CallYesOrNoCallback`, and at the default text speed a fixed count of A presses runs out
 before the box appears. The suite sets Instant text and waits for the task.
+
+### `BirchRatingRegions.lua`
+
+Prof. Birch's Match Call rating of the Hoenn Pokedex must not depend on where the player calls
+from. Setup gives the PokeNav with Match Call and Birch's contact, and marks every species seen and
+caught except Jirachi and Deoxys, which the rating does not ask for: a complete Hoenn dex. Opening
+the PokeNav, the Match Call list and each call are real input, and the call text is read from
+`gStringVar4`. Oldale (Hoenn) is the control; Cherrygrove (Johto) and Pallet (Kanto) must give the
+same text.
+
+Found #1082 on `6b56e26b4d` (ROM MD5 `7CF4CBF3FC83080BE353547CBDBB166D`), **17/19**:
+`GetPokedexRatingText` takes the mythicals out through `RegionalToNationalOrder`, which followed
+the map's region, so from Johto and Kanto it removed Celebi or Mew instead of Jirachi and Deoxys
+and Birch said "You're very close" about the dex he calls complete in Hoenn. Johto read the Hoenn
+order by accident until stress pass 14 (#1068).

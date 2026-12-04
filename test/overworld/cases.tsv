@@ -475,3 +475,7 @@ DecorShopStress	lua/DecorShopStress.lua	fresh	0	required
 SecretBaseDecorFlow	lua/SecretBaseDecorFlow.lua	fresh	0	required
 HubCampaignRegion	lua/HubCampaignRegionText.lua	fresh	0	required
 HubMapSection	lua/HubMapSection.lua	fresh	0	required
+FishingWaterKinds	lua/FishingWaterKinds.lua	fresh	0	required
+FishingFeebasRoute119	lua/FishingFeebasRoute119.lua	fresh	0	required
+FishingChainStress	lua/FishingChainStress.lua	fresh	0	required
+BugContestTimeLastBall	lua/BugContestTimeLastBall.lua	fresh	0	required

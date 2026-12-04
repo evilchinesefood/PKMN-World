@@ -1527,6 +1527,12 @@ enum KantoDexOrder
 #define KANTO_DEX_COUNT (KANTO_DEX_MEW + 1)
 #define HOENN_DEX_COUNT (HOENN_DEX_DEOXYS + 1)
 
+// Johto's regional dex in this merged game is the Gen 2 native block, national CHIKORITA..CELEBI.
+// It is NOT JOHTO_DEX_COUNT above (the GSC dex, which also carries the 151 Kanto natives): the
+// Pokedex's own JOHTO SEEN/CAUGHT readout counts exactly this span (GetRegionDexCount in
+// src/pokedex_plus_hgss.c), so the REGION DEX list has to use the same one.
+#define JOHTO_REGIONAL_DEX_COUNT (NATIONAL_DEX_CELEBI - NATIONAL_DEX_CHIKORITA + 1)
+
 #define REGIONAL_DEX_COUNT (IS_FRLG ? KANTO_DEX_COUNT : HOENN_DEX_COUNT)
 
 #define DECAGRAMS_IN_POUND             453592

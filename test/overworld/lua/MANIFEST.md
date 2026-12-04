@@ -216,6 +216,7 @@ is clean; keep it that way.
 | [`VoltorbFlipStress.lua`](#voltorbflipstresslua) | fresh new game | Goldenrod's Voltorb Flip table played with real input: no Coin Case, a Voltorb on the first flip, clears, cash-outs, memo marks, the coin cap, the climb to Lv. 8 and back, B on the frame after a deciding flip, and seeded mashes. |
 | [`MomSavingsStress.lua`](#momsavingsstresslua) | fresh new game | Mom's savings account in New Bark Town driven with real input: the one-time offer, refusals with an empty wallet or account, the amount picker's limits, deposits and withdrawals, both 999,999 caps, the saving switch, the share of real trainer winnings, and a seeded mash. |
 | [`PokedexRegionCursor.lua`](#pokedexregioncursorlua) | fresh new game | The numerical Pokedex list collapses unseen runs to one row each, and the list opens on a real row after the player changes region in REGION DEX mode. |
+| [`PokedexJohtoRegionDex.lua`](#pokedexjohtoregiondexlua) | fresh new game | REGION DEX mode lists the region the player stands in: the Gen 2 natives in Johto, Kanto's dex in Pallet Town, Hoenn's in Oldale Town. |
 | [`RoamerArrivalCue.lua`](#roamerarrivalcuelua) | fresh new game | Entei and Raikou roam freely while the player crosses the Route 30 / Route 31 seam and a house door about 180 times: the "?" and cry fire exactly on the loads that leave a beast on the player's route, and never after a Continue beside Petalburg City. |
 | [`RidingMusicOption.lua`](#ridingmusicoptionlua) | fresh new game | The Ride Music option switched on the real Options screen while biking and surfing, from the Start menu and from the main menu before Continue, and Fallarbor Town's night track across nightfall, daybreak, a route seam, a door and a Continue. |
 | [`RoamerColdContinue.lua`](#roamercoldcontinuelua) | fresh new game | Entei and Raikou after six cold Continues in Petalburg City (map 0/0): both are already on a Johto route before any map change, and the pond beside the save spot gives only its own wild Pokemon. |
@@ -254,6 +255,11 @@ is clean; keep it that way.
 | [`OldSaveNewWalls.lua`](#oldsavenewwallslua) | eight saves from the parent ROM (loaded by the suite) | A save made before #870 on a cell that is a wall on this ROM (the Goldenrod Game Corner's Voltorb Flip table, TwoIsland, both Safari Zones, Johto Route 23), resumed by Continue: the player stands on an open tile and walks out along a path the live map grid allows. |
 | [`DunsparceTunnelVein.lua`](#dunsparcetunnelveinlua) | fresh new game | The gold vein in the dug-out Dunsparce Tunnel read from both open sides before and after the Nugget behind its boulder is found, after a revisit and after a save, soft reset and Continue; without the National Pokedex the vein's cell is solid rock. |
 | [`RelearnerCategorySwitch.lua`](#relearnercategoryswitchlua) | fresh new game | Select switching categories in the summary's Move Relearner: the cycle skips an empty TM category, a switch from the bottom row, teaching a TM and a Tutor move then switching, B on and after the Select frame, the forget-move screen, and a seeded mash at Instant text. |
+| [`TownMapScreenStress.lua`](#townmapscreenstresslua) | fresh new game | The TOWN MAP key item's screen in the Hub, Hoenn, Johto, Kanto and the Sevii Islands: the right region map, every one of the 28x15 cells swept for a map section from another region, all four corners, the title window per region, a button mash and the heap. |
+| [`PokenavCityZoomKey.lua`](#pokenavcityzoomkeylua) | fresh new game | The zoomed PokeNav map's city panel in Hoenn, Johto, Kanto and Sevii: the animated city-map key may only be on screen when a city picture is actually drawn behind it. |
+| [`ResetTransitStress.lua`](#resettransitstresslua) | fresh new game | Save then soft reset inside a transition, under a seeded button mash: Escape Rope, Dig, Teleport, a door warp, a stair warp, a wild battle's opening, and each of the hub attendants' crossings to Kanto, Johto and Hoenn; the post-league save in all three regions; a reset at three points of the Johto and Kanto Hall of Fame, holding the chord through the induction's own save; a whiteout's respawn; and the Johto league badge gate across a reset. |
+| [`LeagueLossRetry.lua`](#leaguelossretrylua) | fresh new game | Losing the real champion battle in each region: where the whiteout lands, the heal, the money charged against the region's own badges, the Elite Four reset, the first member having to be refought, and a champion rematch won through to the Hall of Fame. |
+| [`WhiteoutAdvice.lua`](#whiteoutadvicelua) | fresh new game | The nurse's post-whiteout advice follows the region the player is in: the beginner POTIONS line appears only before that region's first gym, read out of `gStringVar4` in Hoenn, Kanto and Johto. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -1720,6 +1726,19 @@ field), aboard the S.S. Anne and the S.S. Aqua, and the Hub Pass fired from Sele
 walled tile, so that case checks state and control, not a step. `PW_CONT_ONLY=<text>` runs the
 matching cases. Measured clean on its first runs; no defect found.
 
+Stress pass 14 adds five saves made on this ROM, the control for the pass 13 reload work: a save
+whose object table already matches the ROM must take none of it, so Continue keeps the tile and
+every object keeps the position the save holds. Each case warps in, steps off the door tile, lets
+the map's wanderers leave their templates, reads `SavedMapPredatesAppendedObjects()`'s own two
+conditions out of the saved templates (an empty slot inside the ROM's object count, or a saved
+sprite that differs from the ROM template's) and asserts neither holds, saves and continues. After
+Continue nothing may stand on the player's tile and the avatar's low five bits must be what they
+were. The maps are the ones pass 13 touched or that write templates at run time: the Goldenrod Game
+Corner, the Radio Tower lobby, the Battle Tower lobby, Mossdeep Gym, and Route 31 with the Mach Bike
+registered to Select and ridden (warp 0 there is the Dark Cave door, so the step off goes along the
+route, and the step is checked to have stayed on the map). The whole suite runs **140/140**; no
+defect found.
+
 ### `InputSpamStress.lua` transition scenarios
 
 Added to the mash battery: the real Fly map with every Hoenn town visited (no B, so the mash
@@ -1810,6 +1829,16 @@ Button Mode to L=A, where L is A on the command menu (the opener's L picked FIGH
 set Button Mode to Normal before the battle and put the player's mode back after it, and the
 opener's A presses skip a frame where the command menu is already up. **108/108** at base 20261203
 with Fast text and as the girl, and at the default base (opened 4 and 6, 12 and 6, 9 and 8).
+
+Two transitions the battery had never mashed (stress pass 14, scenario names prefixed `p14_`).
+`p14_sky charm flight mash` registers the Sky Charm to Select in Petalburg, waits for
+`sFlightActive`, then mashes every button including Select for 2,400 frames in overworld free
+flight and forces a landing, checking `sFlightActive` is back to zero with control on the field: a
+mashed Select mid-flight must not leave the player airborne or on an unlandable tile.
+`p14_world transit departure mash` walks the real Hub departure tile and mashes A, B, Start, Select
+and the D-pad through the crossing, checking the party survives and control returns. Run them alone
+with `PW_SPAM_ONLY=p14_`. No defect found: **9/9** on `fee167dd`.
+
 ### `OakPokeBallsFullPocket.lua`
 
 Oak's five POKé BALLS when the 16-slot POKé BALLS pocket is full. A player who starts Kanto after
@@ -3517,8 +3546,10 @@ The marts that stocked evolution items must not sell one that evolves nothing ob
 families are stripped, so 37 evolution items (Dusk Stone, Electirizer, Oval Stone, the Galarica and
 Sweet items and more) evolve no species the player can own, yet Celadon Dept. Store 4F, Lilycove
 Dept. Store 2F, the Mahogany shop and the Hub Battle Depot sold them. `ValidateDeadEvoItems.py`
-derives the dead list from the species table and fails on a mart that sells one; this suite reads the
-stock the game shows. For each mart it stands at the clerk's counter, presses A until the shop opens
+derives the dead list from the species table and fails on a mart that sells one, and since stress
+pass 14 also fails when a *live* evolution item cannot be used from the Bag (the Prism Scale, sold in
+all three regions, kept `EVO_HELD_ITEM_FIELD_FUNC` and so printed Dad's advice instead of making
+Milotic); this suite reads the stock the game shows. For each mart it stands at the clerk's counter, presses A until the shop opens
 and reads `sMartInfo`'s item list (Mahogany needs `VAR_MAHOGANY_TOWN_STATE` 14, which the Rocket
 hideout leaves). **Oracle:** no dead item is for sale, while the Fire Stone, the Linking Cord and,
 where it was sold, the Razor Claw (kept for its held critical-hit boost) still are.
@@ -3707,6 +3738,15 @@ counter, then stands with control. The field's periodic time check (`Task_RunTim
 red until the counter or the terminal was used or the room was re-entered: **38/40** unfixed
 (`lamp=used prize=0 drawn=false`), **40/40** fixed (Refs #1057).
 
+Stress pass 14 adds the three ways past the #1057 fix, whose `RefreshMapForNewDay` only runs while
+the player stands in this lobby. `otherroom` draws, leaves for the hub, lets the clock pass midnight
+there and comes back: the map's own `ON_LOAD` script must put the lamp green on entry. `continue`
+draws, winds the clock past midnight and saves before the field's periodic check sees it, then soft
+resets: `CB2_ContinueSavedGame` runs `DoTimeBasedEvents()` before `InitMapFromSavedGame()`, so the
+saved map view's red lamp must be overwritten by `ON_LOAD` on the continued field. `prizeday` wins a
+prize into a full Items pocket and then lets the day turn over in the lobby: the held prize outranks
+the reopened draw, so the refresh must leave the lamp gold, not green. **67/67**; no defect found.
+
 ### `LotteryCountersPerRegion.lua`
 
 The Goldenrod Radio Tower lottery reused Lilycove's `FLAG_DAILY_PICKED_LOTO_TICKET` and its held-prize
@@ -3732,12 +3772,15 @@ unfixed 6/10 (landed on both lock tiles and walked into Cinnabar Gym and Viridia
 The trade evolutions that need a held item must work from the Bag. Link trade is compiled out and
 the stores sell the Metal Coat, King's Rock, Dragon Scale, Up-Grade and both Deep Sea items to be
 used like stones, but `I_USE_EVO_HELD_ITEMS_FROM_BAG` left them on `ItemUseOutOfBattle_CannotUse`.
-Eight cases (Scyther and Onix with a Metal Coat, Seadra, Porygon, Slowpoke and Poliwhirl, Clamperl
-with each Deep Sea item) give the base species through the debug Give menu and one item, then open
-the Bag, pick Use and the party slot and drive the evolution with A; Kadabra with a Linking Cord is
-the control. Each must arm an evolution-stone use, evolve into its trade evolution and spend the
-item. Measured **13/45** on the unfixed ROM (Use printed Dad's advice; only the control evolved)
-and **45/45** fixed. `--env PW_EVO_ONLY=<text>` runs matching cases.
+Nine cases (Scyther and Onix with a Metal Coat, Seadra, Porygon, Slowpoke and Poliwhirl, Clamperl
+with each Deep Sea item, Feebas with a Prism Scale) give the base species through the debug Give
+menu and one item, then open the Bag, pick Use and the party slot and drive the evolution with A;
+Kadabra with a Linking Cord is the control. Each must arm an evolution-stone use, evolve into its
+trade evolution and spend the item. Measured **13/45** on the ROM before the first fix (Use printed
+Dad's advice; only the control evolved) and **45/45** after it. The Feebas row was added in stress
+pass 14: the Prism Scale alone had kept `EVO_HELD_ITEM_FIELD_FUNC`, so Feebas still could not become
+Milotic from the Bag. **47/50** on `2bf503afeb`, **50/50** fixed. `--env PW_EVO_ONLY=<text>` runs
+matching cases.
 ### `SageLiAfterHoennFlash.lua`
 
 HM Flash is one item in the shared Bag, so `FLAG_RECEIVED_HM_FLASH` is one per world (Granite Cave in
@@ -5634,6 +5677,23 @@ numbers read 650/650 and the percentage 100% for 68 frames before the faint (Ref
 the parent ROM, **156/156** with the fix. The foe's instant drops (Memento, Explosion) are `BattleComboStress.lua`'s.
 Knobs: `PW_BUI_SEED=<n>`, `PW_BUI_ONLY=hpsync`.
 
+### `BattleSelfKoStress.lua`
+
+Stress pass 14, the seventh part of `BattleUiStress.lua` (`PW_BUI_PART = 7`, scenario `hpsync2`): the
+self-KO and simultaneous-faint paths the pass 13 fixes for #1055 and #1060 did not reach. The opposing
+HP percentage is on and every case records the bar, the numbers and the percentage of each watched box
+on every frame of the turn, then asserts the box was seen at 0 HP and never showed the pre-turn bar or
+the pre-turn numbers or percentage while the Pokemon was at 0. Cases: recoil (Double-Edge, Brave Bird
+and Head Smash from the player, Double-Edge from the foe), Life Orb from both sides, Rocky Helmet and
+Rough Skin taking the foe's attacker down, Aftermath with both sides fainting on one hit, the foe's
+Destiny Bond claiming the player's Pokemon (the foe strikes first with Quick Attack, because using a
+move ends the bond), Perish Song counting both sides out, Memento and Explosion by a wild foe in a
+double battle (both of the player's boxes watched), and Final Gambit against a Ghost, against Protect
+and against a Substitute, where the user still drains to 0 and the target's box does not move. Each
+case starts on a free field and ends its battle with a move the foe is not immune to. **101/101** on
+this tree; no defect found.
+Knobs: `PW_BUI_SEED=<n>` mash seed, `PW_BUI_ONLY=hpsync2`.
+
 ### `BattleItemBossStress.lua`
 
 The second part of `BattleUiStress.lua`: it sets `PW_BUI_PART = 2` and runs the same file, because the
@@ -6295,3 +6355,199 @@ A B pressed within about six frames of a switch is dropped while the new list bu
 relearner's own lag, not a lost input. No defect found: **83/83** on `f58a0f59`.
 `PW_RCS_SEED=<n>` reseeds the mash (default 9431), `PW_RCS_FRAMES=<n>` sets its length.
 
+### `TownMapScreenStress.lua`
+
+Stress pass 14 on the wall-mounted Town Map, `src/field_region_map.c`, which no suite had opened:
+`RegionMapAnywhereStress` plays the Story, Fly and PokeNav maps only. The TOWN MAP is given from the
+debug menu and registered from the Bag with real input, then opened at five stops (the Region Hub,
+a Hoenn town, Goldenrod, Pallet and One Island) with Select or, failing that, through the Bag's Key
+Items pocket; `EventScript_RegionMap`'s "took a closer look at the {REGION} region map" line is
+answered on the way in. Each stop checks the region map type drawn (`struct RegionMap.mapType`),
+sweeps the cursor serpentine over all 420 cells and reads the MAPSEC the screen reports at each,
+checks the cursor stops at all four corners, hashes the title window's tiles out of VRAM so Hoenn,
+Johto and Kanto must draw three different words, mashes 300 frames of every button that does not
+close the screen, closes with B, and checks the field comes back settled with the heap unchanged;
+a second round mashes A and B through both fades. **Discrimination:** on `2bf503afeb` the Johto
+sweep reports `(6,5) id=208 TRAINER HILL`, a Hoenn landmark on the Johto map, and the suite scores
+**61/62**; with the layout cell cleared it is **62/62**.
+
+### `PokenavCityZoomKey.lua`
+
+Stress pass 14 on the PokeNav/PokeGear map's zoomed city panel. `src/data/region_map/city_map_entries.h`
+holds city pictures for the sixteen Hoenn towns and cities only, so in Johto, Kanto and the Sevii
+Islands `DrawCityMap` finds no entry and returns before it has drawn or cleared anything, while the
+three animated key sprites that name the picture's coloured squares (POKeMON CENTER, MART, GYM) are
+switched on regardless. The suite opens the PokeNav from the Start menu with real input at four
+stops, zooms with A (polling `struct RegionMap.zoomed` rather than trusting a frame count), and at
+each of a flyable city, a route and the city again reads two things out of the machine: whether
+BG1's 10x10 panel rect holds a tile from the city-zoom art (its tiles sit below the panel's blank
+tile; the Hoenn control asserts the panel does read as drawn, so the oracle cannot go stale), and
+whether the key sprites are visible. The key must be on screen exactly when a picture is.
+**Discrimination:** **11/17** on `2bf503afeb` (Johto, Kanto and Sevii show the key over an empty
+panel), **17/17** fixed.
+
+### `ResetTransitStress.lua`
+
+Soft reset (A+B+Start+Select) and save at the moments a player is least likely to be left alone in:
+inside a transition, during the endgame, and after a whiteout. Every case saves from the Start
+menu's graphical wheel first, arms the transition with real input, mashes a seeded stream of A, B,
+Start, Select, L, R and the D-pad through it (never the reset chord itself), holds the chord until
+the game actually leaves what it was doing, then continues the file and compares the map, tile,
+party bytes, count, money, saved region and whiteout point against the snapshot taken before the
+save, waits for control and walks a step. Each case also asserts that the reset landed *inside* the
+transition, so none of them can pass by resetting on an ordinary field.
+
+Transitions: an Escape Rope out of Granite Cave, Dig from the party menu, Teleport, a Pokemon Center
+door warp, the stairs in the player's own house, the opening of a wild battle forced by a zeroed
+`sOWESpawnCountdown`, and each of the three World Transit attendants' crossings to Kanto, Johto and
+Hoenn, boarded through the attendant's own YES.
+
+Endgame: the post-league save and reset in all three regions, which checks the Continue warp
+`GameClear()` writes per region (New Bark Town for Johto, the player's own house otherwise) and that
+the league state survives it; and a reset at 2, 40 and 400 frames into the Johto and Kanto Hall of
+Fame, where the induction is saving the game itself and the chord has to be held through
+`gSoftResetDisabled`. Continue must then load either the save made before the induction or the
+post-league respawn, never a half-written file. A whiteout's respawn is saved and reset the same
+way, and the Johto Reception Gate's badge check is played with all eight Johto badges cleared,
+before and after a save and reset, because the gate's coord trigger at (11,14) is the only thing
+between a badgeless player and Victory Road: column 11 is the single path north through the gate's
+collision, and the script that arms the trigger is also the one that spawns the Black Belts plugging
+the side exits to Route 28 and Route 26 North.
+
+No defect found: **204/204** on `2bf503af`, holding across seeds 141414, 20261203 and 777.
+`PW_RESET_SEED=<n>` reseeds the mash (default 141414), `PW_RESET_ONLY=<substring>` runs one case.
+### `LeagueLossRetry.lua`
+
+Stress pass 14: losing to each champion, then going back through the Elite Four. Each region is
+armed one step short of its champion (Hoenn `VAR_ELITE_4_STATE` 4 with the four member flags, Kanto
+`VAR_MAP_SCENE_POKEMON_LEAGUE` 4 with Lorelei through Lance, Johto `VAR_LEAGUE_STATE` 5), all eight
+of that region's badges set, the party cut to one level-5 Magikarp, the wallet at 300,000 and Money
+Loss at 1x. The player then walks the plateau Pokemon Center so its `setrespawn` is the live one,
+enters the champion's room and loses the real battle the real trigger starts. Checks per region:
+the whiteout lands in that region's plateau Center with control (Hoenn 16/10, Kanto 47/0, Johto
+99/4), every party slot is back to full HP, the charge is exactly `sWhiteOutBadgeMoney[8] * 5` and
+the message prints that same figure, the Elite Four progress is back to zero (Hoenn state 0 and no
+member flags, Kanto scene 0 and no member flags, Johto `VAR_LEAGUE_STATE` 1), the champion flag is
+still unset, and the field is walkable. It then re-approaches the first member's room and proves a
+real trainer battle starts again, so the run has to be replayed rather than resumed. Last, one
+champion rematch is played to a win and through the Hall of Fame; the Hall of Fame saves and soft
+resets, so that leg runs once at the end rather than inside the per-region loop.
+
+Two harness notes. `gBattlersCount`, `gBattleTypeFlags` and `gBattleOutcome` all keep the previous
+battle's values while the player walks around, and a warp drops the overworld callback too, so
+neither "battlers > 0" nor "not in the overworld" shows that a battle started; the suite waits for
+`BattleMainCB2` to be the main callback. And the driver sets Battle Style SET (`optionsU16` bit 9):
+under the default Shift the champion asks "is about to send out X. Will you switch?" between every
+Pokemon, and a pure-A driver answers YES and strands in the party screen. The rematch also holds
+each opponent at 1 HP and tops the player up, so the win does not depend on the mash. No defect
+found: **67/67** on `fee167dd`.
+
+### `WhiteoutAdvice.lua`
+
+Stress pass 14. Emerald's whiteout heal ends with one of two messages: the beginner version, which
+tells the player to buy POTIONS at the POKeMON MART, and the short version, which does not. Which
+one plays is keyed on the FIRST GYM OF THE REGION THE PLAYER IS IN: pokeemerald asks about
+`FLAG_DEFEATED_RUSTBORO_GYM` and pokefirered about `FLAG_DEFEATED_BROCK`, and this game keeps both,
+dispatching on `GetCurrentRegion()` in `FieldCB_ReturnToFieldNoScriptCheckMusic`'s whiteout arm.
+Johto had no script of its own and fell through to Hoenn's, so a Johto-only player was told to go
+buy POTIONS at every whiteout right through the Elite Four, and a Hoenn veteran taking their first
+steps out of New Bark was given the veteran's short message instead.
+
+Seven cases, each warping to a region Pokemon Center so its `ON_TRANSITION` `setrespawn` is live,
+clearing all three first-gym flags and setting at most one, losing a debug battle, and reading
+every distinct page the nurse prints out of `gStringVar4` while the real heal script runs
+(`ShowFieldMessage` expands a field msgbox into `gStringVar4` before printing it, so the page can be
+read whole even at Instant text). Hoenn before and after Roxanne and Kanto before and after Brock
+are the controls. The two Johto cases are the bug: after Falkner the beginner line was still given,
+and after Roxanne alone it was withheld. The fix adds `EventScript_AfterWhiteOutHeal_Johto`, keyed
+on `FLAG_DEFEATED_VIOLET_GYM`, and a `REGION_JOHTO` arm beside the existing `REGION_KANTO` one.
+Measured **43/43** fixed and **41/43** before, on `fee167dd` and `ae69ce45`.
+`PW_WA_ONLY=<text>` runs only matching cases.
+
+### `PokedexJohtoRegionDex.lua`
+
+Stress pass 14 on the Pokedex's REGION DEX mode in all three regions. Setup gives the Pokedex, the
+National Dex and every Gen 1-3 species seen and caught; the warp, the Start menu, SELECT, the search
+menu's SHIFT page, the MODE choice and OK are real input, and each region resets the stored mode to
+NATIONAL through the game's own `EnableNationalPokedex` first so the single Up on the MODE list
+always lands on REGION DEX. The built list is then read out of `sPokedexView`. Cherrygrove City:
+the list runs CHIKORITA to CELEBI, exactly the 100 Gen 2 natives the JOHTO SEEN/CAUGHT panel beside
+it counts, and holds no TREECKO. Pallet Town control: BULBASAUR to MEW. Oldale Town control: opens
+on TREECKO, no CHIKORITA and no BULBASAUR. A fourth pass goes back to Cherrygrove through the ORDER
+list as well, so REGION DEX is read in A TO Z order too: the same 100 natives, starting on AIPOM,
+which proves the fix lands in the membership of the list and not in one builder's numeric path.
+Found #1068: in Johto the list was the whole HOENN dex ("001 TREECKO" under a "JOHTO SEEN 100"
+panel), because `NationalToRegionalOrder` and `RegionalToNationalOrder` branched only on Kanto.
+**33/41** before the fix (the eight Johto checks, numeric and alphabetical), **41/41** after. The
+two builds were `8b8fe4281e7a37487cd84ea94d19a716` and `544cab439e5378e7711cd3d7b3f22f93`; those
+MD5s are only reproducible alongside the tree that made them, because `PW_VERSION` stamps
+`git describe --tags --always --dirty` into the ROM, so every commit and every dirty working tree
+gives a different ROM.
+
+### `BattleKoEdgeStress.lua`
+
+Stress pass 14, the eighth part of `BattleUiStress.lua` (`PW_BUI_PART = 8`, same file and helpers):
+knockouts with no damage step of their own, the two moves that stand on an exact HP threshold, and
+Roxanne's line for the player's last Pokémon played after five different ways for the Pokémon before
+it to go down. The opposing HP percentage is on for the battle scenarios. No defect found; it is
+coverage over what pass 13's `hpsync` and `bosssub` left unplayed.
+
+`koedge` (wild single, a level 100 Blissey against a Snorlax): the player's own Destiny Bond, set and
+cashed in on one turn, takes a full-HP foe down with no damage step, and every frame its box is up at
+0 HP must show neither the bar nor the percentage it had; Endeavor from either side sets the target's
+HP to the user's and both boxes must match what a Battle Status round trip redraws; Counter and Mirror
+Coat knock the foe out with twice the damage they took, measured on one turn and cashed on the next
+against four fifths of it. Belly Drum needs more than half its HP and Substitute more than a quarter:
+on the threshold itself both fail, say so, and leave the HP, the bar and the HP numbers untouched; one
+point above it both work, leave the user on 1 HP, and Substitute puts the doll up. The message naming
+a two-word move is shot while it is on screen, because a substituted name carries a non-breaking space
+(`CHAR_NBSP`, `src/battle_message.c`) that has to draw as an ordinary space.
+
+`kodouble` plays the player's own Memento and Explosion in the tag battle beside Steven, with Start
+pressed so both opposing percentages are up: four boxes, two of them the doubles layout, and every one
+still standing must read its real HP after the turn. The player's reserve is taken off the board before
+the Explosion so the battle ends on it.
+
+`kodraw` sends both sides down on the same move: Explosion, Self-Destruct, and Double-Edge recoil with
+both on 1 HP, in a wild single the player enters with one Pokémon. Each is a draw (`gBattleOutcome == 3`),
+both boxes must drain, and the field may never come back with a party that cannot battle. `kodraw boss`
+does the same to Roxanne's last Pokémon: a draw counts as a defeat, so the leader may not be marked
+beaten and the gym may not be marked cleared.
+
+`slide8` plays Roxanne's "Your last Pokémon?" line (#985) after the Pokémon before it went down five
+ways: her attack, her attack into the player's Rough Skin, the player's own Double-Edge recoil, poison
+at the end of the turn, and the player's own Life Orb. The line must show once, her Pokémon's sprite tiles must be the same after her picture
+slid through them (#1056), and `gBattleScripting.battler`, which the restore reads, must be the foe
+that slid in. Roxanne is still the only trainer in the three regions with any slide line at all
+(`sTrainerSlides`, `src/trainer_slide.c`), so there is no second trainer to play.
+Knobs: `PW_BUI_SEED=<n>`, `PW_BUI_ONLY=<text>` (`koedge`, `kodouble`, `kodraw`, `slide8`).
+
+### `BattleHealSacrificeStress.lua`
+
+Stress pass 14 on the four moves that pay HP to help somebody else, played by the player and by the
+foe. The player has level 100 Blissey, Chansey and Gengar, the trainer is `GRUNT_AQUA_HIDEOUT_2`
+(Zubat and Carvanha, no items) and the wild foes are Gengar and Snorlax, with the opposing HP
+percentage on. Scenarios: `wishplayer` damages, badly poisons and spends a PP on the Pokemon that
+will come back in, all by real play, switches it out and throws the Pokemon beside it away with
+Healing Wish or Lunar Dance, so a wish that heals nothing cannot pass; the replacement must come
+back on full HP with no status, Lunar Dance must give the PP back and Healing Wish must not, and
+the box must match a Battle Status redraw. `wishfoe` plays both wishes from the opposing trainer,
+whose bench Pokemon is hurt and poisoned, and reads the opposing percentage back to full.
+`nowish` is the move with nobody to heal: the user's last Pokemon, a bench that has already
+fainted, and a wild foe with no party, where the move has to fail and the user has to live with
+its HP and its PP spent. `hpedge` lands Curse and Pain Split from both sides on exactly 1 HP, on
+exactly 0 HP, on no change at all and on a heal up from 1. `splitmash` is a seeded sweep of eight
+Pain Splits from alternating sides, each from a fresh pair of HP values, which must land on the
+exact average and stop at the healed side's own maximum. `dblwish` plays both wishes in a double
+against two trainers and `dbledge` plays Curse (one Ghost left on 1 HP, one on 0 HP and replaced)
+and Pain Split there. Every turn is read frame by frame: while the user is at 0 HP no frame may
+show the full bar, the full HP numbers or the old percentage, the stale-box family of Refs #1055
+and Refs #1060. In a double the BW healthbox draws the player's HP numbers and the opposing
+percentage only once Start turns them on, and turning them on takes the player's bar away, so the
+doubles scenarios play one case in each display mode and an undrawn channel is recorded as absent
+instead of being read. No defect found: **336/336** on `2bf503af` (ROM MD5
+`ae69ce45e119ceef5c80b3d4b3b2129d`), 83,962 frames. A control that moves the real HP without
+redrawing the box fails exactly the four comparisons that read the box and nothing else, so the
+box readings are not vacuous. Knobs: `PW_HSS_SEED=<n>` (default 1) reseeds the sweep,
+`PW_HSS_ONLY=<scenario>` filters (`wishplayer`, `wishfoe`, `nowish`, `hpedge`, `splitmash`,
+`dblwish`, `dbledge`).

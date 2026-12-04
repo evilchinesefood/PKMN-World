@@ -26,7 +26,8 @@ local here = (debug.getinfo(1, "S").source:sub(2)):match("^(.*[/\\])") or ""
 package.path = here .. "?.lua;" .. package.path
 local S = require("symbols")
 local PART = rawget(_G, "PW_BUI_PART") or 1
-local F = require("lib").new(S, PART == 6 and "BattleHpSyncStress" or PART == 5 and "HeldItemIconStress"
+local F = require("lib").new(S, PART == 8 and "BattleKoEdgeStress" or PART == 7 and "BattleSelfKoStress"
+  or PART == 6 and "BattleHpSyncStress" or PART == 5 and "HeldItemIconStress"
   or PART == 4 and "BattleComboStress" or PART == 3 and "BattleStatusFacts" or PART == 2 and "BattleItemBossStress"
   or "BattleUiStress")
 
@@ -2684,6 +2685,694 @@ local function sceneHpSync()
   flag(FLAG_QOL_FOE_HP_PERCENT, false)
 end
 
+-- ---------------------------------------------------------------- stress pass 14: the rest of the self-KO paths
+-- #1055 made the controller redraw every side's HP text when a bar empties in one step, and #1060
+-- drained Final Gambit's user through the passive update. Their neighbours are the other ways a
+-- Pokemon's HP reaches 0 with no damage step on it: recoil, Life Orb, the target's Rocky Helmet,
+-- Rough Skin and Aftermath, Perish Song, Destiny Bond on the foe's side, and the two instant drops in
+-- a double battle. Each box must drain, and a battler the move leaves alive must not read a drained
+-- box (Final Gambit into a Ghost, into Protect, and from behind the user's own Substitute).
+function sceneHpSync2()
+  local MV4 = { FINAL_GAMBIT = 515, DOUBLE_EDGE = 38, BRAVE_BIRD = 413, HEAD_SMASH = 457 }
+  local IT4 = { LIFE_ORB = 479, ROCKY_HELMET = 496 }
+  local AB4 = { ROUGH_SKIN = 24, AFTERMATH = 106 }
+
+  -- Sets a battler's HP in the battle and in its party slot, then redraws both boxes through Battle Status.
+  local function setHp(b, value, tag)
+    F.w16(mon(b) + BP.hp, value)
+    local slot = F.r16(S.gBattlerPartyIndexes + 2 * b)
+    F.w16(S.gParties + ((b % 2 == 0 and 0 or 6) + slot) * S.Pokemon.size + S.Pokemon.hp, value)
+    if not openInfo(tag) then return false end
+    return closeInfo(tag)
+  end
+
+  local function sideName(b) return (b % 2 == 0 and "player" or "foe") .. (b > 1 and " right" or "") end
+
+  -- setMove writes slot 0 only and the AI then picks among the other three, so a foe that must use
+  -- one move needs every slot.
+  local function forceMoves(b, moveId)
+    for s = 0, 3 do F.w16(mon(b) + BP.moves + 2 * s, moveId); F.w8(mon(b) + BP.pp + s, 30) end
+  end
+  -- endWild() ends a battle with Swift, which a Ghost is immune to. Same shape, with the move named.
+  local function endWildWith(tag, moveId)
+    for n = 1, 20 do
+      if not (inBattle() and anyActionReady()) then break end
+      for b = 1, F.r8(S.gBattlersCount) - 1, 2 do if hp(b) > 1 then F.w16(mon(b) + BP.hp, 1) end end
+      pacifyFoes(MOVE_SPLASH)
+      for b = 0, F.r8(S.gBattlersCount) - 1, 2 do forceMoves(b, moveId); setItem(b, 0) end
+      turnKey = "A"; playTurn(nil, 5000); turnKey = nil
+      F.L(string.format("  %s end turn %d: %s", tag, n, turnText():sub(1, 160)))
+    end
+    return waitControl(8000)
+  end
+  -- A case that sets up on top of a battle another case left open proves nothing (pass 13, #1064).
+  local function freeField(tag)
+    if F.ow() then return true end
+    F.L("  " .. tag .. ": the field was not free, cb2=" .. string.format("%08X", F.cb2()))
+    F.check(tag .. ": starts on a free field", false)
+    return false
+  end
+
+  -- Watches the named boxes every frame of a turn: what they read, and whether they still read what they
+  -- read before the move once the battler is at 0 HP.
+  local function watchBoxes(list)
+    local ref, st = {}, {}
+    for _, b in ipairs(list) do
+      ref[b] = { bar = barSum(b), hud = hudSum(b), hp = hp(b) }
+      st[b] = { zero = 0, oldBar = 0, oldHud = 0, last = nil }
+    end
+    return st, ref, function()
+      if not inBattle() then return end
+      for _, b in ipairs(list) do
+        -- The faint blanks the box's tiles before it hides it, so a blank box is not a reading.
+        if boxUp(b) and barSum(b) ~= 0 and hudSum(b) ~= 0 then
+          local s = st[b]
+          s.last = { hp = hp(b), bar = barSum(b), hud = hudSum(b) }
+          if s.last.hp == 0 then
+            s.zero = s.zero + 1
+            if s.last.bar == ref[b].bar then s.oldBar = s.oldBar + 1 end
+            if s.last.hud == ref[b].hud then s.oldHud = s.oldHud + 1 end
+          end
+        end
+      end
+    end
+  end
+
+  local function reportBoxes(tag, list, st, ref)
+    for _, b in ipairs(list) do
+      local s, who = st[b], sideName(b)
+      F.L(string.format("  %s [%s b%d]: hp %d -> %s, bar %08X -> %s, zeroFrames=%d oldBar=%d oldHud=%d", tag,
+        who, b, ref[b].hp, s.last and tostring(s.last.hp) or "-", ref[b].bar,
+        s.last and string.format("%08X", s.last.bar) or "-", s.zero, s.oldBar, s.oldHud))
+      F.check(tag .. ": " .. who .. "'s box showed 0 HP before the faint", s.zero > 0, "zeroFrames=" .. s.zero)
+      F.check(tag .. ": " .. who .. " never keeps its old bar at 0 HP", s.oldBar == 0, s.oldBar .. " frames")
+      F.check(tag .. ": " .. who .. " never keeps its old " .. (b % 2 == 0 and "numbers" or "percentage")
+        .. " at 0 HP", s.oldHud == 0, s.oldHud .. " frames")
+    end
+  end
+
+  -- side: whose move it is. watch: the boxes to read. userHp/foeHp2: HP set before the move.
+  local HPSYNC2_CASES = {
+    { name = "player double_edge recoil", side = 0, move = MV4.DOUBLE_EDGE, hp0 = 10, watch = { 0 } },
+    { name = "player brave_bird recoil", side = 0, move = MV4.BRAVE_BIRD, hp0 = 10, watch = { 0 } },
+    { name = "player head_smash recoil", side = 0, move = MV4.HEAD_SMASH, hp0 = 10, watch = { 0 } },
+    { name = "foe double_edge recoil", side = 1, move = MV4.DOUBLE_EDGE, hp1 = 10, foeLevel = 100, watch = { 1 } },
+    { name = "player life_orb", side = 0, move = MV.TACKLE, hp0 = 20, item0 = IT4.LIFE_ORB, watch = { 0 } },
+    { name = "foe life_orb", side = 1, move = MV.TACKLE, hp1 = 20, item1 = IT4.LIFE_ORB, foeLevel = 100, watch = { 1 } },
+    { name = "foe rocky_helmet", side = 1, move = MV.TACKLE, hp1 = 20, item0 = IT4.ROCKY_HELMET, foeLevel = 100, watch = { 1 } },
+    { name = "foe rough_skin", side = 1, move = MV.TACKLE, hp1 = 20, ability0 = AB4.ROUGH_SKIN, foeLevel = 100, watch = { 1 } },
+    { name = "aftermath both", side = 1, move = MV.TACKLE, hp0 = 1, hp1 = 40, ability0 = AB4.AFTERMATH,
+      foeLevel = 100, watch = { 0, 1 } },
+    -- The bond ends when its user moves again, so the foe needs the priority move to strike first.
+    { name = "foe destiny_bond victim", side = 1, move = MV.QUICK_ATTACK, bondFirst = true, watch = { 0, 1 } },
+  }
+
+  local function hpSync2Case(c)
+    local tag = "hpsync2 " .. c.name
+    if not freeField(tag) then return end
+    clearParty()
+    createMon(SPC.BLISSEY, 100, { MV.SPLASH, MV.TACKLE, MV.SWIFT, MV.PROTECT }, 0)
+    createMon(SPC.CHANSEY, 100, { MV.SPLASH, MV.TACKLE, MV.SWIFT, MV.PROTECT }, 0)
+    if not F.check(tag .. ": wild battle starts", startWild(SPC.SNORLAX, c.foeLevel or 30)) then return end
+    setItem(1, 0)
+    if c.item0 then setItem(0, c.item0) end
+    if c.item1 then setItem(1, c.item1) end
+    if c.ability0 then setAbility(0, c.ability0) end
+    pacifyFoes(c.side == 1 and c.move or MOVE_SPLASH)
+    if c.bondFirst then
+      -- The player's Pokemon bonds, the foe knocks it out, and the bond takes the foe with it.
+      setMove(0, MV.DESTINY_BOND); pacifyFoes(MOVE_SPLASH); playTurn()
+      pacifyFoes(c.move); setHp(0, 1, tag); setHp(1, 30, tag)
+    else
+      if c.hp0 then setHp(0, c.hp0, tag) end
+      if c.hp1 then setHp(1, c.hp1, tag) end
+    end
+    local st, ref, watch = watchBoxes(c.watch)
+    setMove(0, c.side == 0 and c.move or MOVE_SPLASH)
+    playTurn(watch, 5000)
+    F.L("  " .. tag .. ": " .. turnText():sub(1, 200))
+    reportBoxes(tag, c.watch, st, ref)
+    F.check(tag .. ": control returns", endWild(tag) and not F.reportCrash(tag))
+  end
+
+  -- Perish Song: both sides run out on the same turn and faint with no damage step at all.
+  local function hpSync2Perish()
+    local tag = "hpsync2 perish_song"
+    if not freeField(tag) then return end
+    clearParty()
+    createMon(SPC.BLISSEY, 100, { MV.PERISH_SONG, MV.SPLASH, MV.SWIFT, MV.PROTECT }, 0)
+    createMon(SPC.CHANSEY, 100, { MV.SPLASH, MV.TACKLE, MV.SWIFT, MV.PROTECT }, 0)
+    if not F.check(tag .. ": wild battle starts", startWild(SPC.SNORLAX, 30)) then return end
+    setItem(1, 0); pacifyFoes(MOVE_SPLASH)
+    setMove(0, MV.PERISH_SONG); playTurn()
+    setMove(0, MOVE_SPLASH)
+    for turn = 1, 2 do
+      if not (inBattle() and anyActionReady()) then break end
+      playTurn()
+      F.L(string.format("  %s turn %d: %s", tag, turn, turnText():sub(1, 160)))
+    end
+    if F.check(tag .. ": both sides are still up on the last count", inBattle() and anyActionReady()
+      and hp(0) > 0 and hp(1) > 0, string.format("hp %d/%d", hp(0), hp(1))) then
+      local st, ref, watch = watchBoxes({ 0, 1 })
+      playTurn(watch, 6000)
+      F.L("  " .. tag .. ": " .. turnText():sub(1, 200))
+      reportBoxes(tag, { 0, 1 }, st, ref)
+    end
+    F.check(tag .. ": control returns", waitControl(8000) and not F.reportCrash(tag))
+  end
+
+  -- Memento and Explosion empty the user's bar in one step. BattleComboStress plays them in a wild
+  -- single; in a double the other three boxes are up beside the one that drops.
+  local function hpSync2Doubles()
+    for _, c in ipairs({ { "memento", MV.MEMENTO }, { "explosion", MV.EXPLOSION } }) do
+      local tag = "hpsync2 double " .. c[1]
+      if not freeField(tag) then return end
+      clearParty()
+      createMon(SPC.BLISSEY, 100, { MV.SPLASH, MV.TACKLE, MV.SWIFT, MV.PROTECT }, 0)
+      createMon(SPC.CHANSEY, 100, { MV.SPLASH, MV.TACKLE, MV.SWIFT, MV.PROTECT }, 0)
+      createMon(SPC.SNORLAX, 100, { MV.SPLASH, MV.TACKLE, MV.SWIFT, MV.PROTECT }, 0)
+      if F.check(tag .. ": wild double starts", startWild(SPC.SNORLAX, 5, SPC.SNORLAX, 5)) then
+        setItem(1, 0); setItem(3, 0)
+        pacifyFoes(MOVE_SPLASH); forceMoves(1, c[2])
+        F.press("Start", 2); F.idle(30)
+        F.check(tag .. ": all four boxes read out", hpFlags() == "1111", hpFlags())
+        local st, ref, watch = watchBoxes({ 1 })
+        forceMoves(0, MOVE_SPLASH); forceMoves(2, MOVE_SPLASH)
+        -- Explosion can take both foes out and end the battle, after which gBattleMons is cleared,
+        -- so the player's pair is read on the last frame the battle was live.
+        local live = { hp(0), hp(2) }
+        playTurn(function(i)
+          watch(i)
+          -- The battle ends with gBattleMons zeroed while the callback is still the battle's, so a
+          -- reading only counts while the box still knows a maximum.
+          if inBattle() and maxHp(0) > 0 and maxHp(2) > 0 then live = { hp(0), hp(2) } end
+        end, 6000)
+        F.L("  " .. tag .. ": " .. turnText():sub(1, 200))
+        F.shot(tag:gsub(" ", "_"))
+        reportBoxes(tag, { 1 }, st, ref)
+        F.check(tag .. ": the player's pair is still alive", live[1] > 0 and live[2] > 0,
+          string.format("hp %d/%d", live[1], live[2]))
+        F.check(tag .. ": control returns", endWild(tag) and not F.reportCrash(tag))
+      end
+    end
+  end
+
+  -- Final Gambit when the move does not land. The user keeps its HP, so neither box may read the drain,
+  -- and both must agree with what a Battle Status round trip redraws from the real HP.
+  local GAMBIT_CASES = {
+    { name = "ghost", foe = SPC.GENGAR, live = true },
+    { name = "protect", foe = SPC.SNORLAX, foeMove = MV.PROTECT, live = true },
+    { name = "behind_substitute", foe = SPC.SNORLAX, sub = true, live = false },
+  }
+  local function hpSync2Gambit()
+    for _, c in ipairs(GAMBIT_CASES) do
+      local tag = "hpsync2 gambit " .. c.name
+      if not freeField(tag) then return end
+      clearParty()
+      createMon(SPC.BLISSEY, 100, { MV4.FINAL_GAMBIT, MV.SUBSTITUTE, MV.PSYCHIC, MV.PROTECT }, 0)
+      createMon(SPC.CHANSEY, 100, { MV.SPLASH, MV.TACKLE, MV.PSYCHIC, MV.PROTECT }, 0)
+      if F.check(tag .. ": wild battle starts", startWild(c.foe, 50)) then
+        setItem(1, 0); pacifyFoes(c.foeMove or MOVE_SPLASH)
+        if c.sub then
+          setMove(0, MV.SUBSTITUTE); playTurn()
+          F.check(tag .. ": the Substitute is up", battleText():find("SUBSTITUTE", 1, true) ~= nil
+            or hp(0) < maxHp(0), string.format("hp %d/%d", hp(0), maxHp(0)))
+        end
+        local before = hp(0)
+        local st, ref, watch = watchBoxes({ 0 })
+        setMove(0, MV4.FINAL_GAMBIT)
+        playTurn(watch, 6000)
+        F.L(string.format("  %s: hp %d -> %d, zeroFrames=%d oldBar=%d oldHud=%d | %s", tag, before, hp(0),
+          st[0].zero, st[0].oldBar, st[0].oldHud, turnText():sub(1, 180)))
+        F.shot(tag:gsub(" ", "_"))
+        if c.live then
+          F.check(tag .. ": Final Gambit left its user standing", hp(0) == before,
+            string.format("%d -> %d", before, hp(0)))
+          F.check(tag .. ": no frame drew the user at 0 HP", st[0].zero == 0, st[0].zero .. " frames")
+          local s1 = { barSum(0), hudSum(0), barSum(1), hudSum(1) }
+          if openInfo(tag) and closeInfo(tag) then
+            local s2 = { barSum(0), hudSum(0), barSum(1), hudSum(1) }
+            F.check(tag .. ": the player's bar matches its HP", s1[1] == s2[1])
+            F.check(tag .. ": the player's HP numbers match its HP", s1[2] == s2[2])
+            F.check(tag .. ": the foe's bar matches its HP", s1[3] == s2[3])
+            F.check(tag .. ": the foe's percentage matches its HP", s1[4] == s2[4])
+          else F.check(tag .. ": Battle Status round trip", false) end
+        else
+          reportBoxes(tag, { 0 }, st, ref)
+        end
+        -- A Ghost is immune to endWild()'s Swift, so this teardown names a move that reaches it.
+        F.check(tag .. ": control returns", endWildWith(tag, MV.PSYCHIC) and not F.reportCrash(tag))
+      end
+    end
+  end
+
+  local function runAll()
+    flag(FLAG_QOL_FOE_HP_PERCENT, true)
+    for _, c in ipairs(HPSYNC2_CASES) do hpSync2Case(c) end
+    hpSync2Perish()
+    hpSync2Doubles()
+    hpSync2Gambit()
+    flag(FLAG_QOL_FOE_HP_PERCENT, false)
+  end
+  runAll()
+end
+
+local P8 = {}
+-- ---------------------------------------------------------------- stress pass 14: knockout edges
+-- Knockouts that do not come from an ordinary damage step, and the two moves that sit on an exact
+-- HP threshold. Every case asserts the box agrees with the HP it is standing on: the bar, the
+-- player's HP numbers and the opposing percentage, read every frame and again through a Battle
+-- Status round trip, which rebuilds both boxes from the real HP.
+P8.MV3 = { ENDEAVOR = 283, COUNTER = 68, MIRROR_COAT = 243, DOUBLE_EDGE = 38, SELF_DESTRUCT = 120, TOXIC = 92 }
+P8.IT3 = { LIFE_ORB = 479 }
+P8.SWEEP4 = { MV.SPLASH, MV.TACKLE, MV.SWIFT, MV.PROTECT }
+
+-- Writes a battler's HP in the battle and in the party slot it came from, so a redraw reads the same
+-- number the box should already be showing.
+function P8.setBattlerHp(b, v)
+  F.w16(mon(b) + BP.hp, v)
+  local slot = F.r16(S.gBattlerPartyIndexes + 2 * b)
+  local base = (b % 2 == 0) and 0 or 6
+  F.w16(S.gParties + (base + slot) * S.Pokemon.size + S.Pokemon.hp, v)
+end
+function P8.redraw(tag) return openInfo(tag) and closeInfo(tag) end
+function P8.flagGet(n)
+  return F.r8(F.sb1() + S.SaveBlock1.flags + n // 8) & (1 << (n % 8)) ~= 0
+end
+-- Counts the frames a battler's box spent at 0 HP still showing the bar and the HP readout it had
+-- before the turn. The faint blanks the box's tiles before it hides it, so a blank box is no reading.
+function P8.hudWatcher(b)
+  local w = { zero = 0, fullBar = 0, fullHud = 0, bar0 = barSum(b), hud0 = hudSum(b), hp0 = hp(b) }
+  w.fn = function()
+    -- The faint blanks the box before it hides it, and in doubles with the numbers up the bar is
+    -- legitimately blank, so the readout alone says the box is drawn.
+    if inBattle() and boxUp(b) and hudSum(b) ~= 0 then
+      w.last = { hp = hp(b), bar = barSum(b), hud = hudSum(b) }
+      if hp(b) == 0 then
+        w.zero = w.zero + 1
+        -- A blank reading before the turn is no value to go stale.
+        if w.bar0 ~= 0 and w.last.bar == w.bar0 then w.fullBar = w.fullBar + 1 end
+        if w.hud0 ~= 0 and w.last.hud == w.hud0 then w.fullHud = w.fullHud + 1 end
+      end
+    end
+  end
+  return w
+end
+function P8.hudStr(b, w)
+  return string.format("hp %d -> %s, bar %08X -> %s, hud %08X -> %s, frames at 0 HP %d (full bar %d, full readout %d)",
+    w.hp0, w.last and tostring(w.last.hp) or "-", w.bar0, w.last and string.format("%08X", w.last.bar) or "-",
+    w.hud0, w.last and string.format("%08X", w.last.hud) or "-", w.zero, w.fullBar, w.fullHud)
+end
+function P8.checkDrained(tag, b, w)
+  F.L("  " .. tag .. ": " .. P8.hudStr(b, w))
+  local what = b % 2 == 1 and "percentage" or "HP numbers"
+  F.check(tag .. ": the box showed 0 HP before the faint", w.last ~= nil and w.last.hp == 0 and w.zero > 0)
+  F.check(tag .. ": no frame shows the bar it had at 0 HP", w.fullBar == 0, w.fullBar .. " frames")
+  F.check(tag .. ": no frame shows the " .. what .. " it had at 0 HP", w.fullHud == 0, w.fullHud .. " frames")
+end
+-- Both boxes must already match the real HP: a Battle Status round trip rebuilds them and may not
+-- change a thing.
+function P8.checkBoxesMatch(tag)
+  local s1 = { barSum(0), hudSum(0), barSum(1), hudSum(1) }
+  if not P8.redraw(tag) then F.check(tag .. ": Battle Status round trip", false); return end
+  local s2 = { barSum(0), hudSum(0), barSum(1), hudSum(1) }
+  F.check(tag .. ": the player's bar matches its HP", s1[1] == s2[1])
+  F.check(tag .. ": the player's HP numbers match its HP", s1[2] == s2[2])
+  F.check(tag .. ": the foe's bar matches its HP", s1[3] == s2[3])
+  F.check(tag .. ": the foe's percentage matches its HP", s1[4] == s2[4])
+end
+
+function P8.sceneKoEdge()
+  flag(FLAG_QOL_FOE_HP_PERCENT, true)
+
+  -- The player's own Destiny Bond. The foe knocks the player's Pokemon out and the bond takes the
+  -- foe with it from full HP, with no damage step: the foe's bar and percentage must drain.
+  do
+    local tag = "koedge own_destiny_bond"
+    clearParty()
+    createMon(SPC.BLISSEY, 100, { MV.DESTINY_BOND, MV.SPLASH, MV.TACKLE, MV.PROTECT }, 0)
+    createMon(SPC.CHANSEY, 100, P8.SWEEP4, 0)
+    if F.check(tag .. ": wild battle starts", startWild(SPC.SNORLAX, 30)) then
+      -- The bond is set and cashed in on one turn: the player's Pokemon is faster, so it bonds and
+      -- then goes down to the Tackle behind it. A bond set a turn earlier is cleared by its own move.
+      setItem(1, 0); pacifyFoes(MV.TACKLE)
+      P8.setBattlerHp(0, 1); P8.redraw(tag)
+      local w = P8.hudWatcher(1)
+      setMove(0, MV.DESTINY_BOND)
+      playTurn(w.fn, 8000)
+      P8.checkDrained(tag, 1, w)
+      F.L("  " .. tag .. ": " .. turnText():sub(1, 200))
+      F.check(tag .. ": the bond took the foe down", turnText():find("took its attacker down", 1, true) ~= nil)
+      F.check(tag .. ": control returns", waitControl(9000) and not F.reportCrash(tag))
+      F.check(tag .. ": the player won", F.outcome() == 1, "outcome=" .. F.outcome())
+    end
+  end
+
+  -- Endeavor sets the target's HP to the user's with no bar to drain from a damage roll.
+  for _, side in ipairs({ 0, 1 }) do
+    local tag = "koedge endeavor " .. (side == 0 and "player" or "foe")
+    clearParty()
+    createMon(SPC.BLISSEY, 100, { P8.MV3.ENDEAVOR, MV.SPLASH, MV.TACKLE, MV.PROTECT }, 0)
+    if F.check(tag .. ": wild battle starts", startWild(SPC.SNORLAX, 100)) then
+      setItem(1, 0)
+      pacifyFoes(side == 1 and P8.MV3.ENDEAVOR or MV.SPLASH)
+      local other = 1 - side
+      P8.setBattlerHp(side, 9); P8.redraw(tag)
+      local before = hp(other)
+      setMove(0, side == 0 and P8.MV3.ENDEAVOR or MV.SPLASH)
+      playTurn(nil, 8000)
+      F.L(string.format("  %s: %d -> %d (user on %d) | %s", tag, before, hp(other), hp(side), turnText():sub(1, 160)))
+      F.shot(tag:gsub("[ ]", "_"))
+      F.check(tag .. ": Endeavor brought the target down to the user's HP", hp(other) == 9, before .. " -> " .. hp(other))
+      P8.checkBoxesMatch(tag)
+      F.check(tag .. ": control returns", runAway() and not F.reportCrash(tag))
+    end
+  end
+
+  -- Counter and Mirror Coat knock the foe out with twice the damage they took. The first turn
+  -- measures the return, the second stands the foe on four fifths of it so the drain is visible.
+  for _, c in ipairs({ { name = "counter", move = P8.MV3.COUNTER, foe = MV.TACKLE },
+                       { name = "mirror_coat", move = P8.MV3.MIRROR_COAT, foe = MV.PSYCHIC } }) do
+    local tag = "koedge " .. c.name
+    clearParty()
+    createMon(SPC.BLISSEY, 100, { c.move, MV.SPLASH, MV.TACKLE, MV.PROTECT }, 0)
+    createMon(SPC.CHANSEY, 100, P8.SWEEP4, 0)
+    if F.check(tag .. ": wild battle starts", startWild(SPC.SNORLAX, 100)) then
+      setItem(1, 0); pacifyFoes(c.foe)
+      local full = hp(1)
+      setMove(0, c.move)
+      playTurn(nil, 8000)
+      local dealt = full - hp(1)
+      F.L(string.format("  %s: the return was %d of %d | %s", tag, dealt, full, turnText():sub(1, 160)))
+      F.check(tag .. ": it returned damage", dealt > 0, "dealt=" .. dealt)
+      if dealt > 0 and inBattle() and anyActionReady() then
+        P8.setBattlerHp(0, maxHp(0)); P8.setBattlerHp(1, math.max(1, dealt * 4 // 5)); P8.redraw(tag)
+        local w = P8.hudWatcher(1)
+        setMove(0, c.move)
+        playTurn(w.fn, 8000)
+        P8.checkDrained(tag, 1, w)
+        F.check(tag .. ": the foe fainted", hp(1) == 0, "hp=" .. hp(1))
+        F.check(tag .. ": control returns", waitControl(9000) and not F.reportCrash(tag))
+        F.check(tag .. ": the player won", F.outcome() == 1, "outcome=" .. F.outcome())
+      else
+        F.check(tag .. ": control returns", runAway() and not F.reportCrash(tag))
+      end
+    end
+  end
+
+  -- Belly Drum needs more than half its HP and Substitute more than a quarter: on the threshold
+  -- itself both fail and must leave the HP, the bar and the numbers exactly where they were.
+  local THRESH = {
+    { name = "belly_drum on half", move = MV2.BELLY_DRUM, div = 2, delta = 0, works = false, say = "But it failed" },
+    { name = "belly_drum one above half", move = MV2.BELLY_DRUM, div = 2, delta = 1, works = true, say = "maximized its Attack" },
+    { name = "substitute on a quarter", move = MV.SUBSTITUTE, div = 4, delta = 0, works = false, say = "enough HP left to make a substitute" },
+    { name = "substitute one above a quarter", move = MV.SUBSTITUTE, div = 4, delta = 1, works = true, say = "put in a substitute" },
+  }
+  for _, c in ipairs(THRESH) do
+    local tag = "koedge " .. c.name
+    clearParty()
+    createMon(SPC.BLISSEY, 100, { c.move, MV.SPLASH, MV.TACKLE, MV.PROTECT }, 0)
+    if F.check(tag .. ": wild battle starts", startWild(SPC.SNORLAX, 30)) then
+      setItem(1, 0); pacifyFoes(MV.SPLASH)
+      local cost = math.max(1, maxHp(0) // c.div)
+      P8.setBattlerHp(0, cost + c.delta); P8.redraw(tag)
+      local bar0, num0 = barSum(0), numSum(0)
+      local want = c.works and c.delta or (cost + c.delta)
+      if want == 0 then want = cost + c.delta end
+      setMove(0, c.move)
+      -- The message that names the move is shot while it is up: a two-word name is substituted with a
+      -- non-breaking space, which has to draw as a space.
+      local nameShot = false
+      playTurn(function()
+        if not nameShot and battleText():find("used ", 1, true) then
+          F.shot("name_" .. tag:gsub("[ ]", "_")); nameShot = true
+        end
+      end, 8000)
+      F.idle(40)
+      F.shot(tag:gsub("[ ]", "_"))
+      F.L(string.format("  %s: max %d cost %d, %d -> %d, doll=%s | %s", tag, maxHp(0), cost, cost + c.delta, hp(0),
+        tostring(behindSub(0)), turnText():sub(1, 200)))
+      F.check(tag .. ": the HP left is right", hp(0) == want, "want " .. want .. ", got " .. hp(0))
+      F.check(tag .. ": the text says so", turnText():find(c.say, 1, true) ~= nil, c.say)
+      if c.move == MV.SUBSTITUTE then
+        F.check(tag .. ": the doll is " .. (c.works and "up" or "not up"), behindSub(0) == c.works)
+      end
+      if not c.works then
+        F.check(tag .. ": the bar did not move", barSum(0) == bar0)
+        F.check(tag .. ": the HP numbers did not move", numSum(0) == num0)
+      else
+        F.check(tag .. ": the bar moved", barSum(0) ~= bar0)
+        F.check(tag .. ": the HP numbers moved", numSum(0) ~= num0)
+      end
+      P8.checkBoxesMatch(tag)
+      F.check(tag .. ": control returns", runAway() and not F.reportCrash(tag))
+    end
+  end
+  flag(FLAG_QOL_FOE_HP_PERCENT, false)
+end
+
+-- ---------------------------------------------------------------- stress pass 14: both sides faint
+-- The player's only Pokemon and the wild Pokemon go down on the same move. The battle is a draw,
+-- which counts as a defeat, so the player may never get the field back with a party that cannot
+-- battle.
+function P8.sceneKoDraw()
+  flag(FLAG_QOL_FOE_HP_PERCENT, true)
+  local CASES = {
+    { name = "explosion", move = MV.EXPLOSION, level = 50, foe = SPC.MAGIKARP, foeLevel = 5 },
+    { name = "self_destruct", move = P8.MV3.SELF_DESTRUCT, level = 50, foe = SPC.MAGIKARP, foeLevel = 5 },
+    { name = "recoil", move = P8.MV3.DOUBLE_EDGE, level = 50, foe = SPC.MAGIKARP, foeLevel = 5, ones = true },
+  }
+  for _, c in ipairs(CASES) do
+    local tag = "kodraw " .. c.name
+    clearParty()
+    createMon(SPC.BLISSEY, c.level, { c.move, MV.SPLASH, MV.TACKLE, MV.PROTECT }, 0)
+    if F.check(tag .. ": wild battle starts", startWild(c.foe, c.foeLevel)) then
+      setItem(1, 0); pacifyFoes(MV.SPLASH)
+      if c.ones then P8.setBattlerHp(0, 1); P8.setBattlerHp(1, 1); P8.redraw(tag) end
+      local w0, w1 = P8.hudWatcher(0), P8.hudWatcher(1)
+      setMove(0, c.move)
+      playTurn(function() w0.fn(); w1.fn() end, 9000)
+      P8.checkDrained(tag, 0, w0)
+      P8.checkDrained(tag, 1, w1)
+      F.L("  " .. tag .. ": " .. turnText():sub(1, 300))
+      F.check(tag .. ": control returns", waitControl(12000) and not F.reportCrash(tag))
+      F.shot(tag:gsub("[ ]", "_") .. "_after")
+      local out = F.outcome()
+      local lead = F.r16(partySlot(0) + S.Pokemon.hp)
+      F.L(string.format("  %s: outcome=%d lead hp=%d grp=%d map=%d", tag, out, lead, F.grp(), F.mapn()))
+      F.check(tag .. ": a double knockout is a draw", out == 3, "outcome=" .. out)
+      F.check(tag .. ": the field never comes back with a party that cannot battle", lead > 0, "lead hp=" .. lead)
+      F.check(tag .. ": the field is walkable", F.step("Down") and F.step("Up"))
+    end
+  end
+
+  -- A leader's last Pokemon and the player's only Pokemon go down on the same Explosion. A draw
+  -- counts as a defeat, so the leader may not be marked beaten and the badge may not be handed over.
+  do
+    local tag = "kodraw boss"
+    clearParty()
+    createMon(SPC.MEW, 100, { MV.SWIFT, MV.EXPLOSION, MV.SPLASH, MV.PROTECT }, 0)
+    flag(FLAG_DEFEATED_RUSTBORO_GYM, false)
+    if F.check(tag .. ": Roxanne's battle starts", startRoxanne("kodraw_boss")) then
+      local boom = false
+      local r = bossBattle(tag, function()
+        foeUses(MV.SPLASH); foeOnOneHp()
+        -- Her party is six slots on from the player's; the last one standing gets the Explosion.
+        local alive = 0
+        for i = 6, 11 do if F.r16(partySlot(i) + S.Pokemon.hp) > 0 then alive = alive + 1 end end
+        if alive <= 1 then boom = true; return MV.EXPLOSION end
+        return MV.SWIFT
+      end, { maxTurns = 20 })
+      F.check(tag .. ": the Explosion went off on her last Pokemon", boom)
+      if inBattle() then F.L("  " .. tag .. ": the battle ran past its turn cap, ending it"); endWild(tag) end
+      F.check(tag .. ": control returns", waitControl(12000) and not F.reportCrash(tag))
+      F.shot("kodraw_boss_after")
+      local out = r.outcome or F.outcome()
+      local lead = F.r16(partySlot(0) + S.Pokemon.hp)
+      F.L(string.format("  %s: outcome=%s lead hp=%d grp=%d map=%d badge=%s beaten=%s gym=%s", tag, tostring(out), lead,
+        F.grp(), F.mapn(), tostring(P8.flagGet(0x94F)), tostring(P8.flagGet(0x500 + ROX.id)), tostring(P8.flagGet(FLAG_DEFEATED_RUSTBORO_GYM))))
+      -- The badges are all on from the preamble, so only the two flags the win would set are read.
+      F.check(tag .. ": a double knockout is a draw", out == 3, "outcome=" .. tostring(out))
+      F.check(tag .. ": the leader is not marked beaten by a draw", P8.flagGet(0x500 + ROX.id) == false)
+      F.check(tag .. ": the gym is not marked cleared by a draw", P8.flagGet(FLAG_DEFEATED_RUSTBORO_GYM) == false)
+      F.check(tag .. ": the field never comes back with a party that cannot battle", lead > 0, "lead hp=" .. lead)
+      F.check(tag .. ": the field is walkable", F.step("Down") and F.step("Up"))
+    end
+  end
+  flag(FLAG_QOL_FOE_HP_PERCENT, false)
+end
+
+-- ---------------------------------------------------------------- stress pass 14: a trainer double
+-- The player's own Memento and Explosion in the tag battle beside Steven, with the opposing
+-- percentages showing. Four boxes, two of them the doubles layout that only draws a percentage once
+-- Start has been pressed.
+function P8.sceneKoDouble()
+  flag(FLAG_QOL_FOE_HP_PERCENT, true)
+  clearParty()
+  createMon(SPC.MEW, 100, { MV.MEMENTO, MV.SPLASH, MV.TACKLE, MV.PROTECT }, 0)
+  createMon(SPC.SNORLAX, 100, { MV.EXPLOSION, MV.SPLASH, MV.TACKLE, MV.PROTECT }, 0)
+  createMon(SPC.CHANSEY, 100, { MV.SPLASH, MV.TACKLE, MV.SWIFT, MV.PROTECT }, 0)
+  F.dbg(); F.sel(0); F.sel(11)
+  local menu = false
+  for _ = 1, 600 do
+    if F.cb2() == (S.CB2_UpdatePartyMenu & ~1) then menu = true; break end
+    F.idle(1)
+  end
+  if not F.check("kodouble: the half-party screen opens", menu) then F.shot("kodouble_no_menu"); F.bOut(6); return end
+  F.idle(60)
+  for slot = 1, 3 do
+    F.press("A", 2); F.idle(30); F.press("A", 2); F.idle(40)
+    if slot < 3 then F.press("Down", 2); F.idle(20) end
+  end
+  F.press("Start", 2)
+  local started = false
+  for i = 1, 4000 do
+    if inBattle() and F.r8(S.gBattlersCount) >= 4 and anyActionReady() then F.idle(30); started = true; break end
+    if F.reportCrash("kodouble start") then break end
+    if i % 20 == 0 then F.press("A", 2) end
+    F.idle(1)
+  end
+  if not F.check("kodouble: the battle beside Steven starts", started,
+    string.format("flags=%08X battlers=%d", F.battleFlags(), F.r8(S.gBattlersCount))) then
+    F.shot("kodouble_no_battle"); return
+  end
+  F.check("kodouble: it is a double against two trainers", F.battleFlags() & 0x400000 ~= 0 and F.battleFlags() & 0x8000 ~= 0,
+    string.format("flags=%08X", F.battleFlags()))
+  -- Start puts the opposing percentages up; in doubles they only draw in that state.
+  F.press("Start", 2); F.idle(40)
+  F.check("kodouble: both opposing percentages are up", pctPixels(1) > 5 and pctPixels(3) > 5,
+    pctPixels(1) .. "/" .. pctPixels(3))
+  for _, c in ipairs({ { name = "memento", move = MV.MEMENTO }, { name = "explosion", move = MV.EXPLOSION, last = true } }) do
+    local tag = "kodouble " .. c.name
+    -- The Explosion is the player's last act: the reserve is taken off the board first, so the
+    -- battle ends on it instead of asking for a send-out the tag party screen cannot give.
+    if c.last then for t = 0, 5 do if t ~= activeSlot() then F.w16(partySlot(t) + S.Pokemon.hp, 0) end end end
+    if inBattle() and anyActionReady() then
+      pacifyFoes(MV.SPLASH)
+      local w = {}
+      for b = 0, 3 do w[b] = P8.hudWatcher(b) end
+      setMove(0, c.move)
+      local ok = playTurn(function() for b = 0, 3 do w[b].fn() end end, 9000)
+      F.idle(30)
+      F.shot(tag:gsub("[ ]", "_"))
+      F.L("  " .. tag .. ": " .. turnText():sub(1, 260))
+      -- In doubles the player's bar is blank while the numbers are up, so only the readout is read.
+      F.L("  " .. tag .. ": " .. P8.hudStr(0, w[0]))
+      F.check(tag .. ": no frame shows the readout the user had at 0 HP", w[0].fullHud == 0, w[0].fullHud .. " frames")
+      -- Whatever is still standing must have a box that reads its real HP.
+      local s1, live = {}, {}
+      for b = 0, 3 do if hp(b) > 0 then live[#live + 1] = b; s1[b] = { barSum(b), hudSum(b) } end end
+      if inBattle() and P8.redraw(tag) then
+        for _, b in ipairs(live) do
+          if hp(b) > 0 then
+            F.check(tag .. ": battler " .. b .. "'s bar matches its HP", barSum(b) == s1[b][1])
+            F.check(tag .. ": battler " .. b .. "'s readout matches its HP", hudSum(b) == s1[b][2])
+          end
+        end
+      end
+      F.check(tag .. ": the turn played out", ok or not inBattle())
+      F.check(tag .. ": no crash", not F.reportCrash(tag))
+    else
+      F.check(tag .. ": the battle is still running", false)
+    end
+  end
+  local back = waitControl(12000)
+  if not back then
+    F.shot("kodouble_no_control")
+    F.L(string.format("  kodouble: stuck cb2=%08X grp=%d map=%d outcome=%d lock=%d script=%d", F.cb2(), F.grp(),
+      F.mapn(), F.outcome(), F.r8(S.sLockFieldControls), F.r8(S.sGlobalScriptContextStatus)))
+  end
+  F.check("kodouble: control returns", back and not F.reportCrash("kodouble"))
+  F.L("  kodouble: outcome=" .. F.outcome())
+  F.check("kodouble: the party came back in full", F.r8(S.gPartiesCount) == 3, "count=" .. F.r8(S.gPartiesCount))
+  flag(FLAG_QOL_FOE_HP_PERCENT, false)
+end
+
+-- ---------------------------------------------------------------- stress pass 14: the player's slide
+-- Roxanne's line for the player's last Pokemon (#985) slides her picture through her own Pokemon's
+-- sprite tiles and then puts the Pokemon back (#1056). Which battler gets put back is read out of
+-- gBattleScripting.battler, so the line is played after the Pokemon before it went down five ways:
+-- her attack, her attack into the player's Rough Skin, the player's own recoil, poison at the end of
+-- the turn and the player's own Life Orb.
+P8.SCRIPTING_BATTLER = 0x17
+function P8.scriptingBattler() return F.r8(S.gBattleScripting + P8.SCRIPTING_BATTLER) end
+function P8.monGfxSum(b)
+  local id = F.r8(S.gBattlerSpriteIds + b)
+  if id >= 64 then return 0 end
+  return tileSum(sprTile(id), 0, 64)
+end
+
+P8.SLIDE_CASES = {
+  { name = "her attack", kind = "foeko" },
+  -- An ability of the player's that fires on the hit that kills it writes gBattleScripting.battler
+  -- on the way down, so the line has to put it back to the foe before it restores her sprite.
+  { name = "rough skin", kind = "foeko", species = 318, level = 20 },
+  { name = "own recoil", kind = "recoil", moves = { MV.SPLASH, P8.MV3.DOUBLE_EDGE, MV.TACKLE, MV.PROTECT } },
+  { name = "poison", kind = "poison" },
+  { name = "own life orb", kind = "lifeorb" },
+}
+function P8.sceneSlidePlayerLast()
+  setOptions(1, 1) -- Mid text, so the line and the slide are on screen long enough to read
+  for _, c in ipairs(P8.SLIDE_CASES) do
+    local tag = "slide8 " .. c.name
+    clearParty()
+    createMon(c.species or SPC.MAGIKARP, c.level or 5, c.moves or { MV.SPLASH, MV.TACKLE, 175, 56 }, 0)
+    createMon(SPC.MEW, 100, SWEEPER_MOVES, 0)
+    if F.check(tag .. ": Roxanne's battle starts", startRoxanne("slide8_" .. c.kind)) then
+      local st = { pre = nil, mid = nil, post = nil, scr = nil, seen = false, gone = 0 }
+      local watch = function()
+        if not inBattle() then return end
+        local up = battleText():find(MINE, 1, true) ~= nil
+        if up then
+          st.seen = true; st.gone = 0
+          st.mid = P8.monGfxSum(1)
+          if st.scr == nil then st.scr = P8.scriptingBattler() end
+        elseif st.seen then
+          st.gone = st.gone + 1
+          if st.gone == 90 then
+            st.post = P8.monGfxSum(1)
+            F.shot(tag:gsub("[ ]", "_") .. "_after_line")
+          end
+        end
+      end
+      local phase = 0
+      local r = bossBattle(tag, function(n)
+        -- Toxic can miss, so the poison case keeps asking for it until the status takes.
+        if c.kind == "poison" and F.r32(mon(0) + BP.status1) & 0x88 == 0 then
+          foeUses(P8.MV3.TOXIC); return MV.SPLASH
+        end
+        if n == 1 and c.kind == "lifeorb" then setItem(0, P8.IT3.LIFE_ORB) end
+        if phase == 0 and activeSlot() == 0 then
+          -- The Magikarp is about to go down; its box and the foe's sprite are read first.
+          foeUses(c.kind == "foeko" and MV.TACKLE or MV.SPLASH)
+          P8.setBattlerHp(0, 1)
+          st.pre = P8.monGfxSum(1)
+          phase = 1
+          if c.kind == "recoil" then return P8.MV3.DOUBLE_EDGE end
+          if c.kind == "lifeorb" then return MV.TACKLE end
+          return MV.SPLASH
+        end
+        if activeSlot() == 0 then foeUses(MV.SPLASH); return MV.SPLASH end
+        foeUses(MV.TACKLE); foeOnOneHp(); return MV.SWIFT
+      end, { watch = watch, maxTurns = 30 })
+      F.L(string.format("  %s: gBattleScripting.battler=%s foe sprite %s -> %s -> %s", tag, tostring(st.scr),
+        st.pre and string.format("%08X", st.pre) or "-", st.mid and string.format("%08X", st.mid) or "-",
+        st.post and string.format("%08X", st.post) or "-"))
+      F.check(tag .. ": the line for the player's last Pokemon showed once", countText(r, MINE) == 1, "seen " .. countText(r, MINE))
+      F.check(tag .. ": the battler the slide restores is the foe that slid in", st.scr == 1, "battler=" .. tostring(st.scr))
+      if st.pre and st.post then
+        F.check(tag .. ": her Pokemon's sprite is back after her line", st.post == st.pre,
+          string.format("%08X vs %08X", st.pre, st.post))
+      else
+        F.check(tag .. ": the sprite was read before and after her line", false)
+      end
+      if inBattle() then F.L("  " .. tag .. ": the battle ran past its turn cap, ending it"); endWild(tag) end
+      afterWin(tag, r)
+    end
+  end
+  setOptions(3, 1)
+end
+
 F.run(function()
   if not F.boot(100) then F.check("boot", false); F.finish(); return end
   setOptions(3, 1)
@@ -2731,5 +3420,13 @@ F.run(function()
   if want("icons") then sceneIcons() end
   part = 6
   if want("hpsync") then sceneHpSync() end
+  part = 7
+  if want("hpsync2") then sceneHpSync2() end
+  part = 8
+  if want("koedge") then P8.sceneKoEdge() end
+  -- The tag battle is opened before any warp, because the Utilities cursor keeps its last row.
+  if want("kodouble") then P8.sceneKoDouble() end
+  if want("kodraw") then P8.sceneKoDraw() end
+  if want("slide8") then P8.sceneSlidePlayerLast() end
   F.finish()
 end)

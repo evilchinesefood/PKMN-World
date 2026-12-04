@@ -441,3 +441,12 @@ SeaCottageCellSeparator	lua/SeaCottageCellSeparator.lua	fresh	0	required
 OldSaveNewWalls	lua/OldSaveNewWalls.lua	fresh	0	required
 DunsparceTunnelVein	lua/DunsparceTunnelVein.lua	fresh	0	required
 RelearnerCategorySwitch	lua/RelearnerCategorySwitch.lua	fresh	0	required
+TownMapScreenStress	lua/TownMapScreenStress.lua	fresh	0	required
+PokenavCityZoomKey	lua/PokenavCityZoomKey.lua	fresh	0	required
+BattleSelfKoStress	lua/BattleSelfKoStress.lua	fresh	0	required
+ResetTransitStress	lua/ResetTransitStress.lua	fresh	0	required
+LeagueLossRetry	lua/LeagueLossRetry.lua	fresh	0	required
+WhiteoutAdvice	lua/WhiteoutAdvice.lua	fresh	0	required
+PokedexJohtoRegionDex	lua/PokedexJohtoRegionDex.lua	fresh	0	required
+BattleKoEdgeStress	lua/BattleKoEdgeStress.lua	fresh	0	required
+BattleHealSacrificeStress	lua/BattleHealSacrificeStress.lua	fresh	0	required

@@ -165,6 +165,7 @@ local ROWS = {
   { "Poliwhirl + King's Rock", 61, 465, 186 },
   { "Clamperl + Deep Sea Tooth", 366, 399, 367 },
   { "Clamperl + Deep Sea Scale", 366, 398, 368 },
+  { "Feebas + Prism Scale", 349, 234, 350 },
   { "Kadabra + Linking Cord (control)", 64, 796, 65 },
 }
 

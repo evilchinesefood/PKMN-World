@@ -4742,9 +4742,45 @@ enum Species NationalPokedexNumToSpecies(enum NationalDexOrder nationalNum)
 
 u32 NationalToRegionalOrder(enum NationalDexOrder nationalNum)
 {
-    if (GetCurrentRegion() == REGION_KANTO)
-        return NationalToKantoOrder(nationalNum);
-    return NationalToHoennOrder(nationalNum);
+    switch (GetCurrentRegion())
+    {
+    case REGION_KANTO: return NationalToKantoOrder(nationalNum);
+    case REGION_JOHTO: return NationalToJohtoOrder(nationalNum);
+    default:           return NationalToHoennOrder(nationalNum);
+    }
+}
+
+// Johto has no hand-ordered dex table: its regional dex is the contiguous Gen 2 native block
+// (national CHIKORITA..CELEBI), which is the same span the Pokedex's JOHTO SEEN/CAUGHT readout
+// counts. Without these two the Johto branch fell through to the Hoenn order and REGION DEX mode
+// listed Hoenn's dex, numbered 001 upwards, while the readout beside it said JOHTO.
+u32 NationalToJohtoOrder(enum NationalDexOrder nationalNum)
+{
+    if (nationalNum < NATIONAL_DEX_CHIKORITA || nationalNum > NATIONAL_DEX_CELEBI)
+        return 0;
+
+    return nationalNum - (NATIONAL_DEX_CHIKORITA - 1);
+}
+
+enum NationalDexOrder JohtoToNationalOrder(u32 johtoNum)
+{
+    if (!johtoNum || johtoNum > JOHTO_REGIONAL_DEX_COUNT)
+        return 0;
+
+    return johtoNum + (NATIONAL_DEX_CHIKORITA - 1);
+}
+
+// How many entries the current region's REGION DEX list holds. The dex list builders used to walk
+// REGIONAL_DEX_COUNT (Hoenn's) rows in every region and lean on the order lookup returning 0 past
+// the real end - which fed 0 to GetSetPokedexFlag and read out of bounds of dexSeen/dexCaught.
+u32 GetRegionalDexCount(void)
+{
+    switch (GetCurrentRegion())
+    {
+    case REGION_KANTO: return KANTO_DEX_COUNT;
+    case REGION_JOHTO: return JOHTO_REGIONAL_DEX_COUNT;
+    default:           return REGIONAL_DEX_COUNT;
+    }
 }
 
 enum KantoDexOrder NationalToKantoOrder(enum NationalDexOrder nationalNum)
@@ -4794,9 +4830,10 @@ enum NationalDexOrder SpeciesToNationalPokedexNum(enum Species species)
 
 u32 SpeciesToRegionalPokedexNum(enum Species species)
 {
-    if (GetCurrentRegion() == REGION_KANTO)
-        return SpeciesToKantoPokedexNum(species);
-    return SpeciesToHoennPokedexNum(species);
+    if (!species)
+        return 0;
+
+    return NationalToRegionalOrder(gSpeciesInfo[species].natDexNum);
 }
 
 enum KantoDexOrder SpeciesToKantoPokedexNum(enum Species species)
@@ -4815,9 +4852,12 @@ enum HoennDexOrder SpeciesToHoennPokedexNum(enum Species species)
 
 enum NationalDexOrder RegionalToNationalOrder(u32 regionalNum)
 {
-    if (GetCurrentRegion() == REGION_KANTO)
-        return KantoToNationalOrder(regionalNum);
-    return HoennToNationalOrder(regionalNum);
+    switch (GetCurrentRegion())
+    {
+    case REGION_KANTO: return KantoToNationalOrder(regionalNum);
+    case REGION_JOHTO: return JohtoToNationalOrder(regionalNum);
+    default:           return HoennToNationalOrder(regionalNum);
+    }
 }
 
 enum NationalDexOrder KantoToNationalOrder(enum KantoDexOrder kantoNum)
@@ -5196,8 +5236,11 @@ u16 SpeciesToPokedexNum(enum Species species)
     }
     else
     {
-        // Johto has no regional dex here (SpeciesToRegionalPokedexNum falls back to the Hoenn
-        // order), and the regional lookups return 0 for a species outside their dex.
+        // The summary prints no regional number at all in Johto. Johto's regional dex (the Gen 2
+        // native block) exists for the Pokedex's own REGION DEX list, but Elm hands the Pokedex
+        // over before any of it is meaningful, so the pre-Pokedex summary stays blank there -
+        // SummaryDexNumberNoDex.lua covers that. The regional lookups return 0 for a species
+        // outside their dex.
         if (GetCurrentRegion() == REGION_JOHTO)
             return 0xFFFF;
         species = SpeciesToRegionalPokedexNum(species);

@@ -21,6 +21,8 @@ local SPECIES_LAPRAS = 131
 local MOVE_SURF, MOVE_ICE_BEAM, MOVE_DIVE = 57, 58, 291
 local ITEM_SURF_TOOL, ITEM_DIVE_TOOL, ITEM_HUB_RETURN = 876, 880, 893
 local AVATAR_SURFING, AVATAR_UNDERWATER = 1 << 3, 1 << 4
+local AVATAR_BIKE, AVATAR_LOW5 = (1 << 1) | (1 << 2), 0x1F
+local ITEM_MACH_BIKE = 707
 local OBJ_EVENT_ID_FOLLOWER = 0xFE
 local ONLY = os.getenv("PW_CONT_ONLY")
 
@@ -285,6 +287,122 @@ F.run(function()
     F.check("save in the hub", driveSave() == "done")
     continueAndCheck("hub after the pass", before, "power", "Up")
   end)
+
+  -- Pass 14. Pass 13 widened the Continue reload: SavedMapPredatesAppendedObjects now also fires on
+  -- a saved template whose sprite differs from the ROM's, and the branch moves the player off a tile
+  -- that is a wall or carries an appended object (#1058, #1059, #1063). A save made on THIS ROM must
+  -- take none of that: the map is not reloaded, so the player keeps the tile, every object keeps the
+  -- position the save holds, and nothing stands on the player. A reload would respawn the objects
+  -- from the ROM templates, so a wanderer that had left its template snaps back.
+  -- SavedMapPredatesAppendedObjects() reads exactly this: an empty saved slot inside the ROM's
+  -- object count, or a saved sprite that differs from the ROM template's. Read it before the save,
+  -- because it decides whether Continue reloads the map at all.
+  local TEMPLATES, TSTRIDE, OBJ_KIND_CLONE = 3988, 24, 255
+  local function tmplGfx(p) return F.r8(p + 1) | (F.r8(p + 2) << 8) end
+  local function reloadPredicate()
+    local ev = F.r32(S.gMapHeader + 4)
+    if ev == 0 then return "no map events" end
+    local count, rom, sav = F.r8(ev), F.r32(ev + 4), F.sb1() + TEMPLATES
+    local bad = {}
+    for i = 0, math.min(count, 64) - 1 do
+      local a, b = sav + i * TSTRIDE, rom + i * TSTRIDE
+      if F.r8(a) == 0 then
+        bad[#bad + 1] = string.format("slot%d has no local id", i)
+      elseif F.r8(b + 3) ~= OBJ_KIND_CLONE and tmplGfx(a) ~= tmplGfx(b) then
+        bad[#bad + 1] = string.format("slot%d sprite %d vs %d", i, tmplGfx(a), tmplGfx(b))
+      end
+    end
+    return table.concat(bad, " ")
+  end
+  local function census()
+    local t = {}
+    for i = 0, 15 do
+      local o = S.gObjectEvents + i * S.ObjectEvent.stride
+      if (F.r8(o) & 1) ~= 0 then
+        t[#t + 1] = string.format("%d@(%d,%d)", F.r8(o + S.ObjectEvent.localId),
+          F.rs16(o + S.ObjectEvent.x) - 7, F.rs16(o + S.ObjectEvent.y) - 7)
+      end
+    end
+    table.sort(t)
+    return table.concat(t, " ")
+  end
+  local function objectsOnPlayer()
+    local px, py = F.pos()
+    local n = {}
+    for i = 0, 15 do
+      local o = S.gObjectEvents + i * S.ObjectEvent.stride
+      local lid = F.r8(o + S.ObjectEvent.localId)
+      if (F.r8(o) & 1) ~= 0 and lid >= 1 and lid < 0xF0
+        and F.rs16(o + S.ObjectEvent.x) - 7 == px and F.rs16(o + S.ObjectEvent.y) - 7 == py then
+        n[#n + 1] = lid
+      end
+    end
+    return n
+  end
+
+  -- Maps the pass-13 fixes touch or that write object templates at run time.
+  local CURRENT = {
+    { tag = "the Goldenrod Game Corner", g = 84, m = 12, region = 2, probe = "Left" },
+    { tag = "the Radio Tower lobby", g = 84, m = 18, region = 2, probe = "Left" },
+    { tag = "the Battle Tower lobby", g = 26, m = 5, region = 3, probe = "Left" },
+    -- Warp 0 of Route 31 is the Dark Cave door one tile north, so step off along the route.
+    { tag = "Route 31 on the bike", g = 75, m = 4, region = 2, bike = true, probe = "Left",
+      off = { "Left", "Right", "Down" } },
+    { tag = "Mossdeep Gym", g = 14, m = 0, region = 3, probe = "Left" },
+  }
+  for _, c in ipairs(CURRENT) do
+    case("a save made on this ROM in " .. c.tag, function()
+      local tag = "current save in " .. c.tag
+      -- Put the bike in the Bag before the warp: a script that ends while the warp task still runs
+      -- trips the debug assert in StopScript ("leaving script while a warp is in progress").
+      if c.bike then
+        addItem(ITEM_MACH_BIKE, 1)
+        -- With two or more key items registered, Select opens the wheel instead of using slot 1
+        -- (I_KEY_ITEM_WHEEL), and the wheel waits for a D-pad direction. Leave the bike alone in it.
+        for s = 0, 3 do F.w16(F.sb1() + S.SaveBlock1.registeredItem + 2 * s, 0) end
+        F.w16(F.sb1() + S.SaveBlock1.registeredItem, ITEM_MACH_BIKE)
+      end
+      if not warp(c.g, c.m, 0, c.tag) then F.check(tag .. ": warped there", false); return end
+      F.w8(F.sb2() + S.SaveBlock2.currentRegion, c.region); F.w32(S.gCurrentRegion, c.region)
+      F.idle(60)
+      if not F.check(tag .. ": control before the save", awaitControl(600)) then return end
+      -- Warp 0 lands on a door, and a save there resumes on the door. Step onto ordinary floor.
+      for _, dir in ipairs(c.off or { "Up", "Left", "Right", "Down" }) do
+        if F.step(dir) then F.idle(10); break end
+      end
+      -- A step onto a neighbouring door would carry the save to another map without a word.
+      if not F.check(tag .. ": the step off the door stayed on the map",
+        F.grp() == c.g and F.mapn() == c.m, string.format("%d/%d", F.grp(), F.mapn())) then return end
+      if c.bike then
+        awaitControl(600)
+        F.press("Select", 2); F.idle(90)
+        for _ = 1, 6 do if (avatar() & AVATAR_BIKE) ~= 0 and hasControl() then break end F.idle(40) end
+        F.check(tag .. ": on the bike", (avatar() & AVATAR_BIKE) ~= 0, string.format("avatar=%02X", avatar()))
+        F.shot("route31_bike")
+      end
+      -- Let the map's wanderers move, so the census has something a reload would undo.
+      for _ = 1, 24 do F.idle(10) end
+      awaitControl(600)
+      local before, seen = snapshot(), census()
+      local ride = avatar() & AVATAR_LOW5
+      local predicate = reloadPredicate()
+      F.L("  " .. tag .. ": objects before " .. seen)
+      F.check(tag .. ": the saved objects match the ROM, so Continue does not reload the map",
+        predicate == "", predicate)
+      local saved = driveSave()
+      if not F.check(tag .. ": saved", saved == "done", saved) then return end
+      if not continueAndCheck(tag, before, "soft", nil) then return end
+      F.L("  " .. tag .. ": objects after  " .. census())
+      local under = objectsOnPlayer()
+      F.check(tag .. ": nothing stands on the player", #under == 0,
+        "local ids " .. table.concat(under, ","))
+      F.check(tag .. ": the same way of getting about", (avatar() & AVATAR_LOW5) == ride,
+        string.format("%02X vs %02X", avatar() & AVATAR_LOW5, ride))
+      F.shot((c.tag:gsub("[^%w]", "")) .. "_continue")
+      F.check(tag .. ": the player can move", F.step(c.probe) or F.step("Right") or F.step("Up")
+        or F.step("Down"), fmt(snapshot()))
+    end)
+  end
 
   F.finish()
 end)

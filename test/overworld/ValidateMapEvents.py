@@ -262,6 +262,7 @@ SHARED_STATE_OK = {
     "VAR_DEOXYS_ROCK_LEVEL": "one Deoxys per world (Birth Island in Hoenn and Kanto)",
     "FLAG_DEFEATED_MEW": "one Mew per world; Hall of Fame respawn",
     "FLAG_CAUGHT_LATIAS_OR_LATIOS": "Johto's Hall of Fame respawn reads it",
+    "FLAG_DEFEATED_LATIAS_OR_LATIOS": "one Lati per world; Hall of Fame respawn",
     "FLAG_HIDE_MOLTRES": "one Moltres per world (Mt. Ember and Mt. Silver)",
     "FLAG_FOUGHT_MOLTRES": "one Moltres per world (Mt. Ember and Mt. Silver)",
     "FLAG_HIDE_ZAPDOS": "Johto's Hall of Fame respawns Kanto's birds",

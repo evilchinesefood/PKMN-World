@@ -277,6 +277,10 @@ is clean; keep it that way.
 | [`NameRaterRegions.lua`](#nameraterregionslua) | fresh new game | The Slateport, Goldenrod and Lavender Name Raters: NO, backing out of the picker, an Egg, another trainer's Pokemon, NO to a new name, an unchanged and an emptied name, a twelve-letter name typed on the keyboard, a second visit, and (Slateport) a Pokemon in a PC box. |
 | [`DecorShopStress.lua`](#decorshopstresslua) | fresh new game | Lilycove 5F's doll clerk and Fortree's desk clerk one dollar short, at the exact price and with that decoration category's PC space full. |
 | [`SecretBaseDecorFlow.lua`](#secretbasedecorflowlua) | fresh new game | Decorating the Route 118 red cave base as Brendan, then as May: place a desk, TOSS refused while in use, a soft reset at a chair's "place it here?" prompt after a save, then PUT AWAY. |
+| [`FishingWaterKinds.lua`](#fishingwaterkindslua) | fresh new game | Old, Good and Super Rod at sea, lake, river, pond, cave and Safari Zone water in all three regions by day, and one spot per region at night: each bite is from that map's fishing table, a Safari battle only in Safari mode, no Safari step or ball spent by a cast, control back with the rod away. |
+| [`FishingFeebasRoute119.lua`](#fishingfeebasroute119lua) | fresh new game | Feebas on Route 119 at the spot the save's trend seed picks (Emerald's algorithm reproduced over the shipped layout), level 20-25, the rest from Route 119's table; a neighbouring water tile never gives Feebas. |
+| [`FishingChainStress.lua`](#fishingchainstresslua) | fresh new game | The fishing chain counter (a bite adds one, a nibble and a map load reset it), a bite with a full party and full boxes, soft resets at four points of a cast, and the rod used from the Bag at night and facing land. |
+| [`BugContestTimeLastBall.lua`](#bugcontesttimelastballlua) | fresh new game | The contest's 8-minute limit running out during a battle: with the last ball thrown the contest ends once ("The contest is over!"), with a ball left "Time's up!" comes on the first step, never both. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -7165,3 +7169,69 @@ decoration was returned to the PC."), restore the layout's tile and keep it owne
 AWAY must say there are no decorations in use. Brendan plays it, then the gender is switched, the
 game saved and soft reset, and May plays it again (her placement prompt is shot). Measured **48/48**
 on `6b56e26b4d`; no defect found.
+
+### `FishingWaterKinds.lua`
+
+Stress pass 15, lane `fishing`. `FishingAcrossRegions` fishes three shores; this suite fishes every
+kind of water. Fifteen on-foot shore cells, picked from `ValidateReachability`'s flood (elevation 3,
+facing fishable water, as `CanFish` needs): sea (Route 40, Route 19, Route 110), lake (Lake of Rage),
+river (Route 24, Route 120), pond (Route 42, Celadon, Route 102), cave water (Union Cave B1F, Seafoam
+B4F, Meteor Falls 1F) and each region's Safari Zone. At each, the Old and Good Rod are cast once and
+the Super Rod until a fish bites (at most eight casts), all through SELECT. **Oracle:** each foe is in
+that map's `fishing_mons` (species ids listed in the suite from `wild_encounters.json`); the battle has
+`BATTLE_TYPE_SAFARI` exactly when Safari mode is on (entered with `EnterSafariMode`, as the gate
+attendants call it); a cast spends no Safari step or ball; after fleeing the rod is away (player
+graphics restored), a step lands and the follower walks out beside the player. The night pass winds
+`localTimeOffset` to 22:30 and fishes one spot per region with screenshots of the cast, the bite and
+the battle, checking `gTimeOfDay` is night. The encounter tables have no time-of-day variants
+(`OW_TIME_OF_DAY_ENCOUNTERS` is FALSE), so night only changes the tint. Measured **334/334** on the
+pass 15 integration tree (`stress15/land`); no defect found. About 150,000 frames.
+
+### `FishingFeebasRoute119.lua`
+
+Stress pass 15, lane `fishing`. No suite had fished up a Feebas, the only Milotic route since link
+trade is compiled out. Emerald hides Feebas on six of Route 119's 447 fishing spots, numbered left to
+right and top to bottom in three bands (y 0-45, 46-91, 92-139, with 131, 167 and 149 spots; the shipped
+layout still has exactly those counts). The suite reads the save's `dewfordTrends[0].rand` (SaveBlock1
+offset 12908, probed with the build's flags), reproduces `FeebasRandom`'s pick (ISO_RANDOMIZE2,
+spots 1-3 skipped) over a spot list generated from the layout with each spot's facing from a reachable
+surf cell, surfs beside the first reachable Feebas spot and casts with all three rods until twelve fish
+have bitten. **Oracle:** at least one bite is Feebas at level 20-25 (half the casts there should be),
+every other bite is from Route 119's table (Magikarp, Tentacool, Carvanha), and the player stays
+surfing on the cell with the rod put away. The nearest reachable non-Feebas spot is the control: six
+bites, no Feebas. Measured **28/28** on the integration tree (9 Feebas in 12 bites at spot 9, none
+in 6 at spot 10); no defect found. About 75,000 frames.
+
+### `FishingChainStress.lua`
+
+Stress pass 15, lane `fishing`, on New Bark Town's shore. **Chain:** `I_FISHING_CHAIN` (upstream
+expansion's XY approximation) adds one to `gChainFishingDexNavStreak` per hooked fish of any species,
+resets it on "Not even a nibble" and on every map load, and keeps it while walking on the same map;
+upstream has no step reset either (only `overworld.c`'s map load, the nibble, the got-away and a shiny
+catch clear it). **Full:** a party of six and all 420 box slots filled; a bite still starts a battle,
+the last-ball shortcut is hidden (`CanThrowLastUsedBall` asks `CanThrowBall`, which refuses with no
+room) and R throws nothing, no Poke Ball is spent, and fleeing leaves the party and every box slot
+byte-identical. **Reset:** after a Start-menu save on the shore, the soft-reset chord is held with the
+rod out (dots), at "Oh! A bite!", at "A POKeMON's on the hook!" and on the battle transition; Continue
+must land on the saved tile with normal graphics, a free field, no fishing task, the saved party, the
+rods in the Bag, a step that lands and a new cast that works. **Bag:** at night the Super Rod is used
+from the Key Items pocket (USE on the action menu): the Bag closes, the cast runs and bites, and facing
+land the Bag shows "ELM's advice" and gives the field back. A follower placed by a warp stays hidden
+until the first step, also across a save and Continue; that is the follower system's normal emergence,
+not a fishing effect. Measured **96/96** on the integration tree; no defect found. About 35,000 frames.
+
+### `BugContestTimeLastBall.lua`
+
+Stress pass 15, lane `fishing`, a regression check on #1084. The contest has two endings:
+`BugContestCheckTimeLimit` runs "Time's up!" on a field step once the wall-clock limit (28,800 frames,
+counting through battles) has passed, and #1084's `CB2_EndBugContestBattle` runs "The contest is
+over!" when a battle ends with no contest ball left, turning the timer off first. Three contests with
+real input, each waiting in battle until the limit really passes: the last ball thrown at a weakened
+foe 60 frames before the limit (caught), the last ball thrown at a full-HP foe 60 frames before the
+limit, and two balls with one thrown 200 frames before the limit and the battle fled. The
+announcements are read from `gStringVar4` as they print. **Oracle:** with no ball left exactly one
+"The contest is over!", no "Time's up!", no step needed, one judging after a catch and none after a
+miss; with a ball left exactly one "Time's up!" on the first step; each time the team is back at the
+gate with contest mode and the timer off and no contest balls. An overworld Pokemon can charge the
+player after the battle and before the first step; that battle is fled. Measured **47/47** on the
+integration tree; the two endings never both fired. About 130,000 frames.

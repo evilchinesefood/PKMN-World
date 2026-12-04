@@ -4670,6 +4670,9 @@ met-location and `IsOtherTrainer` changes, it scores **51/66**: Route 46, Ice Pa
 0xFF, the special met codes), the memos name those places, the Protein adds the bonus on a special
 code, and the prefix Lapras gets no EXP boost and obeys.
 
+Stress pass 15 (lane `hubregion`) adds a hatch on the hub's 1F crest, which must record
+`MAPSEC_SPECIAL_AREA` and a SPECIAL AREA memo like 2F. `PW_MET_ONLY=Region` runs it with the 2F case.
+
 ### `RelearnerLongLearnset.lua`
 
 The Move Relearner must list the whole level-up learnset of the longest learnsets.
@@ -7165,3 +7168,34 @@ decoration was returned to the PC."), restore the layout's tile and keep it owne
 AWAY must say there are no decorations in use. Brendan plays it, then the gender is switched, the
 game saved and soft reset, and May plays it again (her placement prompt is shot). Measured **48/48**
 on `6b56e26b4d`; no defect found.
+
+### `HubCampaignRegionText.lua`
+
+Stress pass 15, lane `hubregion`: the field readouts a Kanto or Johto player meets in the World
+Transit hub and on the Battle Frontier must follow the campaign region (`GetActiveRegion()`, which
+only a hub gate or a region-changing boat sets), not the region of the map underfoot
+(`GetCurrentRegion()`), which reads Hoenn on every hub and Frontier map. #1081 was the Pokedex's
+case of this. Each case crosses into its region through the hub attendant with real input (talk,
+YES), sets that region's badges (Kanto 3, Hoenn 2, Johto 5) and its storage PC owner's flag, and
+reads, with real input: the save window (Start > SAVE, the BADGES line's pixels out of the window's
+tile buffer), the SUPER ROD on SELECT on a floor tile (the advice line in `gStringVar4`: OAK, ELM or
+DAD) and the Trainer Card's opening badge page (non-blank cells of BG3's badge row). It then returns
+to the hub with the script `warp` the train and the Hub Pass use, reads the same three again and
+boots the hub's storage PC (the "Accessed ...'s PC." line). Johto goes on through the hub's
+Frontier attendant to the reception gate (save window and rod; the first visit hands over the
+FRONTIER PASS, which TRAINER then opens instead of the card) and the Frontier Pokemon Center's PC.
+Hoenn is the control. Three `cases.tsv` rows run one region each (`HubCampaignRegionKanto`,
+`HubCampaignRegionHoenn`, `HubCampaignRegionJohto`); any other case name runs all three.
+
+### `HubMapSection.lua`
+
+Stress pass 15, lane `hubregion`: the hub's 1F was `MAPSEC_DYNAMIC`, the S.S. Tidal's section,
+which names itself FERRY and locates the player by `SaveBlock1.dynamicWarp`. Each case crosses into
+its region through the hub attendant, walks into the city's department store from the street and,
+where its elevator is a warp tile (Celadon, Lilycove; Goldenrod's runs from a script trigger),
+rides in and steps back out, which writes `dynamicWarp`. The TOWN MAP on SELECT there is the
+control (this region's map, the player placed in it, the icon drawn). Back in the hub by script
+`warp`, the TOWN MAP on 1F and on 2F must place the player in no section from another map and draw
+no player icon, and the save window's location line (pixels from the window's tile buffer) must
+read the same on 1F as on 2F. Reads `struct RegionMap` at `sRegionMap` with TownMapScreenStress's
+offsets plus `playerIconSprite` (0x20).

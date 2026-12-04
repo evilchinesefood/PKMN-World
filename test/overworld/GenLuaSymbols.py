@@ -221,6 +221,8 @@ WANT = [
     # gWindows[sMenu.windowId].window.height IS the drawn frame — AddWindow copies the template
     # verbatim (src/window.c) — so the "snug box" is assertable in RAM, not screenshot-only.
     "gWindows", "gMapHeader", "sGlobalScriptContext",
+    # HubCampaignRegionText.lua waits for the Trainer Card to own the screen before reading its badge row.
+    "CB2_TrainerCard",
     # Animated doors. sDoorAnimGraphicsTable is the table GetDoorGraphics() walks, and it is the
     # only place the (metatile id, tileset POINTER) pairing exists at runtime -- a tileset that
     # borrows another tileset's door metatile and has no row of its own simply fails the lookup,

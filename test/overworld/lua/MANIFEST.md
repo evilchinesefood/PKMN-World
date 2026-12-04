@@ -259,6 +259,7 @@ is clean; keep it that way.
 | [`TownMapScreenStress.lua`](#townmapscreenstresslua) | fresh new game | The TOWN MAP key item's screen in the Hub, Hoenn, Johto, Kanto and the Sevii Islands: the right region map, every one of the 28x15 cells swept for a map section from another region, all four corners, the title window per region, a button mash and the heap. |
 | [`PokeRiderFlyFrees.lua`](#pokeriderflyfreeslua-manual) | fresh new game, ROM built with `OW_FLAG_POKE_RIDER` on | Manual. R-to-Fly from the TOWN MAP and the PokeNav map: each fades out and frees its screen (handler and `gPokenavResources` back to NULL), lands in the chosen town, and leaves the heap as the field had it. |
 | [`PokenavCityZoomKey.lua`](#pokenavcityzoomkeylua) | fresh new game | The zoomed PokeNav map's city panel in Hoenn, Johto, Kanto and Sevii: the animated city-map key may only be on screen when a city picture is actually drawn behind it. |
+| [`PokenavMapHubZoom.lua`](#pokenavmaphubzoomlua) | fresh new game | The PokeNav map opened in the World Transit hub, where the section is off every region map: the map is frozen and unzoomable, no player icon, the help bar offers no zoom, and B, the heap and the sprite count come back; Slateport is the zoomable control. |
 | [`ResetTransitStress.lua`](#resettransitstresslua) | fresh new game | Save then soft reset inside a transition, under a seeded button mash: Escape Rope, Dig, Teleport, a door warp, a stair warp, a wild battle's opening, and each of the hub attendants' crossings to Kanto, Johto and Hoenn; the post-league save in all three regions; a reset at three points of the Johto and Kanto Hall of Fame, holding the chord through the induction's own save; a whiteout's respawn; and the Johto league badge gate across a reset. |
 | [`LeagueLossRetry.lua`](#leaguelossretrylua) | fresh new game | Losing the real champion battle in each region: where the whiteout lands, the heal, the money charged against the region's own badges, the Elite Four reset, the first member having to be refought, and a champion rematch won through to the Hall of Fame. |
 | [`WhiteoutAdvice.lua`](#whiteoutadvicelua) | fresh new game | The nurse's post-whiteout advice follows the region the player is in: the beginner POTIONS line appears only before that region's first gym, read out of `gStringVar4` in Hoenn, Kanto and Johto. |
@@ -6920,6 +6921,26 @@ Found #1082 on `6b56e26b4d` (ROM MD5 `7CF4CBF3FC83080BE353547CBDBB166D`), **17/1
 the map's region, so from Johto and Kanto it removed Celebi or Mew instead of Jirachi and Deoxys
 and Birch said "You're very close" about the dex he calls complete in Hoenn. Johto read the Hoenn
 order by accident until stress pass 14 (#1068).
+
+### `PokenavMapHubZoom.lua`
+
+Stress pass 16, lane `regress15`: the PokeNav's own MAP page inside the World Transit hub. Pass 15
+(#1091, #1092) gave Hub 1F `MAPSEC_SPECIAL_AREA` and put that section in `region_map.c`'s
+`sMapSecIdsOffMap`, which both drops the player icon and swaps the map's input handler for
+`HandleRegionMapInputZoomDisabled` (B and nothing else). Pass 15 played the TOWN MAP key item there
+(`HubMapSection`) but listed the PokeNav's map as read, not played, so the zoom-disabled handler had
+never run on a real ROM. Each case opens the PokeNav from the Start menu with real input, picks MAP,
+presses every direction plus A, L, R, Select and Start one at a time, then mashes 240 frames, and
+leaves with B. **Oracle**, from `struct RegionMap` at `sRegionMap` and from the help bar's own tile
+buffer (bg 0, 16x2 at (1,22)): in the hub the cursor never moves, the map never zooms, no player icon
+is drawn, A leaves the help bar alone, and the bar is not the bar a zoomable map draws; B gets back to
+the field with the heap's free bytes and the live sprite count unchanged. Slateport City is the
+control, where the same keys move the cursor, zoom, and change the bar. Last, a save and a soft reset
+held on the frozen map, and Continue back to it.
+
+Found #1095 on the pass 15 tree (ROM MD5 `E68C4424268D6A76AA79F2E6B406EBC9`): the hub's help bar was
+byte-for-byte Slateport's `{A}Zoom {B}Cancel` while A did nothing, **35/39**. **63/63** with the fix,
+about 11,000 frames.
 
 ### `PokenavExitStress.lua`
 

@@ -455,3 +455,7 @@ PokedexSearchStress	lua/PokedexSearchStress.lua	fresh	0	required
 TmHmTeachStress	lua/TmHmTeachStress.lua	fresh	0	required
 HoennHofResetSweep	lua/HoennHofResetSweep.lua	fresh	0	manual
 PokeRiderFlyFrees	lua/PokeRiderFlyFrees.lua	fresh	0	manual
+DayCareRegionsStress	lua/DayCareRegionsStress.lua	fresh	0	required
+NameRaterRegions	lua/NameRaterRegions.lua	fresh	0	required
+DecorShopStress	lua/DecorShopStress.lua	fresh	0	required
+SecretBaseDecorFlow	lua/SecretBaseDecorFlow.lua	fresh	0	required

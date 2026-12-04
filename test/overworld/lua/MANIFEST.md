@@ -290,6 +290,7 @@ is clean; keep it that way.
 | [`SecretBaseDeskLoad.lua`](#secretbasedeskloadlua) | fresh new game | Each of the nine desks loaded with a doll, a cushion and a second doll (plants and the small desks refused), then put away with them on it: the list, doll objects, flags, tiles and PC counts after, with saves and resets. |
 | [`SecretBaseFullMove.lua`](#secretbasefullmovelua) | fresh new game | Filling the red cave base to sixteen decorations (the seventeenth refused), then as May moving the base with Secret Power: the old base emptied, the new base clean, every decoration still owned, and a NO to moving back. |
 | [`NamingKeyboardStress.lua`](#namingkeyboardstresslua) | fresh new game | The naming keyboard for the player name, a box name and a Name Rater nickname: Select cycling every page, the automatic case flip, full names then B and Start, Back at 0 letters, all-space names and a seeded mash, each checked in save data and on screen. |
+| [`FrontierFlightBadgeRegion.lua`](#frontierflightbadgeregionlua) | fresh new game | The badge that unlocks flight on a Battle Frontier map must be the campaign's, not Hoenn's: a Kanto, Johto or Hoenn player with that region's Fly badge flies with the SKY CHARM at home and must fly outside the Frontier gate too. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -7406,3 +7407,38 @@ leaves "PArtybo", saved and shown in the box title. Nickname (Slateport Name Rat
 the player's own): twelve spaces keep the name ("no different"); a name built across every page,
 "Zigzagoon20X", B, Start leaves "Zigzagoon20" with a valid checksum, and the rater repeats it.
 Measured **47/47** on `ee860dcc43`; no defect found.
+
+### `FrontierFlightBadgeRegion.lua`
+
+Stress pass 16, lane `regress15b`. Stress pass 15 fixed five readouts that keyed on
+`GetCurrentRegion()` (the region of the map underfoot) where they should have keyed on
+`GetActiveRegion()` (the campaign a hub gate set), because the World Transit hub and every Battle
+Frontier map are Hoenn maps whatever region the player is travelling: the save window's badge count
+(#1087), the item-refusal mentor line (#1088), the storage PC owner (#1089), the Trainer Card's
+opening page (#1090) and the regional dex (#1081). `src/field_move.c` still keyed the HM unlock
+gates the same wrong way. Fly and Flash have no `QOL_FIELD_MOVES_ITEM_GATE` item fallback, so on a
+Frontier map a Kanto or Johto player was measured against HOENN's badge bank, which their campaign
+never fills. Two entry points share the gate: the party menu's FLY row (`CursorCb_FieldMove` ->
+`IsFieldMoveUnlocked`) and the SKY CHARM, the hub's own free-flight key item
+(`CanUseOverworldFlight`).
+
+The SKY CHARM is the oracle: one SELECT press, no destination picker, and its refusal is a distinct
+line. Each case crosses into its region through the hub attendant with real input (talk, YES), is
+given that region's badges up to and including its Fly badge (Kanto Thunder, Johto Storm, Hoenn
+Feather), and presses SELECT on an outdoor tile at home, where flight must start. It then returns to
+the hub, walks to the hub's Frontier attendant and rides to the reception gate with real input,
+steps out to Battle Frontier Outside West and presses SELECT there: flight must start and the
+refusal must not name a BADGE. Hoenn is the control, since the Frontier is a Hoenn map. `sFlightActive`
+is the oracle for "the player left the ground" and `gStringVar4` for the line printed.
+
+All three regions in one boot, Hoenn first. The hub attendants take a different flow once a
+campaign has been opened, and `RegionalTravel_IsOpeningComplete` calls a region open as soon as it
+holds one badge, so the run empties all three badge banks before each crossing.
+`--env PW_FFB_REGION=<kanto|johto|hoenn>` plays a single region locally. About 25,000 frames.
+
+**The bug it found (#1099):** outside the Frontier gate the party menu's FLY row opened no fly map
+and the charm answered "The SKY CHARM won't respond without this region's BADGE that commands the
+skies." to a Kanto player holding the Thunder Badge and a Johto player holding the Storm Badge,
+three assertions each. **121/127** on the pre-fix ROM `d85e369cfd41e92166e9bd137706b9aa`, with the
+Hoenn control passing every leg; **129/129** with the fix (ROM
+`3b3eaf529c459f72b6d66d881b5057bd`).

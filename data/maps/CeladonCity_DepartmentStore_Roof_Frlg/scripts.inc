@@ -155,9 +155,12 @@ CeladonCity_DepartmentStore_Roof_EventScript_GiveLemonade::
 CeladonCity_DepartmentStore_Roof_EventScript_GiveDrink::
 	bufferitemname STR_VAR_1, VAR_0x8008
 	bufferitemname STR_VAR_2, VAR_0x8009
-	removeitem VAR_0x8008
+	@ Ask for the TM's room BEFORE the can leaves the Bag. Taking the drink first meant a full
+	@ TM pocket swallowed it: the girl said "You don't have space for this!", the can was gone,
+	@ no TM arrived and the trade flag stayed clear, so that can bought nothing at all.
 	checkitemspace VAR_0x8009
 	goto_if_eq VAR_RESULT, FALSE, CeladonCity_DepartmentStore_Roof_EventScript_NoRoomForReward
+	removeitem VAR_0x8008
 	additem VAR_0x8009
 	textcolor NPC_TEXT_COLOR_NEUTRAL
 	playfanfare MUS_LEVEL_UP

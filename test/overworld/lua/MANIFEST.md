@@ -7426,4 +7426,4 @@ Thank you! You can have this from me!", took the can, then said "You don't have 
 the can gone, no TM16 in the bag and `FLAG_GOT_TM16_FROM_THIRSTY_GIRL` still clear, so those 200
 bought nothing. The two lines are now swapped. The no-regression half frees one TM slot and trades
 the same can for TM16 (one can spent, TM16 in the pocket, flag set, LIGHT SCREEN explained).
-Measured **30/32** unfixed, the two failures being the can counts, and **32/32** fixed.
+Measured **30/32** unfixed, the two failures being the can counts, and **32/32** fixed (#1097).

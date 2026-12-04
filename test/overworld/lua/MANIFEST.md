@@ -290,6 +290,7 @@ is clean; keep it that way.
 | [`SecretBaseDeskLoad.lua`](#secretbasedeskloadlua) | fresh new game | Each of the nine desks loaded with a doll, a cushion and a second doll (plants and the small desks refused), then put away with them on it: the list, doll objects, flags, tiles and PC counts after, with saves and resets. |
 | [`SecretBaseFullMove.lua`](#secretbasefullmovelua) | fresh new game | Filling the red cave base to sixteen decorations (the seventeenth refused), then as May moving the base with Secret Power: the old base emptied, the new base clean, every decoration still owned, and a NO to moving back. |
 | [`NamingKeyboardStress.lua`](#namingkeyboardstresslua) | fresh new game | The naming keyboard for the player name, a box name and a Name Rater nickname: Select cycling every page, the automatic case flip, full names then B and Start, Back at 0 letters, all-space names and a seeded mash, each checked in save data and on screen. |
+| [`ChampionTicketGate.lua`](#championticketgatelua) | fresh new game | Olivine's ticket woman played by a real KANTO LEAGUE CHAMPION: the title earned in the Kanto Hall of Fame itself, then the AURORA TICKET and the Birth Island ship flag handed over on one A press, once. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -7406,3 +7407,19 @@ leaves "PArtybo", saved and shown in the box title. Nickname (Slateport Name Rat
 the player's own): twelve spaces keep the name ("no different"); a name built across every page,
 "Zigzagoon20X", B, Start leaves "Zigzagoon20" with a valid checksum, and the rater repeats it.
 Measured **47/47** on `ee860dcc43`; no defect found.
+
+### `ChampionTicketGate.lua`
+
+Stress pass 16, lane `endgame2`. OLIVINE's ticket woman is the only in-game source of the AURORA
+TICKET, and with it the BIRTH ISLAND / DEOXYS trip that the LILYCOVE, VERMILION and OLIVINE
+counters all serve. Her gate is a title flag, so the suite earns a title rather than writing one:
+it warps into the KANTO Hall of Fame, lets the room's own ON_FRAME ceremony run (that is what calls
+`EventScript_SetDefeatedEliteFourFlagsVars`), mashes a seeded button stream through the induction
+to the title screen, Continues the file into PALLET TOWN, and only then crosses to OLIVINE and
+talks to her with a real A press. Before the induction she must refuse; after it she must hand over
+exactly one ticket plus `FLAG_ENABLE_SHIP_BIRTH_ISLAND`, and a second talk must add nothing.
+`PW_CTG_SEED=<n>` reseeds the mash.
+
+Discriminates: on `bb98186946` (issue #1098) **19/22**, the three champion-branch rows red, because
+the gate read the HnS `FLAG_IS_KANTO_CHAMPION`, which only a second JOHTO clear sets. **22/22**
+with the gate on `FLAG_SYS_GAME_CLEAR`.

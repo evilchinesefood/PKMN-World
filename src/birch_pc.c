@@ -158,7 +158,9 @@ static const u8 *GetProfOaksRatingMessageByCount(u16 count)
     if (count < 140)
         return PokedexRating_Text_LessThan140;
 
-    if (count < KANTO_DEX_COUNT - 1)
+    // Every Kanto entry but Mew, which was taken out above. KANTO_DEX_COUNT counts the
+    // KANTO_DEX_NONE slot, so the entries number KANTO_DEX_COUNT - 1.
+    if (count < KANTO_DEX_COUNT - 2)
         return PokedexRating_Text_LessThan150;
 
     gSpecialVar_Result = TRUE;

@@ -306,6 +306,8 @@ WANT = [
     "CB2_InitPartyMenu", "CB2_Bag",
     # BagSortChord.lua tells the bag's list, its context menu and its message apart by task func.
     "Task_BagMenu_HandleInput", "Task_ItemContext_MultipleRows", "Task_ContinueTaskAfterMessagePrints",
+    # BagActionMenuReach.lua reads the open action menu's rows and tells the one-column menu apart.
+    "gBagMenu", "Task_ItemContext_SingleRow",
     "HandleErrorMessage",
     "Task_OakSpeech_HandleConfirmNameInput",
     # OweEggOnlyParty.lua. sLockFieldControls is what ArePlayerFieldControlsLocked() reads; with

@@ -6817,3 +6817,19 @@ first"), `garble` 110/114 ("every record holds the three Rayquaza that were indu
 viewers), `state` 59/72 ("a committed save counts one more Hall of Fame entry", "is a champion",
 "carries this induction's SaveBlock3 with it", and the PC menu's HALL OF FAME row, which
 `FLAG_SYS_GAME_CLEAR` is what puts there).
+
+### `BagActionMenuReach.lua`
+
+Every row the Bag's action menu draws must be reachable with the D-pad. The menu is a flat 2x2 grid
+(`src/swsh_item_menu.c`), and `Task_ItemContext_MultipleRows` will not move the cursor onto an
+`ACTION_DUMMY` cell, so a row with blank cells on both sides can be drawn but never selected. Each
+case opens the menu on one item with real input, reads the rows from `gBagMenu`, walks every D-pad
+move from the first row (checking that each one can be undone), then drives the cursor to CANCEL
+and presses A, which must return to the list with the item untouched. Cases: `tm`, `hm` and
+`tm_again` (the TM/HM pocket, opened twice so the second open reuses the buffer), `items`
+(`USE GIVE TOSS CANCEL`), `balls` (`GIVE - TOSS CANCEL`), `berries`, `key` (`USE REGISTER - CANCEL`)
+and `key_register` (REGISTER, then DESELECT on the second open).
+
+Found #1078 on `6b56e26b4d` (ROM MD5 `7CF4CBF3FC83080BE353547CBDBB166D`): stress pass 14's #1073
+built the TM/HM menu as `{USE, DUMMY, DUMMY, CANCEL}`, which left CANCEL diagonal to USE with no
+path to it, **106/109** (`tm`, `hm`, `tm_again`: "row 3 (CANCEL) is reachable with the D-pad").

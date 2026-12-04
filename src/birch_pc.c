@@ -47,15 +47,17 @@ static const u8 *const sBirchDexRatingTexts[BIRCH_DEX_STRINGS] =
     gBirchDexRatingText_DexCompleted,
 };
 
-// This shows your Hoenn Pokédex rating and not your National Dex.
+// This shows your Hoenn Pokédex rating and not your National Dex. The count is the Hoenn dex's
+// (GetHoennPokedexCount), so walk the Hoenn order whatever region the player calls from: Birch's
+// Match Call reaches Kanto and Johto, where the regional order is theirs.
 const u8 *GetPokedexRatingText(u32 count)
 {
     u32 i, species, nationalDexNo, index;
-    u16 maxDex = REGIONAL_DEX_COUNT - 1;
+    u16 maxDex = HOENN_DEX_COUNT - 1;
     // doesNotCountForRegionalPokedex
-    for (i = 0; i < REGIONAL_DEX_COUNT; i++)
+    for (i = 0; i < HOENN_DEX_COUNT; i++)
     {
-        nationalDexNo = RegionalToNationalOrder(i + 1);
+        nationalDexNo = HoennToNationalOrder(i + 1);
         species = NationalPokedexNumToSpecies(nationalDexNo);
         if (gSpeciesInfo[species].isMythical && !gSpeciesInfo[species].dexForceRequired)
         {

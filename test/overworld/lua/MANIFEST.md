@@ -257,6 +257,7 @@ is clean; keep it that way.
 | [`DunsparceTunnelVein.lua`](#dunsparcetunnelveinlua) | fresh new game | The gold vein in the dug-out Dunsparce Tunnel read from both open sides before and after the Nugget behind its boulder is found, after a revisit and after a save, soft reset and Continue; without the National Pokedex the vein's cell is solid rock. |
 | [`RelearnerCategorySwitch.lua`](#relearnercategoryswitchlua) | fresh new game | Select switching categories in the summary's Move Relearner: the cycle skips an empty TM category, a switch from the bottom row, teaching a TM and a Tutor move then switching, B on and after the Select frame, the forget-move screen, and a seeded mash at Instant text. |
 | [`TownMapScreenStress.lua`](#townmapscreenstresslua) | fresh new game | The TOWN MAP key item's screen in the Hub, Hoenn, Johto, Kanto and the Sevii Islands: the right region map, every one of the 28x15 cells swept for a map section from another region, all four corners, the title window per region, a button mash and the heap. |
+| [`PokeRiderFlyFrees.lua`](#pokeriderflyfreeslua-manual) | fresh new game, ROM built with `OW_FLAG_POKE_RIDER` on | Manual. R-to-Fly from the TOWN MAP and the PokeNav map: each fades out and frees its screen (handler and `gPokenavResources` back to NULL), lands in the chosen town, and leaves the heap as the field had it. |
 | [`PokenavCityZoomKey.lua`](#pokenavcityzoomkeylua) | fresh new game | The zoomed PokeNav map's city panel in Hoenn, Johto, Kanto and Sevii: the animated city-map key may only be on screen when a city picture is actually drawn behind it. |
 | [`ResetTransitStress.lua`](#resettransitstresslua) | fresh new game | Save then soft reset inside a transition, under a seeded button mash: Escape Rope, Dig, Teleport, a door warp, a stair warp, a wild battle's opening, and each of the hub attendants' crossings to Kanto, Johto and Hoenn; the post-league save in all three regions; a reset at three points of the Johto and Kanto Hall of Fame, holding the chord through the induction's own save; a whiteout's respawn; and the Johto league badge gate across a reset. |
 | [`LeagueLossRetry.lua`](#leaguelossretrylua) | fresh new game | Losing the real champion battle in each region: where the whiteout lands, the heal, the money charged against the region's own badges, the Elite Four reset, the first member having to be refought, and a champion rematch won through to the Hall of Fame. |
@@ -2705,17 +2706,30 @@ sprite must be active with non-blank tiles that match the start of `gObjectEvent
 closes it. Measured **9/9** fixed and **7/9** on the unfixed ROM (both tile checks fail on blank
 tiles). `OutfitPickerStress` 18/18, `OutfitTransitionMash` 52/52 and `SmokeBoot` 10/10 pass on the
 fixed build.
+### `PokeRiderFlyFrees.lua` (manual)
+
+Manual: it needs a ROM built with `OW_FLAG_POKE_RIDER` (include/config/overworld.h) set to a spare
+flag, for example `FLAG_UNUSED_0x030`, run with `--env PW_RIDER_FLAG=0x30`. The shipped value is 0,
+so the R-to-Fly shortcut on the TOWN MAP and the PokeNav map never runs. Both paths used to jump to
+`ReturnToFieldFromFlyMapSelect` with no fade and no frees. The Fly's map load resets the heap
+(`MoveSaveBlocks_ResetHeap`), so nothing stayed allocated, but `sFieldRegionMapHandler` and
+`gPokenavResources` were left pointing into the old heap. With real input the suite opens each map,
+moves the cursor to the other town and presses R, then checks the landing, the pointer and the heap
+against that town's field at rest; B-closed controls must free everything too. Measured **23/25** on
+master built with the flag (both pointers dangling, `020185D4` and `02015884`) and **25/25** fixed.
 ### `SummaryDexNumberNoDex.lua`
 
 Before the National Pokédex, the summary's info page must print a dex number only for a species in
-the current region's dex. Johto has no regional dex here and borrowed the Hoenn order, whose lookup
-returns 0 outside that dex, and 0 passed `<= REGIONAL_DEX_COUNT`: a Johto starter showed "000" and a
-Zubat its Hoenn number until Elm's Pokédex. The suite gives each Pokémon with the debug Give menu,
-warps to a map of the region (the region is map-derived), opens the summary from the Start menu
-with real input and counts lit pixels where the number prints in the species window (12 with no
-number, over 100 with three digits). Johto (National Park gate): Chikorita and Zubat show no
-number. Control: Kanto (Viridian City) Bulbasaur shows its Kanto number. Measured **9/9** fixed and
-**7/9** on the unfixed ROM.
+the current region's dex. Johto first borrowed the Hoenn order, whose lookup returns 0 outside that
+dex, and 0 passed `<= REGIONAL_DEX_COUNT`: a Johto starter showed "000" and a Zubat its Hoenn number
+until Elm's Pokédex; Johto then printed no number at all. Since #1068 Johto has its own order
+(National Chikorita to Celebi), so the summary prints a Johto number for a species in it. The suite
+gives each Pokémon with the debug Give menu, warps to a map of the region (the region is
+map-derived), opens the summary from the Start menu with real input and counts lit pixels where the
+number prints in the species window (12 with no number, over 100 with three digits). Johto (National
+Park gate): Chikorita prints #001, its digit columns pixel-identical to Kanto Bulbasaur's #001, and
+Zubat (outside the Johto dex) prints none. Control: Kanto (Viridian City) Bulbasaur shows its Kanto
+number. Measured **10/10** fixed and **8/10** on the ROM before Johto numbers.
 ### `PokedexAreaAfterBattle.lua`
 
 The Pokédex area page must mark the same places before and after a battle, in Johto as well as

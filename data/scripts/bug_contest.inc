@@ -6,12 +6,26 @@ BugContest_EventScript_WhiteOut::
 	goto BugContest_EventScript_End
 	end
 
+@ The contest ends for three reasons and each announces its own. Only the 8-minute limit may say
+@ "Time's up!": the others leave minutes on the clock, and Crystal's officer answers an early
+@ finish with "OK. Please wait here for the announcement of the winners," never the time.
+@
 @ CB2_EndBugContestBattle runs this once the battle that used the last contest ball is over, as
-@ the attendant's rules promise ("If you run out of SAFARI BALLS, you're done.") and as Crystal does.
-BugContest_EventScript_OutOfBalls::
+@ the attendant's rules promise ("If you run out of SAFARI BALLS, you're done.") and as Crystal
+@ does; the attendant runs it when the player answers YES to "Would you like to end the contest?".
+BugContest_EventScript_ContestIsOver::
 	lockall
 	playse SE_DING_DONG
 	msgbox BugContest_Text_ContestIsOver, MSGBOX_DEFAULT
+	goto BugContest_EventScript_Concluded
+	end
+
+@ CB2_EndBugContestBattle also ends the contest when a catch fills the party: there is nowhere to
+@ put a sixth catch, so say that instead of claiming the time ran out.
+BugContest_EventScript_PartyFull::
+	lockall
+	playse SE_DING_DONG
+	msgbox BugContest_Text_PartyFull, MSGBOX_DEFAULT
 	goto BugContest_EventScript_Concluded
 	end
 
@@ -196,6 +210,11 @@ BugContest_Text_TimesUp:
 
 BugContest_Text_ContestIsOver:
 	.string "Ding-dong! The contest is over!$"
+
+BugContest_Text_PartyFull:
+	.string "Ding-dong! You can't carry any\n"
+	.string "more POKéMON!\p"
+	.string "The contest is over!$"
 
 BugContest_Text_WhiteOut:
 	.string "{PLAYER} is out of useable POKéMON.\n"

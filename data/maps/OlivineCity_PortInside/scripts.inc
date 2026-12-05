@@ -199,7 +199,7 @@ OlivinePort_EventScript_Sailor::
 	faceplayer
 	goto_if_ge VAR_SSAQUA_STATE, 7, OlivinePort_EventScript_Sailor_AfterKanto
 	@ A1 gate policy: the maiden voyage is Johto's post-League beat (Elm's
-	@ S.S.TICKET). Norman's Hoenn ticket must not launch it mid-Johto.
+	@ S.S. TICKET). Norman's Hoenn ticket must not launch it mid-Johto.
 	goto_if_lt VAR_NEWBARKTOWN_LABSTATE, 11, OlivinePort_EventScript_Sailor_NotSailingYet
 	msgbox OlivinePort_Text_AskBoard, MSGBOX_YESNO
 	goto_if_eq VAR_RESULT, FALSE, OlivinePort_EventScript_Sailor_Refused
@@ -348,7 +348,7 @@ OlivinePort_EventScript_ChoseFarawayIsland::
 @ What the ticket check is, therefore, is a consistency guarantee rather than a new obstacle. The
 @ board is already behind VAR_SSAQUA_STATE >= 7 (:112), which is only reached by completing a full
 @ crossing to VERMILION, and the maiden voyage that begins that crossing already demanded the
-@ S.S.TICKET (:118) - so anyone who can open this menu has held one. The check bites exactly one
+@ S.S. TICKET (:118) - so anyone who can open this menu has held one. The check bites exactly one
 @ player: the one who has since PARKED IT IN THE ITEM PC, who now gets the same refusal the island
 @ rows give instead of a silent free ride. Deliberately precise about that, because it is this
 @ comment's only claim of player-visible effect and "threw it away" would be wrong - the ticket has
@@ -471,7 +471,7 @@ OlivinePort_Text_ComeAgain:
     .string "We hope to see you again!$"
 
 OlivinePort_Text_FlashTicket:
-    .string "{PLAYER} flashed the S.S.TICKET.\p"
+    .string "{PLAYER} flashed the S.S. TICKET.\p"
     .string "That's it. Thank you!$"
 
 OlivinePort_Text_NotSailingYet:
@@ -481,11 +481,11 @@ OlivinePort_Text_NotSailingYet:
 
 OlivinePort_Text_NoTicket:
     .string "{PLAYER} tried to show the\n"
-    .string "S.S.TICKET…\p"
+    .string "S.S. TICKET…\p"
     .string "…But no TICKET!\p"
     .string "Sorry!\n"
     .string "You may board only\l"
-    .string "if you have an S.S.TICKET.$"
+    .string "if you have an S.S. TICKET.$"
 
 OlivinePort_Text_FishingGuru1:
     .string "SHELLDER are easy to catch here.\p"

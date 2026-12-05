@@ -545,3 +545,4 @@ KantoAideDexGifts	lua/KantoAideDexGifts.lua	fresh	0	required
 DiplomaRepeatVisits	lua/DiplomaRepeatVisits.lua	fresh	0	required
 DowsingMachineNameAgreement	lua/DowsingMachineNameAgreement.lua	fresh	0	required
 MartNpcItemNamesMatchTheBag	lua/MartNpcItemNamesMatchTheBag.lua	fresh	0	required
+QuestTextNamesTheBagKeyItem	lua/QuestTextNamesTheBagKeyItem.lua	fresh	0	required

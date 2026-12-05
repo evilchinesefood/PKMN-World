@@ -2,7 +2,7 @@ SlateportCity_SternsShipyard_1F_MapScripts::
 	map_script MAP_SCRIPT_ON_LOAD, SlateportCity_SternsShipyard_1F_OnLoad
 	.byte 0
 
-@ DOCK's drafting table follows his dialogue: bare until the DEVON GOODS reach STERN, the layout's
+@ DOCK's drafting table follows his dialogue: bare until the DEVON PARTS reach STERN, the layout's
 @ rough sketch after that, a hull drawing once BRINEY joins, and the finished ferry for a champion.
 SlateportCity_SternsShipyard_1F_OnLoad::
 	goto_if_set FLAG_HOENN_CHAMPION, SlateportCity_SternsShipyard_1F_EventScript_SetFerryPlans
@@ -110,7 +110,7 @@ SlateportCity_SternsShipyard_1F_Text_MeetDockDeliverToStern:
 	.string "CAPT. STERN commissioned me to\n"
 	.string "design a ferry.\p"
 	.string "Oh! That there…\n"
-	.string "Are they DEVON GOODS?\p"
+	.string "Are they DEVON PARTS?\p"
 	.string "But, hmm…\n"
 	.string "This won't do…\p"
 	.string "CAPT. STERN went off somewhere.\n"

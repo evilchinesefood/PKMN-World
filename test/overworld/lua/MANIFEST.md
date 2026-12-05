@@ -1083,6 +1083,32 @@ there records why that site is safe or which PR fixes it. A fixed site's row is 
 rather than failing, so the row can be removed after the fix lands. Reproduce a new site with the
 two buttons in one `joypad.set` before allowlisting it.
 
+[`ValidateTextWidth.py`](../ValidateTextWidth.py) is another. Since stress pass 16 it measures field
+messages written in `src/*.c` as well as in `data/`: a `_()` string that reaches `ShowFieldMessage`,
+`ShowFieldAutoScrollMessage` or `DisplayItemMessageOnField`, directly, through `gStringVar4`, or
+through a wrapper that forwards one of its own string arguments (`DisplayCannotUseItemMessage` is
+one), prints in the same window a script's `msgbox` does. 53 such messages are measured today, the
+count is in the PASS line, and a line already cut in the initial commit's `src/` goes in the same
+upstream baseline the `data/` lines use. What C buffers into `{STR_VAR_n}` at a print site is
+recorded nowhere, so a decimal number and an item name are read out of the enclosing function and
+every other buffer is measured empty; a line that only overflows once C drops a long value in is
+not caught. `python3 test/overworld/ValidateTextWidth.py --self-test` is the tamper control: it
+widens one real `src/item_use.c` field message on disk to 551 px, requires the check to report it,
+and restores the file. On master that tamper passed unnoticed, which is what the src coverage fixes.
+
+[`ValidateItemNameText.py`](../ValidateItemNameText.py), added in the same pass, is the check for
+the other half of that lane: text that spells an item's name differently from `src/data/items.h`.
+The expansion kept every pre-Gen name as an alias in `include/constants/items.h`, and only the
+table's `.name` reaches the player, so script text spelling an alias names something the game does
+not have; the two names meet whenever one conversation prints both. It fails on an alias that is a
+different name (DEVON GOODS for Devon Parts) and on a spelling that differs by spaces or
+punctuation where other text already spells it the table's way (EXP.SHARE against ten EXP. SHARE).
+Letter case is not one of its classes: the Emerald and FireRed text shouts every noun, so POTION
+and TINYMUSHROOM are a house style, listed by `--report` and never failed.
+[`item_name_text_allowlist.tsv`](../reference/item_name_text_allowlist.tsv) excuses a pair with a
+reason, and a row whose pair is gone is reported as stale rather than failed, the same way
+`ScanInputChords.py` handles a fixed site.
+
 [`ValidateMapEvents.py`](../ValidateMapEvents.py)'s `CROSS-REGION-STATE` check lists every flag or var
 id that scripts of two regions touch with at least one of them writing it: the pattern behind the
 shared starter var (#577), Goldenrod clearing Rydel's bike flag (#602), the PokeGear setting Hoenn's
@@ -8403,3 +8429,25 @@ key long enough to step onto an empty tile, which would leave the player facing 
 her). **Oracle:** each line, read out of `gStringVar4`, names the item the way `src/data/items.h`
 names it, and none of the four says X DEFEND, X SPECIAL or PARLYZ. **Discrimination:** unfixed
 17/27, fixed 27/27.
+
+### `QuestTextNamesTheBagKeyItem.lua`
+
+Stress pass 16, lane `itemnames`: hand-written quest text must name a key item the way the Bag names
+it. `ITEM_DEVON_GOODS` and `ITEM_OAKS_PARCEL` are only aliases (`include/constants/items.h`,
+"Pre-Gen VI name" and "Pre-Gen IV name") for `ITEM_DEVON_PARTS` and `ITEM_PARCEL`, which
+`src/data/items.h` names "Devon Parts" and "Parcel". Everywhere the game builds the name itself (the
+Bag, the `putitemaway` box, `Common_EventScript_PlayerHandedOverTheItem`) it says Devon Parts or
+Parcel, while the script text said DEVON GOODS and OAK'S PARCEL. Three more places in Johto run an item's
+name together where every other mention spaces it: MR. POKéMON offers an EXP.SHARE for the Red
+Scale (one of eleven mentions), the Radio Tower quiz's third question calls the ball Kurt makes a
+POKéBALL (one of twenty-seven), and the S.S. Aqua crossing writes S.S.TICKET on the Johto side
+where Kanto's half of the same crossing writes S.S. TICKET. Six scenes are played with real input: Stern's Shipyard, where
+DOCK's line is gated on `checkitem ITEM_DEVON_PARTS` and then asks "Are they ...?"; the Viridian
+Mart's real on-frame parcel scene, whose hand-over message and `putitemaway` message land in
+consecutive boxes; Oak's lab delivery scene; MR. POKéMON's trade offer; and the Radio Tower quiz,
+answered YES twice to reach question 3; and the Olivine port
+sailor, who turns an empty-handed player away and names the ticket twice in one box. **Oracle:** not a
+hardcoded name. The suite asks the game for each item's name with a real `bufferitemname`, the same
+`CopyItemName` the Bag draws from, and requires every message it reads out of `gStringVar4` to spell
+the item that way and never the legacy way. **Discrimination:** unfixed 28/39 (the Mart printed
+"received OAK'S PARCEL" and then "put away the Parcel" one box later), fixed 39/39.

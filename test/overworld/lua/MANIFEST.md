@@ -7406,3 +7406,19 @@ leaves "PArtybo", saved and shown in the box title. Nickname (Slateport Name Rat
 the player's own): twelve spaces keep the name ("no different"); a name built across every page,
 "Zigzagoon20X", B, Start leaves "Zigzagoon20" with a valid checksum, and the rater repeats it.
 Measured **47/47** on `ee860dcc43`; no defect found.
+
+### `DowsingMachineNameAgreement.lua`
+
+Stress pass 16, lane `itemfinder`: the buried-item detector answers to one name. `ITEM_ITEMFINDER`
+is only an alias for `ITEM_DOWSING_MACHINE` (`include/constants/items.h`, "Pre-Gen IV name") and
+`src/data/items.h` names that item "Dowsing Machine", so the Bag, the obtain message and every
+`bufferitemname` said Dowsing Machine while the hand-written text said ITEMFINDER. The suite plays
+the whole chain: Pokédex Flags All, then Route 11 East Entrance 2F, where the aide is talked to with
+real input, the Yes/No answered YES and the item taken through the real `giveitem`; then Two Island
+Cape Brink, where the item the player just received is registered on Select and used standing on the
+Rare Candy hidden item (the "shaking wildly" branch) and one tile west of it (the "responding"
+branch). **Oracle:** every message, read out of `gStringVar4` where the game expands it, names the
+item the way the Bag does, no message in the chain says ITEMFINDER, control returns and the field
+stays walkable. **Discrimination:** unfixed 13/19 (the aide's lecture, the shaking message and the
+responding message all read ITEMFINDER while the same scene's obtain message read Dowsing Machine),
+fixed 19/19.

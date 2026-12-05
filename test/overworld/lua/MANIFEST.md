@@ -97,6 +97,7 @@ is clean; keep it that way.
 | [`VerifyPCScreen.lua`](#verifypcscreenlua) | fresh new game | Building-PC screen animation on the two layouts that were broken. |
 | [`OwMonSprites.lua`](#owmonspriteslua) | fresh new game | Map-placed overworld Pokémon carry the `OBJ_EVENT_MON` bit, on seven Johto maps. |
 | [`VioletMart.lua`](#violetmartlua) | fresh new game | Violet City's mart clerk stocks both tiers instead of blue-screening. |
+| [`MartInBagFourDigits.lua`](#martinbagfourdigitslua) | fresh new game | The mart's "IN BAG:" counter past one stack: 900, 2,200 and 10,990 Potions at the Violet City clerk, showing that the four digit field is reachable (pockets spill a buy across slots) and that a total too large for it prints the engine's '?' marker, not a wrong figure. |
 | [`JohtoDayNightWorld.lua`](#johtodaynightworldlua) | fresh new game | The remaining day/night layout swaps, and three NPCs that had never spawned. |
 | [`JohtoDayNightLive.lua`](#johtodaynightlivelua) | fresh new game | Johto's day/night world updates with no map reload, both directions, and on Continue. |
 | [`NationalParkTiles.lua`](#nationalparktileslua) | fresh new game | Metatile-attribute width: the two arrow warps and the encounter band. |
@@ -7504,3 +7505,28 @@ found. The respawn is read as raw warp bytes and the recovery line out of `gStri
 cross that left the previous region's respawn in place would fail "the cross re-armed the respawn"
 and then land on the wrong map, and a respawn that was not a player house would print the Center
 line and fail "the cutscene says the player went home".
+
+### `MartInBagFourDigits.lua`
+
+Stress pass 16, lane `leftovers`. A pass-15 note filed the fourth digit of the shop's "IN BAG:"
+counter as unreachable, on the grounds that one stack caps at `MAX_BAG_ITEM_CAPACITY` (999). It is
+reachable: `BagPocket_AddItem`'s `default` branch in `src/item.c` spills a buy across as many free
+slots as the pocket has for every pocket except TM/HM and Berries, and
+`CountTotalItemQuantityInBag` adds them up, so the Items pocket alone holds 60 x 999 = 59,940 of
+one item. `Task_BuyHowManyDialogueInit` prints that total through
+`ConvertIntToDecimalStringN(..., MAX_ITEM_DIGITS + 1)`, a four digit field, which is exactly right
+up to 9,999.
+
+Three totals are stacked into the Items pocket the way a run of buys would lay them out, and the
+Violet City Mart clerk's How-many dialogue is opened on each with real input.
+
+**Oracle:** what the counter prints cannot be asserted from RAM. `Task_BuyHowManyDialogueInit`
+expands it into `gStringVar4` and then calls `BuyMenuPrintItemQuantityAndPrice`, which overwrites
+`gStringVar4` with the quantity-and-price line, inside the same frame, so a frame-by-frame poll
+never sees it. The assertions cover the input the printer is handed (the real multi-slot total)
+and that the dialogue opens and gives control back; the glyphs are the screenshots. Measured on
+`ed5839296707019dcfa54db9794c2be7`: 900 prints "900", 2,200 prints "2200", and 10,990 prints
+"?990" -- `CHAR_QUESTION_MARK` for the digit the field cannot hold, a visible refusal rather than
+a wrong figure. **Discrimination:** coverage, not a bug fix. 18/18 today, no bug found; ten
+thousand of one item is several full wallets of buying, and widening the field would need a wider
+window for a case that already degrades honestly.

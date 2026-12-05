@@ -7746,3 +7746,33 @@ Measured **51/51** on `bb98186946`; seeds 1 and 4 both passed.
 The suite discriminates: dropping the `FlagSet` from `RemoveObjectEventByLocalIdAndMap`, so a
 removed object comes back on the next entry, drops the run to 45/51 with every persistence check
 failing. No defect found.
+
+## MahoganyMurkrowGate.lua
+
+Covers the Murkrow gate on Mahogany Hideout B2F, the only way from the south half of the floor to
+the generator. Unlike the B3F password door this gate is solid metatiles rather than directional
+behaviour: shut, all six of (14..16, 19..20) are impassable, and `sealed` proves the seal is total
+by trying all five of the floor's stairways in turn, with the scene triggers allowed, and finding
+that none of them can reach the gate corridor. Opening it is not a door the player touches. With
+`VAR_MAHOGANY_TOWN_STATE` at 11, stepping on any of the six trigger tiles south of the gate runs
+`MahoganyHideout_B2F_Trigger_MurkrowGate`, which jumps the Murkrow at (15,22), rewrites the six
+tiles, sets `FLAG_HIDE_ROCKETHIDEOUT2_GATE`, flies the Murkrow off and moves the story to 12.
+`open` walks onto the westmost trigger and checks all of that, then walks north through the gate.
+`reentry` goes down to B1F and comes back, which is what proves the floor's `ON_LOAD` rebuild: with
+the gate flag set it replays the same six setmetatile calls. `continuesave` saves standing in the
+gate corridor, soft resets and Continues; it is the weaker half of the pair, because the emulated
+soft reset leaves EWRAM alone and the map buffer survives it, so what it really shows is that the
+player is neither sealed in nor stranded. `mash` steps onto the trigger, waits for the scene to
+take hold and then hammers every button but the soft-reset chord; it waits first on purpose,
+because a Start press in the frame before the script starts swallows the trigger, which is the
+player's own doing and not a defect.
+
+The planner treats a scene trigger as wall only while the story state arms it, the six Murkrow
+tiles at 11 and Ariana's three at 12, which is also the honest limit of the walk: the floor north of
+row 18 can only be entered across Ariana's tiles, and her scene walks the player back south, so the
+gate's own tile is as far as a gate test goes. `--env PW_MMG_SEED=<n>`, `--env PW_MMG_ONLY=<name>`.
+Measured **48/48** on `bb98186946`; seeds 1 and 6 both passed.
+
+The suite discriminates: dropping the `call_if_set FLAG_HIDE_ROCKETHIDEOUT2_GATE` from the floor's
+`ON_LOAD`, so an opened gate is drawn shut again on the next entry, drops the run to 46/48 with both
+re-entry checks failing. No defect found.

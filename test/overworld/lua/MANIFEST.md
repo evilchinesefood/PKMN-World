@@ -348,6 +348,7 @@ is clean; keep it that way.
 | [`DojoHitmonBallsStayTaken.lua`](#dojohitmonballsstaytakenlua) | fresh new game | The Saffron Dojo's two Hitmon balls: one each, both takeable in one visit (#240's QoL), and neither standing there or handing over a second Hitmon after the room is left and re-entered twice. |
 | [`CeladonPrizeMonsCoinsBox.lua`](#celadonprizemonscoinsboxlua) | fresh new game | Celadon's Pokemon prize clerk beyond the ABRA row `CeladonSlotsPrizes` plays: all five rows at their own price and FireRed's level, then a full-party prize boxed with and without the nickname keyboard, which her coins box stays open across, against the live window table. |
 | [`IngameTradeRegionsStress.lua`](#ingametraderegionsstresslua) | fresh new game | All 17 in-game trades in three regions played through their own NPCs: the species asked and offered, the received Pokemon's nickname, OT, ID, gender, ability, held item, Mail, IVs, ball, level and METLOC_IN_GAME_TRADE, the Pokemon handed over gone, the flag set and the second visit silent; plus a wrong offer, an Egg offered, a decline, a boxed trade whose Mail goes to the PC, a held item given away, a save and soft reset, the summary memo and a seeded mash. |
+| [`GoldenrodPrizeMonNicknameKeyboard.lua`](#goldenrodprizemonnicknamekeyboardlua) | fresh new game | Goldenrod's Pokemon prize clerk across the nickname keyboard with her coins box live: a party prize whose name is typed to the twelve-character cap, so substruct 0's `nickname11` and `nickname12` are written and the checksum repaired over them; the slot `getpartysize - 1` names, with five members already aboard; a refused nickname as the control; and a full-party prize that goes to the PC without a keyboard, all against the live window table. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -7821,6 +7822,64 @@ wheel once `FLAG_SYS_POKEMON_GET` is set, which a debug-built party does not do.
 Setup is coordinate warps, `createmon`, `giveegg` and flag writes; every A, YES/NO, party-menu and
 storage-picker choice and mash key is real input. `PW_TRADE_ONLY=<substring>` runs matching
 scenarios and `PW_TRADE_SEED=<n>` reseeds the mash. Measured **479/479** in about 293 s on a loaded machine, inside the sweep's default frame budget; no defect found.
+
+### `GoldenrodPrizeMonNicknameKeyboard.lua`
+
+Goldenrod's Pokemon prize clerk, crossed with her coins box still on screen.
+`GoldenrodPrizeClerk` already drives her refusals, her Abra at exactly 120 and a full-party Dratini
+boxed, but it answers NO to every nickname question, so her keyboard had never been crossed.
+`CeladonPrizeMonsCoinsBox` crosses Celadon's, and that is the BOX path
+(`Common_EventScript_NameReceivedBoxMon`, which sets `VAR_0x8004` to `PC_MON_CHOSEN` and re-`lock`s
+and `faceplayer`s afterwards). Goldenrod's keyboard is the PARTY path:
+`GoldenrodCity_GameCorner_PrizeRoom_EventScript_NicknamePartyMon` works the slot out as
+`getpartysize - 1` into `VAR_0x8004` and calls `Common_EventScript_NameReceivedPartyMon`
+(`data/event_scripts.s:1770`), which is `fadescreen FADE_TO_BLACK` then `special
+ChangePokemonNickname` and nothing else, with no re-`lock` and no `faceplayer`, so
+`GetSelectedBoxMonFromPcOrParty` indexes the party instead of a box slot.
+
+Celadon's suite types one letter. This one types to the cap, which is the point: with
+`POKEMON_NAME_LENGTH` raised to 12 here, `struct BoxPokemon` carries only
+`nickname[min(10, POKEMON_NAME_LENGTH)]` in plaintext, and characters 11 and 12 live in substruct 0
+as `nickname11` (word 1, bits 21-28) and `nickname12` (word 2, bits 22-29), inside the
+XOR-encrypted block. Only a full-length name exercises that write (`src/pokemon.c:2665`) and the
+checksum repair over it, so only a full-length name can show it landing. Pressing A alone is
+enough to get there: `KeyboardKeyHandler_Character` types, and when `AddTextCharacter` reports the
+field full the screen moves the cursor to OK itself (`STATE_MOVE_TO_OK_BUTTON`,
+`src/naming_screen.c:1498`), so the next A is OK. The cadence crosses the automatic swap to the
+lowercase page after the first capital (`SwapKeyboardToLowerAfterFirstCapitalLetter`) on the way,
+and START is never pressed, because START also dismisses a crash screen.
+
+**nickname_no** buys ABRA at exactly 120 with one party member and refuses the nickname: the row
+names it, 120 coins go and no more, it joins at level 15 under its species name. It is also the
+control for the substruct reads, and it pins the upstream contract they rest on. `givemon` names
+the mon from `GetSpeciesName`, which points at `gSpeciesInfo[].speciesName[POKEMON_NAME_LENGTH + 1]`,
+a 13-byte array the compiler zero-pads, and `SetBoxMonData(MON_DATA_NICKNAME)` copies data[10] and
+data[11] unconditionally. A four-character species name therefore stores CHAR_SPACE, not EOS, in
+both fields: in bounds, and exactly the case the getter's "vanilla Pokemon have 0s" branch
+(`src/pokemon.c:2113`) maps back to EOS, which is why the name still reads back as four characters.
+Measured `c11=00 c12=00` here against `c11=D5 c12=D5` after the keyboard, so the read is live and
+not a constant.
+
+**nickname_yes** buys CLEFAIRY at exactly 500 and accepts: the typed name is twelve characters,
+both substruct characters hold a letter, and the checksum still verifies. **nickname_last_slot**
+fills the party to five with Magikarp first (a species the prize is not, so the slot check means
+something), buys WOBBUFFET at exactly 2,800 and accepts: the typed name must land on slot 5, the
+slot `getpartysize - 1` names, and no other member may be renamed. **boxed_no_keyboard** buys
+DRATINI at exactly 5,500 with the party full: the PC notice prints, no nickname is offered at all,
+the box slot wears the species name and the party is still six.
+
+Oracle throughout: the live window table (`gWindows[i].window.bg != 0xFF`, with each window's bg,
+corner, width and height) is censused on the field before she is first spoken to and compared after
+every scenario, because her script shows the coins box at `ChoosePrizeMon` and hides it only at
+`EndPrizeExchange`, so an accepted nickname crosses `FreeAllWindowBuffers` and the field's
+`InitWindows` with that window live while `sCoinsWindowId` (`src/coins.c:13`) survives; the coin
+balance must fall by the row's own price and no further; species, level and the full twelve-character
+nickname are read out of the party or box slot; and the field must still be walkable afterwards.
+Setup is a coordinate warp, `createmon`, the Coin Case and a coin write; every A, prize row, YES/NO
+answer and typed letter is real input. Measured **36/36** in about 76 s. No defect found: the
+window table came back byte-identical after every crossing, and the twelve-character name survived
+the encrypted-substruct round trip intact.
+
 
 ### `CeladonPrizeRoomEdges.lua`
 

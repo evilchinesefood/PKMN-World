@@ -8651,3 +8651,363 @@ holds them at `sLockFieldControls = 1` until the next battle), so no escape can 
 That was measured, not assumed.
 
 It found no defect: **54/54** in about 28,500 frames. `PW_CASE=<lobby|lost|pyramid>` runs one case.
+
+### `ViridianGymSpinMaze.lua`
+
+Stress pass 16, lane `puzzles2`: Viridian Gym's spin-panel floor. All twelve panels are ridden from
+their own entry tile and each must stop the player on the tile the floor's layout says, which needs
+a ride-aware planner: half the floor can only be reached by riding, so a plain four-neighbour walk
+strands the player. Mashed rides must hand control back on a walkable tile, a save and Continue in
+the middle of the maze must restore the same tile and leave the floor still spinning, and the maze
+must stay walkable from the door to the leader. Giovanni awards the Earth Badge and TM26, leaves on
+the second talk, and the tile he stood on then holds the Macho Brace as an Itemfinder-only underfoot
+item. `--env PW_SPIN_SEED=<n>`, `--env PW_SPIN_ONLY=<scenario>`. Measured **68/68** on `bb98186946`;
+
+### `VictoryRoadFloorSwitches.lua`
+
+Stress pass 16, lane `puzzles2`: the Strength puzzles of all three Victory Roads, played with real
+pushes rather than staged state. Kanto 1F and 2F are solved end to end, nineteen and six plus
+nineteen pushes, and each floor switch must open its rock barrier, record `VAR_MAP_SCENE_...` as
+100 and hand control back; after leaving and returning the var and the opened barrier must survive
+and the barrier tiles must be walkable, while the boulder returns to its own tile, because
+`copyobjectxytoperm` only lasts until `LoadObjEventTemplatesFromHeader` runs again. 2F's second
+boulder is pushed from the tile the 3F hole drops the player onto, which the suite reaches by that
+same stair. 3F plays the guard instead of the haul: its coord event is armed on var value 99, which
+the floor never writes, so walking onto the switch, twice, must open nothing. Hoenn's and Johto's
+Victory Road B1F have Strength boulders and no buttons, so a push there must move the boulder one
+tile, leave the player clear of it, and be undone by a reload. A save and Continue beside a pressed
+switch, and a seeded mash held over every push, close the suite.
+
+The walker plans off the live map grid and reads metatile behaviour the way `src/fieldmap.c` does,
+so it refuses ladders and holes, crosses an arrow warp only sideways, and jumps a straight ledge as
+the two-tile move it is. Strength is set again before every push because leaving a map clears
+`FLAG_SYS_USE_STRENGTH`. A walking wild Pokemon that parks in a one-tile corridor is waited out and
+then fought, which is what a player would do. `--env PW_VRS_SEED=<n>`, `--env PW_VRS_ONLY=<scenario>`.
+Measured **62/62** on `bb98186946`; seeds 7 and 23 also passed. No defect found.
+
+### `GymLeaderLossRecovery.lua`
+
+Stress pass 16, lane `puzzles2`: losing to a gym leader, in all three regions. A loss is the one
+gym outcome a player does not plan for, and three region-local tables have to agree about it: the
+money taken is counted from the active region's badges (`HasActiveRegionBadge`, used by
+`Cmd_getmoneyreward`), the recovery cutscene picks a script per region, and the respawn comes from
+that region's own heal location. Roxanne, Falkner and Brock are each walked up to and lost to on
+purpose, with the player's lead held at one point and the leader's Pokemon held at full so the
+outcome is never in doubt. Each loss must take exactly `sWhiteOutBadgeMoney[regional badges]`
+times the highest party level, wake the player on the respawn tile inside that city's own Pokemon
+Center with a healed party and control back, leave the badge unawarded and the gym unmarked, and
+leave the leader standing and ready to be challenged again. A cross-region case gives the player
+all eight Hoenn badges and then loses in Pewter: the beginner's rate must still apply, because the
+Kanto bank is empty. A seeded mash runs through the Hoenn whiteout, where a player hammers A.
+`--env PW_GLL_SEED=<n>`, `--env PW_GLL_ONLY=<scenario>`. Measured **65/65** on `bb98186946`; seeds
+1 and 9 also passed. No defect found.
+
+### `GoldenrodSwitchRoomShutters.lua`
+
+Stress pass 16, lane `puzzles2`: the Goldenrod Underground switch room, the Johto port of Crystal's
+Goldenrod Underground Switch Room Entrances. Six shutters separate the panel corridor, the three
+middle chambers and the bottom corridor that holds the exit warp, and three wall panels toggle
+them in a pattern where only the order 3 -> 2 -> 1 opens a route out.
+
+A shut shutter here is not sealed by the collision bit: its middle column has collision 0 on every
+row, and the map's scripts pass `FALSE` to every `setmetatile`. What seals it is the metatile
+behaviour, read the way `IsMetatileDirectionallyImpassable` reads it: the shutter's upper row is
+`MB_IMPASSABLE_NORTH` and its lower row is `MB_IMPASSABLE_SOUTH`, so both edges of the opening are
+wall. Both ways out of the room are arrow warps rather than stairs, so they fire only while the
+player stands on the tile and holds the arrow's direction. Reading collision alone says the room is
+wide open and that neither exit works, so every reachability answer in this suite goes through the
+engine's own rule instead.
+
+The scenarios walk in and try to leave the panel corridor untouched, press a panel twice to open a
+shutter and shut it again, solve 3 -> 2 -> 1 and walk the opened route out through the exit warp,
+leave mid-puzzle by the entrance arrow warp and come back, save and Continue on a solved room, and
+mash every button but the soft-reset chord in front of a shut shutter. Each one ends by checking
+that every shutter still does what it is drawn as. `--env PW_GSR_SEED=<n>`,
+`--env PW_GSR_ONLY=<scenario>`. Measured **120/120** on `bb98186946`; seeds 1 and 7 both passed.
+No defect found.
+
+### `CianwoodGymBoulders.lua`
+
+Stress pass 16, lane `puzzles2`: Chuck's gym, the Johto port of Crystal's Cianwood Gym. The gym is
+a grid of walls whose gaps all sit in one column, with three pushable boulders parked in that
+column, and the only way into Chuck's room is the one-tile gap at (10,3). Nothing had ever pushed
+one of these boulders. From the door only the right-hand half of the gym is reachable, so the
+three pushes have a forced order, and four of Chuck's students have line of sight along the
+corridors the boulders travel, so the walk across the gym starts battles that the suite wins
+outright and carries on.
+
+`clear` plays the three-push solution and then fights Chuck, so the puzzle is checked by the badge
+it leads to. `jam` plays the losing line a real player can walk into, shoving a boulder north into
+the gap at (10,3) where it plugs the only way to Chuck and cannot be pushed further: the player
+must keep control, must still be able to walk out by the gym door (a south arrow warp, held rather
+than stepped through), and the boulders must be back on their own tiles on re-entry, which is what
+the map reload does. `continuesave` pushes once, saves, soft resets and Continues: the pushed
+boulder is still where it was pushed, because object events are part of the save
+(`SaveObjectEvents`, src/load_save.c), and only a map reload puts it back. `mash` hammers every
+button but the soft-reset chord during each push. `--env PW_CGB_SEED=<n>`,
+`--env PW_CGB_ONLY=<scenario>`. Measured **36/36** on `bb98186946`; seeds 1 and 11 both passed.
+No defect found.
+
+### `SeafoamBoulderDrops.lua`
+
+Stress pass 16, lane `puzzles2`: the Seafoam Islands boulder drops, pushed with the D-pad instead
+of written into the save. A boulder shoved onto a hole tile is removed and clears the hide flag
+named in its own template's `trainerType` field, which is the flag of the boulder waiting on the
+floor below (`HandleBoulderFallThroughHole`, src/field_control_avatar.c); two boulders in a
+floor's water make that floor's `ON_TRANSITION` set the stopped-current flag and swap in the
+`CURRENT_STOPPED` layout. `SeafoamCurrents.lua` already rides both currents, but it sets the hide
+flags directly, so the pushes themselves had never been played.
+
+They are not simple. On B3F the boulder that reveals B4F's second one sits at (12,16) behind a wall
+at (11,16), inside a pocket that can only be entered after the decoy boulder beside it is shoved
+clear twice, so that floor takes nine pushes in a forced order. The order in `PLAN_B3F` was solved
+against the floor's own collision and then played on the real ROM. Four wild Pokemon spawn in the
+water the boulders cross, so the walker fights or routes around whatever is standing in a push
+lane.
+
+Every scenario walks Route 20 first, because the puzzle's reset lives on that map's
+`ON_TRANSITION` and is what a player passes on the way in. `b4f` plays the nine-push B3F solution
+and checks that the first drop reveals exactly one B4F boulder, that the second reveals the other,
+that a B3F drop leaves B3F's own current alone, and that B4F then reports a stopped current and
+loads the stopped-current layout. `b3f` pushes both B2F boulders into the B2F holes and checks the
+same chain one floor up. `continuesave` drops a boulder, saves, soft resets and Continues: the
+reveal and the missing boulder both survive, and control comes back on the same tile. `mash`
+hammers every button but the soft-reset chord through each push. `--env PW_SBD_SEED=<n>`,
+`--env PW_SBD_ONLY=<scenario>`. Measured **38/38** on `bb98186946`.
+
+The suite discriminates: commenting out the `FlagClear` in `HandleBoulderFallThroughHole` and
+rebuilding turns the `b4f` scenario into 13/17 with the two reveal checks and both stopped-current
+checks failing (`hidden: true true`, `(3,1) mid 310 beh 52`); reverting it returns 17/17.
+No defect found.
+
+### `CrackedFloorFalls.lua`
+
+Stress pass 16, lane `puzzles2`: every floor on the cracked-floor step callback, played. Six maps
+carry `setstepcallback STEP_CB_CRACKED_FLOOR`: Granite Cave B1F, Mt Pyre 2F, Mirage Tower 2F and
+3F, and Sky Pillar 2F and 4F, and two different mechanics hide behind them.
+
+The cracked floors proper (`MB_CRACKED_FLOOR`) run through `CrackedFloorPerStepCallback`
+(src/field_tasks.c). Stepping onto one below `PLAYER_SPEED_FASTEST` zeroes `VAR_ICE_STEP_COUNT`,
+which is what the map's `ON_FRAME_TABLE` entry waits for, so the player falls on arrival; at full
+Mach Bike speed the var is left alone and the floor crumbles three ticks later, behind the player,
+into `MB_CRACKED_FLOOR_HOLE`, and stepping onto a hole takes the player at any speed. The fall is
+`warphole MAP_UNDEFINED`, which keeps x and y and takes the map from `sFixedHoleWarp`, armed by
+the map's own `ON_RESUME` script. Mt Pyre's single hole is the other mechanic, `MB_MT_PYRE_HOLE`
+caught in `TryStartWarpEventScript`, which goes through a real warp event and lands where the map
+file says.
+
+Two things can break quietly here: a coordinate-preserving fall can land the player where the
+floor below has no floor, and an unarmed hole warp makes
+`SetWarpDestinationToFixedHoleWarp` fall back to `gLastUsedWarp`, throwing the player out of the
+dungeon instead of down a floor. Every cracked tile on all six floors was checked offline against
+the collision of the floor below; they all land on open ground. The one exception, Sky Pillar 2F's
+crack at (0,8), lands on an impassable 1F tile, but those two layouts are byte-identical to
+pokeemerald's and the player can walk straight off it, so it is vanilla behaviour and not
+something this hack introduced.
+
+`granite` walks onto a Granite Cave B1F crack and checks the landing, then comes back in to find
+the floor whole again, because a crumbled floor lives in the map grid and not in the save.
+`mtpyre` steps into Mt Pyre's hole and lands on 1F's warp. `mirage` plays the chain, 3F down to 2F
+and then 2F down to 1F. `skypillar` is the Mach Bike crossing: three cracks at full speed without
+falling, the floor crumbling into holes behind, then a step back onto a hole and down to 1F.
+`continuesave` saves on the cracked floor, soft resets, Continues and then falls, which is the
+scenario that needs `ON_RESUME` to have armed the hole warp again. `mash` hammers every button but
+the soft-reset chord through a fall. Every landing is checked four ways: the right map, the right
+coordinates, control back, and a tile the player can actually walk off.
+`--env PW_CFF_SEED=<n>`, `--env PW_CFF_ONLY=<scenario>`. Measured **63/63** on `bb98186946`;
+seeds 1 and 5 both passed.
+
+The suite discriminates: forcing `SetWarpDestinationToFixedHoleWarp` down its `gLastUsedWarp`
+branch, which is what an unarmed hole warp does, drops the run to 46/56, with the falls landing on
+the region hub, on Petalburg and on Mt Pyre 1F instead of the floor below. No defect found.
+
+### `MauvilleGymBeamSwitches.lua`
+
+Stress pass 16, lane `puzzles2`: Wattson's gym, four floor switches and two complete barrier
+layouts. Standing on a switch runs its coord event: the script refuses if
+`VAR_MAUVILLE_GYM_STATE` already names that switch or the gym is beaten, otherwise it records the
+switch and runs `MauvilleGymSetDefaultBarriers` and `MauvilleGymPressSwitch`
+(src/field_specials.c), which walk the barrier block and swap every green and red beam between its
+on and off metatile, impassable bit included. The press then toggles
+`FLAG_MAUVILLE_GYM_BARRIERS_STATE`, and the map's `ON_LOAD` rebuilds the whole block from that
+flag and the var on every entry. The barriers are therefore not in the save as tiles: they are
+rebuilt from two numbers each time the map loads, which is the part that can break quietly.
+
+The suite never trusts what the map file draws. It reads the live map grid, hashes the barrier
+block's metatiles and impassable bits (with a second hash that leaves the four switch tiles out,
+since the pressed switch is drawn differently from the raised ones), and asks the grid itself
+whether Wattson is reachable from the door rather than assuming which layout opens the route.
+
+`flip` checks that the route is shut on arrival, that the switch at (4,12) changes the beams and
+opens it, that standing on the same switch twice is refused and moves nothing, and that the switch
+at (3,9) puts the beams back and shuts the route. `rebuild` presses a switch and walks out through
+the gym door, which is a south arrow warp: Mauville City's own `ON_TRANSITION` clears the flag and
+zeroes the var, exactly as pokeemerald's does, so the puzzle resets by stepping outside and the
+gym is rebuilt in its default state on the way back in, and the switch opens the route again
+afterwards. `continuesave` presses a switch, saves, soft resets and Continues, where the rebuild
+has to reproduce the pressed layout rather than the default one. `defeated` sets
+`FLAG_DEFEATED_MAUVILLE_GYM` and re-enters: the puzzle is deactivated, the route is open and the
+switches do nothing. `mash` hammers every button but the soft-reset chord while a switch is
+pressed. `--env PW_MGB_SEED=<n>`, `--env PW_MGB_ONLY=<scenario>`. Measured **42/42** on
+`bb98186946`; seeds 1 and 3 both passed.
+
+The suite discriminates: making `MauvilleGymSetDefaultBarriers` return at once, so a press moves
+the switch tiles but not the beams, drops the run to 38/42 with the beam hash unchanged across the
+press and all three route checks failing. No defect found.
+
+### `FortreeGymRotatingGates.lua`
+
+Stress pass 16, lane `puzzles2`: Winona's gates, pushed for real. The gates are neither tiles nor
+object events: they are eight sprites with arms, described by `sRotatingGate_FortreePuzzleConfig`
+(src/rotating_gate.c), and their rotations live in four temporary vars. `VAR_TEMP_0` is read as a
+byte array, one byte per gate, by `RotatingGate_GetGateOrientation`; the gym's `ON_TRANSITION`
+runs the `RotatingGate_InitPuzzle` special, which writes each gate's configured orientation back
+into that array, and its `ON_WARP_INTO_MAP_TABLE` entry rebuilds the sprites from it. Whether the
+gates exist at all is two EWRAM statics, `sRotatingGate_PuzzleConfig` and
+`sRotatingGate_PuzzleCount`, which this pass added to the symbol generator so a suite can read
+them.
+
+A step into a gate is not a normal collision: `CheckForRotatingGatePuzzleCollision` looks the step
+up in the rotation tables and either rotates the gate and lets the step through or, when the
+rotation itself is blocked, refuses the step. So a push both moves the player and changes the
+puzzle, and the only record of the change is that byte array.
+
+The suite therefore watches the array. A push has to move exactly one gate by exactly one quarter
+turn and leave the other seven alone, every gate has to stay inside 0..3, a refused push has to
+leave the player on the tile it started from, and the player has to keep control and stand on a
+tile the map agrees is walkable. `rotate` walks a fixed line west along row 22 past the arms of
+the (12,22) and (6,23) gates, asserting the whole array after every step. `reentry` turns gates,
+walks out of the gym door and comes back: `ON_TRANSITION` puts every gate back where the config
+has it. `continuesave` turns gates, saves, soft resets and Continues, and the rule there is the
+opposite one: Continue runs the map's `ON_RESUME` and its warp-in table but not its
+`ON_TRANSITION`, so the rotations the save holds are the ones that come back, the sprites are
+rebuilt from the same bytes, the puzzle's own config and count are reloaded, and a push afterwards
+still turns one gate. `soak` aims a gate-aware walk at Winona, remembering which (tile, direction)
+pairs were refused and forgetting them whenever a push changes the gym's shape; it makes 61 real
+pushes and refusals in a row and is not expected to solve the puzzle. `mash` hammers every button
+but the soft-reset chord while a gate turns. `--env PW_FGG_SEED=<n>`, `--env PW_FGG_ONLY=<scenario>`.
+Measured **495/495** on `bb98186946`; seeds 1 and 7 both passed.
+
+The suite discriminates: making `RotatingGate_SetGateOrientation` return without writing, so the
+gates animate but never actually turn, drops the run to 383/388 with all five
+rotation-happened checks failing. No defect found. Solving the gym's puzzle end to end, to Winona,
+is not automated.
+
+## MahoganyPasswordDoor.lua
+
+Covers the password door that guards Giovanni's room on Mahogany Hideout B3F. The door is drawn as
+metatiles across a one-tile gap at x 12, and it is sealed by directional collision rather than by a
+solid tile: `(12,11)` is `MB_IMPASSABLE_NORTH` and `(12,12)` is `MB_IMPASSABLE_SOUTH`, so collision
+alone would call the gap open. `locked` stages the hideout with a fresh password counter and proves
+the seal from the live grid, proves that a plain collision read would be fooled, proves that no
+route exists to the floor beyond it, and proves that talking to it with no password does not open
+it. `password` enters from the eastern warp, beats the grunt who holds the first half, walks the
+western half of the floor for Eto's half, checks that each half is paid exactly once and that two
+halves make a count of 2, goes up to B2F and back down because the door's block and the grunts'
+block connect only through B2F, then opens the door, walks through it, and talks to it again to show
+that an open door does nothing. A trainer refuses to battle a player with no Pokemon, so the debug
+menu puts one in the party first. `reentry` leaves the floor through the stairs and comes back, and
+the rule there is that `ON_LOAD` rebuilds an opened door from `FLAG_HIDE_ROCKETHIDEOUT3_GATE`.
+`continuesave` saves past the open door, soft resets, Continues, and asserts the tile and the flag
+come back together so the player is never sealed in. `mash` hammers every button but the soft-reset
+chord at the sealed door. `--env PW_MPD_SEED=<n>`, `--env PW_MPD_ONLY=<scenario>`.
+Measured **49/49** on `bb98186946`; seeds 1 and 7 both passed.
+
+The suite discriminates: dropping the two gap tiles from the `ON_LOAD` rebuild, so the door redraws
+itself closed over an opened gate, drops the run to 46/49 with the three door-persistence checks
+failing. No defect found.
+
+## EcruteakGymInvisibleFloor.lua
+
+Covers Ecruteak Gym, where the floor is a grid of panels and nothing on screen separates a panel
+that holds from one that does not. 592 of the layout's 816 tiles carry `MB_MT_PYRE_HOLE`, so the
+behaviour by itself does not make a tile a hole: `TryStartWarpEventScript` only falls through
+`MetatileBehavior_IsMtPyreHole` after `GetWarpEventAtMapPosition` has found a warp event on the
+tile, which 102 passable hole tiles have and the rest do not. All 102 point at warp 1, the pad at
+(10,43) just inside the door; four more warp events sit on impassable tiles and can never fire, and
+the pad carries a warp event of its own that is harmless only because its tile is plain floor.
+`floor` reads the live warp table out of `gMapHeader.events` against the live grid and asserts that
+split, that the pad is neither a hole nor hole-behaviour (a pad that was either would be a fall with
+no end), that the door is the only way out, and that a hole-free route still exists to all four
+trainers and to Morty. `path` walks it: from the door to a talk tile beside Jeffrey, Martha, Ping
+and Grace and then to Morty's face tile, 52 steps in all, asserting at every step that the player
+landed on the planned tile and got control back. A step refused outright is replanned, because a
+trainer standing on the planned tile only becomes visible once the camera spawns them; a step that
+moves the player anywhere else is a fall and fails. Martha and Grace stand on the shortest line, so
+the walk is aimed at their off-line talk tiles to prove the detour exists. `fall` steps into holes
+in three different parts of the gym, including the far corner by Morty's room, and asserts each
+lands on the pad, hands control back and lets the player walk away. `leave` walks in to Martha,
+back out of the door into Ecruteak City and in again. `continuesave` saves beside a hole deep in the
+gym, soft resets, Continues, and asserts the player neither arrives on the pad nor loses the hole.
+`mash` hammers every button but the soft-reset chord through a fall, watching for the landing while
+it runs because the mash holds directions and can walk off the pad again.
+`--env PW_EGI_SEED=<n>`, `--env PW_EGI_ONLY=<scenario>`.
+Measured **80/80** on `bb98186946`; seeds 1 and 5 both passed.
+
+The suite discriminates: making `MetatileBehavior_IsMtPyreHole` return FALSE, so every hole in the
+gym becomes ordinary floor and the puzzle is inert, drops the run to 71/80 with every fall check
+failing. No defect found.
+
+## MahoganyElectrodeGenerator.lua
+
+Covers the Lake of Rage generator on Mahogany Hideout B2F. Three Electrode guard it at (11,9),
+(11,12) and (11,15), each running a real wild battle and, on any outcome that is not RAN or
+TELEPORTED, a `removeobject VAR_LAST_TALKED` and `addvar VAR_ELECTRODES_FAINTED, 1`; three more
+Electrode sit on the machine at x=20 and share the same three hide flags, crossed, so beating a
+guard clears one off the machine too. At three the floor's trigger at (14,16..18) runs Lance's
+scene, which shuts the generator down, pins the counter at 4 and hands over HM Whirlpool.
+
+The counter and the objects have to stay in step, because the trigger tests the counter for exactly
+3 while the floor's `ON_LOAD` tests it for 4 or more. If a beaten Electrode could come back while
+the counter kept its count, a player who left the floor and fought one again would push the counter
+past 3 and the scene, and the HM with it, would be unreachable for good. It cannot:
+`removeobject` goes through `RemoveObjectEventByLocalIdAndMap`, which sets the object's own hide
+flag before despawning it, and those flags are cleared once, by Mahogany Town's own scene. `guards`
+checks the floor as a player finds it. `fight` beats all three, leaving for B1F after the first and
+saving and Continuing after the second, and checks each one counts once, stays gone with its machine
+twin, and that three wins make exactly three. `trigger` walks onto the generator trigger with the
+counter at three and asserts the scene runs, the counter pins at four, the story var moves on, every
+tile of the machine becomes 0x303 and HM Whirlpool lands in the bag. `refight` saves mid-puzzle and
+Continues to show a beaten Electrode does not come back. `mash` hammers every button but the
+soft-reset chord through one Electrode battle and asserts the guard is gone exactly when it was
+counted. Entry is always the B1F stairs at (3,21): of the floor's five warps only that one and
+(28,20) are on the generator's side, the other three land in pockets reached from B3F.
+`--env PW_MEG_SEED=<n>`, `--env PW_MEG_ONLY=<scenario>`.
+Measured **51/51** on `bb98186946`; seeds 1 and 4 both passed.
+
+The suite discriminates: dropping the `FlagSet` from `RemoveObjectEventByLocalIdAndMap`, so a
+removed object comes back on the next entry, drops the run to 45/51 with every persistence check
+failing. No defect found. It replaces `MahoganyGeneratorElectrodes.lua`, an earlier and thinner
+suite of this same lane that played the same three battles without the machine twins, the HM, the
+generator's own tiles or a tamper proof; keeping both would have run the puzzle twice in every
+sweep.
+
+## MahoganyMurkrowGate.lua
+
+Covers the Murkrow gate on Mahogany Hideout B2F, the only way from the south half of the floor to
+the generator. Unlike the B3F password door this gate is solid metatiles rather than directional
+behaviour: shut, all six of (14..16, 19..20) are impassable, and `sealed` proves the seal is total
+by trying all five of the floor's stairways in turn, with the scene triggers allowed, and finding
+that none of them can reach the gate corridor. Opening it is not a door the player touches. With
+`VAR_MAHOGANY_TOWN_STATE` at 11, stepping on any of the six trigger tiles south of the gate runs
+`MahoganyHideout_B2F_Trigger_MurkrowGate`, which jumps the Murkrow at (15,22), rewrites the six
+tiles, sets `FLAG_HIDE_ROCKETHIDEOUT2_GATE`, flies the Murkrow off and moves the story to 12.
+`open` walks onto the westmost trigger and checks all of that, then walks north through the gate.
+`reentry` goes down to B1F and comes back, which is what proves the floor's `ON_LOAD` rebuild: with
+the gate flag set it replays the same six setmetatile calls. `continuesave` saves standing in the
+gate corridor, soft resets and Continues; it is the weaker half of the pair, because the emulated
+soft reset leaves EWRAM alone and the map buffer survives it, so what it really shows is that the
+player is neither sealed in nor stranded. `mash` steps onto the trigger, waits for the scene to
+take hold and then hammers every button but the soft-reset chord; it waits first on purpose,
+because a Start press in the frame before the script starts swallows the trigger, which is the
+player's own doing and not a defect.
+
+The planner treats a scene trigger as wall only while the story state arms it, the six Murkrow
+tiles at 11 and Ariana's three at 12, which is also the honest limit of the walk: the floor north of
+row 18 can only be entered across Ariana's tiles, and her scene walks the player back south, so the
+gate's own tile is as far as a gate test goes. `--env PW_MMG_SEED=<n>`, `--env PW_MMG_ONLY=<name>`.
+Measured **48/48** on `bb98186946`; seeds 1 and 6 both passed.
+
+The suite discriminates: dropping the `call_if_set FLAG_HIDE_ROCKETHIDEOUT2_GATE` from the floor's
+`ON_LOAD`, so an opened gate is drawn shut again on the next entry, drops the run to 46/48 with both
+re-entry checks failing. No defect found.

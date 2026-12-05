@@ -7407,18 +7407,6 @@ the player's own): twelve spaces keep the name ("no different"); a name built ac
 "Zigzagoon20X", B, Start leaves "Zigzagoon20" with a valid checksum, and the rater repeats it.
 Measured **47/47** on `ee860dcc43`; no defect found.
 
-### `MahoganyGeneratorElectrodes.lua`
-
-Stress pass 16, lane `puzzles2`: the three Electrodes guarding the Rocket hideout generator on
-Mahogany Hideout B2F. The floor is staged through `VAR_MAHOGANY_TOWN_STATE` and the hideout's hide
-flags, then played from the stairs with a walker planned off the live map grid, because the
-Murkrow gate is opened by a runtime `setmetatile` that no offline map read shows. Each Electrode is
-walked to and fought; `removeobject` must keep it gone after a map reload and after a save and
-Continue, the fainted counter must stop at three, and walking onto Lance's trigger column must run
-the generator scene and leave no Electrode standing. A seeded mash (`--env PW_ELEC_SEED=<n>`,
-`--env PW_ELEC_ONLY=<scenario>` runs one) presses every button over the fights and checks that
-control returns on a walkable tile. Measured **25/25** on `bb98186946`; no defect found.
-
 ### `ViridianGymSpinMaze.lua`
 
 Stress pass 16, lane `puzzles2`: Viridian Gym's spin-panel floor. All twelve panels are ridden from
@@ -7745,7 +7733,10 @@ Measured **51/51** on `bb98186946`; seeds 1 and 4 both passed.
 
 The suite discriminates: dropping the `FlagSet` from `RemoveObjectEventByLocalIdAndMap`, so a
 removed object comes back on the next entry, drops the run to 45/51 with every persistence check
-failing. No defect found.
+failing. No defect found. It replaces `MahoganyGeneratorElectrodes.lua`, an earlier and thinner
+suite of this same lane that played the same three battles without the machine twins, the HM, the
+generator's own tiles or a tamper proof; keeping both would have run the puzzle twice in every
+sweep.
 
 ## MahoganyMurkrowGate.lua
 

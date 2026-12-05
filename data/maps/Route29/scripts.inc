@@ -77,14 +77,35 @@ Route29_EventScript_Tuscany::
 	goto_if_set FLAG_GOT_SILK_SCARF, Route29_EventScript_TuscanyCompleted
 	msgbox Route29_Text_MeetTuscany, MSGBOX_DEFAULT
 	closemessage
-	@ Slice: MULTI_DAYS_OF_WEEK list is out of scope; give the gift directly
-	goto Route29_EventScript_TuscanyYes
+	multichoice 20, 0, MULTI_DAYS_OF_WEEK, FALSE
+	switch VAR_RESULT
+	case 0, Route29_EventScript_TuscanyNope
+	case 1, Route29_EventScript_TuscanyNope
+	case 2, Route29_EventScript_TuscanyYes
+	case 3, Route29_EventScript_TuscanyNope
+	case 4, Route29_EventScript_TuscanyNope
+	case 5, Route29_EventScript_TuscanyNope
+	case 6, Route29_EventScript_TuscanyNope
+	case 7, Route29_EventScript_TuscanyCancel
+	case MULTI_B_PRESSED, Route29_EventScript_TuscanyCancel
+	closemessage
+	release
+	end
 Route29_EventScript_TuscanyYes::
 	msgbox Route29_Text_TuscanyGivesGift, MSGBOX_DEFAULT
 	giveitem ITEM_SILK_SCARF
 	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_ShowBagIsFull
 	setflag FLAG_GOT_SILK_SCARF
 	msgbox Route29_Text_TuscanyGaveGift, MSGBOX_DEFAULT
+	closemessage
+	release
+	end
+Route29_EventScript_TuscanyNope::
+	msgbox Route29_Text_TuscanyNope, MSGBOX_DEFAULT
+	closemessage
+	release
+	end
+Route29_EventScript_TuscanyCancel::
 	closemessage
 	release
 	end

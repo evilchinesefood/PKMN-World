@@ -184,5 +184,5 @@ ViridianCity_School_Text_ExplainParalysis::
 	.string "Paralysis reduces SPEED and may\n"
 	.string "prevent the POKéMON from moving.\p"
 	.string "Paralysis remains after battles.\n"
-	.string "Use PARLYZ HEAL for treatment.$"
+	.string "Use PARALYZE HEAL for treatment.$"
 

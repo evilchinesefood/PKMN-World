@@ -9011,3 +9011,28 @@ Measured **48/48** on `bb98186946`; seeds 1 and 6 both passed.
 The suite discriminates: dropping the `call_if_set FLAG_HIDE_ROCKETHIDEOUT2_GATE` from the floor's
 `ON_LOAD`, so an opened gate is drawn shut again on the next entry, drops the run to 46/48 with both
 re-entry checks failing. No defect found.
+
+### `SafariEntryStepBudget.lua`
+
+What each region's Safari Zone sells and how long it lasts, with the whole clock walked off for
+real. Pass 16 left "the Johto Safari Zone gives the player Emerald's 500 steps" open; this suite is
+the runtime half of settling it. Each zone is entered through its own counter script (the fee, the
+balls and `EnterSafariMode`), and then the player shuttles along a free left/right lane until
+`gSafariZoneStepCounter` reaches zero. Nothing is ever written to the counter: it is read after
+every step, so the number is the game's own. The lane search walks too, and its steps are counted
+in. Each zone checks the attendant taking ¥500, handing over 30 balls and starting the clock on
+that region's own budget (Kanto 600, Johto 500, Hoenn 500); every real step costing exactly one
+step; no script opening before the budget is spent; the clock hitting zero on the last step of the
+budget and the times-up script taking the field there; and declining the pay-to-continue offer
+landing the player in that region's own entrance with Safari mode off. `SafariStress` covers the
+ways out and the refill `ExtendSafariZone` gives; the entry budget was not asserted anywhere.
+
+The three numbers are each region's source: pokefirered `src/safari_zone.c` sets 600, pokeemerald
+and pokemonHnS both set 500, and no Johto-facing line in this tree quotes a step count (the
+"walked 500 steps" string belongs to Route 121's attendant and is used on that map alone). Measured
+**41/41** on `bd1f8ea991` (ROM `91aca469`) in about 34 s, 1,600 real steps in all. It discriminates
+on the number it pins: a build whose `EnterSafariMode` gives Johto 600 runs **34/36**, failing the
+Johto budget and the Johto step cost on step 3. A zone whose walk stops early retires through the
+start menu before the next one starts, so an abandoned session cannot carry Safari mode or
+`FLAG_IN_JOHTO_SAFARI_ZONE` forward and turn one zone's failure into three. No defect found.
+`--env PW_SESB_ONLY=<zone>` runs one zone (`kanto`, `johto`, `hoenn`).

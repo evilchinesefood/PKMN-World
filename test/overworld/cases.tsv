@@ -565,3 +565,4 @@ MahoganyPasswordDoor	lua/MahoganyPasswordDoor.lua	fresh	0	required
 EcruteakGymInvisibleFloor	lua/EcruteakGymInvisibleFloor.lua	fresh	0	required
 MahoganyElectrodeGenerator	lua/MahoganyElectrodeGenerator.lua	fresh	0	required
 MahoganyMurkrowGate	lua/MahoganyMurkrowGate.lua	fresh	0	required
+SafariEntryStepBudget	lua/SafariEntryStepBudget.lua	fresh	0	required

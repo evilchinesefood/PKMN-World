@@ -158,6 +158,8 @@ is clean; keep it that way.
 | [`FamilyOptions.lua`](#familyoptionslua) | fresh new game | Four choices on every rate control and Text Speed, staged writes, reopen, real save/Continue, and global regional travel. |
 | [`FamilyOptionsFieldStress.lua`](#familyoptionsfieldstresslua) | fresh new game | Options from the main menu (before New Game and Continue) and from the Start menu with a follower, a Repel, rain and Surf, restoring the field each time. |
 | [`InstantTextStress.lua`](#instanttextstresslua) | fresh new game | Instant text mashed through nurses in all three regions, building PCs, the Pokedex, Trainer Card, PokeNav, Name Raters, Move Relearners, a Day Care, TV, a catch with nickname, Cut, Rock Smash, Strength and Flash, Safari Zone time's up and Bug-Catching Contest judging. |
+| [`OptionFrameScreenTour.lua`](#optionframescreentourlua) | fresh new game | Each of the 20 window frame types chosen on the real Options screen and then carried through 17 UI screens, shot after the palette settles and checked against every other frame type's palette; one case per third of the table plus an Instant text run. |
+| [`OptionsScreenMashStress.lua`](#optionsscreenmashstresslua) | fresh new game | The Options screen played adversarially: the 16-row scrolling list walked past both ends, seeded button and chord mashes, open/close races during the fade, and a real save of every row read back across a soft reset, with every stored field range-checked. |
 | [`StartOptionsStateStress.lua`](#startoptionsstatestresslua) | fresh new game | Start-menu Options during a DexNav search, in a Flash-dark cave before and after Flash, on both bikes, mid fishing chain, in both Safari Zones, in the Bug-Catching Contest and a Frontier lobby, restoring each state. |
 | [`ContinueOddMoments.lua`](#continueoddmomentslua) | fresh new game | Save then Continue (soft reset or power cut) while surfing with a follower, underwater, next to a visible wild Pokemon, aboard the S.S. Anne and S.S. Aqua, and in the hub after a Hub Pass fired from Surf: same map, tile, party, region, whiteout point and avatar state, and control returns. |
 | [`FishingAcrossRegions.lua`](#fishingacrossregionslua) | fresh new game | Old, Good and Super Rod through SELECT in New Bark, Vermilion and Route 104 (a battle against a species from the map's fishing table), "Not even a nibble" on three maps with fishable water and no table, seeded mash casts, casts while surfing, and the region's own adviser (Oak, Elm, Dad) for a rod facing land. |
@@ -7884,3 +7886,56 @@ for anyone extending it: LANCE's room is the only one whose entry was walkable b
 the other three rooms' `CloseEntry` swap is cosmetic and their rows prove the warp tile was always
 a wall; and AGATHA's room is swept with PSYCHIC, because SWIFT cannot touch a GHOST and a GENGAR
 held at 1 HP that nothing can hit deadlocks the driver.
+
+### `OptionFrameScreenTour.lua`
+
+Stress pass 16, lane `options`: every window frame type carried across the whole UI. The frame is
+chosen the way a player does it (Start menu, OPTIONS, Down to the Frame row, Right until the row
+reads the wanted type, B to leave and commit), the saved option word is read back, and then 17
+screens are opened with real input and shot once their palette has settled: the Start menu and its
+second page, all five Bag pockets and the item action menu, the party list, the party action menu
+and two summary pages, the Pokedex list and an entry, both sides of the Trainer Card, the PokeNav
+menu and its map, the PC choice, the PC menu and a box, the mart welcome, buy list and quantity
+spinner, the save window, the Town Map from the Key Items pocket, the PC player menu and item
+storage, a field message box, two naming keyboard pages, and the battle action and move menus.
+
+The detector does not rely on reading the PNGs. The 20 frame palettes in `sWindowFrames` are byte
+distinct, so every screen is checked three ways: the chosen frame's palette is present in some BG
+palette slot (and which slot is logged), no OTHER frame type's palette is loaded anywhere in
+`gPlttBufferUnfaded`, and, across the whole run, a screen that loaded the frame under one type but
+not another is reported. That last check is what catches a screen which quietly stops honouring the
+option. The Bag walks pockets by reading `gBagPosition.pocket` rather than counting presses, because
+the bag remembers the pocket it was left in and would otherwise shoot a different screen under the
+same name on the next iteration.
+
+The single case walks all 20 frame types, then frames 1 and 13 again with Text Speed set to Instant
+on the real Options screen. `PW_OFST_FRAMES=a,b,...` overrides the frame set (and skips the Instant
+pass), `PW_OFST_ONLY=<text>` picks screens and `PW_OFST_TEXT=<0..3>` sets the text speed.
+Measured **1853/1853** on `e68c4424268d6a76aa79f2e6b406ebc9` in about 132 s; no defect found, and the contact
+sheets of each screen across all 20 types show no wrong palette, stray tile or clipped text.
+Discrimination measured: with `LoadUserWindowBorderGfx` hardcoded to frame 5, a two-frame run drops
+to **113/169**, each failure naming the planted frame (`pal14=frame5`).
+
+Known by design, and asserted as such rather than reported: the SwSh message box takes
+`GetOverworldTextboxPalettePtr()`, and the naming keyboard, the Pokedex and the BW battle HUD carry
+their own art, so they do not load a frame palette at all.
+
+### `OptionsScreenMashStress.lua`
+
+Stress pass 16, lane `options`: the Options screen itself played adversarially. Every stored option
+is a narrow bitfield and several draw helpers index a fixed-size table with the stored value
+(`sRunShortcutValuePos[selection]`, `styles[selection]`), so a value the screen can leave out of
+range is a real hazard. After every scenario the suite reads the option word, the rates word and
+`optionsButtonMode` back and range-checks all fifteen fields.
+
+`walkTheList` presses Down through all 16 rows and Up past the top, asserting the cursor stays on a
+real row, that the 7-row window actually reaches every row, and that `tScrollOffset` stays inside
+0 to 9. `mashCycle` runs seeded single buttons and chords, but only while the Options task is live,
+and recovers with B alone so a stray A can never land on SAVE. `openCloseRace` opens and closes the
+screen 25 times with B pressed during the fade. `saveRoundTrip` moves every row Right, saves for
+real from the Start menu wheel, soft resets, Continues, reopens the screen and compares the stored
+words and the Frame row with what was chosen.
+
+`PW_OSM_SEED=<n>` reseeds the mashes, `PW_OSM_CYCLES=<n>` sets the mash count and
+`PW_OSM_ONLY=<text>` picks scenarios. Measured **84/84** on `e68c4424268d6a76aa79f2e6b406ebc9` in
+about 79 s (and 60/60 with `PW_OSM_CYCLES=6`); no defect found.

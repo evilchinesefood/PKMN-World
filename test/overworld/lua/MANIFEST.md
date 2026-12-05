@@ -7547,3 +7547,44 @@ The suite discriminates: commenting out the `FlagClear` in `HandleBoulderFallThr
 rebuilding turns the `b4f` scenario into 13/17 with the two reveal checks and both stopped-current
 checks failing (`hidden: true true`, `(3,1) mid 310 beh 52`); reverting it returns 17/17.
 No defect found.
+
+### `CrackedFloorFalls.lua`
+
+Stress pass 16, lane `puzzles2`: every floor on the cracked-floor step callback, played. Six maps
+carry `setstepcallback STEP_CB_CRACKED_FLOOR`: Granite Cave B1F, Mt Pyre 2F, Mirage Tower 2F and
+3F, and Sky Pillar 2F and 4F, and two different mechanics hide behind them.
+
+The cracked floors proper (`MB_CRACKED_FLOOR`) run through `CrackedFloorPerStepCallback`
+(src/field_tasks.c). Stepping onto one below `PLAYER_SPEED_FASTEST` zeroes `VAR_ICE_STEP_COUNT`,
+which is what the map's `ON_FRAME_TABLE` entry waits for, so the player falls on arrival; at full
+Mach Bike speed the var is left alone and the floor crumbles three ticks later, behind the player,
+into `MB_CRACKED_FLOOR_HOLE`, and stepping onto a hole takes the player at any speed. The fall is
+`warphole MAP_UNDEFINED`, which keeps x and y and takes the map from `sFixedHoleWarp`, armed by
+the map's own `ON_RESUME` script. Mt Pyre's single hole is the other mechanic, `MB_MT_PYRE_HOLE`
+caught in `TryStartWarpEventScript`, which goes through a real warp event and lands where the map
+file says.
+
+Two things can break quietly here: a coordinate-preserving fall can land the player where the
+floor below has no floor, and an unarmed hole warp makes
+`SetWarpDestinationToFixedHoleWarp` fall back to `gLastUsedWarp`, throwing the player out of the
+dungeon instead of down a floor. Every cracked tile on all six floors was checked offline against
+the collision of the floor below; they all land on open ground. The one exception, Sky Pillar 2F's
+crack at (0,8), lands on an impassable 1F tile, but those two layouts are byte-identical to
+pokeemerald's and the player can walk straight off it, so it is vanilla behaviour and not
+something this hack introduced.
+
+`granite` walks onto a Granite Cave B1F crack and checks the landing, then comes back in to find
+the floor whole again, because a crumbled floor lives in the map grid and not in the save.
+`mtpyre` steps into Mt Pyre's hole and lands on 1F's warp. `mirage` plays the chain, 3F down to 2F
+and then 2F down to 1F. `skypillar` is the Mach Bike crossing: three cracks at full speed without
+falling, the floor crumbling into holes behind, then a step back onto a hole and down to 1F.
+`continuesave` saves on the cracked floor, soft resets, Continues and then falls, which is the
+scenario that needs `ON_RESUME` to have armed the hole warp again. `mash` hammers every button but
+the soft-reset chord through a fall. Every landing is checked four ways: the right map, the right
+coordinates, control back, and a tile the player can actually walk off.
+`--env PW_CFF_SEED=<n>`, `--env PW_CFF_ONLY=<scenario>`. Measured **63/63** on `bb98186946`;
+seeds 1 and 5 both passed.
+
+The suite discriminates: forcing `SetWarpDestinationToFixedHoleWarp` down its `gLastUsedWarp`
+branch, which is what an unarmed hole warp does, drops the run to 46/56, with the falls landing on
+the region hub, on Petalburg and on Mt Pyre 1F instead of the floor below. No defect found.

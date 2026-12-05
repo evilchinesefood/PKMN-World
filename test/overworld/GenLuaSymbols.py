@@ -115,6 +115,13 @@ WANT = [
     # ExchangeCornerPurchases.lua / MasterRankMuseum.lua: the scrollable prize list, the decoration
     # inventories, the contest's move-select task and the contest and painting screens.
     "ScrollableMultichoice_ProcessInput", "gDecorationInventories", "Task_HandleMoveSelectInput",
+    # VendorAndFerryTextNamesTheBagItem.lua reads the rows an open scrollable list is drawing out
+    # of the struct ListMenuItem array ShowScrollableMultichoice allocated, so the oracle is the
+    # text on screen and not a copy of the table in the suite.
+    "sScrollableMultichoice_ListMenuItem",
+    # ControlsGuideTopBarPalette.lua waits for FireRed's controls guide, the third and only
+    # unplayed caller of HofPCTopBar_AddWindow, by its own main callback.
+    "CB2_NewGameScene",
     "CB2_ContestMain", "CB2_ContestPainting",
     # PokeblockFeedScene.lua and BlenderFullCase.lua follow the Pokeblock Case, the feeding scene
     # and the Berry Blender by their main callbacks.

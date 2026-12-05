@@ -7660,3 +7660,27 @@ The suite discriminates: making `RotatingGate_SetGateOrientation` return without
 gates animate but never actually turn, drops the run to 383/388 with all five
 rotation-happened checks failing. No defect found. Solving the gym's puzzle end to end, to Winona,
 is not automated.
+
+## MahoganyPasswordDoor.lua
+
+Covers the password door that guards Giovanni's room on Mahogany Hideout B3F. The door is drawn as
+metatiles across a one-tile gap at x 12, and it is sealed by directional collision rather than by a
+solid tile: `(12,11)` is `MB_IMPASSABLE_NORTH` and `(12,12)` is `MB_IMPASSABLE_SOUTH`, so collision
+alone would call the gap open. `locked` stages the hideout with a fresh password counter and proves
+the seal from the live grid, proves that a plain collision read would be fooled, proves that no
+route exists to the floor beyond it, and proves that talking to it with no password does not open
+it. `password` enters from the eastern warp, beats the grunt who holds the first half, walks the
+western half of the floor for Eto's half, checks that each half is paid exactly once and that two
+halves make a count of 2, goes up to B2F and back down because the door's block and the grunts'
+block connect only through B2F, then opens the door, walks through it, and talks to it again to show
+that an open door does nothing. A trainer refuses to battle a player with no Pokemon, so the debug
+menu puts one in the party first. `reentry` leaves the floor through the stairs and comes back, and
+the rule there is that `ON_LOAD` rebuilds an opened door from `FLAG_HIDE_ROCKETHIDEOUT3_GATE`.
+`continuesave` saves past the open door, soft resets, Continues, and asserts the tile and the flag
+come back together so the player is never sealed in. `mash` hammers every button but the soft-reset
+chord at the sealed door. `--env PW_MPD_SEED=<n>`, `--env PW_MPD_ONLY=<scenario>`.
+Measured **49/49** on `bb98186946`; seeds 1 and 7 both passed.
+
+The suite discriminates: dropping the two gap tiles from the `ON_LOAD` rebuild, so the door redraws
+itself closed over an opened gate, drops the run to 46/49 with the three door-persistence checks
+failing. No defect found.

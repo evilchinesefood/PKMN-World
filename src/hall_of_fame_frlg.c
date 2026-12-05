@@ -729,7 +729,7 @@ void CB2_InitHofPC(void)
 
 static void Task_HofPC_CopySaveData(u8 taskId)
 {
-    HofPCTopBar_AddWindow(0, 30, 0, 0x0C, 0x226);
+    HofPCTopBar_AddWindow(0, 30, 0, 0x0C, 0x226, TRUE);
     if (LoadGameSave(SAVE_HALL_OF_FAME) != SAVE_STATUS_OK)
     {
         gTasks[taskId].func = Task_HofPC_PrintDataIsCorrupted;

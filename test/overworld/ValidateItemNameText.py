@@ -1,0 +1,180 @@
+#!/usr/bin/env python3
+"""Text that names an item spells it the way src/data/items.h does.
+
+The expansion renamed many items and kept the old names as aliases in
+include/constants/items.h ("Pre-Gen VI name" and friends). Only the table's `.name` reaches the
+player: it is what the Bag draws, what `bufferitemname` copies, and what every obtain, putaway and
+hand-over message prints. Script text that still spells an alias is naming something the game does
+not have, and the two names meet whenever one conversation prints both. Two classes fail:
+
+  legacy  a phrase that spells an alias constant whose name is a different name from the table's
+          (DEVON GOODS for Devon Parts, OAK'S PARCEL for Parcel, ITEMFINDER for Dowsing Machine).
+  spacing a phrase that spells the table's name with different spaces or punctuation, where other
+          text already spells it the table's way (EXP.SHARE against ten EXP. SHARE).
+
+Letter case is not one of them. Text carried over from Emerald and FireRed shouts every noun, so
+POTION and TINYMUSHROOM are a house style this check has no opinion on; --report lists them.
+
+  python3 test/overworld/ValidateItemNameText.py            fail on the two classes above
+  python3 test/overworld/ValidateItemNameText.py --report   every spelling of every item name
+
+A row in reference/item_name_text_allowlist.tsv excuses one (name, spelling) pair and says why. A
+row whose pair is gone is reported as stale, not failed, so it can be dropped after the fix lands.
+"""
+from collections import defaultdict
+from pathlib import Path
+import argparse
+import re
+import sys
+
+ROOT = Path(__file__).resolve().parents[2]
+ALLOWLIST = ROOT / "test/overworld/reference/item_name_text_allowlist.tsv"
+ITEM_TABLE = "src/data/items.h"
+MAX_WORDS = 4
+WORD = re.compile(r"[A-Za-z][A-Za-z'’-]*")
+LITERAL = re.compile(r'(?:_|COMPOUND_STRING)\(\s*((?:"(?:[^"\\]|\\.)*"\s*)+)\)')
+DOT_STRING = re.compile(r'^\s*\.string\s+"((?:[^"\\]|\\.)*)"')
+
+
+def norm(s):
+    return re.sub(r"[^A-Za-z0-9]", "", s).upper()
+
+
+def fold(s):
+    """Case ignored, everything else kept: what separates a spacing slip from a shouted noun."""
+    return s.upper()
+
+
+def item_names():
+    out, current = {}, None
+    for line in (ROOT / ITEM_TABLE).read_text(encoding="utf-8", errors="replace").splitlines():
+        m = re.match(r"^\s*\[(ITEM_\w+)\]\s*=", line)
+        if m:
+            current = m.group(1)
+            continue
+        m = re.search(r'\.name = \w+\("((?:[^"\\]|\\.)*)"\)', line)
+        if m and current and current not in out:
+            out[current] = m.group(1)
+    return out
+
+
+def legacy_spellings(names):
+    """Alias constant -> the canonical name, for aliases that really are a different name."""
+    body = (ROOT / "include/constants/items.h").read_text(encoding="utf-8", errors="replace")
+    out = {}
+    for m in re.finditer(r"^\s*(ITEM_\w+)\s*=\s*(ITEM_\w+),\s*//", body, re.M):
+        alias, target = m.group(1)[len("ITEM_"):], m.group(2)
+        if target in names and norm(alias) != norm(names[target]):
+            out.setdefault(norm(alias), (names[target], m.group(1)))
+    return out
+
+
+def player_strings():
+    """(path, lineno, text) for every string a player can read."""
+    out = []
+    for path in sorted((ROOT / "data").glob("**/*.inc")) + [ROOT / "data/event_scripts.s"]:
+        if not path.exists():
+            continue
+        for n, line in enumerate(path.read_text(encoding="utf-8", errors="replace").splitlines(), 1):
+            m = DOT_STRING.match(line)
+            if m:
+                out.append((str(path.relative_to(ROOT)), n, m.group(1)))
+    for sub in ("src", "include"):
+        for path in sorted(p for ext in ("*.c", "*.h", "*.inc") for p in (ROOT / sub).glob("**/" + ext)):
+            rel = str(path.relative_to(ROOT))
+            body = path.read_text(encoding="utf-8", errors="replace")
+            for m in LITERAL.finditer(body):
+                text = "".join(re.findall(r'"((?:[^"\\]|\\.)*)"', m.group(1)))
+                out.append((rel, body[:m.start()].count("\n") + 1, text))
+    return out
+
+
+def phrases(text):
+    """Every run of 1..MAX_WORDS adjacent words, as the player reads them across a line break."""
+    flat = re.sub(r"\\[nlp]", " ", text)
+    words = list(WORD.finditer(flat))
+    for i in range(len(words)):
+        for k in range(1, min(MAX_WORDS, len(words) - i) + 1):
+            yield flat[words[i].start():words[i + k - 1].end()]
+
+
+def collect():
+    """(name, spelling) -> sites, split into the two failing classes and the case-only rest."""
+    names = item_names()
+    canonical = defaultdict(set)
+    for name in names.values():
+        canonical[norm(name)].add(name)
+    legacy = legacy_spellings(names)
+    hits = {"legacy": defaultdict(list), "spacing": defaultdict(list), "case": defaultdict(list)}
+    spelled_right = defaultdict(int)
+    for path, lineno, text in player_strings():
+        for phrase in phrases(text):
+            key = norm(phrase)
+            if key in legacy and not phrase.islower():
+                hits["legacy"][(legacy[key][0], phrase)].append((path, lineno))
+            elif key in canonical:
+                for name in canonical[key]:
+                    if phrase == name:
+                        continue
+                    # The table's own .name is not another text agreeing with it.
+                    if fold(phrase) == fold(name):
+                        if path != ITEM_TABLE:
+                            spelled_right[name] += 1
+                        continue
+                    # More words than the name has is two words that happen to run together,
+                    # like the move PROTECT followed by "or" reading as Protector.
+                    kind = "case" if len(phrase.split()) > len(name.split()) else "spacing"
+                    hits[kind][(name, phrase)].append((path, lineno))
+    # A spacing slip is only a slip when other text spells the same name the table's way.
+    moved = [k for k in hits["spacing"] if not spelled_right[k[0]]]
+    for k in moved:
+        hits["case"][k] = hits["spacing"].pop(k)
+    return hits, spelled_right
+
+
+def load_allowlist():
+    if not ALLOWLIST.exists():
+        return {}
+    rows = ALLOWLIST.read_text(encoding="utf-8").splitlines()[1:]
+    return {tuple(r.split("\t")[:2]): r.split("\t")[2] for r in rows if r.strip()}
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--report", action="store_true")
+    opts = ap.parse_args()
+    hits, spelled_right = collect()
+    if opts.report:
+        for kind in ("legacy", "spacing", "case"):
+            print(f"==== {kind}: {len(hits[kind])} spellings ====")
+            for (name, phrase), sites in sorted(hits[kind].items(), key=lambda kv: (-len(kv[1]), kv[0])):
+                print(f"  {name!r} spelled {phrase!r} in {len(sites)} places, "
+                      f"e.g. {sites[0][0]}:{sites[0][1]}")
+        return 0
+    allow = load_allowlist()
+    bad, used = [], set()
+    for kind in ("legacy", "spacing"):
+        for key, sites in sorted(hits[kind].items()):
+            if key in allow:
+                used.add(key)
+                continue
+            bad.append((kind, key, sites))
+    for kind, (name, phrase), sites in bad:
+        print(f"{kind}: the item table names this {name!r}, {len(sites)} place(s) spell it {phrase!r}")
+        for path, lineno in sites:
+            print(f"    {path}:{lineno}")
+    stale = sorted(k for k in allow if k not in used)
+    for name, phrase in stale:
+        print(f"stale allowlist row, {phrase!r} is gone: {name}\t{phrase}\t{allow[(name, phrase)]}")
+    if bad:
+        print(f"FAIL: {len(bad)} item names are spelled in text in a way the Bag never shows. "
+              "Spell them the way src/data/items.h does, or add a row to "
+              f"{ALLOWLIST.relative_to(ROOT)} saying why not.")
+        return 1
+    print(f"PASS: every item name in text matches src/data/items.h "
+          f"({len(spelled_right)} names spelled out, {len(allow)} allowlisted, {len(stale)} stale)")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -18,7 +18,6 @@
 #include "pokedex.h"
 #include "pokemon_icon.h"
 #include "region_map.h"
-#include "regions.h"
 #include "sound.h"
 #include "string_util.h"
 #include "strings.h"
@@ -640,7 +639,13 @@ static void WindowFunc_ClearStdWindowAndFrameToTransparent(u8 bg, u8 tilemapLeft
 }
 
 // Creates the window used to display the info bar at the top of the HOF PC that shows the controls and team number.
-u8 HofPCTopBar_AddWindow(u8 bg, u8 xPos, u8 yPos, u8 palette, u16 baseTile)
+// `frlgBar` is the caller's own screen talking: FireRed's Hall of Fame PC wants a text-window
+// palette, Emerald's PC and FireRed's controls guide want hof_pc_topbar.pal. This used to be read
+// off GetCurrentRegion(), the region of the map underfoot, but the viewer above the bar is picked
+// by GetActiveRegion() (src/hof_pc.c), and the two disagree on every map whose section is
+// region-agnostic: at the Battle Frontier a Kanto champion got FireRed's screen under Emerald's
+// green bar. Which screen is drawing is never a property of the map.
+u8 HofPCTopBar_AddWindow(u8 bg, u8 xPos, u8 yPos, u8 palette, u16 baseTile, bool32 frlgBar)
 {
     struct WindowTemplate window;
     memset(&window, 0, sizeof(window));
@@ -664,7 +669,7 @@ u8 HofPCTopBar_AddWindow(u8 bg, u8 xPos, u8 yPos, u8 palette, u16 baseTile)
     else
         palette = BG_PLTT_ID(palette);
 
-    if (GetCurrentRegion() == REGION_KANTO)
+    if (frlgBar)
         LoadPalette(GetTextWindowPalette(2), palette, PLTT_SIZE_4BPP);
     else
         LoadPalette(sHofPC_TopBar_Pal, palette, sizeof(sHofPC_TopBar_Pal));
@@ -2006,10 +2011,11 @@ void BufferSaveMenuText(u8 textId, u8 *dest, u8 color)
         StringCopy(string, gSaveBlock2Ptr->playerName);
         break;
     case SAVE_MENU_CAUGHT:
-        if (IsNationalPokedexEnabled())
-            string = ConvertIntToDecimalStringN(string, GetNationalPokedexCount(FLAG_GET_CAUGHT), STR_CONV_MODE_LEFT_ALIGN, 4);
-        else
-            string = ConvertIntToDecimalStringN(string, GetRegionalPokedexCount(FLAG_GET_CAUGHT), STR_CONV_MODE_LEFT_ALIGN, 3);
+        // Species caught, as the Trainer Card and the Continue screen count them. The regional
+        // branch upstream had here is the HOENN dex in every region (GetRegionalPokedexCount),
+        // and the only moment it could still run is the scene that hands over the Pokedex, where
+        // it showed a Kanto or Johto player 0.
+        string = ConvertIntToDecimalStringN(string, GetNationalPokedexCount(FLAG_GET_CAUGHT), STR_CONV_MODE_LEFT_ALIGN, 4);
         *string = EOS;
         break;
     case SAVE_MENU_PLAY_TIME:

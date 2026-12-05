@@ -413,7 +413,7 @@ VermilionCity_Text_BoardSeagallopRainbowPass::
 	.string "a SEAGALLOP ferry?$"
 
 VermilionCity_Text_OhMysticTicketTakeYouToNavelRock::
-	.string "Oh! That's a MYSTICTICKET!\n"
+	.string "Oh! That's a MYSTIC TICKET!\n"
 	.string "Now that is rare.\p"
 	.string "We'll be happy to take you to\n"
 	.string "NAVEL ROCK anytime.$"

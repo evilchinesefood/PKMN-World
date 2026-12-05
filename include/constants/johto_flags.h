@@ -309,6 +309,9 @@
 #define FLAG_HIDE_SSAQUA_CAPTAINS_ROOM_GRANDDAUGHTER   FLAG_JOHTO_SLICE(0x13A)
 #define FLAG_HIDE_SSAQUA_ROOM_SSE_GRANDDAUGHTER        FLAG_JOHTO_SLICE(0x13B)
 #define FLAG_HIDE_SSAQUA_SAILOR                        FLAG_JOHTO_SLICE(0x13C)
+// HnS's "beat the Kanto league" bit. KANTO is a real region here with its own
+// FLAG_KANTO_CHAMPION, so this only records a second JOHTO clear and no in-game script reads
+// it. Never gate player-facing content on it -- see OlivineCity_EventScript_EonTicketWoman.
 #define FLAG_IS_KANTO_CHAMPION                         FLAG_JOHTO_SLICE(0x13D)
 #define FLAG_NO_SHINY                                  FLAG_JOHTO_SLICE(0x13E)
 #define FLAG_OLIVINE_NPC_TRADE_COMPLETED               FLAG_JOHTO_SLICE(0x13F)
@@ -529,6 +532,10 @@
 #define FLAG_HIDE_LATIAS                            FLAG_JOHTO_SLICE(0x1f3)
 #define FLAG_HIDE_LATIOS                            FLAG_JOHTO_SLICE(0x1f4)
 #define FLAG_HIDE_ROUTE25_SUICUNE                   FLAG_JOHTO_SLICE(0x1f5)
+// The two below are HnS encounters this merge does not have: KANTO's SNORLAX are the ROUTE 12 and
+// ROUTE 16 pair (FLAG_HIDE_ROUTE_12_SNORLAX / _16_), and there is no MT. MOON JIRACHI at all.
+// No object or script reads either, so the Hall of Fame's clear of the JIRACHI one is a no-op
+// kept only to mirror HnS's list. Do not gate anything on them.
 #define FLAG_HIDE_VERMILION_SNORLAX                 FLAG_JOHTO_SLICE(0x1f6)
 #define FLAG_SUMMONED_MTMOON_JIRACHI                FLAG_JOHTO_SLICE(0x1f7)
 

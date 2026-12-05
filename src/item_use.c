@@ -118,8 +118,8 @@ static const u8 sText_SkyCharmOnlyOutdoors[] = _("The SKY CHARM only responds\nu
 static const u8 sText_SkyCharmNoBadge[] = _("The SKY CHARM won't respond without\nthis region's BADGE that commands\lthe skies.{PAUSE_UNTIL_PRESS}");
 static const u8 sText_SkyCharmCantLand[] = _("You can't land here!{PAUSE_UNTIL_PRESS}");
 static const u8 sText_HubPassCantUseHere[] = _("The HUB PASS won't respond here.{PAUSE_UNTIL_PRESS}");
-static const u8 sText_ItemFinderNearby[] = _("Huh?\nThe ITEMFINDER's responding!\pThere's an item buried around here!{PAUSE_UNTIL_PRESS}");
-static const u8 sText_ItemFinderOnTop[] = _("Oh!\nThe ITEMFINDER's shaking wildly!{PAUSE_UNTIL_PRESS}");
+static const u8 sText_ItemFinderNearby[] = _("Huh?\nThe DOWSING MACHINE's responding!\pThere's an item buried around here!{PAUSE_UNTIL_PRESS}");
+static const u8 sText_ItemFinderOnTop[] = _("Oh!\nThe DOWSING MACHINE's shaking wildly!{PAUSE_UNTIL_PRESS}");
 static const u8 sText_ItemFinderNothing[] = _("… … … …Nope!\nThere's no response.{PAUSE_UNTIL_PRESS}");
 static const u8 sText_CoinCase[] = _("Your COINS:\n{STR_VAR_1}{PAUSE_UNTIL_PRESS}");
 static const u8 sText_PowderQty[] = _("POWDER QTY: {STR_VAR_1}{PAUSE_UNTIL_PRESS}");
@@ -236,7 +236,7 @@ static void DisplayCannotUseItemMessage(u8 taskId, bool8 isUsingRegisteredKeyIte
         if (CurrentBattlePyramidLocation() == PYRAMID_LOCATION_NONE)
             DisplayItemMessage(taskId, FONT_NORMAL, gStringVar4, CloseItemMessage);
         else
-            DisplayItemMessageInBattlePyramid(taskId, gText_DadsAdvice, Task_CloseBattlePyramidBagMessage);
+            DisplayItemMessageInBattlePyramid(taskId, str, Task_CloseBattlePyramidBagMessage);
     }
     else
     {
@@ -246,23 +246,19 @@ static void DisplayCannotUseItemMessage(u8 taskId, bool8 isUsingRegisteredKeyIte
 
 // Each region keeps its source game's line: FireRed's Oak, pokemonHnS's Elm, Emerald's Dad. The
 // campaign picks it, so the hub and the Frontier (Hoenn maps) give the player's own mentor's line.
-void DisplayDadsAdviceCannotUseItemMessage(u8 taskId, bool8 isUsingRegisteredKeyItemOnField)
+const u8 *GetCannotUseItemAdviceText(void)
 {
-    const u8 *str;
-
     switch (GetActiveRegion())
     {
-    case REGION_KANTO:
-        str = gText_OakForbidsUseOfItemHere;
-        break;
-    case REGION_JOHTO:
-        str = gText_ElmsAdvice;
-        break;
-    default:
-        str = gText_DadsAdvice;
-        break;
+    case REGION_KANTO: return gText_OakForbidsUseOfItemHere;
+    case REGION_JOHTO: return gText_ElmsAdvice;
+    default:           return gText_DadsAdvice;
     }
-    DisplayCannotUseItemMessage(taskId, isUsingRegisteredKeyItemOnField, str);
+}
+
+void DisplayDadsAdviceCannotUseItemMessage(u8 taskId, bool8 isUsingRegisteredKeyItemOnField)
+{
+    DisplayCannotUseItemMessage(taskId, isUsingRegisteredKeyItemOnField, GetCannotUseItemAdviceText());
 }
 
 static void DisplayCannotDismountBikeMessage(u8 taskId, bool8 isUsingRegisteredKeyItemOnField)

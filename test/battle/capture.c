@@ -69,7 +69,10 @@ WILD_BATTLE_TEST("Capture: Low level catch bonus apply correcly with all gen con
 
 static void SetCaptureTestBadges(u32 count)
 {
-    enum Region region = GetCurrentRegion();
+    // The active campaign's bank, which is the one ComputeCaptureOdds reads: a badge count is the
+    // player's and not the ground's, so a test that handed the map's bank its badges would be
+    // writing somewhere the throw never looks (issue #1117).
+    enum Region region = GetActiveRegion();
     for (u32 i = 0; i < NUM_BADGES; i++)
     {
         u16 flag = GetBadgeFlag(region, i);

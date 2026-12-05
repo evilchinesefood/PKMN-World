@@ -21,7 +21,8 @@ bool8 RemoveSafariBalls(void);
 bool8 ShowBugContestChosenMon(void);
 
 extern const u8 BugContest_EventScript_TimesUp[];
-extern const u8 BugContest_EventScript_OutOfBalls[];
+extern const u8 BugContest_EventScript_ContestIsOver[];
+extern const u8 BugContest_EventScript_PartyFull[];
 extern const u8 BugContest_EventScript_WhiteOut[];
 
 #endif // GUARD_BUG_CONTEST_H

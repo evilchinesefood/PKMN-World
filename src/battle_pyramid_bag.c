@@ -1106,7 +1106,7 @@ static void BagAction_UseOnField(u8 taskId)
         || ItemIsMail(gSpecialVar_ItemId) == TRUE)
     {
         CloseMenuActionWindow();
-        DisplayItemMessageInBattlePyramid(taskId, gText_DadsAdvice, Task_CloseBattlePyramidBagMessage);
+        DisplayItemMessageInBattlePyramid(taskId, GetCannotUseItemAdviceText(), Task_CloseBattlePyramidBagMessage);
     }
     else if (GetItemFieldFunc(gSpecialVar_ItemId) != NULL)
     {

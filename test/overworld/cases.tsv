@@ -503,3 +503,7 @@ MapCrawlKantoNight	lua/MapCrawlKantoNight.lua	fresh	0	required
 MapCrawlJohtoNight	lua/MapCrawlJohtoNight.lua	fresh	0	required
 MapCrawlHubNight	lua/MapCrawlHubNight.lua	fresh	0	required
 FrontierFlightBadgeRegion	lua/FrontierFlightBadgeRegion.lua	fresh	0	required
+CeladonRoofDrinkTrade	lua/CeladonRoofDrinkTrade.lua	fresh	0	required
+CeladonPrizeRoomEdges	lua/CeladonPrizeRoomEdges.lua	fresh	0	required
+HiddenItemPocketEdges	lua/HiddenItemPocketEdges.lua	fresh	0	required
+MoveManiacMushroomFee	lua/MoveManiacMushroomFee.lua	fresh	0	required

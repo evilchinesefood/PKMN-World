@@ -263,6 +263,11 @@ is clean; keep it that way.
 | [`PokenavCityZoomKey.lua`](#pokenavcityzoomkeylua) | fresh new game | The zoomed PokeNav map's city panel in Hoenn, Johto, Kanto and Sevii: the animated city-map key may only be on screen when a city picture is actually drawn behind it. |
 | [`PokenavMapHubZoom.lua`](#pokenavmaphubzoomlua) | fresh new game | The PokeNav map opened in the World Transit hub, where the section is off every region map: the map is frozen and unzoomable, no player icon, the help bar offers no zoom, and B, the heap and the sprite count come back; Slateport is the zoomable control. |
 | [`ResetTransitStress.lua`](#resettransitstresslua) | fresh new game | Save then soft reset inside a transition, under a seeded button mash: Escape Rope, Dig, Teleport, a door warp, a stair warp, a wild battle's opening, and each of the hub attendants' crossings to Kanto, Johto and Hoenn; the post-league save in all three regions; a reset at three points of the Johto and Kanto Hall of Fame, holding the chord through the induction's own save; a whiteout's respawn; and the Johto league badge gate across a reset. |
+| [`CeladonRoofDrinkTrade.lua`](#celadonroofdrinktradelua) | fresh new game | The Celadon dept. store roof: the vending machine's repeat loop and its money and full-pocket edges, and the thirsty girl's drink-for-TM trade with the TM pocket full, where the can used to be taken before the TM's room was checked. |
+| [`Route43Toll.lua`](#route43tolllua) | fresh new game | The Route 43 gate while Mahogany's Rocket plot runs: the toll at 2,000, 300, 0, 499 and the money cap, a second pass charged again, and the gate after the Rockets leave, where the policeman's TM must not set its flag without reaching the Bag. |
+| [`CeladonPrizeRoomEdges.lua`](#celadonprizeroomedgeslua) | fresh new game | The Celadon Game Corner prize room's two item clerks at their coin and pocket edges: no Coin Case, one coin short, exact price, a TM already owned, and a full TM Case or Items pocket. |
+| [`HiddenItemPocketEdges.lua`](#hiddenitempocketedgeslua) | fresh new game | Hidden items dug into the two one-stack pockets: the SS Anne kitchen berries against a full Berry Pouch, a 999 stack and a 998 stack, and Route 113's hidden TM against a full TM Case. |
+| [`MoveManiacMushroomFee.lua`](#movemaniacmushroomfeelua) | fresh new game | Two Island's Move Maniac, the only move tutor in this world that charges: the fee gate at nothing and at one tiny mushroom, a lesson declined at the "Teach X?" prompt, and the fee board billing the mushroom the player picked. |
 | [`LeagueLossRetry.lua`](#leaguelossretrylua) | fresh new game | Losing the real champion battle in each region: where the whiteout lands, the heal, the money charged against the region's own badges, the Elite Four reset, the first member having to be refought, and a champion rematch won through to the Hall of Fame. |
 | [`WhiteoutAdvice.lua`](#whiteoutadvicelua) | fresh new game | The nurse's post-whiteout advice follows the region the player is in: the beginner POTIONS line appears only before that region's first gym, read out of `gStringVar4` in Hoenn, Kanto and Johto. |
 | [`EarlyLeagueGates.lua`](#earlyleaguegateslua) | fresh new game | A player handed a flier and HM moves but no badges is driven at all three league frontiers, over all three fly maps and up to the hub's Sky Charm counter: every gate refuses in-world, the fly maps list only visited towns of their own region, and the charm follows the Fly badge. |
@@ -7621,3 +7626,100 @@ skies." to a Kanto player holding the Thunder Badge and a Johto player holding t
 three assertions each. **121/127** on the pre-fix ROM `d85e369cfd41e92166e9bd137706b9aa`, with the
 Hoenn control passing every leg; **129/129** with the fix (ROM
 `3b3eaf529c459f72b6d66d881b5057bd`).
+
+### `CeladonRoofDrinkTrade.lua`
+
+The Celadon Department Store roof, which no suite had driven. Setup only warps, sets Kanto, picks
+Instant text and writes bag slots and the wallet; every purchase and every line of the trade is
+real input, and both boards (the machine's and the girl's) open on the row the suite wants, so a
+pure-A mash with no directional press cannot slide onto a neighbouring row. **Machine:** a 1,000
+wallet A-mashed through the `ChooseNewDrink` loop must buy exactly five FRESH WATER at 200 and end
+at 0 with "Oops, not enough money!"; 199 buys nothing and keeps the 199; a full Items pocket at
+999,999 is refused with "There's no more room for stuff!" and the wallet untouched. **The girl**
+is `MOVEMENT_TYPE_WANDER_AROUND` over x 3..7, y 3..5, so the suite reads her live object-event
+position each attempt, stands on a walkable neighbour and turns into her; a fixed approach tile
+walked onto her empty home tile and talked to nobody. **The bug it found:**
+`CeladonCity_DepartmentStore_Roof_EventScript_GiveDrink` ran `removeitem <drink>` *before*
+`checkitemspace <TM>`, so with all 64 TM slots full of other TMs she said "Yay! FRESH WATER!
+Thank you! You can have this from me!", took the can, then said "You don't have space for this!" --
+the can gone, no TM16 in the bag and `FLAG_GOT_TM16_FROM_THIRSTY_GIRL` still clear, so those 200
+bought nothing. The two lines are now swapped. The no-regression half frees one TM slot and trades
+the same can for TM16 (one can spent, TM16 in the pocket, flag set, LIGHT SCREEN explained).
+Measured **30/32** unfixed, the two failures being the can counts, and **32/32** fixed (#1097).
+
+### `Route43Toll.lua`
+
+The Route 43 gate's Rocket shakedown, which had a `cases.tsv` row and no entry here. Setup writes
+money, the region, the Mahogany story var and (for the last part) the gate's hide flags; the toll
+itself runs off the map's real `ON_FRAME` entry script and every talk is real input. 2,000 pays
+500; 300 and 499 pay everything and end at 0; 0 gets the "totally broke" wave-through and the
+player walks out of the north door onto Route 43; the money cap pays 500 and keeps 999,499. The
+toll is charged per entry, so a 1,200 wallet that passes twice ends at 200. **After the Rockets
+leave** (`VAR_MAHOGANY_TOWN_STATE` 14, `FLAG_HIDE_MAHOGANY_ROCKETS` set and
+`FLAG_HIDE_MAHOGANY_COP` clear, as `MahoganyHideout_B2F`'s Ariana scene leaves them): entering
+takes nothing, neither Rocket object is alive, and the policeman is. His TM is then asked for with
+all 64 TM slots full of other TMs -- "Too bad! The BAG is full", no SLUDGE BOMB and
+`FLAG_GOT_TM_FROM_MAHOGANY_COP` still clear -- and again with one slot free, where it lands and the
+flag is set; a third talk gives the grass line and no second copy. He stands at (3,5) inside the
+gate's wall band and is only talkable from (5,5) across the counter metatile at (4,5), which is
+what `ValidateReachability.py` calls his "face" route. Measured **29/29**; no defect found.
+
+### `CeladonPrizeRoomEdges.lua`
+
+The Celadon Game Corner prize room's two clerks that hand over an ITEM; `CeladonSlotsPrizes` drives
+the third (the Pokemon one) and the machines, so the pair that spends coins and then calls
+`additem` had never been played. Setup warps, sets Kanto, picks Instant text and writes the Coin
+Case, the coin balance and bag slots; every prize is chosen through the real multichoice and
+Yes/No boards with A presses only, both of which open on the row the suite wants. **TM clerk:**
+with no Coin Case the board never opens and 9,999 coins stay put; 3,999 is refused with "you need
+more COINS" and nothing moves; exactly 4,000 buys TM13 and empties the case; a second attempt at
+TM13 is refused in its own words ("you already have that TM") with the coins kept; and with all 64
+TM slots full of other TMs the clerk says the BAG is full, 9,999 coins stay and no TM13 arrives.
+**Battle-item clerk:** a full Items pocket refuses the 800-coin SMOKE BALL with the coins intact,
+and with the pocket cleared exactly 800 buys it. Navigation climbs column 4 and crosses row 4: the
+balding man on (2,6) and the old man on (6,7) stand in the clerks' own aisles, so a straight walk
+up either column talks to a loiterer instead. Measured **27/27**; no defect found.
+
+### `HiddenItemPocketEdges.lua`
+
+Hidden items dropped into the two pockets that hold one stack per item. #1096 was `checkitemspace`
+overstating the room in exactly those pockets, so an item ball could announce a find and then lose
+it; `EventScript_HiddenItemScript` takes the other route -- `additem` first, branch on
+`VAR_RESULT` -- so its check and its add are the same call and cannot disagree. That claim had
+never been played. What each case asserts is the pair: an item that reaches the Bag sets its
+hidden-item flag, and one that does not leaves the flag clear so the tile stays diggable.
+**Berry Pouch** (SS Anne kitchen, the PECHA tile at (14,4)): a pouch full of 46 other berries gives
+"TOSH found one Pecha Berry!" then "Too bad! The BAG is full", no berry and the flag clear; a lone
+999 stack with 45 empty slots is refused the same way and the stack is untouched, which is the
+trap #1096 was about -- free slots a one-stack pocket cannot use; a cleared pouch takes it and sets
+the flag; a second press on the spent tile gives "It's empty." and no second berry; and the CHERI
+tile at (14,6) with 998 held and every other slot taken tops the existing stack up to 999 rather
+than looking for a slot that is not there. **TM Case** (Route 113 (22,5), the game's only hidden
+TM): 64 slots of other TMs refuse DOUBLE TEAM with the flag clear, and one freed slot lands it.
+Two navigation notes: the kitchen berries sit in the counter wall, so facing them can never walk
+onto them, but Route 113's TM is on open ground, so the approach reads the player's object-event
+facing instead of trusting `F.face`, which walks when the player already faces that way; and the
+line in from the workshop door runs row 6 to the ledge at column 26 and hops west, touching no
+ash-grass tile, so no wild encounter can interrupt the run. Measured **41/41**; no defect found.
+
+### `MoveManiacMushroomFee.lua`
+
+Two Island's Move Maniac is the only move tutor in this world that charges for the lesson -- one
+BIG MUSHROOM, or two TINY MUSHROOMs -- and the only one that charges a choice of fees. No suite had
+talked to him. Two things can go wrong with a fee like that and both are silent. The first is the
+shape #992 and `RelearnerDeclineHeartScale` found at Fallarbor: the script checks the fee, runs the
+relearner and takes the fee on the way back, so a decline that leaves `VAR_RESULT` stale is billed
+for a lesson that never happened. The second is the fee the player did not pick: the board lists
+"2 TINYMUSHROOMS" on row 0 and "1 BIG MUSHROOM" on row 1, and the `switch` under it maps case 0 to
+the tiny pair and case 1 to the big one, so a list written in the other order would quietly bill
+the wrong mushroom.
+
+Every talk is real input; setup gives the debug party, writes the mushrooms into the Items pocket
+and warps into the house. An empty bag and a single TINY MUSHROOM are both one short, because the
+tiny fee is two, and neither may reach a Yes/No. With both fees held, the lesson is taken as far as
+"TEACH SAFEGUARD?" and declined with a cursor-verified NO: nothing is handed over and the bag still
+holds two tiny and one big. The same bag is then taken through to the fee board, row 1 is picked by
+cursor, and exactly the one big mushroom leaves while the tiny pair the player did not pick stays.
+One navigation note: B at the relearner's "Give up?" prompt answers NO and drops straight back onto
+the move list, so a B-only exit flip-flops forever -- the exit here answers by what is on screen,
+A at the give-up prompt and B at the list and the party chooser. Measured **27/27**; no defect found.

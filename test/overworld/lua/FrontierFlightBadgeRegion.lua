@@ -273,7 +273,7 @@ local function playRegion(r)
     landIfFlying(r.tag .. "_home")
   end
 
-  -- Hub 1F and 2F are MAPSEC_SPECIAL_AREA and MAP_TYPE_INDOOR, so Fly is refused there whatever the
+  -- Hub 1F and 2F are MAPSEC_WORLD_TRANSIT and MAP_TYPE_INDOOR, so Fly is refused there whatever the
   -- badges say. The refusal must still not be the missing-badge one, and control must come back.
   if not toHub(r.tag .. "_hub_go") then return end
   partyFly(r.tag .. "_hub1f")

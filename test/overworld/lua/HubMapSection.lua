@@ -4,7 +4,8 @@
 -- RegionHub is tagged MAPSEC_DYNAMIC, the section Emerald gives the ferry and the link rooms: places
 -- reached through a dynamic warp, which name themselves FERRY and locate the player by the warp
 -- they were entered from. The hub is entered by script warps and has no place on any region map
--- (RegionHub_2F is MAPSEC_SPECIAL_AREA, the section for region-agnostic rooms). On 1F that shows as:
+-- (RegionHub_2F was MAPSEC_SPECIAL_AREA, the section for region-agnostic rooms; pass 18 moved both
+-- floors to MAPSEC_WORLD_TRANSIT, see SaveWindowHubLocation.lua). On 1F that shows as:
 --
 --   * the save window (Start > SAVE) names the location FERRY;
 --   * the TOWN MAP draws Hoenn's map (every hub section reads as Hoenn) and then places the player
@@ -44,7 +45,7 @@ local RM_SEC_ID, RM_SEC_NAME, RM_PLAYER_ICON = 0x00, 0x04, 0x20
 local RM_CURSOR_X, RM_CURSOR_Y, RM_MAP_TYPE = 0x54, 0x56, 0x84
 local KANTO_FIRST, KANTO_LAST = 88, 191
 local JOHTO_FIRST, JOHTO_LAST = 209, 265
-local MAPSEC_NONE = 266
+local MAPSEC_NONE = 267       -- MAPSEC_WORLD_TRANSIT was appended ahead of it
 
 -- Each region's department store: the city tile below its front door, the store's 1F, and where
 -- the elevator is a warp tile, the tile below its door and the elevator.

@@ -180,8 +180,17 @@ TEST("Met-location friendship bonus applies where the Pokemon was met, never for
     gSaveBlock1Ptr->location.mapNum = MAP_NUM(MAP_MT_SILVER_OUTSIDE);
     CreateMon(&mon, SPECIES_EEVEE, 5, 0, OTID_STRUCT_PLAYER_ID);
     EXPECT_EQ(GetMonData(&mon, MON_DATA_MET_LOCATION), MAPSEC_SPECIAL_AREA);
+    // The hub has a section of its own, past the u8, so the stand-in a met location stores can
+    // never equal it and the bonus cannot be paid there.
     gSaveBlock1Ptr->location.mapGroup = MAP_GROUP(MAP_REGION_HUB_2F);
     gSaveBlock1Ptr->location.mapNum = MAP_NUM(MAP_REGION_HUB_2F);
+    EXPECT_EQ(GetCurrentRegionMapSectionId(), MAPSEC_WORLD_TRANSIT);
+    EXPECT_EQ(CalculateFriendshipBonuses(&mon, 1, HOLD_EFFECT_NONE), 1);
+
+    // Standing on a map that really is the special area is the case the explicit guard in
+    // CalculateFriendshipBonuses exists for: the stand-in matches, and still pays nothing.
+    gSaveBlock1Ptr->location.mapGroup = MAP_GROUP(MAP_UNION_ROOM_FRLG);
+    gSaveBlock1Ptr->location.mapNum = MAP_NUM(MAP_UNION_ROOM_FRLG);
     EXPECT_EQ(GetCurrentRegionMapSectionId(), MAPSEC_SPECIAL_AREA);
     EXPECT_EQ(CalculateFriendshipBonuses(&mon, 1, HOLD_EFFECT_NONE), 1);
     gSaveBlock1Ptr->location = savedLocation;

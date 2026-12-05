@@ -1,8 +1,8 @@
 -- In the World Transit hub and on the Battle Frontier, the field's region readouts follow the
 -- campaign the player is on, not Hoenn.
 --
--- GetCurrentRegion() is the region of the map underfoot. The hub's sections (MAPSEC_DYNAMIC on 1F,
--- MAPSEC_SPECIAL_AREA on 2F) and the Frontier's (MAPSEC_BATTLE_FRONTIER) all read as Hoenn, while
+-- GetCurrentRegion() is the region of the map underfoot. The hub's section (MAPSEC_WORLD_TRANSIT on
+-- both floors) and the Frontier's (MAPSEC_BATTLE_FRONTIER) all read as Hoenn, while
 -- the campaign region, GetActiveRegion() (SaveBlock2.currentRegion), changes only when the player
 -- crosses a hub gate. #1081 was the Pokedex keyed on the first where it meant the second. This suite
 -- plays the other readouts a Johto or Kanto player meets in those places:

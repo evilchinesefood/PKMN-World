@@ -111,7 +111,7 @@ local KANTO_TOWNS = {
 }
 local JOHTO_MAPSEC_START, JOHTO_MAPSEC_END = 209, 265
 local KANTO_MAPSEC_START, KANTO_MAPSEC_END = 88, 192
-local MAPSEC_NONE_ID = 266
+local MAPSEC_NONE_ID = 267   -- MAPSEC_WORLD_TRANSIT was appended ahead of it
 -- GetRegionForSectionId: Kanto is [88,192), Johto is [209,265], everything else is Hoenn.
 local function regionOfSec(sec)
   if sec >= KANTO_MAPSEC_START and sec < 192 then return REGION_KANTO end

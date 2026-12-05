@@ -1,4 +1,4 @@
--- Hand-written quest text must name a key item the way the Bag names it.
+-- Hand-written quest text must name an item the way the Bag names it.
 --
 -- ITEM_DEVON_GOODS and ITEM_OAKS_PARCEL are only aliases (include/constants/items.h: "Pre-Gen VI
 -- name", "Pre-Gen IV name") for ITEM_DEVON_PARTS and ITEM_PARCEL, and src/data/items.h names those
@@ -18,6 +18,10 @@
 --   2. Viridian City Mart. The real on-frame parcel scene: the clerk's hand-over message and the
 --      putitemaway message that follows it, in one conversation.
 --   3. Pallet Town, Prof. Oak's lab. Oak's delivery scene prints "{PLAYER} delivered ...".
+--   4. Route 30, MR. POKéMON. He offers the item the game calls "Exp. Share" for the Red Scale;
+--      his line ran the name together as EXP.SHARE, the only one of eleven mentions that does.
+--   5. Goldenrod Radio Tower. The receptionist's quiz, answered YES twice to reach question 3,
+--      which called the ball Kurt makes a POKéBALL, the only one of 27 mentions that does.
 --
 -- Run: test/overworld/mgba-run.sh test/overworld/lua/QuestTextNamesTheBagKeyItem.lua
 
@@ -31,7 +35,9 @@ local CONTEXT_RUNNING, CONTEXT_SHUTDOWN = 0, 2
 local MAIN_VBLANK_COUNTER1 = 0x20
 
 local ITEM_DEVON_PARTS, ITEM_PARCEL = 733, 746
+local ITEM_POKE_BALL, ITEM_EXP_SHARE, ITEM_RED_SCALE = 1, 461, 886
 local FLAG_HIDE_OAK_IN_HIS_LAB = 2667                 -- 0xA40 + 0x2B
+local FLAG_HIDE_MRPOKEMON = 25052                     -- a Johto flag, set by new_game.c
 local VAR_MAP_SCENE_VIRIDIAN_CITY_MART = 0xA030       -- region var bank, set through the real setvar
 local VAR_MAP_SCENE_PALLET_TOWN_PROFESSOR_OAKS_LAB = 0xA02E
 
@@ -39,6 +45,8 @@ local VAR_MAP_SCENE_PALLET_TOWN_PROFESSOR_OAKS_LAB = 0xA02E
 local SHIPYARD = { 9, 0, 4, 5, "Right" }     -- MAP_SLATEPORT_CITY_STERNS_SHIPYARD_1F, DOCK at (5,5)
 local VIRIDIAN_MART = { 39, 3, 4, 7 }        -- MAP_VIRIDIAN_CITY_MART, the middle door tile
 local OAKS_LAB = { 38, 3, 6, 4, "Up" }       -- MAP_PALLET_TOWN_PROFESSOR_OAKS_LAB, OAK at (6,3)
+local MR_POKEMON = { 98, 7, 5, 5, "Up" }     -- MAP_ROUTE30_MR_POKEMONS_HOUSE, MR. POKéMON at (5,4)
+local RADIO_TOWER = { 84, 18, 14, 8, "Down" }-- MAP_GOLDENROD_CITY_RADIO_TOWER_1F, across the counter
 
 local function vblank() return F.r32(S.gMain + MAIN_VBLANK_COUNTER1) end
 local function where() local x, y = F.pos(); return string.format("%d/%d (%d,%d)", F.grp(), F.mapn(), x, y) end
@@ -238,6 +246,43 @@ F.run(function()
       return t:find("custom POK", 1, true) ~= nil
     end)
     namesTheBagItem("oak", oak, "delivered", parcel, "OAK'S PARCEL")
+  end
+
+  -- 4. Johto. MR. POKéMON offers the Exp. Share for the Red Scale; his line ran the name together.
+  local expShare, pokeBall = bagName(ITEM_EXP_SHARE), bagName(ITEM_POKE_BALL)
+  F.L("Bag names: ITEM_EXP_SHARE=" .. expShare .. " ITEM_POKE_BALL=" .. pokeBall)
+  clearFlag(FLAG_HIDE_MRPOKEMON)
+  addItem(ITEM_RED_SCALE)
+  if F.check("warp to MR. POKéMON's house",
+    warpScript(MR_POKEMON[1], MR_POKEMON[2], MR_POKEMON[3], MR_POKEMON[4], "mrpokemon"), where()) then
+    instantText()
+    F.face(MR_POKEMON[5])
+    F.press("A", 2)
+    local trade = record("mrpokemon", 3000, "A", 40, nil, function(t)
+      return t:find("I can offer", 1, true) ~= nil
+    end)
+    F.idle(45)
+    pageShots("mr_pokemon_offers_the_item", 4)
+    namesTheBagItem("mrpokemon", trade, "I can offer", expShare, "EXP.SHARE")
+    F.press("B", 2); F.idle(60)
+    settle("mrpokemon")
+  end
+
+  -- 5. Johto. The Radio Tower quiz's third question names the ball Kurt makes.
+  if F.check("warp to the Goldenrod Radio Tower",
+    warpScript(RADIO_TOWER[1], RADIO_TOWER[2], RADIO_TOWER[3], RADIO_TOWER[4], "radio"), where()) then
+    instantText()
+    F.face(RADIO_TOWER[5])
+    F.press("A", 2)
+    -- A takes the quiz and answers YES, which is the right answer to questions 1 and 2.
+    local quiz = record("radio", 6000, "A", 40, nil, function(t)
+      return t:find("creator", 1, true) ~= nil
+    end)
+    F.idle(45)
+    pageShots("radio_quiz_question3", 2)
+    namesTheBagItem("radio", quiz, "creator", pokeBall, "POK~BALL")
+    F.press("B", 2); F.idle(60)
+    settle("radio")
   end
 
   F.check("no crash screen", not F.crashScreen(), F.crashScreen() or "")

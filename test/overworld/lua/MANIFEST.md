@@ -7414,11 +7414,15 @@ it. `ITEM_DEVON_GOODS` and `ITEM_OAKS_PARCEL` are only aliases (`include/constan
 "Pre-Gen VI name" and "Pre-Gen IV name") for `ITEM_DEVON_PARTS` and `ITEM_PARCEL`, which
 `src/data/items.h` names "Devon Parts" and "Parcel". Everywhere the game builds the name itself (the
 Bag, the `putitemaway` box, `Common_EventScript_PlayerHandedOverTheItem`) it says Devon Parts or
-Parcel, while the script text said DEVON GOODS and OAK'S PARCEL. Three scenes are played with real
-input: Stern's Shipyard, where DOCK's line is gated on `checkitem ITEM_DEVON_PARTS` and then asks
-"Are they ...?"; the Viridian Mart's real on-frame parcel scene, whose hand-over message and
-`putitemaway` message land in consecutive boxes; and Oak's lab delivery scene. **Oracle:** not a
+Parcel, while the script text said DEVON GOODS and OAK'S PARCEL. Two more lines in Johto run an item's
+name together where every other mention spaces it: MR. POKéMON offers an EXP.SHARE for the Red
+Scale (one of eleven mentions), and the Radio Tower quiz's third question calls the ball Kurt makes
+a POKéBALL (one of twenty-seven). Five scenes are played with real input: Stern's Shipyard, where
+DOCK's line is gated on `checkitem ITEM_DEVON_PARTS` and then asks "Are they ...?"; the Viridian
+Mart's real on-frame parcel scene, whose hand-over message and `putitemaway` message land in
+consecutive boxes; Oak's lab delivery scene; MR. POKéMON's trade offer; and the Radio Tower quiz,
+answered YES twice to reach question 3. **Oracle:** not a
 hardcoded name. The suite asks the game for each item's name with a real `bufferitemname`, the same
 `CopyItemName` the Bag draws from, and requires every message it reads out of `gStringVar4` to spell
 the item that way and never the legacy way. **Discrimination:** unfixed 18/23 (the Mart printed
-"received OAK'S PARCEL" and then "put away the Parcel" one box later), fixed 23/23.
+"received OAK'S PARCEL" and then "put away the Parcel" one box later), fixed 33/33.

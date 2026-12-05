@@ -90,12 +90,14 @@ is clean; keep it that way.
 | [`HubIntroTourFollower.lua`](#hubintrotourfollowerlua) | fresh new game | The same escort with a follower out, at the exact sprite budget. |
 | [`EscortStress.lua`](#escortstresslua) | fresh new game | Cherrygrove guide gent, Violet Earl and Pewter gym guide escorts run from every reachable start and mashed through: no freeze, no menu, right final tile, flags landed. |
 | [`HubStairsGate.lua`](#hubstairsgatelua) | fresh new game | The champion-gated hub escalator: refusal, admission, and the ride back down. |
+| [`HubArrivalWhiteout.lua`](#hubarrivalwhiteoutlua) | fresh new game | Crossing each World Transit hub gate with the whiteout respawn deliberately pointed at another region, then fainting: the cross must re-arm the destination region's own respawn (never the hub, which nothing ever sets), the landing must be that region's player house, and the cutscene must say the player scurried back home rather than to a Pokemon Center. |
 | [`DebugParty.lua`](#debugpartylua) | fresh new game | Debug Set/Clear Party writes the party count and spawns the follower. |
 | [`VerifyBagLayout.lua`](#verifybaglayoutlua) | fresh new game | The expanded bag + item PC really shipped, and survives a save + core reboot. |
 | [`VerifyBedroomPC.lua`](#verifybedroompclua) | fresh new game | All four bedroom PCs, and the table-*pointer* test that distinguishes them. |
 | [`VerifyPCScreen.lua`](#verifypcscreenlua) | fresh new game | Building-PC screen animation on the two layouts that were broken. |
 | [`OwMonSprites.lua`](#owmonspriteslua) | fresh new game | Map-placed overworld Pokémon carry the `OBJ_EVENT_MON` bit, on seven Johto maps. |
 | [`VioletMart.lua`](#violetmartlua) | fresh new game | Violet City's mart clerk stocks both tiers instead of blue-screening. |
+| [`MartInBagFourDigits.lua`](#martinbagfourdigitslua) | fresh new game | The mart's "IN BAG:" counter past one stack: 900, 2,200 and 10,990 Potions at the Violet City clerk, showing that the four digit field is reachable (pockets spill a buy across slots) and that a total too large for it prints the engine's '?' marker, not a wrong figure. |
 | [`JohtoDayNightWorld.lua`](#johtodaynightworldlua) | fresh new game | The remaining day/night layout swaps, and three NPCs that had never spawned. |
 | [`JohtoDayNightLive.lua`](#johtodaynightlivelua) | fresh new game | Johto's day/night world updates with no map reload, both directions, and on Continue. |
 | [`NationalParkTiles.lua`](#nationalparktileslua) | fresh new game | Metatile-attribute width: the two arrow warps and the encounter band. |
@@ -124,6 +126,7 @@ is clean; keep it that way.
 | [`JohtoPlaceNames.lua`](#johtoplacenameslua) | fresh new game | Goldenrod's coin clerk, the Johto Safari Zone's welcome attendant and Victory Road's Owen name Johto places, not Mauville, Hoenn and Petalburg. |
 | [`GoldenrodPrizeClerk.lua`](#goldenrodprizeclerklua) | fresh new game | Goldenrod's Pokemon prize clerk: her own no-Coin-Case line, refusals at 0 and 119 coins, Abra at exactly 120, no charge for a NO, and a full-party Dratini to box 1 with the PC notice. |
 | [`LotteryTerminalLamp.lua`](#lotteryterminallamplua) | fresh new game | The Radio Tower lottery terminal's lamp against the clerk: green on entry, gold for a prize kept for a full Bag, red after the draw, green again when the clerk offers the next day's draw to a player who stayed at the counter over midnight, and green when midnight passes while the player stands in the lobby talking to nobody. |
+| [`LotteryMasterBallFullBalls.lua`](#lotterymasterballfullballslua) | fresh new game | The lottery jackpot, a MASTER BALL for a full five-digit match, drawn at both counters with every Poke Balls slot a 999-stack: the prize is named, not conjured, held in the counter's own var, and handed over once a slot is freed. |
 | [`RibbonTitleAfterDetour.lua`](#ribbontitleafterdetourlua) | fresh new game | The summary's A Title prompt still works on the Info page after the Move Relearner returns to a party Pokemon's summary and after START Rename returns to a boxed Pokemon's summary. |
 | [`GoldenrodNameRaterShelves.lua`](#goldenrodnameratershelveslua) | fresh new game | The Name Rater house shelves read as bookshelves and no longer offer a Unique Shiny Colors setting or a Challenge Viewer, neither of which exists. |
 | [`GoldenrodElevatorRides.lua`](#goldenrodelevatorrideslua) | fresh new game | The Goldenrod Department Store elevator to every floor and the basement, the current floor, both cancels, and seeded mashes through the doors and fades. |
@@ -291,11 +294,13 @@ is clean; keep it that way.
 | [`FishingFeebasRoute119.lua`](#fishingfeebasroute119lua) | fresh new game | Feebas on Route 119 at the spot the save's trend seed picks (Emerald's algorithm reproduced over the shipped layout), level 20-25, the rest from Route 119's table; a neighbouring water tile never gives Feebas. |
 | [`FishingChainStress.lua`](#fishingchainstresslua) | fresh new game | The fishing chain counter (a bite adds one, a nibble and a map load reset it), a bite with a full party and full boxes, soft resets at four points of a cast, and the rod used from the Bag at night and facing land. |
 | [`BugContestTimeLastBall.lua`](#bugcontesttimelastballlua) | fresh new game | The contest's 8-minute limit running out during a battle: with the last ball thrown the contest ends once ("The contest is over!"), with a ball left "Time's up!" comes on the first step, never both. |
+| [`BugContestEndReasonText.lua`](#bugcontestendreasontextlua) | fresh new game | What the Bug-Catching Contest announces when it ends early: retiring through the attendant, and a fifth real catch filling the party, must not say "Time's up!" with minutes left on the 8-minute clock. |
 | [`HofPcMixedRegions.lua`](#hofpcmixedregionslua) | fresh new game | The Hall of Fame PC viewer at a Johto PC (the Emerald viewer's Johto branch) and the Viridian PC, paging three records inducted in Hoenn, Johto and Kanto (two, three and six members, one an Egg): member and record steps, both ends, A off the oldest and B mid-way back to the PC menu. |
 | [`PokedexEmptyListEnds.lua`](#pokedexemptylistendslua) | fresh new game | REGION DEX with nothing seen from the region's dex is an empty list: the D-pad, A, LIST TOP and LIST BOTTOM must keep the cursor on row 0; with one row both ends land on it and open it. |
 | [`DayCareMailPc.lua`](#daycaremailpclua) | fresh new game | Route 117 (and, through `DayCareMailRoute34.lua` and `DayCareMailRoute5.lua`, the other two Day Cares): a Mail holder handed over and taken back keeps its letter byte for byte. `DayCareRefusalPc.lua`: Route 117's refusals while the PC holds Pokemon, a boxed Pokemon taken through the storage picker. |
 | [`RecallFullPcEggs.lua`](#recallfullpceggslua) | fresh new game | Gate recall into every PC box full with a full party, Eggs and a Mail holder: both previews list Eggs without their species, the exact six-for-six swap keeps every Pokemon, Egg and letter, and a short recall is refused with keep-current still crossing. |
 | [`BagAfterTmMenu.lua`](#bagaftertmmenulua) | fresh new game | After the TM/HM pocket's USE/CANCEL menu: REGISTER in the same Bag visit and SELECT mounting the bike (twice), then the battle Bag opening on the TM pocket with its one-row CANCEL menu and a Potion used on the lead. |
+| [`BagTmMenuPcDeposit.lua`](#bagtmmenupcdepositlua) | fresh new game | The TM/HM pocket's USE/CANCEL menu over the longest list the game can draw (all 58 machines, loaded by the game's own fill) on the first, middle and last row, every other pocket's menu straight after it, and the Bag the PC's ITEM STORAGE opens, where a TM and an HM are both refused as important items. |
 | [`SecretBaseMidFlow.lua`](#secretbasemidflowlua) | fresh new game | Leaving the red cave base's PC flow at every prompt with B or NO (PC menu, PACK UP, DECORATE lists, placing, PUT AWAY, TOSS), the exit mat refused while a desk and a mat are held, walking out and back, both genders with a save and reset, then a seeded mash. |
 | [`SecretBaseDeskLoad.lua`](#secretbasedeskloadlua) | fresh new game | Each of the nine desks loaded with a doll, a cushion and a second doll (plants and the small desks refused), then put away with them on it: the list, doll objects, flags, tiles and PC counts after, with saves and resets. |
 | [`SecretBaseFullMove.lua`](#secretbasefullmovelua) | fresh new game | Filling the red cave base to sixteen decorations (the seventeenth refused), then as May moving the base with Secret Power: the old base emptied, the new base clean, every decoration still owned, and a NO to moving back. |
@@ -7997,3 +8002,122 @@ battle intro and the fade back, and only the keys that cannot move or dismount w
 spotted. A mashed SELECT on the way back legitimately ends the bike cases on foot, and the run then
 expects the map's own music. Measured **50/50** on `bb98186946`, clean, under seeds 4242, 9001 and
 31337, and with `--rtc 1704160800` (21:01, night); no defect found.
+
+### `BugContestEndReasonText.lua`
+
+Stress pass 16, lane `leftovers`. The Bug-Catching Contest ends for three reasons and only one of
+them is the clock. #1084 gave the last contest ball its own "The contest is over!", but the
+attendant's "Would you like to end the contest?" and a catch that fills the party both still ran
+`BugContest_EventScript_TimesUp`, so the PA announced "Ding-dong! Time's up!" with most of the
+8-minute (28,800 frame) limit unspent. Crystal's officer never does: an early finish there answers
+"OK. Please wait here for the announcement of the winners."
+
+`retire` enters the contest and walks onto the exit trigger, answering YES. `full_party` enters and
+catches five Pokemon for real, each foe weakened to 1 HP and asleep before the throw so the roll
+lands; the fifth catch makes the party six and `CB2_EndBugContestBattle` ends the contest. Both read
+the announcement out of `gStringVar4` as it prints and record the contest timer's elapsed frames
+beside it, then play on to the gate. `PW_BCEND_ONLY=<retire|full_party>` runs one.
+
+**Oracle:** no announcement contains "Time's up", the retire line is "The contest is over!", the
+full-party line names the party ("can't carry any"), the elapsed frame count is under the limit in
+both, and each contest still ends at the gate with contest mode off and the parked team restored.
+**Discrimination:** unfixed 18/22 (retire announced "Time's up!" at 613 frames, the fifth catch at
+15,470 of 28,800), fixed 22/22.
+
+### `BagTmMenuPcDeposit.lua`
+
+Stress pass 16, lane `leftovers`. The TM/HM pocket's USE/CANCEL action menu (#1078) is the only one
+built by shrinking the shared `contextMenuItemsBuffer` to two rows, so it is also the only one that
+could leave a later pocket's menu short. `BagActionMenuReach` and `BagAfterTmMenu` already play it
+on a small pocket; this suite plays the two places they do not reach.
+
+`full_pocket` loads the pocket with the game's own `Fill Pocket TMHM` debug action, so every row is
+a machine the Bag can name. 50 TMs and 8 HMs exist, so 58 rows is the longest TM list the game can
+draw and the 64-slot `BAG_TMHM_COUNT` cap is unreachable by design. The menu is opened on row 0, row
+30 and row 57 (HM08 Dive), each row index read back out of `gBagPosition`. `pockets` then visits
+Berries, Key Items, Items and Poke Balls in the same Bag visit. `pc_deposit` walks to the bedroom PC
+and drives ITEM STORAGE > DEPOSIT ITEM into the TM pocket, on the first TM and on the last HM.
+
+**Oracle:** the TM menu is exactly `USE`, `CANCEL`, drawn by `Task_ItemContext_SingleRow`, Down
+reaches CANCEL and A on it returns to the list with the pocket's ids unchanged; each later pocket
+draws its own four-row list containing CANCEL; the PC refuses both machines ("Important items can't
+be stored in the PC!") and leaves them in the Bag, which is why no TM can ever appear in the
+withdraw list. **Discrimination:** this is coverage, not a bug fix, and no reverted-fix run was
+made. The assertions key on `contextMenuNumItems` and the row ids read out of `gBagMenu`, on
+`Task_ItemContext_SingleRow` being the live task, and on the pocket's ids before and after, so the
+four-row default #1078 replaced would fail all three `USE / CANCEL and nothing else` checks, and a
+deposit that went through would fail `depositing a TM leaves it in the Bag`. 46/46 today.
+
+### `LotteryMasterBallFullBalls.lua`
+
+Stress pass 16, lane `leftovers`. `PickLotteryCornerTicket` pays `sLotteryPrizes[3]`, a MASTER BALL,
+when all five digits of the ticket match a party member's ID, and the Goldenrod and Lilycove
+counters then `giveitem` it. A Poke Balls pocket of 999-stacks refuses the add, so this is the
+Oak's-five-Poke-Balls class of silent drop (#460 and neighbours) if the counter does not hold it.
+
+Both counters are played the same way: a declined draw first, so the clerk's own
+`dotimebasedevents` runs and the day roll cannot clobber the setup; `VAR_POKELOT_RND1` set to the
+lead's own `otId & 0xFFFF`; every Balls slot filled to 999; then a real Yes at the counter, one slot
+freed, and a second conversation. `PW_LOTTO_ONLY=<radio|lilycove>` runs one.
+
+**Oracle:** the draw says all five digits matched and names the Master Ball, a full pocket is told
+so ("no room"), no ball is conjured into the full pocket, the prize sits in that counter's own var
+(`VAR_RADIO_TOWER_POKELOT_PRIZE_ITEM` in Goldenrod, `VAR_POKELOT_PRIZE_ITEM` in Lilycove), and
+freeing a slot hands over exactly one and clears the var. **Discrimination:** this is coverage, not
+a bug fix, and no reverted-fix run was made. Both counters pass today, 30/30. The prize var and the
+pocket are both read out of RAM, so a counter that dropped the prize instead of holding it would
+fail "the clerk holds the prize", and one that conjured it into the full pocket would fail "no
+MASTER BALL was conjured into the full pocket".
+
+### `HubArrivalWhiteout.lua`
+
+Stress pass 16, lane `leftovers`. `HEAL_LOCATION_REGION_HUB` sits in
+`src/data/heal_locations.json` with a nurse and a respawn tile, and nothing in the game ever sets
+it: `RegionHub/scripts.inc` task 5a says the hub must never be a whiteout target (its PokeCenter is
+one of the most OAM-starved maps in the build) and arms the DESTINATION region's respawn on the
+gate cross instead. A cross that failed to re-arm would teleport the next whiteout back into the
+region the player just left, so each gate is crossed with the respawn deliberately poisoned to
+another region first.
+
+Each scenario walks to the region's attendant, answers YES, arrives, reads `lastHealLocation` back
+out of SaveBlock1, takes a fresh party (the cross boxes the carried one) and faints it with the
+debug battle, the same device `WhiteoutEveryCenter` uses. No in-game battle at the hub can white
+out at all: the Battle Net leader sim sets `B_FLAG_NO_WHITEOUT` for its duration, so the question
+is the respawn the cross armed, not how the faint happened.
+
+**Oracle:** Kanto arms `HEAL_LOCATION_PALLET_TOWN` and Johto `HEAL_LOCATION_NEW_BARK_TOWN`, both
+the town doorstep beside Mom. Hoenn is the one region that does not keep
+`SetRegionArrivalRespawn`'s doorstep entry: `RegionHub_EventScript_FirstVisitHoennMale` overwrites
+it with `HEAL_LOCATION_LITTLEROOT_TOWN_BRENDANS_HOUSE_2F`, deliberately and with its reasoning
+written out in the script, so the bedroom is the correct answer there. All three are listed in
+`IsLastHealLocationPlayerHouse`, so all three must print "scurried back home" and never "scurried
+to a POKeMON CENTER". **Discrimination:** this is coverage, not a bug fix; 33/33 today and no bug
+found. The respawn is read as raw warp bytes and the recovery line out of `gStringVar4`, so a
+cross that left the previous region's respawn in place would fail "the cross re-armed the respawn"
+and then land on the wrong map, and a respawn that was not a player house would print the Center
+line and fail "the cutscene says the player went home".
+
+### `MartInBagFourDigits.lua`
+
+Stress pass 16, lane `leftovers`. A pass-15 note filed the fourth digit of the shop's "IN BAG:"
+counter as unreachable, on the grounds that one stack caps at `MAX_BAG_ITEM_CAPACITY` (999). It is
+reachable: `BagPocket_AddItem`'s `default` branch in `src/item.c` spills a buy across as many free
+slots as the pocket has for every pocket except TM/HM and Berries, and
+`CountTotalItemQuantityInBag` adds them up, so the Items pocket alone holds 60 x 999 = 59,940 of
+one item. `Task_BuyHowManyDialogueInit` prints that total through
+`ConvertIntToDecimalStringN(..., MAX_ITEM_DIGITS + 1)`, a four digit field, which is exactly right
+up to 9,999.
+
+Three totals are stacked into the Items pocket the way a run of buys would lay them out, and the
+Violet City Mart clerk's How-many dialogue is opened on each with real input.
+
+**Oracle:** what the counter prints cannot be asserted from RAM. `Task_BuyHowManyDialogueInit`
+expands it into `gStringVar4` and then calls `BuyMenuPrintItemQuantityAndPrice`, which overwrites
+`gStringVar4` with the quantity-and-price line, inside the same frame, so a frame-by-frame poll
+never sees it. The assertions cover the input the printer is handed (the real multi-slot total)
+and that the dialogue opens and gives control back; the glyphs are the screenshots. Measured on
+`ed5839296707019dcfa54db9794c2be7`: 900 prints "900", 2,200 prints "2200", and 10,990 prints
+"?990" -- `CHAR_QUESTION_MARK` for the digit the field cannot hold, a visible refusal rather than
+a wrong figure. **Discrimination:** coverage, not a bug fix. 18/18 today, no bug found; ten
+thousand of one item is several full wallets of buying, and widening the field would need a wider
+window for a case that already degrades honestly.

@@ -258,13 +258,16 @@ void CB2_EndBugContestBattle(void)
     {
         if (gBattleOutcome == B_OUTCOME_CAUGHT && partyCount == PARTY_SIZE)
         {
-            ScriptContext_SetupScript(BugContest_EventScript_TimesUp); //change
+            // A catch filled the party, so there is nowhere to put the next one: the contest ends
+            // here, not at the time limit, and must not announce "Time's up!" with minutes left.
+            sBugContestTimerActive = FALSE;
+            ScriptContext_SetupScript(BugContest_EventScript_PartyFull);
         }
         else if (!CheckBagHasItem(ITEM_SAFARI_BALL, 1))
         {
             // The last contest ball was used: the contest ends here, not at the time limit.
             sBugContestTimerActive = FALSE;
-            ScriptContext_SetupScript(BugContest_EventScript_OutOfBalls);
+            ScriptContext_SetupScript(BugContest_EventScript_ContestIsOver);
         }
         SetMainCallback2(CB2_ReturnToField);
         gFieldCallback = FieldCB_ReturnToFieldNoScriptCheckMusic;

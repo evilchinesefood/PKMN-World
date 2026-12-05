@@ -181,7 +181,7 @@ NationalPark_BugContest_EventScript_Attendant::
 	lock
 	faceplayer
 	msgbox NationalParkBugContest_Text_Attendant, MSGBOX_YESNO
-	goto_if_eq VAR_RESULT, TRUE, BugContest_EventScript_TimesUp
+	goto_if_eq VAR_RESULT, TRUE, BugContest_EventScript_ContestIsOver
 	msgbox NationlParkBugContest_Text_EnjoyTheContest, MSGBOX_DEFAULT
 	closemessage
 	release
@@ -189,7 +189,7 @@ NationalPark_BugContest_EventScript_Attendant::
 
 NationalPark_BugContest_EventScript_RetireChoice::
 	msgbox NationalParkBugContest_Text_Attendant, MSGBOX_YESNO
-	goto_if_eq VAR_RESULT, TRUE, BugContest_EventScript_TimesUp
+	goto_if_eq VAR_RESULT, TRUE, BugContest_EventScript_ContestIsOver
 	msgbox NationlParkBugContest_Text_EnjoyTheContest, MSGBOX_DEFAULT
 	closemessage
 	applymovement OBJ_EVENT_ID_PLAYER, Common_Movement_WalkUp1

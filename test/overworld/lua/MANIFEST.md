@@ -329,6 +329,8 @@ is clean; keep it that way.
 | [`TrainerSightFieldReturn.lua`](#trainersightfieldreturnlua) | fresh new game | Route 116's Karen spotting the player mid-ledge-jump, on foot and on each bike: the avatar flags, the map or cycling music, the tile, the follower's catch-up, the beaten trainer still on the map and not challenging again, day and night and under a seeded mash. |
 | [`RegionDexCountScreens.lua`](#regiondexcountscreenslua) | fresh new game | The Pokedex count drawn on the Trainer Card, in the save window and on the Continue screen, in all three regions, inside the Pokedex-grant scene and again after the National Dex turns on, read as screen pixels with a tamper control. |
 | [`DexMilestoneRewards.lua`](#dexmilestonerewardslua) | fresh new game | The World Transit hub's Pokedex researcher at 149, 150, 299 and 300 caught and on a complete National Dex: each prize once, nothing before its threshold, and a full bag that refuses the prize without consuming the claim. |
+| [`PyramidBagRefusalAdvice.lua`](#pyramidbagrefusaladvicelua) | fresh new game | The Battle Pyramid bag's "time and place" refusal gives the campaign's mentor, not DAD's, for a Kanto or Johto player. |
+| [`FrontierCampaignTour.lua`](#frontiercampaigntourlua) | fresh new game | All seven Battle Frontier lobbies plus the Ranking Hall, Exchange Service Corner, Mart, Pokemon Center and reception gate, entered on a Kanto campaign and then a Johto one: each facility's own attendant talked to, the campaign region held and control returned. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -8195,3 +8197,58 @@ talks to Oak, and reads every line out of `gStringVar4` as the scene pages. The 
 sentence on screen: the closing line must read "you will make an honest attempt on our behalf",
 not the article-less wording this tree inherited from pokemonHnS. Found a defect (see the issue
 referenced by the fix commit).
+
+### `PyramidBagRefusalAdvice.lua`
+
+Stress pass 16, lane `frontier`. Each region keeps its source game's "there's a time and place for
+everything" line: FireRed's OAK, pokemonHnS's ELM, Emerald's DAD. Pass 15 routed the field refusal
+through the campaign region for #1088 and left the Battle Pyramid, where `DisplayCannotUseItemMessage`
+(`src/item_use.c`) threw the chosen line away and handed the Pyramid bag's own message window
+`gText_DadsAdvice` outright; `battle_pyramid_bag.c`'s Key Item / Ball / TM / Mail refusal was
+hardcoded the same way. The Pyramid is a Hoenn map, so `GetCurrentRegion()` reads HOENN there, but
+the campaign (`GetActiveRegion()`, the persisted `SaveBlock2.currentRegion`) is whatever hub gate the
+player last crossed, and the hub's Frontier attendant does not change it. The suite crosses into the
+region through its hub attendant with real input (talk, YES), which is what sets the campaign; takes
+the real Lv. 50 Pyramid challenge at the lobby attendant with real input; picks up a DIRE HIT through
+the game's own `additem`, which `AddBagItem` routes into the Pyramid bag exactly as a floor item ball
+does (DIRE HIT is on the Pyramid's own pickup table); then opens Start > BAG and chooses USE on it.
+DIRE HIT's field use is `ItemUseOutOfBattle_CannotUse`, so that is the refusal. **Oracle:**
+`gStringVar4` while the box is up — `DisplayMessageAndContinueTask` expands whatever string it is
+handed into that buffer, so it is exactly what the player reads. **★ The crossing boxes the party**
+(`DepositPartyToPC`), so the challenge party has to be built on the far side; a party built in the
+hub first leaves the lobby attendant answering "You seem to not have the three POKéMON qualified".
+The whole refusal is then read a second time after a mid-floor Rest, the soft reset it forces and
+Continue, which is where the Frontier's campaign would be lost if the paused challenge's save did
+not carry `SaveBlock2.currentRegion`. The case plays the Kanto campaign, then starts a second game
+over the first one's save with the title menu's NEW GAME and plays Johto the same way; ~34,500
+frames. **★ The second campaign's challenge save adds the "different save file, okay to overwrite?"
+prompt, and that one opens on NO** (`SaveConfirmOverwriteDefaultNoCallback`), so the entry mash
+presses Up before every A: the menu does not wrap, so Up is a no-op on a prompt already on YES.
+**Discrimination:** unfixed **22/24** (the case stops at the first bad refusal), printing `DAD's
+advice? TOSH, there's a time and place for everything!` under `campaign=1`; fixed **80/80**, with
+`OAK: TOSH! This isn't the time to use that!` and `ELM's advice? KENE, there's a time and place for
+everything!` read before and after the Rest in each campaign.
+
+### `FrontierCampaignTour.lua`
+
+Stress pass 16, lane `frontier`. The hub's Frontier attendant deliberately makes no region claim:
+it warps to the reception gate without touching `SaveBlock2.currentRegion`, so a Kanto or Johto
+player keeps their campaign while standing on maps whose MAPSEC reads as Hoenn. Passes 15 and 16
+found that class of bug in code keying on `GetCurrentRegion()` where it meant `GetActiveRegion()`;
+the facility code itself (`battle_tower.c`, `battle_dome.c`, `battle_palace/arena/factory/pike`,
+`battle_pyramid.c`, `frontier_util.c`) names no region at all, so what this suite watches is the
+shared field and menu layer the facilities sit on. The player crosses into the region through its
+hub attendant with real input (talk, YES), which is what sets the campaign, and is then driven
+through all seven facility lobbies plus the Ranking Hall, the Exchange Service Corner, the Mart,
+the Pokemon Center and the reception gate. At each lobby the player walks to the facility's own
+attendant and talks with real input: a one-Pokemon party is ineligible everywhere, so each facility
+answers with its refusal, screenshotted so the text can be read. Every stop asserts the campaign
+region is unchanged, control comes back, the field is walkable and no crash screen is up. The whole
+tour then runs again on the Johto campaign, started with a soft reset and the title menu's NEW
+GAME; ~50,100 frames.
+**★ `ensureFree` probes Left/Right only**, which is useless in the one-tile doorways these lobbies
+warp into, so the walkability probe here tries all four directions. **★ The Factory lobby's row 11
+is walled west of x=5**; its attendant is approached along row 8. Measured **192/192** on
+`6ce7584c81`; no defect found, and every facility's refusal read as its own region-neutral line
+("Where the talents / strategies / hearts / courage / battling spirit / intelligence / luck of
+TRAINERS is put to the test").

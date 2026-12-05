@@ -534,3 +534,5 @@ DexMilestoneRewards	lua/DexMilestoneRewards.lua	fresh	0	required
 IceSlideInterrupts	lua/IceSlideInterrupts.lua	fresh	0	required
 BoulderHolesAndPanels	lua/BoulderHolesAndPanels.lua	fresh	0	required
 OakNationalDexWording	lua/OakNationalDexWording.lua	fresh	0	required
+PyramidBagRefusalAdvice	lua/PyramidBagRefusalAdvice.lua	fresh	0	required
+FrontierCampaignTour	lua/FrontierCampaignTour.lua	fresh	0	required

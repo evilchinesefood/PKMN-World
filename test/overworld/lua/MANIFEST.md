@@ -347,6 +347,7 @@ is clean; keep it that way.
 | [`DiplomaRepeatVisits.lua`](#diplomarepeatvisitslua) | fresh new game | Celadon's and Lilycove's game designers with an empty dex, with their own region complete, again in the same map visit, and again after leaving and returning. |
 | [`DojoHitmonBallsStayTaken.lua`](#dojohitmonballsstaytakenlua) | fresh new game | The Saffron Dojo's two Hitmon balls: one each, both takeable in one visit (#240's QoL), and neither standing there or handing over a second Hitmon after the room is left and re-entered twice. |
 | [`CeladonPrizeMonsCoinsBox.lua`](#celadonprizemonscoinsboxlua) | fresh new game | Celadon's Pokemon prize clerk beyond the ABRA row `CeladonSlotsPrizes` plays: all five rows at their own price and FireRed's level, then a full-party prize boxed with and without the nickname keyboard, which her coins box stays open across, against the live window table. |
+| [`IngameTradeRegionsStress.lua`](#ingametraderegionsstresslua) | fresh new game | All 17 in-game trades in three regions played through their own NPCs: the species asked and offered, the received Pokemon's nickname, OT, ID, gender, ability, held item, Mail, IVs, ball, level and METLOC_IN_GAME_TRADE, the Pokemon handed over gone, the flag set and the second visit silent; plus a wrong offer, an Egg offered, a decline, a boxed trade whose Mail goes to the PC, a held item given away, a save and soft reset, the summary memo and a seeded mash. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -7767,6 +7768,59 @@ The PC notice, the species and the typed name are read from the box slot and `gS
 Measured **46/46**; no defect found. The notice reads "It was placed in BOX "BOX1."" because the
 box name already begins with BOX -- `data/text/pc_transfer.inc` is byte-for-byte pokeemerald's, so
 that is upstream wording, not this tree's.
+
+### `IngameTradeRegionsStress.lua`
+
+Every in-game trade in the game, played for the first time. `src/data/trade.h` holds 17
+`sIngameTrades` rows and every one is wired to a real NPC: four in Hoenn (Rustboro, Fortree,
+Pacifidlog, Battle Frontier Lounge 6), nine ported from FireRed (Route 2, Cerulean, Underground
+Path north entrance, Vermilion, Route 11 gate 2F, Route 18 gate 2F, the Cinnabar lab lounge twice
+and its experiment room) and four from HGSS (Violet, Goldenrod Dept. Store 6F, Olivine,
+Blackthorn). No suite had driven any of them; `JohtoTradeOddEgg` talks to Blackthorn's Emy about
+the Odd Egg, and `CeladonRoofDrinkTrade` is a drink-for-TM item trade.
+
+**Two script shapes.** Hoenn and Johto use the `ingame_trade` macro (`asm/macros/event.inc:2725`),
+whose `chooseboxmon SELECT_PC_MON_TRADE` opens the **PC storage picker** because
+`OW_CHOOSE_FROM_PC_AND_PARTY` is TRUE, and whose completion line is preceded by
+`bufferspeciesname STR_VAR_1, VAR_0x8009`. The nine FireRed NPCs call
+`EventScript_ChooseMonForInGameTrade` (`data/event_scripts.s:1967`), which is `special
+ChoosePartyMon`: the **party menu** only, no PC. Neither script carries a `waitstate` after its
+picker or after `DoInGameTradeScene`; both specials are declared `waitstate=1` in
+`data/specials.inc`, which is what stops the context, so the missing keyword is not a defect.
+Both paths read `EventScript_ShowReceivedTradeMailToPcStatus` out of `gSpecialVar_Result`, which
+`BufferInGameTradeMonName` writes on the way back to the field (PR #232 moved it there so an
+evolution during the scene cannot clobber it).
+
+**Oracle, per trade, against that trade's own `sIngameTrades` row:** the offer text names the
+species asked for and the species offered; the Pokemon that arrives is the right species at the
+level of the one handed over, with the row's nickname, OT name, OT ID, OT gender, ability number,
+held item and six IVs; its met location is `METLOC_IN_GAME_TRADE` (0xFE) and its ball is a POKE
+BALL; a census of every personality in the party and all 14 PC boxes loses exactly the Pokemon
+handed over and gains exactly one; the trade's own flag is set; and a second visit prints a
+different line and opens no Yes/No box. Mail trades (PLUSLE, HORSEA, MEOWTH, JYNX) additionally
+require the Mail to arrive attached.
+
+**Branches:** a MAGIKARP offered and an Egg offered (`GetTradeSpecies` returns `SPECIES_NONE`) on
+both script shapes, each refused by name with nothing moved and the trade still on offer after;
+NO at the offer then a real trade next visit; a **boxed** Pokemon handed over for a Mail trade,
+where `TradeMons` cannot hang Mail on a box mon and sends it to the PC MAILBOX ("The MAIL was sent
+to your PC."); a held item on the offered Pokemon leaving with it and not returning to the Bag; a
+save from the Start wheel and an A+B+Start+Select soft reset after a trade, then Continue; the
+real summary screen, whose trainer memo must read "Met in a trade" (`sText_MemoTraded`,
+`src/swsh_summary_screen.c:500`); and a seeded mash of A, B, Start, Select, L, R and the D-pad
+across one whole trade.
+
+**Traps paid for:** the conversation driver must press A itself and wait for the script to take
+the field, or it sees a free field on frame one and reports the visit finished before anyone
+speaks; and `gStringVar4` must be wiped **before** that A, not inside the driver, because the
+NPC's opening line is already expanded by the time the script is live. Blackthorn's Emy and Route
+11's Turner wander, so the approach faces whichever object event is actually adjacent (skipping
+the follower, local id 254) instead of facing Up blind. The POKEMON icon only joins the Start
+wheel once `FLAG_SYS_POKEMON_GET` is set, which a debug-built party does not do.
+
+Setup is coordinate warps, `createmon`, `giveegg` and flag writes; every A, YES/NO, party-menu and
+storage-picker choice and mash key is real input. `PW_TRADE_ONLY=<substring>` runs matching
+scenarios and `PW_TRADE_SEED=<n>` reseeds the mash. Measured **479/479** in about 293 s on a loaded machine, inside the sweep's default frame budget; no defect found.
 
 ### `CeladonPrizeRoomEdges.lua`
 

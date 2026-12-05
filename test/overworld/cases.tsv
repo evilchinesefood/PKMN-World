@@ -574,3 +574,4 @@ KantoChampionPikeRound	lua/KantoChampionPikeRound.lua	fresh	0	required
 KantoChampionPyramidRound	lua/KantoChampionPyramidRound.lua	fresh	0	required
 DojoHitmonBallsStayTaken	lua/DojoHitmonBallsStayTaken.lua	fresh	0	required
 CeladonPrizeMonsCoinsBox	lua/CeladonPrizeMonsCoinsBox.lua	fresh	0	required
+IngameTradeRegionsStress	lua/IngameTradeRegionsStress.lua	fresh	0	required

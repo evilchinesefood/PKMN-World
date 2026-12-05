@@ -494,3 +494,11 @@ SecretBaseFullMove	lua/SecretBaseFullMove.lua	fresh	0	required
 NamingKeyboardStress	lua/NamingKeyboardStress.lua	fresh	0	required
 ItemPcStorageEdges	lua/ItemPcStorageEdges.lua	fresh	0	required
 SouthernIslandLatiHofRespawn	lua/SouthernIslandLatiHofRespawn.lua	fresh	0	required
+MapCrawlHoenn	lua/MapCrawlHoenn.lua	fresh	0	required
+MapCrawlKanto	lua/MapCrawlKanto.lua	fresh	0	required
+MapCrawlJohto	lua/MapCrawlJohto.lua	fresh	0	required
+MapCrawlHub	lua/MapCrawlHub.lua	fresh	0	required
+MapCrawlHoennNight	lua/MapCrawlHoennNight.lua	fresh	0	required
+MapCrawlKantoNight	lua/MapCrawlKantoNight.lua	fresh	0	required
+MapCrawlJohtoNight	lua/MapCrawlJohtoNight.lua	fresh	0	required
+MapCrawlHubNight	lua/MapCrawlHubNight.lua	fresh	0	required

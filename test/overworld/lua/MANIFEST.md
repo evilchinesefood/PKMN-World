@@ -293,6 +293,14 @@ is clean; keep it that way.
 | [`SecretBaseDeskLoad.lua`](#secretbasedeskloadlua) | fresh new game | Each of the nine desks loaded with a doll, a cushion and a second doll (plants and the small desks refused), then put away with them on it: the list, doll objects, flags, tiles and PC counts after, with saves and resets. |
 | [`SecretBaseFullMove.lua`](#secretbasefullmovelua) | fresh new game | Filling the red cave base to sixteen decorations (the seventeenth refused), then as May moving the base with Secret Power: the old base emptied, the new base clean, every decoration still owned, and a NO to moving back. |
 | [`NamingKeyboardStress.lua`](#namingkeyboardstresslua) | fresh new game | The naming keyboard for the player name, a box name and a Name Rater nickname: Select cycling every page, the automatic case flip, full names then B and Start, Back at 0 letters, all-space names and a seeded mash, each checked in save data and on screen. |
+| [`MapCrawlHoenn.lua`](#the-mapcrawl-suites) | fresh new game | Runtime crawl of every Hoenn map (groups 0-33) through the real warp path, asserting the live field on each arrival. |
+| [`MapCrawlKanto.lua`](#the-mapcrawl-suites) | fresh new game | The same crawl over Kanto and the Sevii Isles (groups 34-74). |
+| [`MapCrawlJohto.lua`](#the-mapcrawl-suites) | fresh new game | The same crawl over Johto (groups 75-99). |
+| [`MapCrawlHub.lua`](#the-mapcrawl-suites) | fresh new game | The same crawl over the World Transit hub (group 100). |
+| [`MapCrawlHoennNight.lua`](#the-mapcrawl-suites) | fresh new game | The Hoenn crawl with the clock wound to 22:30, so night-gated objects are the ones on the map. |
+| [`MapCrawlKantoNight.lua`](#the-mapcrawl-suites) | fresh new game | The Kanto crawl at 22:30. |
+| [`MapCrawlJohtoNight.lua`](#the-mapcrawl-suites) | fresh new game | The Johto crawl at 22:30, where the day/night HIDE flags swap the object pairs. |
+| [`MapCrawlHubNight.lua`](#the-mapcrawl-suites) | fresh new game | The hub crawl at 22:30. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -7473,3 +7481,107 @@ leaves "PArtybo", saved and shown in the box title. Nickname (Slateport Name Rat
 the player's own): twelve spaces keep the name ("no different"); a name built across every page,
 "Zigzagoon20X", B, Start leaves "Zigzagoon20" with a valid checksum, and the rater repeats it.
 Measured **47/47** on `ee860dcc43`; no defect found.
+
+### The MapCrawl suites
+
+`MapCrawlHoenn/Kanto/Johto/Hub.lua` and their `*Night.lua` twins share one engine,
+[`lua/mapcrawl.lua`](mapcrawl.lua), and between them visit **every map in `MAP_GROUP_COUNT`** that a
+player can warp into: 1,060 of the 1,151 maps, in four map-group spans so each case fits the sweep's
+300,000-frame budget. The host validators read map DATA (`ValidateMapEvents.py`,
+`ValidateBorderTerrain.py`, `ValidateReachability.py`, `ValidatePinTraps.py`); this is the runtime
+check they cannot do, on what the engine actually builds after a map load.
+
+Each arrival goes through the debug menu's Warp-to-map-warp, which runs the same
+`SetWarpDestinationToMapWarp` + `DoWarp` pair a door runs, and then asserts: the warp arrives on the
+map the spinners named; control comes back inside 2,400 frames; no assert screen; the player stands
+inside the live map grid; if the player lands on a blocked tile, at least one neighbour is open;
+every active object event stands inside the grid; no two visible object events share a tile; the
+header names a song and a real region map section; the map names itself on arrival exactly as its
+header's `showMapName` says; the pop-up's window registers (`WINOUT` 0x0101, `WIN0H` 0x00FF,
+`BG0HOFS` 0) come back; and sprites and the heap return to the crawl's baseline.
+Each invariant is one assertion per case naming every offending map, so a case reads as one verdict.
+`SaveBlock2.currentRegion` is asserted REGION_NONE first: on a fresh save
+`ResyncCurrentRegionFromMap` then re-seeds `gCurrentRegion` from each map, so every map is crawled
+as a player of its own region without the suite writing the region.
+
+**Knobs.** `PW_CRAWL_SHOTS=1` screenshots every arrival after the fade settles (off by default: a
+sweep does not need 1,060 PNGs). `PW_CRAWL_WARPS=all` visits every warp-in point rather than warp 0,
+which needs `--env PW_MAX_FRAMES=1500000` and is a by-hand run, not a sweep row. `PW_CRAWL_FROM` /
+`PW_CRAWL_TO` cut the case down to a range of map indices. Pass them with `mgba-run.sh --env`:
+`NativeRunner` strips every `PW_*` variable from the inherited environment.
+
+**Five traps this engine paid for.** `MUS_NONE` is `0xFFFF`, not 0 (include/constants/songs.h), so
+the first version of "every map header names a song" compared against 0, passed every map and
+asserted nothing; the eight maps that really carry `MUS_NONE` are the ones in `M.SILENT`.
+`grp() == g` is not "arrived": a warp whose R+Start was
+swallowed leaves the player where they were, and on the first map of a span that test passes having
+warped nobody (`lib.lua`'s `warpTo` has the same hole) — so the crawl waits for the overworld
+callback to DROP first. A facility room entered cold keeps the field forever and every later warp in
+the case then fails behind it, which burned a whole 300,000-frame run; the crawl takes a whole-machine
+savestate after boot and reloads it, and the maps a challenge script walks you into are skipped by
+name. Landing on a blocked tile is NOT wrong by itself: a cave-entrance warp (Altering Cave on Route
+103, Island Cave on Route 105, Terra Cave on Route 118) sits on the rock that hides the cave, and the
+FRLG interiors put warp 0 on the door metatile with warp 1 on the mat below, so the oracle is the
+neighbourhood, not the tile. And the warp's own fade runs its blend through the windows
+(`WINOUT=0121`, `WININ=3F3F`) for about 110 frames after control is already back, so only a window
+state that outlives the fade counts.
+
+**Skips (91 maps), with the reason, in `M.SKIP`:** the 24 secret bases and the 16 Battle Pyramid
+squares (built at runtime), the 9 link rooms, the 13 unused and prototype maps, the Pyramid floor,
+and the 25 Battle Tent and Battle Frontier corridors, pre-battle rooms and battle rooms that only a
+challenge script walks you into. [`ValidateMapCrawl.py`](../ValidateMapCrawl.py) (in
+`test/validate-host.py`) checks `M.COUNTS`, every `M.SKIP` key, the lane spans, `M.MAPSEC_NONE` and
+`M.SILENT` against `data/maps/map_groups.json`, the map JSON and
+`src/data/region_map/region_map_sections.json`, so a new or reordered map cannot fall out of the
+crawl and a map that newly loses its song cannot hide behind a stale allowlist.
+
+**The name pop-up.** `gMapHeader.showMapName` is the map's own answer to "do I name myself when a
+player warps in", and every warp exit calls `ShowMapNamePopup` when it is TRUE, so the crawl asserts
+the banner both ways round on arrivals that really came through a warp event. (A map with no warp
+event, 97 of them, is entered by a connection or a facility script, and the debug menu drops the
+player on the map's centre instead; `LoadMapFromCameraTransition` shows a banner of its own there,
+so that arrival proves nothing about the header.) It is a whole-arrival question, not a one-frame reading: the pop-up is a
+200-frame animation that starts during the fade, so the crawl watches for `Task_MapNamePopUpWindow`
+from the first frame of the arrival and, if control comes back first, gives it 90 more. Three states
+are not the map's choice and are exempt. A dark cave is skipped by `IsDarkPlace`, because
+`SetDefaultFlashLevel` gives any map with `cave` set a flash level on a save with no Flash. A Kanto
+section with an FRLG map preview (`M.PREVIEW_MAPSECS`, from `sMapPreviewScreenData`) shows the
+preview instead, which names the place itself. And a map that sets `FLAG_HIDE_MAP_NAME_POPUP` in its
+own transition script means it. Arriving on a second map of the same region section is NOT exempt:
+`sLastMapSectionId` is read only inside `LoadMapFromCameraTransition` (`src/overworld.c:974`), so
+walking across a connection can suppress the repeat banner but a warp never does, and an oracle that
+exempted the Battle Frontier's two outside maps scored 18 false failures on them before this ran.
+That last flag is also why the crawl clears the flag before every warp and counts the clears: a cutscene sets it and clears it when
+the scene ends, and the crawl warps out of scenes it never finishes, so one interrupted scene would
+otherwise turn the banner off for every later map in the case and the oracle would pass on silence.
+
+**Day and night.** Both halves wind the clock, the night twins to 22:30 and the day cases to 13:00,
+and each asserts `gTimeOfDay` against the engine. mGBA takes its RTC from the host, so a day crawl
+started after 18:00 local time would otherwise have run as a second night crawl and reported a pass.
+
+**Stacked objects, in `M.KNOWN_STACKED`.** Emerald and HGSS both place alternates on one tile: two
+NPCs, each behind its own hide flag, where the story sets one and clears the other. A save that has
+run no story has neither flag set, so both spawn, which is a crawl artefact and not a collision.
+One map trips it (`MahoganyHideout_B3F`, Petrel and Giovanni on (10,3)), and the host check holds
+the entry to a tile that really carries two differently flagged objects. Note that "no object on a
+solid tile" is NOT an invariant here and cannot be: 714 object events in the shipped maps stand on
+blocked tiles on purpose (163 light sprites, 106 berry trees, NPCs behind counters and tables), so
+the crawl asserts the grid and the collisions between objects instead.
+
+**Walled-in warps (19), in `M.KNOWN_BOXED`.** With `PW_CRAWL_WARPS=all` the crawl lands on warp
+tiles no door uses. Nineteen of those are walled in on all four sides and are meant to be: a lift
+door (Trainer Tower 2F-8F, Goldenrod Department Store 1F-6F) is a wall tile the lift script warps
+onto by coordinate before `GoldenrodDeptElevator_OnFrame` walks the player out with `applymovement`,
+which ignores collision; the rest are spare door warps left inside a building wall (New Bark Town's
+lab, Ecruteak's sage office) that no warp event names. The twentieth shape is the Dunsparce Tunnel's
+east mouth, which is solid rock until `ThreeIsland_DunsparceTunnel_OnTransition` swaps in
+`LAYOUT_THREE_ISLAND_DUNSPARCE_TUNNEL_DUG_OUT`, and whose Three Island Port end sits in a pocket
+only the dug-out tunnel reaches, exactly as in FireRed. `ValidateMapCrawl.py` holds every entry to
+that claim: it fails if a warp event anywhere names one as its destination and that map's scripts
+never call `setmaplayoutindex`, so wiring a door into one of them breaks the host check instead of
+stranding a save.
+
+**Measured** on `bb98186946` + this branch, ROM `e68c4424`, all 19/19: Hoenn 415 maps in 102s,
+Kanto 394 in 99s, Johto 249 in 57s, the hub 2 in 6s, and the night twins 111s, 98s, 62s and 5s.
+`PW_CRAWL_WARPS=all` covers every warp-in point instead of warp 0: 1,114 in Hoenn, 1,173 in Kanto
+and 662 in Johto, about 200s each, which is a by-hand run rather than a sweep row.

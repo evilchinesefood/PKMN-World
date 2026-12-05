@@ -62,8 +62,13 @@ local function forgetMenu() F.w8(S.sMenu + S.Menu.maxCursorPos, 0) end
 
 -- Page the NPC's greeting with A and watch for the day list to be DRAWN. maxCursorPos is zeroed
 -- first, so a 7 here is this talk's list and not the previous one's.
+--
+-- The budget is per PRESS, not per page, because a press landing mid-typewriter only finishes the
+-- line it is on. Measured on the fixed ROM: Monica's two-page greeting needs 12 presses and
+-- Tuscany's three-page one needs 15, so a 14-press budget passed Monica and timed Tuscany out one
+-- press short and read her as never asking. 40 leaves room for the longest greeting of the seven.
 local function waitForDayList(tries)
-  for _ = 1, (tries or 14) do
+  for _ = 1, (tries or 40) do
     if maxRow() == DAY_ROWS - 1 then return true end
     F.press("A", 2); F.idle(35)
   end

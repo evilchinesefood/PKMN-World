@@ -47,6 +47,7 @@ CHECKS = (
     ("ScanInputChords.py", "--check"),
     ("ValidateEllipsis.py",),
     ("ValidateTextWidth.py",),
+    ("ValidateItemNameText.py",),
     ("ValidateConfigRules.py",),
     ("AuditEngineRegionText.py", "--check"),
     ("ValidateDeadEvoItems.py",),

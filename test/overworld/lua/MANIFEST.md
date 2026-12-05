@@ -1030,6 +1030,19 @@ not caught. `python3 test/overworld/ValidateTextWidth.py --self-test` is the tam
 widens one real `src/item_use.c` field message on disk to 551 px, requires the check to report it,
 and restores the file. On master that tamper passed unnoticed, which is what the src coverage fixes.
 
+[`ValidateItemNameText.py`](../ValidateItemNameText.py), added in the same pass, is the check for
+the other half of that lane: text that spells an item's name differently from `src/data/items.h`.
+The expansion kept every pre-Gen name as an alias in `include/constants/items.h`, and only the
+table's `.name` reaches the player, so script text spelling an alias names something the game does
+not have; the two names meet whenever one conversation prints both. It fails on an alias that is a
+different name (DEVON GOODS for Devon Parts) and on a spelling that differs by spaces or
+punctuation where other text already spells it the table's way (EXP.SHARE against ten EXP. SHARE).
+Letter case is not one of its classes: the Emerald and FireRed text shouts every noun, so POTION
+and TINYMUSHROOM are a house style, listed by `--report` and never failed.
+[`item_name_text_allowlist.tsv`](../reference/item_name_text_allowlist.tsv) excuses a pair with a
+reason, and a row whose pair is gone is reported as stale rather than failed, the same way
+`ScanInputChords.py` handles a fixed site.
+
 [`ValidateMapEvents.py`](../ValidateMapEvents.py)'s `CROSS-REGION-STATE` check lists every flag or var
 id that scripts of two regions touch with at least one of them writing it: the pattern behind the
 shared starter var (#577), Goldenrod clearing Rydel's bike flag (#602), the PokeGear setting Hoenn's
@@ -7439,5 +7452,5 @@ answered YES twice to reach question 3; and the Olivine port
 sailor, who turns an empty-handed player away and names the ticket twice in one box. **Oracle:** not a
 hardcoded name. The suite asks the game for each item's name with a real `bufferitemname`, the same
 `CopyItemName` the Bag draws from, and requires every message it reads out of `gStringVar4` to spell
-the item that way and never the legacy way. **Discrimination:** unfixed 18/23 (the Mart printed
+the item that way and never the legacy way. **Discrimination:** unfixed 28/39 (the Mart printed
 "received OAK'S PARCEL" and then "put away the Parcel" one box later), fixed 39/39.

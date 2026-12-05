@@ -1,0 +1,7 @@
+name	spelling	reason
+Dowsing Machine	ITEMFINDER	stress pass 16 lane itemfinder, issue #1109: fixed on branch stress16/itemfinder
+Exp. Share	Exp Share	src/battle_debug.c hold-effect label in the debug battle menu, not player text
+Paralyze Heal	PARLYZ HEAL	stress pass 16 lane itemfinder, issue #1110: fixed on branch stress16/itemfinder
+Protein	PRO…TE…IN	BattleFrontier_Mart: the shopper says the name haltingly on purpose
+X Defense	X DEFEND	stress pass 16 lane itemfinder, issue #1110: fixed on branch stress16/itemfinder
+X Sp. Atk	X SPECIAL	stress pass 16 lane itemfinder, issue #1110: fixed on branch stress16/itemfinder

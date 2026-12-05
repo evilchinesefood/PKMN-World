@@ -9264,7 +9264,7 @@ Three scenes, all triggered with real input on the real script:
 **Oracle:** not a hardcoded name. Every item's name is asked of the game with a real
 `bufferitemname`, the same `CopyItemName` the Bag draws from, and every message read out of
 `gStringVar4` and every menu row must spell the item that way and never the run-together way.
-**Discrimination:** unfixed 27/35, fixed __FIXED__.
+**Discrimination:** unfixed 27/35, fixed 35/35.
 
 ### `ControlsGuideTopBarPalette.lua`
 

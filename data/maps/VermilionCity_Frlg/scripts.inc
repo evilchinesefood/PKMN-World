@@ -419,7 +419,7 @@ VermilionCity_Text_OhMysticTicketTakeYouToNavelRock::
 	.string "NAVEL ROCK anytime.$"
 
 VermilionCity_Text_OhAuroraTicketTakeYouToBirthIsland::
-	.string "Oh! That's an AURORATICKET!\n"
+	.string "Oh! That's an AURORA TICKET!\n"
 	.string "Now that is rare.\p"
 	.string "We'll be happy to take you to\n"
 	.string "BIRTH ISLAND anytime.$"

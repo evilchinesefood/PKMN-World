@@ -7416,3 +7416,13 @@ the game does (`region_map_entries.h`, `regional_centers.c`, the town signs, the
 pre-win plaque in the same room), Kanto keeps FRLG's bare form plus `LEADER: <name>`, and every
 plaque must name its own Leader. **Discrimination:** unfixed 120/121 (Goldenrod's plaque reads
 `GOLDENROD TOWN POKéMON GYM`), fixed 121/121. `--env PW_GYM=<name>` runs one gym.
+
+### `StormBadgeFlySpeech.lua`
+
+Chuck's badge speech, read in play. The gym's three Strength boulders are shoved aside with real
+steps, Chuck is fought, and the STORMBADGE speech is read out of `gStringVar4`. Johto's Fly gate is
+the Storm Badge (`sFieldMoveBadges[REGION_JOHTO][FIELD_MOVE_FLY]` is 4, and Fly has no
+`QOL_FIELD_MOVES_ITEM_GATE` tool item), so the speech must name FLY the way every other field-move
+badge speech in the game names its own move. Two party-menu screenshots bracket the badge and show
+the FLY action appearing. **Discrimination:** unfixed 21/22 (the speech promises only the L60
+obedience cap), fixed 22/22.

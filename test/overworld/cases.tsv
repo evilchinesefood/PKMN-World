@@ -492,3 +492,4 @@ SecretBaseDeskLoad	lua/SecretBaseDeskLoad.lua	fresh	0	required
 SecretBaseFullMove	lua/SecretBaseFullMove.lua	fresh	0	required
 NamingKeyboardStress	lua/NamingKeyboardStress.lua	fresh	0	required
 GymStatueCertifiedNames	lua/GymStatueCertifiedNames.lua	fresh	0	required
+StormBadgeFlySpeech	lua/StormBadgeFlySpeech.lua	fresh	0	required

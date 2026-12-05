@@ -7684,3 +7684,34 @@ Measured **49/49** on `bb98186946`; seeds 1 and 7 both passed.
 The suite discriminates: dropping the two gap tiles from the `ON_LOAD` rebuild, so the door redraws
 itself closed over an opened gate, drops the run to 46/49 with the three door-persistence checks
 failing. No defect found.
+
+## EcruteakGymInvisibleFloor.lua
+
+Covers Ecruteak Gym, where the floor is a grid of panels and nothing on screen separates a panel
+that holds from one that does not. 592 of the layout's 816 tiles carry `MB_MT_PYRE_HOLE`, so the
+behaviour by itself does not make a tile a hole: `TryStartWarpEventScript` only falls through
+`MetatileBehavior_IsMtPyreHole` after `GetWarpEventAtMapPosition` has found a warp event on the
+tile, which 102 passable hole tiles have and the rest do not. All 102 point at warp 1, the pad at
+(10,43) just inside the door; four more warp events sit on impassable tiles and can never fire, and
+the pad carries a warp event of its own that is harmless only because its tile is plain floor.
+`floor` reads the live warp table out of `gMapHeader.events` against the live grid and asserts that
+split, that the pad is neither a hole nor hole-behaviour (a pad that was either would be a fall with
+no end), that the door is the only way out, and that a hole-free route still exists to all four
+trainers and to Morty. `path` walks it: from the door to a talk tile beside Jeffrey, Martha, Ping
+and Grace and then to Morty's face tile, 52 steps in all, asserting at every step that the player
+landed on the planned tile and got control back. A step refused outright is replanned, because a
+trainer standing on the planned tile only becomes visible once the camera spawns them; a step that
+moves the player anywhere else is a fall and fails. Martha and Grace stand on the shortest line, so
+the walk is aimed at their off-line talk tiles to prove the detour exists. `fall` steps into holes
+in three different parts of the gym, including the far corner by Morty's room, and asserts each
+lands on the pad, hands control back and lets the player walk away. `leave` walks in to Martha,
+back out of the door into Ecruteak City and in again. `continuesave` saves beside a hole deep in the
+gym, soft resets, Continues, and asserts the player neither arrives on the pad nor loses the hole.
+`mash` hammers every button but the soft-reset chord through a fall, watching for the landing while
+it runs because the mash holds directions and can walk off the pad again.
+`--env PW_EGI_SEED=<n>`, `--env PW_EGI_ONLY=<scenario>`.
+Measured **80/80** on `bb98186946`; seeds 1 and 5 both passed.
+
+The suite discriminates: making `MetatileBehavior_IsMtPyreHole` return FALSE, so every hole in the
+gym becomes ordinary floor and the puzzle is inert, drops the run to 71/80 with every fall check
+failing. No defect found.

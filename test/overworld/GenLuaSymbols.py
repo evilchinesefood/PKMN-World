@@ -597,7 +597,19 @@ OFFSETS_LUA = """  -- struct offsets (ABI-fixed; verify with an offsetof probe i
                                                             --   from BGxCNT, never assumed), which is
                                                             --   how a suite reads the palette indices a
                                                             --   window was actually drawn with.
-  MapHeader    = { mapLayout = 0x00, mapLayoutId = 0x12, regionMapSectionId = 0x14 },
+  MapHeader    = { mapLayout = 0x00, events = 0x04, mapLayoutId = 0x12, regionMapSectionId = 0x14 },
+  MapEvents    = { objectEventCount = 0x00, warpCount = 0x01, coordEventCount = 0x02,
+                   bgEventCount = 0x03, objectEvents = 0x04, warps = 0x08, coordEvents = 0x0C,
+                   bgEvents = 0x10 },
+  WarpEvent    = { size = 0x08, x = 0x00, y = 0x02, elevation = 0x04, warpId = 0x05,
+                   mapNum = 0x06, mapGroup = 0x07 },
+                                                            -- struct MapEvents and struct WarpEvent
+                                                            --   (include/global.fieldmap.h). Reading the
+                                                            --   live warp table is how a suite tells a
+                                                            --   hole tile that drops the player from a
+                                                            --   hole-looking tile that does nothing:
+                                                            --   both carry MB_MT_PYRE_HOLE and only the
+                                                            --   first has a warp event on it.
   MoveRelearner= { movesToLearn = 16, menuItems = 136, menuItemStride = 8, numMenuChoices = 625 },
                                                             -- sMoveRelearnerStruct's anonymous struct
                                                             --   (src/move_relearner.c), probe-verified

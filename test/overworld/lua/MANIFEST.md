@@ -7490,11 +7490,16 @@ same campaign on its own map, which must show FireRed's viewer: that is what mak
 odd one out rather than the campaign. Johto and Hoenn are controls that pass either way, since both
 use Emerald's viewer at home.
 
+Each case also opens the TOWN MAP at the Frontier on SELECT, which no suite had. The island is
+Hoenn's, so Hoenn's map is the right one for every campaign (`GetRegionMapType` reads the map's own
+section), and the player must be placed on `MAPSEC_BATTLE_FRONTIER` with their icon drawn; the
+screenshot shows the HOENN title over it. No defect there.
+
 A fresh save has no Hall of Fame record, so each viewer reports its own game's "data is corrupted"
 page. That is the harness, not a defect: the viewer is chosen before either of them reads the
 record, and the two pages are drawn by different games, which the screenshots show (FireRed's blue,
-Emerald's green). Measured **68/69 against the unfixed ROM** (only the Kanto Frontier assertion
-fails) and **69/69 with the fix**. About 5 seconds, 12,766 frames.
+Emerald's green). Measured **83/84 against the unfixed ROM** (only the Kanto Frontier assertion
+fails) and **84/84 with the fix**. About 6 seconds, 13,540 frames.
 
 ### `FrontierEscapeAttempts.lua`
 

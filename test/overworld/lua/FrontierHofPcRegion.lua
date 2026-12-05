@@ -16,6 +16,10 @@
 -- real input: A at the PC, the cursor moved down to HALL OF FAME, A again. The viewer that comes up
 -- must be the campaign's own, and B must hand the field back.
 --
+-- Each case also opens the TOWN MAP at the Frontier on SELECT, which no suite had: the island is
+-- Hoenn's, so Hoenn's map is the right one for every campaign, and the player must be placed on the
+-- Frontier's own section with their icon drawn.
+--
 -- The kanto case then does the same at the Viridian City Pokemon Center's PC, the same campaign on
 -- its own map: that one must show FireRed's viewer, which is what makes the Frontier the odd one
 -- out rather than the campaign. Johto and Hoenn are controls that pass either way, since both use
@@ -53,6 +57,13 @@ local VIRIDIAN_PC = { 39, 4, 11, 2 }
 
 local PC_ROW_HALL_OF_FAME = 2   -- storage, the player's PC, HALL OF FAME, LOG OFF
 local PC_ROWS_WITH_HOF = 4
+
+-- The region map, read as HubMapSection and TownMapScreenStress read it: struct RegionMap at
+-- sRegionMap, and enum RegionMapType (include/region_map.h).
+local ITEM_TOWN_MAP = 713
+local RM_HOENN = 0
+local RM_SEC_ID, RM_SEC_NAME, RM_PLAYER_ICON, RM_MAP_TYPE = 0x00, 0x04, 0x20, 0x84
+local MAPSEC_BATTLE_FRONTIER = 58
 
 -- The hub attendant for each region stands on row 3; the campaign id is SaveBlock2.currentRegion.
 -- `frlg` is the viewer that campaign uses on its own maps.
@@ -229,6 +240,59 @@ local function hofViewer(pc, tag)
   return viewer
 end
 
+-- The region map the Frontier shows. The island is Hoenn's, so Hoenn's map is the right one for
+-- every campaign; what matters is that the title over it agrees, which the screenshot shows, and
+-- that the player is placed on the island rather than nowhere.
+local function rmap()
+  local p = F.r32(S.sRegionMap)
+  if p < 0x02000000 or p >= 0x02040000 then return nil end
+  return p
+end
+local function secName(p)
+  local out = {}
+  for i = 0, 19 do
+    local c = F.r8(p + RM_SEC_NAME + i)
+    if c == 0xFF then break end
+    out[#out + 1] = (c >= 0xBB and c <= 0xD4) and string.char(65 + c - 0xBB)
+      or (c == 0x00 and " ") or (c >= 0xA1 and c <= 0xAA) and string.char(48 + c - 0xA1) or "."
+  end
+  return (table.concat(out):gsub("%s+$", ""))
+end
+local function townMap(tag)
+  local b = { 0x44 }; le16(b, ITEM_TOWN_MAP); le16(b, 1); b[#b + 1] = 0x02
+  runScript(b)
+  awaitControl(tag .. "_item")
+  F.w16(F.sb1() + S.SaveBlock1.registeredItem, ITEM_TOWN_MAP)
+  F.press("Select", 2)
+  local p
+  for _ = 1, 200 do
+    p = rmap()
+    if p and F.r8(p + RM_MAP_TYPE) <= 5 and not F.ow() then break end
+    p = nil
+    if F.reportCrash(tag .. "_townmap") then break end
+    if F.ow() then F.press("A", 2) end
+    F.idle(4)
+  end
+  if not F.check(tag .. ": the TOWN MAP opens at the Frontier", p ~= nil, where()) then
+    awaitControl(tag .. "_nomap"); return
+  end
+  F.idle(90)
+  p = rmap()
+  local kind, sec = F.r8(p + RM_MAP_TYPE), F.r16(p + RM_SEC_ID)
+  F.shot(tag .. "_townmap")
+  F.L(string.format("  %s: map type %d, section %d '%s'", tag, kind, sec, secName(p)))
+  F.check(tag .. ": the Frontier's map is Hoenn's, whatever the campaign", kind == RM_HOENN,
+    "map type " .. kind)
+  F.check(tag .. ": the map places the player on the Frontier", sec == MAPSEC_BATTLE_FRONTIER,
+    string.format("section %d '%s'", sec, secName(p)))
+  F.check(tag .. ": the player's icon is drawn", F.r32(p + RM_PLAYER_ICON) ~= 0)
+  for _ = 1, 20 do
+    if F.ow() then break end
+    F.press("B", 2); F.idle(30)
+  end
+  F.check(tag .. ": control returns after the TOWN MAP", awaitControl(tag .. "_map"), where())
+end
+
 -- --------------------------------------------------------------------- case
 
 local function play(r)
@@ -243,6 +307,8 @@ local function play(r)
 
   if not toFrontier(tag) then return end
   F.check(tag .. ": the Frontier keeps the campaign region", campaign() == r.id, "currentRegion=" .. campaign())
+
+  townMap(tag)
 
   local want = r.frlg and "frlg" or "emerald"
   local got = hofViewer(FRONTIER_PC, tag .. "_frontier")

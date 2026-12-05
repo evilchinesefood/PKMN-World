@@ -93,6 +93,9 @@ static const u8 *const sHelpBarTexts[HELPBAR_COUNT] =
     [HELPBAR_MAP_ZOOMED_IN]         = COMPOUND_STRING("{A_BUTTON}Full {B_BUTTON}Cancel"),
     [HELPBAR_MAP_ZOOMED_OUT_CANFLY] = COMPOUND_STRING("{A_BUTTON}Zoom {B_BUTTON}Cancel {R_BUTTON}Fly"),
     [HELPBAR_MAP_ZOOMED_IN_CANFLY]  = COMPOUND_STRING("{A_BUTTON}Full {B_BUTTON}Cancel {R_BUTTON}Fly"),
+    // Off the map (the World Transit hub, the event islands): the map is dimmed and frozen and
+    // A does nothing, so the bar must not offer a zoom.
+    [HELPBAR_MAP_NO_ZOOM]           = COMPOUND_STRING("{B_BUTTON}Cancel"),
     [HELPBAR_CONDITION_MON_LIST]    = COMPOUND_STRING("{A_BUTTON}Condition {B_BUTTON}Cancel"),
     [HELPBAR_CONDITION_MON_STATUS]  = COMPOUND_STRING("{A_BUTTON}Markings {B_BUTTON}Cancel"),
     [HELPBAR_CONDITION_MARKINGS]    = COMPOUND_STRING("{A_BUTTON}Select Mark {B_BUTTON}Cancel"),

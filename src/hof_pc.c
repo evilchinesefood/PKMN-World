@@ -15,7 +15,10 @@ static void Task_WaitForPaletteFade(u8);
 
 void AccessHallOfFamePC(void)
 {
-    if (GetCurrentRegion() == REGION_KANTO)
+    // The Hall of Fame is the player's own record, so the screen that shows it belongs to their
+    // CAMPAIGN, not to the map the PC stands on. Every Battle Frontier map reads as Hoenn under
+    // GetCurrentRegion(), which handed a Kanto champion Emerald's Hall of Fame there.
+    if (GetActiveRegion() == REGION_KANTO)
         SetMainCallback2(CB2_InitHofPC);
     else
         SetMainCallback2(CB2_DoHallOfFamePC);

@@ -23,11 +23,20 @@ WANT = [
     "CB2_Overworld",
     # HofCreditsMash.lua tells the Hall of Fame, the credits roll and the front end apart by CB2.
     "CB2_DoHallOfFameScreen", "CB2_DoHallOfFameScreenFrlg", "CB2_HallOfFame", "CB2_HofIdle",
+    # FrontierHofPcRegion.lua: which Hall of Fame PC viewer AccessHallOfFamePC picked.
+    "CB2_InitHofPC", "CB2_DoHallOfFamePC",
+    # FrontierEscapeAttempts.lua: inside a Pyramid challenge the BAG is the pyramid bag.
+    "CB2_PyramidBag",
     "CB2_Credits", "CB2_InitCopyrightScreenAfterBootup",
     "CB2_Story", "sStoryRegion", "sStoryPage", "sStoryDetail", "sStoryProgress",
     "sUsmMemory",
     # VictoryCatchStress.lua reads the one-battle special flag (B_FLAG_VICTORY_CATCH).
     "sSpecialFlags",
+    # FortreeGymRotatingGates.lua: the rotating gate puzzle keeps its rotations in VAR_TEMP_0, but
+    # whether the gates exist at all is these two EWRAM statics, loaded by
+    # RotatingGate_LoadPuzzleConfig. A continued save that never reloaded them would leave a gym
+    # with no gates in it and nothing else to show for it.
+    "sRotatingGate_PuzzleConfig", "sRotatingGate_PuzzleCount",
     # UsmOpenCloseStress.lua: the restored Start-menu cursor, and the sprite VRAM and OAM matrix
     # allocators, whose popcounts must return to the field baseline after every close.
     "sUsmSavedIcon", "sUsmSavedOffset", "sSpriteTileAllocBitmap", "gOamMatrixAllocBitmap",
@@ -153,6 +162,9 @@ WANT = [
     # SpecialChecklistPaging.lua reads the Special Pokemon checklist's selected row.
     "sSpecialPokemonMenu", "Task_HandlePokedexInput", "HandleCollectionInput",
     "gStringVar4", "gBagPosition", "gSpecialVar_ItemId",
+    # PyramidBagRefusalAdvice.lua drives the Battle Pyramid bag from the Start menu and needs its
+    # own main callback to know the bag is up (the field callback is gone while it runs).
+    "CB2_PyramidBag",
     # JohtoTradeOddEgg.lua: the Easy Chat screen the Route 34 Odd Egg question opens, and its
     # struct (currentPhrase at 0x3C) where the word picker leaves the chosen words.
     "CB2_EasyChatScreen", "sEasyChatScreen",
@@ -394,6 +406,15 @@ WANT = [
     "sShopData", "CB2_BuyMenu", "Task_ShopMenu", "Task_BuyMenu", "Task_BuyHowManyDialogueHandleInput",
     "Task_ReturnToItemListAfterItemPurchase", "Task_ReturnToShopMenu", "Task_ChooseHowManyToSell",
     "gBattleTextBuff1",
+    # ItemPcStorageEdges.lua. The item PC's own task functions are how a suite tells the item list,
+    # the "how many" roller, the post-action message and an error message apart -- all four run
+    # inside CB2_Overworld with no callback change, so a screen-state heuristic cannot separate
+    # them. gPlayerPCItemPageInfo carries the list's row count (slots + Cancel) and cursor, which
+    # is the only read that proves a deposit or a withdrawal changed the PC's slot count.
+    # Task_ChooseHowManyToDeposit and WaitDepositErrorMessage are the bag side of the same flow.
+    "gPlayerPCItemPageInfo", "ItemStorageMenuProcessInput", "ItemStorage_ProcessInput",
+    "ItemStorage_HandleQuantityRolling", "ItemStorage_HandleRemoveItem",
+    "ItemStorage_HandleErrorMessageInput", "Task_ChooseHowManyToDeposit", "WaitDepositErrorMessage",
     # PCStorageMashStress.lua: PC storage screen tasks, read to leave the PC from any of them.
     "Task_PokeStorageMain", "Task_OnSelectedMon", "Task_OnBPressed", "Task_CloseBoxWhileHoldingItem",
     # InstantTextStress.lua starts these shared scripts the way their bg events do.
@@ -437,6 +458,11 @@ WANT = [
     # player and the Burned Tower beast release. RidingMusicOption.lua reads the map music id.
     "sRoamerArrivalCueSpecies", "SpriteCB_TrainerIcons", "InitJohtoBeastRoamers",
     "gMPlay_PokemonCry", "sCurrentMapMusic",
+    # RegionDexCountScreens.lua reads the dex counts the Trainer Card, the save window and the
+    # Continue screen print. Both specials write their answer into 0x8005 / 0x8006, so the suite
+    # reads the same numbers those screens do without decoding drawn glyphs.
+    "ScriptGetPokedexInfo", "GetFrlgPokedexCount",
+    "gSpecialVar_0x8005", "gSpecialVar_0x8006",
 ]
 # name -> emitted as <name>_size, the ELF symbol size in bytes, so a suite can walk a table.
 SIZE_OF = ["sHealLocations", "gSaveblock1", "gSaveblock2", "gSaveblock3", "gPokemonStorage", "sBattleInfoEffects"]
@@ -592,7 +618,19 @@ OFFSETS_LUA = """  -- struct offsets (ABI-fixed; verify with an offsetof probe i
                                                             --   from BGxCNT, never assumed), which is
                                                             --   how a suite reads the palette indices a
                                                             --   window was actually drawn with.
-  MapHeader    = { mapLayout = 0x00, mapLayoutId = 0x12, regionMapSectionId = 0x14 },
+  MapHeader    = { mapLayout = 0x00, events = 0x04, mapLayoutId = 0x12, regionMapSectionId = 0x14 },
+  MapEvents    = { objectEventCount = 0x00, warpCount = 0x01, coordEventCount = 0x02,
+                   bgEventCount = 0x03, objectEvents = 0x04, warps = 0x08, coordEvents = 0x0C,
+                   bgEvents = 0x10 },
+  WarpEvent    = { size = 0x08, x = 0x00, y = 0x02, elevation = 0x04, warpId = 0x05,
+                   mapNum = 0x06, mapGroup = 0x07 },
+                                                            -- struct MapEvents and struct WarpEvent
+                                                            --   (include/global.fieldmap.h). Reading the
+                                                            --   live warp table is how a suite tells a
+                                                            --   hole tile that drops the player from a
+                                                            --   hole-looking tile that does nothing:
+                                                            --   both carry MB_MT_PYRE_HOLE and only the
+                                                            --   first has a warp event on it.
   MoveRelearner= { movesToLearn = 16, menuItems = 136, menuItemStride = 8, numMenuChoices = 625 },
                                                             -- sMoveRelearnerStruct's anonymous struct
                                                             --   (src/move_relearner.c), probe-verified
@@ -650,7 +688,7 @@ SB3_FIELDS = ["regionVars", "johtoFlags", "usmSaved", "kantoTrainerFlags",
 # hardcoded in the table above and silently rotted across save format v7: flags moved 4728 -> 5524
 # and vars 5246 -> 6042, so a suite writing a flag wrote into neighbouring save data, read its own
 # write back, and agreed with itself while the game saw nothing.
-SB1_FIELDS = ["flags", "vars", "money", "berryTrees", "daycare", "mail", "dexSeen", "dexCaught", "roamer", "gameStats", "pokeblocks", "playerPartyCount", "playerParty", "trainerRematchStepCounter", "trainerRematches"]
+SB1_FIELDS = ["flags", "vars", "money", "pcItems", "berryTrees", "daycare", "mail", "dexSeen", "dexCaught", "roamer", "gameStats", "pokeblocks", "playerPartyCount", "playerParty", "trainerRematchStepCounter", "trainerRematches"]
 
 
 def load_save_src(root):

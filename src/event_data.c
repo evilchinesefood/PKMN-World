@@ -347,13 +347,11 @@ bool8 HasBadge(enum Region region, u8 badgeIndex)
     return FlagGet(GetBadgeFlag(region, badgeIndex));
 }
 
-bool8 HasCurrentRegionBadge(u8 badgeIndex)
-{
-    return HasBadge(GetCurrentRegion(), badgeIndex);
-}
-
-// Battle-context variant: obedience and EV caps follow the ACTIVE campaign
-// region, not the map — a hub (MAPSEC_SPECIAL_AREA) battle must not fall back to Hoenn's badges.
+// A badge count is the player's, never the ground's: obedience, the EV caps, a Ball's odds and
+// everything else that counts badges follows the ACTIVE campaign region. There is deliberately no
+// map-derived variant — on a region-agnostic map section (the hub, the Battle Frontier, Artisan
+// Cave) the map reads REGION_HOENN whichever campaign the player is in, so one would hand a Kanto
+// or Johto champion an empty bank. See issue #1117.
 bool8 HasActiveRegionBadge(u8 badgeIndex)
 {
     return HasBadge(GetActiveRegion(), badgeIndex);

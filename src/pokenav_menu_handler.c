@@ -1,6 +1,7 @@
 #include "global.h"
 #include "pokenav.h"
 #include "event_data.h"
+#include "region_map.h"
 #include "main.h"
 #include "sound.h"
 #include "constants/songs.h"
@@ -222,7 +223,12 @@ static u32 HandleMainMenuInput(struct Pokenav_Menu *menu)
         switch (sMenuItems[menu->menuType][menu->cursorPos])
         {
         case POKENAV_MENUITEM_MAP:
-            menu->helpBarIndex = gSaveBlock2Ptr->regionMapZoom ? HELPBAR_MAP_ZOOMED_IN : HELPBAR_MAP_ZOOMED_OUT;
+            // The bar drawn while the map slides in. Off the map it opens full and frozen
+            // whatever the saved zoom says, so the saved zoom must not pick the bar there.
+            if (IsEventIslandMapSecId(gMapHeader.regionMapSectionId))
+                menu->helpBarIndex = HELPBAR_MAP_NO_ZOOM;
+            else
+                menu->helpBarIndex = gSaveBlock2Ptr->regionMapZoom ? HELPBAR_MAP_ZOOMED_IN : HELPBAR_MAP_ZOOMED_OUT;
             SetMenuIdAndCB(menu, POKENAV_REGION_MAP);
             return POKENAV_MENU_FUNC_OPEN_FEATURE;
         case POKENAV_MENUITEM_CONDITION:

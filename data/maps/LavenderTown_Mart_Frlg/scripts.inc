@@ -43,8 +43,8 @@ LavenderTown_Mart_Text_SearchingForStatRaiseItems::
 	.string "the stats of POKéMON.\p"
 	.string "They're effective over the course\n"
 	.string "of a single battle.\p"
-	.string "X ATTACK, X DEFEND, X SPEED, \n"
-	.string "and X SPECIAL are what I'm after.\p"
+	.string "X ATTACK, X DEFENSE, X SPEED,\n"
+	.string "and X SP. ATK are what I'm after.\p"
 	.string "Do you know where I can get them?$"
 
 LavenderTown_Mart_Text_DidYouBuyRevives::

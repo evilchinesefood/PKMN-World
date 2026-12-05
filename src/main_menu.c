@@ -2341,10 +2341,10 @@ static void MainMenu_FormatSavegamePokedex(void)
 
     if (FlagGet(FLAG_SYS_POKEDEX_GET) == TRUE)
     {
-        if (IsNationalPokedexEnabled())
-            dexCount = GetNationalPokedexCount(FLAG_GET_CAUGHT);
-        else
-            dexCount = GetRegionalPokedexCount(FLAG_GET_CAUGHT);
+        // Species caught, as the save window and the Trainer Card count them. The regional
+        // branch upstream had here is the HOENN dex in every region, and a file saved in the
+        // scene that hands over the Pokedex resumed showing a Kanto or Johto player 0.
+        dexCount = GetNationalPokedexCount(FLAG_GET_CAUGHT);
         StringCopy(gStringVar4, COMPOUND_STRING("Pokédex"));
         AddTextPrinterParameterized3(2, FONT_SMALL, 8, 33, sTextColor_MenuInfo, TEXT_SKIP_DRAW, gStringVar4);
         ConvertIntToDecimalStringN(str, dexCount, STR_CONV_MODE_LEFT_ALIGN, 4);

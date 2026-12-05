@@ -22,8 +22,17 @@ Lines written upstream (the initial commit, which is pokeemerald-expansion with 
 or pokemonHnS) were laid out for 216 px and no corner arrow. One that was already cut upstream
 is out of scope and sits in the baseline; everything else must fit.
 
+Field messages are not only written in data/. A `_()` string in src/*.c that reaches
+ShowFieldMessage, ShowFieldAutoScrollMessage or DisplayItemMessageOnField -- directly, through
+gStringVar4, or through a wrapper that forwards one of its own string arguments to one of those --
+prints in the same window as a script's msgbox and is measured the same way. What C buffers into
+{STR_VAR_n} at such a site is not recorded anywhere, so a decimal number and an item name are
+resolved from the enclosing function and every other buffer is measured empty; a line that only
+overflows once C drops a long value in is not caught.
+
   python3 test/overworld/ValidateTextWidth.py                  check against the baseline
   python3 test/overworld/ValidateTextWidth.py --report         every line that does not fit
+  python3 test/overworld/ValidateTextWidth.py --self-test      tamper control: widen one src line
   python3 test/overworld/ValidateTextWidth.py --fix --hns DIR  reflow new overflows in their page
   python3 test/overworld/ValidateTextWidth.py --write-baseline --hns DIR
 
@@ -51,6 +60,7 @@ DYNAMIC, KEYPAD_ICON, EXTRA_SYMBOL, EXT_CTRL, PLACEHOLDER = 0xF7, 0xF8, 0xF9, 0x
 ZERO_WIDTH_SPACE = 0x3A
 BREAKS = {NEWLINE: "\\n", SCROLL: "\\l", PARAGRAPH: "\\p", EOS: "$"}
 EXT_FONT, EXT_ESCAPE, EXT_SHIFT_RIGHT, EXT_CLEAR, EXT_SKIP, EXT_CLEAR_TO = 0x06, 0x0C, 0x0D, 0x11, 0x12, 0x13
+EXT_PAUSE_UNTIL_PRESS = 0x09
 EXT_MIN_LETTER_SPACING, EXT_SPEAKER = 0x14, 0x19
 
 
@@ -192,10 +202,14 @@ class Renderer:
         out, x, ink, row, first, spacing = [], 0, 0, 0, 0, 0
         font_id = self.font_ids[font_name]
         i = 0
+        pause = False
 
         def close(end, last):
             src = "".join(t[0] for t in tokens[first:last])
-            out.append(Line(src, ink, row, end, tokens[min(first, len(tokens) - 1)][2] if tokens else 0))
+            # RENDER_STATE_WAIT draws the same corner arrow \p and \l wait under, so a line that
+            # ends in {PAUSE_UNTIL_PRESS} is held the same way.
+            out.append(Line(src, ink, row, "\\p" if (pause and end == "$") else end,
+                            tokens[min(first, len(tokens) - 1)][2] if tokens else 0))
 
         while i < len(data):
             b = data[i]
@@ -205,6 +219,7 @@ class Renderer:
                     return out
                 row = 0 if b == PARAGRAPH else row + (b == NEWLINE)
                 x = ink = 0
+                pause = False
                 first = owner[i] + 1
                 i += 1
             elif b == EXT_CTRL:
@@ -224,6 +239,8 @@ class Renderer:
                     x = max(x, args[0])
                 elif code == EXT_MIN_LETTER_SPACING:
                     spacing = args[0]
+                elif code == EXT_PAUSE_UNTIL_PRESS:
+                    pause = True
             elif b in (PLACEHOLDER, DYNAMIC):
                 for g in self.widest(expand(b, data[i + 1]), font_id):
                     x, ink = self.glyph(g, font_id, x, ink, spacing)
@@ -295,12 +312,25 @@ def keyed_names(text, key, field):
     return out
 
 
+class CString(str):
+    """A `_()` literal in src, carrying where it was written so a finding can point at it."""
+
+    def __new__(cls, text, path, lineno):
+        self = super().__new__(cls, text)
+        self.path, self.lineno = path, lineno
+        return self
+
+
+C_STRING = re.compile(r'u8\s+(\w+)\[\]\s*=\s*_\(\s*((?:"(?:[^"\\]|\\.)*"\s*)+)\)\s*;')
+
+
 def c_strings():
-    pattern = re.compile(r'u8\s+(\w+)\[\]\s*=\s*_\(\s*((?:"(?:[^"\\]|\\.)*"\s*)+)\)\s*;')
     out = {}
     for path in sorted((ROOT / "src").glob("*.c")):
-        for name, chunks in pattern.findall(path.read_text(encoding="utf-8", errors="replace")):
-            out.setdefault(name, c_literal(chunks))
+        body = path.read_text(encoding="utf-8", errors="replace")
+        for m in C_STRING.finditer(body):
+            out.setdefault(m.group(1), CString(c_literal(m.group(2)), str(path.relative_to(ROOT)),
+                                               body[:m.start()].count("\n") + 1))
     return out
 
 
@@ -574,6 +604,120 @@ def c_messages(charmap, values):
     return out
 
 
+# Functions that put the string they are given in the standard field message box, by the argument
+# that string arrives in. DisplayItemMessage (no "OnField") is the Bag's own window, not this one.
+FIELD_PRINTERS = {"ShowFieldMessage": 0, "ShowFieldAutoScrollMessage": 0, "DisplayItemMessageOnField": 1}
+C_FUNCTION = re.compile(r"^(?:[A-Za-z_]\w*[ \t\*]+)+(\w+)\s*\(([^;{()]*)\)\s*\n\{", re.M)
+STR_PARAM = re.compile(r"\bu8\s*\*\s*(?:const\s+)?(\w+)\s*$")
+EXPAND_INTO_VAR4 = re.compile(r"StringExpandPlaceholders\s*\(\s*gStringVar4\s*,\s*(\w+)\s*\)")
+# How the C around a print site fills a buffer. Anything else is left empty; see the note below.
+C_BUFFER_FILLS = (
+    ("number", re.compile(r"ConvertIntToDecimalString\w*\s*\(\s*gStringVar(\d)")),
+    ("item", re.compile(r"(?:CopyItemName\w*|GetItemName)\s*\([^;]*\bgStringVar(\d)")),
+)
+
+
+def c_args(body, start):
+    """The argument sources of the call whose `(` follows `start`, split at depth-0 commas."""
+    i = body.index("(", start)
+    depth, arg, out = 0, [], []
+    for ch in body[i:]:
+        if ch in "([":
+            depth += 1
+            if depth == 1:
+                continue
+        elif ch in ")]":
+            depth -= 1
+            if depth == 0:
+                out.append("".join(arg).strip())
+                return out
+        if depth == 1 and ch == ",":
+            out.append("".join(arg).strip())
+            arg = []
+        else:
+            arg.append(ch)
+    return out
+
+
+def c_functions():
+    """(path, name, [str parameter names by index], body) for each function defined in src/*.c."""
+    out = []
+    for path in sorted((ROOT / "src").glob("*.c")):
+        body = path.read_text(encoding="utf-8", errors="replace")
+        ends = [m.end() for m in re.finditer(r"^\}", body, re.M)]
+        for m in C_FUNCTION.finditer(body):
+            stop = next((e for e in ends if e > m.end()), len(body))
+            params = [STR_PARAM.search(a) for a in m.group(2).split(",")]
+            out.append((str(path.relative_to(ROOT)), m.group(1),
+                        [p.group(1) if p else None for p in params], body[m.end():stop]))
+    return out
+
+
+def field_printers(functions):
+    """FIELD_PRINTERS plus every function that hands one of its own string arguments to one."""
+    printers = dict(FIELD_PRINTERS)
+    for _ in range(4):
+        grown = False
+        for _, name, params, body in functions:
+            if name in printers or not any(params):
+                continue
+            via_var4 = set(EXPAND_INTO_VAR4.findall(body))
+            for m in re.finditer(r"\b(\w+)\s*\(", body):
+                k = printers.get(m.group(1))
+                args = c_args(body, m.end() - 1) if k is not None else []
+                if k is None or k >= len(args):
+                    continue
+                passed = args[k] if args[k] != "gStringVar4" else None
+                for i, p in enumerate(params):
+                    if p is not None and (p == passed or (passed is None and p in via_var4)):
+                        printers[name], grown = i, True
+                        break
+                if name in printers:
+                    break
+        if not grown:
+            break
+    return printers
+
+
+def field_c_messages(charmap, values):
+    """Messages written in src/*.c and printed in the field message box.
+
+    A C print site is not a script, so nothing records what it buffered. Each enclosing function is
+    read for the two fills worth resolving (a decimal number, an item name) and every other buffer
+    is measured empty: the literal part of the line is what a human wrote and what this check is
+    for. A line that only overflows once C drops a long value into a buffer is not caught here.
+    """
+    functions = c_functions()
+    printers = field_printers(functions)
+    out = {}
+    for path, _, _, body in functions:
+        via_var4 = EXPAND_INTO_VAR4.findall(body)
+        strvars = {f"STR_VAR_{n}": [b""] for n in (1, 2, 3)}
+        resolved = {}
+        for kind, fill in C_BUFFER_FILLS:
+            for n in fill.findall(body):
+                resolved.setdefault(f"STR_VAR_{n}", values.kinds[kind])
+        strvars.update(resolved)
+        for m in re.finditer(r"\b(\w+)\s*\(", body):
+            k = printers.get(m.group(1))
+            if k is None:
+                continue
+            args = c_args(body, m.end() - 1)
+            if k >= len(args):
+                continue
+            for name in (via_var4 if args[k] == "gStringVar4" else [args[k]]):
+                text = values.cstrings.get(name)
+                if not isinstance(text, CString):
+                    continue
+                msg = out.get(name)
+                if msg is None:
+                    msg = Message(text.path, name,
+                                  [(s, b, text.lineno) for s, b in charmap.tokens(text + "$")])
+                    out[name] = msg
+                msg.uses.append(("message", dict(strvars), None))
+    return list(out.values())
+
+
 class Finding:
     __slots__ = ("msg", "line", "window", "width", "limit", "kind", "unresolved", "upstream")
 
@@ -597,7 +741,8 @@ class Checker:
         self.script = script_messages(ROOT, self.charmap)
         self.values = Values(self.charmap, self.script, c_strings())
         add_script_uses(self.script, self.values)
-        self.messages = list(self.script.values()) + c_messages(self.charmap, self.values)
+        self.field_c = field_c_messages(self.charmap, self.values)
+        self.messages = list(self.script.values()) + c_messages(self.charmap, self.values) + self.field_c
 
     def render(self, msg, use, unknown=None):
         window, strvars, dynamic = use
@@ -631,11 +776,15 @@ class Checker:
 def upstream_corpus(charmap, hns):
     corpus = set()
     with tempfile.TemporaryDirectory() as tmp:
-        tar = subprocess.run(["git", "archive", INITIAL_COMMIT, "data"], cwd=ROOT, capture_output=True, check=True).stdout
+        tar = subprocess.run(["git", "archive", INITIAL_COMMIT, "data", "src"],
+                             cwd=ROOT, capture_output=True, check=True).stdout
         tarfile.open(fileobj=io.BytesIO(tar)).extractall(tmp, filter="data")
         for root in (Path(tmp), Path(hns)):
             for msg in script_messages(root, charmap).values():
                 corpus.update(source_lines(msg.tokens))
+        for path in sorted((Path(tmp) / "src").glob("*.c")):
+            for m in C_STRING.finditer(path.read_text(encoding="utf-8", errors="replace")):
+                corpus.update(re.split(r"\\[nlp]", c_literal(m.group(2)).rstrip("$")))
     return corpus
 
 
@@ -643,7 +792,7 @@ def classify(findings, corpus):
     """A line written upstream is out of scope when it was already cut there, or when it only
     overflows by a buffer that C fills and this check cannot resolve."""
     for f in findings:
-        if f.line.text not in corpus or not f.msg.path.startswith("data/"):
+        if f.line.text not in corpus or not f.msg.path.startswith(("data/", "src/")):
             continue
         if f.kind == "below" or f.width > f.window.upstream_width - f.window.origin:
             f.upstream = "upstream-cut"
@@ -767,13 +916,52 @@ def describe(f):
             f"{' (' + f.upstream + ')' if f.upstream else ''}: {f.line.text}")
 
 
+TAMPER = ("The tamper control widened this field message until it runs past the right edge of the "
+          "window it prints in.{PAUSE_UNTIL_PRESS}")
+
+
+def self_test():
+    """Widen one real src field message on disk and require this check to report it.
+
+    Measuring the lines is one thing; collecting them is the other, and a collector that quietly
+    stops seeing src would leave the check passing forever. This runs the whole pipeline over a
+    file that really is too wide, then puts the file back.
+    """
+    before = Checker()
+    target = next((m for m in before.field_c if m.path.endswith("item_use.c")), None) or \
+        (before.field_c[0] if before.field_c else None)
+    if target is None:
+        print("FAIL: no field message was collected from src at all")
+        return 1
+    path = ROOT / target.path
+    original = path.read_text(encoding="utf-8")
+    patched, n = re.subn(rf'(\b{target.label}\[\]\s*=\s*_\()(?:\s*"(?:[^"\\]|\\.)*")+(\s*\))',
+                         lambda m: m.group(1) + '"' + TAMPER + '"' + m.group(2), original, count=1)
+    if n != 1:
+        print(f"FAIL: could not rewrite {target.label} in {target.path}")
+        return 1
+    try:
+        path.write_text(patched, encoding="utf-8")
+        caught = [f for f in Checker().findings() if f.msg.label == target.label]
+    finally:
+        path.write_text(original, encoding="utf-8")
+    if not caught:
+        print(f"FAIL: a {len(TAMPER)}-character line in {target.path} was not reported")
+        return 1
+    print(f"PASS: the tamper in {target.path} was reported -- {describe(caught[0])}")
+    return 0
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--report", action="store_true")
+    ap.add_argument("--self-test", action="store_true")
     ap.add_argument("--fix", action="store_true")
     ap.add_argument("--write-baseline", action="store_true")
     ap.add_argument("--hns")
     opts = ap.parse_args()
+    if opts.self_test:
+        return self_test()
     checker = Checker()
     findings = checker.findings()
     if opts.report or opts.fix or opts.write_baseline:
@@ -820,7 +1008,9 @@ def main():
         print(f"FAIL: {len(new)} lines do not fit their window; {len(stale)} stale baseline entries. "
               "Reword or reflow the line (--fix), or rerun --write-baseline after an upstream-only change.")
         return 1
-    print(f"PASS: {len(checker.messages)} messages in {measured} print sites fit; {len(baseline)} upstream lines baselined")
+    print(f"PASS: {len(checker.messages)} messages in {measured} print sites fit "
+          f"({len(checker.field_c)} of them field messages written in src); "
+          f"{len(baseline)} upstream lines baselined")
     return 0
 
 

@@ -1220,12 +1220,15 @@ static void PrintMoneyOnCard(void)
     AddTextPrinterParameterized3(WIN_CARD_TEXT, FONT_NORMAL, xOffset, top, sTrainerCardTextColors, TEXT_SKIP_DRAW, gStringVar4);
 }
 
+// The card prints this over GetObtainableNationalDexTotal(), so the numerator belongs on the
+// national scale too. Upstream Emerald counted the regional dex until the National Dex was
+// granted, but here the National Dex comes with the Pokedex itself (ResyncCurrentRegionFromMap),
+// so that branch was only ever live in the scene that hands the Pokedex over - and
+// GetRegionalPokedexCount is the HOENN dex in every region, so there it told a Kanto or Johto
+// player 0 out of 430 while their own Pokedex counted what they had caught.
 static u16 GetCaughtMonsCount(void)
 {
-    if (IsNationalPokedexEnabled())
-        return GetNationalPokedexCount(FLAG_GET_CAUGHT);
-    else
-        return GetRegionalPokedexCount(FLAG_GET_CAUGHT);
+    return GetNationalPokedexCount(FLAG_GET_CAUGHT);
 }
 
 static const u8 sText_CardCaughtSlashTotal[] = _("{STR_VAR_1}/{STR_VAR_2}");

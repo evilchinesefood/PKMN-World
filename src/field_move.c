@@ -31,6 +31,11 @@ static const u8 sFieldMoveBadges[][FIELD_MOVE_WATERFALL + 1] =
     },
 };
 
+// The unlock follows the CAMPAIGN, not the map: the World Transit hub and every Battle Frontier
+// map are Hoenn maps, so GetCurrentRegion() reads REGION_HOENN there whatever region the player is
+// travelling, and a Kanto or Johto player was measured against a badge bank their campaign never
+// fills. Same rule as the save window's badge count, the item-refusal mentor line, the storage PC
+// owner and the Trainer Card's opening page.
 bool32 HasFieldMoveBadge(enum Region region, enum FieldMove fieldMove)
 {
     if (region != REGION_KANTO && region != REGION_JOHTO)
@@ -44,12 +49,12 @@ static bool32 IsFieldMoveUnlocked_Cut(void)
     if (CheckBagHasItem(gFieldMoveInfo[FIELD_MOVE_CUT].toolItemId, 1))
         return TRUE;
 #endif
-    return HasFieldMoveBadge(GetCurrentRegion(), FIELD_MOVE_CUT);
+    return HasFieldMoveBadge(GetActiveRegion(), FIELD_MOVE_CUT);
 }
 
 static bool32 IsFieldMoveUnlocked_Flash(void)
 {
-    return HasFieldMoveBadge(GetCurrentRegion(), FIELD_MOVE_FLASH);
+    return HasFieldMoveBadge(GetActiveRegion(), FIELD_MOVE_FLASH);
 }
 
 static bool32 IsFieldMoveUnlocked_RockSmash(void)
@@ -58,7 +63,7 @@ static bool32 IsFieldMoveUnlocked_RockSmash(void)
     if (CheckBagHasItem(gFieldMoveInfo[FIELD_MOVE_ROCK_SMASH].toolItemId, 1))
         return TRUE;
 #endif
-    return HasFieldMoveBadge(GetCurrentRegion(), FIELD_MOVE_ROCK_SMASH);
+    return HasFieldMoveBadge(GetActiveRegion(), FIELD_MOVE_ROCK_SMASH);
 }
 
 static bool32 IsFieldMoveUnlocked_Strength(void)
@@ -67,7 +72,7 @@ static bool32 IsFieldMoveUnlocked_Strength(void)
     if (CheckBagHasItem(gFieldMoveInfo[FIELD_MOVE_STRENGTH].toolItemId, 1))
         return TRUE;
 #endif
-    return HasFieldMoveBadge(GetCurrentRegion(), FIELD_MOVE_STRENGTH);
+    return HasFieldMoveBadge(GetActiveRegion(), FIELD_MOVE_STRENGTH);
 }
 
 static bool32 IsFieldMoveUnlocked_Surf(void)
@@ -76,12 +81,12 @@ static bool32 IsFieldMoveUnlocked_Surf(void)
     if (CheckBagHasItem(gFieldMoveInfo[FIELD_MOVE_SURF].toolItemId, 1))
         return TRUE;
 #endif
-    return HasFieldMoveBadge(GetCurrentRegion(), FIELD_MOVE_SURF);
+    return HasFieldMoveBadge(GetActiveRegion(), FIELD_MOVE_SURF);
 }
 
 static bool32 IsFieldMoveUnlocked_Fly(void)
 {
-    return HasFieldMoveBadge(GetCurrentRegion(), FIELD_MOVE_FLY);
+    return HasFieldMoveBadge(GetActiveRegion(), FIELD_MOVE_FLY);
 }
 
 static bool32 IsFieldMoveUnlocked_Dive(void)
@@ -90,7 +95,7 @@ static bool32 IsFieldMoveUnlocked_Dive(void)
     if (CheckBagHasItem(gFieldMoveInfo[FIELD_MOVE_DIVE].toolItemId, 1))
         return TRUE;
 #endif
-    return HasFieldMoveBadge(GetCurrentRegion(), FIELD_MOVE_DIVE);
+    return HasFieldMoveBadge(GetActiveRegion(), FIELD_MOVE_DIVE);
 }
 
 static bool32 IsFieldMoveUnlocked_Waterfall(void)
@@ -99,7 +104,7 @@ static bool32 IsFieldMoveUnlocked_Waterfall(void)
     if (CheckBagHasItem(gFieldMoveInfo[FIELD_MOVE_WATERFALL].toolItemId, 1))
         return TRUE;
 #endif
-    return HasFieldMoveBadge(GetCurrentRegion(), FIELD_MOVE_WATERFALL);
+    return HasFieldMoveBadge(GetActiveRegion(), FIELD_MOVE_WATERFALL);
 }
 
 static bool32 IsFieldMoveUnlocked_RockClimb(void)

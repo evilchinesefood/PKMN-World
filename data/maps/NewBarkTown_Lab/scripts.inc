@@ -454,7 +454,7 @@ NewBarkTown_Lab_EventScript_ElmGaveSSTicket::
 	release
 	end
 
-@ Bill (Kanto) and Dad (Hoenn) hand out the same S.S.TICKET, and the bag holds one.
+@ Bill (Kanto) and Dad (Hoenn) hand out the same S.S. TICKET, and the bag holds one.
 NewBarkTown_Lab_EventScript_ElmSeesSSTicket::
 	msgbox NewBarkTown_Lab_Text_ElmSeesSSTicket, MSGBOX_DEFAULT
 	goto NewBarkTown_Lab_EventScript_ElmGaveSSTicket
@@ -859,13 +859,13 @@ NewBarkTown_Lab_Text_ElmGiveTicket1:
 	.string "ELM: {PLAYER}! There you are!\p"
 	.string "I called because I have\n"
 	.string "something for you.\p"
-	.string "See? It's an S.S.TICKET.\p"
+	.string "See? It's an S.S. TICKET.\p"
 	.string "Now you can catch POKéMON in\n"
 	.string "KANTO.$"
 
 NewBarkTown_Lab_Text_ElmSeesSSTicket:
 	.string "Oh! You already have an\n"
-	.string "S.S.TICKET?\p"
+	.string "S.S. TICKET?\p"
 	.string "Then you're all set to sail!$"
 
 NewBarkTown_Lab_Text_ElmGiveTicket2:

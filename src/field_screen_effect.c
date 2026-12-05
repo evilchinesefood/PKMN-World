@@ -1463,22 +1463,28 @@ static void Task_RushInjuredPokemonToCenter(u8 taskId)
     case WHITEOUT_CUTSCENE_HEAL_SCRIPT:
         if (WaitForWeatherFadeIn() == TRUE)
         {
+            // The mentor's name and the beginner advice belong to the player's CAMPAIGN, not to
+            // the map they woke up on. Walking into the Battle Frontier Pokemon Center sets it as
+            // the respawn, and every Frontier map reads as Hoenn under GetCurrentRegion(), so a
+            // Kanto or Johto player was asked about ROXANNE, a gym they can never beat.
+            enum Region region = GetActiveRegion();
+
             DestroyTask(taskId);
             if (gTasks[taskId].tIsPlayerHouse)
             {
-                if (GetCurrentRegion() == REGION_KANTO)
+                if (region == REGION_KANTO)
                     StringCopy(gStringVar1, COMPOUND_STRING("PROF. OAK"));
-                else if (GetCurrentRegion() == REGION_JOHTO)
+                else if (region == REGION_JOHTO)
                     StringCopy(gStringVar1, COMPOUND_STRING("PROF. ELM"));
                 else
                     StringCopy(gStringVar1, COMPOUND_STRING("PROF. BIRCH"));
                 ScriptContext_SetupScript(EventScript_AfterWhiteOutMomHeal);
             }
-            else if (GetCurrentRegion() == REGION_KANTO)
+            else if (region == REGION_KANTO)
             {
                 ScriptContext_SetupScript(EventScript_AfterWhiteOutHeal_Frlg);
             }
-            else if (GetCurrentRegion() == REGION_JOHTO)
+            else if (region == REGION_JOHTO)
             {
                 // Each region's whiteout advice asks about its OWN first gym.
                 ScriptContext_SetupScript(EventScript_AfterWhiteOutHeal_Johto);

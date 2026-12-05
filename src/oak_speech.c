@@ -780,7 +780,7 @@ static void Task_NewGameScene(u8 taskId)
         CopyBgTilemapBufferToVram(1);
         break;
     case 7:
-        HofPCTopBar_AddWindow(0, 30, 0, 13, 0x1C4);
+        HofPCTopBar_AddWindow(0, 30, 0, 13, 0x1C4, FALSE);
         // FRLG's controls-guide top/bottom bars are blue; the Emerald hof_pc_topbar palette
         // (loaded into slot 13 above, and used by the bar tiles 0xD00F/0xD002/0xD00E below) is
         // green. Recolor only this slot's green entries to blue so the bars match FRLG, without

@@ -9191,10 +9191,20 @@ middle, and a round lost on purpose. Open Level is what tells the scaling apart:
 levels are the ones that entered and the opponent is pulled up to the mode's floor of 60
 (`GetFrontierEnemyMonLevel`). The lost round inverts the driver's steering, holding the player's
 battlers at 1 HP while the foes stay at full, so the challenge is lost to real attacks; it must end
-with `gBattleOutcome` 2, no win streak, no Battle Point and no money moved. The traded lead is
+with `gBattleOutcome` 2, no Battle Point and no money moved. The traded lead is
 skipped in the Rest case alone, because a full save with a rewritten trainer id comes back from
 Continue with no party. Measured **76/76** as a Kanto champion on `91ACA469`, and **76/76** as a
 Hoenn champion. No defect found.
+
+**★ The lost round's streak check was flaky until pass 18 and is now `streak == wins`.** The lose
+steering holds the foes at full HP, but a strong hit can still knock one out, so the loss lands in
+battle 1 on some seeds and battle 2 on others. The old assertion demanded `streak == 0`, which only
+holds for a battle-1 loss: as a Johto champion the run won battle 1 and lost battle 2, and the
+suite reported `streak=1` as a failure (**75/76**). It is not a game bug, and it reproduces on the
+ROM before pass 18's own Frontier fix. `EventScript_LostChallenge` in both the Battle Tower and
+Battle Pike lobbies deliberately clears only the facility's `WIN_STREAK_ACTIVE` flag and leaves the
+value for the next challenge's init to zero, so the battles the lost run won are exactly what the
+streak should still hold.
 
 ### `KantoChampionFacilityRounds.lua`
 

@@ -536,3 +536,7 @@ BoulderHolesAndPanels	lua/BoulderHolesAndPanels.lua	fresh	0	required
 OakNationalDexWording	lua/OakNationalDexWording.lua	fresh	0	required
 PyramidBagRefusalAdvice	lua/PyramidBagRefusalAdvice.lua	fresh	0	required
 FrontierCampaignTour	lua/FrontierCampaignTour.lua	fresh	0	required
+MapWeatherBattleHandoff	lua/MapWeatherBattleHandoff.lua	fresh	0	required
+TrainerSightOnIceAndWater	lua/TrainerSightOnIceAndWater.lua	fresh	0	required
+TrainerLossAndResetEdges	lua/TrainerLossAndResetEdges.lua	fresh	0	required
+FieldStartFullStorage	lua/FieldStartFullStorage.lua	fresh	0	required

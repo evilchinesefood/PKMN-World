@@ -331,6 +331,10 @@ is clean; keep it that way.
 | [`DexMilestoneRewards.lua`](#dexmilestonerewardslua) | fresh new game | The World Transit hub's Pokedex researcher at 149, 150, 299 and 300 caught and on a complete National Dex: each prize once, nothing before its threshold, and a full bag that refuses the prize without consuming the claim. |
 | [`PyramidBagRefusalAdvice.lua`](#pyramidbagrefusaladvicelua) | fresh new game | The Battle Pyramid bag's "time and place" refusal gives the campaign's mentor, not DAD's, for a Kanto or Johto player. |
 | [`FrontierCampaignTour.lua`](#frontiercampaigntourlua) | fresh new game | All seven Battle Frontier lobbies plus the Ranking Hall, Exchange Service Corner, Mart, Pokemon Center and reception gate, entered on a Kanto campaign and then a Johto one: each facility's own attendant talked to, the campaign region held and control returned. |
+| [`MapWeatherBattleHandoff.lua`](#mapweatherbattlehandofflua) | fresh new game | Map weather handed to a battle and back: Mt Silver snow, the Route 111 sandstorm trigger, Route 113 ash and the Lake of Rage thunderstorm, each read as battle weather and field terrain and then as the map's own weather on the tile the battle left. |
+| [`TrainerSightOnIceAndWater.lua`](#trainersightoniceandwaterlua) | fresh new game | A trainer spotting the player where an ordinary step cannot end: at the end of a Mahogany gym ice slip, and from the water onto a surfing player on Route 103. |
+| [`TrainerLossAndResetEdges.lua`](#trainerlossandresetedgeslua) | fresh new game | Losing a real trainer battle on purpose (whiteout point, money, heal, his flag, the rematch) and the four-button reset held during the battle's intro transition and on the first frame the field comes back. |
+| [`FieldStartFullStorage.lua`](#fieldstartfullstoragelua) | fresh new game | SWEET SCENT, HONEY, a smashed rock and a Headbutt tree each opening a wild battle with the party at six: the ball refused with every box slot taken, then caught into the one slot freed. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -8252,3 +8256,75 @@ is walled west of x=5**; its attendant is approached along row 8. Measured **192
 `6ce7584c81`; no defect found, and every facility's refusal read as its own region-neutral line
 ("Where the talents / strategies / hearts / courage / battling spirit / intelligence / luck of
 TRAINERS is put to the test").
+
+### `MapWeatherBattleHandoff.lua`
+
+Stress pass 16, lane `fieldbattle2`: the map's weather handed to a wild battle and handed back.
+Four beds, each reached by warp and then played with real input. **snow:** Mt Silver Snow, patrolling
+row 16 until a wild battle, which must open with `B_WEATHER_SNOW` and no terrain (`B_OVERWORLD_SNOW`
+is `GEN_LATEST`, so the map's snow is Snow, not Hail). **sand:** Route 111, walked from a sunny tile
+east and then north onto the SandstormTrigger (`setweather WEATHER_SANDSTORM; doweather`), with the
+GO-GOGGLES in the Bag so the vicious-sandstorm trigger does not push the player back, then patrolled
+in the deep sand for `B_WEATHER_SANDSTORM`. **ash:** Route 113's ash grass, which must give a battle
+with no weather at all. **thunder:** the Lake of Rage, fished with the SUPER ROD on SELECT, for
+`B_WEATHER_RAIN_NORMAL` plus Electric Terrain (`B_THUNDERSTORM_TERRAIN`). After each battle the suite
+runs, then reads the map's own weather, the tile and whether the field is walkable again.
+`PW_MWBH_CASE=<name,name>` runs a subset. Measured **53/53** on `bb98186946`; no defect found.
+
+### `TrainerSightOnIceAndWater.lua`
+
+Stress pass 16, lane `fieldbattle2`: a trainer whose sight lands on a tile the player cannot stop on.
+**ice:** Mahogany Town's gym floor is one sheet of `MB_ICE`; one Up from (8,14) slides the whole of
+column 8 and is stopped at (8,4) by the trainer on (8,3), who rotates with a sight range of one, so
+the challenge comes at the end of forced movement rather than after a step. After the win the suite
+reads the tile, the avatar, that the beaten trainer is still there and visible, that the ice still
+carries the player more than one tile, and that she does not challenge again. **surf:** Route 103's
+swimmers stand on the water with a sight range of five, so a surfing player on (36,9) is seen from
+the water; a land trainer never can, because `CheckPathBetweenTrainerAndPlayer` collision-checks the
+approach and water blocks it. The northern swimmer is marked already beaten so the southern one
+challenges alone instead of the pair opening a double. After the win: control back, still surfing,
+the same tile, the surf theme playing again and the water still surfable. `PW_TSIW_CASE=<name>` runs
+one case. Measured **24/24** on `bb98186946`; no defect found.
+
+### `TrainerLossAndResetEdges.lua`
+
+Stress pass 16, lane `fieldbattle2`: the two moments a real trainer battle hands control back.
+The bed is Route 102's Calvin (33,14), who faces down with a sight range of three; column 33 is
+walkable only as far as row 17 and rows 15 to 17 are all inside his cone, so the player waits at
+(34,17) and steps west into it. Each case clears his trainer flag only after reaching the waiting
+tile, because clearing it while standing in the cone starts the battle immediately.
+**loss:** a lone Lv5 Magikarp loses to him. The whiteout must charge the wallet, heal the party and
+land in the Centre of the recorded heal point; because `OW_WHITEOUT_CUTSCENE` is `GEN_LATEST` and
+Oldale's warp data is in the heal-location table, that is the Centre's interior beside its nurse,
+not the town tile. The loss must leave his flag clear and he must challenge again on the way back.
+**intro:** the game is saved on the waiting tile and the A+B+Start+Select reset is held in the gap
+between `gBattleTypeFlags` being filled and the battle's own main callback taking over. **back:**
+the same save, the battle won, and the reset on the first frame `hasControl` returns. Both require
+Continue to give back the saved tile and party byte for byte, with no battle in progress, an
+unbeaten Calvin and a challenge that fires again. `PW_TLRE_CASE=<name>` runs one case.
+Measured **35/35** on `bb98186946`; no defect found.
+
+### `FieldStartFullStorage.lua`
+
+Stress pass 16, lane `fieldbattle2`: the field's own ways of opening a wild battle, each played with
+a full party and no room in the PC. Fishing already had this ground (`FishingChainStress` casts with
+a full party and full boxes), so this suite takes the four starts that did not. **scent:** SWEET
+SCENT picked off the field party menu on Route 114's grass. **honey:** HONEY used from the Bag on
+the same tile; the Items pocket is emptied first so HONEY is the only row, because SELECT is for
+registered key items and `ItemUseOutOfBattle_Honey` writes through `gBagMenu`, which only exists
+while the Bag is open. **smash:** Route 114's rock at (12,43) faced from (12,44), one of the maps
+that carries `rock_smash_mons`. **headbutt:** Azalea Town's tree at (28,12) faced from (28,13),
+whose only wild table is its Headbutt one.
+
+In each case the first throw is made with all 420 box slots taken: `gLastUsedBallMenuPresent` must
+be 0 (the R shortcut reads `CanThrowBall` directly), the Bag must answer with its own message and
+spend nothing, and the action menu must come back with the battle still running. One slot is then
+freed and the same throw must catch, spend exactly one ball, fill that slot and leave the party at
+six. The field must come back on the starting tile after both.
+
+**Two harness traps this suite had to clear, recorded so the next lane does not re-find them as
+bugs.** A smashed rock is written into `gSaveBlock3Ptr->region.clearedObstacleBits` and never comes
+back, so reloading the map does not give a second roll: without clearing those bits, forty
+"attempts" smash nothing and the roll looks broken. And every attempt is the same two warps and the
+same keys, so `Random()` stands in the same place at every roll; the suite reseeds `gRngValue`.
+`PW_FSFS_CASE=<name>` runs one case. Measured **86/86** on `bb98186946`; no defect found.

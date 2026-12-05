@@ -133,6 +133,15 @@ local function record(tag, frames, key, gap, seen, stop)
   return seen
 end
 
+-- gStringVar4 holds a whole multi-page message from its first frame, so a name on a later page
+-- needs the pages walked to be on a screenshot.
+local function pageShots(tag, n)
+  for i = 1, n do
+    F.press("A", 2); F.idle(45)
+    F.shot(tag .. "_page" .. i)
+  end
+end
+
 local function saying(seen, needle)
   for _, t in ipairs(seen) do if t:find(needle, 1, true) then return t end end
   return nil
@@ -181,8 +190,9 @@ F.run(function()
     local dock = record("dock", 3000, "A", 40, nil, function(t)
       return t:find("deliver that to him", 1, true) ~= nil
     end)
-    F.idle(60)
+    F.idle(45)
     F.shot("dock_asks_about_the_item")
+    pageShots("dock_asks_about_the_item", 3)
     namesTheBagItem("dock", dock, "Are they", devon, "DEVON GOODS")
     settle("dock")
     F.check("the shipyard floor is still walkable", F.ensureFree(), where())
@@ -194,11 +204,16 @@ F.run(function()
     warpScript(VIRIDIAN_MART[1], VIRIDIAN_MART[2], VIRIDIAN_MART[3], VIRIDIAN_MART[4], "mart"), where()) then
     instantText()
     local clerk = record("mart", 5000, "A", 40, nil, function(t)
+      return t:find("received", 1, true) ~= nil
+    end)
+    F.idle(45)
+    F.shot("mart_clerk_hands_the_item_over")
+    clerk = record("mart", 2000, "A", 40, clerk, function(t)
       return t:find("POCKET", 1, true) ~= nil
     end)
+    F.idle(45)
+    F.shot("mart_item_goes_in_the_pocket")
     clerk = record("mart", 1200, "A", 40, clerk)
-    F.idle(60)
-    F.shot("mart_hands_over_the_item")
     F.check("the clerk handed the item over", F.itemCount(ITEM_PARCEL) == 1,
       "slots=" .. F.itemCount(ITEM_PARCEL))
     namesTheBagItem("clerk", clerk, "received", parcel, "OAK'S PARCEL")
@@ -215,10 +230,13 @@ F.run(function()
     F.face(OAKS_LAB[5])
     F.press("A", 2)
     local oak = record("oak", 6000, "A", 40, nil, function(t)
+      return t:find("delivered", 1, true) ~= nil
+    end)
+    F.idle(45)
+    F.shot("oak_receives_the_item")
+    oak = record("oak", 2000, "A", 40, oak, function(t)
       return t:find("custom POK", 1, true) ~= nil
     end)
-    F.idle(60)
-    F.shot("oak_receives_the_item")
     namesTheBagItem("oak", oak, "delivered", parcel, "OAK'S PARCEL")
   end
 

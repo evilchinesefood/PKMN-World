@@ -492,4 +492,4 @@ SecretBaseDeskLoad	lua/SecretBaseDeskLoad.lua	fresh	0	required
 SecretBaseFullMove	lua/SecretBaseFullMove.lua	fresh	0	required
 NamingKeyboardStress	lua/NamingKeyboardStress.lua	fresh	0	required
 PyramidBagRefusalAdvice	lua/PyramidBagRefusalAdvice.lua	fresh	0	required
-PyramidBagRefusalAdviceJohto	lua/PyramidBagRefusalAdvice.lua	fresh	0	required
+FrontierCampaignTour	lua/FrontierCampaignTour.lua	fresh	0	required

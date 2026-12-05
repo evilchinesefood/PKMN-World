@@ -291,6 +291,7 @@ is clean; keep it that way.
 | [`SecretBaseFullMove.lua`](#secretbasefullmovelua) | fresh new game | Filling the red cave base to sixteen decorations (the seventeenth refused), then as May moving the base with Secret Power: the old base emptied, the new base clean, every decoration still owned, and a NO to moving back. |
 | [`NamingKeyboardStress.lua`](#namingkeyboardstresslua) | fresh new game | The naming keyboard for the player name, a box name and a Name Rater nickname: Select cycling every page, the automatic case flip, full names then B and Start, Back at 0 letters, all-space names and a seeded mash, each checked in save data and on screen. |
 | [`PyramidBagRefusalAdvice.lua`](#pyramidbagrefusaladvicelua) | fresh new game | The Battle Pyramid bag's "time and place" refusal gives the campaign's mentor, not DAD's, for a Kanto or Johto player. |
+| [`FrontierCampaignTour.lua`](#frontiercampaigntourlua) | fresh new game | All seven Battle Frontier lobbies plus the Ranking Hall, Exchange Service Corner, Mart, Pokemon Center and reception gate, entered on a Kanto campaign and then a Johto one: each facility's own attendant talked to, the campaign region held and control returned. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -7427,7 +7428,38 @@ DIRE HIT's field use is `ItemUseOutOfBattle_CannotUse`, so that is the refusal. 
 handed into that buffer, so it is exactly what the player reads. **★ The crossing boxes the party**
 (`DepositPartyToPC`), so the challenge party has to be built on the far side; a party built in the
 hub first leaves the lobby attendant answering "You seem to not have the three POKéMON qualified".
-`PyramidBagRefusalAdvice` runs the Kanto campaign, `PyramidBagRefusalAdviceJohto` the Johto one
-(~15,700 frames each). **Discrimination:** unfixed **24/25** in both cases, the one failure printing
-`DAD's advice... TOSH, there's a time and place for everything!` under `campaign=1` / `campaign=2`;
-fixed 25/25.
+The whole refusal is then read a second time after a mid-floor Rest, the soft reset it forces and
+Continue, which is where the Frontier's campaign would be lost if the paused challenge's save did
+not carry `SaveBlock2.currentRegion`. The case plays the Kanto campaign, then starts a second game
+over the first one's save with the title menu's NEW GAME and plays Johto the same way; ~34,500
+frames. **★ The second campaign's challenge save adds the "different save file, okay to overwrite?"
+prompt, and that one opens on NO** (`SaveConfirmOverwriteDefaultNoCallback`), so the entry mash
+presses Up before every A: the menu does not wrap, so Up is a no-op on a prompt already on YES.
+**Discrimination:** unfixed **22/24** (the case stops at the first bad refusal), printing `DAD's
+advice? TOSH, there's a time and place for everything!` under `campaign=1`; fixed **80/80**, with
+`OAK: TOSH! This isn't the time to use that!` and `ELM's advice? KENE, there's a time and place for
+everything!` read before and after the Rest in each campaign.
+
+### `FrontierCampaignTour.lua`
+
+Stress pass 16, lane `frontier`. The hub's Frontier attendant deliberately makes no region claim:
+it warps to the reception gate without touching `SaveBlock2.currentRegion`, so a Kanto or Johto
+player keeps their campaign while standing on maps whose MAPSEC reads as Hoenn. Passes 15 and 16
+found that class of bug in code keying on `GetCurrentRegion()` where it meant `GetActiveRegion()`;
+the facility code itself (`battle_tower.c`, `battle_dome.c`, `battle_palace/arena/factory/pike`,
+`battle_pyramid.c`, `frontier_util.c`) names no region at all, so what this suite watches is the
+shared field and menu layer the facilities sit on. The player crosses into the region through its
+hub attendant with real input (talk, YES), which is what sets the campaign, and is then driven
+through all seven facility lobbies plus the Ranking Hall, the Exchange Service Corner, the Mart,
+the Pokemon Center and the reception gate. At each lobby the player walks to the facility's own
+attendant and talks with real input: a one-Pokemon party is ineligible everywhere, so each facility
+answers with its refusal, screenshotted so the text can be read. Every stop asserts the campaign
+region is unchanged, control comes back, the field is walkable and no crash screen is up. The whole
+tour then runs again on the Johto campaign, started with a soft reset and the title menu's NEW
+GAME; ~50,100 frames.
+**★ `ensureFree` probes Left/Right only**, which is useless in the one-tile doorways these lobbies
+warp into, so the walkability probe here tries all four directions. **★ The Factory lobby's row 11
+is walled west of x=5**; its attendant is approached along row 8. Measured **192/192** on
+`6ce7584c81`; no defect found, and every facility's refusal read as its own region-neutral line
+("Where the talents / strategies / hearts / courage / battling spirit / intelligence / luck of
+TRAINERS is put to the test").

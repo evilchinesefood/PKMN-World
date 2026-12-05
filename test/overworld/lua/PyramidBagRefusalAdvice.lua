@@ -22,8 +22,9 @@
 -- Oracle: gStringVar4 while the box is up. DisplayMessageAndContinueTask expands whatever string
 -- it is handed into gStringVar4, so that buffer is exactly what the player reads.
 --
--- PW_CASE_NAME (or --case-name) PyramidBagRefusalAdviceJohto runs the Johto campaign instead;
--- the default case runs Kanto.
+-- The case plays the Kanto campaign, then starts a second game over the first one's save from the
+-- title menu's NEW GAME and plays the Johto campaign the same way. PW_CASE_NAME (or --case-name)
+-- PyramidBagRefusalAdviceKanto / ...Johto narrows a manual run to one of them.
 --
 -- Run via: test/overworld/mgba-run.sh test/overworld/lua/PyramidBagRefusalAdvice.lua <rom.gba>
 
@@ -36,16 +37,17 @@ local F = require("lib").new(S, CASE)
 local HUB = 100
 local FRONTIER, LOBBY, FLOOR = 26, 25, 26
 local CONTEXT_RUNNING, CONTEXT_SHUTDOWN = 0, 2
-local USM_ICO_BAG = 2
+local USM_ICO_BAG, USM_ICO_REST = 2, 8
 local ITEM_DIRE_HIT = 127
 local FLAG_SYS_POKEMON_GET = 0x948
 local SPECIES = { 1, 4, 7, 25, 152, 258 }
 
 local REGIONS = {
-  kanto = { tag = "kanto", id = 1, x = 11, mentor = "OAK", other = "DAD" },
-  johto = { tag = "johto", id = 2, x = 16, mentor = "ELM", other = "DAD" },
+  { tag = "kanto", id = 1, x = 11, mentor = "OAK", other = "DAD" },
+  { tag = "johto", id = 2, x = 16, mentor = "ELM", other = "DAD" },
 }
-local R = CASE:find("Johto") and REGIONS.johto or REGIONS.kanto
+local ONLY = CASE:match("^PyramidBagRefusalAdvice(%u%l+)$")
+if ONLY then ONLY = ONLY:lower() end
 
 local function where() local x, y = F.pos(); return string.format("%d/%d (%d,%d)", F.grp(), F.mapn(), x, y) end
 -- The Pyramid floor is dark and walled, so a Left/Right step probe is unreliable; read the locks.
@@ -207,67 +209,30 @@ end
 
 local function inPyramidBag() return F.cb2() == (S.CB2_PyramidBag & ~1) end
 
-F.run(function()
-  if not F.check("boots to the hub", F.boot(HUB)) then F.finish(); return end
-  instantText()
-  setFlags(FLAG_SYS_POKEMON_GET, 2)
-  -- The gate wants a trainer with a Pokemon; the crossing then boxes the party
-  -- (DepositPartyToPC), so the challenge party is built on the far side.
-  giveMon(SPECIES[1])
-  awaitControl("setup")
-  if not cross(R) then F.finish(); return end
-
-  for _, sp in ipairs(SPECIES) do giveMon(sp) end
-  F.check("six Pokemon in the party", F.r8(S.gPartiesCount) == 6, "n=" .. F.r8(S.gPartiesCount))
-
-  if not F.warpTo(0, 2, 6, 0, 2, 5, 0, 0, 0, FRONTIER, LOBBY, "pyramid lobby") then
-    F.check("warped to the Pyramid lobby", false); F.finish(); return
-  end
-  F.check("the Frontier keeps the campaign region", campaign() == R.id, "currentRegion=" .. campaign())
-  if not F.ensureFree() then F.dismiss(10) end
-  F.check("walked to the Pyramid attendant", F.route({ { 7, 14 }, { 7, 13 } }, "attendant"), where())
-  F.face("Up")
-  F.press("A", 2); F.idle(40)
-  local took = menu(0, "take_challenge") and menu(0, "level_50")
-  F.check("took the Lv. 50 Pyramid challenge", took)
-  local chose = took and choose(3)
-  F.check("chose three Pokemon", chose)
-  F.check("agreed to save before the challenge", chose and menu(0, "save_before"))
-
-  local arrived = false
-  for i = 1, 8000 do
-    if F.grp() == FRONTIER and F.mapn() == FLOOR and i % 60 == 0 and hasControl() then
-      F.idle(60); arrived = true; break
-    end
-    if i % 40 == 1 then joypad.set({ A = true }) else joypad.set({}) end
-    emu.frameadvance()
-  end
-  if not F.check("reached the first Pyramid floor in control", arrived, where()) then F.finish(); return end
-  F.check("the Pyramid floor keeps the campaign region", campaign() == R.id, "currentRegion=" .. campaign())
-
-  additem(ITEM_DIRE_HIT, 1)
-  F.check("control after the pickup", awaitControl("pickup", 1200, hasControl))
-
+-- Start > BAG, pick the DIRE HIT, choose USE, and read the refusal out of gStringVar4.
+-- DisplayMessageAndContinueTask expands whatever string it is handed into that buffer, so it is
+-- exactly what the box draws.
+local function refuse(r, tag)
   F.press("Start", 2); F.idle(60)
-  if not F.check("the BAG icon is on the Pyramid Start menu", F.selectStartIcon(USM_ICO_BAG)) then
-    awaitControl("nobag", 1200, hasControl); F.finish(); return
+  if not F.check(tag .. ": the BAG icon is on the Pyramid Start menu", F.selectStartIcon(USM_ICO_BAG)) then
+    awaitControl(tag .. "_nobag", 1200, hasControl); return false
   end
   F.press("A", 2)
   for _ = 1, 400 do F.idle(1); if inPyramidBag() then break end end
-  if not F.check("Start > BAG opens the Pyramid bag", inPyramidBag(), string.format("cb2=%08X", F.cb2())) then
-    F.finish(); return
+  if not F.check(tag .. ": Start > BAG opens the Pyramid bag", inPyramidBag(), string.format("cb2=%08X", F.cb2())) then
+    return false
   end
   F.idle(90)
-  F.shot("pyramid_bag")
+  F.shot(tag .. "_pyramid_bag")
 
   -- The challenge starts the bag with HYPER POTION and ETHER (InitPyramidBagItems), so the
   -- picked-up DIRE HIT is the third row. Walk down to it and read gSpecialVar_ItemId back.
   for _ = 1, 2 do F.press("Down", 2); F.idle(25) end
   F.press("A", 2); F.idle(60)
-  F.shot("dire_hit_actions")
-  if not F.check("chose the DIRE HIT in the Pyramid bag", F.r16(S.gSpecialVar_ItemId) == ITEM_DIRE_HIT,
+  F.shot(tag .. "_dire_hit_actions")
+  if not F.check(tag .. ": chose the DIRE HIT in the Pyramid bag", F.r16(S.gSpecialVar_ItemId) == ITEM_DIRE_HIT,
       "gSpecialVar_ItemId=" .. F.r16(S.gSpecialVar_ItemId)) then
-    F.finish(); return
+    return false
   end
 
   -- USE is row 0 of the 2x2 action grid (sMenuActionIds_Field), where the cursor opens.
@@ -279,27 +244,171 @@ F.run(function()
     if F.r8(S.gStringVar4) ~= 0xFF then F.idle(30); printed = decode(S.gStringVar4); break end
   end
   F.idle(40)
-  F.shot("refusal")
+  F.shot(tag .. "_refusal")
   local name = decode(F.sb2() + S.SaveBlock2.playerName, 8)
-  F.L("  campaign=" .. campaign() .. " player=" .. name)
-  F.L("  the Pyramid bag printed: " .. tostring(printed))
+  F.L("  " .. tag .. ": campaign=" .. campaign() .. " player=" .. name)
+  F.L("  " .. tag .. ": the Pyramid bag printed: " .. tostring(printed))
 
-  F.check("the Pyramid bag refused the DIRE HIT", printed ~= nil)
-  F.check("the Pyramid bag refusal names the player", printed ~= nil and printed:find(name, 1, true) ~= nil,
-    tostring(printed))
-  F.check("the Pyramid bag refusal gives " .. R.tag .. "'s mentor, not " .. R.other .. "'s",
-    printed ~= nil and printed:find(R.mentor, 1, true) ~= nil and printed:find(R.other, 1, true) == nil,
-    tostring(printed))
+  local ok = F.check(tag .. ": the Pyramid bag refused the DIRE HIT", printed ~= nil)
+  ok = F.check(tag .. ": the Pyramid bag refusal names the player",
+    printed ~= nil and printed:find(name, 1, true) ~= nil, tostring(printed)) and ok
+  ok = F.check(tag .. ": the Pyramid bag refusal gives " .. r.tag .. "'s mentor, not " .. r.other .. "'s",
+    printed ~= nil and printed:find(r.mentor, 1, true) ~= nil and printed:find(r.other, 1, true) == nil,
+    tostring(printed)) and ok
 
   for _ = 1, 4 do F.press("A", 2); F.idle(45) end
   for _ = 1, 20 do
     if not inPyramidBag() then break end
     F.press("B", 2); F.idle(45)
   end
-  F.check("the Pyramid bag closes back to the floor", not inPyramidBag(), string.format("cb2=%08X", F.cb2()))
-  F.check("control returns on the Pyramid floor", awaitControl("after_bag", 1800, hasControl))
-  F.check("still on the Pyramid floor", F.grp() == FRONTIER and F.mapn() == FLOOR, where())
-  F.check("the challenge still carries three Pokemon", F.r8(S.gPartiesCount) == 3, "n=" .. F.r8(S.gPartiesCount))
+  ok = F.check(tag .. ": the Pyramid bag closes back to the floor", not inPyramidBag(),
+    string.format("cb2=%08X", F.cb2())) and ok
+  ok = F.check(tag .. ": control returns on the Pyramid floor", awaitControl(tag .. "_after_bag", 1800, hasControl)) and ok
+  ok = F.check(tag .. ": still on the Pyramid floor", F.grp() == FRONTIER and F.mapn() == FLOOR, where()) and ok
+  return ok
+end
+
+local function playRegion(r)
+  local p = r.tag .. " "
+  instantText()
+  setFlags(FLAG_SYS_POKEMON_GET, 2)
+  -- The gate wants a trainer with a Pokemon; the crossing then boxes the party
+  -- (DepositPartyToPC), so the challenge party is built on the far side.
+  giveMon(SPECIES[1])
+  awaitControl(r.tag .. "_setup")
+  if not cross(r) then return false end
+
+  for _, sp in ipairs(SPECIES) do giveMon(sp) end
+  F.check(p .. "six Pokemon in the party", F.r8(S.gPartiesCount) == 6, "n=" .. F.r8(S.gPartiesCount))
+
+  if not F.warpTo(0, 2, 6, 0, 2, 5, 0, 0, 0, FRONTIER, LOBBY, "pyramid lobby") then
+    F.check(p .. "warped to the Pyramid lobby", false); return false
+  end
+  F.check(p .. "the Frontier keeps the campaign region", campaign() == r.id, "currentRegion=" .. campaign())
+  if not F.ensureFree() then F.dismiss(10) end
+  F.check(p .. "walked to the Pyramid attendant", F.route({ { 7, 14 }, { 7, 13 } }, r.tag .. "_attendant"), where())
+  F.face("Up")
+  F.press("A", 2); F.idle(40)
+  local took = menu(0, r.tag .. "_take_challenge") and menu(0, r.tag .. "_level_50")
+  F.check(p .. "took the Lv. 50 Pyramid challenge", took)
+  local chose = took and choose(3)
+  F.check(p .. "chose three Pokemon", chose)
+  F.check(p .. "agreed to save before the challenge", chose and menu(0, r.tag .. "_save_before"))
+
+  -- The second campaign is a new game over the first one's save, so its challenge save adds the
+  -- "there is a different save file, okay to overwrite?" prompt, and THAT one opens on NO
+  -- (SaveConfirmOverwriteDefaultNoCallback). A blind A there cancels the challenge and leaves the
+  -- player in the lobby. Up before every A always lands on YES: the menu does not wrap, so Up is a
+  -- no-op on a prompt already on YES and harmless while the player is locked.
+  local arrived = false
+  for i = 1, 8000 do
+    if F.grp() == FRONTIER and F.mapn() == FLOOR and i % 60 == 0 and hasControl() then
+      F.idle(60); arrived = true; break
+    end
+    local m = i % 40
+    if m == 1 then joypad.set({ Up = true })
+    elseif m == 11 then joypad.set({ A = true })
+    else joypad.set({}) end
+    emu.frameadvance()
+  end
+  if not arrived then F.shot(r.tag .. "_no_floor") end
+  if not F.check(p .. "reached the first Pyramid floor in control", arrived, where()) then return false end
+  F.check(p .. "the Pyramid floor keeps the campaign region", campaign() == r.id, "currentRegion=" .. campaign())
+
+  additem(ITEM_DIRE_HIT, 1)
+  F.check(p .. "control after the pickup", awaitControl(r.tag .. "_pickup", 1200, hasControl))
+
+  if not F.check(p .. "the Pyramid bag refusal is the campaign's", refuse(r, r.tag .. " first")) then
+    return false
+  end
+
+  -- Same challenge, saved mid-floor with Rest and resumed from the title: the campaign the
+  -- Frontier was entered on has to come back with it, so the refusal must not change.
+  local c0 = F.r32(S.gSaveCounter)
+  F.press("Start", 2); F.idle(60)
+  F.check(p .. "the REST icon is on the Pyramid Start menu", F.selectStartIcon(USM_ICO_REST))
+  F.press("A", 2); F.idle(90)
+  local leftField = false
+  for i = 1, 3000 do
+    if i % 30 == 1 and i < 600 then joypad.set({ A = true }) else joypad.set({}) end
+    emu.frameadvance()
+    if not F.ow() then leftField = true end
+    if leftField and (F.cb2() == (S.MainCB2_WorldTitleScreen & ~1) or F.cb2() == (S.MainCB2_Intro & ~1)) then break end
+  end
+  F.check(p .. "Rest left the field for the title", leftField, string.format("cb2=%08X", F.cb2()))
+
+  local booted = F.boot(nil, true)
+  -- gSaveCounter is only meaningful again once the reset has loaded the save back.
+  F.check(p .. "Rest wrote the save Continue loaded", F.r32(S.gSaveCounter) > c0,
+    string.format("saves %d -> %d", c0, F.r32(S.gSaveCounter)))
+  F.idle(240)
+  for _ = 1, 20 do
+    if hasControl() then break end
+    F.press("A", 2); F.idle(40)
+  end
+  F.shot(r.tag .. "_after_continue")
+  F.check(p .. "Continue resumes on the Pyramid floor", booted and F.grp() == FRONTIER and F.mapn() == FLOOR, where())
+  F.check(p .. "Continue keeps the campaign region", campaign() == r.id, "currentRegion=" .. campaign())
+  F.check(p .. "the resumed challenge carries three Pokemon", F.r8(S.gPartiesCount) == 3, "n=" .. F.r8(S.gPartiesCount))
+  refuse(r, r.tag .. " resumed")
+  return true
+end
+
+-- The first campaign leaves a save behind, so the second one is started the way a player would:
+-- soft reset, then NEW GAME on the title menu (NewGameOverSave.lua drives the same menu).
+local function softReset()
+  for _ = 1, 8 do joypad.set({ A = true, B = true, Start = true, Select = true }); emu.frameadvance() end
+  joypad.set({})
+end
+
+local function mainMenuTask()
+  for i = 0, S.Task.count - 1 do
+    local a = S.gTasks + i * S.Task.stride
+    if F.r8(a + S.Task.isActive) ~= 0 and (F.r32(a + S.Task.func) & 0xFFFFFFFE) == S.Task_HandleMainMenuInput then
+      return a + S.Task.data
+    end
+  end
+end
+
+local function pickNewGame()
+  local d
+  for f = 1, 20000 do
+    d = mainMenuTask()
+    if d then break end
+    if f % 40 == 0 then F.press("Start", 2) else F.idle(1) end
+  end
+  if not d then return false, "no main menu" end
+  F.idle(60)
+  -- NEW GAME is the second row only when the menu also offers CONTINUE; with no save behind it
+  -- (the tour never saves) row 1 is OPTION, and picking it leaves the run stuck in the options.
+  local want = (F.r8(S.gSaveFileStatus) == 1) and 1 or 0
+  for _ = 1, 6 do
+    if F.rs16(d + 2) == want then break end
+    F.press("Down", 2); F.idle(20)
+  end
+  F.shot("main_menu_new_game")
+  if F.rs16(d + 2) ~= want then return false, "cursor " .. F.rs16(d + 2) .. " want " .. want end
+  F.press("A", 2); F.idle(30)
+  return true, "cursor " .. want
+end
+
+F.run(function()
+  local first = true
+  for _, r in ipairs(REGIONS) do
+    if not ONLY or ONLY == r.tag then
+      F.L("== " .. r.tag)
+      if not first then
+        softReset(); F.idle(90)
+        local picked, detail = pickNewGame()
+        if not F.check(r.tag .. " the title menu starts a new game over the last save", picked, detail) then
+          F.finish(); return
+        end
+      end
+      if not F.check(r.tag .. " boots to the hub", F.boot(HUB)) then F.finish(); return end
+      if not playRegion(r) then F.finish(); return end
+      first = false
+    end
+  end
   F.check("no crash screen", not F.crashScreen())
   F.L("frames " .. emu.framecount())
   F.finish()

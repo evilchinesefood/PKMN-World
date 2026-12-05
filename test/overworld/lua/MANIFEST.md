@@ -7469,3 +7469,27 @@ all eight Hoenn badges and then loses in Pewter: the beginner's rate must still 
 Kanto bank is empty. A seeded mash runs through the Hoenn whiteout, where a player hammers A.
 `--env PW_GLL_SEED=<n>`, `--env PW_GLL_ONLY=<scenario>`. Measured **65/65** on `bb98186946`; seeds
 1 and 9 also passed. No defect found.
+
+### `GoldenrodSwitchRoomShutters.lua`
+
+Stress pass 16, lane `puzzles2`: the Goldenrod Underground switch room, the Johto port of Crystal's
+Goldenrod Underground Switch Room Entrances. Six shutters separate the panel corridor, the three
+middle chambers and the bottom corridor that holds the exit warp, and three wall panels toggle
+them in a pattern where only the order 3 -> 2 -> 1 opens a route out.
+
+A shut shutter here is not sealed by the collision bit: its middle column has collision 0 on every
+row, and the map's scripts pass `FALSE` to every `setmetatile`. What seals it is the metatile
+behaviour, read the way `IsMetatileDirectionallyImpassable` reads it: the shutter's upper row is
+`MB_IMPASSABLE_NORTH` and its lower row is `MB_IMPASSABLE_SOUTH`, so both edges of the opening are
+wall. Both ways out of the room are arrow warps rather than stairs, so they fire only while the
+player stands on the tile and holds the arrow's direction. Reading collision alone says the room is
+wide open and that neither exit works, so every reachability answer in this suite goes through the
+engine's own rule instead.
+
+The scenarios walk in and try to leave the panel corridor untouched, press a panel twice to open a
+shutter and shut it again, solve 3 -> 2 -> 1 and walk the opened route out through the exit warp,
+leave mid-puzzle by the entrance arrow warp and come back, save and Continue on a solved room, and
+mash every button but the soft-reset chord in front of a shut shutter. Each one ends by checking
+that every shutter still does what it is drawn as. `--env PW_GSR_SEED=<n>`,
+`--env PW_GSR_ONLY=<scenario>`. Measured **120/120** on `bb98186946`; seeds 1 and 7 both passed.
+No defect found.

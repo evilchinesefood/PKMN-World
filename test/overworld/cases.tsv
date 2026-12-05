@@ -495,3 +495,4 @@ MahoganyGeneratorElectrodes	lua/MahoganyGeneratorElectrodes.lua	fresh	0	required
 ViridianGymSpinMaze	lua/ViridianGymSpinMaze.lua	fresh	0	required
 VictoryRoadFloorSwitches	lua/VictoryRoadFloorSwitches.lua	fresh	0	required
 GymLeaderLossRecovery	lua/GymLeaderLossRecovery.lua	fresh	0	required
+GoldenrodSwitchRoomShutters	lua/GoldenrodSwitchRoomShutters.lua	fresh	0	required

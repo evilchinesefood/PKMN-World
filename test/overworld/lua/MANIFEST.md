@@ -278,6 +278,7 @@ is clean; keep it that way.
 | [`FrontierWhiteoutAdvice.lua`](#frontierwhiteoutadvicelua) | fresh new game | A whiteout whose respawn is the Battle Frontier Pokemon Center gives the campaign's own advice: the Kanto and Johto campaigns are crossed into through the hub attendant with real input, and the beginner POTIONS page must not appear once that campaign's own first gym is beaten. |
 | [`FrontierBrainSymbolAward.lua`](#frontierbrainsymbolawardlua) | fresh new game | Frontier Brains fought and beaten for the first time outside the Battle Pike: the Battle Dome's Tucker in the final of a real Lv. 50 tourney and the Battle Palace's Spenser in battle 7, their symbols, the Brain's Battle Point bonus, and the Ranking Hall and Frontier Pass read afterwards on that real streak. |
 | [`FrontierHofPcRegion.lua`](#frontierhofpcregionlua) | fresh new game | The Hall of Fame PC at the Battle Frontier opens the campaign's own Hall of Fame: a Kanto champion crossed in through the hub gets FireRed's viewer there, as at the Viridian City PC, and Johto and Hoenn get Emerald's. |
+| [`HofPcTopBarPalette.lua`](#hofpctopbarpalettelua) | fresh new game | The Hall of Fame PC's top bar is painted by the viewer that drew it, not by the map: a Kanto champion opens the same FireRed viewer at the Battle Frontier PC and at Viridian City's, and the bar's palette slot must hold the same sixteen colours both times. |
 | [`FrontierEscapeAttempts.lua`](#frontierescapeattemptslua) | fresh new game | Nothing walks out of a Battle Frontier challenge by the back door: the Escape Rope, Teleport and the HUB PASS tried with real input in the Battle Dome lobby and inside a real Lv. 50 Battle Pyramid challenge, and a Dome challenge lost for real, which ends in the lobby and not at the Pokemon Center. |
 | [`EarlyLeagueGates.lua`](#earlyleaguegateslua) | fresh new game | A player handed a flier and HM moves but no badges is driven at all three league frontiers, over all three fly maps and up to the hub's Sky Charm counter: every gate refuses in-world, the fly maps list only visited towns of their own region, and the charm follows the Fly badge. |
 | [`ElevatorRidesStress.lua`](#elevatorridesstresslua) | fresh new game | The Celadon, Rocket Hideout and Lilycove elevators to every floor, the current floor, EXIT and B, seeded mashes, the Lift Key refusal, walking out onto each floor's door with the follower, and a soft reset mid-ride after a save inside the Celadon car. |
@@ -8545,6 +8546,32 @@ page. That is the harness, not a defect: the viewer is chosen before either of t
 record, and the two pages are drawn by different games, which the screenshots show (FireRed's blue,
 Emerald's green). Measured **83/84 against the unfixed ROM** (only the Kanto Frontier assertion
 fails) and **84/84 with the fix**. About 6 seconds, 13,540 frames.
+
+### `HofPcTopBarPalette.lua`
+
+Stress pass 16, lane `regionsweep`. `HofPCTopBar_AddWindow` (`src/menu.c`) builds the strip across
+the top of the Hall of Fame PC and loads its palette, choosing between FireRed's text-window
+palette and Emerald's `graphics/interface/hof_pc_topbar.pal`. It chose with `GetCurrentRegion()`,
+the region of the map underfoot, while the viewer above it is chosen by `GetActiveRegion()`
+(`src/hof_pc.c`, #1111). The two disagree on every map whose section is region-agnostic, and all of
+`MAPSEC_BATTLE_FRONTIER` is: a Kanto champion got FireRed's Hall of Fame PC with Emerald's green
+bar over it instead of the blue one the same screen has in Kanto.
+
+The check carries no palette constants. The run crosses into Kanto through the hub attendant with
+real input, sets the Kanto champion flag and `FLAG_SYS_GAME_CLEAR` so the PC lists HALL OF FAME at
+all, rides the hub's Frontier attendant, and opens the **same** viewer twice with real input (A at
+the PC, the cursor down to HALL OF FAME, A again): once at the Battle Frontier Pokemon Center's PC
+and once at Viridian City's. Both must report `CB2_InitHofPC`, and the sixteen colours of the bar's
+palette slot, read from `gPlttBufferUnfaded` so a fade in flight cannot change the answer, must
+match. The map underfoot is the only thing that differs between the two reads. A Johto or Hoenn
+campaign agrees either way, since it uses Emerald's viewer at home and at the Frontier alike, so
+there is no case for them.
+
+A fresh save has no record, so the viewer reports its own "data is corrupted" page. That is the
+harness, not a defect: the bar is drawn before the viewer reads the record.
+
+Measured **29/30 against the unfixed ROM** (colour 15, the bar's own fill, is `2E20` at the
+Frontier and `71C2` at Viridian) and **30/30 with the fix**. About 4 seconds, 9,183 frames.
 
 ### `FrontierEscapeAttempts.lua`
 

@@ -550,3 +550,4 @@ FrontierWhiteoutAdvice	lua/FrontierWhiteoutAdvice.lua	fresh	0	required
 FrontierBrainSymbolAward	lua/FrontierBrainSymbolAward.lua	fresh	0	required
 FrontierHofPcRegion	lua/FrontierHofPcRegion.lua	fresh	0	required
 FrontierEscapeAttempts	lua/FrontierEscapeAttempts.lua	fresh	0	required
+HofPcTopBarPalette	lua/HofPcTopBarPalette.lua	fresh	0	required

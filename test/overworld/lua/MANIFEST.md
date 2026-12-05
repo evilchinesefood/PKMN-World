@@ -350,6 +350,7 @@ is clean; keep it that way.
 | [`RubyPathFrlgBoulderRocksPersist.lua`](#rubypathfrlgboulderrockslua) | fresh new game | A smash and a push, then a save, soft reset and Continue, then a map reload: the rocks stay smashed, the boulder comes back on its template tile. |
 | [`RubyPathFrlgBoulderRocksMash.lua`](#rubypathfrlgboulderrockslua) | fresh new game | A seeded mash of every button through a smash and through a push. |
 | [`RubyPathFrlgBoulderRocksFollower.lua`](#rubypathfrlgboulderrockslua) | fresh new game | A field move the follower performs, and where EventScript_FollowerSwap leaves the player. |
+| [`FastWaterSurfRefusal.lua`](#fastwatersurfrefusallua) | fresh new game | Pressing A on the fast water at Four Island's beach: the current-too-fast refusal must print for every party, and ordinary deep water must still offer SURF. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -9284,3 +9285,27 @@ tile afterwards and the obstacle bits prove the smash.
 
 Measured **refuse 10/10, cross 21/21, persist 22/22, mash 17/17, follower 10/10**, and **75/75**
 for the five played back to back, on `e2f34f707f155077c877334ff83b9121`; no defect found.
+
+### `FastWaterSurfRefusal.lua`
+
+Stress pass 18, lane `fieldmoves2`. Fast water (`MB_FAST_WATER`) reaches the player only on the
+FRLG-ported Kanto maps, and `GetInteractedWaterScript` (`src/field_control_avatar.c`) answers it
+before the Surf branch, so facing it on foot always runs `EventScript_CurrentTooFast`: "The current
+is much too fast! SURF can't be used here…". Four Island's west beach has two such sand tiles,
+(5,6) and (5,9), both of them a tile an ordinary walk reaches.
+
+The refusal belongs to the tile, so the suite presses A there with three party shapes that differ
+only in where a Surf user sits: a Lapras that knows SURF alone, a Caterpie ahead of that Lapras,
+and a Caterpie alone. Each case gives the player all eight Kanto badges first, so nothing in the
+answer can be a badge gate, reads the message out of `gStringVar4`, and asks
+`checkfieldmove FIELD_MOVE_SURF` itself where the Surf user sits (0, 1 and `PARTY_SIZE`) so the
+case is pinned to its party shape whether or not the refusal still looks at it. It then asserts the
+player did not move, is not surfing, has control and can walk away. Seafoam Islands B3F's ordinary
+deep water is the control: the same party there must still be offered SURF.
+
+The guard in `EventScript_CurrentTooFast` compared that slot against `FALSE`, which is slot 0, so
+the one party shape it silenced was the ordinary one, a Surf user leading. Pressing A at the sea
+then did nothing at all: no sound, no message, no prompt. pokefirered, which these maps and this
+message come from, prints it with no party check at all, and the guard has been dropped to match.
+**Discrimination:** unfixed 48/50 (both lead-surfer cases print nothing), fixed 50/50, on
+`e2f34f707f155077c877334ff83b9121`. `PW_FASTWATER_ONLY=<text>` runs matching cases.

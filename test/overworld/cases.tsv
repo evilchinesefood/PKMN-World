@@ -577,3 +577,4 @@ RubyPathFrlgBoulderRocksCross	lua/RubyPathFrlgBoulderRocksCross.lua	fresh	0	requ
 RubyPathFrlgBoulderRocksPersist	lua/RubyPathFrlgBoulderRocksPersist.lua	fresh	0	required
 RubyPathFrlgBoulderRocksMash	lua/RubyPathFrlgBoulderRocksMash.lua	fresh	0	required
 RubyPathFrlgBoulderRocksFollower	lua/RubyPathFrlgBoulderRocksFollower.lua	fresh	0	required
+FastWaterSurfRefusal	lua/FastWaterSurfRefusal.lua	fresh	0	required

@@ -265,6 +265,7 @@ is clean; keep it that way.
 | [`FrontierWhiteoutAdvice.lua`](#frontierwhiteoutadvicelua) | fresh new game | A whiteout whose respawn is the Battle Frontier Pokemon Center gives the campaign's own advice: the Kanto and Johto campaigns are crossed into through the hub attendant with real input, and the beginner POTIONS page must not appear once that campaign's own first gym is beaten. |
 | [`FrontierBrainSymbolAward.lua`](#frontierbrainsymbolawardlua) | fresh new game | Frontier Brains fought and beaten for the first time outside the Battle Pike: the Battle Dome's Tucker in the final of a real Lv. 50 tourney and the Battle Palace's Spenser in battle 7, their symbols, the Brain's Battle Point bonus, and the Ranking Hall and Frontier Pass read afterwards on that real streak. |
 | [`FrontierHofPcRegion.lua`](#frontierhofpcregionlua) | fresh new game | The Hall of Fame PC at the Battle Frontier opens the campaign's own Hall of Fame: a Kanto champion crossed in through the hub gets FireRed's viewer there, as at the Viridian City PC, and Johto and Hoenn get Emerald's. |
+| [`FrontierEscapeAttempts.lua`](#frontierescapeattemptslua) | fresh new game | Nothing walks out of a Battle Frontier challenge by the back door: the Escape Rope, Teleport and the HUB PASS tried with real input in the Battle Dome lobby and inside a real Lv. 50 Battle Pyramid challenge. |
 | [`EarlyLeagueGates.lua`](#earlyleaguegateslua) | fresh new game | A player handed a flier and HM moves but no badges is driven at all three league frontiers, over all three fly maps and up to the hub's Sky Charm counter: every gate refuses in-world, the fly maps list only visited towns of their own region, and the charm follows the Fly badge. |
 | [`ElevatorRidesStress.lua`](#elevatorridesstresslua) | fresh new game | The Celadon, Rocket Hideout and Lilycove elevators to every floor, the current floor, EXIT and B, seeded mashes, the Lift Key refusal, walking out onto each floor's door with the follower, and a soft reset mid-ride after a save inside the Celadon car. |
 | [`CableCarRides.lua`](#cablecarrideslua) | fresh new game | The Mt. Chimney cable car: NO, both directions plain and mashed, a ride at Instant text, the walk out, the follower, the station exits, and a soft reset mid-scene after a save in the station. |
@@ -7494,3 +7495,30 @@ page. That is the harness, not a defect: the viewer is chosen before either of t
 record, and the two pages are drawn by different games, which the screenshots show (FireRed's blue,
 Emerald's green). Measured **68/69 against the unfixed ROM** (only the Kanto Frontier assertion
 fails) and **69/69 with the fix**. About 5 seconds, 12,766 frames.
+
+### `FrontierEscapeAttempts.lua`
+
+Stress pass 16, lane `frontier2`. Every Frontier map sets `allow_escaping` false and is
+`MAP_TYPE_INDOOR`, so the Escape Rope, Fly and Teleport all refuse there, and the HUB PASS, this
+hack's one-way warp to the World Transit hub, refuses whenever `frontier.challengeStatus` is set or
+the player is inside the Pyramid or the Pike (`CannotUseHubReturnHere`, `src/item_use.c`). A raw
+`SetWarpDestination` + `DoWarp` out of a live challenge would leave the streak, the stored party and
+the challenge status behind it. None of that had runtime coverage inside a facility:
+`TravelSaveContinue` and `ArtisanCaveDeparture` play the escape items on the Frontier's OUTDOOR
+maps, where Fly, Teleport and the Hub Pass are all meant to work.
+
+`lobby` is the Battle Dome lobby with no challenge open: the Escape Rope used from the Bag must
+refuse, stay in the bag and give the field back, Teleport from the party menu must refuse, and the
+HUB PASS on SELECT must still offer its confirm and land the player on the hub, since nothing is
+running. `pyramid` carries an Escape Rope and the HUB PASS into the Pyramid lobby, takes the real
+Lv. 50 challenge at the attendant with real input and, on the first floor, finds BAG opening the
+pyramid bag instead of the player's (so the carried rope is on no shelf they can reach and is still
+there untouched afterwards), Teleport refusing, and SELECT with the HUB PASS registered doing
+nothing at all: `UseRegisteredKeyItemOnField` turns the registered item off outright inside the
+Pyramid and the Pike, before `CannotUseHubReturnHere` is ever asked. The challenge, its three
+Pokemon and the status must come through all of it unchanged.
+
+There is no Dome case: its rounds run from the lobby into each battle under one script, and the
+player never gets the field back in the corridor or the pre-battle room (which holds them at
+`sLockFieldControls = 1` until the next battle), so no escape can be attempted there. That was
+measured, not assumed. Measured **40/40**; no defect found. About 8 seconds, 20,534 frames.

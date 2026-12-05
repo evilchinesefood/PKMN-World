@@ -7406,3 +7406,13 @@ leaves "PArtybo", saved and shown in the box title. Nickname (Slateport Name Rat
 the player's own): twelve spaces keep the name ("no different"); a name built across every page,
 "Zigzagoon20X", B, Start leaves "Zigzagoon20" with a valid checksum, and the rater repeats it.
 Measured **47/47** on `ee860dcc43`; no defect found.
+
+### `GymStatueCertifiedNames.lua`
+
+All 24 gym statues, read after that gym's badge is won. Debug setup only sets the badge or
+gym-defeated flag each plaque branches on; the plaque itself is walked up to and read with real
+input, out of `gStringVar4`. Hoenn and Johto plaques must spell the settlement the way the rest of
+the game does (`region_map_entries.h`, `regional_centers.c`, the town signs, the gym guide and the
+pre-win plaque in the same room), Kanto keeps FRLG's bare form plus `LEADER: <name>`, and every
+plaque must name its own Leader. **Discrimination:** unfixed 120/121 (Goldenrod's plaque reads
+`GOLDENROD TOWN POKéMON GYM`), fixed 121/121. `--env PW_GYM=<name>` runs one gym.

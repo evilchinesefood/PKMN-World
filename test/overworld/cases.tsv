@@ -491,3 +491,5 @@ SecretBaseMidFlow	lua/SecretBaseMidFlow.lua	fresh	0	required
 SecretBaseDeskLoad	lua/SecretBaseDeskLoad.lua	fresh	0	required
 SecretBaseFullMove	lua/SecretBaseFullMove.lua	fresh	0	required
 NamingKeyboardStress	lua/NamingKeyboardStress.lua	fresh	0	required
+IceSlideInterrupts	lua/IceSlideInterrupts.lua	fresh	0	required
+BoulderHolesAndPanels	lua/BoulderHolesAndPanels.lua	fresh	0	required

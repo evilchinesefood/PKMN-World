@@ -531,3 +531,5 @@ HubArrivalWhiteout	lua/HubArrivalWhiteout.lua	fresh	0	required
 MartInBagFourDigits	lua/MartInBagFourDigits.lua	fresh	0	required
 RegionDexCountScreens	lua/RegionDexCountScreens.lua	fresh	0	required
 DexMilestoneRewards	lua/DexMilestoneRewards.lua	fresh	0	required
+IceSlideInterrupts	lua/IceSlideInterrupts.lua	fresh	0	required
+BoulderHolesAndPanels	lua/BoulderHolesAndPanels.lua	fresh	0	required

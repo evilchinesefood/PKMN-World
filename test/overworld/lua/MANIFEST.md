@@ -8153,3 +8153,35 @@ Items pocket to its 60-slot cap with items that are not the prize and requires t
 leave the claim flag clear, then frees one slot and requires the same prize to still be there -
 the script sets each flag only after a successful give, and that is the behaviour being pinned.
 Measured **49/49** on the pass 16 fix; no defect found.
+
+### `IceSlideInterrupts.lua`
+
+Stress pass 16, lane `puzzles`: interrupting an ice slide. Mahogany Gym (Johto), whose whole floor
+is `MB_ICE`, and Sootopolis Gym (Hoenn), which no suite had walked. Every scenario reaches the ice
+with real input from the entrance warp and uses the shortest press list the slide rules allow.
+A seeded mash (`--env PW_ICE_SEED=<n>`) rides 40 slides while pressing every button, re-entering
+through the door when it slides out; Clarissa challenges from the tile a slide stops on and the ice
+still slides after the battle; the Start menu opened on the landing frame of a nine tile slide, the
+Trainer Card in and out, and the follower returning beside the player; a one-Pokemon party loses on
+the ice, and the whiteout lands outside the gym with control, a revived party and a floor that
+still slides; the Sootopolis thin ice is mashed up the middle; and the Sootopolis puzzle is cracked
+tile by tile until the floor breaks and drops the player to B1F, after which the gym is re-entered
+and the floor has to be whole and crackable again (the puzzle lives in temp vars, so a map load is
+its reset). `PW_ICE_ONLY=<name>` runs one
+scenario, `PW_ICE_CLEAR=<n>` shortens the budget for clearing one interruption (a gym trainer can
+Sing a level 80 Lapras and stall for minutes of game time). Measured **57/57** on
+`e68c4424268d6a76aa79f2e6b406ebc9`; no defect found.
+
+### `BoulderHolesAndPanels.lua`
+
+Stress pass 16, lane `puzzles`: Strength boulders dropped down holes, spin panels and warp pads.
+The two ports wire a drop up differently, so both are played. Ice Path B1F: a 63 press plan walks
+from the 1F ladder and pushes the boulder at (14,13) into the hole at (11,16) (a push walks the
+player in place, so each push is two presses), the drop is remembered, B2F shows the frozen boulder
+its on-load script places, and the boulder is not standing on B1F again. Seafoam Islands B1F: one
+push drops the boulder beside the hole at (23,8) and reveals the boulder a floor below. Rocket
+Hideout B2F: one press onto the panels rides the whole maze to the stop tile at (1,4), then a
+seeded mash. Mossdeep Gym: three warp pad hops land on their partners with control, then a seeded
+mash. The Ice Path floor is also saved on and continued, since that floor carries its own save
+migration hook. `PW_BLD_ONLY=<name>` runs one scenario, `PW_BLD_SEED=<n>` reseeds the mashes.
+Measured **47/47** on `e68c4424268d6a76aa79f2e6b406ebc9`; no defect found.

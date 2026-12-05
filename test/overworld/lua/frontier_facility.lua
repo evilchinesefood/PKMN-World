@@ -350,9 +350,23 @@ local function runCase(c, base)
         elseif k == "yesno" and c.swapLast and battles >= 1 and battles < fac.battles - 1 then
           want = 1 -- "Would you like to swap?" NO until the last battle
         end
-        choose(want)
+        -- resetAtMenu: the four-button reset held on the between-battle board instead of picking
+        -- its Rest row, which is "quit without saving" as a player would do it. The Dome and the
+        -- Factory already have their own reset points (the tourney tree, the swap screen); the
+        -- Tower, Arena and Palace never had one, and their battle rooms have no
+        -- CHALLENGE_STATUS OnResume of their own -- the save the challenge took is the LOBBY's, so
+        -- Continue has to land there and the lobby's own OnFrame has to rule the challenge a loss.
+        if c.resetAtMenu and k == "multi" and battles >= c.resetAtMenu and not resetDone then
+          softReset("menu_" .. tag); resetDone = true
+        else
+          choose(want)
+        end
       elseif f % 30 == 0 then
-        F.press("A", 2)
+        -- ★ B, not A, for a case that resets at the between-battle board. The challenge's save
+        -- puts the player back in front of the lobby attendant, so an A press on the frame the
+        -- lobby's "didn't save" script hands control back takes a WHOLE NEW challenge -- the trap
+        -- PyramidQuitWithoutSavingPenalty lost its first run to. B pages the same messages.
+        F.press(c.resetAtMenu and "B" or "A", 2)
       else
         F.idle(1)
       end

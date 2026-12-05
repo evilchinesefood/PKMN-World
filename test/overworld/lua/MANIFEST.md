@@ -9400,8 +9400,11 @@ is sampled inside the battle loop now, which reads `outcome=2`. **★ The streak
 logged, not asserted:** the run enters one room and clears none, yet both move to 1.
 `EventScript_LostChallenge` clears only `PIKE_DATA_WIN_STREAK_ACTIVE` and leaves the value for the
 next challenge's init to zero, which is what vanilla does, so the active flag is the contract this
-suite holds the Pike to. Where the `+1` is written is an open question, recorded rather than
-guessed at.
+suite holds the Pike to. **Where the `+1` is written is no longer an open question:** lane
+`frontier5`'s `PikeLostRunStreakWrites` watched the field and caught the one write that happens,
+`BattleFrontier_BattlePikeThreePathRoom_EventScript_WarpNPCRoom` falling into `_EventScript_RoomWarp`
+as the player steps through an arch, with the run's battle count still zero. It is the three-path
+room's own door pick, one of the Pike's fourteen rooms per challenge, and it is upstream's design.
 
 ### `PikeChampionQueen.lua`
 
@@ -9415,3 +9418,194 @@ total, the eleven-point award, the last room typed `queen`, `FLAG_SYS_PIKE_SILVE
 byte-identical, the follower back) plus the champion reads before and after: the campaign, the
 eight badges in their own bank, the empty other banks, the champion flag and HARD difficulty all
 survive a Frontier Brain battle.
+### `PikeLostRunStreakWrites.lua`
+
+Stress pass 18, lane `frontier5`. The open question `PikeChampionLoss` left behind: a lost Battle
+Pike challenge entered one room, cleared none, and the Pike's win streak and record still moved
+0 to 1. Lane frontier4 logged the two values rather than asserting them, because nothing had
+watched the field. This suite watches it and names the writer.
+
+**There is no watchpoint to arm.** `mgba_shim.lua` keeps mGBA's core object private and exposes no
+debugger, so `pike_challenge.lua`'s new `watch` option samples
+`SaveBlock2.frontier.pikeWinStreaks[lvlMode]` once a frame instead and, at every change, logs the
+frame, the map underfoot, how many battles the run had seen, the live `gSaveBlock2Ptr`, the main
+callback and the live `sGlobalScriptContext.scriptPtr` -- which names the writer, because a
+script-driven write leaves the pointer inside the label that did it.
+
+**Verdict: design, and upstream's, measured rather than argued.** The run logs exactly ONE write:
+
+```
+STREAK 0 -> 1 at frame 1319 on 26/36 (battles=0 inBattle=false scriptStatus=0
+  scriptPtr=0842546B sb2=02014368 cb2=08190CE0 ow=true)
+```
+
+`0842546B` is `BattleFrontier_BattlePikeThreePathRoom_EventScript_WarpNPCRoom +10`, which falls
+straight into `_EventScript_RoomWarp`, and `08190CE0` is `CB2_Overworld`. So the `+1` is **the
+three-path room's own door pick**, written as the player steps through an arch, with the run's
+battle count still zero. The Pike counts FOURTEEN rooms in a challenge, not seven (`NUM_PIKE_ROOMS`
+is 14, and `GetCurrentFacilityWinStreak() / NUM_PIKE_ROOMS` is the challenge number): the door pick
+is one and the room behind the arch is the next, which is why `_EventScript_RoomWarp` and each
+room's `_EventScript_Exit` each raise it and a won challenge adds exactly 14 for seven rooms. A run
+lost in room k carries k door picks and k - 1 room exits and reads `2k - 1`; lost in room one it
+reads 1. `git diff` against the project's initial pokeemerald-expansion import shows
+`data/scripts/battle_pike.inc`, `BattleFrontier_BattlePikeLobby/scripts.inc` and
+`src/battle_pike.c` byte-identical, so the counting is upstream's.
+
+**★ The first run of the watch found an artifact, not a second write.** It logged a `1 -> 0 -> 1`
+pair on consecutive frames with the script context WAITING at the same address both times -- which
+no script command can do. Logging `gSaveBlock2Ptr` with every sample settled it: the pointer moved,
+`02014368 -> 0201434C`, under `cb2 = CB2_InitBattle`. `MoveSaveBlocks_ResetHeap`
+(`src/load_save.c:251`) backs the save blocks up into `gHeap`, slides all three to a new random
+base, and only then copies the data back, and `CB2_InitBattle` runs it on every battle entry
+(`src/battle_main.c:514`). A once-a-frame sampler can land between the slide and the copy-back and
+read the old occupant of the new address. The watch now counts a change as a write **only while
+`CB2_Overworld` owns the screen**, which loses no real write -- `pikeWinStreaks` has exactly three
+writers, `SetBattlePikeData` (`src/battle_pike.c:656`, reachable only as
+`BATTLE_PIKE_FUNC_SET_DATA` through the `CallBattlePikeFunction` special) and the two zeroing paths
+at `src/battle_pike.c:1616` and `src/frontier_util.c:1891`, and all three run from script specials
+-- and every change seen under another callback is recorded as a TRANSIENT and **asserted** to lie
+within two frames of a relocation, so the artifact is proven rather than hidden. The trap is now in
+`test/overworld/README.md` section 3, because it applies to any suite sampling a save field across
+a battle.
+
+The checks hold the ROM to that story rather than restating it: every write is a single step up, no
+write lands inside a battle, the writes on the three-path room number exactly the rooms entered,
+the writes inside a room number one fewer, the ending streak is `2k - 1`, the record only ever
+holds the streak the run reached, and the first write of all lands on the three-path room with the
+run's battle count still zero. A battle that wrote the field would fail three of those at once.
+
+No champion setup: the question is the Pike's own room counting and does not touch the campaign, so
+this runs on the fresh game inside the sweep's default frame budget. `PikeChampionLoss` remains the
+champion-state version of the same loss, and its own manifest paragraph no longer calls the `+1` an
+open question.
+
+### `PyramidWildLossNoBlackoutFee.lua`
+
+Stress pass 18, lane `frontier5`. #1125's other half. Lane frontier4 found that
+`BattleScript_LocalBattleLostPrintTrainersWinText` sent any battle reaching it without
+`BATTLE_TYPE_TRAINER` into `BattleScript_LocalBattleLostPrintWhiteOut`, whose first command is
+`getmoneyreward` -- the blackout payout. Every jump to that label is a facility battle, so the two
+reachable paths were the Battle Pike's wild room and a Battle Pyramid wild battle.
+`PikeChampionLoss` proved and fixed the Pike one; the Pyramid one had never been played at all.
+`PyramidQuitWithoutSavingPenalty` resets out of a challenge rather than losing it,
+`KantoChampionPyramidRound` wins its battle and retires, and `PyramidSevenFloorClimb` climbs.
+
+The walk does not take whatever the floor offers: `pyramid_floor.lua`'s search routes to a tile
+beside an object whose `frontier.trainerIds` entry is `0xFFFF` -- a wild Pokemon or an item ball,
+never a trainer -- and the suite bumps it. A trainer battle that starts on the way is WON and the
+walk goes on, because a trainer loss already ended at `BattleScript_LocalBattleLostEnd_` before the
+fix and proves nothing. **★ The money is set to 123,456 first**, well clear of the 120 x 50 = 6000
+the eight-badge bracket of `sWhiteOutBadgeMoney` would take, so a charge shows up as a charge
+instead of being clamped to an empty wallet and looking like a smaller bug.
+
+**★ The foe is pinned unkillable, `hp` AND `maxHP`, not merely restored.** Restoring the foe's HP
+once a frame is what `pike_challenge.lua`'s `steerBattle` does and it is not enough here: a KO
+registers inside the frame the damage lands, so the restore comes too late, and a champion's Lv. 50
+lead outruns and one-shots a Battle Pyramid wild Pokemon every time. The first version of this
+suite read `outcome=1`, a WIN, on **ten consecutive wild battles**, even with the move cursor
+cycling the whole 2x2 grid; the hunt-and-retry loop that found those ten is kept, because a win
+leaves the player on the same floor with the challenge live and the next wild Pokemon is a few
+steps away. Writing `hp` and `maxHP` both makes a win arithmetically impossible. It touches
+`gBattleMons`, which is torn down with the battle, so nothing persists into the party or the save
+-- and the party and the save are what the post-loss checks read.
+
+**Oracle:** the loss moves no money, it ends in the Battle Pyramid lobby and not at a Pokemon
+Center, the lobby hands the bag back in words, no Battle Point is paid, the challenge status is
+cleared, the Pyramid's win streak never moved (`IncrementWinStreak` runs per FLOOR climbed, in
+`BattlePyramid_WarpToNextFloor`, and this run climbs none), `STREAK_PYRAMID_50` is cleared, every
+Pokemon comes back the same one at the same level and healed, only the three that entered have their
+held item cleared (`ClearPyramidPartyHeldItems` clears exactly those three), and the campaign, the
+eight badges in their own bank, the empty other banks, the champion flag and HARD difficulty all
+survive.
+
+### `ChampionMidChallengePause.lua`
+
+Stress pass 18, lane `frontier5`. A champion pausing a Battle Dome, Palace, Arena or Factory
+challenge in the middle: Rest, save, the soft reset the save forces, Continue, and the rest of the
+challenge played out. `FrontierFacilityStress` takes the Rest in the Arena, the Palace and the Dome
+and `FactoryModesStress` in the Factory, all four on the fresh game's own campaign -- no badges, no
+champion flag, NORMAL difficulty. A champion's state is the one a save and a Continue can lose,
+because the Battle Frontier is a Hoenn map section while the campaign is the persisted region the
+player last crossed into, and Johto's badge bank lives in SaveBlock3. Only the Tower's Rest had ever
+been taken by a champion (`KantoChampionTowerModes`'s `tower_open_rest`).
+
+**★ The party is not made to read as traded in a case that Continues.** `champion_facility.lua`
+rewrites the save's trainer id so the obedience cap applies at all, and a full save with a rewritten
+trainer id comes back from Continue with no party; the reset cases are now excluded from that for
+the same reason the Rest cases already were.
+
+### `ChampionMidChallengeResetNoSave.lua`
+
+Stress pass 18, lane `frontier5`. Every Frontier lobby warns that "if you don't save before
+interrupting, your challenge will be ruled a loss", and only two suites had ever taken it up:
+`FrontierFacilityStress`'s `dome_reset_on_tree` and `FactoryRentalStress`'s reset on the swap
+screen, both on the fresh game's own campaign. **The Arena and the Palace had no reset point at
+all**, because `frontier_facility.lua` only armed the soft reset on the Dome's tourney tree and the
+Factory's swap screen, two screens the other facilities never show. The driver's new `resetAtMenu`
+holds the four-button reset on the **between-battle board** instead of picking its Rest row, which
+is where a player would quit.
+
+The Arena and Palace battle rooms have no `CHALLENGE_STATUS` `OnResume` of their own, unlike the
+Battle Pyramid floor which warps itself out, so what has to catch this is the save the challenge
+took on the way in -- the lobby's. Continue must land in the lobby and the lobby's own `OnFrame`
+table must run the "didn't save" ending: streak 0, no Battle Point, the party byte-identical. On top
+of that the champion reads: the campaign, the eight badges in their own bank, the empty other banks,
+the champion flag and HARD difficulty all have to survive a reboot out of a live challenge.
+
+### `PyramidMiddleFloorRestAndLateLoss.lua`
+
+Stress pass 18, lane `frontier5`. What was left after lane frontier3's `PyramidSevenFloorClimb`,
+which climbs all seven floors and wins: nobody had paused a challenge anywhere but floor one, and
+nobody had lost one deep in the Pyramid. A pause on floor one is the easy case -- the save has
+nothing to carry but the challenge itself. A pause on floor three has to bring the floor number, the
+Battle Bag's contents, the win streak and the three entrants back through a core reboot, and a
+champion's badge bank with them.
+
+Three things it plays that nothing had: **REST on floor three** and the Continue after it; a **full
+Battle Bag** (ten slots, `PYRAMID_BAG_ITEMS_COUNT`) met by a real item ball, where the bag must stay
+at ten, the floor must say in words that there is no room and the ball must still be standing
+afterwards, because `BattlePyramid_FindItemBall` only calls `pyramid_hideitem` when the pick-up
+took; and a **loss on floor four**, which must end in the Pyramid lobby with the player's own party
+back, the money untouched, no Battle Point paid and the streak still holding the floors the run
+really climbed.
+
+The climb is `pyramid_floor.lua`'s search with the seven-floor climb's three hard-won rules kept:
+wait for the NEXT floor to hand the field over before reading its grid, top the party's PP up as
+well as its HP, and press A only inside a battle, never B. One Pyramid challenge is one run from the
+lobby onwards, so this cannot be split by `PW_CASE_NAME`; registered `manual`, wants
+`--env PW_MAX_FRAMES=700000`.
+
+### `ChampionApprenticeAndScott.lua`
+
+Stress pass 18, lane `frontier5`. Two Battle Frontier people nothing had ever spoken to, met as a
+champion. `grep -rl Apprentice lua/` finds only `LiveSignsStress`, which clears the Johto
+overworld's unrelated hide flags; `grep -rl Scott lua/` finds only suites that name the tile he
+stands on so they can walk around him.
+
+**Neither case seeds a flag**, which is the point of playing them rather than reading them:
+`BattleFrontier_BattleTowerLobby_OnTransition` clears `FLAG_HIDE_APPRENTICE` and runs
+`apprentice_setgfx` on every entry while `FLAG_DAILY_APPRENTICE_LEAVES` is clear, so a fresh save
+shows the Apprentice at (1,5) with no setup at all; and `EventScript_Scott` takes its
+`WelcomeToFrontier` branch while `FLAG_SCOTT_GIVES_BATTLE_POINTS` is unset, which is the fresh-save
+state. Where a flag would normally be asserted the suite **walks out and walks back in and plays
+the conversation a second time**, because that is what the flag is for and it is observable: the
+Apprentice has to be gone, and Scott has to hand over no second helping of Battle Points. **★ A
+warp to the map you are already on no-ops and leaves the debug menu open**, so each return trip
+goes out through the Frontier's own outside map first.
+
+**Oracle, apprentice:** he is standing there unseeded; the first-meeting pages ask to be taught;
+both menus come up live and are taken by **reading menu.c's cursor** (`F.pick`) rather than
+counting blind Downs, so a changed row order fails instead of silently picking the other level
+mode; row 0 (`gText_Lv50`) lands as `PLAYER_APPRENTICE.lvlMode == APPRENTICE_LVL_MODE_50`, which is
+worth naming because `apprentice_setlvlmode VAR_RESULT` copies `VAR_RESULT` into `VAR_0x8005` and
+then does `addvar VAR_0x8005, 1`, so the menu row and the saved value are deliberately off by one;
+`apprentice_shufflespecies` filled his `speciesIds`; no Battle Point and no money moved; and the
+second entry does not bring him back.
+
+**Oracle, scott:** the welcome runs, `GiveFrontierBattlePoints` pays 1 to 4 Battle Points by
+`VAR_SCOTT_STATE` and says so in words, the **money is untouched** because BP and money are
+different currencies and the script moves only one of them, and a second visit pays nothing and
+mentions no Battle Points -- it falls through `CheckGiveItems` to `RandomComment`, having no
+symbols and no fifty-win Tower streak. On top of both, the champion reads once at the end: the
+campaign, the eight badges in their own bank, the empty other banks, the champion flag and HARD
+difficulty all survive two conversations and four warps.

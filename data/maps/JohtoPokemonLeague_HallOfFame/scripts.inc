@@ -153,9 +153,14 @@ JohtoPokemonLeague_HallOfFame_EventScript_SpawnSuicune::
 	clearflag FLAG_HIDE_ROUTE25_SUICUNE
 	return
 
+@ Southern Island's Lati is a script encounter: its object is added by the pedestal script and
+@ removed again when it flies away, so no hide flag gates it. What gates it is
+@ FLAG_DEFEATED_LATIAS_OR_LATIOS, which its own script sets on a knockout. FLAG_HIDE_LATIOS and
+@ FLAG_HIDE_LATIAS are HnS leftovers that no map object, script or C file in this tree reads, so
+@ this helper did nothing and a knocked-out Lati was lost for good. Hoenn's Hall of Fame clears
+@ the real flag (EverGrandeCity_HallOfFame_EventScript_ResetDefeatedEventLegendaries); match it.
 JohtoHoF_RespawnLatis::
-	clearflag FLAG_HIDE_LATIOS
-	clearflag FLAG_HIDE_LATIAS
+	clearflag FLAG_DEFEATED_LATIAS_OR_LATIOS
 	return
 
 JohtoHoF_RespawnRayquaza::

@@ -281,6 +281,7 @@ is clean; keep it that way.
 | [`FishingFeebasRoute119.lua`](#fishingfeebasroute119lua) | fresh new game | Feebas on Route 119 at the spot the save's trend seed picks (Emerald's algorithm reproduced over the shipped layout), level 20-25, the rest from Route 119's table; a neighbouring water tile never gives Feebas. |
 | [`FishingChainStress.lua`](#fishingchainstresslua) | fresh new game | The fishing chain counter (a bite adds one, a nibble and a map load reset it), a bite with a full party and full boxes, soft resets at four points of a cast, and the rod used from the Bag at night and facing land. |
 | [`BugContestTimeLastBall.lua`](#bugcontesttimelastballlua) | fresh new game | The contest's 8-minute limit running out during a battle: with the last ball thrown the contest ends once ("The contest is over!"), with a ball left "Time's up!" comes on the first step, never both. |
+| [`BugContestEndReasonText.lua`](#bugcontestendreasontextlua) | fresh new game | What the Bug-Catching Contest announces when it ends early: retiring through the attendant, and a fifth real catch filling the party, must not say "Time's up!" with minutes left on the 8-minute clock. |
 | [`HofPcMixedRegions.lua`](#hofpcmixedregionslua) | fresh new game | The Hall of Fame PC viewer at a Johto PC (the Emerald viewer's Johto branch) and the Viridian PC, paging three records inducted in Hoenn, Johto and Kanto (two, three and six members, one an Egg): member and record steps, both ends, A off the oldest and B mid-way back to the PC menu. |
 | [`PokedexEmptyListEnds.lua`](#pokedexemptylistendslua) | fresh new game | REGION DEX with nothing seen from the region's dex is an empty list: the D-pad, A, LIST TOP and LIST BOTTOM must keep the cursor on row 0; with one row both ends land on it and open it. |
 | [`DayCareMailPc.lua`](#daycaremailpclua) | fresh new game | Route 117 (and, through `DayCareMailRoute34.lua` and `DayCareMailRoute5.lua`, the other two Day Cares): a Mail holder handed over and taken back keeps its letter byte for byte. `DayCareRefusalPc.lua`: Route 117's refusals while the PC holds Pokemon, a boxed Pokemon taken through the storage picker. |
@@ -7406,3 +7407,24 @@ leaves "PArtybo", saved and shown in the box title. Nickname (Slateport Name Rat
 the player's own): twelve spaces keep the name ("no different"); a name built across every page,
 "Zigzagoon20X", B, Start leaves "Zigzagoon20" with a valid checksum, and the rater repeats it.
 Measured **47/47** on `ee860dcc43`; no defect found.
+
+### `BugContestEndReasonText.lua`
+
+Stress pass 16, lane `leftovers`. The Bug-Catching Contest ends for three reasons and only one of
+them is the clock. #1084 gave the last contest ball its own "The contest is over!", but the
+attendant's "Would you like to end the contest?" and a catch that fills the party both still ran
+`BugContest_EventScript_TimesUp`, so the PA announced "Ding-dong! Time's up!" with most of the
+8-minute (28,800 frame) limit unspent. Crystal's officer never does: an early finish there answers
+"OK. Please wait here for the announcement of the winners."
+
+`retire` enters the contest and walks onto the exit trigger, answering YES. `full_party` enters and
+catches five Pokemon for real, each foe weakened to 1 HP and asleep before the throw so the roll
+lands; the fifth catch makes the party six and `CB2_EndBugContestBattle` ends the contest. Both read
+the announcement out of `gStringVar4` as it prints and record the contest timer's elapsed frames
+beside it, then play on to the gate. `PW_BCEND_ONLY=<retire|full_party>` runs one.
+
+**Oracle:** no announcement contains "Time's up", the retire line is "The contest is over!", the
+full-party line names the party ("can't carry any"), the elapsed frame count is under the limit in
+both, and each contest still ends at the gate with contest mode off and the parked team restored.
+**Discrimination:** unfixed 18/22 (retire announced "Time's up!" at 613 frames, the fifth catch at
+15,470 of 28,800), fixed 22/22.

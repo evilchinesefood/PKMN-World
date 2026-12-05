@@ -1017,6 +1017,19 @@ there records why that site is safe or which PR fixes it. A fixed site's row is 
 rather than failing, so the row can be removed after the fix lands. Reproduce a new site with the
 two buttons in one `joypad.set` before allowlisting it.
 
+[`ValidateTextWidth.py`](../ValidateTextWidth.py) is another. Since stress pass 16 it measures field
+messages written in `src/*.c` as well as in `data/`: a `_()` string that reaches `ShowFieldMessage`,
+`ShowFieldAutoScrollMessage` or `DisplayItemMessageOnField`, directly, through `gStringVar4`, or
+through a wrapper that forwards one of its own string arguments (`DisplayCannotUseItemMessage` is
+one), prints in the same window a script's `msgbox` does. 53 such messages are measured today, the
+count is in the PASS line, and a line already cut in the initial commit's `src/` goes in the same
+upstream baseline the `data/` lines use. What C buffers into `{STR_VAR_n}` at a print site is
+recorded nowhere, so a decimal number and an item name are read out of the enclosing function and
+every other buffer is measured empty; a line that only overflows once C drops a long value in is
+not caught. `python3 test/overworld/ValidateTextWidth.py --self-test` is the tamper control: it
+widens one real `src/item_use.c` field message on disk to 551 px, requires the check to report it,
+and restores the file. On master that tamper passed unnoticed, which is what the src coverage fixes.
+
 [`ValidateMapEvents.py`](../ValidateMapEvents.py)'s `CROSS-REGION-STATE` check lists every flag or var
 id that scripts of two regions touch with at least one of them writing it: the pattern behind the
 shared starter var (#577), Goldenrod clearing Rydel's bike flag (#602), the PokeGear setting Hoenn's

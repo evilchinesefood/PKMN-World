@@ -1327,7 +1327,10 @@ u16 LocalIdToPyramidTrainerId(u8 localId)
 
 bool8 GetBattlePyramidTrainerFlag(u8 eventId)
 {
-    return gSaveBlock2Ptr->frontier.pyramidTrainerFlags & ((1u << gObjectEvents[eventId].localId) - 1);
+    // One bit per trainer, numbered as MarkPyramidTrainerAsBattled numbers them: the trainer whose
+    // local id is n owns trainerIds[n - 1] and bit n - 1. A mask of every lower bit instead would
+    // read "already battled" for every trainer above the first one beaten on the floor.
+    return gSaveBlock2Ptr->frontier.pyramidTrainerFlags & (1u << (gObjectEvents[eventId].localId - 1));
 }
 
 void MarkApproachingPyramidTrainersAsBattled(void)

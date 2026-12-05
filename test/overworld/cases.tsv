@@ -491,3 +491,5 @@ SecretBaseMidFlow	lua/SecretBaseMidFlow.lua	fresh	0	required
 SecretBaseDeskLoad	lua/SecretBaseDeskLoad.lua	fresh	0	required
 SecretBaseFullMove	lua/SecretBaseFullMove.lua	fresh	0	required
 NamingKeyboardStress	lua/NamingKeyboardStress.lua	fresh	0	required
+EvolutionStonePathsStress	lua/EvolutionStonePathsStress.lua	fresh	0	required
+EvolutionHoldItemGates	lua/EvolutionHoldItemGates.lua	fresh	0	required

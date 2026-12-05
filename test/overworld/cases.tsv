@@ -493,3 +493,9 @@ SecretBaseFullMove	lua/SecretBaseFullMove.lua	fresh	0	required
 NamingKeyboardStress	lua/NamingKeyboardStress.lua	fresh	0	required
 ChampionTicketGate	lua/ChampionTicketGate.lua	fresh	0	required
 JohtoHofSnorlaxRespawn	lua/JohtoHofSnorlaxRespawn.lua	fresh	0	required
+HarborTicketLadder	lua/HarborTicketLadder.lua	fresh	0	required
+MtSilverRedRetry	lua/MtSilverRedRetry.lua	fresh	0	required
+KantoLeagueRoomDoors	lua/KantoLeagueRoomDoors.lua	fresh	0	required
+KantoLeagueRoomDoorsLadder1	lua/KantoLeagueRoomDoorsLadder1.lua	fresh	0	required
+KantoLeagueRoomDoorsLadder2	lua/KantoLeagueRoomDoorsLadder2.lua	fresh	0	required
+KantoLeagueRoomDoorsCrown	lua/KantoLeagueRoomDoorsCrown.lua	fresh	0	required

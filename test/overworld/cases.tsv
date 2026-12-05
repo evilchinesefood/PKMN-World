@@ -491,3 +491,5 @@ SecretBaseMidFlow	lua/SecretBaseMidFlow.lua	fresh	0	required
 SecretBaseDeskLoad	lua/SecretBaseDeskLoad.lua	fresh	0	required
 SecretBaseFullMove	lua/SecretBaseFullMove.lua	fresh	0	required
 NamingKeyboardStress	lua/NamingKeyboardStress.lua	fresh	0	required
+OptionFrameScreenTour	lua/OptionFrameScreenTour.lua	fresh	0	required
+OptionsScreenMashStress	lua/OptionsScreenMashStress.lua	fresh	0	required

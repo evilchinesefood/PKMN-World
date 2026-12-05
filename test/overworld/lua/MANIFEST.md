@@ -9266,6 +9266,11 @@ Two defects, both found here and fixed in the same branch:
   wrong epoch weekday and read `gLocalTime` before refreshing it, so on the Friday the Lapras gate
   had just fired for, the box read `Thursday, 7:02`.
 
+Measured 10/12 on `E2F34F70` before the fixes and 12/12 after. The Thursday and Friday halves were
+green on both runs, which is what makes the clock lever and the gate itself trustworthy: only the
+two attacks moved. After the fix the same wound-back clock hands control back in 0 frames with
+`gLocalTime.days=-1`, and the debug readout reads `FRI`.
+
 ### `WeekdaySiblingDayGuess.lua`
 
 The seven Johto weekday siblings hand over a type-boost item only to a player who names their day.
@@ -9278,5 +9283,11 @@ The discriminating read is `menu.c`'s `sMenu`. A drawn 8-row list leaves `maxCur
 sibling who hands the item over with no list never gets there, so the wrong-day talk ends with the
 item already in the Bag. Both are asserted. `sMenu` is a static that keeps the LAST menu's fields,
 so `maxCursorPos` is zeroed before every wait, and `F.pick` reads the cursor instead of counting
-blind Downs. Measured 16/19 before the fix (Monica green throughout, Tuscany red on all three) and
-19/19 after.
+blind Downs. The greeting is paged with A on a per-press budget, not a per-page one, because a
+press landing mid-typewriter only finishes the line it is on: Monica's two-page greeting needs 12
+presses and Tuscany's three-page one needs 15.
+
+Measured 16/19 on `E2F34F70` before the fix, Monica green throughout and Tuscany red on all three
+(`tuscany: a wrong day hands over nothing -- count=1 flag=true`: she hands the Silk Scarf over and
+sets `FLAG_GOT_SILK_SCARF` having been asked nothing), and 21/21 after, where Tuscany's two
+`is selectable` checks reach the list and run instead of being skipped.

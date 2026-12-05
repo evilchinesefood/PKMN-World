@@ -7433,3 +7433,14 @@ the count, the threshold and the gift); on the threshold answering NO (come back
 on the threshold with the Items pocket full, where the gift has one (refused, the flag stays
 clear); on the threshold with room (the gift and its `FLAG_GOT_*`); and once more (the explanation
 only, never a second copy). Text is read from `gStringVar4`. Measured **165/165**; no defect found.
+
+### `DiplomaRepeatVisits.lua`
+
+Stress pass 16, lane `rewards`: what happens around the diploma `DiplomaRegionName.lua` reads.
+Celadon's game designer and Lilycove's are each talked to with real input four times: with an empty
+dex (the come-back line, no diploma), with their own region complete and the National Dex one
+species short (the diploma, naming that region), straight away again on the same map visit, and
+after warping out to the hub and back. Celadon keeps no state and re-shows the diploma every talk;
+Lilycove's `FLAG_TEMP_2` is cleared by the map load, so his greeting and fanfare come round again
+on the return visit and the diploma still follows. A step after each diploma proves control. Text
+is read from `gStringVar4`. Measured **43/43**; no defect found.

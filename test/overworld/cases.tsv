@@ -493,3 +493,4 @@ SecretBaseFullMove	lua/SecretBaseFullMove.lua	fresh	0	required
 NamingKeyboardStress	lua/NamingKeyboardStress.lua	fresh	0	required
 HubDexRewardTiers	lua/HubDexRewardTiers.lua	fresh	0	required
 KantoAideDexGifts	lua/KantoAideDexGifts.lua	fresh	0	required
+DiplomaRepeatVisits	lua/DiplomaRepeatVisits.lua	fresh	0	required

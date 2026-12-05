@@ -290,6 +290,9 @@ is clean; keep it that way.
 | [`SecretBaseDeskLoad.lua`](#secretbasedeskloadlua) | fresh new game | Each of the nine desks loaded with a doll, a cushion and a second doll (plants and the small desks refused), then put away with them on it: the list, doll objects, flags, tiles and PC counts after, with saves and resets. |
 | [`SecretBaseFullMove.lua`](#secretbasefullmovelua) | fresh new game | Filling the red cave base to sixteen decorations (the seventeenth refused), then as May moving the base with Secret Power: the old base emptied, the new base clean, every decoration still owned, and a NO to moving back. |
 | [`NamingKeyboardStress.lua`](#namingkeyboardstresslua) | fresh new game | The naming keyboard for the player name, a box name and a Name Rater nickname: Select cycling every page, the automatic case flip, full names then B and Start, Back at 0 letters, all-space names and a seeded mash, each checked in save data and on screen. |
+| [`FieldStateAfterWildBattle.lua`](#fieldstateafterwildbattlelua) | fresh new game | A wild battle started while surfing, on each bike and with a follower out, in all three regions: the avatar flags, the region's surf or cycling theme, the tile, the follower and a walkable field after the run, day and night and under a seeded mash. |
+| [`CaveAndRodBattleReturn.lua`](#caveandrodbattlereturnlua) | fresh new game | A wild battle from Granite Cave with and without Flash and from the Old Rod on Route 104's beach: the flash level and the window after the battle, the water battle environment the rod picks, and the player back on foot facing the sea. |
+| [`TrainerSightFieldReturn.lua`](#trainersightfieldreturnlua) | fresh new game | Route 116's Karen spotting the player mid-ledge-jump, on foot and on each bike: the avatar flags, the map or cycling music, the tile, the follower's catch-up, the beaten trainer still on the map and not challenging again, day and night and under a seeded mash. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -7406,3 +7409,58 @@ leaves "PArtybo", saved and shown in the box title. Nickname (Slateport Name Rat
 the player's own): twelve spaces keep the name ("no different"); a name built across every page,
 "Zigzagoon20X", B, Start leaves "Zigzagoon20" with a valid checksum, and the rater repeats it.
 Measured **47/47** on `ee860dcc43`; no defect found.
+
+### `FieldStateAfterWildBattle.lua`
+
+Stress pass 16, lane `fieldbattle`: the field state a wild battle starts from must come back when
+the battle ends. Six cases, each reached with a debug warp and then driven by real input. Hoenn
+Route 104: `surf` (A on the beach at (14,55) starts Surf, then the elevation-1 ocean lane
+(9,53)-(9,61)), `mach` and `acro` (SELECT on the registered bike in the grass band at
+(21..28,57)), and `follower` (on foot with the party's follower walked out, since a follower
+spawned by a map load stays invisible until the first step). Then `surf_johto` at Cherrygrove City
+(shore (25,10), water row (12..23,10)) and `surf_kanto` at Cinnabar Island (shore (8,14), water row
+(5..20,15)), whose water encounter rate of 1 needs a long swim. **Oracle:** after running from the
+battle, control returns, the avatar keeps its surf blob or bike, the player is on the tile the
+battle started from, the song is the one that played before it (`MUS_SURF`, `MUS_HG_SURF`,
+`MUS_RG_SURF`, `MUS_CYCLING` or the map's own), the follower is back beside the player, the map is
+the one the battle started on and the field is walkable. `PW_FSAWB_CASE=name,name` runs a subset;
+`PW_FSAWB_SEED=<n>` mashes A, B, Start, Select, L, R and the D-pad through the battle intro
+transition and the fade back. The player still stands on an encounter tile when control returns, so
+a second overworld encounter there is resolved before the assertions read the field. Measured
+**68/68** on `bb98186946`, clean, under seed 31337, and with `--rtc 1704160800` (21:01, night); no
+defect found.
+
+### `CaveAndRodBattleReturn.lua`
+
+Stress pass 16, lane `fieldbattle`: a wild battle out of a cave and off a rod. `cave_dark` and
+`cave_flash` walk Granite Cave B1F's row 12 (plain `MB_CAVE`; row 1 is `MB_CRACKED_FLOOR` and drops
+the player to B2F). Both enter from Granite Cave 1F, because `LoadMapFromWarp` clears
+`FLAG_SYS_USE_FLASH` only when the destination is outdoors, so a hop through a route would undo
+Flash. `oldrod` fishes from Route 104's beach at (14,55) facing west with the Old Rod registered on
+SELECT and no Surf tool in the bag, since mashing A at the water's edge with one would start Surf
+instead. **Oracle:** after the battle the flash level and the DISPCNT window bit are what they were
+(the scanline effect rewrites `REG_WIN0H` every line, so the radius itself is not readable), the
+player is still on Granite Cave B1F, the rod battle's environment is water or pond and not the sand
+the player stands on, and the player comes back on foot on (14,55) facing west with the map's song
+and a walkable beach. `PW_CARBR_CASE=name,name` runs a subset. Measured **38/38** on `bb98186946`;
+no defect found.
+
+### `TrainerSightFieldReturn.lua`
+
+Stress pass 16, lane `fieldbattle`: a trainer who spots the player during forced movement. Route
+116's ledge at (22,12) is `MB_JUMP_SOUTH`, so a step down from (22,11) jumps the player onto
+(22,13), three tiles in front of Karen at (22,16), who faces up and down on her own schedule: the
+battle starts from a tile the player never stood on, mid-jump. Three cases, `foot`, `mach` and
+`acro`, each clearing her trainer flag first so she challenges again. The lead is a level 100
+Lapras with every region's badges set, because a debug-given Pokemon is somebody else's and with no
+badge of the active region it naps through the battle while Leech Seed drains it; how the battle is
+won is not under test, so the move cursor aims at the second slot and its PP is topped up.
+**Oracle:** after the win, control returns, the avatar keeps its on-foot or bike state, the player
+is on the tile the battle started from, the map's own music or `MUS_CYCLING` plays again, the
+follower is in the state it went in with and catches up within six steps (the jump leaves it on the
+terrace above), Karen is still an object on the map, and 420 frames in the same sight line do not
+start the battle again. `PW_TSFR_CASE=name,name` runs a subset; `PW_TSFR_SEED=<n>` mashes the
+battle intro and the fade back, and only the keys that cannot move or dismount while waiting to be
+spotted. A mashed SELECT on the way back legitimately ends the bike cases on foot, and the run then
+expects the map's own music. Measured **50/50** on `bb98186946`, clean, under seeds 4242, 9001 and
+31337, and with `--rtc 1704160800` (21:01, night); no defect found.

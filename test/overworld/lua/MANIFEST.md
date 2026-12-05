@@ -8372,3 +8372,34 @@ after warping out to the hub and back. Celadon keeps no state and re-shows the d
 Lilycove's `FLAG_TEMP_2` is cleared by the map load, so his greeting and fanfare come round again
 on the return visit and the diploma still follows. A step after each diploma proves control. Text
 is read from `gStringVar4`. Measured **43/43**; no defect found.
+
+### `DowsingMachineNameAgreement.lua`
+
+Stress pass 16, lane `itemfinder`: the buried-item detector answers to one name. `ITEM_ITEMFINDER`
+is only an alias for `ITEM_DOWSING_MACHINE` (`include/constants/items.h`, "Pre-Gen IV name") and
+`src/data/items.h` names that item "Dowsing Machine", so the Bag, the obtain message and every
+`bufferitemname` said Dowsing Machine while the hand-written text said ITEMFINDER. The suite plays
+the whole chain: Pokédex Flags All, then Route 11 East Entrance 2F, where the aide is talked to with
+real input, the Yes/No answered YES and the item taken through the real `giveitem`; then Two Island
+Cape Brink, where the item the player just received is registered on Select and used standing on the
+Rare Candy hidden item (the "shaking wildly" branch) and one tile west of it (the "responding"
+branch). **Oracle:** every message, read out of `gStringVar4` where the game expands it, names the
+item the way the Bag does, no message in the chain says ITEMFINDER, control returns and the field
+stays walkable. **Discrimination:** unfixed 13/19 (the aide's lecture, the shaking message and the
+responding message all read ITEMFINDER while the same scene's obtain message read Dowsing Machine),
+fixed 19/19.
+
+### `MartNpcItemNamesMatchTheBag.lua`
+
+Stress pass 16, lane `itemfinder`: the shoppers in the marts must call the items on the shelf what
+the Bag calls them. The expansion modernised several item names that the hand-written chatter still
+spells the Gen III way: the Bag sells "X Defense", "X Sp. Atk" and "Paralyze Heal" while the
+shoppers asked for X DEFEND, X SPECIAL and PARLYZ HEAL. The same lines name ANTIDOTE, ESCAPE ROPE
+and X ATTACK correctly, so the odd ones out are stale, not a style. Four shoppers are warped to and
+talked to with real input, two in Hoenn and two in Kanto: Mauville Mart's expert, Verdanturf Mart's
+boy, Lavender Mart's shopper and Rustboro Mart's Pokefan. The Pokefan wanders a tile up and down,
+so the suite waits for her to stand on her own tile before turning toward her (`F.face` holds the
+key long enough to step onto an empty tile, which would leave the player facing the shelf behind
+her). **Oracle:** each line, read out of `gStringVar4`, names the item the way `src/data/items.h`
+names it, and none of the four says X DEFEND, X SPECIAL or PARLYZ. **Discrimination:** unfixed
+17/27, fixed 27/27.

@@ -264,6 +264,7 @@ is clean; keep it that way.
 | [`WhiteoutAdvice.lua`](#whiteoutadvicelua) | fresh new game | The nurse's post-whiteout advice follows the region the player is in: the beginner POTIONS line appears only before that region's first gym, read out of `gStringVar4` in Hoenn, Kanto and Johto. |
 | [`FrontierWhiteoutAdvice.lua`](#frontierwhiteoutadvicelua) | fresh new game | A whiteout whose respawn is the Battle Frontier Pokemon Center gives the campaign's own advice: the Kanto and Johto campaigns are crossed into through the hub attendant with real input, and the beginner POTIONS page must not appear once that campaign's own first gym is beaten. |
 | [`FrontierBrainSymbolAward.lua`](#frontierbrainsymbolawardlua) | fresh new game | Frontier Brains fought and beaten for the first time outside the Battle Pike: the Battle Dome's Tucker in the final of a real Lv. 50 tourney and the Battle Palace's Spenser in battle 7, their symbols, the Brain's Battle Point bonus, and the Ranking Hall and Frontier Pass read afterwards on that real streak. |
+| [`FrontierHofPcRegion.lua`](#frontierhofpcregionlua) | fresh new game | The Hall of Fame PC at the Battle Frontier opens the campaign's own Hall of Fame: a Kanto champion crossed in through the hub gets FireRed's viewer there, as at the Viridian City PC, and Johto and Hoenn get Emerald's. |
 | [`EarlyLeagueGates.lua`](#earlyleaguegateslua) | fresh new game | A player handed a flier and HM moves but no badges is driven at all three league frontiers, over all three fly maps and up to the hub's Sky Charm counter: every gate refuses in-world, the fly maps list only visited towns of their own region, and the charm follows the Fly badge. |
 | [`ElevatorRidesStress.lua`](#elevatorridesstresslua) | fresh new game | The Celadon, Rocket Hideout and Lilycove elevators to every floor, the current floor, EXIT and B, seeded mashes, the Lift Key refusal, walking out onto each floor's door with the follower, and a soft reset mid-ride after a save inside the Celadon car. |
 | [`CableCarRides.lua`](#cablecarrideslua) | fresh new game | The Mt. Chimney cable car: NO, both directions plain and mashed, a ride at Instant text, the walk out, the follower, the station exits, and a soft reset mid-scene after a save in the station. |
@@ -7465,3 +7466,31 @@ Measured **35/35**; no defect found. About 43 seconds.
 The driver gained three optional per-case hooks for it: `pre(F, S, tag)` (setup that must land
 before the lobby warp), `after(F, S, tag)` (play once the challenge has ended), and `streakAfter` /
 `bp` overrides of the facility's defaults.
+
+### `FrontierHofPcRegion.lua`
+
+Stress pass 16, lane `frontier2`. One cartridge holds two Hall of Fame viewers over one saved
+record: FireRed's `CB2_InitHofPC` and Emerald's `CB2_DoHallOfFamePC`. `AccessHallOfFamePC`
+(`src/hof_pc.c`) picked between them by `GetCurrentRegion()`, the region of the map underfoot, so a
+Kanto champion who opened the PC in the Battle Frontier's Pokemon Center got Emerald's Hall of Fame:
+every Frontier map is `MAPSEC_BATTLE_FRONTIER`, which reads as Hoenn. The record is the same
+`gHoFSaveBuffer` either way, so nothing is lost, but the screen is the wrong game's. #1087 (save
+window), #1089 (PC owner) and #1090 (Trainer Card page) settled that what belongs to the player
+follows `GetActiveRegion()`.
+
+Each case crosses into its region through the hub attendant with real input (talk, YES), which is
+what sets the campaign, sets that campaign's own league champion flag and `FLAG_SYS_GAME_CLEAR`
+(the PC lists HALL OF FAME only for a champion, and the hub's Frontier attendant only travels for
+one), rides the hub's Frontier attendant to the reception gate, and opens the Frontier Pokemon
+Center's PC at (10,2) with real input: A at the PC, the cursor moved down to HALL OF FAME, A again.
+The viewer that comes up is read from the main callback, and A must hand the field back through the
+PC menu with the field walkable. The `kanto` case then does the same at the Viridian City PC, the
+same campaign on its own map, which must show FireRed's viewer: that is what makes the Frontier the
+odd one out rather than the campaign. Johto and Hoenn are controls that pass either way, since both
+use Emerald's viewer at home.
+
+A fresh save has no Hall of Fame record, so each viewer reports its own game's "data is corrupted"
+page. That is the harness, not a defect: the viewer is chosen before either of them reads the
+record, and the two pages are drawn by different games, which the screenshots show (FireRed's blue,
+Emerald's green). Measured **68/69 against the unfixed ROM** (only the Kanto Frontier assertion
+fails) and **69/69 with the fix**. About 5 seconds, 12,766 frames.

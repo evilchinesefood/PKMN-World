@@ -493,3 +493,4 @@ SecretBaseFullMove	lua/SecretBaseFullMove.lua	fresh	0	required
 NamingKeyboardStress	lua/NamingKeyboardStress.lua	fresh	0	required
 FrontierWhiteoutAdvice	lua/FrontierWhiteoutAdvice.lua	fresh	0	required
 FrontierBrainSymbolAward	lua/FrontierBrainSymbolAward.lua	fresh	0	required
+FrontierHofPcRegion	lua/FrontierHofPcRegion.lua	fresh	0	required

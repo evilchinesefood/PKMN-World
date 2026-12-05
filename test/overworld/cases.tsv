@@ -521,3 +521,6 @@ KantoLeagueRoomDoorsLadder2	lua/KantoLeagueRoomDoorsLadder2.lua	fresh	0	required
 KantoLeagueRoomDoorsCrown	lua/KantoLeagueRoomDoorsCrown.lua	fresh	0	required
 OptionFrameScreenTour	lua/OptionFrameScreenTour.lua	fresh	0	required
 OptionsScreenMashStress	lua/OptionsScreenMashStress.lua	fresh	0	required
+FieldStateAfterWildBattle	lua/FieldStateAfterWildBattle.lua	fresh	0	required
+CaveAndRodBattleReturn	lua/CaveAndRodBattleReturn.lua	fresh	0	required
+TrainerSightFieldReturn	lua/TrainerSightFieldReturn.lua	fresh	0	required

@@ -1026,7 +1026,7 @@ bool32 CanUseOverworldFlight(void)
     // Guardrail 7 (no toggling mid-script/cutscene) needs no probe here: the bag
     // and the registered SELECT item are unreachable while a script has the field
     // input locked, and forced movement blocks button input at the source.
-    // Same per-region badge as the HM Fly field-move gate (IsFieldMoveUnlocked_Fly),
+    // Same campaign badge as the HM Fly field-move gate (IsFieldMoveUnlocked_Fly),
     // so overworld flight and Fly unlock at the same moment in each region.
     return IsFieldMoveUnlocked(FIELD_MOVE_FLY);
 }

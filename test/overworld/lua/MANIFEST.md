@@ -301,6 +301,7 @@ is clean; keep it that way.
 | [`MapCrawlKantoNight.lua`](#the-mapcrawl-suites) | fresh new game | The Kanto crawl at 22:30. |
 | [`MapCrawlJohtoNight.lua`](#the-mapcrawl-suites) | fresh new game | The Johto crawl at 22:30, where the day/night HIDE flags swap the object pairs. |
 | [`MapCrawlHubNight.lua`](#the-mapcrawl-suites) | fresh new game | The hub crawl at 22:30. |
+| [`FrontierFlightBadgeRegion.lua`](#frontierflightbadgeregionlua) | fresh new game | The badge that unlocks flight on a Battle Frontier map must be the campaign's, not Hoenn's: a Kanto, Johto or Hoenn player with that region's Fly badge flies with the SKY CHARM at home and must fly outside the Frontier gate too. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -7585,3 +7586,38 @@ stranding a save.
 Kanto 394 in 99s, Johto 249 in 57s, the hub 2 in 6s, and the night twins 111s, 98s, 62s and 5s.
 `PW_CRAWL_WARPS=all` covers every warp-in point instead of warp 0: 1,114 in Hoenn, 1,173 in Kanto
 and 662 in Johto, about 200s each, which is a by-hand run rather than a sweep row.
+
+### `FrontierFlightBadgeRegion.lua`
+
+Stress pass 16, lane `regress15b`. Stress pass 15 fixed five readouts that keyed on
+`GetCurrentRegion()` (the region of the map underfoot) where they should have keyed on
+`GetActiveRegion()` (the campaign a hub gate set), because the World Transit hub and every Battle
+Frontier map are Hoenn maps whatever region the player is travelling: the save window's badge count
+(#1087), the item-refusal mentor line (#1088), the storage PC owner (#1089), the Trainer Card's
+opening page (#1090) and the regional dex (#1081). `src/field_move.c` still keyed the HM unlock
+gates the same wrong way. Fly and Flash have no `QOL_FIELD_MOVES_ITEM_GATE` item fallback, so on a
+Frontier map a Kanto or Johto player was measured against HOENN's badge bank, which their campaign
+never fills. Two entry points share the gate: the party menu's FLY row (`CursorCb_FieldMove` ->
+`IsFieldMoveUnlocked`) and the SKY CHARM, the hub's own free-flight key item
+(`CanUseOverworldFlight`).
+
+The SKY CHARM is the oracle: one SELECT press, no destination picker, and its refusal is a distinct
+line. Each case crosses into its region through the hub attendant with real input (talk, YES), is
+given that region's badges up to and including its Fly badge (Kanto Thunder, Johto Storm, Hoenn
+Feather), and presses SELECT on an outdoor tile at home, where flight must start. It then returns to
+the hub, walks to the hub's Frontier attendant and rides to the reception gate with real input,
+steps out to Battle Frontier Outside West and presses SELECT there: flight must start and the
+refusal must not name a BADGE. Hoenn is the control, since the Frontier is a Hoenn map. `sFlightActive`
+is the oracle for "the player left the ground" and `gStringVar4` for the line printed.
+
+All three regions in one boot, Hoenn first. The hub attendants take a different flow once a
+campaign has been opened, and `RegionalTravel_IsOpeningComplete` calls a region open as soon as it
+holds one badge, so the run empties all three badge banks before each crossing.
+`--env PW_FFB_REGION=<kanto|johto|hoenn>` plays a single region locally. About 25,000 frames.
+
+**The bug it found (#1099):** outside the Frontier gate the party menu's FLY row opened no fly map
+and the charm answered "The SKY CHARM won't respond without this region's BADGE that commands the
+skies." to a Kanto player holding the Thunder Badge and a Johto player holding the Storm Badge,
+three assertions each. **121/127** on the pre-fix ROM `d85e369cfd41e92166e9bd137706b9aa`, with the
+Hoenn control passing every leg; **129/129** with the fix (ROM
+`3b3eaf529c459f72b6d66d881b5057bd`).

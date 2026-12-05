@@ -502,3 +502,4 @@ MapCrawlHoennNight	lua/MapCrawlHoennNight.lua	fresh	0	required
 MapCrawlKantoNight	lua/MapCrawlKantoNight.lua	fresh	0	required
 MapCrawlJohtoNight	lua/MapCrawlJohtoNight.lua	fresh	0	required
 MapCrawlHubNight	lua/MapCrawlHubNight.lua	fresh	0	required
+FrontierFlightBadgeRegion	lua/FrontierFlightBadgeRegion.lua	fresh	0	required

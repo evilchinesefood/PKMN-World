@@ -575,3 +575,5 @@ KantoChampionPyramidRound	lua/KantoChampionPyramidRound.lua	fresh	0	required
 PyramidFloorTrainerFlags	lua/PyramidFloorTrainerFlags.lua	fresh	0	required
 PyramidSevenFloorClimb	lua/PyramidSevenFloorClimb.lua	fresh	0	manual
 PyramidQuitWithoutSavingPenalty	lua/PyramidQuitWithoutSavingPenalty.lua	fresh	0	required
+PikeChampionLoss	lua/PikeChampionLoss.lua	fresh	0	required
+PikeChampionQueen	lua/PikeChampionQueen.lua	fresh	0	required

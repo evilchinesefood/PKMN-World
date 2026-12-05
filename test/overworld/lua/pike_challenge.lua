@@ -156,15 +156,22 @@ local function pickSlots(slots)
 end
 
 local switchKey = F.forcedSwitchKeys()
-local function steerBattle(f)
+-- lose: the mirror of the normal steering, as frontier_facility.lua does it. The foes stay at full
+-- HP and the player's battlers are held at 1, so the room's battle is lost to real attacks.
+local function steerBattle(f, lose)
   for b = 1, 3, 2 do
     local a = S.gBattleMons + b * S.BattlePokemon.size
-    if F.r16(a + S.BattlePokemon.hp) > 1 then F.w16(a + S.BattlePokemon.hp, 1) end
+    local mx = F.r16(a + S.BattlePokemon.maxHP)
+    if lose then
+      if F.r16(a + S.BattlePokemon.hp) > 0 and mx > 0 then F.w16(a + S.BattlePokemon.hp, mx) end
+    elseif F.r16(a + S.BattlePokemon.hp) > 1 then F.w16(a + S.BattlePokemon.hp, 1) end
   end
   for b = 0, 2, 2 do
     local a = S.gBattleMons + b * S.BattlePokemon.size
     local mx = F.r16(a + S.BattlePokemon.maxHP)
-    if F.r16(a + S.BattlePokemon.hp) > 0 and mx > 0 then F.w16(a + S.BattlePokemon.hp, mx) end
+    if lose then
+      if F.r16(a + S.BattlePokemon.hp) > 1 then F.w16(a + S.BattlePokemon.hp, 1) end
+    elseif F.r16(a + S.BattlePokemon.hp) > 0 and mx > 0 then F.w16(a + S.BattlePokemon.hp, mx) end
   end
   if f % 20 ~= 0 then F.idle(1); return end
   if (F.r32(S.gBattlerControllerFuncs) & ~1) == (S.HandleInputChooseMove & ~1) then
@@ -372,6 +379,7 @@ local function runCase(c, base, seed)
   local doors, rooms, pauseDone, resumed, ended = 0, {}, false, false, false
   local answers = {}
   local lastMap, talked, door, inB, battles, wilds, lastNum = -1, false, nil, false, 0, 0, -1
+  local lostRun = nil
   local asked, wantHint, fortunes, queenWarnings, declines = false, nil, 0, 0, 0
   local resumeParty = nil
   for f = 1, 160000 do
@@ -403,7 +411,11 @@ local function runCase(c, base, seed)
         inB, battles = true, battles + 1
         if F.mapn() == WILD then wilds = wilds + 1 end
       end
-      steerBattle(f)
+      -- gBattleOutcome is set while the battle is still running and the overworld clears it
+      -- again on the way out, so sample it here rather than after F.ow() comes back.
+      local oc = F.r8(S.gBattleOutcome)
+      if oc ~= 0 then lostRun = oc end
+      steerBattle(f, c.lose)
     elseif inB and inPartyMenu() then
       -- A faint mid-battle opens the forced switch on the fainted Pokemon, where A alone loops.
       if f % 20 == 0 then F.press(switchKey(), 2) else F.idle(1) end
@@ -487,6 +499,23 @@ local function runCase(c, base, seed)
     F.check(tag .. ": the record and the total are unchanged", record == record0 and total == total0,
       string.format("record %d -> %d, total %d -> %d", record0, record, total0, total))
     F.check(tag .. ": no Battle Points for the unsaved challenge", bp == bp0, string.format("%d -> %d", bp0, bp))
+  elseif c.lose then
+    -- A facility loss ends in the lobby, never at a Pokemon Center, and pays nothing.
+    -- EventScript_LostChallenge clears PIKE_DATA_WIN_STREAK_ACTIVE and leaves the streak VALUE
+    -- alone (EventScript_QuitWithoutSaving is the one that zeroes it, and the next challenge's
+    -- own init zeroes it again), so the active flag is the contract to assert here. The streak
+    -- and record values are logged, not asserted: this run entered one room and cleared none, and
+    -- both still moved to 1, which is recorded as an open question rather than a verdict.
+    F.L(string.format("  %s: streak %d -> %d, record %d -> %d, total %d -> %d after the loss",
+      tag, streak0, streak, record0, record, total0, total))
+    F.check(tag .. ": the challenge was lost for real", lostRun == 2,
+      string.format("rooms=%d battles=%d outcome=%s", doors, battles, tostring(lostRun)))
+    F.check(tag .. ": a lost challenge clears the Pike's active-streak flag",
+      (F.r32(F.sb2() + STREAK_ACTIVE) & STREAK_PIKE_50) == 0,
+      string.format("winStreakActiveFlags=%08X", F.r32(F.sb2() + STREAK_ACTIVE)))
+    F.check(tag .. ": the completed-challenge total is unchanged", total == total0,
+      string.format("total %d -> %d", total0, total))
+    F.check(tag .. ": a lost challenge pays no Battle Points", bp == bp0, string.format("%d -> %d", bp0, bp))
   else
     F.check(tag .. ": seven rooms were played", doors == 7, "doors=" .. doors)
     F.check(tag .. ": the streak counts the fourteen rooms", streak == streak0 + 14, string.format("%d -> %d", streak0, streak))

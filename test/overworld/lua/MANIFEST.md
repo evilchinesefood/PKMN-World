@@ -348,6 +348,8 @@ is clean; keep it that way.
 | [`PyramidFloorTrainerFlags.lua`](#pyramidfloortrainerflagslua) | fresh new game | One Battle Pyramid floor walked from trainer to trainer as a champion: a trainer whose own battled-bit is clear must battle when talked to, so two different trainers are beaten on one floor. |
 | [`PyramidSevenFloorClimb.lua`](#pyramidsevenfloorclimblua) | fresh new game | A whole Lv. 50 Battle Pyramid round climbed floor by floor to the summit as a champion: the stairs on all seven floors, the battles the floors start, an item ball picked up, the Pyramid bag opened on a middle floor, and the Pyramid King fought at streak 21 for the Brave Symbol. |
 | [`PyramidQuitWithoutSavingPenalty.lua`](#pyramidquitwithoutsavingpenaltylua) | fresh new game | The four-button reset held mid-challenge on a Battle Pyramid floor with a floor's streak already earned: Continue lands in the lobby, which disqualifies the run, hands the held BAG back and clears the streak and its active flag, leaving the champion's own state alone. |
+| [`PikeChampionLoss.lua`](#pikechampionlosslua) | fresh new game | A Battle Pike challenge lost for real as a champion: the three entrants faint to real attacks in a room, the loss ends in the Pike lobby and not at a Pokemon Center, it moves no money, leaves no streak, pays no Battle Points, and the campaign, badges, champion flag and HARD difficulty survive it. |
+| [`PikeChampionQueen.lua`](#pikechampionqueenlua) | fresh new game | The Battle Pike Queen fought as a champion: a seeded Lv. 50 streak of 14 puts Lucy in the seventh room of a real challenge, and her silver symbol, the eleven-point award and the champion's own state are read afterwards. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -9352,3 +9354,54 @@ Continue itself and `F.boot`'s own scene-dismisser pages it, so the message has 
 The first run of this suite instead mashed A while hunting for that text, and because the save puts
 the player back in front of the lobby attendant facing north, those presses took a whole new
 challenge: it ended in the party-select menu and reported the lobby as not handing the field back.
+
+### `PikeChampionLoss.lua`
+
+Stress pass 18, lane `frontier4`. Nothing had ever LOST a Battle Pike challenge.
+`PikeChallengeStress` and `KantoChampionPikeRound` win every room (the driver holds every foe at
+1 HP), `PikeChallengeStress`'s `reset_in_room` case leaves a challenge by the four-button reset
+rather than by losing it, and `FrontierEscapeAttempts` loses a Battle **Dome** challenge, not a
+Pike one. The Pike is the facility whose challenge walks real maps between battles, so its loss
+path is the one that has to put the player back through a warp rather than end a battle screen.
+`pike_challenge.lua` gained `lose`, the mirror of its normal steering and the same shape
+`frontier_facility.lua` already used: the room's foes are held at full HP and the player's
+battlers at 1, so the three entrants faint to real attacks and the challenge is lost in the first
+room that has a battle. Everything else is real input, the forced switch each faint opens
+included. **Oracle:** the loss ends in the Battle Pike **lobby** and not at a Pokemon Center, it
+moves **no money** (`Cmd_getmoneyreward`'s whiteout charge reads the campaign's badge count out of
+`sWhiteOutBadgeMoney`, and a champion's eight badges sit in that table's top bracket, which is why
+the case is fought as a champion), the party comes back byte-identical, the frontier status is
+cleared, the Pike's `WIN_STREAK_ACTIVE` flag is cleared, the completed-challenge total is
+unchanged, no Battle Points are paid, the follower walks again, and the campaign, the eight badges,
+the empty other banks, the champion flag and HARD difficulty are untouched.
+
+**It found #1125 on its first run.** A Pike wild-room loss took the whole wallet: `3000 -> 0`, the
+blackout payout `sWhiteOutBadgeMoney[8] * 50 = 6000` clamped to what the player held. Every jump
+into `BattleScript_LocalBattleLostPrintTrainersWinText` is a facility battle, and its first line
+sent any of them *without* a trainer into `BattleScript_LocalBattleLostPrintWhiteOut`, which opens
+with `getmoneyreward` -- so the two facilities that can be lost to a wild Pokemon (this room and the
+Battle Pyramid) charged a blackout fee for a loss that never leaves the lobby. **Discrimination:**
+**39/43** before the one-line fix (md5 `7691305d2a1f5713cc34318f7acd7752`), **43/43** after
+(md5 `1d07283045b7fc0582cb9dc95ee60af0`), same seed and same campaign.
+
+**★ `gBattleOutcome` is cleared on the way out of the battle**, so the first version of this suite
+read it after `F.ow()` came back and logged `outcome=0` for a loss it had just watched happen. It
+is sampled inside the battle loop now, which reads `outcome=2`. **★ The streak and record are
+logged, not asserted:** the run enters one room and clears none, yet both move to 1.
+`EventScript_LostChallenge` clears only `PIKE_DATA_WIN_STREAK_ACTIVE` and leaves the value for the
+next challenge's init to zero, which is what vanilla does, so the active flag is the contract this
+suite holds the Pike to. Where the `+1` is written is an open question, recorded rather than
+guessed at.
+
+### `PikeChampionQueen.lua`
+
+Stress pass 18, lane `frontier4`. The Pike Queen had never been met by a champion:
+`PikeChallengeStress`'s `queen` case reaches Lucy on the fresh game's own campaign (no badges, no
+champion flag, NORMAL difficulty), and `FrontierBrainSymbolAward` says in its own header that it
+covers the Brains fought "outside the Battle Pike". The Lv. 50 streak is seeded to 14 with its
+`winStreakActiveFlags` bit, as `PikeChallengeStress` does it, so the seventh room of a real
+challenge is hers. **Oracle:** the driver's own ending (seven rooms, the streak, the record, the
+total, the eleven-point award, the last room typed `queen`, `FLAG_SYS_PIKE_SILVER` set, the party
+byte-identical, the follower back) plus the champion reads before and after: the campaign, the
+eight badges in their own bank, the empty other banks, the champion flag and HARD difficulty all
+survive a Frontier Brain battle.

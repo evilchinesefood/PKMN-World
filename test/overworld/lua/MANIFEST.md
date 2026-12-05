@@ -345,6 +345,9 @@ is clean; keep it that way.
 | [`HubDexRewardTiers.lua`](#hubdexrewardtierslua) | fresh new game | The World Transit hub's dex researcher at every tier: the progress line, 150 (PP MAX), 300 (MASTER BALL), a complete dex with a full and an empty Items pocket (ten RARE CANDY and the promised diploma), the all-claimed line, and the tier-3 scene again under a seeded mash. |
 | [`KantoAideDexGifts.lua`](#kantoaidedexgiftslua) | fresh new game | Prof. Oak's five aides: a dex with no Kanto entry in it, one species short, NO at the offer, a full Items pocket, the threshold, and a repeat visit, against the numbers and gift each one quotes. |
 | [`DiplomaRepeatVisits.lua`](#diplomarepeatvisitslua) | fresh new game | Celadon's and Lilycove's game designers with an empty dex, with their own region complete, again in the same map visit, and again after leaving and returning. |
+| [`SafariJohtoLastBallPrompt.lua`](#safarijohtolastballpromptlua) | fresh new game | The Johto Safari Zone's out-of-balls prompt, which pass 17 never played: the last ball thrown in a real wild battle in Low Mid's grass, the prompt that follows, paying 500 to continue on Johto's own 500-step clock, declining, and the walk back out to the gate. |
+| [`SafariEntryFeeAndRefusals.lua`](#safarientryfeeandrefusalslua) | fresh new game | All three Safari Zone counters refusing and admitting: money 0, one short, exactly 500 and 999,999, NO at the offer, a full party, two seeded mashes, and a refused player walking at the door to prove the counter is a turnstile and not a suggestion. |
+| [`SafariKantoBaitHoldsMon.lua`](#safarikantobaitholdsmonlua) | fresh new game | The Kanto Safari Zone attendant's promise that BAIT makes a Pokemon less likely to flee, measured by feeding the same wild Pokemon bait on every turn and counting the ones that run anyway. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -9235,3 +9238,53 @@ task, so the cursor is moved and read back from `sMenu.cursorPos` instead of pre
 cancel the retire. Measured **48/48** as a Kanto champion on `91ACA469`, and **48/48** as a Hoenn
 champion; the bag opened on the Pyramid's own Hyper Potion and Ether instead of refusing. No defect
 found.
+
+### `SafariJohtoLastBallPrompt.lua`
+
+The Johto Safari Zone's out-of-balls prompt. Pass 16 left Johto's step budget out of lane and pass
+17 played the last ball in Kanto and Hoenn only, so this is the third zone's first run through that
+prompt. Setup gives one Pokemon and a Pokeblock case; paying Baoba's counter, the walk north out of
+`SafariZone_Enterance` across the map connection into `SafariZone_Low_Mid`, the wild battle in the
+grass at (13,26) and every answer to the prompt are real input. The ball count is lowered in RAM to
+one left, which is what 29 throws leave. A wild Pokemon that leaves before the throw is retried, so
+a flee is not a failure. Checks the 500 charged at the counter, Johto's own 500-step clock (not
+Kanto's 600), the prompt taking the field back inside the zone, Start opening no menu underneath
+it, paying 500 for 30 more balls and 500 more steps, declining into the walk back to the gate with
+`FLAG_IN_JOHTO_SAFARI_ZONE`, `VAR_SAFARI_ZONE_STATE` and the counters all cleared, and re-entry
+selling a fresh game. Measured **29/29**. No defect found.
+
+The Low Mid waypoints come from a flood of that layout's blockdata under the game's own collision
+and elevation rules, not from reading the map by eye; `SafariZone_Low_Mid` is map **6** of
+`gMapGroup_SafariZoneJohto`, not 5, which is `SafariZone_Low_Left`.
+
+### `SafariEntryFeeAndRefusals.lua`
+
+Every way the three Safari Zone counters can say no, and every way they can say yes. For Kanto,
+Johto and Hoenn in turn: money 0, 499, exactly 500 (the wallet ends empty), 999,999, NO at the
+offer, a full party with room in the boxes, and two seeded mashes of A, B, Start and the D-pad
+through the whole counter script. The invariant every scenario asserts is the one the script exists
+to keep: the fee is taken if and only if the game started, and a game that started is a whole game
+(30 balls and that region's own 600 or 500 steps). Each refusal then pushes the turnstile, walking
+at the door up to three more times, because all three entrances put the warp into the zone one tile
+past the counter's coord event and only the trigger re-firing keeps a refused player out. Measured
+**169/169**. No defect found.
+
+Two traps this suite walked into first. The "is the field free" probe steps one tile and back, and
+at the counter the tile it reaches is the coord event itself, so the probe re-ran the entry script
+and then read its lock as a frozen field; it now skips the trigger direction. Inside the zone the
+tile below the arrival point is the warp straight back out, so the probe must try Up first there.
+
+### `SafariKantoBaitHoldsMon.lua`
+
+Kanto's Safari Zone attendant explains BAIT and ROCKS in
+`FuchsiaCity_SafariZone_Entrance_Text_ExplainSafariZone`: bait makes a Pokemon "less likely to
+flee, but harder to catch", a rock the reverse. This suite measures the flee half the way a player
+would. It pays the Kanto counter, walks into the grass, and feeds BAIT on every turn of each wild
+battle, which keeps the bait counter topped up so the Pokemon is eating continuously; a Pokemon
+that is eating must not run away. Battles run until 50 fed turns have accumulated, and a
+Pokemon that will not leave is walked away from so every battle costs the same.
+
+The action menu is driven by reading `gActionSelectionCursor`, not by mashing a direction: the 2x2
+menu's cursor is an XOR toggle, so repeated Right walks BALL, BAIT, BALL, BAIT and throws Safari
+Balls. The suite's first run measured itself that way. The "only BAIT was ever chosen" assertion is
+the guard, since any stray ball shows up in the ball count.

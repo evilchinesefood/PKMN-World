@@ -9011,3 +9011,112 @@ Measured **48/48** on `bb98186946`; seeds 1 and 6 both passed.
 The suite discriminates: dropping the `call_if_set FLAG_HIDE_ROCKETHIDEOUT2_GATE` from the floor's
 `ON_LOAD`, so an opened gate is drawn shut again on the next entry, drops the run to 46/48 with both
 re-entry checks failing. No defect found.
+
+### `KantoChampionTowerRounds.lua`
+
+A whole Battle Tower Lv. 50 singles challenge played as a real League champion, on the shared
+`champion_facility.lua` driver over `frontier_facility.lua`. No suite had reached the Battle Tower's
+attendants before this one, so no challenge had ever been played there at all (`FrontierMidSave`
+only seeds a paused one), and no suite had entered any facility as a champion: they all played the
+Frontier on the fresh game's own campaign with no badges, no champion flag and `VAR_DIFFICULTY` at
+NORMAL.
+
+The champion state is reached by play, in `frontier_champion.lua`: the hub's attendant for the
+campaign is talked to and answered YES, which is what sets `SaveBlock2.currentRegion` (and which
+boxes the carried party, the INVARIANT at the head of `src/region_switch.c`, so the party is given
+on the far side); that region's eight badges are set in its own flag bank and none in anyone else's;
+then the league's Hall of Fame is entered and the whole induction runs to its soft reset, which
+writes the record (`GAME_STAT_ENTERED_HOF`), sets the champion flag and `FLAG_SYS_GAME_CLEAR` and
+turns `VAR_DIFFICULTY` to HARD. Continue resumes there and every case starts from that save. Badges
+are debug setup because a gym run is not playable inside a suite; everything else is real input.
+
+Each battle checks what that state could break: every battler on the field is level 50; the lead is
+a traded Pokemon (the save's own trainer id is rewritten in RAM so the party reads as another
+trainer's) above every obedience cap, and with no badge in the Hoenn bank it would disobey if the
+bank were read from the map underfoot, so no disobedience line may be printed; the campaign, the
+eight badges, the empty other banks, the champion flag and HARD difficulty hold through every
+battle, the between-round menus and the award. The round must also move no money, the only other
+battle path that counts the campaign's badges (`sWhiteOutBadgeMoney[count]` in `Cmd_getmoneyreward`,
+`src/battle_script_commands.c`).
+
+BAG is picked out of the FIGHT/BAG/POKeMON/RUN menu with real input and the refusal is read from
+`gDisplayedStringBattle` ("Items can't be used now.", `BATTLE_TYPE_FRONTIER_NO_PYRAMID`); the cursor
+is then put back on FIGHT, or every later A press re-opens the refusal and the challenge stalls.
+Afterwards the suite reads the Ranking Hall's Battle Tower records board, the Frontier Pokemon
+Center's storage PC and the Frontier Pass from the Start menu. The PC is the region read taken
+where it matters: the Battle Frontier is a Hoenn map section, and `GetPcCreator` follows the
+campaign, so the box must be BILL's for a Kanto or Johto champion and LANETTE's for a Hoenn one.
+
+`--env PW_REGION=kanto|johto|hoenn` picks the campaign; Johto and Hoenn are the controls that tell a
+region bug from ordinary facility behaviour. A `--case-name` ending in `TowerSingles` runs the round
+alone. Measured **54/54** as a Kanto champion on `91ACA469` (the pass 17 master ROM), and **54/54**
+in each of the three campaigns; the PC named BILL for the Kanto and the Johto champion and LANETTE
+for the Hoenn one, as it must. No defect found.
+
+The suite discriminates for the region class: making `GetPcCreator` read `GetCurrentRegion()`
+instead of `GetActiveRegion()`, which is the #1089 bug class on a map section that reads Hoenn,
+drops the Kanto champion's run to **53/54** with the Frontier PC saying "Accessed SOMEONE'S PC."
+Making `HasActiveRegionBadge` read the map region the same way does NOT move the run, and that is
+worth writing down: `GetAttackerObedienceForAction` returns OBEYS for `BATTLE_TYPE_FRONTIER` before
+it reads any badge (`src/battle_util.c`), and `B_BADGE_BOOST` is `GEN_LATEST`, so no badge bank is
+read inside a facility battle at all. The in-battle obedience check is the guard on that bypass, not
+evidence about the bank.
+
+### `KantoChampionTowerModes.lua`
+
+The Battle Tower's other modes as a champion, on the same driver: a Lv. 50 doubles round at the
+doubles attendant (its own `towerWinStreaks[1][0]` and its own 2 BP award, both of the player's
+battlers steered), an Open Level round with a Rest, a soft reset to the title and a Continue in the
+middle, and a round lost on purpose. Open Level is what tells the scaling apart: the player's own
+levels are the ones that entered and the opponent is pulled up to the mode's floor of 60
+(`GetFrontierEnemyMonLevel`). The lost round inverts the driver's steering, holding the player's
+battlers at 1 HP while the foes stay at full, so the challenge is lost to real attacks; it must end
+with `gBattleOutcome` 2, no win streak, no Battle Point and no money moved. The traded lead is
+skipped in the Rest case alone, because a full save with a rewritten trainer id comes back from
+Continue with no party. Measured **76/76** as a Kanto champion on `91ACA469`, and **76/76** as a
+Hoenn champion. No defect found.
+
+### `KantoChampionFacilityRounds.lua`
+
+Whole Battle Dome, Palace, Arena and Battle Factory rounds as a champion, on the same driver and
+with the same per-battle checks. The Dome picks two Pokemon per round and ends on one tourney win;
+the Factory rents three and the rounds run to seven wins. Grouped into one suite file because each
+round is about twenty seconds and the four together fit the runner's default budget. Measured
+**95/95** as a Kanto champion on `91ACA469`, and **95/95** in each of the three campaigns. No
+defect found.
+
+### `KantoChampionPikeRound.lua`
+
+A whole Battle Pike challenge as a champion, on the shared `pike_challenge.lua` driver, which the
+champion setup is handed as its `opts.setup` hook. The hook runs before the driver's six entrants
+are given, because the hub crossing boxes whatever party is carried, and the driver's own ending
+checks still apply: the lobby with control, the party byte-identical, seven rooms played, the streak
+up by 14, the record and total updated, 1 BP and the follower back. The suite's own `pre` and
+`after` hooks read the champion state on either side of the challenge. The Pike is the one facility
+whose challenge walks real maps between battles, so it is where a campaign state could leak into the
+rooms. Measured **42/42** as a Kanto champion on `91ACA469`, and **42/42** as a Hoenn champion. No
+defect found.
+
+### `KantoChampionPyramidRound.lua`
+
+A real Battle Pyramid battle fought as a champion. `PyramidRestUsm` takes the challenge and
+`PyramidBagRefusalAdvice` opens the Pyramid bag on the floor, both on the fresh game's own campaign;
+neither fights. This suite takes the Lv. 50 challenge at the lobby attendant with real input, walks
+the dark floor towards whatever object is nearest (pressing A when a step is blocked, which talks to
+a trainer, bumps a wild Pokemon or picks up a ball) until a battle starts, and fights it. A whole
+seven-floor round is not scriptable: the floors are dark procedurally laid mazes and `F.leg` is a
+greedy walk, not a pathfinder.
+
+One real battle is the coverage that was missing, because the Pyramid is the one facility where the
+bag IS allowed in battle (`BATTLE_TYPE_FRONTIER_NO_PYRAMID` leaves the Pyramid out,
+`src/battle_main.c`), so it is the control for the refusal the other six print: BAG is picked with
+real input and the line must not be the refusal. The player's Pokemon must fight at level 50 and
+the floor's at 50 or below (`src/battle_pyramid.c` takes 5 and a little off 50 for the Lv. 50
+round), nothing may disobey, and
+the campaign, the badges, the champion flag and HARD difficulty must survive the battle. Retire then
+returns to the lobby and must pay nothing and leave no streak; its prompt is `menu.c`'s own Yes/No
+opened on NO (`DisplayYesNoMenuWithDefault(1)`, `BattlePyramidRetireYesNoCallback`), not a script
+task, so the cursor is moved and read back from `sMenu.cursorPos` instead of pressing A, which would
+cancel the retire. Measured **48/48** as a Kanto champion on `91ACA469`, and **48/48** as a Hoenn
+champion; the bag opened on the Pyramid's own Hyper Potion and Ether instead of refusing. No defect
+found.

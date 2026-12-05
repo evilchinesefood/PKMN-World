@@ -512,7 +512,7 @@ OFFSETS_LUA = """  -- struct offsets (ABI-fixed; verify with an offsetof probe i
                                                             --   with the modern CFLAGS.
   BoxPokemon   = { size = 80 },
   ProtectStruct= { size = 12, palaceUnableToUseMove = 0x4000 },
-  BattlePokemon= { size = 140, attack = 2, spAttack = 8, moves = 12, pp = 37, hp = 42, maxHP = 46, status1 = 80 },
+  BattlePokemon= { size = 140, attack = 2, spAttack = 8, moves = 12, pp = 37, hp = 42, level = 44, maxHP = 46, status1 = 80 },
   BattleScripting = { battleStyle = 29 },
   BattlePresentation = { dayPalette = 16, tintWithTime = 22, time = 24 },
                                                             -- include/battle_presentation.h, offsetof

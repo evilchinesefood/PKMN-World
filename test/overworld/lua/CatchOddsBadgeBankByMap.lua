@@ -16,8 +16,8 @@
 -- all eight tiers: 297 down to 48, which catches about one throw in five. So "did every throw
 -- catch it" is the whole measurement.
 --
--- Three rows, one campaign, one Ball, one wild Pokemon:
---   viridian  Viridian City, a Kanto map section, eight Kanto badges. Both banks agree here, so
+-- The Kanto arm (case CatchOddsBadgeBankByMapKanto) is three rows, one Ball, one wild Pokemon:
+--   home      Viridian City, a Kanto map section, eight Kanto badges. Both banks agree here, so
 --             this row is the control for the odds themselves: it can only pass if the Ball, the
 --             species, the CATCH RATE option and the level are all what the suite believes.
 --   artisan   Artisan Cave, region-agnostic, same campaign and same eight badges. Must catch every
@@ -27,9 +27,21 @@
 --             suite can see the malus at all, and that the first two rows are not passing because
 --             nothing in this build applies it.
 --
--- The Kanto badges live in SaveBlock3's bank, which the debug flag editor cannot reach
--- (test/overworld/README.md), and the campaign itself is set by crossing the hub gate with real
--- input. Every throw is real input: BAG on the action menu, Right to the Ball pocket, the Ball, USE.
+-- The Johto arm (case CatchOddsBadgeBankByMapJohto) is the other campaign that reads as Hoenn at
+-- the Frontier, which nothing had thrown a Ball on. Its home row is Cherrygrove City, the first
+-- Pokemon Center a Johto player ever uses, and its badges live in the Johto bank in SaveBlock3.
+-- It adds the mid-campaign reading that the full-badge rows cannot see: a Johto player with FOUR
+-- badges meets a Lv. 45 MAGIKARP in Artisan Cave. sBadgeLevel[4] is 45, so four badges owe no
+-- malus at all and every throw must catch, while the Hoenn bank's zero owes four tiers, 297 odds
+-- down to 120, which catches about half the time. The paired nobadge row with the Johto badges
+-- cleared is what proves the row can see the difference, and it throws eighteen Balls rather than
+-- ten because half-and-half is the closest call in the suite. So the arm distinguishes "the
+-- campaign's own count" from "zero", not merely "some badges" from "none".
+--
+-- Each region's badges live in its own bank, Kanto's and Johto's in SaveBlock3, which the debug
+-- flag editor cannot reach (test/overworld/README.md), and the campaign itself is set by crossing
+-- the hub gate with real input. Every throw is real input: BAG on the action menu, Right to the
+-- Ball pocket, the Ball, USE.
 -- The wild Pokemon's moves are replaced with Splash on the first turn so a long row is safe and its
 -- HP never moves. The party is filled before the first throw so every catch takes the same
 -- sent-to-the-BOX path. Critical capture cannot change the first two rows: over 254 odds the
@@ -43,7 +55,8 @@
 -- found bugs in callers a reading had cleared.
 --
 -- PW_CO_THROWS=<n> sets the throws per row (default 10; ten is already one chance in ten million of
--- a malused row catching them all).
+-- a malused row catching them all). PW_CASE_NAME (or --case-name) picks the arm; with neither it
+-- plays the Kanto arm.
 --
 -- Run via: test/overworld/mgba-run.sh test/overworld/lua/CatchOddsBadgeBankByMap.lua <rom.gba>
 
@@ -53,6 +66,10 @@ local S = require("symbols")
 local F = require("lib").new(S, os.getenv("PW_CASE_NAME") or "CatchOddsBadgeBankByMap")
 
 local THROWS = tonumber(os.getenv("PW_CO_THROWS") or "") or 10
+-- The mid-campaign zero-badge row is the one comparison whose two sides are closest: four tiers of
+-- malus still catch about half the throws, so ten of them would run all-caught once in a thousand
+-- runs. Eighteen puts that under one in a hundred thousand.
+local MID_THROWS = tonumber(os.getenv("PW_CO_MID_THROWS") or "") or 18
 
 local HUB = 100
 local PARTY_SIZE = 6
@@ -63,6 +80,7 @@ local SPECIES_MAGIKARP, SPECIES_ZIGZAGOON = 129, 288
 local MAGIKARP_CATCH_RATE = 255            -- src/data/pokemon/species_info/gen_1_families.h
 local NET_BALL_WATER_MULT = 350            -- B_NET_BALL_MODIFIER >= GEN_7, MAGIKARP is Water
 local WILD_LEVEL = 70                      -- above every badge tier, so the malus is owed in full
+local MID_WILD_LEVEL = 45                  -- sBadgeLevel[4] exactly: four badges owe nothing, zero owes four tiers
 local NUM_BADGES = 8
 local BADGE_TIER = { [0] = 25, 30, 35, 40, 45, 50, 55, 60 } -- sBadgeLevel, src/battle_script_commands.c
 local CASE_SUCCESS = 4
@@ -78,13 +96,22 @@ local BP_LEVEL = 44
 
 local FLAG_SYS_POKEMON_GET = 0x948
 local FLAG_SYS_GAME_CLEAR = 0x94C
-local FLAG_KANTO_CHAMPION = 0xA48          -- FLAG_KANTO_BASE + 0x08
-local FLAG_KANTO_BADGE_BASE = 0xA4B        -- FLAG_KANTO_BADGE(0), include/constants/region_flags.h
 local FLAG_BADGE01_GET = 0x94F
-local REGION_KANTO = 1
 
 local ARTISAN_CAVE = { 24, 100, 10, 16 }   -- MAP_ARTISAN_CAVE_1F, the tile inside its Frontier door
 local VIRIDIAN = { 39, 4, 11, 2 }          -- MAP_VIRIDIAN_CITY_POKEMON_CENTER_1F
+local CHERRYGROVE = { 77, 0, 7, 6 }        -- MAP_CHERRYGROVE_CITY_POKEMON_CENTER, MAPSEC_CHERRYGROVE_CITY
+
+-- Each campaign: the hub attendant's x on the crest, the region id the crossing writes, the base of
+-- its own badge bank (include/constants/region_flags.h) and its champion flag.
+local CAMPAIGNS = {
+  kanto = { tag = "kanto", name = "Kanto", id = 1, x = 11, badge0 = 0xA4B, champion = 0xA48,
+            home = VIRIDIAN, homeName = "Viridian City" },
+  johto = { tag = "johto", name = "Johto", id = 2, x = 16, badge0 = 0x63F8, champion = 0xA49,
+            home = CHERRYGROVE, homeName = "Cherrygrove City", mid = true },
+}
+local ORDER = { "kanto", "johto" }
+local CASE = os.getenv("PW_CASE_NAME") or "CatchOddsBadgeBankByMap"
 
 local RESULT_TEXT = { [0] = "broke free", [1] = "appeared to be caught", [2] = "Almost had it",
                       [3] = "so close", [4] = "Gotcha" }
@@ -139,13 +166,13 @@ end
 local function flagGet(id)
   return (F.r8(flagAddr(id)) & (1 << (id % 8))) ~= 0
 end
-local function badgeCounts()
-  local kanto, hoenn = 0, 0
+local function badgeCounts(badge0)
+  local own, hoenn = 0, 0
   for i = 0, NUM_BADGES - 1 do
-    if flagGet(FLAG_KANTO_BADGE_BASE + i) then kanto = kanto + 1 end
+    if flagGet(badge0 + i) then own = own + 1 end
     if flagGet(FLAG_BADGE01_GET + i) then hoenn = hoenn + 1 end
   end
-  return kanto, hoenn
+  return own, hoenn
 end
 local function giveMon(species, lv, moves)
   local b = { 0x23 }; le32(b, S.ScrCmd_createmon | 1)
@@ -290,7 +317,7 @@ end
 -- ---- one battle: throw until the quota is spent or the MAGIKARP is caught, then run -------------
 local function battle(o)
   local r = { throws = {}, crash = false, frozen = false, field = false, turns = 0 }
-  local b = { 0xB6 }; le16(b, SPECIES_MAGIKARP); b[#b + 1] = WILD_LEVEL; le16(b, 0); le16(b, 0)
+  local b = { 0xB6 }; le16(b, SPECIES_MAGIKARP); b[#b + 1] = o.level; le16(b, 0); le16(b, 0)
   b[#b + 1] = 0; le16(b, 0)
   b[#b + 1] = 0xB7; b[#b + 1] = 0x02
   runScript(b, false)
@@ -388,23 +415,26 @@ end
 
 -- ---- one row: a map, a badge count, and whether every throw caught it ----------------------------
 local function row(o)
+  local c = o.campaign
+  o.level = o.level or WILD_LEVEL
+  local throws = o.throws or THROWS
   F.L("== " .. o.tag)
   if not F.check(o.tag .. ": at " .. o.place, warpTo(o.at, o.tag), where()) then return end
   awaitControl(o.tag .. "_arrive")
-  F.check(o.tag .. ": the campaign is still Kanto on " .. o.place, campaign() == REGION_KANTO,
+  F.check(o.tag .. ": the campaign is still " .. c.name .. " on " .. o.place, campaign() == c.id,
     "currentRegion=" .. campaign())
-  local kanto, hoenn = badgeCounts()
-  F.check(string.format("%s: the campaign holds %d of its badges and Hoenn none", o.tag, o.kanto),
-    kanto == o.kanto and hoenn == 0, string.format("kanto=%d hoenn=%d", kanto, hoenn))
-  addItem(ITEM_NET_BALL, THROWS + 4)
+  local own, hoenn = badgeCounts(c.badge0)
+  F.check(string.format("%s: the campaign holds %d of its badges and Hoenn none", o.tag, o.badges),
+    own == o.badges and hoenn == 0, string.format("%s=%d hoenn=%d", c.tag, own, hoenn))
+  addItem(ITEM_NET_BALL, throws + 4)
   local have = ballCount(ITEM_NET_BALL)
 
   local agg = { caught = 0, throws = 0, crits = 0, bad = {}, scripted = {},
                 hist = { [0] = 0, 0, 0, 0, 0 } }
   local odds, level, guard = nil, nil, 0
-  while agg.throws < THROWS and guard < THROWS + 6 do
+  while agg.throws < throws and guard < throws + 6 do
     guard = guard + 1
-    local r = battle({ tag = o.tag, throws = THROWS - agg.throws })
+    local r = battle({ tag = o.tag, throws = throws - agg.throws, level = o.level })
     if r.crash or r.frozen or not r.field then
       F.check(o.tag .. ": no crash or freeze, back on the field", false,
         string.format("crash=%s frozen=%s field=%s", tostring(r.crash), tostring(r.frozen), tostring(r.field)))
@@ -433,15 +463,15 @@ local function row(o)
   end
 
   local plain = odds or 1
-  local malused = afterMalus(plain, level or WILD_LEVEL, o.kanto)
+  local malused = afterMalus(plain, level or o.level, o.badges)
   F.L(string.format("  %s: Lv.%s MAGIKARP, NET BALL odds=%d, %d throws, %d caught, hist %d/%d/%d/%d, "
     .. "crits=%d; %d badges predicts %d odds and %.4f a throw, a Hoenn-bank zero predicts %d and %.4f",
     o.tag, tostring(level), plain, agg.throws, agg.caught,
     agg.hist[0], agg.hist[1], agg.hist[2], agg.hist[3], agg.crits,
-    o.kanto, malused, catchChance(malused), afterMalus(plain, level or WILD_LEVEL, 0),
-    catchChance(afterMalus(plain, level or WILD_LEVEL, 0))))
+    o.badges, malused, catchChance(malused), afterMalus(plain, level or o.level, 0),
+    catchChance(afterMalus(plain, level or o.level, 0))))
 
-  F.check(o.tag .. ": every throw reached its animation", #agg.bad == 0 and agg.throws == THROWS,
+  F.check(o.tag .. ": every throw reached its animation", #agg.bad == 0 and agg.throws == throws,
     table.concat(agg.bad, "; ") .. " throws=" .. agg.throws)
   F.check(o.tag .. ": one NET BALL left the Bag per throw",
     have - ballCount(ITEM_NET_BALL) == agg.throws,
@@ -450,14 +480,14 @@ local function row(o)
     F.check(string.format("%s: %d odds is over 254, so the badges held predict every throw catches",
       o.tag, plain), catchChance(malused) == 1, string.format("odds=%d malused=%d", plain, malused))
     F.check(string.format("%s: every throw caught it on %s", o.tag, o.place),
-      agg.caught == agg.throws and agg.throws == THROWS,
+      agg.caught == agg.throws and agg.throws == throws,
       string.format("%d of %d caught, hist %d/%d/%d/%d", agg.caught, agg.throws,
         agg.hist[0], agg.hist[1], agg.hist[2], agg.hist[3]))
   else
     F.check(string.format("%s: with no badges the malus is owed, so a throw is not a certainty",
       o.tag), catchChance(malused) < 1, string.format("odds=%d malused=%d", plain, malused))
     F.check(string.format("%s: the malus is visible here -- not every throw caught it", o.tag),
-      agg.caught < agg.throws and agg.throws == THROWS,
+      agg.caught < agg.throws and agg.throws == throws,
       string.format("%d of %d caught, hist %d/%d/%d/%d", agg.caught, agg.throws,
         agg.hist[0], agg.hist[1], agg.hist[2], agg.hist[3]))
   end
@@ -472,18 +502,14 @@ end
 
 -- --------------------------------------------------------------------- run
 
-F.run(function()
-  if not F.check("boots to the hub", F.boot(HUB)) then F.finish(); return end
-  findOpcodes()
-  F.w8(F.sb2() + S.SaveBlock2.introDoneBits, 7)
-  fastBattles()
-  setFlag(FLAG_SYS_POKEMON_GET)
-  awaitControl("setup")
-
-  -- Cross into Kanto through the hub attendant with real input: that is what sets the campaign.
-  if not F.check("on the hub crest", warpTo({ HUB, 0, 16, 4 }, "crest")) then F.finish(); return end
+-- One campaign: cross into it from the hub, then throw its rows. Returns false if the crossing
+-- itself did not happen, which is a failure of the lead-in rather than of a reading.
+local function playCampaign(C)
+  -- Cross into the campaign's region through its hub attendant with real input: that is what sets
+  -- the campaign.
+  if not F.check("on the hub crest", warpTo({ HUB, 0, 16, 4 }, "crest")) then return false end
   awaitControl("crest")
-  if not F.check("walked to the Kanto attendant", F.leg(11, 3)) then F.finish(); return end
+  if not F.check("walked to the " .. C.name .. " attendant", F.leg(C.x, 3)) then return false end
   F.face("Up")
   F.press("A", 2)
   local asked = false
@@ -494,10 +520,10 @@ F.run(function()
   end
   F.check("the attendant asked to board", asked)
   for _ = 1, 600 do if F.grp() ~= HUB then break end; F.idle(5) end
-  if not F.check("the attendant sent the player into Kanto", F.grp() ~= HUB, where()) then F.finish(); return end
+  if not F.check("the attendant sent the player into " .. C.name, F.grp() ~= HUB, where()) then return false end
   awaitControl("arrive", 6000)
-  if not F.check("the crossing set the campaign to Kanto", campaign() == REGION_KANTO,
-      "currentRegion=" .. campaign()) then F.finish(); return end
+  if not F.check("the crossing set the campaign to " .. C.name, campaign() == C.id,
+      "currentRegion=" .. campaign()) then return false end
 
   -- The hub gate boxes the whole party on a region switch, so the party is built after the
   -- crossing, not before. It is filled right up so that every catch in every row takes the same
@@ -507,23 +533,61 @@ F.run(function()
   F.check("a full party to battle with", F.r8(S.gPartiesCount) == PARTY_SIZE,
     "n=" .. F.r8(S.gPartiesCount))
 
-  -- All eight Kanto badges, and none of Hoenn's: each region keeps its own bank.
-  for i = 0, NUM_BADGES - 1 do setFlag(FLAG_KANTO_BADGE_BASE + i) end
-  setFlag(FLAG_KANTO_CHAMPION)
+  -- All eight of the campaign's badges, and none of Hoenn's: each region keeps its own bank.
+  local function setBadges(n)
+    for i = 0, NUM_BADGES - 1 do
+      if i < n then setFlag(C.badge0 + i) else clearFlag(C.badge0 + i) end
+    end
+    awaitControl("badges")
+  end
+  setBadges(NUM_BADGES)
+  setFlag(C.champion)
   setFlag(FLAG_SYS_GAME_CLEAR)
   awaitControl("flags")
 
-  row({ tag = "viridian", place = "Viridian City", at = VIRIDIAN, kanto = NUM_BADGES,
+  row({ campaign = C, tag = "home", place = C.homeName, at = C.home, badges = NUM_BADGES,
         everyThrowCatches = true })
-  row({ tag = "artisan", place = "Artisan Cave", at = ARTISAN_CAVE, kanto = NUM_BADGES,
-        everyThrowCatches = true })
+  row({ campaign = C, tag = "artisan", place = "Artisan Cave", at = ARTISAN_CAVE,
+        badges = NUM_BADGES, everyThrowCatches = true })
 
   -- The malus control. Nothing about the map changes; the campaign simply has no badges now, so
   -- every reading of the rules owes the malus and the row must show it.
-  for i = 0, NUM_BADGES - 1 do clearFlag(FLAG_KANTO_BADGE_BASE + i) end
-  awaitControl("unbadge")
-  row({ tag = "nobadge", place = "Viridian City", at = VIRIDIAN, kanto = 0,
+  setBadges(0)
+  row({ campaign = C, tag = "nobadge", place = C.homeName, at = C.home, badges = 0,
         everyThrowCatches = false })
+
+  -- The mid-campaign reading, Johto only: four badges owe no malus at Lv. 40, the Hoenn bank's
+  -- zero owes three tiers. Both rows stand on the same region-agnostic map, so only the badge
+  -- count the engine asks for can tell them apart.
+  if C.mid then
+    setBadges(4)
+    row({ campaign = C, tag = "mid_artisan", place = "Artisan Cave", at = ARTISAN_CAVE,
+          badges = 4, level = MID_WILD_LEVEL, everyThrowCatches = true })
+    setBadges(0)
+    row({ campaign = C, tag = "mid_nobadge", place = "Artisan Cave", at = ARTISAN_CAVE,
+          badges = 0, level = MID_WILD_LEVEL, everyThrowCatches = false, throws = MID_THROWS })
+  end
+  return true
+end
+
+F.run(function()
+  if not F.check("boots to the hub", F.boot(HUB)) then F.finish(); return end
+  findOpcodes()
+  F.w8(F.sb2() + S.SaveBlock2.introDoneBits, 7)
+  fastBattles()
+  setFlag(FLAG_SYS_POKEMON_GET)
+  awaitControl("setup")
+
+  -- CatchOddsBadgeBankByMapKanto / ...Johto narrow a manual run to one arm; any other name, the
+  -- sweep's included, plays both in one boot.
+  local only = CASE:match("^CatchOddsBadgeBankByMap(%u%l+)$")
+  only = only and only:lower()
+  if only and not CAMPAIGNS[only] then only = nil end
+  for _, k in ipairs(ORDER) do
+    if not only or only == k then
+      if not playCampaign(CAMPAIGNS[k]) then F.finish(); return end
+    end
+  end
 
   F.check("no crash screen", not F.crashScreen())
   F.L("frames " .. emu.framecount())

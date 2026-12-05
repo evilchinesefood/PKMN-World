@@ -278,8 +278,9 @@ is clean; keep it that way.
 | [`FrontierWhiteoutAdvice.lua`](#frontierwhiteoutadvicelua) | fresh new game | A whiteout whose respawn is the Battle Frontier Pokemon Center gives the campaign's own advice: the Kanto and Johto campaigns are crossed into through the hub attendant with real input, and the beginner POTIONS page must not appear once that campaign's own first gym is beaten. |
 | [`FrontierBrainSymbolAward.lua`](#frontierbrainsymbolawardlua) | fresh new game | Frontier Brains fought and beaten for the first time outside the Battle Pike: the Battle Dome's Tucker in the final of a real Lv. 50 tourney and the Battle Palace's Spenser in battle 7, their symbols, the Brain's Battle Point bonus, and the Ranking Hall and Frontier Pass read afterwards on that real streak. |
 | [`FrontierHofPcRegion.lua`](#frontierhofpcregionlua) | fresh new game | The Hall of Fame PC at the Battle Frontier opens the campaign's own Hall of Fame: a Kanto champion crossed in through the hub gets FireRed's viewer there, as at the Viridian City PC, and Johto and Hoenn get Emerald's. |
-| [`HofPcTopBarPalette.lua`](#hofpctopbarpalettelua) | fresh new game | The Hall of Fame PC's top bar is painted by the viewer that drew it, not by the map: a Kanto champion opens the same FireRed viewer at the Battle Frontier PC and at Viridian City's, and the bar's palette slot must hold the same sixteen colours both times. |
-| [`CatchOddsBadgeBankByMap.lua`](#catchoddsbadgebankbymaplua) | fresh new game | A Ball's odds are measured against the campaign's badges, not the map's: a Kanto champion throws NET BALLS worth a certain catch at a wild MAGIKARP in Viridian City and in Artisan Cave, whose map section is region-agnostic, and a zero-badge row proves the missing-badge malus is visible to the suite at all. |
+| [`HofPcTopBarPalette.lua`](#hofpctopbarpalettelua) | fresh new game | The Hall of Fame PC's top bar is painted by the viewer that drew it, not by the map: a Kanto champion opens the same FireRed viewer at the Battle Frontier PC and at Viridian City's, and a Johto champion the same Emerald viewer at the Frontier and at Cherrygrove City's, and the bar's palette slot must hold the same sixteen colours both times. One run plays both arms; `HofPcTopBarPaletteKanto` and `HofPcTopBarPaletteJohto` narrow a manual run to one. |
+| [`CatchOddsBadgeBankByMap.lua`](#catchoddsbadgebankbymaplua) | fresh new game | A Ball's odds are measured against the campaign's badges, not the map's: a Kanto or Johto champion throws NET BALLS worth a certain catch at a wild MAGIKARP in their own first Pokemon Center's town and in Artisan Cave, whose map section is region-agnostic, a zero-badge row proves the missing-badge malus is visible to the suite at all, and the Johto arm adds a four-badge mid-campaign pair in Artisan Cave that tells the campaign's own count from a zero. One run plays both arms; `CatchOddsBadgeBankByMapKanto` and `CatchOddsBadgeBankByMapJohto` narrow a manual run to one. |
+| [`JohtoFrontierPassCardAndHatch.lua`](#johtofrontierpasscardandhatchlua) | fresh new game | A Johto champion with no Hoenn clear rides the hub's Frontier attendant, walks out of the reception gate on to Battle Frontier Outside West, and reads the screens nobody had read there: the ESCAPE ROPE's refusal advice, and the Trainer Card behind the FRONTIER PASS, which must open on the same Johto badge page it opens on in Johto. Then an Egg hatched in Artisan Cave, and another on a late Johto map, for the met location each one records. |
 | [`FrontierEscapeAttempts.lua`](#frontierescapeattemptslua) | fresh new game | Nothing walks out of a Battle Frontier challenge by the back door: the Escape Rope, Teleport and the HUB PASS tried with real input in the Battle Dome lobby and inside a real Lv. 50 Battle Pyramid challenge, and a Dome challenge lost for real, which ends in the lobby and not at the Pokemon Center. |
 | [`EarlyLeagueGates.lua`](#earlyleaguegateslua) | fresh new game | A player handed a flier and HM moves but no badges is driven at all three league frontiers, over all three fly maps and up to the hub's Sky Charm counter: every gate refuses in-world, the fly maps list only visited towns of their own region, and the charm follows the Fly badge. |
 | [`ElevatorRidesStress.lua`](#elevatorridesstresslua) | fresh new game | The Celadon, Rocket Hideout and Lilycove elevators to every floor, the current floor, EXIT and B, seeded mashes, the Lift Key refusal, walking out onto each floor's door with the follower, and a soft reset mid-ride after a save inside the Celadon car. |
@@ -8565,14 +8566,28 @@ the PC, the cursor down to HALL OF FAME, A again): once at the Battle Frontier P
 and once at Viridian City's. Both must report `CB2_InitHofPC`, and the sixteen colours of the bar's
 palette slot, read from `gPlttBufferUnfaded` so a fade in flight cannot change the answer, must
 match. The map underfoot is the only thing that differs between the two reads. A Johto or Hoenn
-campaign agrees either way, since it uses Emerald's viewer at home and at the Frontier alike, so
-there is no case for them.
+campaign uses Emerald's viewer at home and at the Frontier alike, which is the other branch of the
+same two-way choice.
+
+Stress pass 17 added that Johto arm, case `HofPcTopBarPaletteJohto`. Pass 16 had dropped it because
+New Bark Town has no Pokemon Center to compare the Frontier's PC against; Cherrygrove City's is the
+first one a Johto player ever uses, and both stops must report `CB2_DoHallOfFamePC` with the same
+sixteen bar colours. The arm is not a formality: nothing else in the battery has ever opened the
+Hall of Fame PC on a Johto campaign at the Frontier, and if the bar were ever rekeyed on the map
+again it is the arm that would stay green while Kanto's went red, or the other way round.
+The sweep's case, `HofPcTopBarPalette`, plays both arms in one boot, which is why each arm gives
+itself a Pokemon before crossing; a case name of `HofPcTopBarPaletteKanto` or
+`HofPcTopBarPaletteJohto` narrows a manual run to one arm. One row per suite is the inventory's
+rule, which `TestCaseInventory.py` enforces.
 
 A fresh save has no record, so the viewer reports its own "data is corrupted" page. That is the
 harness, not a defect: the bar is drawn before the viewer reads the record.
 
 Measured **29/30 against the unfixed ROM** (colour 15, the bar's own fill, is `2E20` at the
-Frontier and `71C2` at Viridian) and **30/30 with the fix**. About 4 seconds, 9,183 frames.
+Frontier and `71C2` at Viridian) and **30/30 with the fix**. With pass 17's arms,
+`HofPcTopBarPaletteKanto` is **31/31** in 9,183 frames and `HofPcTopBarPaletteJohto` **31/31** in
+9,115 frames, about 6 seconds each, and the sweep's own case, both arms in one boot, is **59/59** in
+11,433 frames.
 
 ### `CatchOddsBadgeBankByMap.lua`
 
@@ -8606,12 +8621,84 @@ every catch takes the same sent-to-the-BOX path, and the wild Pokemon's moves be
 first turn so its HP never moves. Critical capture cannot touch the first two rows, since over 254
 odds the capture is finalized before the shake loop is reached.
 
+Stress pass 17 split the suite into two arms and added Johto's, the other campaign that reads as
+Hoenn at the Frontier and that nothing had ever thrown a Ball on. `CatchOddsBadgeBankByMapJohto`
+crosses the Johto gate instead, keeps its badges in the Johto bank, and uses Cherrygrove City, the
+first Pokemon Center a Johto player sees, as its home row. It also adds the mid-campaign pair the
+full-badge rows cannot see: **mid_artisan** gives the player FOUR Johto badges and a Lv. 45
+MAGIKARP in Artisan Cave, which `sBadgeLevel[4] = 45` leaves entirely unmalused, so every throw must
+catch, while the Hoenn bank's zero owes four tiers and drops 297 odds to 120. **mid_nobadge** is the
+same map and level with the Johto badges cleared and must not catch every throw. That pair tells the
+campaign's own count from a zero rather than merely "some badges" from "none", and it throws
+eighteen Balls rather than ten because a half-and-half row is the closest call in the suite; ten
+would run all-caught about once in a thousand, eighteen about once in three hundred thousand.
+`PW_CO_MID_THROWS` sets that row's count.
+
 `PW_CO_THROWS` sets the throws per row (default 10, already one chance in ten million of a malused
-row catching them all).
+row catching them all). The sweep's case, `CatchOddsBadgeBankByMap`, plays both arms in one boot,
+crossing back through the hub crest between them; `CatchOddsBadgeBankByMapKanto` or
+`CatchOddsBadgeBankByMapJohto` narrows a manual run to one arm. Crossing in that order leaves the
+Kanto bank cleared by Kanto's own zero-badge row, so the Johto arm's mid-campaign pair is read
+against a Kanto count of zero as well as Hoenn's.
 
 Measured **34/35 against the unfixed ROM** (Viridian City 10 of 10 caught, Artisan Cave 3 of 10,
 the zero-badge control 1 of 10) and **35/35 with the fix** (Artisan Cave 10 of 10, the control 2 of
-10). About 20 seconds, 50,654 frames.
+10). About 20 seconds, 50,654 frames. Run alone the Kanto arm is **35/35** in 50,780 frames and the
+Johto arm **53/53** in 91,533 frames, about 50 seconds: Cherrygrove City 10 of 10, Artisan Cave 10
+of 10, the zero-badge control 4 of 10, mid_artisan 10 of 10 and mid_nobadge 11 of 18. The sweep's
+own case, both arms in one boot, is **86/86** in 135,974 frames, about 5 minutes.
+
+### `JohtoFrontierPassCardAndHatch.lua`
+
+Stress pass 17, lane `johtohub`. Pass 16 closed its list of `GetCurrentRegion()` callers with a
+Kanto player; this case is the Johto one, and it starts from a configuration none of the earlier
+Frontier suites were ever in. The hub's Frontier attendant asks
+`RegionHub_ScrIsAnyRegionChampion`, `IsNRegionChampion(1)`, so one league is enough, but every pass
+15 and 16 suite that reached the Frontier set `FLAG_HOENN_CHAMPION` to get past it. This case leaves
+that flag clear and proves it stays clear, so the Johto clear alone opens the gate and nothing
+downstream can be reading Hoenn's.
+
+Three readings on those maps had been played by nobody. **The Trainer Card**: the first Frontier
+visit hands over the FRONTIER PASS, and the Start menu's TRAINER icon then opens the pass rather
+than the card (`src/unbound_start_menu.c`, as in vanilla Emerald), which is why
+`HubCampaignRegionText` skips the card at the Frontier. The card is still reachable, behind the
+pass's own CARD area, and it opens on `CardPageForRegion(GetActiveRegion())`
+(`src/trainer_card.c`). The case reads the card in Cherrygrove City first, as the control, then
+drives the pass's cursor to CARD and compares the badge cells the two draw. The pass's cursor is a
+free sprite, not a row list: `Task_HandleFrontierPassInput` moves it two pixels per held frame and
+only reads A on a frame the D-pad did not move it, and on a Frontier map it starts at (176, 48) in
+the MAP area, so 28 held frames of Down put it in the middle of CARD. **A key item refused**: the
+ESCAPE ROPE on SELECT reaches `GetCannotUseItemAdviceText` down a different gate from the rod pass
+16 played, and must give ELM's line on Frontier ground. **An Egg hatched off every region**:
+`AddHatchedMonToParty` rebuilds the hatchling with `CreateMonWithIVs`, which stamps the met location
+from the map underfoot.
+
+The player also WALKS out of the reception gate's north door on to Battle Frontier Outside West
+before reading anything, swinging round column 3 past the tile Scott stands on, so the readouts are
+taken on outdoor Frontier ground and not only in the gate the attendant drops the player in. The
+door tile is the warp back inside, so the case steps three tiles clear of it first; `ensureFree`
+alone would step off the tile and back on to it and land the run back in the gate.
+
+The met location is read out of the Pokemon rather than off the screen: the four 12-byte substructs
+start at +32, are XORed with `personality ^ otId` and ordered by `personality % 24`, and
+`metLocation` is byte 1 of substruct 3. A hatchling's met level is 0, and the case requires that
+before it trusts the met location, which is the control that the decode landed on the met bytes and
+not on plausible garbage. `GetMonData` decrypts a box in place for the length of the call, so the
+read is resampled until the met level reads 0.
+
+Artisan Cave is section 198 and records 198. The Ice Path is section **254**, and records **192**,
+`MAPSEC_SPECIAL_AREA`. That is not a defect in this suite's reading but a documented cost: map
+sections run past 255 in the three-region merge, a met location is a raw `u8` in `BoxPokemon` and
+0xFD upwards are the special encounters, so `CreateBoxMon` stores `MAPSEC_SPECIAL_AREA` for any
+section it cannot hold (`include/gametypes.h`, `src/pokemon.c:1012`). Thirteen late Johto sections
+are over that line (Route 46, Ice Path, Dragon's Den, Dark Cave, SS Aqua, Safari Zone Gate, Mt.
+Silver, Routes 26 to 28, Tohjo Falls, Johto Victory Road, Johto Indigo Plateau), so a Pokemon met in
+any of them says SPECIAL AREA on its summary. The row pins that where it can be seen: if the field
+is ever widened or the sections renumbered, this is the check that will ask to be rewritten.
+Refs #1120, which records the thirteen and the runtime proof; no fix is proposed there, because
+every one of them reaches data already written into saves.
+
+Found no defect: **62/62** in 12,798 frames, about 26 seconds.
 
 ### `FrontierEscapeAttempts.lua`
 

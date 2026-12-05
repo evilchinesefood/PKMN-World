@@ -153,6 +153,9 @@ WANT = [
     # SpecialChecklistPaging.lua reads the Special Pokemon checklist's selected row.
     "sSpecialPokemonMenu", "Task_HandlePokedexInput", "HandleCollectionInput",
     "gStringVar4", "gBagPosition", "gSpecialVar_ItemId",
+    # PyramidBagRefusalAdvice.lua drives the Battle Pyramid bag from the Start menu and needs its
+    # own main callback to know the bag is up (the field callback is gone while it runs).
+    "CB2_PyramidBag",
     # JohtoTradeOddEgg.lua: the Easy Chat screen the Route 34 Odd Egg question opens, and its
     # struct (currentPhrase at 0x3C) where the word picker leaves the chosen words.
     "CB2_EasyChatScreen", "sEasyChatScreen",

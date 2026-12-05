@@ -290,6 +290,7 @@ is clean; keep it that way.
 | [`SecretBaseDeskLoad.lua`](#secretbasedeskloadlua) | fresh new game | Each of the nine desks loaded with a doll, a cushion and a second doll (plants and the small desks refused), then put away with them on it: the list, doll objects, flags, tiles and PC counts after, with saves and resets. |
 | [`SecretBaseFullMove.lua`](#secretbasefullmovelua) | fresh new game | Filling the red cave base to sixteen decorations (the seventeenth refused), then as May moving the base with Secret Power: the old base emptied, the new base clean, every decoration still owned, and a NO to moving back. |
 | [`NamingKeyboardStress.lua`](#namingkeyboardstresslua) | fresh new game | The naming keyboard for the player name, a box name and a Name Rater nickname: Select cycling every page, the automatic case flip, full names then B and Start, Back at 0 letters, all-space names and a seeded mash, each checked in save data and on screen. |
+| [`PyramidBagRefusalAdvice.lua`](#pyramidbagrefusaladvicelua) | fresh new game | The Battle Pyramid bag's "time and place" refusal gives the campaign's mentor, not DAD's, for a Kanto or Johto player. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -7406,3 +7407,27 @@ leaves "PArtybo", saved and shown in the box title. Nickname (Slateport Name Rat
 the player's own): twelve spaces keep the name ("no different"); a name built across every page,
 "Zigzagoon20X", B, Start leaves "Zigzagoon20" with a valid checksum, and the rater repeats it.
 Measured **47/47** on `ee860dcc43`; no defect found.
+
+### `PyramidBagRefusalAdvice.lua`
+
+Stress pass 16, lane `frontier`. Each region keeps its source game's "there's a time and place for
+everything" line: FireRed's OAK, pokemonHnS's ELM, Emerald's DAD. Pass 15 routed the field refusal
+through the campaign region for #1088 and left the Battle Pyramid, where `DisplayCannotUseItemMessage`
+(`src/item_use.c`) threw the chosen line away and handed the Pyramid bag's own message window
+`gText_DadsAdvice` outright; `battle_pyramid_bag.c`'s Key Item / Ball / TM / Mail refusal was
+hardcoded the same way. The Pyramid is a Hoenn map, so `GetCurrentRegion()` reads HOENN there, but
+the campaign (`GetActiveRegion()`, the persisted `SaveBlock2.currentRegion`) is whatever hub gate the
+player last crossed, and the hub's Frontier attendant does not change it. The suite crosses into the
+region through its hub attendant with real input (talk, YES), which is what sets the campaign; takes
+the real Lv. 50 Pyramid challenge at the lobby attendant with real input; picks up a DIRE HIT through
+the game's own `additem`, which `AddBagItem` routes into the Pyramid bag exactly as a floor item ball
+does (DIRE HIT is on the Pyramid's own pickup table); then opens Start > BAG and chooses USE on it.
+DIRE HIT's field use is `ItemUseOutOfBattle_CannotUse`, so that is the refusal. **Oracle:**
+`gStringVar4` while the box is up — `DisplayMessageAndContinueTask` expands whatever string it is
+handed into that buffer, so it is exactly what the player reads. **★ The crossing boxes the party**
+(`DepositPartyToPC`), so the challenge party has to be built on the far side; a party built in the
+hub first leaves the lobby attendant answering "You seem to not have the three POKéMON qualified".
+`PyramidBagRefusalAdvice` runs the Kanto campaign, `PyramidBagRefusalAdviceJohto` the Johto one
+(~15,700 frames each). **Discrimination:** unfixed **24/25** in both cases, the one failure printing
+`DAD's advice... TOSH, there's a time and place for everything!` under `campaign=1` / `campaign=2`;
+fixed 25/25.

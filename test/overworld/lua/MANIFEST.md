@@ -7422,3 +7422,18 @@ item the way the Bag does, no message in the chain says ITEMFINDER, control retu
 stays walkable. **Discrimination:** unfixed 13/19 (the aide's lecture, the shaking message and the
 responding message all read ITEMFINDER while the same scene's obtain message read Dowsing Machine),
 fixed 19/19.
+
+### `MartNpcItemNamesMatchTheBag.lua`
+
+Stress pass 16, lane `itemfinder`: the shoppers in the marts must call the items on the shelf what
+the Bag calls them. The expansion modernised several item names that the hand-written chatter still
+spells the Gen III way: the Bag sells "X Defense", "X Sp. Atk" and "Paralyze Heal" while the
+shoppers asked for X DEFEND, X SPECIAL and PARLYZ HEAL. The same lines name ANTIDOTE, ESCAPE ROPE
+and X ATTACK correctly, so the odd ones out are stale, not a style. Four shoppers are warped to and
+talked to with real input, two in Hoenn and two in Kanto: Mauville Mart's expert, Verdanturf Mart's
+boy, Lavender Mart's shopper and Rustboro Mart's Pokefan. The Pokefan wanders a tile up and down,
+so the suite waits for her to stand on her own tile before turning toward her (`F.face` holds the
+key long enough to step onto an empty tile, which would leave the player facing the shelf behind
+her). **Oracle:** each line, read out of `gStringVar4`, names the item the way `src/data/items.h`
+names it, and none of the four says X DEFEND, X SPECIAL or PARLYZ. **Discrimination:** unfixed
+17/27, fixed 27/27.

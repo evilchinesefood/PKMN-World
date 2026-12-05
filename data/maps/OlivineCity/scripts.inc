@@ -236,7 +236,16 @@ OlivineCity_EventScript_EonTicketWoman::
 	faceplayer
 	checkitem ITEM_AURORA_TICKET
 	goto_if_eq VAR_RESULT, TRUE, OlivineCity_EventScript_EonTicketWomanAfter
-	goto_if_set FLAG_IS_KANTO_CHAMPION, OlivineCity_EventScript_EonTicketWomanChamp
+	@ #206: FLAG_SYS_GAME_CLEAR, the any-region first Hall of Fame. She used to read the HnS
+	@ FLAG_IS_KANTO_CHAMPION, which in HnS means "beat the Kanto league" - the end of that game -
+	@ but here is set by one line in JohtoPokemonLeague_HallOfFame, on a SECOND Johto clear. The
+	@ real KANTO title is FLAG_KANTO_CHAMPION and never touched it, so the one champion her line
+	@ names walked away with "My name is MARY!", while a player who beat LANCE twice and has never
+	@ seen KANTO got the ticket. The AURORA TICKET is not region story: it is the only in-game
+	@ source of the BIRTH ISLAND trip, which the LILYCOVE, VERMILION and OLIVINE counters all
+	@ serve, so it opens at the player's first Hall of Fame whichever league that was, like DAISY's
+	@ grooming and the other cross-region conveniences the #206 split put back on this flag.
+	goto_if_set FLAG_SYS_GAME_CLEAR, OlivineCity_EventScript_EonTicketWomanChamp
 	msgbox OlivineCity_Text_EonTicketWoman1, MSGBOX_DEFAULT
 	closemessage
 	release

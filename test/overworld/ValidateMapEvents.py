@@ -271,6 +271,8 @@ SHARED_STATE_OK = {
     "FLAG_FOUGHT_ARTICUNO": "Johto's Hall of Fame respawns Kanto's birds",
     "FLAG_HIDE_MEWTWO": "Johto's Hall of Fame respawns Mewtwo",
     "FLAG_FOUGHT_MEWTWO": "Johto's Hall of Fame respawns Mewtwo",
+    "FLAG_HIDE_ROUTE_12_SNORLAX": "#1100: Johto's Hall of Fame respawns Kanto's two Snorlax",
+    "FLAG_HIDE_ROUTE_16_SNORLAX": "#1100: Johto's Hall of Fame respawns Kanto's two Snorlax",
     "FLAG_HIDE_ROUTE25_SUICUNE": "#102: Johto's post-game Suicune stands on Kanto's Route 25",
     "FLAG_FOUGHT_SUICUNE": "#102: Johto's post-game Suicune stands on Kanto's Route 25",
     "FLAG_CAUGHT_CELEBI": "#750: Kanto's Viridian Forest only reads it, to unlock the Spiky-eared Pichu chase",

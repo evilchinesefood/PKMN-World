@@ -309,6 +309,14 @@ is clean; keep it that way.
 | [`FrontierFlightBadgeRegion.lua`](#frontierflightbadgeregionlua) | fresh new game | The badge that unlocks flight on a Battle Frontier map must be the campaign's, not Hoenn's: a Kanto, Johto or Hoenn player with that region's Fly badge flies with the SKY CHARM at home and must fly outside the Frontier gate too. |
 | [`EvolutionStonePathsStress.lua`](#evolutionstonepathsstresslua) | fresh new game | Evolution stones down their awkward paths: a fainted mon, a wrong species, the last stone in the pocket, nicknames kept across the scene, the Pokedex flags in two regions, a cancelled evolution retried next level, the party screen and summary after, and a soft reset inside a Bag-started scene. |
 | [`EvolutionHoldItemGates.lua`](#evolutionholditemgateslua) | fresh new game | The held-item gates on evolution: Everstone against a level-up and against a stone, the Linking Cord on the three trade evolutions and on a species that has none, Kadabra through an Everstone, friendship below and at the bar, and a Nincada holding an item when Shedinja arrives. |
+| [`ChampionTicketGate.lua`](#championticketgatelua) | fresh new game | Olivine's ticket woman played by a real KANTO LEAGUE CHAMPION: the title earned in the Kanto Hall of Fame itself, then the AURORA TICKET and the Birth Island ship flag handed over on one A press, once. |
+| [`JohtoHofSnorlaxRespawn.lua`](#johtohofsnorlaxrespawnlua) | fresh new game | A Route 12 SNORLAX knocked out for good, then the Johto league cleared twice: the first title restores nothing, the second puts both Kanto SNORLAX back and the encounter plays again. |
+| [`HarborTicketLadder.lua`](#harborticketladderlua) | fresh new game | The World Transit Harbor Master's four tickets drawn one Hall of Fame at a time, out of order, repeated, and against a Key Items pocket packed to its cap. |
+| [`MtSilverRedRetry.lua`](#mtsilverredretrylua) | fresh new game | The SILVER gate before and after the Johto title, the ROUTE 28 door, RED lost to with a Magikarp and then beaten, and the rematch that must not play a second Hall of Fame. |
+| [`KantoLeagueRoomDoors.lua`](#kantoleagueroomdoorslua) | fresh new game | Each Kanto ELITE FOUR room entered at its own rung, its entry sealed and its north door shut, then the fight thrown: the whiteout must put the ladder back to the bottom. |
+| [`KantoLeagueRoomDoorsLadder1.lua`](#kantoleagueroomdoorslua) | fresh new game | LORELEI and BRUNO beaten for real and both doors walked through. |
+| [`KantoLeagueRoomDoorsLadder2.lua`](#kantoleagueroomdoorslua) | fresh new game | AGATHA and LANCE beaten for real, including LANCE's long room, whose sealed entry is the only one that was walkable to begin with. |
+| [`KantoLeagueRoomDoorsCrown.lua`](#kantoleagueroomdoorslua) | fresh new game | The CHAMPION's room starting its own fight, the Hall of Fame, Continue, and a champion's rematch whiteout that must cost the ladder and nothing else. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -7796,3 +7804,83 @@ the Storm Badge (`sFieldMoveBadges[REGION_JOHTO][FIELD_MOVE_FLY]` is 4, and Fly 
 badge speech in the game names its own move. Two party-menu screenshots bracket the badge and show
 the FLY action appearing. **Discrimination:** unfixed 21/22 (the speech promises only the L60
 obedience cap), fixed 22/22.
+
+### `ChampionTicketGate.lua`
+
+Stress pass 16, lane `endgame2`. OLIVINE's ticket woman is the only in-game source of the AURORA
+TICKET, and with it the BIRTH ISLAND / DEOXYS trip that the LILYCOVE, VERMILION and OLIVINE
+counters all serve. Her gate is a title flag, so the suite earns a title rather than writing one:
+it warps into the KANTO Hall of Fame, lets the room's own ON_FRAME ceremony run (that is what calls
+`EventScript_SetDefeatedEliteFourFlagsVars`), mashes a seeded button stream through the induction
+to the title screen, Continues the file into PALLET TOWN, and only then crosses to OLIVINE and
+talks to her with a real A press. Before the induction she must refuse; after it she must hand over
+exactly one ticket plus `FLAG_ENABLE_SHIP_BIRTH_ISLAND`, and a second talk must add nothing.
+`PW_CTG_SEED=<n>` reseeds the mash.
+
+Discriminates: on `bb98186946` (issue #1098) **19/22**, the three champion-branch rows red, because
+the gate read the HnS `FLAG_IS_KANTO_CHAMPION`, which only a second JOHTO clear sets. **22/22**
+with the gate on `FLAG_SYS_GAME_CLEAR`.
+
+### `JohtoHofSnorlaxRespawn.lua`
+
+Stress pass 16, lane `endgame2`. KANTO's two SNORLAX (ROUTE 12 and ROUTE 16) are the only ones in
+the game: no wild table lists the species and there is no MUNCHLAX, and each route sets its hide
+flag *before* the battle, so a catch, a faint and a flight all use the encounter up. The suite
+plays that: POKe FLUTE in the bag, a real A press and YES on the ROUTE 12 SNORLAX, the wild battle
+won, the route confirmed empty across a re-entry, then JOHTO's league cleared twice through the
+Hall of Fame's own ON_FRAME ceremony. The first clear must restore nothing (that branch has no
+respawn list); the second must clear both hide flags, put SNORLAX back on (14,70) and let the
+encounter run again. `PW_SNORLAX_SEED=<n>` reseeds the induction mash.
+
+Discriminates: on `bb98186946` (issue #1100) **23/25**, the two ROUTE 12 rows red, because the
+rematch branch cleared HnS's `FLAG_HIDE_VERMILION_SNORLAX`, a flag with no object and no reader.
+**27/27** with `JohtoHoF_RespawnSnorlax`.
+
+### `HarborTicketLadder.lua`
+
+Stress pass 16, lane `endgame2`. The WORLD TRANSIT Harbor Master hands out the EON TICKET, the
+MYSTIC TICKET and the OLD SEA MAP one Hall of Fame at a time, and each ticket is the only in-game
+source of its island. The suite walks up to him with no title at all, then after HOENN's induction,
+then after JOHTO's with `VAR_LEAGUE_STATE` set to its cleared value, then after KANTO's, talking to
+him twice at every rung: each ticket must arrive exactly once, with its ship flag, and the rungs
+above it must stay shut. One rung is played with the Key Items pocket packed to its cap, so a
+refused gift cannot silently vanish. `PW_HTL_SEED=<n>` reseeds the induction mash.
+
+Measured **44/44** on `bb98186946`; no defect found. The ladder gates on the count of region titles
+(`IsNRegionChampion`), not on any one region's flag, so the out-of-order orders all behave.
+
+### `MtSilverRedRetry.lua`
+
+Stress pass 16, lane `endgame2`. Nothing played the SILVER gate or a defeat by RED before this: the
+JOHTO campaign wins that fight first time. The suite plays the BLACK BELT sealing the RECEPTION
+GATE corridor west before the JOHTO title and gone after it, walks out of the gate's west arm
+through the ROUTE 28 door (an `MB_SOUTH_ARROW_WARP` at the foot of the arm, so it opens on a held
+DOWN, not on a step west), loses to RED with a Lv5 MAGIKARP and checks the whiteout lands at the
+MT. SILVER centre with `FLAG_DEFEATED_RED` still clear and the respawn not yet moved, then beats
+him properly through the engine's own faint path and plays the Hall of Fame, Continue, and a
+rematch that must run the fight again and induct nobody. `PW_RED_SEED=<n>` reseeds the mash.
+
+Measured **48/48** on `bad528511e`; no defect found. `setrespawn HEAL_LOCATION_NEW_BARK_TOWN` only
+lands on the win, which is what the loss rows prove.
+
+### `KantoLeagueRoomDoors.lua`
+
+Stress pass 16, lane `endgame2`. Each FRLG league room seals its entry with `setmetatile` as the
+player walks in and opens its north door only once its owner is beaten, so the whole ladder's state
+is six metatiles plus `VAR_MAP_SCENE_POKEMON_LEAGUE`; a whiteout anywhere runs
+`EventScript_ResetEliteFour`, which clears the four DEFEATED flags and puts that var back to 0.
+Nothing played any of that before this, because the KANTO suites all warp straight to the Hall of
+Fame. The parts: this file arms each member's own rung, lets the room's entry scene run, walks the
+sealed entry and the shut north door (reached around the side aisle, since the member stands in the
+door's column), throws the fight and checks what the whiteout leaves;
+`KantoLeagueRoomDoorsLadder1.lua` and `KantoLeagueRoomDoorsLadder2.lua` win the four members for
+real and walk through every door; `KantoLeagueRoomDoorsCrown.lua` plays the CHAMPION's room
+starting its own fight, the Hall of Fame, Continue, and a champion's thrown rematch, which must
+cost the ladder and leave `FLAG_KANTO_CHAMPION` and `FLAG_SYS_GAME_CLEAR` alone.
+
+Measured on `bad528511e`: losses **50/50**, Ladder1 **19/19**, Ladder2 **19/19**, Crown **21/21**,
+and **101/101** for `PW_KLRD_FULL=1` with `--env PW_MAX_FRAMES=900000`. No defect found. Two notes
+for anyone extending it: LANCE's room is the only one whose entry was walkable before the seal, so
+the other three rooms' `CloseEntry` swap is cosmetic and their rows prove the warp tile was always
+a wall; and AGATHA's room is swept with PSYCHIC, because SWIFT cannot touch a GHOST and a GENGAR
+held at 1 HP that nothing can hit deadlocks the driver.

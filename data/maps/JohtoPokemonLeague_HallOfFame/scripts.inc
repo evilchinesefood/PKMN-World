@@ -95,7 +95,7 @@ JohtoPokemonLeague_HallOfFame_EventScript_SetGameClearFlags::
 	call JohtoHoF_RespawnGroudon
 	call JohtoHoF_RespawnKyogre
 	call_if_unset FLAG_FOUGHT_MEWTWO, JohtoHoF_RespawnMewtwo
-	clearflag FLAG_HIDE_VERMILION_SNORLAX
+	call JohtoHoF_RespawnSnorlax
 	call_if_unset FLAG_CAUGHT_UNION_CAVE_LAPRAS, JohtoHoF_RespawnLapras
 	call JohtoHoF_RespawnSudowoodo
 	call_if_unset FLAG_FOUGHT_ZAPDOS, JohtoHoF_RespawnZapdos
@@ -103,6 +103,11 @@ JohtoPokemonLeague_HallOfFame_EventScript_SetGameClearFlags::
 	call_if_unset FLAG_FOUGHT_MOLTRES, JohtoHoF_RespawnMoltres
 	clearflag FLAG_ITEM_GS_BALL
 	setflag FLAG_HIDE_BATTLEFRONTIER_ENGINEER
+	@ HnS's "beat the Kanto league" bit. In HnS a second visit to this room IS the Kanto title;
+	@ here KANTO is a region with its own league and its own FLAG_KANTO_CHAMPION, so this records
+	@ nothing but "JOHTO cleared again". No in-game script reads it any more (OLIVINE's ticket
+	@ woman did, and was wrong in both directions); the suites use it as the marker that this
+	@ branch ran. Do not gate player-facing content on it.
 	setflag FLAG_IS_KANTO_CHAMPION
 	@ Region-merge champion flag. Also set on the rematch branch, or a player who became champion
 	@ of another region first would clear Johto via this branch and never record it (breaking
@@ -207,6 +212,19 @@ JohtoHoF_RespawnMoltres::
 
 JohtoHoF_RespawnLapras::
 	clearflag FLAG_HIDE_UNION_CAVE_LAPRAS
+	return
+
+@ KANTO's SNORLAX are the ROUTE 12 and ROUTE 16 pair on the FRLG maps. HnS's VERMILION SNORLAX
+@ does not exist here, and FLAG_HIDE_VERMILION_SNORLAX has no object and no reader, so the clear
+@ that used to stand here restored nothing: no wild table lists the species and there is no
+@ MUNCHLAX, so a player who knocked both out or ran from them had lost SNORLAX for good.
+@ Each route sets its hide flag BEFORE the battle, so a catch, a faint and a flight all record
+@ the same way and the Pokedex decides, as for SUDOWOODO and the Embedded Tower trio above.
+JohtoHoF_RespawnSnorlax::
+	getcaughtmon SPECIES_SNORLAX
+	goto_if_eq VAR_RESULT, TRUE, Common_EventScript_NopReturn
+	clearflag FLAG_HIDE_ROUTE_12_SNORLAX
+	clearflag FLAG_HIDE_ROUTE_16_SNORLAX
 	return
 
 @ Each respawn also clears what bars the way to that bird: a Tentacruel stands on the only tile

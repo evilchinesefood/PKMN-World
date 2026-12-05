@@ -10,8 +10,9 @@
 --              control returns, one Hub Pass, the guide is home at his post
 --   mrpokemon  walk into Mr. Pokemon's house with VAR_CHERRYGROVE_CITY_STATE 1: the egg scene
 --              gives the Mystery Egg once, Oak's Pokedex, and leaves the story vars at 2 / 4
---   ticket     Olivine's ticket woman for a Kanto champion: one Aurora Ticket and the Birth
---              Island ship flag; a second talk gives nothing more
+--   ticket     Olivine's ticket woman for a Hall of Fame champion: one Aurora Ticket and the
+--              Birth Island ship flag; a second talk gives nothing more. ChampionTicketGate
+--              plays her gate itself, by earning a real league title
 --   bed        the S.S. Aqua cabin bed heals a party Pokemon at 1 HP
 --   incense    the Safari Zone Gate incense clerk opens the shop and the field returns
 --
@@ -27,7 +28,7 @@ local ROUTE30, MRPOKEMON_HOUSE = { 75, 3 }, { 98, 7 }
 local OLIVINE, AQUA_ROOM, SAFARI_GATE = { 87, 0 }, { 95, 3 }, { 96, 0 }
 local CONTEXT_RUNNING, CONTEXT_SHUTDOWN = 0, 2
 local VAR_NEWBARKTOWN_LABSTATE, VAR_CHERRYGROVE_CITY_STATE = 0xA081, 0xA082
-local FLAG_DELIVERED_EGG, FLAG_IS_KANTO_CHAMPION = 0x61DB, 0x613D
+local FLAG_DELIVERED_EGG, FLAG_SYS_GAME_CLEAR = 0x61DB, 0x94C
 local FLAG_SYS_POKEDEX_GET, FLAG_ENABLE_SHIP_BIRTH_ISLAND = 0x949, 0x9BD
 local ITEM_MYSTERY_EGG, ITEM_AURORA_TICKET, ITEM_HUB_RETURN = 887, 730, 893
 local FLAG_HUB_INTRO_TOUR_DONE, LOCALID_CURATOR = 0xDCF, 13
@@ -185,7 +186,7 @@ scenario("mrpokemon", function(tag)
 end)
 
 scenario("ticket", function(tag)
-  setFlag(FLAG_IS_KANTO_CHAMPION)
+  setFlag(FLAG_SYS_GAME_CLEAR)
   if not F.check(tag .. ": below the ticket woman", warp(OLIVINE, 26, 53), where()) then return end
   local back = talk("Up", tag .. "_first")
   F.check(tag .. ": first talk returns control", back, where())

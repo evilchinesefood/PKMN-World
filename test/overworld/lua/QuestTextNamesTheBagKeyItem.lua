@@ -22,6 +22,8 @@
 --      his line ran the name together as EXP.SHARE, the only one of eleven mentions that does.
 --   5. Goldenrod Radio Tower. The receptionist's quiz, answered YES twice to reach question 3,
 --      which called the ball Kurt makes a POKéBALL, the only one of 27 mentions that does.
+--   6. Olivine port. The sailor turns an empty-handed player away and names the ticket twice in
+--      one box; Johto wrote S.S.TICKET where Kanto's half of the same crossing writes S.S. TICKET.
 --
 -- Run: test/overworld/mgba-run.sh test/overworld/lua/QuestTextNamesTheBagKeyItem.lua
 
@@ -36,10 +38,12 @@ local MAIN_VBLANK_COUNTER1 = 0x20
 
 local ITEM_DEVON_PARTS, ITEM_PARCEL = 733, 746
 local ITEM_POKE_BALL, ITEM_EXP_SHARE, ITEM_RED_SCALE = 1, 461, 886
+local ITEM_SS_TICKET = 727
 local FLAG_HIDE_OAK_IN_HIS_LAB = 2667                 -- 0xA40 + 0x2B
 local FLAG_HIDE_MRPOKEMON = 25052                     -- a Johto flag, set by new_game.c
 local VAR_MAP_SCENE_VIRIDIAN_CITY_MART = 0xA030       -- region var bank, set through the real setvar
 local VAR_MAP_SCENE_PALLET_TOWN_PROFESSOR_OAKS_LAB = 0xA02E
+local VAR_NEWBARKTOWN_LABSTATE, VAR_SSAQUA_STATE = 0xA081, 0xA0A8
 
 -- group, map, and the walkable cell to stand on, from each map.json plus a blockdata flood.
 local SHIPYARD = { 9, 0, 4, 5, "Right" }     -- MAP_SLATEPORT_CITY_STERNS_SHIPYARD_1F, DOCK at (5,5)
@@ -47,6 +51,7 @@ local VIRIDIAN_MART = { 39, 3, 4, 7 }        -- MAP_VIRIDIAN_CITY_MART, the midd
 local OAKS_LAB = { 38, 3, 6, 4, "Up" }       -- MAP_PALLET_TOWN_PROFESSOR_OAKS_LAB, OAK at (6,3)
 local MR_POKEMON = { 98, 7, 5, 5, "Up" }     -- MAP_ROUTE30_MR_POKEMONS_HOUSE, MR. POKéMON at (5,4)
 local RADIO_TOWER = { 84, 18, 14, 8, "Down" }-- MAP_GOLDENROD_CITY_RADIO_TOWER_1F, across the counter
+local OLIVINE_PORT = { 88, 8, 8, 16, "Down" }-- MAP_OLIVINE_CITY_PORT_INSIDE, the sailor at (8,17)
 
 local function vblank() return F.r32(S.gMain + MAIN_VBLANK_COUNTER1) end
 local function where() local x, y = F.pos(); return string.format("%d/%d (%d,%d)", F.grp(), F.mapn(), x, y) end
@@ -283,6 +288,29 @@ F.run(function()
     namesTheBagItem("radio", quiz, "creator", pokeBall, "POK~BALL")
     F.press("B", 2); F.idle(60)
     settle("radio")
+  end
+
+  -- 6. Johto. The Olivine sailor turns an empty-handed player away, naming the ticket twice in one
+  -- box, while the Kanto side of the same crossing spells it with the space.
+  local ticket = bagName(ITEM_SS_TICKET)
+  F.L("Bag names: ITEM_SS_TICKET=" .. ticket)
+  setVar(VAR_NEWBARKTOWN_LABSTATE, 11)
+  setVar(VAR_SSAQUA_STATE, 0)
+  F.check("the player holds no S.S. Ticket", F.itemCount(ITEM_SS_TICKET) == 0,
+    "slots=" .. F.itemCount(ITEM_SS_TICKET))
+  if F.check("warp to the Olivine port",
+    warpScript(OLIVINE_PORT[1], OLIVINE_PORT[2], OLIVINE_PORT[3], OLIVINE_PORT[4], "olivine"), where()) then
+    instantText()
+    F.face(OLIVINE_PORT[5])
+    F.press("A", 2)
+    -- A boards (YES), and with no ticket in the Bag the sailor refuses by name.
+    local sailor = record("olivine", 4000, "A", 40, nil, function(t)
+      return t:find("tried to show", 1, true) ~= nil
+    end)
+    F.idle(45)
+    pageShots("olivine_sailor_refuses", 3)
+    namesTheBagItem("olivine", sailor, "tried to show", ticket, "S.S.TICKET")
+    settle("olivine")
   end
 
   F.check("no crash screen", not F.crashScreen(), F.crashScreen() or "")

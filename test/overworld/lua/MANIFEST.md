@@ -345,6 +345,7 @@ is clean; keep it that way.
 | [`HubDexRewardTiers.lua`](#hubdexrewardtierslua) | fresh new game | The World Transit hub's dex researcher at every tier: the progress line, 150 (PP MAX), 300 (MASTER BALL), a complete dex with a full and an empty Items pocket (ten RARE CANDY and the promised diploma), the all-claimed line, and the tier-3 scene again under a seeded mash. |
 | [`KantoAideDexGifts.lua`](#kantoaidedexgiftslua) | fresh new game | Prof. Oak's five aides: a dex with no Kanto entry in it, one species short, NO at the offer, a full Items pocket, the threshold, and a repeat visit, against the numbers and gift each one quotes. |
 | [`DiplomaRepeatVisits.lua`](#diplomarepeatvisitslua) | fresh new game | Celadon's and Lilycove's game designers with an empty dex, with their own region complete, again in the same map visit, and again after leaving and returning. |
+| [`SaveWindowHubLocation.lua`](#savewindowhublocationlua) | fresh new game | The place the save window names when the player saves in the World Transit hub, on both floors and after a Continue, with Slateport City as the named control. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -7365,6 +7366,32 @@ read the same on 1F as on 2F. Reads `struct RegionMap` at `sRegionMap` with Town
 offsets plus `playerIconSprite` (0x20). Measured **85/96** on the integration ROM `7020c5be` (Celadon's
 section on Hoenn's map in the hub, the icon in the map's corner on 2F, FERRY on 1F against SPECIAL
 AREA on 2F; #1091, #1092) and **96/96** with the fixes.
+
+### `SaveWindowHubLocation.lua`
+
+Stress pass 18, lane `saves`: the save window's first line is where the player is, and in the World
+Transit hub it read `SPECIAL AREA`. Pass 15 (#1093) gave hub 1F `MAPSEC_SPECIAL_AREA` so the PokeNav
+would drop the player icon and refuse to zoom (2F already had it), and pokefirered's name for its
+link rooms came with the section. The save window is the only screen that shows it:
+`BufferSaveMenuText`'s `SAVE_MENU_LOCATION` calls `GetMapNameGeneric(gMapHeader.regionMapSectionId)`
+with no map-cell check, while the TOWN MAP and the PokeNav map send a section with no cell through
+`InitMapBasedOnPlayerLocation`'s `MAPSEC_NONE` branch, and both hub maps set `show_map_name: false`,
+so no popup and no map crawl could ever see the line.
+
+The window's five lines all build into `gStringVar4` inside one frame, so the drawn string cannot be
+read back. The suite reads the `gRegionMapEntries` row that the LIVE `gMapHeader.regionMapSectionId`
+selects while the real Start > SAVE window is up with its YES/NO live, and proves that read with
+Slateport City as a named control plus the window's own location-line pixels (from the window's tile
+buffer): hub 1F and hub 2F must draw the same line, the hub and Slateport must draw different ones.
+The last case saves for real, soft resets, Continues and requires the line back pixel-identical. One
+assertion is deliberately fix-shaped: `MAPSEC_SPECIAL_AREA` is also the stand-in for every met
+location a u8 cannot hold (`include/gametypes.h`, `CreateBoxMon`, #1120), so renaming it alone would
+make a Pokemon met on a late Johto map claim World Transit, and the suite requires the sentinel to
+keep a name of its own. Needs `gRegionMapEntries` and `RegionMapLoc` from `GenLuaSymbols.py`.
+
+Measured **21/25** on `E2F34F70` (`SPECIAL AREA` on 1F, on 2F and after the Continue, against
+`SLATEPORT CITY` on the control) and **25/25** on `75782DDF` with the fix, which gives the hub its own
+appended `MAPSEC_WORLD_TRANSIT`.
 
 ### `FishingWaterKinds.lua`
 

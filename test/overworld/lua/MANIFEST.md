@@ -345,6 +345,8 @@ is clean; keep it that way.
 | [`HubDexRewardTiers.lua`](#hubdexrewardtierslua) | fresh new game | The World Transit hub's dex researcher at every tier: the progress line, 150 (PP MAX), 300 (MASTER BALL), a complete dex with a full and an empty Items pocket (ten RARE CANDY and the promised diploma), the all-claimed line, and the tier-3 scene again under a seeded mash. |
 | [`KantoAideDexGifts.lua`](#kantoaidedexgiftslua) | fresh new game | Prof. Oak's five aides: a dex with no Kanto entry in it, one species short, NO at the offer, a full Items pocket, the threshold, and a repeat visit, against the numbers and gift each one quotes. |
 | [`DiplomaRepeatVisits.lua`](#diplomarepeatvisitslua) | fresh new game | Celadon's and Lilycove's game designers with an empty dex, with their own region complete, again in the same map visit, and again after leaving and returning. |
+| [`DojoHitmonBallsStayTaken.lua`](#dojohitmonballsstaytakenlua) | fresh new game | The Saffron Dojo's two Hitmon balls: one each, both takeable in one visit (#240's QoL), and neither standing there or handing over a second Hitmon after the room is left and re-entered twice. |
+| [`CeladonPrizeMonsCoinsBox.lua`](#celadonprizemonscoinsboxlua) | fresh new game | Celadon's Pokemon prize clerk beyond the ABRA row `CeladonSlotsPrizes` plays: all five rows at their own price and FireRed's level, then a full-party prize boxed with and without the nickname keyboard, which her coins box stays open across, against the live window table. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -7728,6 +7730,44 @@ flag is set; a third talk gives the grass line and no second copy. He stands at 
 gate's wall band and is only talkable from (5,5) across the counter metatile at (4,5), which is
 what `ValidateReachability.py` calls his "face" route. Measured **29/29**; no defect found.
 
+### `CeladonPrizeMonsCoinsBox.lua`
+
+Stress pass 18, lane `gifts`: Celadon's Pokemon prize clerk past the one row anybody plays.
+`CeladonSlotsPrizes` covers her ABRA row at its coin edges and stops there, so the other four rows
+and the nickname question had never been driven. **Rows:** each of the five is chosen through the
+real multichoice with exactly its own price in the case, and must take that price to the coin and
+hand over that species at FireRed's level -- ABRA 180/9, CLEFAIRY 500/8, DRATINI 2,800/18,
+SCYTHER 5,500/25, PORYGON 9,999/26, matching pokefirered's FireRed arm (the `DratiniPinsir` and
+`ScytherDratini` label names are upstream, FireRed's and LeafGreen's two versions of the same two
+rows). The price lives in `VAR_TEMP_2` and the level in a per-row `givemon`, so a row and its own
+`GiveX` branch can disagree without failing to build; levels and species are read from the party,
+prices from the wallet. The five purchases fill the party, which sets up the rest.
+**The counter window across the keyboard:** her script shows the coins box and hides it only at
+`EventScript_EndPrizeExchange`, so a nickname answered YES crosses `fadescreen` + `special
+ChangePokemonNickname` with that window open. naming_screen.c ends on `FreeAllWindowBuffers()`
+(`:694`) and the field returns through `InitOverworldBgs_NoResetHeap` -> `InitStandardTextBoxWindows`
+-> `InitWindows`, which resets the whole window table, while `sCoinsWindowId` (`src/coins.c:13`)
+survives; the `hidecoinsbox 0, 0` afterwards therefore clears and removes what is now a dummy
+entry. It is inert only because `IsInvalidBg` drops every write for the dummy's bg 0xFF and
+`GetNumActiveWindowsOnBg(0xFF)` is never 0, so `RemoveWindow` frees no tilemap buffer -- three
+guards deep, stated nowhere, and played by no suite anywhere: Route 4's Magikarp salesman, the one
+other paid gift that can name a boxed Pokemon, hides its money box between the `fadescreen` and
+`special ChangePokemonNickname` (`data/maps/Route4_PokemonCenter_1F_Frlg/scripts.inc:60`, `:70`),
+so its keyboard never runs with that window live. Goldenrod's clerk is the one site with the
+identical path: its party prize offers a nickname and hides the coins box only at
+`EndPrizeExchange`, exactly as Celadon's does, and only its boxed prize skips the nickname for
+`Common_EventScript_TransferredToPC`; `GoldenrodPrizeClerk.lua` answers NO to every nickname
+question (`:100`), so it never crosses the keyboard either. **Oracle:** the live window table
+(`gWindows[i].window.bg != 0xFF`, with each window's bg, corner, width and height) is censused on
+the field before the clerk is first spoken to and must come back to exactly that set after every
+scenario; the boxed purchase that answers NO is the control for the one that answers YES, so a
+leak would be attributable to the keyboard and not the purchase. The keyboard opens on an empty
+field and fills to the ten-character cap before OK, so that case is also the full-length-name one.
+The PC notice, the species and the typed name are read from the box slot and `gStringVar4`.
+Measured **46/46**; no defect found. The notice reads "It was placed in BOX "BOX1."" because the
+box name already begins with BOX -- `data/text/pc_transfer.inc` is byte-for-byte pokeemerald's, so
+that is upstream wording, not this tree's.
+
 ### `CeladonPrizeRoomEdges.lua`
 
 The Celadon Game Corner prize room's two clerks that hand over an ITEM; `CeladonSlotsPrizes` drives
@@ -8405,6 +8445,33 @@ after warping out to the hub and back. Celadon keeps no state and re-shows the d
 Lilycove's `FLAG_TEMP_2` is cleared by the map load, so his greeting and fanfare come round again
 on the return visit and the diploma still follows. A step after each diploma proves control. Text
 is read from `gStringVar4`. Measured **43/43**; no defect found.
+
+### `DojoHitmonBallsStayTaken.lua`
+
+Stress pass 18, lane `gifts`: the Saffron Fighting Dojo's two Hitmon balls, which no suite had
+driven. PR #240 moved each ball off the shared `FLAG_GOT_HITMON_FROM_DOJO` gate on to its own hide
+flag so that taking one no longer locks the other, and rewrote the refusal line to "You already
+took this one." `ValidateGreedyGifts.py` pins that each ball reads its own hide flag; neither ball
+script writes one. What writes it is the engine, inside `removeobject VAR_LAST_TALKED` --
+`RemoveObjectEventByLocalIdAndMap` calls `FlagSet(GetObjectEventFlagIdByObjectEventId(...))`
+(`src/event_object_movement.c:1716`). One load-bearing engine side effect holds up the whole QoL
+change, in a room whose `AlreadyGotHitmon` branch nothing can reach while it works, so a map-event
+or engine change that broke it would be silent until a player walked back in and was handed a
+second Hitmon. **Scenarios:** take Hitmonlee; leave to Saffron City (40,13) and return, where the
+emptied ball must already be gone and the other must still answer (#240's QoL); take Hitmonchan;
+then two more round trips, pressing A at each emptied ball's tile. **Approach:** each ball from the
+tile below it, (5,4) and (7,4), never from (6,3) or (6,4). Both ball scripts run
+`applymovement LOCALID_KARATE_MASTER, Common_Movement_WalkInPlaceFasterUp`, which turns the Karate
+Master at (6,5) from FACE_DOWN to facing up, and his sight of 2 then covers his own column at (6,4)
+and (6,3); a first run taking the gift from (6,3) was challenged the moment the gift ended, which
+is real behaviour for a player who has not beaten him and not what this measures. A map reload puts
+him back to FACE_DOWN. **Oracle:** a census of HITMONLEE and HITMONCHAN across the party and all 14
+PC boxes must read one each throughout, no ball object may stand on (5,3) or (7,3) once emptied
+(`objdump`), no offer line may print again, and control must come back each time. Setup is a
+coordinate warp only; every A, each YES and the nickname answers are real input. Measured
+**36/36**; no defect found. **Discrimination:** not measured against a tamper build. The check that
+would go red is the census: drop `removeobject VAR_LAST_TALKED` from the two receive branches and
+nothing writes the hide flag, so every re-entry re-offers both balls and the census climbs 1, 2, 3.
 
 ### `DowsingMachineNameAgreement.lua`
 

@@ -7406,3 +7406,13 @@ leaves "PArtybo", saved and shown in the box title. Nickname (Slateport Name Rat
 the player's own): twelve spaces keep the name ("no different"); a name built across every page,
 "Zigzagoon20X", B, Start leaves "Zigzagoon20" with a valid checksum, and the rater repeats it.
 Measured **47/47** on `ee860dcc43`; no defect found.
+
+### `OakNationalDexWording.lua`
+
+Stress pass 16, lane `textaudit`: Prof. Oak's National Dex upgrade scene at Olivine Port, driven
+through the real script path. The Johto story var the map's `ON_TRANSITION` gate reads is set and
+`FLAG_HIDE_OLIVINE_PORT_OAK` is cleared, the suite warps into the port, walks the corridor and
+talks to Oak, and reads every line out of `gStringVar4` as the scene pages. The oracle is the
+sentence on screen: the closing line must read "you will make an honest attempt on our behalf",
+not the article-less wording this tree inherited from pokemonHnS. Found a defect (see the issue
+referenced by the fix commit).

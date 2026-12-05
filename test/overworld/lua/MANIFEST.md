@@ -7493,3 +7493,25 @@ mash every button but the soft-reset chord in front of a shut shutter. Each one 
 that every shutter still does what it is drawn as. `--env PW_GSR_SEED=<n>`,
 `--env PW_GSR_ONLY=<scenario>`. Measured **120/120** on `bb98186946`; seeds 1 and 7 both passed.
 No defect found.
+
+### `CianwoodGymBoulders.lua`
+
+Stress pass 16, lane `puzzles2`: Chuck's gym, the Johto port of Crystal's Cianwood Gym. The gym is
+a grid of walls whose gaps all sit in one column, with three pushable boulders parked in that
+column, and the only way into Chuck's room is the one-tile gap at (10,3). Nothing had ever pushed
+one of these boulders. From the door only the right-hand half of the gym is reachable, so the
+three pushes have a forced order, and four of Chuck's students have line of sight along the
+corridors the boulders travel, so the walk across the gym starts battles that the suite wins
+outright and carries on.
+
+`clear` plays the three-push solution and then fights Chuck, so the puzzle is checked by the badge
+it leads to. `jam` plays the losing line a real player can walk into, shoving a boulder north into
+the gap at (10,3) where it plugs the only way to Chuck and cannot be pushed further: the player
+must keep control, must still be able to walk out by the gym door (a south arrow warp, held rather
+than stepped through), and the boulders must be back on their own tiles on re-entry, which is what
+the map reload does. `continuesave` pushes once, saves, soft resets and Continues: the pushed
+boulder is still where it was pushed, because object events are part of the save
+(`SaveObjectEvents`, src/load_save.c), and only a map reload puts it back. `mash` hammers every
+button but the soft-reset chord during each push. `--env PW_CGB_SEED=<n>`,
+`--env PW_CGB_ONLY=<scenario>`. Measured **36/36** on `bb98186946`; seeds 1 and 11 both passed.
+No defect found.

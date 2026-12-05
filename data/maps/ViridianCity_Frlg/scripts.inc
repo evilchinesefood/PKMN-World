@@ -97,22 +97,15 @@ ViridianCity_EventScript_OldManGymLeaderReturned::
 ViridianCity_EventScript_TutorialOldMan::
 	lock
 	faceplayer
-	goto_if_set FLAG_KANTO_BADGE_1, ViridianCity_EventScript_AskIfTeachyTVHelpful
+	@ FRLG ended his catching tutorial with `giveitem ITEM_TEACHY_TV` and gave him this line to
+	@ ask about the gift afterwards. The port drops the device -- nothing in the tree gives it and
+	@ its fieldUseFunc is ItemUseOutOfBattle_CannotUse -- so the branch now lands on the same
+	@ advice he gives between the tutorial and the badge. The gate itself stays: past the
+	@ BOULDERBADGE he must not offer the tutorial again.
+	goto_if_set FLAG_KANTO_BADGE_1, ViridianCity_EventScript_TutorialCompleted
 	goto_if_ge VAR_MAP_SCENE_VIRIDIAN_CITY_OLD_MAN, 2, ViridianCity_EventScript_TutorialCompleted
 	goto_if_eq VAR_MAP_SCENE_VIRIDIAN_CITY_OLD_MAN, 1, ViridianCity_EventScript_TutorialStart
 	goto_if_eq VAR_MAP_SCENE_VIRIDIAN_CITY_OLD_MAN, 0, ViridianCity_EventScript_TutorialNotReady
-	end
-
-ViridianCity_EventScript_AskIfTeachyTVHelpful::
-	msgbox ViridianCity_Text_HowsTeachyTVHelping, MSGBOX_YESNO
-	goto_if_eq VAR_RESULT, NO, ViridianCity_EventScript_TeachyTVNotHelpful
-	msgbox ViridianCity_Text_MyGrandsonOnTheShow
-	release
-	end
-
-ViridianCity_EventScript_TeachyTVNotHelpful::
-	msgbox ViridianCity_Text_TooBusyForTeachyTV
-	release
 	end
 
 ViridianCity_EventScript_TutorialCompleted::
@@ -308,26 +301,6 @@ ViridianCity_Text_WeakenMonsFirstToCatch::
 	.string "POKéDEX?\p"
 	.string "At first, focus on weakening the\n"
 	.string "POKéMON before trying to catch it.$"
-
-ViridianCity_Text_HowsTeachyTVHelping::
-	.string "Well, now, I've had my coffee, and\n"
-	.string "that's what I need to get going!\p"
-	.string "But I made it too strong.\n"
-	.string "It gave me a headache…\p"
-	.string "Incidentally, is my old TEACHY TV\n"
-	.string "helping you?$"
-
-ViridianCity_Text_MyGrandsonOnTheShow::
-	.string "Wahaha!\n"
-	.string "It's my grandson on the show!\p"
-	.string "Since he's the one doing the\n"
-	.string "teaching, you're bound to learn.$"
-
-ViridianCity_Text_TooBusyForTeachyTV::
-	.string "Hm… You're too busy to not even\n"
-	.string "have the time for TEACHY TV…\p"
-	.string "Time is money, and neither should\n"
-	.string "be ill spent…$"
 
 ViridianCity_Text_CitySign::
 	.string "VIRIDIAN CITY \n"

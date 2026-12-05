@@ -1,8 +1,8 @@
 -- A Ball thrown on a region-agnostic map must be measured against the campaign's own badges.
 --
--- The Gen 9 missing-badge catch malus (src/battle_script_commands.c, ComputeCaptureOdds) counts the
--- player's badges with HasCurrentRegionBadge, which reads the region of the MAP from
--- gMapHeader.regionMapSectionId. Obedience and the EV caps in the same battle use
+-- The Gen 9 missing-badge catch malus (src/battle_script_commands.c, ComputeCaptureOdds) counted
+-- the player's badges with HasCurrentRegionBadge, which read the region of the MAP from
+-- gMapHeader.regionMapSectionId. Obedience and the EV caps in the same battle used
 -- HasActiveRegionBadge, the campaign's own bank, exactly because a battle's badge count is the
 -- player's and not the ground's (src/event_data.c). The two disagree wherever a map's section is
 -- region-agnostic: MAPSEC_ARTISAN_CAVE is one, and Artisan Cave is two warps off the Battle

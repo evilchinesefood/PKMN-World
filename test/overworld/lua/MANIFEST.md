@@ -8577,9 +8577,9 @@ Frontier and `71C2` at Viridian) and **30/30 with the fix**. About 4 seconds, 9,
 ### `CatchOddsBadgeBankByMap.lua`
 
 Stress pass 16, lane `regionsweep`. `ComputeCaptureOdds` (`src/battle_script_commands.c`) counts the
-player's badges for the Gen 9 missing-badge catch malus with `HasCurrentRegionBadge`, which reads
+player's badges for the Gen 9 missing-badge catch malus with `HasCurrentRegionBadge`, which read
 the region of the MAP from `gMapHeader.regionMapSectionId`. Obedience and the EV caps in the same
-battle use `HasActiveRegionBadge`, the campaign's own bank, exactly because a battle's badge count
+battle used `HasActiveRegionBadge`, the campaign's own bank, exactly because a battle's badge count
 is the player's and not the ground's (`src/event_data.c`). The two disagree wherever a map's section
 is region-agnostic, and `MAPSEC_ARTISAN_CAVE` is one: Artisan Cave is two warps off the Battle
 Frontier, which the hub's Frontier attendant reaches from any campaign, so a Kanto champion with all
@@ -8610,7 +8610,8 @@ odds the capture is finalized before the shake loop is reached.
 row catching them all).
 
 Measured **31/32 against the unfixed ROM** (Viridian City 10 of 10 caught, Artisan Cave 3 of 10,
-the zero-badge control 1 of 10) and **32/32 with the fix**. About 15 seconds, 45,986 frames.
+the zero-badge control 1 of 10) and **32/32 with the fix** (Artisan Cave 10 of 10, the control 2 of
+10). About 17 seconds, 50,654 frames.
 
 ### `FrontierEscapeAttempts.lua`
 

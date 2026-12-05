@@ -611,7 +611,10 @@ function M.new(S, name, opts)
     -- Zero assertions is a FAILURE, not a pass: a suite that aborted before its first check
     -- would otherwise report a perfect 0/0.
     local passed = (total > 0) and (okn == total)
-    L(string.format("VERDICT %s: %d/%d PASS", name, okn, total))
+    -- The word is the verdict, not decoration: this line said PASS on every run, so a failing run
+    -- read "VERDICT Suite: 40/44 PASS" and only the sentinel and the runner's own exit code said
+    -- otherwise. bw-battle-ui/run_all.py already parses PASS or FAIL out of this line.
+    L(string.format("VERDICT %s: %d/%d %s", name, okn, total, passed and "PASS" or "FAIL"))
 
     -- Clear BOTH sentinels first so a previous run's verdict can never be mistaken for this one's.
     clearVerdictSentinels()

@@ -674,6 +674,62 @@ return function(F, N, C, log, B, ctx)
   end
   if johtoOnly then detour('j_lance_and_hall_of_fame', 'johto_ferry', 'johto', johtoFerry) end
 
+  -- The Trainer Card a Johto champion reaches at the Battle Frontier, behind the FRONTIER PASS.
+  -- A played Johto campaign is the one reading of that card nothing had taken: on a Frontier map
+  -- the Start menu's TRAINER icon opens the pass rather than the card, so the card is two screens
+  -- deep, and the badges, the dex and the Hall of Fame record behind it are the ones this campaign
+  -- actually earned rather than flags written into a save. test/overworld/lua/
+  -- JohtoFrontierPassCardAndHatch.lua plays the same reading from a written save; this is its
+  -- campaign leg, and only --world J reaches it as a champion of Johto alone.
+  local USM_ICO_TRAINER = 5
+  -- gMain.callback2 is read with the Thumb bit already stripped, so a symbol is compared stripped.
+  local function cb(addr) return F.cb2() == (addr & ~1) end
+  local function johtoFrontierCard()
+    enterFrontier()
+    if not F.check('frontier card: the gate opened for the Johto champion',
+        N.mapName():find('BattleFrontier') ~= nil, N.mapName()) then return end
+    tier('frontier card', 'johto')
+    F.check('frontier card: the Frontier handed over the FRONTIER PASS', FL('FLAG_SYS_FRONTIER_PASS'))
+    F.press('Start', 2); F.idle(60)
+    if not F.check('frontier card: the TRAINER icon is on the Start menu',
+        F.selectStartIcon(USM_ICO_TRAINER)) then N.settle(); return end
+    F.press('A', 2)
+    local opened
+    for _ = 1, 400 do
+      F.idle(2)
+      if cb(P.CB2_TrainerCard) then opened = 'card'; break end
+      if cb(P.CB2_FrontierPass) then opened = 'pass'; break end
+    end
+    F.check('frontier card: on a Frontier map the TRAINER icon opens the FRONTIER PASS',
+      opened == 'pass', tostring(opened) .. string.format(' cb2=%08X', F.cb2()))
+    F.idle(150)
+    F.shot('pg_johto_frontier_pass')
+    -- The pass's cursor is a free sprite: Task_HandleFrontierPassInput moves it two pixels per held
+    -- frame and reads A only on a frame the D-pad did not move it. It starts inside MAP at
+    -- (176, 48); CARD is y 84 to 132, so 28 held frames of Down land in the middle of it
+    -- (src/frontier_pass.c).
+    F.press('Down', 28); F.idle(20)
+    for _ = 1, 5 do
+      if cb(P.CB2_TrainerCard) then break end
+      F.press('A', 2)
+      for _ = 1, 150 do F.idle(2); if cb(P.CB2_TrainerCard) then break end end
+      if not cb(P.CB2_TrainerCard) then F.press('Down', 4); F.idle(20) end
+    end
+    if F.check('frontier card: the pass opens the Trainer Card behind it',
+        cb(P.CB2_TrainerCard), string.format('cb2=%08X', F.cb2())) then
+      F.idle(150)
+      F.shot('pg_johto_frontier_card')
+    end
+    for _ = 1, 12 do
+      if F.ow() then break end
+      F.press('B', 2); F.idle(60)
+    end
+    F.check('frontier card: control returns to the Frontier', N.free(), N.mapName())
+  end
+  if johtoOnly then
+    detour('j_lance_and_hall_of_fame', 'johto_frontier_card', 'johto', johtoFrontierCard)
+  end
+
   detour('h_home', 'ferry_slateport_from_johto_party', 'hoenn', function()
     enterFrontier('johto')
     ferryFrontier(0, 'SlateportCity_Harbor', 'hoenn')()

@@ -8,15 +8,22 @@
 -- PC with Emerald's green bar over it, instead of the blue one the same screen has in Kanto.
 --
 -- The check needs no palette constants. It opens the SAME viewer twice with real input, once at the
--- Battle Frontier Pokemon Center's PC and once at Viridian City's, and the bar's palette slot must
--- hold the same sixteen colours both times. The map underfoot is the only thing that differs, so an
--- inequality is the map deciding how the campaign's own screen is painted. A Johto or Hoenn
--- campaign agrees either way, since it uses Emerald's viewer at home and at the Frontier alike.
+-- Battle Frontier Pokemon Center's PC and once at the campaign's own home Pokemon Center, and the
+-- bar's palette slot must hold the same sixteen colours both times. The map underfoot is the only
+-- thing that differs, so an inequality is the map deciding how the campaign's own screen is painted.
 --
--- The case crosses into Kanto through the hub attendant with real input, becomes its league's
+-- Each arm crosses into its region through the hub attendant with real input, becomes its league's
 -- champion, rides the hub's Frontier attendant, and opens the PC with real input: A at the PC, the
 -- cursor down to HALL OF FAME, A again. A fresh save has no record, so the viewer reports its own
 -- "data is corrupted" page; the bar is drawn before it reads the record.
+--
+-- kanto is the arm that caught #1116: the FireRed viewer under Emerald's green bar. johto is the
+-- other branch of the same two-way choice, and it was missing until stress 17 because New Bark Town
+-- has no Pokemon Center to compare the Frontier's against. Cherrygrove City's is the first one a
+-- Johto player ever uses, and both PCs there and at the Frontier must draw Emerald's viewer with
+-- Emerald's bar. The arm fails if either stop picks FireRed's.
+--
+-- PW_CASE_NAME (or --case-name) HofPcTopBarPaletteKanto / ...Johto runs one arm.
 --
 -- Run via: test/overworld/mgba-run.sh test/overworld/lua/HofPcTopBarPalette.lua <rom.gba>
 
@@ -40,6 +47,10 @@ local SPECIES_ZIGZAGOON, MOVE_TACKLE = 288, 33
 -- player stands on to face the PC is the same in each.
 local FRONTIER_PC = { FRONTIER, MAP_POKECENTER, 10, 2 }
 local VIRIDIAN_PC = { 39, 4, 11, 2 }
+-- Johto's home PC. New Bark Town has no Pokemon Center, so the nearest one a Johto player ever
+-- uses is Cherrygrove's; its MB_PC metatile is at (11,1) in LAYOUT_CHERRYGROVE_CITY_POKEMON_CENTER,
+-- read from (11,2) facing Up.
+local CHERRYGROVE_PC = { 77, 0, 11, 2 }
 
 local PC_ROW_HALL_OF_FAME = 2   -- storage, the player's PC, HALL OF FAME, LOG OFF
 local PC_ROWS_WITH_HOF = 4
@@ -51,8 +62,10 @@ local COLORS_PER_PALETTE = 16
 local REGIONS = {
   kanto = { tag = "kanto", id = 1, x = 11, viewer = "frlg", home = VIRIDIAN_PC,
             champion = FLAG_KANTO_CHAMPION, homeName = "Viridian City" },
+  johto = { tag = "johto", id = 2, x = 16, viewer = "emerald", home = CHERRYGROVE_PC,
+            champion = FLAG_JOHTO_CHAMPION, homeName = "Cherrygrove City" },
 }
-local ORDER = { "kanto" }
+local ORDER = { "kanto", "johto" }
 
 -- ------------------------------------------------------------------ helpers
 
@@ -240,6 +253,11 @@ end
 local function play(r)
   local tag = r.tag
   F.L("== " .. tag)
+  -- A gate trip needs a usable party, and the previous arm's crossing may have left the party with
+  -- the region it was remembered for. Carry one Pokemon into every crossing.
+  createMon(SPECIES_ZIGZAGOON, 30)
+  awaitControl(tag .. "_party")
+  F.check(tag .. ": a party to cross with", F.r8(S.gPartiesCount) > 0, "n=" .. F.r8(S.gPartiesCount))
   if not cross(r) then return end
   setFlag(r.champion)
   setFlag(FLAG_SYS_GAME_CLEAR)

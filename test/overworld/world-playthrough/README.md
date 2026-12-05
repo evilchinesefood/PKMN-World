@@ -81,11 +81,21 @@ badges. Orders A and B check Fly from the Frontier to Mauville after visiting it
 `--world B` sails from the Frontier with the active region's tier set by a non-champion
 region.
 
+`--world J` also plays `pg_johto_frontier_card` off the Johto Hall of Fame: the Trainer Card a Johto
+champion reaches at the Battle Frontier, which lives behind the FRONTIER PASS because on a Frontier
+map the Start menu's TRAINER icon opens the pass instead. It is the played-campaign leg of
+`test/overworld/lua/JohtoFrontierPassCardAndHatch.lua` (stress pass 17), where the same reading is
+taken from a save with the badges and the champion flag written in; here the badges, the dex and the
+Hall of Fame record behind the card are the ones the campaign earned. Narrow to it with
+`--postgame-only johto_frontier_card`.
+
 Debug setup, used only where it doesn't bypass what is under test: warps to gyms, `VAR_SSAQUA_STATE`
 set to 6 aboard (the cabin story is Johto's), the Fly map opened from the debug menu, filled bags and
 boxes written to memory, Frontier parties and BP.
 
-Fresh saves on ROM `DC5AD7D7655C46010B72F45E6F071345`: order A 405/405, order J 169/169. Order B was
+Fresh saves on ROM `DC5AD7D7655C46010B72F45E6F071345`: order A 405/405, order J 169/169.
+Order J replayed fresh on ROM `91ACA469B365B4C866AB93FBD7A26A4C` with `pg_johto_frontier_card`
+added: 179/179 in 1,437 seconds. Order B was
 played fresh to the Hoenn Hall on this ROM, then resumed from `h_home` once the harness fix below was
 in, and that resume is 137/137. `evidence/postgame-order-*.log` hold the checks.
 

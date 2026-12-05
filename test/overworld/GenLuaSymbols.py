@@ -295,6 +295,10 @@ WANT = [
     "CB2_Pokedex", "RunCollection",
     # BaobaMatchCall.lua reads the PokeNav Match Call list and waits for a call to end.
     "gPokenavResources", "CB2_HandleMatchCallInput",
+    # MatchCallSafariZonesRefuse.lua: the task StartMatchCall creates, which is what
+    # IsMatchCallTaskActive looks for. "the field controls are locked" is not a ring -- a stale
+    # lock and a script both read the same way -- so the suite asks for this task by name.
+    "ExecuteMatchCall",
     # PokeRiderFlyFrees.lua checks the TOWN MAP's handler is freed after an R-to-Fly.
     "sFieldRegionMapHandler",
     "Task_CallYesOrNoCallback", "Task_HandleYesNoInput", "Task_HandleMultichoiceInput",

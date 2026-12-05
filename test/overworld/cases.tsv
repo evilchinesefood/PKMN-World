@@ -572,3 +572,5 @@ KantoChampionTowerModes	lua/KantoChampionTowerModes.lua	fresh	0	required
 KantoChampionFacilityRounds	lua/KantoChampionFacilityRounds.lua	fresh	0	required
 KantoChampionPikeRound	lua/KantoChampionPikeRound.lua	fresh	0	required
 KantoChampionPyramidRound	lua/KantoChampionPyramidRound.lua	fresh	0	required
+ViridianTeachyTvGone	lua/ViridianTeachyTvGone.lua	fresh	0	required
+MatchCallSafariZonesRefuse	lua/MatchCallSafariZonesRefuse.lua	fresh	0	required

@@ -28,6 +28,11 @@ WANT = [
     "sUsmMemory",
     # VictoryCatchStress.lua reads the one-battle special flag (B_FLAG_VICTORY_CATCH).
     "sSpecialFlags",
+    # FortreeGymRotatingGates.lua: the rotating gate puzzle keeps its rotations in VAR_TEMP_0, but
+    # whether the gates exist at all is these two EWRAM statics, loaded by
+    # RotatingGate_LoadPuzzleConfig. A continued save that never reloaded them would leave a gym
+    # with no gates in it and nothing else to show for it.
+    "sRotatingGate_PuzzleConfig", "sRotatingGate_PuzzleCount",
     # UsmOpenCloseStress.lua: the restored Start-menu cursor, and the sprite VRAM and OAM matrix
     # allocators, whose popcounts must return to the field baseline after every close.
     "sUsmSavedIcon", "sUsmSavedOffset", "sSpriteTileAllocBitmap", "gOamMatrixAllocBitmap",

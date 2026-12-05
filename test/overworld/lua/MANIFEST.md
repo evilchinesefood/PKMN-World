@@ -7622,3 +7622,41 @@ pressed. `--env PW_MGB_SEED=<n>`, `--env PW_MGB_ONLY=<scenario>`. Measured **42/
 The suite discriminates: making `MauvilleGymSetDefaultBarriers` return at once, so a press moves
 the switch tiles but not the beams, drops the run to 38/42 with the beam hash unchanged across the
 press and all three route checks failing. No defect found.
+
+### `FortreeGymRotatingGates.lua`
+
+Stress pass 16, lane `puzzles2`: Winona's gates, pushed for real. The gates are neither tiles nor
+object events: they are eight sprites with arms, described by `sRotatingGate_FortreePuzzleConfig`
+(src/rotating_gate.c), and their rotations live in four temporary vars. `VAR_TEMP_0` is read as a
+byte array, one byte per gate, by `RotatingGate_GetGateOrientation`; the gym's `ON_TRANSITION`
+runs the `RotatingGate_InitPuzzle` special, which writes each gate's configured orientation back
+into that array, and its `ON_WARP_INTO_MAP_TABLE` entry rebuilds the sprites from it. Whether the
+gates exist at all is two EWRAM statics, `sRotatingGate_PuzzleConfig` and
+`sRotatingGate_PuzzleCount`, which this pass added to the symbol generator so a suite can read
+them.
+
+A step into a gate is not a normal collision: `CheckForRotatingGatePuzzleCollision` looks the step
+up in the rotation tables and either rotates the gate and lets the step through or, when the
+rotation itself is blocked, refuses the step. So a push both moves the player and changes the
+puzzle, and the only record of the change is that byte array.
+
+The suite therefore watches the array. A push has to move exactly one gate by exactly one quarter
+turn and leave the other seven alone, every gate has to stay inside 0..3, a refused push has to
+leave the player on the tile it started from, and the player has to keep control and stand on a
+tile the map agrees is walkable. `rotate` walks a fixed line west along row 22 past the arms of
+the (12,22) and (6,23) gates, asserting the whole array after every step. `reentry` turns gates,
+walks out of the gym door and comes back: `ON_TRANSITION` puts every gate back where the config
+has it. `continuesave` turns gates, saves, soft resets and Continues, and the rule there is the
+opposite one: Continue runs the map's `ON_RESUME` and its warp-in table but not its
+`ON_TRANSITION`, so the rotations the save holds are the ones that come back, the sprites are
+rebuilt from the same bytes, the puzzle's own config and count are reloaded, and a push afterwards
+still turns one gate. `soak` aims a gate-aware walk at Winona, remembering which (tile, direction)
+pairs were refused and forgetting them whenever a push changes the gym's shape; it makes 61 real
+pushes and refusals in a row and is not expected to solve the puzzle. `mash` hammers every button
+but the soft-reset chord while a gate turns. `--env PW_FGG_SEED=<n>`, `--env PW_FGG_ONLY=<scenario>`.
+Measured **495/495** on `bb98186946`; seeds 1 and 7 both passed.
+
+The suite discriminates: making `RotatingGate_SetGateOrientation` return without writing, so the
+gates animate but never actually turn, drops the run to 383/388 with all five
+rotation-happened checks failing. No defect found. Solving the gym's puzzle end to end, to Winona,
+is not automated.

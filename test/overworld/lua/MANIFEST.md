@@ -102,6 +102,8 @@ is clean; keep it that way.
 | [`JohtoDayNightLive.lua`](#johtodaynightlivelua) | fresh new game | Johto's day/night world updates with no map reload, both directions, and on Continue. |
 | [`NationalParkTiles.lua`](#nationalparktileslua) | fresh new game | Metatile-attribute width: the two arrow warps and the encounter band. |
 | [`TinTowerRoof.lua`](#tintowerrooflua) | fresh new game | The Tin Tower roof after the night map's deletion, driven by the real clock. |
+| [`UnionCaveLaprasWeekdayClock.lua`](#unioncavelaprasweekdayclocklua) | fresh new game | Union Cave B2F's Friday Lapras gate on Thursday and on Friday, the debug Get-time readout against the day the scripts see, and a console clock standing behind the date the wall clock was set on. |
+| [`WeekdaySiblingDayGuess.lua`](#weekdaysiblingdayguesslua) | fresh new game | The Johto weekday siblings ask which day is theirs: Tuscany on Route 29 and Monica on Route 40, a wrong day first and then their own. |
 | [`JohtoNightLights.lua`](#johtonightlightslua) | fresh new game | Johto street lamps, the Olivine beacon and Whirl Islands glow lichen draw their own lights, not Poke Mart signs. |
 | [`OlivineHarborBoard.lua`](#olivineharborboardlua) | fresh new game | The OLIVINE board's BATTLE FRONTIER row now demands the S.S. TICKET. |
 | [`OlivineSeaBorder.lua`](#olivineseaborderlua) | fresh new game | Olivine's south-west and south-east sea corners, which no connection covers, draw sea rather than the old forest border, including after swimming in from Route 40. |
@@ -9235,3 +9237,46 @@ task, so the cursor is moved and read back from `sMenu.cursorPos` instead of pre
 cancel the retire. Measured **48/48** as a Kanto champion on `91ACA469`, and **48/48** as a Hoenn
 champion; the bag opened on the Pyramid's own Hyper Potion and Ether instead of refusing. No defect
 found.
+
+### `UnionCaveLaprasWeekdayClock.lua`
+
+Union Cave B2F's `ON_TRANSITION` is the only map script in the game that asks what day it is
+(`specialvar VAR_RESULT, ScriptGetDayOfWeek`), so it is the one reachable player path through
+`ConvertTimeToDateTime()`. The suite warps in on a Thursday and on a Friday and reads
+`FLAG_HIDE_UNION_CAVE_LAPRAS`, which is what the script writes and what `TrySpawnObjectEvents`
+reads; the Lapras stands at (15,35) and warp 0 at (7,3) is far outside the spawn window, so
+`gObjectEvents` cannot answer this and the flag is the discriminating read.
+
+The clock lever is `SaveBlock2.localTimeOffset`, the field `StartWallClock` itself writes
+(`RtcCalcLocalTimeOffset`): `gLocalTime = sRtc - localTimeOffset`, so winding the offset forward
+winds the clock back. Setup only moves the clock; every verdict comes from the map's own script
+running on a real warp.
+
+Two defects, both found here and fixed in the same branch:
+
+* **The clock behind the wall-clock date froze the map.** `struct Time.days` is `s16` and
+  `ConvertTimeToDateTime` handed it to `DateTime_AddDays(struct DateTime *, u32)`, so one day
+  behind arrived as 4,294,967,295 and the month-at-a-time loop ran roughly 141 million times.
+  Measured on `E2F34F70`: control never came back in 1,800 frames, screen black, `vblankCounter1`
+  still advancing (a CPU-bound loop with interrupts on, not a crash), and the hide flag already
+  set, which places the stall at the `specialvar` the `setflag` precedes. Reachable without a
+  debugger two ways: a console clock moved back, and a dead RTC battery, which makes
+  `RtcGetInfo()` return the 2000-01-01 `sRtcDummy`.
+* **The debug Get-time readout named the wrong day.** `DebugMenu_CalculateTime` counted from the
+  wrong epoch weekday and read `gLocalTime` before refreshing it, so on the Friday the Lapras gate
+  had just fired for, the box read `Thursday, 7:02`.
+
+### `WeekdaySiblingDayGuess.lua`
+
+The seven Johto weekday siblings hand over a type-boost item only to a player who names their day.
+Six of them ask with `MULTI_DAYS_OF_WEEK`; Route 29's Tuscany asked in her text and then handed the
+Silk Scarf over with no question, a leftover from the first Johto port (`@ Slice: MULTI_DAYS_OF_WEEK
+list is out of scope`) that the later sibling work did not reach. The suite plays Tuscany and, as
+the control, Monica on Route 40: a wrong day first, then their own.
+
+The discriminating read is `menu.c`'s `sMenu`. A drawn 8-row list leaves `maxCursorPos == 7`, and a
+sibling who hands the item over with no list never gets there, so the wrong-day talk ends with the
+item already in the Bag. Both are asserted. `sMenu` is a static that keeps the LAST menu's fields,
+so `maxCursorPos` is zeroed before every wait, and `F.pick` reads the cursor instead of counting
+blind Downs. Measured 16/19 before the fix (Monica green throughout, Tuscany red on all three) and
+19/19 after.

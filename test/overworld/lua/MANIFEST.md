@@ -262,6 +262,7 @@ is clean; keep it that way.
 | [`ResetTransitStress.lua`](#resettransitstresslua) | fresh new game | Save then soft reset inside a transition, under a seeded button mash: Escape Rope, Dig, Teleport, a door warp, a stair warp, a wild battle's opening, and each of the hub attendants' crossings to Kanto, Johto and Hoenn; the post-league save in all three regions; a reset at three points of the Johto and Kanto Hall of Fame, holding the chord through the induction's own save; a whiteout's respawn; and the Johto league badge gate across a reset. |
 | [`LeagueLossRetry.lua`](#leaguelossretrylua) | fresh new game | Losing the real champion battle in each region: where the whiteout lands, the heal, the money charged against the region's own badges, the Elite Four reset, the first member having to be refought, and a champion rematch won through to the Hall of Fame. |
 | [`WhiteoutAdvice.lua`](#whiteoutadvicelua) | fresh new game | The nurse's post-whiteout advice follows the region the player is in: the beginner POTIONS line appears only before that region's first gym, read out of `gStringVar4` in Hoenn, Kanto and Johto. |
+| [`FrontierWhiteoutAdvice.lua`](#frontierwhiteoutadvicelua) | fresh new game | A whiteout whose respawn is the Battle Frontier Pokemon Center gives the campaign's own advice: the Kanto and Johto campaigns are crossed into through the hub attendant with real input, and the beginner POTIONS page must not appear once that campaign's own first gym is beaten. |
 | [`EarlyLeagueGates.lua`](#earlyleaguegateslua) | fresh new game | A player handed a flier and HM moves but no badges is driven at all three league frontiers, over all three fly maps and up to the hub's Sky Charm counter: every gate refuses in-world, the fly maps list only visited towns of their own region, and the charm follows the Fly badge. |
 | [`ElevatorRidesStress.lua`](#elevatorridesstresslua) | fresh new game | The Celadon, Rocket Hideout and Lilycove elevators to every floor, the current floor, EXIT and B, seeded mashes, the Lift Key refusal, walking out onto each floor's door with the follower, and a soft reset mid-ride after a save inside the Celadon car. |
 | [`CableCarRides.lua`](#cablecarrideslua) | fresh new game | The Mt. Chimney cable car: NO, both directions plain and mashed, a ride at Instant text, the walk out, the follower, the station exits, and a soft reset mid-scene after a save in the station. |
@@ -7406,3 +7407,27 @@ leaves "PArtybo", saved and shown in the box title. Nickname (Slateport Name Rat
 the player's own): twelve spaces keep the name ("no different"); a name built across every page,
 "Zigzagoon20X", B, Start leaves "Zigzagoon20" with a valid checksum, and the rater repeats it.
 Measured **47/47** on `ee860dcc43`; no defect found.
+
+### `FrontierWhiteoutAdvice.lua`
+
+Stress pass 16, lane `frontier2`. Walking into `BattleFrontier_PokemonCenter_1F` runs its
+`ON_TRANSITION` `setrespawn`, so from then on every whiteout lands there.
+`Task_RushInjuredPokemonToCenter` (`src/field_screen_effect.c`) picked the heal script with
+`GetCurrentRegion()`, the region of the map underfoot, and every Battle Frontier map is
+`MAPSEC_BATTLE_FRONTIER`, which reads as Hoenn. A Kanto or Johto campaign player was therefore
+asked Hoenn's question: `EventScript_AfterWhiteOutHeal` keys the beginner "you should buy some
+POTIONS" page on `FLAG_DEFEATED_RUSTBORO_GYM`, a flag neither campaign can ever set, so both were
+given the beginner advice at every Frontier whiteout for the rest of the game. The same chain names
+the mentor (PROF. OAK / ELM / BIRCH) for a whiteout that ends at the player's own house. The fix
+reads `GetActiveRegion()`, as #1069, #1088 and #1105 did for the same class.
+
+Each case crosses into its region through the hub attendant with real input (talk, YES), which is
+what sets the campaign, sets that region's first-gym flag and clears the other two, rides the hub's
+Frontier attendant to the reception gate, steps into the Frontier Pokemon Center so its
+`setrespawn` is live, warps back outside to `BattleFrontier_OutsideEast` and loses a battle there.
+The whiteout must land back in the Pokemon Center, keep the campaign, hand back control on a
+walkable field, and print no beginner page. Hoenn is the control that passes either way.
+Pages are read out of `gStringVar4`, where `ShowFieldMessage` expands a field msgbox before
+printing it. **Discrimination:** unfixed **55/57** (Kanto and Johto both given the POTIONS page),
+fixed **57/57**. `PW_CASE_NAME` (or `--case-name`) `FrontierWhiteoutAdviceKanto` / `...Johto` /
+`...Hoenn` runs one campaign. About 17,000 frames for all three.

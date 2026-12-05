@@ -20,7 +20,7 @@ local S = require("symbols")
 local F = require("lib").new(S, "HubDexRewardTiers")
 
 local HUB = 100
-local NPC_X, NPC_Y = 12, 7                -- the researcher; (12,8) is wall, so stand above him
+-- The researcher stands on (12,7). (12,8) is wall, so (12,6) is his only approach tile.
 local TALK_X, TALK_Y = 12, 6
 local CONTEXT_RUNNING = 0
 local DEX_BYTES = S.SaveBlock1.dexCaught - S.SaveBlock1.dexSeen
@@ -29,6 +29,8 @@ local FLAG_DEX_REWARD_2 = 0xD40 + 0x35
 local FLAG_DEX_REWARD_3 = 0xD40 + 0x36
 local ITEM_MASTER_BALL, ITEM_PP_MAX, ITEM_RARE_CANDY, ITEM_POTION = 4, 72, 102, 13
 local POCKET_ITEMS = 0
+local SEED = tonumber(os.getenv("PW_HUBDEX_SEED") or "") or 31337
+math.randomseed(SEED)
 
 local function where() local x, y = F.pos(); return string.format("%d/%d (%d,%d)", F.grp(), F.mapn(), x, y) end
 local function hasControl()
@@ -104,7 +106,10 @@ end
 
 -- Walk up to the researcher, press A and page the whole conversation, collecting every distinct
 -- string the script expands. Returns the joined transcript.
-local function talk(tag)
+-- `mash` drives the scene with a seeded key stream instead of plain A. Start is left out of it on
+-- purpose: it dismisses an assert screen, which would hide the very crash the mash is looking for.
+local MASH_KEYS = { "A", "B", "Select", "Up", "Down", "Left", "Right", "L", "R" }
+local function talk(tag, mash)
   if not F.check(tag .. ": walked to the researcher", F.leg(TALK_X, TALK_Y), where()) then return "" end
   F.face("Down")
   F.w8(S.gStringVar4, 0xFF)
@@ -123,6 +128,9 @@ local function talk(tag)
     end
     if hasControl() then
       calm = calm + 1; F.idle(1)
+    elseif mash then
+      calm = 0
+      if i % 6 == 0 then F.press(MASH_KEYS[math.random(#MASH_KEYS)], 2) else F.idle(1) end
     else
       calm = 0
       if i % 24 == 0 then F.press("A", 2) else F.idle(1) end
@@ -209,5 +217,19 @@ F.run(function()
       and qty(ITEM_RARE_CANDY) == before[3],
     string.format("%d/%d/%d -> %d/%d/%d", before[1], before[2], before[3],
       qty(ITEM_PP_MAX), qty(ITEM_MASTER_BALL), qty(ITEM_RARE_CANDY)))
+
+  -- 8. The whole tier-3 scene again under a seeded key mash, which is the hostile way into the
+  --    diploma's own screen: it must still hand over exactly ten candies, set its flag once and
+  --    give the player back a walkable field.
+  clearFlag(FLAG_DEX_REWARD_3)
+  fillPocket(POCKET_ITEMS, nil)
+  F.L("  mash seed " .. SEED)
+  t = talk("tier3_mash", true)
+  F.check("tier 3 mashed: no crash screen", F.crashScreen() == nil, tostring(F.crashScreen()))
+  F.check("tier 3 mashed: the diploma is still shown",
+    t:find("This document certifies", 1, true) ~= nil, t)
+  F.check("tier 3 mashed: exactly ten RARE CANDY, once", qty(ITEM_RARE_CANDY) == 10,
+    "qty " .. qty(ITEM_RARE_CANDY))
+  F.check("tier 3 mashed: FLAG_DEX_REWARD_3 is set", flag(FLAG_DEX_REWARD_3) == 1)
   F.finish()
 end)

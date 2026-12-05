@@ -7417,9 +7417,12 @@ given), 300 (MASTER BALL, `FLAG_DEX_REWARD_2`), a complete dex with the Items po
 is full, no candies, the flag stays clear so it can be claimed later), the same with room (ten RARE
 CANDY, `FLAG_DEX_REWARD_3`, and the DIPLOMA the closing line promises), and a seventh visit for the
 all-claimed line with no fourth handout. Text is read from `gStringVar4` and quantities from the bag
-pockets. Measured **37/39** on the unfixed ROM (the tier-3 script promised "my personal DIPLOMA" and
-never called `Special_ShowDiploma`) and **39/39** fixed. `DiplomaRegionName.lua` covers the Celadon
-and Lilycove diplomas.
+pockets. An eighth visit replays the whole tier-3 scene under a seeded key mash
+(`--env PW_HUBDEX_SEED=<n>`, default 31337; Start is left out because it dismisses an assert
+screen): still no crash, still the diploma, still exactly ten candies and the flag set once.
+Measured **42/45** on the unfixed ROM (the tier-3 script promised "my personal DIPLOMA" and never
+called `Special_ShowDiploma`) and **45/45** fixed, also 45/45 on seeds 7 and 1234567.
+`DiplomaRegionName.lua` covers the Celadon and Lilycove diplomas.
 
 ### `KantoAideDexGifts.lua`
 

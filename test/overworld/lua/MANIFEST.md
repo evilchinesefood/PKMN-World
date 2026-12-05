@@ -293,6 +293,7 @@ is clean; keep it that way.
 | [`MapWeatherBattleHandoff.lua`](#mapweatherbattlehandofflua) | fresh new game | Map weather handed to a battle and back: Mt Silver snow, the Route 111 sandstorm trigger, Route 113 ash and the Lake of Rage thunderstorm, each read as battle weather and field terrain and then as the map's own weather on the tile the battle left. |
 | [`TrainerSightOnIceAndWater.lua`](#trainersightoniceandwaterlua) | fresh new game | A trainer spotting the player where an ordinary step cannot end: at the end of a Mahogany gym ice slip, and from the water onto a surfing player on Route 103. |
 | [`TrainerLossAndResetEdges.lua`](#trainerlossandresetedgeslua) | fresh new game | Losing a real trainer battle on purpose (whiteout point, money, heal, his flag, the rematch) and the four-button reset held during the battle's intro transition and on the first frame the field comes back. |
+| [`FieldStartFullStorage.lua`](#fieldstartfullstoragelua) | fresh new game | SWEET SCENT, HONEY, a smashed rock and a Headbutt tree each opening a wild battle with the party at six: the ball refused with every box slot taken, then caught into the one slot freed. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -7456,3 +7457,28 @@ the same save, the battle won, and the reset on the first frame `hasControl` ret
 Continue to give back the saved tile and party byte for byte, with no battle in progress, an
 unbeaten Calvin and a challenge that fires again. `PW_TLRE_CASE=<name>` runs one case.
 Measured **35/35** on `bb98186946`; no defect found.
+
+### `FieldStartFullStorage.lua`
+
+Stress pass 16, lane `fieldbattle2`: the field's own ways of opening a wild battle, each played with
+a full party and no room in the PC. Fishing already had this ground (`FishingChainStress` casts with
+a full party and full boxes), so this suite takes the four starts that did not. **scent:** SWEET
+SCENT picked off the field party menu on Route 114's grass. **honey:** HONEY used from the Bag on
+the same tile; the Items pocket is emptied first so HONEY is the only row, because SELECT is for
+registered key items and `ItemUseOutOfBattle_Honey` writes through `gBagMenu`, which only exists
+while the Bag is open. **smash:** Route 114's rock at (12,43) faced from (12,44), one of the maps
+that carries `rock_smash_mons`. **headbutt:** Azalea Town's tree at (28,12) faced from (28,13),
+whose only wild table is its Headbutt one.
+
+In each case the first throw is made with all 420 box slots taken: `gLastUsedBallMenuPresent` must
+be 0 (the R shortcut reads `CanThrowBall` directly), the Bag must answer with its own message and
+spend nothing, and the action menu must come back with the battle still running. One slot is then
+freed and the same throw must catch, spend exactly one ball, fill that slot and leave the party at
+six. The field must come back on the starting tile after both.
+
+**Two harness traps this suite had to clear, recorded so the next lane does not re-find them as
+bugs.** A smashed rock is written into `gSaveBlock3Ptr->region.clearedObstacleBits` and never comes
+back, so reloading the map does not give a second roll: without clearing those bits, forty
+"attempts" smash nothing and the roll looks broken. And every attempt is the same two warps and the
+same keys, so `Random()` stands in the same place at every roll; the suite reseeds `gRngValue`.
+`PW_FSFS_CASE=<name>` runs one case. Measured **86/86** on `bb98186946`; no defect found.

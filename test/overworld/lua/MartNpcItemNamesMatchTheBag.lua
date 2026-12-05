@@ -122,6 +122,12 @@ local function talk(s)
     F.face(s.face)
   end
   F.idle(30)
+  -- gStringVar4 holds the whole message from the first frame, so page through it for the
+  -- screenshots: the item names are not on the page the line opens with.
+  for page = 1, 3 do
+    F.shot(s.tag .. "_page" .. page)
+    F.press("A", 2); F.idle(50)
+  end
   F.shot(s.tag)
   if said then F.L("  " .. s.tag .. ": " .. said) end
   for _ = 1, 20 do if hasControl() then break end F.press("B", 2); F.idle(20) end

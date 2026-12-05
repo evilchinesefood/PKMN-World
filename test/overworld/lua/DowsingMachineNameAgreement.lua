@@ -145,6 +145,11 @@ F.run(function()
   end)
   F.idle(60)
   F.shot("aide_lecture")
+  -- Talk again for the lecture on its own, a page at a time, so the name is on a screenshot.
+  for page = 1, 4 do
+    F.press("A", 2); F.idle(60)
+    F.shot("lecture_page" .. page)
+  end
   for _ = 1, 20 do if hasControl() then break end F.press("B", 2); F.idle(20) end
 
   F.check("the aide handed the item over", F.itemCount(ITEM_DOWSING_MACHINE) == 1,

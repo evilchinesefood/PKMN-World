@@ -7452,3 +7452,20 @@ the two-tile move it is. Strength is set again before every push because leaving
 `FLAG_SYS_USE_STRENGTH`. A walking wild Pokemon that parks in a one-tile corridor is waited out and
 then fought, which is what a player would do. `--env PW_VRS_SEED=<n>`, `--env PW_VRS_ONLY=<scenario>`.
 Measured **62/62** on `bb98186946`; seeds 7 and 23 also passed. No defect found.
+
+### `GymLeaderLossRecovery.lua`
+
+Stress pass 16, lane `puzzles2`: losing to a gym leader, in all three regions. A loss is the one
+gym outcome a player does not plan for, and three region-local tables have to agree about it: the
+money taken is counted from the active region's badges (`HasActiveRegionBadge`, used by
+`Cmd_getmoneyreward`), the recovery cutscene picks a script per region, and the respawn comes from
+that region's own heal location. Roxanne, Falkner and Brock are each walked up to and lost to on
+purpose, with the player's lead held at one point and the leader's Pokemon held at full so the
+outcome is never in doubt. Each loss must take exactly `sWhiteOutBadgeMoney[regional badges]`
+times the highest party level, wake the player on the respawn tile inside that city's own Pokemon
+Center with a healed party and control back, leave the badge unawarded and the gym unmarked, and
+leave the leader standing and ready to be challenged again. A cross-region case gives the player
+all eight Hoenn badges and then loses in Pewter: the beginner's rate must still apply, because the
+Kanto bank is empty. A seeded mash runs through the Hoenn whiteout, where a player hammers A.
+`--env PW_GLL_SEED=<n>`, `--env PW_GLL_ONLY=<scenario>`. Measured **65/65** on `bb98186946`; seeds
+1 and 9 also passed. No defect found.

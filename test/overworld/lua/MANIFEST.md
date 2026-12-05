@@ -124,6 +124,7 @@ is clean; keep it that way.
 | [`JohtoPlaceNames.lua`](#johtoplacenameslua) | fresh new game | Goldenrod's coin clerk, the Johto Safari Zone's welcome attendant and Victory Road's Owen name Johto places, not Mauville, Hoenn and Petalburg. |
 | [`GoldenrodPrizeClerk.lua`](#goldenrodprizeclerklua) | fresh new game | Goldenrod's Pokemon prize clerk: her own no-Coin-Case line, refusals at 0 and 119 coins, Abra at exactly 120, no charge for a NO, and a full-party Dratini to box 1 with the PC notice. |
 | [`LotteryTerminalLamp.lua`](#lotteryterminallamplua) | fresh new game | The Radio Tower lottery terminal's lamp against the clerk: green on entry, gold for a prize kept for a full Bag, red after the draw, green again when the clerk offers the next day's draw to a player who stayed at the counter over midnight, and green when midnight passes while the player stands in the lobby talking to nobody. |
+| [`LotteryMasterBallFullBalls.lua`](#lotterymasterballfullballslua) | fresh new game | The lottery jackpot, a MASTER BALL for a full five-digit match, drawn at both counters with every Poke Balls slot a 999-stack: the prize is named, not conjured, held in the counter's own var, and handed over once a slot is freed. |
 | [`RibbonTitleAfterDetour.lua`](#ribbontitleafterdetourlua) | fresh new game | The summary's A Title prompt still works on the Info page after the Move Relearner returns to a party Pokemon's summary and after START Rename returns to a boxed Pokemon's summary. |
 | [`GoldenrodNameRaterShelves.lua`](#goldenrodnameratershelveslua) | fresh new game | The Name Rater house shelves read as bookshelves and no longer offer a Unique Shiny Colors setting or a Challenge Viewer, neither of which exists. |
 | [`GoldenrodElevatorRides.lua`](#goldenrodelevatorrideslua) | fresh new game | The Goldenrod Department Store elevator to every floor and the basement, the current floor, both cancels, and seeded mashes through the doors and fades. |
@@ -287,6 +288,7 @@ is clean; keep it that way.
 | [`DayCareMailPc.lua`](#daycaremailpclua) | fresh new game | Route 117 (and, through `DayCareMailRoute34.lua` and `DayCareMailRoute5.lua`, the other two Day Cares): a Mail holder handed over and taken back keeps its letter byte for byte. `DayCareRefusalPc.lua`: Route 117's refusals while the PC holds Pokemon, a boxed Pokemon taken through the storage picker. |
 | [`RecallFullPcEggs.lua`](#recallfullpceggslua) | fresh new game | Gate recall into every PC box full with a full party, Eggs and a Mail holder: both previews list Eggs without their species, the exact six-for-six swap keeps every Pokemon, Egg and letter, and a short recall is refused with keep-current still crossing. |
 | [`BagAfterTmMenu.lua`](#bagaftertmmenulua) | fresh new game | After the TM/HM pocket's USE/CANCEL menu: REGISTER in the same Bag visit and SELECT mounting the bike (twice), then the battle Bag opening on the TM pocket with its one-row CANCEL menu and a Potion used on the lead. |
+| [`BagTmMenuPcDeposit.lua`](#bagtmmenupcdepositlua) | fresh new game | The TM/HM pocket's USE/CANCEL menu over the longest list the game can draw (all 58 machines, loaded by the game's own fill) on the first, middle and last row, every other pocket's menu straight after it, and the Bag the PC's ITEM STORAGE opens, where a TM and an HM are both refused as important items. |
 | [`SecretBaseMidFlow.lua`](#secretbasemidflowlua) | fresh new game | Leaving the red cave base's PC flow at every prompt with B or NO (PC menu, PACK UP, DECORATE lists, placing, PUT AWAY, TOSS), the exit mat refused while a desk and a mat are held, walking out and back, both genders with a save and reset, then a seeded mash. |
 | [`SecretBaseDeskLoad.lua`](#secretbasedeskloadlua) | fresh new game | Each of the nine desks loaded with a doll, a cushion and a second doll (plants and the small desks refused), then put away with them on it: the list, doll objects, flags, tiles and PC counts after, with saves and resets. |
 | [`SecretBaseFullMove.lua`](#secretbasefullmovelua) | fresh new game | Filling the red cave base to sixteen decorations (the seventeenth refused), then as May moving the base with Secret Power: the old base emptied, the new base clean, every decoration still owned, and a NO to moving back. |
@@ -7428,3 +7430,48 @@ full-party line names the party ("can't carry any"), the elapsed frame count is 
 both, and each contest still ends at the gate with contest mode off and the parked team restored.
 **Discrimination:** unfixed 18/22 (retire announced "Time's up!" at 613 frames, the fifth catch at
 15,470 of 28,800), fixed 22/22.
+
+### `BagTmMenuPcDeposit.lua`
+
+Stress pass 16, lane `leftovers`. The TM/HM pocket's USE/CANCEL action menu (#1078) is the only one
+built by shrinking the shared `contextMenuItemsBuffer` to two rows, so it is also the only one that
+could leave a later pocket's menu short. `BagActionMenuReach` and `BagAfterTmMenu` already play it
+on a small pocket; this suite plays the two places they do not reach.
+
+`full_pocket` loads the pocket with the game's own `Fill Pocket TMHM` debug action, so every row is
+a machine the Bag can name. 50 TMs and 8 HMs exist, so 58 rows is the longest TM list the game can
+draw and the 64-slot `BAG_TMHM_COUNT` cap is unreachable by design. The menu is opened on row 0, row
+30 and row 57 (HM08 Dive), each row index read back out of `gBagPosition`. `pockets` then visits
+Berries, Key Items, Items and Poke Balls in the same Bag visit. `pc_deposit` walks to the bedroom PC
+and drives ITEM STORAGE > DEPOSIT ITEM into the TM pocket, on the first TM and on the last HM.
+
+**Oracle:** the TM menu is exactly `USE`, `CANCEL`, drawn by `Task_ItemContext_SingleRow`, Down
+reaches CANCEL and A on it returns to the list with the pocket's ids unchanged; each later pocket
+draws its own four-row list containing CANCEL; the PC refuses both machines ("Important items can't
+be stored in the PC!") and leaves them in the Bag, which is why no TM can ever appear in the
+withdraw list. **Discrimination:** this is coverage, not a bug fix, and no reverted-fix run was
+made. The assertions key on `contextMenuNumItems` and the row ids read out of `gBagMenu`, on
+`Task_ItemContext_SingleRow` being the live task, and on the pocket's ids before and after, so the
+four-row default #1078 replaced would fail all three `USE / CANCEL and nothing else` checks, and a
+deposit that went through would fail `depositing a TM leaves it in the Bag`. 46/46 today.
+
+### `LotteryMasterBallFullBalls.lua`
+
+Stress pass 16, lane `leftovers`. `PickLotteryCornerTicket` pays `sLotteryPrizes[3]`, a MASTER BALL,
+when all five digits of the ticket match a party member's ID, and the Goldenrod and Lilycove
+counters then `giveitem` it. A Poke Balls pocket of 999-stacks refuses the add, so this is the
+Oak's-five-Poke-Balls class of silent drop (#460 and neighbours) if the counter does not hold it.
+
+Both counters are played the same way: a declined draw first, so the clerk's own
+`dotimebasedevents` runs and the day roll cannot clobber the setup; `VAR_POKELOT_RND1` set to the
+lead's own `otId & 0xFFFF`; every Balls slot filled to 999; then a real Yes at the counter, one slot
+freed, and a second conversation. `PW_LOTTO_ONLY=<radio|lilycove>` runs one.
+
+**Oracle:** the draw says all five digits matched and names the Master Ball, a full pocket is told
+so ("no room"), no ball is conjured into the full pocket, the prize sits in that counter's own var
+(`VAR_RADIO_TOWER_POKELOT_PRIZE_ITEM` in Goldenrod, `VAR_POKELOT_PRIZE_ITEM` in Lilycove), and
+freeing a slot hands over exactly one and clears the var. **Discrimination:** this is coverage, not
+a bug fix, and no reverted-fix run was made. Both counters pass today, 30/30. The prize var and the
+pocket are both read out of RAM, so a counter that dropped the prize instead of holding it would
+fail "the clerk holds the prize", and one that conjured it into the full pocket would fail "no
+MASTER BALL was conjured into the full pocket".

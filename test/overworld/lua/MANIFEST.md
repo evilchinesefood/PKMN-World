@@ -9288,3 +9288,9 @@ The action menu is driven by reading `gActionSelectionCursor`, not by mashing a 
 menu's cursor is an XOR toggle, so repeated Right walks BALL, BAIT, BALL, BAIT and throws Safari
 Balls. The suite's first run measured itself that way. The "only BAIT was ever chosen" assertion is
 the guard, since any stray ball shows up in the ball count.
+
+Measured **6/6** fixed and **5/6** on the unfixed ROM, where 13 of 14 wild Pokemon ran away while
+being fed on every turn, over 51 fed turns and without a single Safari Ball thrown. Five battles
+reach the 50-turn target on the fixed ROM against fourteen on the unfixed one, because nothing
+leaves early any more. `--env PW_BAIT_TURNS`, `PW_BAIT_PER_BATTLE` and `PW_BAIT_BATTLES` move the
+budget.

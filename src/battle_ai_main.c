@@ -6665,6 +6665,22 @@ static s32 AI_Safari(enum BattlerId battlerAtk, enum BattlerId battlerDef, enum 
 {
     u32 safariFleeRate = gBattleStruct->safariEscapeFactor * 5; // Safari flee rate, from 0-20.
 
+    // Kanto keeps FRLG's bait and rock state where Hoenn keeps an escape factor. Its throws tick
+    // safariPkblThrowCounter and safariGoNearCounter (HandleAction_ThrowPokeblock and
+    // HandleAction_GoNear name them safariBaitThrowCounter and safariRockThrowCounter) and never
+    // touch safariEscapeFactor, which is set to 3 at the start of the battle and left there. Read
+    // the counters the throws do keep, or the Fuchsia attendant's "BAIT makes it less likely to
+    // flee, ROCKS more likely" is a promise about nothing. Rock is tested first because that is the
+    // precedence HandleAction_WatchesCarefully already uses when it picks the message. The doubling
+    // mirrors the same rock throw's doubling of safariCatchFactor rather than adding a constant.
+    if (GetCurrentRegion() == REGION_KANTO)
+    {
+        if (gBattleStruct->safariGoNearCounter != 0)         // angry, from a rock
+            safariFleeRate *= 2;
+        else if (gBattleStruct->safariPkblThrowCounter != 0) // eating, from bait
+            safariFleeRate = 0;
+    }
+
     if ((Random() % 100) < safariFleeRate)
         AI_Flee();
     else

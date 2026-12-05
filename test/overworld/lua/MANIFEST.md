@@ -8609,9 +8609,9 @@ odds the capture is finalized before the shake loop is reached.
 `PW_CO_THROWS` sets the throws per row (default 10, already one chance in ten million of a malused
 row catching them all).
 
-Measured **31/32 against the unfixed ROM** (Viridian City 10 of 10 caught, Artisan Cave 3 of 10,
-the zero-badge control 1 of 10) and **32/32 with the fix** (Artisan Cave 10 of 10, the control 2 of
-10). About 17 seconds, 50,654 frames.
+Measured **34/35 against the unfixed ROM** (Viridian City 10 of 10 caught, Artisan Cave 3 of 10,
+the zero-badge control 1 of 10) and **35/35 with the fix** (Artisan Cave 10 of 10, the control 2 of
+10). About 20 seconds, 50,654 frames.
 
 ### `FrontierEscapeAttempts.lua`
 

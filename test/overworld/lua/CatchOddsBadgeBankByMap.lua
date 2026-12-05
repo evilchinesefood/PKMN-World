@@ -35,6 +35,13 @@
 -- sent-to-the-BOX path. Critical capture cannot change the first two rows: over 254 odds the
 -- capture is finalized before the shake loop is ever reached.
 --
+-- Each row also reads gBattleTypeFlags on the first turn of every battle it starts and asserts that
+-- none of BATTLE_TYPE_FIRST_BATTLE, SAFARI, CATCH_TUTORIAL or POKEDUDE is live. Those four gate
+-- every other FRLG-flavoured GetCurrentRegion() read in the battle code (the Oak controller, the
+-- first-battle background, the Safari action box and the rest), and this lane would otherwise be
+-- ruling them out on a region-agnostic map by reading the scripts that set them. Two earlier passes
+-- found bugs in callers a reading had cleared.
+--
 -- PW_CO_THROWS=<n> sets the throws per row (default 10; ten is already one chance in ten million of
 -- a malused row catching them all).
 --
@@ -59,6 +66,12 @@ local WILD_LEVEL = 70                      -- above every badge tier, so the mal
 local NUM_BADGES = 8
 local BADGE_TIER = { [0] = 25, 30, 35, 40, 45, 50, 55, 60 } -- sBadgeLevel, src/battle_script_commands.c
 local CASE_SUCCESS = 4
+-- The battle types that every FRLG-flavoured GetCurrentRegion() read in the battle code is gated
+-- on. Each is set only from a starting town's own scripts or inside a Safari Zone, so none of them
+-- can be live on a region-agnostic map -- which the rows below check at runtime rather than
+-- leaving it a reading. include/constants/battle.h.
+local SCRIPTED_BATTLE_TYPES = { FIRST_BATTLE = 1 << 4, SAFARI = 1 << 7,
+                                CATCH_TUTORIAL = 1 << 9, POKEDUDE = 1 << 29 }
 local CONTEXT_RUNNING, CONTEXT_SHUTDOWN = 0, 2
 local BP = S.BattlePokemon
 local BP_LEVEL = 44
@@ -337,6 +350,7 @@ local function battle(o)
           if r.turns == 1 then
             for k = 0, 3 do F.w16(foe() + BP.moves + k * 2, MOVE_SPLASH); F.w8(foe() + BP.pp + k, 40) end
             r.foeLevel, r.foeMaxHP = F.r8(foe() + BP_LEVEL), F.r16(foe() + BP.maxHP)
+            r.typeFlags = F.r32(S.gBattleTypeFlags)
           end
           if cur and cur.case == nil then cur.case = -1 end
           cur = nil
@@ -385,7 +399,8 @@ local function row(o)
   addItem(ITEM_NET_BALL, THROWS + 4)
   local have = ballCount(ITEM_NET_BALL)
 
-  local agg = { caught = 0, throws = 0, crits = 0, bad = {}, hist = { [0] = 0, 0, 0, 0, 0 } }
+  local agg = { caught = 0, throws = 0, crits = 0, bad = {}, scripted = {},
+                hist = { [0] = 0, 0, 0, 0, 0 } }
   local odds, level, guard = nil, nil, 0
   while agg.throws < THROWS and guard < THROWS + 6 do
     guard = guard + 1
@@ -397,6 +412,9 @@ local function row(o)
       return
     end
     awaitControl(o.tag .. "_between", 1200)
+    for name, bit in pairs(SCRIPTED_BATTLE_TYPES) do
+      if (r.typeFlags or 0) & bit ~= 0 then agg.scripted[name] = true end
+    end
     for _, t in ipairs(r.throws) do
       agg.throws = agg.throws + 1
       odds, level = odds or t.odds, level or t.level
@@ -443,6 +461,12 @@ local function row(o)
       string.format("%d of %d caught, hist %d/%d/%d/%d", agg.caught, agg.throws,
         agg.hist[0], agg.hist[1], agg.hist[2], agg.hist[3]))
   end
+  local scripted = {}
+  for name in pairs(agg.scripted) do scripted[#scripted + 1] = name end
+  table.sort(scripted)
+  F.check(string.format("%s: no scripted battle type is live on %s, so the first-battle and Safari "
+    .. "region reads cannot fire there", o.tag, o.place), #scripted == 0,
+    "saw " .. table.concat(scripted, ", "))
   F.check(o.tag .. ": the field is walkable afterwards", F.ensureFree())
 end
 

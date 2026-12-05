@@ -7406,3 +7406,17 @@ leaves "PArtybo", saved and shown in the box title. Nickname (Slateport Name Rat
 the player's own): twelve spaces keep the name ("no different"); a name built across every page,
 "Zigzagoon20X", B, Start leaves "Zigzagoon20" with a valid checksum, and the rater repeats it.
 Measured **47/47** on `ee860dcc43`; no defect found.
+
+### `HubDexRewardTiers.lua`
+
+Stress pass 16, lane `rewards`: the World Transit hub's dex researcher must hand over everything his
+text promises. All three tiers are reached by walking to (12,6) and pressing A, with only the dex
+bits, the bag and the reward flags seeded: 149 caught (the progress line quotes the count and names
+150, 300 and the full dex), 150 (PP MAX, `FLAG_DEX_REWARD_1`), 299 (the progress line again, nothing
+given), 300 (MASTER BALL, `FLAG_DEX_REWARD_2`), a complete dex with the Items pocket full (the BAG
+is full, no candies, the flag stays clear so it can be claimed later), the same with room (ten RARE
+CANDY, `FLAG_DEX_REWARD_3`, and the DIPLOMA the closing line promises), and a seventh visit for the
+all-claimed line with no fourth handout. Text is read from `gStringVar4` and quantities from the bag
+pockets. Measured **37/39** on the unfixed ROM (the tier-3 script promised "my personal DIPLOMA" and
+never called `Special_ShowDiploma`) and **39/39** fixed. `DiplomaRegionName.lua` covers the Celadon
+and Lilycove diplomas.

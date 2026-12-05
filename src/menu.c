@@ -2006,10 +2006,11 @@ void BufferSaveMenuText(u8 textId, u8 *dest, u8 color)
         StringCopy(string, gSaveBlock2Ptr->playerName);
         break;
     case SAVE_MENU_CAUGHT:
-        if (IsNationalPokedexEnabled())
-            string = ConvertIntToDecimalStringN(string, GetNationalPokedexCount(FLAG_GET_CAUGHT), STR_CONV_MODE_LEFT_ALIGN, 4);
-        else
-            string = ConvertIntToDecimalStringN(string, GetRegionalPokedexCount(FLAG_GET_CAUGHT), STR_CONV_MODE_LEFT_ALIGN, 3);
+        // Species caught, as the Trainer Card and the Continue screen count them. The regional
+        // branch upstream had here is the HOENN dex in every region (GetRegionalPokedexCount),
+        // and the only moment it could still run is the scene that hands over the Pokedex, where
+        // it showed a Kanto or Johto player 0.
+        string = ConvertIntToDecimalStringN(string, GetNationalPokedexCount(FLAG_GET_CAUGHT), STR_CONV_MODE_LEFT_ALIGN, 4);
         *string = EOS;
         break;
     case SAVE_MENU_PLAY_TIME:

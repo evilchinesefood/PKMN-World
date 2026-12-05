@@ -529,3 +529,5 @@ BagTmMenuPcDeposit	lua/BagTmMenuPcDeposit.lua	fresh	0	required
 LotteryMasterBallFullBalls	lua/LotteryMasterBallFullBalls.lua	fresh	0	required
 HubArrivalWhiteout	lua/HubArrivalWhiteout.lua	fresh	0	required
 MartInBagFourDigits	lua/MartInBagFourDigits.lua	fresh	0	required
+RegionDexCountScreens	lua/RegionDexCountScreens.lua	fresh	0	required
+DexMilestoneRewards	lua/DexMilestoneRewards.lua	fresh	0	required

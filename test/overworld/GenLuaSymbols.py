@@ -446,6 +446,11 @@ WANT = [
     # player and the Burned Tower beast release. RidingMusicOption.lua reads the map music id.
     "sRoamerArrivalCueSpecies", "SpriteCB_TrainerIcons", "InitJohtoBeastRoamers",
     "gMPlay_PokemonCry", "sCurrentMapMusic",
+    # RegionDexCountScreens.lua reads the dex counts the Trainer Card, the save window and the
+    # Continue screen print. Both specials write their answer into 0x8005 / 0x8006, so the suite
+    # reads the same numbers those screens do without decoding drawn glyphs.
+    "ScriptGetPokedexInfo", "GetFrlgPokedexCount",
+    "gSpecialVar_0x8005", "gSpecialVar_0x8006",
 ]
 # name -> emitted as <name>_size, the ELF symbol size in bytes, so a suite can walk a table.
 SIZE_OF = ["sHealLocations", "gSaveblock1", "gSaveblock2", "gSaveblock3", "gPokemonStorage", "sBattleInfoEffects"]

@@ -572,3 +572,8 @@ KantoChampionTowerModes	lua/KantoChampionTowerModes.lua	fresh	0	required
 KantoChampionFacilityRounds	lua/KantoChampionFacilityRounds.lua	fresh	0	required
 KantoChampionPikeRound	lua/KantoChampionPikeRound.lua	fresh	0	required
 KantoChampionPyramidRound	lua/KantoChampionPyramidRound.lua	fresh	0	required
+RubyPathFrlgBoulderRocks	lua/RubyPathFrlgBoulderRocks.lua	fresh	0	required
+RubyPathFrlgBoulderRocksCross	lua/RubyPathFrlgBoulderRocksCross.lua	fresh	0	required
+RubyPathFrlgBoulderRocksPersist	lua/RubyPathFrlgBoulderRocksPersist.lua	fresh	0	required
+RubyPathFrlgBoulderRocksMash	lua/RubyPathFrlgBoulderRocksMash.lua	fresh	0	required
+RubyPathFrlgBoulderRocksFollower	lua/RubyPathFrlgBoulderRocksFollower.lua	fresh	0	required

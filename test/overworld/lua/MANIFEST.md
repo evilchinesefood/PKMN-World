@@ -7406,3 +7406,49 @@ leaves "PArtybo", saved and shown in the box title. Nickname (Slateport Name Rat
 the player's own): twelve spaces keep the name ("no different"); a name built across every page,
 "Zigzagoon20X", B, Start leaves "Zigzagoon20" with a valid checksum, and the rater repeats it.
 Measured **47/47** on `ee860dcc43`; no defect found.
+
+### `MahoganyGeneratorElectrodes.lua`
+
+Stress pass 16, lane `puzzles2`: the three Electrodes guarding the Rocket hideout generator on
+Mahogany Hideout B2F. The floor is staged through `VAR_MAHOGANY_TOWN_STATE` and the hideout's hide
+flags, then played from the stairs with a walker planned off the live map grid, because the
+Murkrow gate is opened by a runtime `setmetatile` that no offline map read shows. Each Electrode is
+walked to and fought; `removeobject` must keep it gone after a map reload and after a save and
+Continue, the fainted counter must stop at three, and walking onto Lance's trigger column must run
+the generator scene and leave no Electrode standing. A seeded mash (`--env PW_ELEC_SEED=<n>`,
+`--env PW_ELEC_ONLY=<scenario>` runs one) presses every button over the fights and checks that
+control returns on a walkable tile. Measured **25/25** on `bb98186946`; no defect found.
+
+### `ViridianGymSpinMaze.lua`
+
+Stress pass 16, lane `puzzles2`: Viridian Gym's spin-panel floor. All twelve panels are ridden from
+their own entry tile and each must stop the player on the tile the floor's layout says, which needs
+a ride-aware planner: half the floor can only be reached by riding, so a plain four-neighbour walk
+strands the player. Mashed rides must hand control back on a walkable tile, a save and Continue in
+the middle of the maze must restore the same tile and leave the floor still spinning, and the maze
+must stay walkable from the door to the leader. Giovanni awards the Earth Badge and TM26, leaves on
+the second talk, and the tile he stood on then holds the Macho Brace as an Itemfinder-only underfoot
+item. `--env PW_SPIN_SEED=<n>`, `--env PW_SPIN_ONLY=<scenario>`. Measured **68/68** on `bb98186946`;
+no defect found.
+
+### `VictoryRoadFloorSwitches.lua`
+
+Stress pass 16, lane `puzzles2`: the Strength puzzles of all three Victory Roads, played with real
+pushes rather than staged state. Kanto 1F and 2F are solved end to end, nineteen and six plus
+nineteen pushes, and each floor switch must open its rock barrier, record `VAR_MAP_SCENE_...` as
+100 and hand control back; after leaving and returning the var and the opened barrier must survive
+and the barrier tiles must be walkable, while the boulder returns to its own tile, because
+`copyobjectxytoperm` only lasts until `LoadObjEventTemplatesFromHeader` runs again. 2F's second
+boulder is pushed from the tile the 3F hole drops the player onto, which the suite reaches by that
+same stair. 3F plays the guard instead of the haul: its coord event is armed on var value 99, which
+the floor never writes, so walking onto the switch, twice, must open nothing. Hoenn's and Johto's
+Victory Road B1F have Strength boulders and no buttons, so a push there must move the boulder one
+tile, leave the player clear of it, and be undone by a reload. A save and Continue beside a pressed
+switch, and a seeded mash held over every push, close the suite.
+
+The walker plans off the live map grid and reads metatile behaviour the way `src/fieldmap.c` does,
+so it refuses ladders and holes, crosses an arrow warp only sideways, and jumps a straight ledge as
+the two-tile move it is. Strength is set again before every push because leaving a map clears
+`FLAG_SYS_USE_STRENGTH`. A walking wild Pokemon that parks in a one-tile corridor is waited out and
+then fought, which is what a player would do. `--env PW_VRS_SEED=<n>`, `--env PW_VRS_ONLY=<scenario>`.
+Measured **62/62** on `bb98186946`; seeds 7 and 23 also passed. No defect found.

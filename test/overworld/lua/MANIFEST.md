@@ -7420,3 +7420,16 @@ all-claimed line with no fourth handout. Text is read from `gStringVar4` and qua
 pockets. Measured **37/39** on the unfixed ROM (the tier-3 script promised "my personal DIPLOMA" and
 never called `Special_ShowDiploma`) and **39/39** fixed. `DiplomaRegionName.lua` covers the Celadon
 and Lilycove diplomas.
+
+### `KantoAideDexGifts.lua`
+
+Stress pass 16, lane `rewards`: Prof. Oak's five aides. Route 2 East Building (HM05, 10), Route 10
+Pokemon Center (EVERSTONE, 20), Route 11 East Entrance 2F (DOWSING MACHINE, 30), Route 16 North
+Entrance 2F (AMULET COIN, 40) and Route 15 West Entrance 2F (EXP. SHARE, 50) each run the same
+offer. Every one is walked up to and talked to at five dex and bag states: a 156-entry dex made
+only of Gen 5 species, which holds no Kanto Dex entry at all (he must read 0, never 156 - the
+wrong-region dex count behind #1071, #1077, #1081 and #1104); one Kanto species short (he quotes
+the count, the threshold and the gift); on the threshold answering NO (come back, nothing given);
+on the threshold with the Items pocket full, where the gift has one (refused, the flag stays
+clear); on the threshold with room (the gift and its `FLAG_GOT_*`); and once more (the explanation
+only, never a second copy). Text is read from `gStringVar4`. Measured **165/165**; no defect found.

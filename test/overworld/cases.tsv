@@ -503,3 +503,4 @@ MauvilleGymBeamSwitches	lua/MauvilleGymBeamSwitches.lua	fresh	0	required
 FortreeGymRotatingGates	lua/FortreeGymRotatingGates.lua	fresh	0	required
 MahoganyPasswordDoor	lua/MahoganyPasswordDoor.lua	fresh	0	required
 EcruteakGymInvisibleFloor	lua/EcruteakGymInvisibleFloor.lua	fresh	0	required
+MahoganyElectrodeGenerator	lua/MahoganyElectrodeGenerator.lua	fresh	0	required

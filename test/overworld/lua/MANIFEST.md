@@ -7715,3 +7715,34 @@ Measured **80/80** on `bb98186946`; seeds 1 and 5 both passed.
 The suite discriminates: making `MetatileBehavior_IsMtPyreHole` return FALSE, so every hole in the
 gym becomes ordinary floor and the puzzle is inert, drops the run to 71/80 with every fall check
 failing. No defect found.
+
+## MahoganyElectrodeGenerator.lua
+
+Covers the Lake of Rage generator on Mahogany Hideout B2F. Three Electrode guard it at (11,9),
+(11,12) and (11,15), each running a real wild battle and, on any outcome that is not RAN or
+TELEPORTED, a `removeobject VAR_LAST_TALKED` and `addvar VAR_ELECTRODES_FAINTED, 1`; three more
+Electrode sit on the machine at x=20 and share the same three hide flags, crossed, so beating a
+guard clears one off the machine too. At three the floor's trigger at (14,16..18) runs Lance's
+scene, which shuts the generator down, pins the counter at 4 and hands over HM Whirlpool.
+
+The counter and the objects have to stay in step, because the trigger tests the counter for exactly
+3 while the floor's `ON_LOAD` tests it for 4 or more. If a beaten Electrode could come back while
+the counter kept its count, a player who left the floor and fought one again would push the counter
+past 3 and the scene, and the HM with it, would be unreachable for good. It cannot:
+`removeobject` goes through `RemoveObjectEventByLocalIdAndMap`, which sets the object's own hide
+flag before despawning it, and those flags are cleared once, by Mahogany Town's own scene. `guards`
+checks the floor as a player finds it. `fight` beats all three, leaving for B1F after the first and
+saving and Continuing after the second, and checks each one counts once, stays gone with its machine
+twin, and that three wins make exactly three. `trigger` walks onto the generator trigger with the
+counter at three and asserts the scene runs, the counter pins at four, the story var moves on, every
+tile of the machine becomes 0x303 and HM Whirlpool lands in the bag. `refight` saves mid-puzzle and
+Continues to show a beaten Electrode does not come back. `mash` hammers every button but the
+soft-reset chord through one Electrode battle and asserts the guard is gone exactly when it was
+counted. Entry is always the B1F stairs at (3,21): of the floor's five warps only that one and
+(28,20) are on the generator's side, the other three land in pockets reached from B3F.
+`--env PW_MEG_SEED=<n>`, `--env PW_MEG_ONLY=<scenario>`.
+Measured **51/51** on `bb98186946`; seeds 1 and 4 both passed.
+
+The suite discriminates: dropping the `FlagSet` from `RemoveObjectEventByLocalIdAndMap`, so a
+removed object comes back on the next entry, drops the run to 45/51 with every persistence check
+failing. No defect found.

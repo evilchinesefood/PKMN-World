@@ -346,6 +346,7 @@ is clean; keep it that way.
 | [`KantoAideDexGifts.lua`](#kantoaidedexgiftslua) | fresh new game | Prof. Oak's five aides: a dex with no Kanto entry in it, one species short, NO at the offer, a full Items pocket, the threshold, and a repeat visit, against the numbers and gift each one quotes. |
 | [`DiplomaRepeatVisits.lua`](#diplomarepeatvisitslua) | fresh new game | Celadon's and Lilycove's game designers with an empty dex, with their own region complete, again in the same map visit, and again after leaving and returning. |
 | [`SaveWindowHubLocation.lua`](#savewindowhublocationlua) | fresh new game | The place the save window names when the player saves in the World Transit hub, on both floors and after a Continue, with Slateport City as the named control. |
+| [`ContinueSealedSceneEscape.lua`](#continuesealedsceneescapelua) | fresh new game | A Start-menu save, the player's own soft reset and Continue inside eight rooms whose only way out is a script, a trainer or one warp tile, each compared with a fresh entry to the same room. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -7392,6 +7393,40 @@ keep a name of its own. Needs `gRegionMapEntries` and `RegionMapLoc` from `GenLu
 Measured **21/25** on `E2F34F70` (`SPECIAL AREA` on 1F, on 2F and after the Continue, against
 `SLATEPORT CITY` on the control) and **25/25** on `75782DDF` with the fix, which gives the hub its own
 appended `MAPSEC_WORLD_TRANSIT`.
+
+### `ContinueSealedSceneEscape.lua`
+
+Stress pass 18, lane `saves2`. The earlier save suites cut the power (`client.reboot_core`) in a
+handful of places. This one presses the player's own soft reset, A+B+Start+Select held in the
+overworld, and aims it at the rooms whose only way out is a script, a trainer or one warp tile:
+an Elite Four room in each League (Hoenn Sidney, Kanto Lance, Johto Will), Mt. Silver's summit
+before Red, Trainer Tower 1F, Trainer Hill 1F, the S.S. Aqua cabin and its lower deck. Kanto uses
+Lance's room rather than Lorelei's because Lorelei's warp 0 sits in the layout's wall band with all
+four neighbours impassable, so no scene could step off it.
+
+The suite's lever is that **a fresh warp into the same room is the control for every scene**, so a
+resumed room is compared with a room entered normally rather than with a hand-written expectation.
+Each scene warps in, waits for real control, steps off the arrival warp tile, probes which of the
+four neighbours a real step can enter (stepping back each time, so a one-way tile is reported as
+`oneway` rather than silently desyncing the probe), reads the live object table, then saves through
+the real Start > SAVE wheel, soft resets, Continues and repeats the reads in the same order. The
+object table is read AFTER the walkability probe in both phases on purpose: a step runs the camera
+update's `TrySpawnObjectEvents`, so a table read before any step would not compare with one read
+after. Each scene must come back on the saved map and tile with control, the same party, money and
+campaign region, the same object roster as a fresh entry, the same walkable neighbours, and at least
+one walkable neighbour.
+
+The object comparison is split in two, because an NPC that walks on its own moves between any two
+observations and says nothing about the save. The **roster** (which local ids are live, and whether
+each is shown or hidden) is compared in full. **Tiles** are compared only for objects that held
+still across a pair of reads 60 frames apart in both phases. SSAqua_B1F's sailor, local id 6, is
+`MOVEMENT_TYPE_WALK_SEQUENCE_UP_RIGHT_LEFT_DOWN` over a 4x4 range; the first run of this suite
+failed on it at 104/105 with `6@(2,3)` against `6@(1,4)`, which is the NPC walking, not a save bug.
+
+Measured **113/113** on `c0982a889dec3219af384d4e87eb0e7f`. All eight scenes resumed on the saved
+tile with control, an identical roster, identical still-object tiles and identical walkability, and
+the paired `_fresh` / `_resumed` screenshots render the same room. No save or load defect was found
+in these scenes, so this suite is a regression net rather than a bug reproduction.
 
 ### `FishingWaterKinds.lua`
 

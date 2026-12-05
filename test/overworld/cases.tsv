@@ -573,3 +573,4 @@ KantoChampionFacilityRounds	lua/KantoChampionFacilityRounds.lua	fresh	0	required
 KantoChampionPikeRound	lua/KantoChampionPikeRound.lua	fresh	0	required
 KantoChampionPyramidRound	lua/KantoChampionPyramidRound.lua	fresh	0	required
 SaveWindowHubLocation	lua/SaveWindowHubLocation.lua	fresh	0	required
+ContinueSealedSceneEscape	lua/ContinueSealedSceneEscape.lua	fresh	0	required

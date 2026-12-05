@@ -290,6 +290,7 @@ is clean; keep it that way.
 | [`SecretBaseDeskLoad.lua`](#secretbasedeskloadlua) | fresh new game | Each of the nine desks loaded with a doll, a cushion and a second doll (plants and the small desks refused), then put away with them on it: the list, doll objects, flags, tiles and PC counts after, with saves and resets. |
 | [`SecretBaseFullMove.lua`](#secretbasefullmovelua) | fresh new game | Filling the red cave base to sixteen decorations (the seventeenth refused), then as May moving the base with Secret Power: the old base emptied, the new base clean, every decoration still owned, and a NO to moving back. |
 | [`NamingKeyboardStress.lua`](#namingkeyboardstresslua) | fresh new game | The naming keyboard for the player name, a box name and a Name Rater nickname: Select cycling every page, the automatic case flip, full names then B and Start, Back at 0 letters, all-space names and a seeded mash, each checked in save data and on screen. |
+| [`RegionDexCountScreens.lua`](#regiondexcountscreenslua) | fresh new game | The Pokedex count drawn on the Trainer Card, in the save window and on the Continue screen, in all three regions, inside the Pokedex-grant scene and again after the National Dex turns on, read as screen pixels with a tamper control. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -7406,3 +7407,19 @@ leaves "PArtybo", saved and shown in the box title. Nickname (Slateport Name Rat
 the player's own): twelve spaces keep the name ("no different"); a name built across every page,
 "Zigzagoon20X", B, Start leaves "Zigzagoon20" with a valid checksum, and the rater repeats it.
 Measured **47/47** on `ee860dcc43`; no defect found.
+
+### `RegionDexCountScreens.lua`
+
+Stress pass 16, lane `dexcounts`: the Pokedex count on the three screens that print one outside the
+Pokedex itself. Each region is entered through its hub attendant with real input, the Pokedex is
+taken the way Oak's and Mr. Pokemon's scripts take it (`setflag FLAG_SYS_POKEDEX_GET` then
+`release`, with no field load since), and the Trainer Card, the save window and the Continue screen
+are opened from the Start menu and read as screen pixels. The same three are read again after the
+next load, which is where `ResyncCurrentRegionFromMap` turns the National Dex on, and the drawn
+count must be the same pixels because nothing was caught in between. A tamper round removes one
+caught species and requires all three rectangles to change, so a rectangle that had drifted onto
+the clock or off the digits cannot pass. REGION DEX is read out of `sPokedexView` in the same
+scene to show which dex the player's own Pokedex is counting. Hoenn is the control: its regional
+dex is the Hoenn dex, so it passes either way. Measured **60/60** on the pass 16 fix; on
+`bb98186946` the six Kanto and Johto comparisons fail (all three screens print 0 beside a Pokedex
+reading 8 and 5). `--env PW_DEXSCREEN_ONLY=<tag>` runs one region.

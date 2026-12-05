@@ -572,3 +572,6 @@ KantoChampionTowerModes	lua/KantoChampionTowerModes.lua	fresh	0	required
 KantoChampionFacilityRounds	lua/KantoChampionFacilityRounds.lua	fresh	0	required
 KantoChampionPikeRound	lua/KantoChampionPikeRound.lua	fresh	0	required
 KantoChampionPyramidRound	lua/KantoChampionPyramidRound.lua	fresh	0	required
+PyramidFloorTrainerFlags	lua/PyramidFloorTrainerFlags.lua	fresh	0	required
+PyramidSevenFloorClimb	lua/PyramidSevenFloorClimb.lua	fresh	0	manual
+PyramidQuitWithoutSavingPenalty	lua/PyramidQuitWithoutSavingPenalty.lua	fresh	0	required

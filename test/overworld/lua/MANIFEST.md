@@ -345,6 +345,9 @@ is clean; keep it that way.
 | [`HubDexRewardTiers.lua`](#hubdexrewardtierslua) | fresh new game | The World Transit hub's dex researcher at every tier: the progress line, 150 (PP MAX), 300 (MASTER BALL), a complete dex with a full and an empty Items pocket (ten RARE CANDY and the promised diploma), the all-claimed line, and the tier-3 scene again under a seeded mash. |
 | [`KantoAideDexGifts.lua`](#kantoaidedexgiftslua) | fresh new game | Prof. Oak's five aides: a dex with no Kanto entry in it, one species short, NO at the offer, a full Items pocket, the threshold, and a repeat visit, against the numbers and gift each one quotes. |
 | [`DiplomaRepeatVisits.lua`](#diplomarepeatvisitslua) | fresh new game | Celadon's and Lilycove's game designers with an empty dex, with their own region complete, again in the same map visit, and again after leaving and returning. |
+| [`PyramidFloorTrainerFlags.lua`](#pyramidfloortrainerflagslua) | fresh new game | One Battle Pyramid floor walked from trainer to trainer as a champion: a trainer whose own battled-bit is clear must battle when talked to, so two different trainers are beaten on one floor. |
+| [`PyramidSevenFloorClimb.lua`](#pyramidsevenfloorclimblua) | fresh new game | A whole Lv. 50 Battle Pyramid round climbed floor by floor to the summit as a champion: the stairs on all seven floors, the battles the floors start, an item ball picked up, the Pyramid bag opened on a middle floor, and the Pyramid King fought at streak 21 for the Brave Symbol. |
+| [`PyramidQuitWithoutSavingPenalty.lua`](#pyramidquitwithoutsavingpenaltylua) | fresh new game | The four-button reset held mid-challenge on a Battle Pyramid floor with a floor's streak already earned: Continue lands in the lobby, which disqualifies the run, hands the held BAG back and clears the streak and its active flag, leaving the champion's own state alone. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -9235,3 +9238,117 @@ task, so the cursor is moved and read back from `sMenu.cursorPos` instead of pre
 cancel the retire. Measured **48/48** as a Kanto champion on `91ACA469`, and **48/48** as a Hoenn
 champion; the bag opened on the Pyramid's own Hyper Potion and Ether instead of refusing. No defect
 found.
+
+### `PyramidFloorTrainerFlags.lua`
+
+Stress pass 18, lane `frontier3`. Nobody had ever fought two trainers on one Battle Pyramid floor.
+`PyramidRestUsm` and `PyramidBagRefusalAdvice` stand on the first floor without fighting, and pass
+17's `KantoChampionPyramidRound` fights whichever trainer the dark floor happens to hand it and then
+retires; its own header says a whole round "is not scriptable" because the floors are dark
+procedurally laid mazes and `F.leg` is a greedy axis-first walk that stops at the first wall. The
+floor's collision and its `METATILE_BattlePyramid_Exit` are in `gBackupMapLayout` whether the floor
+is lit or not, so **pyramid_floor.lua** breadth-first searches that grid and hands out one step at a
+time, which is what makes a second trainer, the stairs and the next floor reachable at all.
+
+**★ Only the objects inside the camera's spawn window are in `gObjectEvents`,** and a Pyramid floor
+is 32x32, so the first version of this suite saw exactly one trainer and reported "the floor spawned
+at least two trainers -- n=1". The placed positions are in `SaveBlock1.objectEventTemplates`
+(`0xF94`, stride `0x18`, which `LoadBattlePyramidObjectEventTemplates` rewrites per floor), and a
+trainer is a template whose `frontier.trainerIds[localId - 1]` is not `0xFFFF`; the suite walks to
+the template's tile and switches to the live object's coordinates once the floor spawns it.
+
+**Oracle, from the floor's own save state rather than an implementation detail:**
+`MarkPyramidTrainerAsBattled` sets bit `localId - 1` of `frontier.pyramidTrainerFlags` for the
+trainer it beat, so a trainer whose own bit is still clear has not been beaten and owes the player a
+battle when talked to. The suite talks to trainers lowest local id first, on purpose, because that
+is the order under which a mask of all the lower bits would mark every later trainer as beaten, and
+it requires that at least one of its attempts was on a trainer above an already beaten id, so a run
+that never got the chance says so instead of passing vacuously. A trainer that spots the player on
+the way is counted as a real battle and the flags are re-read.
+
+**Found #1124:** `GetBattlePyramidTrainerFlag` read `((1u << localId) - 1)`, a mask of every lower
+bit, where the setter and Trainer Hill's `GetHillTrainerFlag` both number the bits `1u << (localId -
+1)`. With bit 0 set, local ids 2 to 8 all read "already battled", so after the first trainer on a
+floor every other one refused a battle (`GetTrainerFlag` ->
+`EventScript_NoNormalTrainerBattle` -> `gotopostbattlescript`) and would not spot the player either
+(`trainer_see.c`), while the floor's own hint still counted them as waiting. The suite runs inside
+the sweep's default frame budget and passes in all three campaigns on the fixed ROM: Kanto
+**46/46**, Johto **47/47**, Hoenn **47/47** (the count moves with how many battles the floor
+starts, which is one check each).
+
+**★ A Pyramid floor starts battles of its own, and the two kinds are not interchangeable.** A wild
+Pokemon must not cost the suite a round, while a trainer that spots the player ends that round
+because it has just been beaten. The flags cannot tell them apart:
+`MarkApproachingPyramidTrainersAsBattled` sets the bit when the trainer walks up, before the battle
+begins, so it is already set when the battle is first seen. `gBattleTypeFlags & BATTLE_TYPE_TRAINER`
+is what knows. The Hoenn control run spent all three of its rounds on wild battles before this was
+right, beat one trainer and honestly reported that the floor had never offered the case under test.
+
+A floor can also place a trainer the walk cannot get to: the search plans around objects, and a
+wandering wild Pokemon in a one-tile corridor blocks the only route while it stands there, so the
+walk waits and replans before giving up, and then asks the same question with the objects ignored
+to say whether it was an object or the floor's own walls. Reaching one more trainer after that is a
+bonus round, not a failure, because the mask is already answered once two trainers are beaten and
+one of them sat above an already beaten local id.
+
+### `PyramidSevenFloorClimb.lua`
+
+Stress pass 18, lane `frontier3`. The first suite to leave a Battle Pyramid floor. It climbs all
+seven floors of a real Lv. 50 round with real steps on `pyramid_floor.lua`'s search, scanning each
+floor's stairs once (1024 reads) and replanning after every step, because the floors' trainers and
+their wild Pokemon wander and a trainer only spawns when the player is near it. It takes whatever
+battles the floors start, stands next to an item ball and picks it up with a real A press, and on
+floor 3 opens the Start menu's ITEM row, which inside a challenge is `CB2_PyramidBag` rather than
+the normal bag.
+
+The summit is reachable only on the right streak: `gFrontierBrainInfo[FRONTIER_FACILITY_PYRAMID]`
+has `streakAppearances = {21, 70, 35, 0}`, and `BattlePyramid_WarpToNextFloor` calls
+`IncrementWinStreak` on each of the seven floors, so the Lv. 50 streak is seeded to **14** before
+the challenge — with `STREAK_PYRAMID_50` in `winStreakActiveFlags`, or the challenge's own init
+zeroes it again, the trap `FrontierBrainSymbolAward` already paid for. Seven floors then bring it to
+21, `GetFrontierBrainStatus` returns `FRONTIER_BRAIN_SILVER`, and the summit's `OnResume` leaves
+BRANDON at (17,7) instead of parking him at (0,0). The suite talks to the summit attendant, who
+steps aside, walks north onto the coord event at (17,9), fights the Pyramid King for real and then
+reads the Brave Symbol, the Battle Points, the Ranking Hall's Battle Pyramid board at (44,7) — found
+by the same search over the hall's collision — and the Frontier Pass, none of which had ever been
+read on a real Pyramid streak. A whole round is about eight minutes and needs
+`--env PW_MAX_FRAMES=900000`, well past the sweep's default, and a Pyramid round cannot be cut in
+half: the challenge lives in one run. It is registered `manual` for that reason. **73/73** as a
+Kanto champion: seven floors climbed, ten battles, one item ball, streak 14 to 21, the Brave Symbol
+awarded.
+
+Three traps cost this suite a run each, and all three are the same mistake in different clothes —
+**a button press is an action in the world, not a way to pass time**:
+
+- `BattlePyramid_WarpToNextFloor` sets `FRONTIER_DATA_BATTLE_NUM` *before* its warp, so a loop that
+  waits on the floor number breaks out with the old floor still loaded and reads the last floor's
+  grid. Every floor therefore waits for the new one to hand the field over before it scans.
+- An A-mash cannot fight a battle. Two A presses pick a move, the first move runs out of PP over
+  seven floors of battles (so the suite tops the PP up, as it already does the HP), and a B press
+  thrown in between walks back out of the move list: with one there, the climb sat at "What will
+  CHARIZARD do?" with the foe on 1 HP until its budget ran out.
+- After the Pyramid King, the script's own pauses hand the field back for a moment and an A press
+  there opens the Start menu; the next one picks POKEMON. The suite ended a run in
+  `CB2_UpdatePartyMenu` on the summit, having beaten Brandon. The wait for the lobby presses B.
+
+### `PyramidQuitWithoutSavingPenalty.lua`
+
+Stress pass 18, lane `frontier3`. Every Frontier lobby warns that "If you don't save before
+interrupting, your challenge will be ruled a loss" and nothing had ever taken it up on that.
+`FrontierMidSave` seeds a PAUSED Battle Tower challenge and `PikeRoomSave` saves inside a Pike room;
+neither resets out of a live challenge. The suite earns a real streak first (one floor climbed with
+real steps, which is what `IncrementWinStreak` counts), then holds the four-button reset on the next
+floor with no save of its own and Continues. The save is still on `CHALLENGE_STATUS_SAVING`, so the
+floor's `OnResume` warps to the lobby and the lobby's `OnFrame` table runs
+`EventScript_QuitWithoutSaving`. **Oracle:** the lobby says the challenge was not saved and hands
+the BAG back, the win streak and `STREAK_PYRAMID_50` are both cleared, the challenge status is 0, no
+Battle Points were paid, the held bag's slot count is the one that went in, the lobby is walkable,
+and the campaign, the eight badges, the empty other banks, the champion flag and HARD difficulty are
+untouched. **46/46** as a Kanto champion; the penalty path is correct, so this one found nothing.
+
+**★ Press nothing after the Continue.** The lobby's `OnFrame` disqualification runs during the
+Continue itself and `F.boot`'s own scene-dismisser pages it, so the message has to be read out of
+`gStringVar4`, which `message` expands into and leaves alone, before anything else writes a string.
+The first run of this suite instead mashed A while hunting for that text, and because the save puts
+the player back in front of the lobby attendant facing north, those presses took a whole new
+challenge: it ended in the party-select menu and reported the lobby as not handing the field back.

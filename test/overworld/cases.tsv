@@ -491,3 +491,6 @@ SecretBaseMidFlow	lua/SecretBaseMidFlow.lua	fresh	0	required
 SecretBaseDeskLoad	lua/SecretBaseDeskLoad.lua	fresh	0	required
 SecretBaseFullMove	lua/SecretBaseFullMove.lua	fresh	0	required
 NamingKeyboardStress	lua/NamingKeyboardStress.lua	fresh	0	required
+MapWeatherBattleHandoff	lua/MapWeatherBattleHandoff.lua	fresh	0	required
+TrainerSightOnIceAndWater	lua/TrainerSightOnIceAndWater.lua	fresh	0	required
+TrainerLossAndResetEdges	lua/TrainerLossAndResetEdges.lua	fresh	0	required

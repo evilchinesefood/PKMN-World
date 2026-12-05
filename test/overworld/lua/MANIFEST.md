@@ -290,6 +290,9 @@ is clean; keep it that way.
 | [`SecretBaseDeskLoad.lua`](#secretbasedeskloadlua) | fresh new game | Each of the nine desks loaded with a doll, a cushion and a second doll (plants and the small desks refused), then put away with them on it: the list, doll objects, flags, tiles and PC counts after, with saves and resets. |
 | [`SecretBaseFullMove.lua`](#secretbasefullmovelua) | fresh new game | Filling the red cave base to sixteen decorations (the seventeenth refused), then as May moving the base with Secret Power: the old base emptied, the new base clean, every decoration still owned, and a NO to moving back. |
 | [`NamingKeyboardStress.lua`](#namingkeyboardstresslua) | fresh new game | The naming keyboard for the player name, a box name and a Name Rater nickname: Select cycling every page, the automatic case flip, full names then B and Start, Back at 0 letters, all-space names and a seeded mash, each checked in save data and on screen. |
+| [`MapWeatherBattleHandoff.lua`](#mapweatherbattlehandofflua) | fresh new game | Map weather handed to a battle and back: Mt Silver snow, the Route 111 sandstorm trigger, Route 113 ash and the Lake of Rage thunderstorm, each read as battle weather and field terrain and then as the map's own weather on the tile the battle left. |
+| [`TrainerSightOnIceAndWater.lua`](#trainersightoniceandwaterlua) | fresh new game | A trainer spotting the player where an ordinary step cannot end: at the end of a Mahogany gym ice slip, and from the water onto a surfing player on Route 103. |
+| [`TrainerLossAndResetEdges.lua`](#trainerlossandresetedgeslua) | fresh new game | Losing a real trainer battle on purpose (whiteout point, money, heal, his flag, the rematch) and the four-button reset held during the battle's intro transition and on the first frame the field comes back. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -7406,3 +7409,50 @@ leaves "PArtybo", saved and shown in the box title. Nickname (Slateport Name Rat
 the player's own): twelve spaces keep the name ("no different"); a name built across every page,
 "Zigzagoon20X", B, Start leaves "Zigzagoon20" with a valid checksum, and the rater repeats it.
 Measured **47/47** on `ee860dcc43`; no defect found.
+
+### `MapWeatherBattleHandoff.lua`
+
+Stress pass 16, lane `fieldbattle2`: the map's weather handed to a wild battle and handed back.
+Four beds, each reached by warp and then played with real input. **snow:** Mt Silver Snow, patrolling
+row 16 until a wild battle, which must open with `B_WEATHER_SNOW` and no terrain (`B_OVERWORLD_SNOW`
+is `GEN_LATEST`, so the map's snow is Snow, not Hail). **sand:** Route 111, walked from a sunny tile
+east and then north onto the SandstormTrigger (`setweather WEATHER_SANDSTORM; doweather`), with the
+GO-GOGGLES in the Bag so the vicious-sandstorm trigger does not push the player back, then patrolled
+in the deep sand for `B_WEATHER_SANDSTORM`. **ash:** Route 113's ash grass, which must give a battle
+with no weather at all. **thunder:** the Lake of Rage, fished with the SUPER ROD on SELECT, for
+`B_WEATHER_RAIN_NORMAL` plus Electric Terrain (`B_THUNDERSTORM_TERRAIN`). After each battle the suite
+runs, then reads the map's own weather, the tile and whether the field is walkable again.
+`PW_MWBH_CASE=<name,name>` runs a subset. Measured **53/53** on `bb98186946`; no defect found.
+
+### `TrainerSightOnIceAndWater.lua`
+
+Stress pass 16, lane `fieldbattle2`: a trainer whose sight lands on a tile the player cannot stop on.
+**ice:** Mahogany Town's gym floor is one sheet of `MB_ICE`; one Up from (8,14) slides the whole of
+column 8 and is stopped at (8,4) by the trainer on (8,3), who rotates with a sight range of one, so
+the challenge comes at the end of forced movement rather than after a step. After the win the suite
+reads the tile, the avatar, that the beaten trainer is still there and visible, that the ice still
+carries the player more than one tile, and that she does not challenge again. **surf:** Route 103's
+swimmers stand on the water with a sight range of five, so a surfing player on (36,9) is seen from
+the water; a land trainer never can, because `CheckPathBetweenTrainerAndPlayer` collision-checks the
+approach and water blocks it. The northern swimmer is marked already beaten so the southern one
+challenges alone instead of the pair opening a double. After the win: control back, still surfing,
+the same tile, the surf theme playing again and the water still surfable. `PW_TSIW_CASE=<name>` runs
+one case. Measured **24/24** on `bb98186946`; no defect found.
+
+### `TrainerLossAndResetEdges.lua`
+
+Stress pass 16, lane `fieldbattle2`: the two moments a real trainer battle hands control back.
+The bed is Route 102's Calvin (33,14), who faces down with a sight range of three; column 33 is
+walkable only as far as row 17 and rows 15 to 17 are all inside his cone, so the player waits at
+(34,17) and steps west into it. Each case clears his trainer flag only after reaching the waiting
+tile, because clearing it while standing in the cone starts the battle immediately.
+**loss:** a lone Lv5 Magikarp loses to him. The whiteout must charge the wallet, heal the party and
+land in the Centre of the recorded heal point; because `OW_WHITEOUT_CUTSCENE` is `GEN_LATEST` and
+Oldale's warp data is in the heal-location table, that is the Centre's interior beside its nurse,
+not the town tile. The loss must leave his flag clear and he must challenge again on the way back.
+**intro:** the game is saved on the waiting tile and the A+B+Start+Select reset is held in the gap
+between `gBattleTypeFlags` being filled and the battle's own main callback taking over. **back:**
+the same save, the battle won, and the reset on the first frame `hasControl` returns. Both require
+Continue to give back the saved tile and party byte for byte, with no battle in progress, an
+unbeaten Calvin and a challenge that fires again. `PW_TLRE_CASE=<name>` runs one case.
+Measured **35/35** on `bb98186946`; no defect found.

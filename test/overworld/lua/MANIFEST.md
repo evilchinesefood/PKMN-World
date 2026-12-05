@@ -7776,3 +7776,23 @@ the Shedinja that arrives holds nothing and decodes clean, exactly one Poke Ball
 of the Potion reaches the Bag, and the party counts two.
 Measured **59/59** on ROM `e68c4424268d6a76aa79f2e6b406ebc9` in 21.3s; no defect found.
 `PW_EVOHOLD_ONLY=<text>` runs only the scenarios whose tag contains the text.
+
+### `GymStatueCertifiedNames.lua`
+
+All 24 gym statues, read after that gym's badge is won. Debug setup only sets the badge or
+gym-defeated flag each plaque branches on; the plaque itself is walked up to and read with real
+input, out of `gStringVar4`. Hoenn and Johto plaques must spell the settlement the way the rest of
+the game does (`region_map_entries.h`, `regional_centers.c`, the town signs, the gym guide and the
+pre-win plaque in the same room), Kanto keeps FRLG's bare form plus `LEADER: <name>`, and every
+plaque must name its own Leader. **Discrimination:** unfixed 120/121 (Goldenrod's plaque reads
+`GOLDENROD TOWN POKéMON GYM`), fixed 121/121. `--env PW_GYM=<name>` runs one gym.
+
+### `StormBadgeFlySpeech.lua`
+
+Chuck's badge speech, read in play. The gym's three Strength boulders are shoved aside with real
+steps, Chuck is fought, and the STORMBADGE speech is read out of `gStringVar4`. Johto's Fly gate is
+the Storm Badge (`sFieldMoveBadges[REGION_JOHTO][FIELD_MOVE_FLY]` is 4, and Fly has no
+`QOL_FIELD_MOVES_ITEM_GATE` tool item), so the speech must name FLY the way every other field-move
+badge speech in the game names its own move. Two party-menu screenshots bracket the badge and show
+the FLY action appearing. **Discrimination:** unfixed 21/22 (the speech promises only the L60
+obedience cap), fixed 22/22.

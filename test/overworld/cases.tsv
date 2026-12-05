@@ -509,3 +509,5 @@ HiddenItemPocketEdges	lua/HiddenItemPocketEdges.lua	fresh	0	required
 MoveManiacMushroomFee	lua/MoveManiacMushroomFee.lua	fresh	0	required
 EvolutionStonePathsStress	lua/EvolutionStonePathsStress.lua	fresh	0	required
 EvolutionHoldItemGates	lua/EvolutionHoldItemGates.lua	fresh	0	required
+GymStatueCertifiedNames	lua/GymStatueCertifiedNames.lua	fresh	0	required
+StormBadgeFlySpeech	lua/StormBadgeFlySpeech.lua	fresh	0	required

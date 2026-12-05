@@ -8185,3 +8185,13 @@ seeded mash. Mossdeep Gym: three warp pad hops land on their partners with contr
 mash. The Ice Path floor is also saved on and continued, since that floor carries its own save
 migration hook. `PW_BLD_ONLY=<name>` runs one scenario, `PW_BLD_SEED=<n>` reseeds the mashes.
 Measured **47/47** on `e68c4424268d6a76aa79f2e6b406ebc9`; no defect found.
+
+### `OakNationalDexWording.lua`
+
+Stress pass 16, lane `textaudit`: Prof. Oak's National Dex upgrade scene at Olivine Port, driven
+through the real script path. The Johto story var the map's `ON_TRANSITION` gate reads is set and
+`FLAG_HIDE_OLIVINE_PORT_OAK` is cleared, the suite warps into the port, walks the corridor and
+talks to Oak, and reads every line out of `gStringVar4` as the scene pages. The oracle is the
+sentence on screen: the closing line must read "you will make an honest attempt on our behalf",
+not the article-less wording this tree inherited from pokemonHnS. Found a defect (see the issue
+referenced by the fix commit).

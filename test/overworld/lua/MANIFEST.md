@@ -7406,3 +7406,19 @@ leaves "PArtybo", saved and shown in the box title. Nickname (Slateport Name Rat
 the player's own): twelve spaces keep the name ("no different"); a name built across every page,
 "Zigzagoon20X", B, Start leaves "Zigzagoon20" with a valid checksum, and the rater repeats it.
 Measured **47/47** on `ee860dcc43`; no defect found.
+
+### `QuestTextNamesTheBagKeyItem.lua`
+
+Stress pass 16, lane `itemnames`: hand-written quest text must name a key item the way the Bag names
+it. `ITEM_DEVON_GOODS` and `ITEM_OAKS_PARCEL` are only aliases (`include/constants/items.h`,
+"Pre-Gen VI name" and "Pre-Gen IV name") for `ITEM_DEVON_PARTS` and `ITEM_PARCEL`, which
+`src/data/items.h` names "Devon Parts" and "Parcel". Everywhere the game builds the name itself (the
+Bag, the `putitemaway` box, `Common_EventScript_PlayerHandedOverTheItem`) it says Devon Parts or
+Parcel, while the script text said DEVON GOODS and OAK'S PARCEL. Three scenes are played with real
+input: Stern's Shipyard, where DOCK's line is gated on `checkitem ITEM_DEVON_PARTS` and then asks
+"Are they ...?"; the Viridian Mart's real on-frame parcel scene, whose hand-over message and
+`putitemaway` message land in consecutive boxes; and Oak's lab delivery scene. **Oracle:** not a
+hardcoded name. The suite asks the game for each item's name with a real `bufferitemname`, the same
+`CopyItemName` the Bag draws from, and requires every message it reads out of `gStringVar4` to spell
+the item that way and never the legacy way. **Discrimination:** unfixed 18/23 (the Mart printed
+"received OAK'S PARCEL" and then "put away the Parcel" one box later), fixed 23/23.

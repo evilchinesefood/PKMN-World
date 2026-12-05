@@ -887,8 +887,6 @@ u8 CanLearnTeachableMove(enum Species species, enum Move move);
 u8 GetLevelUpMovesBySpecies(enum Species species, u16 *moves);
 u16 SpeciesToPokedexNum(enum Species species);
 bool32 IsSpeciesInRegionalDex(enum Species species);
-bool32 IsSpeciesInKantoDex(enum Species species);
-bool32 IsSpeciesInHoennDex(enum Species species);
 u16 GetBattleBGM(void);
 void PlayBattleBGM(void);
 void PlayMapChosenOrBattleBGM(u16 songId);

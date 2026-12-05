@@ -1,10 +1,18 @@
 -- Shared driver for FrontierFacilityStress.lua, FactoryRentalStress.lua, FactoryModesStress.lua,
--- ArenaJudgeStress.lua, FrontierFollowerChoice.lua and FrontierBattleStatus.lua (a case may pass
--- onTurn(F, S, tag, battles), called on every battle frame before the driver steers): full Battle Frontier challenges with real
+-- ArenaJudgeStress.lua, FrontierFollowerChoice.lua, FrontierBattleStatus.lua and
+-- champion_facility.lua (a case may pass onTurn(F, S, tag, battles), called on every
+-- battle frame before the driver steers): full Battle Frontier challenges with real
 -- input, a Rest with Continue in the middle, a soft reset with no save, a Retire, and Arena matchups
 -- run to the referee. See FrontierFacilityStress.lua for what each case asserts.
+--
+-- opts.setup(F, S) runs once on the fresh game, after the party is given and before the base
+-- savestate every case loads, so a suite can put the player in a campaign or a progress state the
+-- cases all share. Returning false stops the suite.
+--
+-- onTurn's fifth argument is the driver's battle-loop frame counter, so a case that wants to press
+-- something of its own can pick a frame steerBattle only idles on.
 
-return function(suiteName, CASES)
+return function(suiteName, CASES, opts)
 local S = require("symbols")
 local F = require("lib").new(S, suiteName)
 
@@ -21,6 +29,11 @@ local FOLLOWER = 0xFE
 -- Dome counts tourneys) and the first Battle Point award
 -- (sBattlePointAwards tier 1).
 local FACILITIES = {
+  -- The Battle Tower lobby has four attendants on row 5; the singles one is at (6,5) and the
+  -- doubles one at (10,5), both answered from the tile below facing Up. towerWinStreaks is
+  -- [mode][level], so doubles' Lv. 50 streak is two u16 past singles'.
+  tower   = { map = 5, digits = { 0, 0, 5 }, walk = { { 12, 8 }, { 6, 8 }, { 6, 6 } }, pick = 3, streak = 0xCE0, battles = 7, streakAfter = 7, bp = 1 },
+  tower_doubles = { map = 5, digits = { 0, 0, 5 }, walk = { { 12, 8 }, { 10, 8 }, { 10, 6 } }, pick = 4, streak = 0xCE4, battles = 7, streakAfter = 7, bp = 2 },
   arena   = { map = 28, digits = { 0, 2, 8 }, walk = { { 7, 11 }, { 7, 8 } }, pick = 3, streak = 0xDDA, battles = 7, streakAfter = 7, bp = 1 },
   palace  = { map = 22, digits = { 0, 2, 2 }, walk = { { 12, 10 }, { 5, 10 }, { 5, 7 } }, pick = 3, streak = 0xDC8, battles = 7, streakAfter = 7, bp = 4 },
   factory = { map = 31, digits = { 0, 3, 1 }, walk = { { 9, 9 }, { 4, 9 }, { 4, 8 } }, pick = 0, streak = 0xDE2, battles = 7, streakAfter = 7, bp = 3, factory = true },
@@ -116,18 +129,22 @@ end
 
 -- judge: every battler is held at full HP, so each Arena matchup runs its three turns to the referee.
 -- judge == "weak" holds only the foes there and leaves the player's Pokemon to take their damage.
-local function steerBattle(f, judge)
+-- lose: the mirror of the normal steering. The foes stay at full HP and the player's battlers are
+-- held at 1, so the challenge is lost to real attacks in the first battle.
+local function steerBattle(f, judge, lose)
   for b = 1, 3, 2 do
     local a = S.gBattleMons + b * S.BattlePokemon.size
     local mx = F.r16(a + S.BattlePokemon.maxHP)
-    if judge then
+    if judge or lose then
       if F.r16(a + S.BattlePokemon.hp) > 0 and mx > 0 then F.w16(a + S.BattlePokemon.hp, mx) end
     elseif F.r16(a + S.BattlePokemon.hp) > 1 then F.w16(a + S.BattlePokemon.hp, 1) end
   end
   for b = 0, 2, 2 do
     local a = S.gBattleMons + b * S.BattlePokemon.size
     local mx = F.r16(a + S.BattlePokemon.maxHP)
-    if judge ~= "weak" and F.r16(a + S.BattlePokemon.hp) > 0 and mx > 0 then F.w16(a + S.BattlePokemon.hp, mx) end
+    if lose then
+      if F.r16(a + S.BattlePokemon.hp) > 1 then F.w16(a + S.BattlePokemon.hp, 1) end
+    elseif judge ~= "weak" and F.r16(a + S.BattlePokemon.hp) > 0 and mx > 0 then F.w16(a + S.BattlePokemon.hp, mx) end
   end
   if f % 20 ~= 0 then F.idle(1); return end
   local choosing = false
@@ -220,7 +237,7 @@ local function runCase(c, base)
   if not F.check(tag .. ": took the challenge", took) then return end
 
   local battles, inB, rented, swapped, resumed, ended, resetDone = 0, false, nil, nil, false, false, false
-  local retired, wins = false, 0
+  local retired, wins, lostRun = false, 0, nil
   local partyKey = F.forcedSwitchKeys()
   local judging, judged, judgeLost, judgeDrew, judgeShots, judgedIn, afterJudge = false, 0, 0, 0, 0, {}, nil
   local function judgeAt()
@@ -279,8 +296,8 @@ local function runCase(c, base)
           swapped.after = table.concat(t, ",")
         end
       end
-      if c.onTurn then c.onTurn(F, S, tag, battles) end
-      steerBattle(f, c.judge)
+      if c.onTurn then c.onTurn(F, S, tag, battles, f) end
+      steerBattle(f, c.judge, c.lose)
       if c.judge then
         local j = judgeAt()
         if j == "judge" and not judging then
@@ -314,7 +331,7 @@ local function runCase(c, base)
     else
       if inB and F.ow() then
         inB = false
-        if F.r8(S.gBattleOutcome) == 1 then wins = wins + 1 end
+        if F.r8(S.gBattleOutcome) == 1 then wins = wins + 1 else lostRun = F.r8(S.gBattleOutcome) end
       end
       local k = liveMenu()
       if k then
@@ -339,7 +356,8 @@ local function runCase(c, base)
       else
         F.idle(1)
       end
-      local over = battles >= fac.battles or resetDone or retired or (c.judge and battles >= 1)
+      local over = battles >= fac.battles or resetDone or retired or lostRun ~= nil
+        or (c.judge and battles >= 1)
       if over and F.grp() == FRONTIER and F.mapn() == fac.map and F.ow() and scriptIdle() and not liveMenu() then
         F.idle(240)
         if scriptIdle() and not liveMenu() then ended = true; break end
@@ -393,6 +411,12 @@ local function runCase(c, base)
     else
       F.check(tag .. ": a lost challenge pays no Battle Points", bp == bp0, string.format("%d -> %d", bp0, bp))
     end
+  elseif c.lose then
+    F.check(tag .. ": the challenge was lost for real", lostRun == 2,
+      "battles=" .. battles .. " outcome=" .. tostring(lostRun))
+    F.check(tag .. ": a lost challenge leaves no win streak", streak == 0, "streak=" .. streak)
+    F.check(tag .. ": a lost challenge pays no Battle Points", bp == bp0,
+      string.format("%d -> %d", bp0, bp))
   elseif c.mode == "retire" then
     F.check(tag .. ": retired after the first win", retired and battles == 1, "battles=" .. battles)
   else
@@ -420,6 +444,11 @@ F.run(function()
   if frameType ~= 0 then
     local options = F.sb2() + S.SaveBlock2.optionsU16
     F.w16(options, (F.r16(options) & ~(31 << 3)) | (frameType << 3))
+  end
+  if opts and opts.setup and not opts.setup(F, S) then
+    F.check("shared setup finished", false)
+    F.finish()
+    return
   end
   local base = F.out .. suiteName .. "_base.ss"
   client.savestate(base)

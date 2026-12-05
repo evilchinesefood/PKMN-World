@@ -565,3 +565,10 @@ MahoganyPasswordDoor	lua/MahoganyPasswordDoor.lua	fresh	0	required
 EcruteakGymInvisibleFloor	lua/EcruteakGymInvisibleFloor.lua	fresh	0	required
 MahoganyElectrodeGenerator	lua/MahoganyElectrodeGenerator.lua	fresh	0	required
 MahoganyMurkrowGate	lua/MahoganyMurkrowGate.lua	fresh	0	required
+SafariEntryStepBudget	lua/SafariEntryStepBudget.lua	fresh	0	required
+JohtoFrontierPassCardAndHatch	lua/JohtoFrontierPassCardAndHatch.lua	fresh	0	required
+KantoChampionTowerRounds	lua/KantoChampionTowerRounds.lua	fresh	0	required
+KantoChampionTowerModes	lua/KantoChampionTowerModes.lua	fresh	0	required
+KantoChampionFacilityRounds	lua/KantoChampionFacilityRounds.lua	fresh	0	required
+KantoChampionPikeRound	lua/KantoChampionPikeRound.lua	fresh	0	required
+KantoChampionPyramidRound	lua/KantoChampionPyramidRound.lua	fresh	0	required

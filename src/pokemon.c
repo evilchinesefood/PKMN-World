@@ -5249,27 +5249,15 @@ u16 SpeciesToPokedexNum(enum Species species)
     }
 }
 
+// Region merge: ask the region-routed lookup, which covers Johto and reads the campaign region.
+// This replaced a Kanto-or-Hoenn pair of helpers that could only ever answer yes: both compared
+// their order number against their dex count, and the order lookups return 0 - not a number past
+// the end - for a species the dex does not list, so 0 > COUNT never fired. (Vanilla Emerald's
+// sSpeciesToHoennPokedexNum numbered non-Hoenn species above the count, which is what that
+// comparison was written for; the expansion's order search dropped that and kept the test.)
 bool32 IsSpeciesInRegionalDex(enum Species species)
 {
-    if (GetCurrentRegion() == REGION_KANTO)
-        return IsSpeciesInKantoDex(species);
-    return IsSpeciesInHoennDex(species);
-}
-
-bool32 IsSpeciesInKantoDex(enum Species species)
-{
-    if (SpeciesToKantoPokedexNum(species) > KANTO_DEX_COUNT)
-        return FALSE;
-    else
-        return TRUE;
-}
-
-bool32 IsSpeciesInHoennDex(enum Species species)
-{
-    if (SpeciesToHoennPokedexNum(species) > HOENN_DEX_COUNT)
-        return FALSE;
-    else
-        return TRUE;
+    return SpeciesToRegionalPokedexNum(species) != 0;
 }
 
 u16 GetBattleBGM(void)

@@ -263,6 +263,7 @@ is clean; keep it that way.
 | [`LeagueLossRetry.lua`](#leaguelossretrylua) | fresh new game | Losing the real champion battle in each region: where the whiteout lands, the heal, the money charged against the region's own badges, the Elite Four reset, the first member having to be refought, and a champion rematch won through to the Hall of Fame. |
 | [`WhiteoutAdvice.lua`](#whiteoutadvicelua) | fresh new game | The nurse's post-whiteout advice follows the region the player is in: the beginner POTIONS line appears only before that region's first gym, read out of `gStringVar4` in Hoenn, Kanto and Johto. |
 | [`FrontierWhiteoutAdvice.lua`](#frontierwhiteoutadvicelua) | fresh new game | A whiteout whose respawn is the Battle Frontier Pokemon Center gives the campaign's own advice: the Kanto and Johto campaigns are crossed into through the hub attendant with real input, and the beginner POTIONS page must not appear once that campaign's own first gym is beaten. |
+| [`FrontierBrainSymbolAward.lua`](#frontierbrainsymbolawardlua) | fresh new game | Frontier Brains fought and beaten for the first time outside the Battle Pike: the Battle Dome's Tucker in the final of a real Lv. 50 tourney and the Battle Palace's Spenser in battle 7, their symbols, the Brain's Battle Point bonus, and the Ranking Hall and Frontier Pass read afterwards on that real streak. |
 | [`EarlyLeagueGates.lua`](#earlyleaguegateslua) | fresh new game | A player handed a flier and HM moves but no badges is driven at all three league frontiers, over all three fly maps and up to the hub's Sky Charm counter: every gate refuses in-world, the fly maps list only visited towns of their own region, and the charm follows the Fly badge. |
 | [`ElevatorRidesStress.lua`](#elevatorridesstresslua) | fresh new game | The Celadon, Rocket Hideout and Lilycove elevators to every floor, the current floor, EXIT and B, seeded mashes, the Lift Key refusal, walking out onto each floor's door with the follower, and a soft reset mid-ride after a save inside the Celadon car. |
 | [`CableCarRides.lua`](#cablecarrideslua) | fresh new game | The Mt. Chimney cable car: NO, both directions plain and mashed, a ride at Instant text, the walk out, the follower, the station exits, and a soft reset mid-scene after a save in the station. |
@@ -7431,3 +7432,36 @@ Pages are read out of `gStringVar4`, where `ShowFieldMessage` expands a field ms
 printing it. **Discrimination:** unfixed **55/57** (Kanto and Johto both given the POTIONS page),
 fixed **57/57**. `PW_CASE_NAME` (or `--case-name`) `FrontierWhiteoutAdviceKanto` / `...Johto` /
 `...Hoenn` runs one campaign. About 17,000 frames for all three.
+
+### `FrontierBrainSymbolAward.lua`
+
+Stress pass 16, lane `frontier2`. No suite had ever fought a Frontier Brain outside the Battle Pike
+(`PikeChallengeStress` reaches Lucy), so `sFrontierBrainsMons`, `GetFrontierBrainMonSpecies`, the
+Brain's slot in `InitDomeTrainers`, the symbol-award scripts and `GiveBattlePoints`' Brain bonus had
+no runtime coverage at all. Two facilities are played to their Brain.
+
+Each case seeds the facility's own Lv. 50 singles win streak with its `winStreakActiveFlags` bit
+(without the bit the challenge's init zeroes the streak) and `FLAG_SYS_FRONTIER_PASS`: the state a
+player arrives with, reached faster. It then plays a whole Lv. 50 singles challenge with real input
+on the shared `frontier_facility` driver, and meets the Brain the way the game schedules it. Both
+cases assert the Brain was the expected battle, that every Pokemon it sent out was one of its own,
+that the silver symbol was awarded and the gold one was not, and the driver's own ending: the party
+byte-identical, the frontier status cleared and the follower back.
+
+- `dome_brain`: `gFrontierBrainInfo[DOME].streakAppearances[0]` is 4 and a Dome tourney adds 1 to
+  the streak, so `domeWinStreaks[SINGLES][LV_50] = 4` puts Tucker in the bracket. He fields two of
+  Swampert, Salamence and Charizard (a Dome round is 2 on 2). The win awards the Tactics Symbol, 13
+  Battle Points (the tier-5 Dome award of 3 plus the Brain's 10) and a streak of 5.
+- `palace_brain`: the Palace's is 21 with a +1 adjustment for the battle not yet counted, so
+  `palaceWinStreaks[SINGLES][LV_50] = 14` plus the challenge's first six wins puts Spenser in battle
+  7, with all three of Crobat, Slaking and Lapras. The win awards the Spirits Symbol, 15 Battle
+  Points (the tier-3 Palace award of 5 plus 10) and a streak of 21.
+
+After the Dome win, with that real streak on the books, the player is walked to the Ranking Hall's
+Dome records board (the bg event at (8,7), read from (8,8) facing Up) for both of its pages, and the
+Frontier Pass is opened from the Start menu; both must hand the field back with no crash screen.
+Measured **35/35**; no defect found. About 43 seconds.
+
+The driver gained three optional per-case hooks for it: `pre(F, S, tag)` (setup that must land
+before the lobby warp), `after(F, S, tag)` (play once the challenge has ended), and `streakAfter` /
+`bp` overrides of the facility's defaults.

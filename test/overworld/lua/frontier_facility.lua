@@ -192,6 +192,9 @@ local function runCase(c, base)
   local fac = FACILITIES[c.fac]
   local tag = c.name
   client.loadstate(base); F.idle(10)
+  -- Case setup that has to land before the lobby: a win streak the facility's own code reads to
+  -- decide who is in the bracket, for instance. Setup, never the thing under test.
+  if c.pre then c.pre(F, S, tag) end
   -- As after a Continue: the save names the chosen follower's party slot (setup, not under test).
   if c.follow then F.w8(F.sb2() + S.SaveBlock2.followerSlot, c.follow) end
   if c.instant then
@@ -363,8 +366,10 @@ local function runCase(c, base)
   if c.mode == "rest" or c.mode == "full" then
     if c.mode == "rest" then F.check(tag .. ": Rest went through the title and Continue", resumed) end
     F.check(tag .. ": every battle was won", battles == fac.battles, "battles=" .. battles)
-    F.check(tag .. ": the win streak counts the challenge", streak == fac.streakAfter, "streak=" .. streak)
-    F.check(tag .. ": first Battle Point award added", bp - bp0 == fac.bp, string.format("%d -> %d", bp0, bp))
+    F.check(tag .. ": the win streak counts the challenge", streak == (c.streakAfter or fac.streakAfter),
+      "streak=" .. streak)
+    F.check(tag .. ": the challenge paid its Battle Points", bp - bp0 == (c.bp or fac.bp),
+      string.format("%d -> %d", bp0, bp))
     if fac.factory then
       -- Rentals' personalities repeat (they follow the nature), so compare the whole slot.
       F.check(tag .. ": the swap traded the first rental", swapped ~= nil and swapped.before ~= swapped.after,
@@ -403,6 +408,9 @@ local function runCase(c, base)
     local slot = F.r8(F.sb2() + S.SaveBlock2.followerSlot)
     F.check(tag .. ": the chosen follower is still chosen", slot == c.follow, "followerSlot=" .. slot)
   end
+  -- Whatever the case wants to play once the challenge has ended and the lobby has the player
+  -- back: the Ranking Hall and the Frontier Pass after a real streak, for instance.
+  if c.after then c.after(F, S, tag) end
 end
 
 F.run(function()

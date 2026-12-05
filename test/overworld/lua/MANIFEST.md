@@ -279,6 +279,7 @@ is clean; keep it that way.
 | [`FrontierBrainSymbolAward.lua`](#frontierbrainsymbolawardlua) | fresh new game | Frontier Brains fought and beaten for the first time outside the Battle Pike: the Battle Dome's Tucker in the final of a real Lv. 50 tourney and the Battle Palace's Spenser in battle 7, their symbols, the Brain's Battle Point bonus, and the Ranking Hall and Frontier Pass read afterwards on that real streak. |
 | [`FrontierHofPcRegion.lua`](#frontierhofpcregionlua) | fresh new game | The Hall of Fame PC at the Battle Frontier opens the campaign's own Hall of Fame: a Kanto champion crossed in through the hub gets FireRed's viewer there, as at the Viridian City PC, and Johto and Hoenn get Emerald's. |
 | [`HofPcTopBarPalette.lua`](#hofpctopbarpalettelua) | fresh new game | The Hall of Fame PC's top bar is painted by the viewer that drew it, not by the map: a Kanto champion opens the same FireRed viewer at the Battle Frontier PC and at Viridian City's, and the bar's palette slot must hold the same sixteen colours both times. |
+| [`CatchOddsBadgeBankByMap.lua`](#catchoddsbadgebankbymaplua) | fresh new game | A Ball's odds are measured against the campaign's badges, not the map's: a Kanto champion throws NET BALLS worth a certain catch at a wild MAGIKARP in Viridian City and in Artisan Cave, whose map section is region-agnostic, and a zero-badge row proves the missing-badge malus is visible to the suite at all. |
 | [`FrontierEscapeAttempts.lua`](#frontierescapeattemptslua) | fresh new game | Nothing walks out of a Battle Frontier challenge by the back door: the Escape Rope, Teleport and the HUB PASS tried with real input in the Battle Dome lobby and inside a real Lv. 50 Battle Pyramid challenge, and a Dome challenge lost for real, which ends in the lobby and not at the Pokemon Center. |
 | [`EarlyLeagueGates.lua`](#earlyleaguegateslua) | fresh new game | A player handed a flier and HM moves but no badges is driven at all three league frontiers, over all three fly maps and up to the hub's Sky Charm counter: every gate refuses in-world, the fly maps list only visited towns of their own region, and the charm follows the Fly badge. |
 | [`ElevatorRidesStress.lua`](#elevatorridesstresslua) | fresh new game | The Celadon, Rocket Hideout and Lilycove elevators to every floor, the current floor, EXIT and B, seeded mashes, the Lift Key refusal, walking out onto each floor's door with the follower, and a soft reset mid-ride after a save inside the Celadon car. |
@@ -8572,6 +8573,44 @@ harness, not a defect: the bar is drawn before the viewer reads the record.
 
 Measured **29/30 against the unfixed ROM** (colour 15, the bar's own fill, is `2E20` at the
 Frontier and `71C2` at Viridian) and **30/30 with the fix**. About 4 seconds, 9,183 frames.
+
+### `CatchOddsBadgeBankByMap.lua`
+
+Stress pass 16, lane `regionsweep`. `ComputeCaptureOdds` (`src/battle_script_commands.c`) counts the
+player's badges for the Gen 9 missing-badge catch malus with `HasCurrentRegionBadge`, which reads
+the region of the MAP from `gMapHeader.regionMapSectionId`. Obedience and the EV caps in the same
+battle use `HasActiveRegionBadge`, the campaign's own bank, exactly because a battle's badge count
+is the player's and not the ground's (`src/event_data.c`). The two disagree wherever a map's section
+is region-agnostic, and `MAPSEC_ARTISAN_CAVE` is one: Artisan Cave is two warps off the Battle
+Frontier, which the hub's Frontier attendant reaches from any campaign, so a Kanto champion with all
+eight Kanto badges is counted there as having none.
+
+Shake tallies are far too noisy to settle that, so the check carries no statistics. A NET BALL at a
+full-health wild MAGIKARP is worth 255 * 350 / 300 = 297 odds, and anything over 254 is handed
+straight to `FinalizeCapture`: with the campaign's badges counted, every throw catches, with no RNG
+in it at all. The malus costs a fifth of the odds per badge tier the wild Pokemon out-levels, and at
+Lv. 70 that is all eight tiers, 297 down to 48, which catches about one throw in five. So the
+measurement is only "did every throw catch it".
+
+Three rows, one campaign, one Ball, one wild Pokemon. **viridian** is Viridian City, a Kanto map
+section where both banks agree: it is the control for the odds themselves and can only pass if the
+Ball, the species, the level and the CATCH RATE option are all what the suite believes.
+**artisan** is Artisan Cave with the same campaign and the same eight badges, and must catch every
+throw too. **nobadge** is Viridian City again with the Kanto badges cleared, so the malus is owed on
+any reading of the rules, and that row must NOT catch every throw: it is what proves the malus is
+visible to the suite at all, rather than the first two rows passing because nothing in this build
+applies it. The Kanto badges live in SaveBlock3's bank, out of the debug flag editor's reach, and
+the campaign is set by crossing the hub gate with real input. Every throw is real input: BAG on the
+action menu, Right to the Ball pocket, the Ball, USE. The party is filled before the first throw so
+every catch takes the same sent-to-the-BOX path, and the wild Pokemon's moves become Splash on its
+first turn so its HP never moves. Critical capture cannot touch the first two rows, since over 254
+odds the capture is finalized before the shake loop is reached.
+
+`PW_CO_THROWS` sets the throws per row (default 10, already one chance in ten million of a malused
+row catching them all).
+
+Measured **31/32 against the unfixed ROM** (Viridian City 10 of 10 caught, Artisan Cave 3 of 10,
+the zero-badge control 1 of 10) and **32/32 with the fix**. About 15 seconds, 45,986 frames.
 
 ### `FrontierEscapeAttempts.lua`
 

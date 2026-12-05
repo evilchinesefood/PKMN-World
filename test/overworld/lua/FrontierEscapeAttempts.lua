@@ -15,10 +15,14 @@
 -- On the first floor the Escape Rope, Teleport and the HUB PASS must every one refuse and leave the
 -- player on the floor with the challenge, the party and the status untouched.
 --
--- The Dome has no third case: its rounds run from the lobby into each battle under one script,
--- and the player never gets the field back in the corridor or the pre-battle room (the pre-battle
--- room holds them at `sLockFieldControls = 1` until the next battle), so there is no moment there
--- to try any of this.
+-- `lost` is the other way out, and the only involuntary one: a Dome challenge whose first round is
+-- lost outright. A fainted party inside a facility must not white out; the facility takes the
+-- player back to its own lobby with the real team back and healed and the challenge closed.
+--
+-- The Dome has no case for the escape items: its rounds run from the lobby into each battle under
+-- one script, and the player never gets the field back in the corridor or the pre-battle room (the
+-- pre-battle room holds them at `sLockFieldControls = 1` until the next battle), so there is no
+-- moment there to try any of this.
 --
 -- Every attempt is real input: the Bag opened from the Start menu and the item used, the party menu
 -- opened and the field-move row chosen, SELECT pressed with the HUB PASS registered. Setup only
@@ -35,10 +39,13 @@ local F = require("lib").new(S, "FrontierEscapeAttempts")
 
 local HUB, FRONTIER = 100, 26
 local DOME_LOBBY, PYRAMID_LOBBY, PYRAMID_FLOOR = 18, 25, 26
+local POKECENTER = 53
+local PARTY_SIZE = 6
 local USM_ICO_PARTY, USM_ICO_BAG = 1, 2
 local POCKET_ITEMS = 0
 local ITEM_ESCAPE_ROPE, ITEM_HUB_PASS = 120, 893
 local MOVE_TELEPORT, ROW_TELEPORT = 100, 1
+local MOVE_SPLASH = 150
 local FLAG_SYS_POKEMON_GET = 0x948
 -- Six distinct species: a Frontier challenge turns away a party with two of the same. The Abra
 -- leads, so its Teleport is the party menu's field move.
@@ -93,6 +100,16 @@ local function createMon(species, level, move)
   le16(b, move); le16(b, 0); le16(b, 0); le16(b, 0)
   b[#b + 1] = 0x02
   runScript(b)
+end
+
+-- A party built from scratch: the cases want different teams, and a leftover mon in a later
+-- slot would still count.
+local function clearParty()
+  for slot = 0, PARTY_SIZE - 1 do
+    local a = S.gParties + slot * S.Pokemon.size
+    for off = 0, S.Pokemon.size - 4, 4 do F.w32(a + off, 0) end
+  end
+  F.w8(S.gPartiesCount, 0)
 end
 
 local function qtyKey() return F.r32(F.sb2() + S.SaveBlock2.encryptionKey) & 0xFFFF end
@@ -265,17 +282,15 @@ local function menu(want, tag)
   return false
 end
 
-local function pickThree()
-  for _ = 1, 300 do
-    if inPartyMenu() then break end
-    F.press("A", 2); F.idle(20)
-  end
-  if not inPartyMenu() then return false end
+-- A choose-half party screen: A opens the mon's window, A again is ENTER, and START is the
+-- confirm once enough are in. The Frontier asks for three at the counter and the Dome asks
+-- for two again before each round, so the count is the caller's.
+local function pickFrom(n)
   F.idle(60)
-  for i = 1, 3 do
+  for i = 1, n do
     F.press("A", 2); F.idle(30)
     F.press("A", 2); F.idle(40)
-    if i < 3 then F.press("Down", 2); F.idle(20) end
+    if i < n then F.press("Down", 2); F.idle(20) end
   end
   F.press("Start", 2); F.idle(40)
   for _ = 1, 8 do
@@ -283,6 +298,15 @@ local function pickThree()
     F.press("A", 2); F.idle(60)
   end
   return not inPartyMenu()
+end
+
+local function pickThree()
+  for _ = 1, 300 do
+    if inPartyMenu() then break end
+    F.press("A", 2); F.idle(20)
+  end
+  if not inPartyMenu() then return false end
+  return pickFrom(3)
 end
 
 local function pyramidCase()
@@ -348,6 +372,106 @@ local function pyramidCase()
   F.shot(tag .. "_still_inside")
 end
 
+
+-- Losing is the other way out, and the only involuntary one. A fainted party inside a facility
+-- must NOT white out: the facility takes the player back to its own lobby, hands the real team
+-- back healed and clears the challenge. A whiteout here would move them to the Pokemon Center
+-- with the borrowed three still in the party. No suite had ever lost a Frontier challenge.
+local function lostCase()
+  local tag = "lost"
+  F.L("== " .. tag)
+  -- Three Lv. 5 Splash-only Pokemon against the Dome's Lv. 50 field: the loss is the game's
+  -- own, with no outcome written and no HP touched. Teleport is no good here, because its
+  -- modern behaviour switches the user out instead of letting it be knocked out.
+  clearParty()
+  for i = 1, 3 do createMon(SPECIES[i], 5, MOVE_SPLASH) end
+  F.check(tag .. ": three Lv. 5 Pokemon for the run", F.r8(S.gPartiesCount) == 3,
+    "n=" .. F.r8(S.gPartiesCount))
+  if not F.check(tag .. ": in the Battle Dome lobby",
+      F.warpTo(0, 2, 6, 0, 1, 8, 0, 0, 0, FRONTIER, DOME_LOBBY, tag), where()) then return end
+  awaitControl()
+  if not F.check(tag .. ": walked to the Dome attendant",
+      F.route({ { 11, 12 }, { 5, 12 }, { 5, 11 } }, tag .. "_walk")) then return end
+  F.face("Up")
+  F.press("A", 2); F.idle(40)
+  local took = menu(0, "lost_challenge") and menu(0, "lost_level")
+  if not F.check(tag .. ": took the Lv. 50 Dome challenge", took) then return end
+  if not F.check(tag .. ": chose three Pokemon", pickThree()) then return end
+  F.check(tag .. ": agreed to save before the challenge", menu(0, "lost_save"))
+
+  -- Into the first round, then lose it. The Dome's own menu between rounds is
+  -- Opponent, Tourney tree, Ready, so READY is the row that starts the battle.
+  local DOME_ROW_READY = 2
+  local fought, back = false, false
+  for i = 1, 4000 do
+    if F.reportCrash(tag) then return end
+    if not F.ow() then
+      if F.cb2() == (S.BattleMainCB2 & ~1) then
+        if not fought then
+          -- One hit each is all the three can take, so the Dome's own Pokemon knock the team
+          -- out in a turn or two. The loss itself is the game's: nothing writes the outcome.
+          fought = true
+          for slot = 0, PARTY_SIZE - 1 do
+            local a = S.gParties + slot * S.Pokemon.size
+            if F.r16(a + S.Pokemon.maxHP) ~= 0 then F.w16(a + S.Pokemon.hp, 1) end
+          end
+        end
+        -- A press needs the button released again, or the battle never sees a new one.
+        F.press("A", 2); F.idle(8)
+      elseif inPartyMenu() then
+        if fought then
+          -- The party screen after a faint asks who comes in next. Only the one still in
+          -- reserve can come, and the rows that cannot offer SUMMARY instead, so walk the
+          -- cursor a different distance each time until a row sends a Pokemon out.
+          for _ = 0, i % 3 do F.press("Down", 2); F.idle(12) end
+          F.press("A", 2); F.idle(25); F.press("A", 2); F.idle(25)
+        else
+          -- The Dome asks again which two of the three fight this round.
+          pickFrom(2)
+        end
+      else
+        -- Anything else in the way, a summary screen included, backs out with B.
+        if i % 4 == 0 then F.press("B", 2) else F.press("A", 2) end
+        F.idle(8)
+      end
+    elseif fought and mapIs(FRONTIER, DOME_LOBBY) and hasControl() then
+      back = true; break
+    elseif not fought and F.taskLive(S.Task_HandleMultichoiceInput) then
+      F.idle(20)
+      for _ = 1, 10 do
+        local c = F.mcur()
+        if c == DOME_ROW_READY then F.press("A", 2); F.idle(40); break end
+        F.press(c > DOME_ROW_READY and "Up" or "Down", 2); F.idle(12)
+      end
+    elseif i % 3 == 0 then F.press("A", 2) else F.idle(1) end
+  end
+  F.check(tag .. ": a challenge battle was fought", fought)
+  -- The attendant still has the closing lines to say, and the real team comes back with them.
+  for _ = 1, 400 do
+    if status() == 0 and hasControl() and F.r8(S.gPartiesCount) == 3 then break end
+    F.press("A", 2); F.idle(12)
+  end
+  F.shot(tag .. "_after_loss")
+  F.check(tag .. ": the loss ends in the Dome lobby, not a whiteout",
+    back and mapIs(FRONTIER, DOME_LOBBY), where())
+  F.check(tag .. ": it is not the Pokemon Center", not mapIs(FRONTIER, POKECENTER), where())
+  if not back then return end
+
+  F.check(tag .. ": the whole team is back", F.r8(S.gPartiesCount) == 3,
+    "n=" .. F.r8(S.gPartiesCount))
+  local hurt = 0
+  for slot = 0, F.r8(S.gPartiesCount) - 1 do
+    local a = S.gParties + slot * S.Pokemon.size
+    if F.r16(a + S.Pokemon.maxHP) ~= 0 and F.r16(a + S.Pokemon.hp) ~= F.r16(a + S.Pokemon.maxHP) then
+      hurt = hurt + 1
+    end
+  end
+  F.check(tag .. ": the team is healed after the loss", hurt == 0, "hurt=" .. hurt)
+  F.check(tag .. ": the challenge is closed", status() == 0, "challengeStatus=" .. status())
+  F.check(tag .. ": the field is walkable in the lobby", F.ensureFree())
+  F.check(tag .. ": no crash screen in the lost case", not F.crashScreen())
+end
+
 F.run(function()
   if not F.check("boots to the hub", F.boot(HUB)) then F.finish(); return end
   F.w8(F.sb2() + S.SaveBlock2.introDoneBits, 7)
@@ -359,6 +483,13 @@ F.run(function()
   F.check("six Pokemon in the party", F.r8(S.gPartiesCount) == 6, "n=" .. F.r8(S.gPartiesCount))
 
   if not ONLY or ("lobby"):find(ONLY, 1, true) then lobbyCase() end
+  if not ONLY or ("lost"):find(ONLY, 1, true) then
+    lostCase()
+    -- The lost case fights with its own small team, so put the walking party back.
+    clearParty()
+    for _, sp in ipairs(SPECIES) do createMon(sp, 50, MOVE_TELEPORT) end
+  end
+  -- Last: it is the one case that leaves a challenge open behind it.
   if not ONLY or ("pyramid"):find(ONLY, 1, true) then pyramidCase() end
 
   F.check("no crash screen", not F.crashScreen())

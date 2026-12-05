@@ -265,7 +265,7 @@ is clean; keep it that way.
 | [`FrontierWhiteoutAdvice.lua`](#frontierwhiteoutadvicelua) | fresh new game | A whiteout whose respawn is the Battle Frontier Pokemon Center gives the campaign's own advice: the Kanto and Johto campaigns are crossed into through the hub attendant with real input, and the beginner POTIONS page must not appear once that campaign's own first gym is beaten. |
 | [`FrontierBrainSymbolAward.lua`](#frontierbrainsymbolawardlua) | fresh new game | Frontier Brains fought and beaten for the first time outside the Battle Pike: the Battle Dome's Tucker in the final of a real Lv. 50 tourney and the Battle Palace's Spenser in battle 7, their symbols, the Brain's Battle Point bonus, and the Ranking Hall and Frontier Pass read afterwards on that real streak. |
 | [`FrontierHofPcRegion.lua`](#frontierhofpcregionlua) | fresh new game | The Hall of Fame PC at the Battle Frontier opens the campaign's own Hall of Fame: a Kanto champion crossed in through the hub gets FireRed's viewer there, as at the Viridian City PC, and Johto and Hoenn get Emerald's. |
-| [`FrontierEscapeAttempts.lua`](#frontierescapeattemptslua) | fresh new game | Nothing walks out of a Battle Frontier challenge by the back door: the Escape Rope, Teleport and the HUB PASS tried with real input in the Battle Dome lobby and inside a real Lv. 50 Battle Pyramid challenge. |
+| [`FrontierEscapeAttempts.lua`](#frontierescapeattemptslua) | fresh new game | Nothing walks out of a Battle Frontier challenge by the back door: the Escape Rope, Teleport and the HUB PASS tried with real input in the Battle Dome lobby and inside a real Lv. 50 Battle Pyramid challenge, and a Dome challenge lost for real, which ends in the lobby and not at the Pokemon Center. |
 | [`EarlyLeagueGates.lua`](#earlyleaguegateslua) | fresh new game | A player handed a flier and HM moves but no badges is driven at all three league frontiers, over all three fly maps and up to the hub's Sky Charm counter: every gate refuses in-world, the fly maps list only visited towns of their own region, and the charm follows the Fly badge. |
 | [`ElevatorRidesStress.lua`](#elevatorridesstresslua) | fresh new game | The Celadon, Rocket Hideout and Lilycove elevators to every floor, the current floor, EXIT and B, seeded mashes, the Lift Key refusal, walking out onto each floor's door with the follower, and a soft reset mid-ride after a save inside the Celadon car. |
 | [`CableCarRides.lua`](#cablecarrideslua) | fresh new game | The Mt. Chimney cable car: NO, both directions plain and mashed, a ride at Instant text, the walk out, the follower, the station exits, and a soft reset mid-scene after a save in the station. |
@@ -7523,7 +7523,19 @@ nothing at all: `UseRegisteredKeyItemOnField` turns the registered item off outr
 Pyramid and the Pike, before `CannotUseHubReturnHere` is ever asked. The challenge, its three
 Pokemon and the status must come through all of it unchanged.
 
-There is no Dome case: its rounds run from the lobby into each battle under one script, and the
-player never gets the field back in the corridor or the pre-battle room (which holds them at
-`sLockFieldControls = 1` until the next battle), so no escape can be attempted there. That was
-measured, not assumed. Measured **40/40**; no defect found. About 8 seconds, 20,534 frames.
+`lost` is the other way out, and the only involuntary one: a Dome challenge taken with real input
+and lost for real. The case builds its own team of three Lv. 5 Pokemon that know only Splash and
+sends them against the Dome's Lv. 50 field, so the opponents knock them out in a turn or two.
+Nothing writes the outcome and no HP is touched: the loss is the game's. A fainted party inside a
+facility must not white out. The challenge must end in the Dome's own lobby, not at the Pokemon
+Center, with the whole team back and healed, the challenge closed and the field walkable. Nothing
+had ever lost a Frontier challenge in a suite. Teleport is no good for this, which is why the case
+rebuilds the party: its modern behaviour switches the user out instead of letting it be knocked
+out, so a Teleport-only team sits in the replacement picker forever.
+
+There is no Dome case for the escape items: its rounds run from the lobby into each battle under
+one script, and the player never gets the field back in the corridor or the pre-battle room (which
+holds them at `sLockFieldControls = 1` until the next battle), so no escape can be attempted there.
+That was measured, not assumed.
+
+It found no defect: **54/54** in about 28,500 frames. `PW_CASE=<lobby|lost|pyramid>` runs one case.

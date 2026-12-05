@@ -275,6 +275,10 @@ is clean; keep it that way.
 | [`MoveManiacMushroomFee.lua`](#movemaniacmushroomfeelua) | fresh new game | Two Island's Move Maniac, the only move tutor in this world that charges: the fee gate at nothing and at one tiny mushroom, a lesson declined at the "Teach X?" prompt, and the fee board billing the mushroom the player picked. |
 | [`LeagueLossRetry.lua`](#leaguelossretrylua) | fresh new game | Losing the real champion battle in each region: where the whiteout lands, the heal, the money charged against the region's own badges, the Elite Four reset, the first member having to be refought, and a champion rematch won through to the Hall of Fame. |
 | [`WhiteoutAdvice.lua`](#whiteoutadvicelua) | fresh new game | The nurse's post-whiteout advice follows the region the player is in: the beginner POTIONS line appears only before that region's first gym, read out of `gStringVar4` in Hoenn, Kanto and Johto. |
+| [`FrontierWhiteoutAdvice.lua`](#frontierwhiteoutadvicelua) | fresh new game | A whiteout whose respawn is the Battle Frontier Pokemon Center gives the campaign's own advice: the Kanto and Johto campaigns are crossed into through the hub attendant with real input, and the beginner POTIONS page must not appear once that campaign's own first gym is beaten. |
+| [`FrontierBrainSymbolAward.lua`](#frontierbrainsymbolawardlua) | fresh new game | Frontier Brains fought and beaten for the first time outside the Battle Pike: the Battle Dome's Tucker in the final of a real Lv. 50 tourney and the Battle Palace's Spenser in battle 7, their symbols, the Brain's Battle Point bonus, and the Ranking Hall and Frontier Pass read afterwards on that real streak. |
+| [`FrontierHofPcRegion.lua`](#frontierhofpcregionlua) | fresh new game | The Hall of Fame PC at the Battle Frontier opens the campaign's own Hall of Fame: a Kanto champion crossed in through the hub gets FireRed's viewer there, as at the Viridian City PC, and Johto and Hoenn get Emerald's. |
+| [`FrontierEscapeAttempts.lua`](#frontierescapeattemptslua) | fresh new game | Nothing walks out of a Battle Frontier challenge by the back door: the Escape Rope, Teleport and the HUB PASS tried with real input in the Battle Dome lobby and inside a real Lv. 50 Battle Pyramid challenge, and a Dome challenge lost for real, which ends in the lobby and not at the Pokemon Center. |
 | [`EarlyLeagueGates.lua`](#earlyleaguegateslua) | fresh new game | A player handed a flier and HM moves but no badges is driven at all three league frontiers, over all three fly maps and up to the hub's Sky Charm counter: every gate refuses in-world, the fly maps list only visited towns of their own region, and the charm follows the Fly badge. |
 | [`ElevatorRidesStress.lua`](#elevatorridesstresslua) | fresh new game | The Celadon, Rocket Hideout and Lilycove elevators to every floor, the current floor, EXIT and B, seeded mashes, the Lift Key refusal, walking out onto each floor's door with the follower, and a soft reset mid-ride after a save inside the Celadon car. |
 | [`CableCarRides.lua`](#cablecarrideslua) | fresh new game | The Mt. Chimney cable car: NO, both directions plain and mashed, a ride at Instant text, the walk out, the follower, the station exits, and a soft reset mid-scene after a save in the station. |
@@ -8451,3 +8455,132 @@ hardcoded name. The suite asks the game for each item's name with a real `buffer
 `CopyItemName` the Bag draws from, and requires every message it reads out of `gStringVar4` to spell
 the item that way and never the legacy way. **Discrimination:** unfixed 28/39 (the Mart printed
 "received OAK'S PARCEL" and then "put away the Parcel" one box later), fixed 39/39.
+
+### `FrontierWhiteoutAdvice.lua`
+
+Stress pass 16, lane `frontier2`. Walking into `BattleFrontier_PokemonCenter_1F` runs its
+`ON_TRANSITION` `setrespawn`, so from then on every whiteout lands there.
+`Task_RushInjuredPokemonToCenter` (`src/field_screen_effect.c`) picked the heal script with
+`GetCurrentRegion()`, the region of the map underfoot, and every Battle Frontier map is
+`MAPSEC_BATTLE_FRONTIER`, which reads as Hoenn. A Kanto or Johto campaign player was therefore
+asked Hoenn's question: `EventScript_AfterWhiteOutHeal` keys the beginner "you should buy some
+POTIONS" page on `FLAG_DEFEATED_RUSTBORO_GYM`, a flag neither campaign can ever set, so both were
+given the beginner advice at every Frontier whiteout for the rest of the game. The same chain names
+the mentor (PROF. OAK / ELM / BIRCH) for a whiteout that ends at the player's own house. The fix
+reads `GetActiveRegion()`, as #1069, #1088 and #1105 did for the same class.
+
+Each case crosses into its region through the hub attendant with real input (talk, YES), which is
+what sets the campaign, sets that region's first-gym flag and clears the other two, rides the hub's
+Frontier attendant to the reception gate, steps into the Frontier Pokemon Center so its
+`setrespawn` is live, warps back outside to `BattleFrontier_OutsideEast` and loses a battle there.
+The whiteout must land back in the Pokemon Center, keep the campaign, hand back control on a
+walkable field, and print no beginner page. Hoenn is the control that passes either way.
+Pages are read out of `gStringVar4`, where `ShowFieldMessage` expands a field msgbox before
+printing it. **Discrimination:** unfixed **55/57** (Kanto and Johto both given the POTIONS page),
+fixed **57/57**. `PW_CASE_NAME` (or `--case-name`) `FrontierWhiteoutAdviceKanto` / `...Johto` /
+`...Hoenn` runs one campaign. About 17,000 frames for all three.
+
+### `FrontierBrainSymbolAward.lua`
+
+Stress pass 16, lane `frontier2`. No suite had ever fought a Frontier Brain outside the Battle Pike
+(`PikeChallengeStress` reaches Lucy), so `sFrontierBrainsMons`, `GetFrontierBrainMonSpecies`, the
+Brain's slot in `InitDomeTrainers`, the symbol-award scripts and `GiveBattlePoints`' Brain bonus had
+no runtime coverage at all. Two facilities are played to their Brain.
+
+Each case seeds the facility's own Lv. 50 singles win streak with its `winStreakActiveFlags` bit
+(without the bit the challenge's init zeroes the streak) and `FLAG_SYS_FRONTIER_PASS`: the state a
+player arrives with, reached faster. It then plays a whole Lv. 50 singles challenge with real input
+on the shared `frontier_facility` driver, and meets the Brain the way the game schedules it. Both
+cases assert the Brain was the expected battle, that every Pokemon it sent out was one of its own,
+that the silver symbol was awarded and the gold one was not, and the driver's own ending: the party
+byte-identical, the frontier status cleared and the follower back.
+
+- `dome_brain`: `gFrontierBrainInfo[DOME].streakAppearances[0]` is 4 and a Dome tourney adds 1 to
+  the streak, so `domeWinStreaks[SINGLES][LV_50] = 4` puts Tucker in the bracket. He fields two of
+  Swampert, Salamence and Charizard (a Dome round is 2 on 2). The win awards the Tactics Symbol, 13
+  Battle Points (the tier-5 Dome award of 3 plus the Brain's 10) and a streak of 5.
+- `palace_brain`: the Palace's is 21 with a +1 adjustment for the battle not yet counted, so
+  `palaceWinStreaks[SINGLES][LV_50] = 14` plus the challenge's first six wins puts Spenser in battle
+  7, with all three of Crobat, Slaking and Lapras. The win awards the Spirits Symbol, 15 Battle
+  Points (the tier-3 Palace award of 5 plus 10) and a streak of 21.
+
+After the Dome win, with that real streak on the books, the player is walked to the Ranking Hall's
+Dome records board (the bg event at (8,7), read from (8,8) facing Up) for both of its pages, and the
+Frontier Pass is opened from the Start menu; both must hand the field back with no crash screen.
+Measured **35/35**; no defect found. About 43 seconds.
+
+The driver gained three optional per-case hooks for it: `pre(F, S, tag)` (setup that must land
+before the lobby warp), `after(F, S, tag)` (play once the challenge has ended), and `streakAfter` /
+`bp` overrides of the facility's defaults.
+
+### `FrontierHofPcRegion.lua`
+
+Stress pass 16, lane `frontier2`. One cartridge holds two Hall of Fame viewers over one saved
+record: FireRed's `CB2_InitHofPC` and Emerald's `CB2_DoHallOfFamePC`. `AccessHallOfFamePC`
+(`src/hof_pc.c`) picked between them by `GetCurrentRegion()`, the region of the map underfoot, so a
+Kanto champion who opened the PC in the Battle Frontier's Pokemon Center got Emerald's Hall of Fame:
+every Frontier map is `MAPSEC_BATTLE_FRONTIER`, which reads as Hoenn. The record is the same
+`gHoFSaveBuffer` either way, so nothing is lost, but the screen is the wrong game's. #1087 (save
+window), #1089 (PC owner) and #1090 (Trainer Card page) settled that what belongs to the player
+follows `GetActiveRegion()`.
+
+Each case crosses into its region through the hub attendant with real input (talk, YES), which is
+what sets the campaign, sets that campaign's own league champion flag and `FLAG_SYS_GAME_CLEAR`
+(the PC lists HALL OF FAME only for a champion, and the hub's Frontier attendant only travels for
+one), rides the hub's Frontier attendant to the reception gate, and opens the Frontier Pokemon
+Center's PC at (10,2) with real input: A at the PC, the cursor moved down to HALL OF FAME, A again.
+The viewer that comes up is read from the main callback, and A must hand the field back through the
+PC menu with the field walkable. The `kanto` case then does the same at the Viridian City PC, the
+same campaign on its own map, which must show FireRed's viewer: that is what makes the Frontier the
+odd one out rather than the campaign. Johto and Hoenn are controls that pass either way, since both
+use Emerald's viewer at home.
+
+Each case also opens the TOWN MAP at the Frontier on SELECT, which no suite had. The island is
+Hoenn's, so Hoenn's map is the right one for every campaign (`GetRegionMapType` reads the map's own
+section), and the player must be placed on `MAPSEC_BATTLE_FRONTIER` with their icon drawn; the
+screenshot shows the HOENN title over it. No defect there.
+
+A fresh save has no Hall of Fame record, so each viewer reports its own game's "data is corrupted"
+page. That is the harness, not a defect: the viewer is chosen before either of them reads the
+record, and the two pages are drawn by different games, which the screenshots show (FireRed's blue,
+Emerald's green). Measured **83/84 against the unfixed ROM** (only the Kanto Frontier assertion
+fails) and **84/84 with the fix**. About 6 seconds, 13,540 frames.
+
+### `FrontierEscapeAttempts.lua`
+
+Stress pass 16, lane `frontier2`. Every Frontier map sets `allow_escaping` false and is
+`MAP_TYPE_INDOOR`, so the Escape Rope, Fly and Teleport all refuse there, and the HUB PASS, this
+hack's one-way warp to the World Transit hub, refuses whenever `frontier.challengeStatus` is set or
+the player is inside the Pyramid or the Pike (`CannotUseHubReturnHere`, `src/item_use.c`). A raw
+`SetWarpDestination` + `DoWarp` out of a live challenge would leave the streak, the stored party and
+the challenge status behind it. None of that had runtime coverage inside a facility:
+`TravelSaveContinue` and `ArtisanCaveDeparture` play the escape items on the Frontier's OUTDOOR
+maps, where Fly, Teleport and the Hub Pass are all meant to work.
+
+`lobby` is the Battle Dome lobby with no challenge open: the Escape Rope used from the Bag must
+refuse, stay in the bag and give the field back, Teleport from the party menu must refuse, and the
+HUB PASS on SELECT must still offer its confirm and land the player on the hub, since nothing is
+running. `pyramid` carries an Escape Rope and the HUB PASS into the Pyramid lobby, takes the real
+Lv. 50 challenge at the attendant with real input and, on the first floor, finds BAG opening the
+pyramid bag instead of the player's (so the carried rope is on no shelf they can reach and is still
+there untouched afterwards), Teleport refusing, and SELECT with the HUB PASS registered doing
+nothing at all: `UseRegisteredKeyItemOnField` turns the registered item off outright inside the
+Pyramid and the Pike, before `CannotUseHubReturnHere` is ever asked. The challenge, its three
+Pokemon and the status must come through all of it unchanged.
+
+`lost` is the other way out, and the only involuntary one: a Dome challenge taken with real input
+and lost for real. The case builds its own team of three Lv. 5 Pokemon that know only Splash and
+sends them against the Dome's Lv. 50 field, so the opponents knock them out in a turn or two.
+Nothing writes the outcome and no HP is touched: the loss is the game's. A fainted party inside a
+facility must not white out. The challenge must end in the Dome's own lobby, not at the Pokemon
+Center, with the whole team back and healed, the challenge closed and the field walkable. Nothing
+had ever lost a Frontier challenge in a suite. Teleport is no good for this, which is why the case
+rebuilds the party: its modern behaviour switches the user out instead of letting it be knocked
+out, so a Teleport-only team sits in the replacement picker forever.
+
+There is no Dome case for the escape items: its rounds run from the lobby into each battle under
+one script, and the player never gets the field back in the corridor or the pre-battle room (which
+holds them at `sLockFieldControls = 1` until the next battle), so no escape can be attempted there.
+That was measured, not assumed.
+
+It found no defect: **54/54** in about 28,500 frames. `PW_CASE=<lobby|lost|pyramid>` runs one case.

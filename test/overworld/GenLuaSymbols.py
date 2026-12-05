@@ -23,6 +23,10 @@ WANT = [
     "CB2_Overworld",
     # HofCreditsMash.lua tells the Hall of Fame, the credits roll and the front end apart by CB2.
     "CB2_DoHallOfFameScreen", "CB2_DoHallOfFameScreenFrlg", "CB2_HallOfFame", "CB2_HofIdle",
+    # FrontierHofPcRegion.lua: which Hall of Fame PC viewer AccessHallOfFamePC picked.
+    "CB2_InitHofPC", "CB2_DoHallOfFamePC",
+    # FrontierEscapeAttempts.lua: inside a Pyramid challenge the BAG is the pyramid bag.
+    "CB2_PyramidBag",
     "CB2_Credits", "CB2_InitCopyrightScreenAfterBootup",
     "CB2_Story", "sStoryRegion", "sStoryPage", "sStoryDetail", "sStoryProgress",
     "sUsmMemory",

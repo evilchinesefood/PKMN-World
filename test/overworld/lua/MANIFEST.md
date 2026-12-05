@@ -7588,3 +7588,37 @@ seeds 1 and 5 both passed.
 The suite discriminates: forcing `SetWarpDestinationToFixedHoleWarp` down its `gLastUsedWarp`
 branch, which is what an unarmed hole warp does, drops the run to 46/56, with the falls landing on
 the region hub, on Petalburg and on Mt Pyre 1F instead of the floor below. No defect found.
+
+### `MauvilleGymBeamSwitches.lua`
+
+Stress pass 16, lane `puzzles2`: Wattson's gym, four floor switches and two complete barrier
+layouts. Standing on a switch runs its coord event: the script refuses if
+`VAR_MAUVILLE_GYM_STATE` already names that switch or the gym is beaten, otherwise it records the
+switch and runs `MauvilleGymSetDefaultBarriers` and `MauvilleGymPressSwitch`
+(src/field_specials.c), which walk the barrier block and swap every green and red beam between its
+on and off metatile, impassable bit included. The press then toggles
+`FLAG_MAUVILLE_GYM_BARRIERS_STATE`, and the map's `ON_LOAD` rebuilds the whole block from that
+flag and the var on every entry. The barriers are therefore not in the save as tiles: they are
+rebuilt from two numbers each time the map loads, which is the part that can break quietly.
+
+The suite never trusts what the map file draws. It reads the live map grid, hashes the barrier
+block's metatiles and impassable bits (with a second hash that leaves the four switch tiles out,
+since the pressed switch is drawn differently from the raised ones), and asks the grid itself
+whether Wattson is reachable from the door rather than assuming which layout opens the route.
+
+`flip` checks that the route is shut on arrival, that the switch at (4,12) changes the beams and
+opens it, that standing on the same switch twice is refused and moves nothing, and that the switch
+at (3,9) puts the beams back and shuts the route. `rebuild` presses a switch and walks out through
+the gym door, which is a south arrow warp: Mauville City's own `ON_TRANSITION` clears the flag and
+zeroes the var, exactly as pokeemerald's does, so the puzzle resets by stepping outside and the
+gym is rebuilt in its default state on the way back in, and the switch opens the route again
+afterwards. `continuesave` presses a switch, saves, soft resets and Continues, where the rebuild
+has to reproduce the pressed layout rather than the default one. `defeated` sets
+`FLAG_DEFEATED_MAUVILLE_GYM` and re-enters: the puzzle is deactivated, the route is open and the
+switches do nothing. `mash` hammers every button but the soft-reset chord while a switch is
+pressed. `--env PW_MGB_SEED=<n>`, `--env PW_MGB_ONLY=<scenario>`. Measured **42/42** on
+`bb98186946`; seeds 1 and 3 both passed.
+
+The suite discriminates: making `MauvilleGymSetDefaultBarriers` return at once, so a press moves
+the switch tiles but not the beams, drops the run to 38/42 with the beam hash unchanged across the
+press and all three route checks failing. No defect found.

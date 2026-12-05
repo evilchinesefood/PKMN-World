@@ -540,3 +540,6 @@ MapWeatherBattleHandoff	lua/MapWeatherBattleHandoff.lua	fresh	0	required
 TrainerSightOnIceAndWater	lua/TrainerSightOnIceAndWater.lua	fresh	0	required
 TrainerLossAndResetEdges	lua/TrainerLossAndResetEdges.lua	fresh	0	required
 FieldStartFullStorage	lua/FieldStartFullStorage.lua	fresh	0	required
+HubDexRewardTiers	lua/HubDexRewardTiers.lua	fresh	0	required
+KantoAideDexGifts	lua/KantoAideDexGifts.lua	fresh	0	required
+DiplomaRepeatVisits	lua/DiplomaRepeatVisits.lua	fresh	0	required

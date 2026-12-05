@@ -1055,6 +1055,11 @@ RegionHub_EventScript_DexRewardGiveTier3::
 	setflag FLAG_DEX_REWARD_3
 	msgbox RegionHub_Text_DexRewardDiploma, MSGBOX_DEFAULT
 	closemessage
+@ The closing line hands over "my personal DIPLOMA", so show it. The gate is HasAllMons(), the
+@ same test DisplayDiplomaText uses to choose the NATIONAL wording, so this diploma always reads
+@ NATIONAL POKeDEX. Celadon and Lilycove end on the same special; its implicit waitstate is
+@ cleared when CB2_ShowDiploma returns to the field.
+	special Special_ShowDiploma
 	release
 	end
 

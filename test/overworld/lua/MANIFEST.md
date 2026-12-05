@@ -335,6 +335,9 @@ is clean; keep it that way.
 | [`TrainerSightOnIceAndWater.lua`](#trainersightoniceandwaterlua) | fresh new game | A trainer spotting the player where an ordinary step cannot end: at the end of a Mahogany gym ice slip, and from the water onto a surfing player on Route 103. |
 | [`TrainerLossAndResetEdges.lua`](#trainerlossandresetedgeslua) | fresh new game | Losing a real trainer battle on purpose (whiteout point, money, heal, his flag, the rematch) and the four-button reset held during the battle's intro transition and on the first frame the field comes back. |
 | [`FieldStartFullStorage.lua`](#fieldstartfullstoragelua) | fresh new game | SWEET SCENT, HONEY, a smashed rock and a Headbutt tree each opening a wild battle with the party at six: the ball refused with every box slot taken, then caught into the one slot freed. |
+| [`HubDexRewardTiers.lua`](#hubdexrewardtierslua) | fresh new game | The World Transit hub's dex researcher at every tier: the progress line, 150 (PP MAX), 300 (MASTER BALL), a complete dex with a full and an empty Items pocket (ten RARE CANDY and the promised diploma), the all-claimed line, and the tier-3 scene again under a seeded mash. |
+| [`KantoAideDexGifts.lua`](#kantoaidedexgiftslua) | fresh new game | Prof. Oak's five aides: a dex with no Kanto entry in it, one species short, NO at the offer, a full Items pocket, the threshold, and a repeat visit, against the numbers and gift each one quotes. |
+| [`DiplomaRepeatVisits.lua`](#diplomarepeatvisitslua) | fresh new game | Celadon's and Lilycove's game designers with an empty dex, with their own region complete, again in the same map visit, and again after leaving and returning. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -8328,3 +8331,44 @@ back, so reloading the map does not give a second roll: without clearing those b
 "attempts" smash nothing and the roll looks broken. And every attempt is the same two warps and the
 same keys, so `Random()` stands in the same place at every roll; the suite reseeds `gRngValue`.
 `PW_FSFS_CASE=<name>` runs one case. Measured **86/86** on `bb98186946`; no defect found.
+
+### `HubDexRewardTiers.lua`
+
+Stress pass 16, lane `rewards`: the World Transit hub's dex researcher must hand over everything his
+text promises. All three tiers are reached by walking to (12,6) and pressing A, with only the dex
+bits, the bag and the reward flags seeded: 149 caught (the progress line quotes the count and names
+150, 300 and the full dex), 150 (PP MAX, `FLAG_DEX_REWARD_1`), 299 (the progress line again, nothing
+given), 300 (MASTER BALL, `FLAG_DEX_REWARD_2`), a complete dex with the Items pocket full (the BAG
+is full, no candies, the flag stays clear so it can be claimed later), the same with room (ten RARE
+CANDY, `FLAG_DEX_REWARD_3`, and the DIPLOMA the closing line promises), and a seventh visit for the
+all-claimed line with no fourth handout. Text is read from `gStringVar4` and quantities from the bag
+pockets. An eighth visit replays the whole tier-3 scene under a seeded key mash
+(`--env PW_HUBDEX_SEED=<n>`, default 31337; Start is left out because it dismisses an assert
+screen): still no crash, still the diploma, still exactly ten candies and the flag set once.
+Measured **42/45** on the unfixed ROM (the tier-3 script promised "my personal DIPLOMA" and never
+called `Special_ShowDiploma`) and **45/45** fixed, also 45/45 on seeds 7 and 1234567.
+`DiplomaRegionName.lua` covers the Celadon and Lilycove diplomas.
+
+### `KantoAideDexGifts.lua`
+
+Stress pass 16, lane `rewards`: Prof. Oak's five aides. Route 2 East Building (HM05, 10), Route 10
+Pokemon Center (EVERSTONE, 20), Route 11 East Entrance 2F (DOWSING MACHINE, 30), Route 16 North
+Entrance 2F (AMULET COIN, 40) and Route 15 West Entrance 2F (EXP. SHARE, 50) each run the same
+offer. Every one is walked up to and talked to at five dex and bag states: a 156-entry dex made
+only of Gen 5 species, which holds no Kanto Dex entry at all (he must read 0, never 156 - the
+wrong-region dex count behind #1071, #1077, #1081 and #1104); one Kanto species short (he quotes
+the count, the threshold and the gift); on the threshold answering NO (come back, nothing given);
+on the threshold with the Items pocket full, where the gift has one (refused, the flag stays
+clear); on the threshold with room (the gift and its `FLAG_GOT_*`); and once more (the explanation
+only, never a second copy). Text is read from `gStringVar4`. Measured **165/165**; no defect found.
+
+### `DiplomaRepeatVisits.lua`
+
+Stress pass 16, lane `rewards`: what happens around the diploma `DiplomaRegionName.lua` reads.
+Celadon's game designer and Lilycove's are each talked to with real input four times: with an empty
+dex (the come-back line, no diploma), with their own region complete and the National Dex one
+species short (the diploma, naming that region), straight away again on the same map visit, and
+after warping out to the hub and back. Celadon keeps no state and re-shows the diploma every talk;
+Lilycove's `FLAG_TEMP_2` is cleared by the map load, so his greeting and fanfare come round again
+on the return visit and the diploma still follows. A step after each diploma proves control. Text
+is read from `gStringVar4`. Measured **43/43**; no defect found.

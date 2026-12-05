@@ -236,7 +236,7 @@ static void DisplayCannotUseItemMessage(u8 taskId, bool8 isUsingRegisteredKeyIte
         if (CurrentBattlePyramidLocation() == PYRAMID_LOCATION_NONE)
             DisplayItemMessage(taskId, FONT_NORMAL, gStringVar4, CloseItemMessage);
         else
-            DisplayItemMessageInBattlePyramid(taskId, gText_DadsAdvice, Task_CloseBattlePyramidBagMessage);
+            DisplayItemMessageInBattlePyramid(taskId, str, Task_CloseBattlePyramidBagMessage);
     }
     else
     {
@@ -246,23 +246,19 @@ static void DisplayCannotUseItemMessage(u8 taskId, bool8 isUsingRegisteredKeyIte
 
 // Each region keeps its source game's line: FireRed's Oak, pokemonHnS's Elm, Emerald's Dad. The
 // campaign picks it, so the hub and the Frontier (Hoenn maps) give the player's own mentor's line.
-void DisplayDadsAdviceCannotUseItemMessage(u8 taskId, bool8 isUsingRegisteredKeyItemOnField)
+const u8 *GetCannotUseItemAdviceText(void)
 {
-    const u8 *str;
-
     switch (GetActiveRegion())
     {
-    case REGION_KANTO:
-        str = gText_OakForbidsUseOfItemHere;
-        break;
-    case REGION_JOHTO:
-        str = gText_ElmsAdvice;
-        break;
-    default:
-        str = gText_DadsAdvice;
-        break;
+    case REGION_KANTO: return gText_OakForbidsUseOfItemHere;
+    case REGION_JOHTO: return gText_ElmsAdvice;
+    default:           return gText_DadsAdvice;
     }
-    DisplayCannotUseItemMessage(taskId, isUsingRegisteredKeyItemOnField, str);
+}
+
+void DisplayDadsAdviceCannotUseItemMessage(u8 taskId, bool8 isUsingRegisteredKeyItemOnField)
+{
+    DisplayCannotUseItemMessage(taskId, isUsingRegisteredKeyItemOnField, GetCannotUseItemAdviceText());
 }
 
 static void DisplayCannotDismountBikeMessage(u8 taskId, bool8 isUsingRegisteredKeyItemOnField)

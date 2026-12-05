@@ -291,6 +291,7 @@ is clean; keep it that way.
 | [`SecretBaseFullMove.lua`](#secretbasefullmovelua) | fresh new game | Filling the red cave base to sixteen decorations (the seventeenth refused), then as May moving the base with Secret Power: the old base emptied, the new base clean, every decoration still owned, and a NO to moving back. |
 | [`NamingKeyboardStress.lua`](#namingkeyboardstresslua) | fresh new game | The naming keyboard for the player name, a box name and a Name Rater nickname: Select cycling every page, the automatic case flip, full names then B and Start, Back at 0 letters, all-space names and a seeded mash, each checked in save data and on screen. |
 | [`RegionDexCountScreens.lua`](#regiondexcountscreenslua) | fresh new game | The Pokedex count drawn on the Trainer Card, in the save window and on the Continue screen, in all three regions, inside the Pokedex-grant scene and again after the National Dex turns on, read as screen pixels with a tamper control. |
+| [`DexMilestoneRewards.lua`](#dexmilestonerewardslua) | fresh new game | The World Transit hub's Pokedex researcher at 149, 150, 299 and 300 caught and on a complete National Dex: each prize once, nothing before its threshold, and a full bag that refuses the prize without consuming the claim. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -7423,3 +7424,17 @@ scene to show which dex the player's own Pokedex is counting. Hoenn is the contr
 dex is the Hoenn dex, so it passes either way. Measured **60/60** on the pass 16 fix; on
 `bb98186946` the six Kanto and Johto comparisons fail (all three screens print 0 beside a Pokedex
 reading 8 and 5). `--env PW_DEXSCREEN_ONLY=<tag>` runs one region.
+
+### `DexMilestoneRewards.lua`
+
+Stress pass 16, lane `dexcounts`: the hub's Pokedex reward researcher
+(`RegionHub_EventScript_DexReward`), the only Pokedex-count-gated prize outside Kanto's aides.
+Driven as the real NPC from the tile above him at (12,6) - he stands on (12,7) and is the obstacle
+blocking the way down to (12,8), so that tile is unreachable. The caught set is written as dex
+flags and the researcher is talked to at 149 (progress message, nothing given), 150 (PP MAX, first
+claim flag), again at 150 (no second PP MAX), 299 (nothing more), 300 (MASTER BALL), a complete
+National Dex (10 RARE CANDY), and once more with every tier claimed. The last round fills the
+Items pocket to its 60-slot cap with items that are not the prize and requires the refusal to
+leave the claim flag clear, then frees one slot and requires the same prize to still be there -
+the script sets each flag only after a successful give, and that is the behaviour being pinned.
+Measured **49/49** on the pass 16 fix; no defect found.

@@ -507,3 +507,5 @@ CeladonRoofDrinkTrade	lua/CeladonRoofDrinkTrade.lua	fresh	0	required
 CeladonPrizeRoomEdges	lua/CeladonPrizeRoomEdges.lua	fresh	0	required
 HiddenItemPocketEdges	lua/HiddenItemPocketEdges.lua	fresh	0	required
 MoveManiacMushroomFee	lua/MoveManiacMushroomFee.lua	fresh	0	required
+EvolutionStonePathsStress	lua/EvolutionStonePathsStress.lua	fresh	0	required
+EvolutionHoldItemGates	lua/EvolutionHoldItemGates.lua	fresh	0	required

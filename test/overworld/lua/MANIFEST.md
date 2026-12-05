@@ -307,6 +307,8 @@ is clean; keep it that way.
 | [`MapCrawlJohtoNight.lua`](#the-mapcrawl-suites) | fresh new game | The Johto crawl at 22:30, where the day/night HIDE flags swap the object pairs. |
 | [`MapCrawlHubNight.lua`](#the-mapcrawl-suites) | fresh new game | The hub crawl at 22:30. |
 | [`FrontierFlightBadgeRegion.lua`](#frontierflightbadgeregionlua) | fresh new game | The badge that unlocks flight on a Battle Frontier map must be the campaign's, not Hoenn's: a Kanto, Johto or Hoenn player with that region's Fly badge flies with the SKY CHARM at home and must fly outside the Frontier gate too. |
+| [`EvolutionStonePathsStress.lua`](#evolutionstonepathsstresslua) | fresh new game | Evolution stones down their awkward paths: a fainted mon, a wrong species, the last stone in the pocket, nicknames kept across the scene, the Pokedex flags in two regions, a cancelled evolution retried next level, the party screen and summary after, and a soft reset inside a Bag-started scene. |
+| [`EvolutionHoldItemGates.lua`](#evolutionholditemgateslua) | fresh new game | The held-item gates on evolution: Everstone against a level-up and against a stone, the Linking Cord on the three trade evolutions and on a species that has none, Kadabra through an Everstone, friendship below and at the bar, and a Nincada holding an item when Shedinja arrives. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -7723,3 +7725,54 @@ cursor, and exactly the one big mushroom leaves while the tiny pair the player d
 One navigation note: B at the relearner's "Give up?" prompt answers NO and drops straight back onto
 the move list, so a B-only exit flip-flops forever -- the exit here answers by what is on screen,
 A at the give-up prompt and B at the list and the party chooser. Measured **27/27**; no defect found.
+
+### `EvolutionStonePathsStress.lua`
+
+The evolution stone down the paths the catalogue did not cover, every one driven through the real
+Bag: `openBagOnFirstItem` puts the cursor on row 0 of the Items pocket, presses USE, and the suite
+only continues once `gSpecialVar_ItemId` holds the stone it meant to arm, so a mis-navigated menu
+cannot pass as a game result. Party members are built by the debug Give menu at their level with
+matching EXP and kept as raw bytes, the way `EvolutionMashStress.lua` does it.
+**Scenarios:** a Thunder Stone used on a fainted Pikachu (it evolves, stays at 0 HP, and its max
+HP is recalculated upward for the evolved form); the same stone offered to a Bulbasaur (refused,
+and both stones are still in the pocket); the last Thunder Stone in the pocket (spent, the pocket
+row count drops to zero, and the Bag comes back rather than the party panel, shot
+`laststone_bag_after` beside the control `laststone_bag_control_empty`, an Items pocket emptied the
+ordinary way, so a pocket emptied by the item's own use cannot draw differently); nicknames across
+the scene, where a "ZAPPY" Pikachu keeps its name and an unnamed one is renamed to Raichu by
+`EvolutionRenameMon`; the Pokedex after a stone evolution in the World Transit hub while the
+campaign region is Johto (the hub reads as Hoenn underfoot, which is the case pass 15's region
+split could get wrong) and again in Pallet Town on a Kanto campaign, requiring Raichu SEEN and
+CAUGHT in the national bitfields and Pikachu's own two bits untouched; a Rare Candy evolution
+cancelled on B and then offered again on the next level, with the cancelled candy still spent; the
+party panel the Bag re-enters on, then the Start-menu party screen and the summary opened from
+MENU_SUMMARY (shots `party_panel_after_evo`, `party_screen_after_evo`,
+`party_action_menu_after_evo`, `summary_after_evo`), with the nickname intact and the summary's
+callback replacing the party screen's; and last, because it reboots, a soft reset inside a
+**Bag-started** scene. The Bag path removes the stone and allocates its own menu state *before* the
+scene opens, which the battle-started reset in `EvolutionMashStress.lua` never exercises: after
+A+B+Start+Select at `EVOSTATE` 8 and Continue, the saved party must load byte for byte, the Pikachu
+must still be an unevolved "ZAPPY", and both stones must be back in the pocket.
+Measured **79/79** on ROM `e68c4424268d6a76aa79f2e6b406ebc9` in 16.6s; no defect found.
+`PW_EVOSTONE_ONLY=<text>` runs only the scenarios whose tag contains the text.
+
+### `EvolutionHoldItemGates.lua`
+
+The held item as a gate on evolution, which nothing in the catalogue asserted. Each case gives the
+mon a real held item through the debug Give flow and then runs the evolution through the real path
+(a Rare Candy or a stone from the Bag), so the gate is read where the game reads it.
+**Scenarios:** an Everstone on a Bulbasaur 15 fed a Rare Candy (it levels to 16, stays a Bulbasaur
+and keeps the stone, while the next candy with the stone taken off does evolve it, the control); an
+Everstone against a Thunder Stone on a Pikachu (refused, and both stones are still in the pocket,
+so the item is not burned on a blocked evolution, with the same control); the Linking Cord, the
+item this build uses for trade evolutions because link trading is compiled out, run on Machoke,
+Haunter and Graveler in one party (three cords spent, three species) and then offered to a Pikachu
+that has no trade evolution (refused, cord kept); a Kadabra holding an Everstone given a cord,
+which **must still evolve** into Alakazam, because `P_KADABRA_EVERSTONE` is `GEN_LATEST`, with the
+Everstone still held after; a Golbat 20 at friendship 0 fed a candy (level 21, no scene, still a
+Golbat and still under its level row) and the same Golbat at friendship 255 on the next candy
+(Crobat); and a Nincada 19 holding a Potion levelled into Ninjask, where Ninjask keeps the Potion,
+the Shedinja that arrives holds nothing and decodes clean, exactly one Poke Ball is spent, no copy
+of the Potion reaches the Bag, and the party counts two.
+Measured **59/59** on ROM `e68c4424268d6a76aa79f2e6b406ebc9` in 21.3s; no defect found.
+`PW_EVOHOLD_ONLY=<text>` runs only the scenarios whose tag contains the text.

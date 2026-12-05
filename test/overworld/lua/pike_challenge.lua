@@ -1,8 +1,16 @@
--- Shared driver for PikeChallengeStress.lua and PikeFollowerChoice.lua: Battle Pike challenges played
--- with real input from the lobby attendant to the end, room by room. See PikeChallengeStress.lua for
--- what each case asserts.
+-- Shared driver for PikeChallengeStress.lua, PikeFollowerChoice.lua and
+-- KantoChampionPikeRound.lua: Battle Pike challenges played with real input from the lobby
+-- attendant to the end, room by room. See PikeChallengeStress.lua for what each case asserts.
+--
+-- opts.setup(F, S) runs once on the fresh game, before the six entrants are given and before the
+-- base savestate every case loads, so a suite can put the player in a campaign or a progress state
+-- the cases all share. Returning false stops the suite. It runs before the party because a setup
+-- that crosses regions boxes the carried party.
+--
+-- A case may also carry pre(F, S, tag), run on the loaded state before the lobby, and
+-- after(F, S, tag), run in the lobby once the challenge is over.
 
-return function(suiteName, CASES)
+return function(suiteName, CASES, opts)
 local S = require("symbols")
 local F = require("lib").new(S, suiteName)
 
@@ -333,6 +341,8 @@ end
 local function runCase(c, base, seed)
   local tag = c.name
   client.loadstate(base); F.idle(10)
+  -- Case reads and setup that have to land before the lobby, on the state this case starts from.
+  if c.pre then c.pre(F, S, tag) end
   if c.follow then F.w8(F.sb2() + FOLLOWER_SLOT, c.follow) end
   if c.streak then
     F.w16(F.sb2() + PIKE_STREAK, c.streak)
@@ -508,10 +518,19 @@ local function runCase(c, base, seed)
     local slot = F.r8(F.sb2() + FOLLOWER_SLOT)
     F.check(tag .. ": the follower choice names the same party slot", slot == c.follow, "followerSlot=" .. slot)
   end
+  -- Whatever else this case wants read back in the lobby once the challenge is over.
+  if c.after then c.after(F, S, tag) end
 end
 
 F.run(function()
   assert(F.boot(100), "Fresh game did not boot")
+  -- Before the party, so a setup that crosses regions (which boxes the carried party) still
+  -- leaves the six entrants this driver's cases expect.
+  if opts and opts.setup and not opts.setup(F, S) then
+    F.check("shared setup finished", false)
+    F.finish()
+    return
+  end
   for i, sp in ipairs(SPECIES) do giveMon(sp, MOVES[i]) end
   F.check("six Pokemon in the party", F.r8(S.gPartiesCount) == 6, "n=" .. F.r8(S.gPartiesCount))
   for i, item in ipairs(ITEMS) do setHeldItem(party(i - 1), item) end

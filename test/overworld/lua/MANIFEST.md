@@ -7417,9 +7417,12 @@ through the door when it slides out; Clarissa challenges from the tile a slide s
 still slides after the battle; the Start menu opened on the landing frame of a nine tile slide, the
 Trainer Card in and out, and the follower returning beside the player; a one-Pokemon party loses on
 the ice, and the whiteout lands outside the gym with control, a revived party and a floor that
-still slides; and the Sootopolis thin ice is mashed up the middle. `PW_ICE_ONLY=<name>` runs one
+still slides; the Sootopolis thin ice is mashed up the middle; and the Sootopolis puzzle is cracked
+tile by tile until the floor breaks and drops the player to B1F, after which the gym is re-entered
+and the floor has to be whole and crackable again (the puzzle lives in temp vars, so a map load is
+its reset). `PW_ICE_ONLY=<name>` runs one
 scenario, `PW_ICE_CLEAR=<n>` shortens the budget for clearing one interruption (a gym trainer can
-Sing a level 80 Lapras and stall for minutes of game time). Measured **46/46** on
+Sing a level 80 Lapras and stall for minutes of game time). Measured **57/57** on
 `e68c4424268d6a76aa79f2e6b406ebc9`; no defect found.
 
 ### `BoulderHolesAndPanels.lua`

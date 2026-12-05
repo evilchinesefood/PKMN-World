@@ -37,6 +37,9 @@ local SPECIES_SWINUB, SPECIES_LAPRAS = 220, 131
 local OBJ_EVENT_ID_FOLLOWER = 0xFE
 local USM_ICO_TRAINER = 5
 local MB_ICE = 0x20
+local MB_THIN_ICE = 0x27
+local METATILE_SootopolisGym_Ice_Cracked = 0x20E
+local METATILE_SootopolisGym_Ice_Broken = 0x206
 
 local BASE = tonumber(os.getenv("PW_ICE_SEED")) or 1
 local ONLY = os.getenv("PW_ICE_ONLY")
@@ -85,6 +88,7 @@ local function gridEntry(x, y)
   if p < 0x02000000 then return 0x03FF end
   return F.r16(p + 2 * ((y + 7) * w + (x + 7)))
 end
+local function metatileAt(x, y) return gridEntry(x, y) & 0x3FF end
 local function walkableHere()
   local x, y = F.pos()
   return ((gridEntry(x, y) >> 10) & 3) == 0
@@ -489,7 +493,66 @@ cases.sootopolis = function()
   F.shot("soot_end")
 end
 
-local ORDER = { "mash", "trainer", "menu", "whiteout", "sootopolis" }
+-- Sootopolis Gym's thin ice: the first step cracks a tile, the second breaks it and drops the
+-- player to the floor below. The cracked tiles are kept in three row vars, so they have to still
+-- be marked after leaving the gym and coming back.
+local function toSootopolisGym(tag) return F.warpTo(0, 1, 5, 0, 0, 0, 0, 0, 0, 15, 0, tag) end
+
+cases.cracks = function()
+  reseed("cracks")
+  if not toSootopolisGym("cracks") then F.check("cracks: reached Sootopolis Gym", false); return end
+  for _ = 1, 6 do slideStep("Up") end
+  local x, y = F.pos()
+  F.check("cracks: standing on thin ice", behaviorHere() == MB_THIN_ICE,
+    string.format("%s beh=%02X", at(), behaviorHere()))
+  if behaviorHere() ~= MB_THIN_ICE then F.shot("cracks_lost"); return end
+  F.idle(30)
+  F.check("cracks: the first step cracks the tile",
+    metatileAt(x, y) == METATILE_SootopolisGym_Ice_Cracked,
+    string.format("metatile %03X at (%d,%d)", metatileAt(x, y), x, y))
+  slideStep("Up")
+  local cx, cy = F.pos()
+  slideStep("Down")
+  local fell = false
+  for _ = 1, 600 do
+    F.idle(2)
+    if F.grp() == 15 and F.mapn() == 1 then fell = true; break end
+  end
+  F.check("cracks: no crash screen on the break", not F.reportCrash("cracks_break"))
+  F.check("cracks: the second step drops the player onto the floor below", fell, at())
+  F.check("cracks: control returns after the drop", awaitControl(1200), at())
+  F.check("cracks: the player lands on a walkable tile", walkableHere(), at())
+  F.shot("cracks_fell")
+  -- the floor below has its own trainers, and one of them looks up a beat after the player lands,
+  -- so wait for the challenge before trying to leave rather than only sampling once
+  for _ = 1, 10 do
+    F.idle(30)
+    if locked() or not F.ow() then
+      F.check("cracks: control comes back after the landing", clearInterrupt(CLEAR_BUDGET),
+        string.format("%s lock=%d cb2=%08X", at(), F.r8(S.sLockFieldControls), F.cb2()))
+      break
+    end
+  end
+  -- the puzzle is kept in temp vars, so a map load is its reset: the floor must come back whole
+  -- and walkable rather than keeping a hole the player could not cross
+  if not toSootopolisGym("cracks_back") then F.check("cracks: re-entered the gym", false); return end
+  local function marked(mx, my)
+    local t = metatileAt(mx, my)
+    return t == METATILE_SootopolisGym_Ice_Cracked or t == METATILE_SootopolisGym_Ice_Broken
+  end
+  F.check("cracks: the broken tile is whole again on re-entry", not marked(x, y),
+    string.format("metatile %03X at (%d,%d)", metatileAt(x, y), x, y))
+  F.check("cracks: the cracked tile is whole again on re-entry", not marked(cx, cy),
+    string.format("metatile %03X at (%d,%d)", metatileAt(cx, cy), cx, cy))
+  for _ = 1, 6 do slideStep("Up") end
+  F.check("cracks: the reset floor can be walked again", behaviorHere() == MB_THIN_ICE, 
+    string.format("%s beh=%02X", at(), behaviorHere()))
+  F.check("cracks: it cracks again", metatileAt(F.pos()) == METATILE_SootopolisGym_Ice_Cracked,
+    string.format("metatile %03X", metatileAt(F.pos())))
+  F.shot("cracks_back")
+end
+
+local ORDER = { "mash", "trainer", "menu", "whiteout", "sootopolis", "cracks" }
 
 F.run(function()
   if not F.boot(HUB_GROUP) then F.check("boot to the hub", false); F.finish(); return end

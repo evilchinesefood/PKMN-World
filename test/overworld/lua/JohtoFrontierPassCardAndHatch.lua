@@ -60,7 +60,7 @@ local FLAG_JOHTO_BADGE_BASE = 0x63F8       -- FLAG_JOHTO_BADGE(0), include/const
 local FLAG_SYS_FRONTIER_PASS = 0x9BA     -- SYSTEM_FLAGS + 0x72
 local NUM_BADGES = 8
 local USM_ICO_TRAINER = 5
-local ITEM_ESCAPE_ROPE = 120
+local ITEM_ESCAPE_ROPE, ITEM_MACH_BIKE = 120, 707
 local SPECIES_ZIGZAGOON, SPECIES_CHIKORITA, MOVE_TACKLE = 288, 152, 33
 local PARTY_FLAGS_BYTE = 19                -- BoxPokemon flags: bit 1 hasSpecies, bit 2 isEgg
 local PARTY_MENU_SLOT = 9                  -- struct PartyMenu + 9, as lib.lua's forced-switch driver reads it
@@ -243,7 +243,7 @@ end
 
 -- A key item on SELECT, pressed on a floor tile it cannot be used on: the refusal names the
 -- campaign's own mentor.
-local function keyItemAdvice(tag, item)
+local function keyItemAdvice(tag, item, name)
   F.w16(F.sb1() + S.SaveBlock1.registeredItem, item)
   F.w8(S.gStringVar4, 0xFF)
   F.face("Down")
@@ -253,9 +253,9 @@ local function keyItemAdvice(tag, item)
     F.idle(1)
     if F.r8(S.gStringVar4) ~= 0xFF then F.idle(10); text = decode(S.gStringVar4); break end
   end
-  F.shot(tag .. "_escaperope")
-  F.L(string.format("  %s: the ESCAPE ROPE says: %s", tag, text))
-  F.check(tag .. ": control returns after the ESCAPE ROPE", awaitControl(tag .. "_rope"))
+  F.shot(tag .. "_" .. name:lower():gsub("%s", ""))
+  F.L(string.format("  %s: the %s says: %s", tag, name, text))
+  F.check(tag .. ": control returns after the " .. name, awaitControl(tag .. "_" .. name:lower():gsub("%s", "")))
   return text
 end
 
@@ -462,6 +462,7 @@ F.run(function()
   callnative(S.EnableNationalPokedex)
   createMon(SPECIES_ZIGZAGOON, 30)
   addItem(ITEM_ESCAPE_ROPE, 5)
+  addItem(ITEM_MACH_BIKE, 1)
   awaitControl("setup")
 
   if not crossToJohto() then F.finish(); return end
@@ -488,7 +489,7 @@ F.run(function()
     home and home.screen or "nil")
   F.check("the Johto card draws its badges", home ~= nil and (home.cells or 0) > 0,
     tostring(home and home.cells))
-  local homeRope = keyItemAdvice("johto", ITEM_ESCAPE_ROPE)
+  local homeRope = keyItemAdvice("johto", ITEM_ESCAPE_ROPE, "ESCAPE ROPE")
   F.check("in Johto the ESCAPE ROPE gives ELM's advice", homeRope:find("ELM's advice", 1, true) ~= nil,
     homeRope)
 
@@ -496,10 +497,18 @@ F.run(function()
   F.check("the reception gate keeps the Johto campaign", campaign() == REGION_JOHTO,
     "currentRegion=" .. campaign())
   F.check("the reception gate handed over the FRONTIER PASS", flagGet(FLAG_SYS_FRONTIER_PASS))
+
+  -- The bike is the third caller into GetCannotUseItemAdviceText, down a gate of its own
+  -- (Overworld_IsBikingAllowed, src/item_use.c ItemUseOutOfBattle_Bike). The reception gate sets
+  -- allow_cycling false, so it refuses here, and the gate's own map section is Hoenn's.
+  local gateBike = keyItemAdvice("gate", ITEM_MACH_BIKE, "MACH BIKE")
+  F.check("in the reception gate the MACH BIKE gives ELM's advice, not DAD's",
+    gateBike:find("ELM's advice", 1, true) ~= nil, gateBike)
+
   if not walkOutOfGate() then F.finish(); return end
 
   -- Outdoors on a Frontier map: the readouts a Johto player meets there.
-  local rope = keyItemAdvice("frontier", ITEM_ESCAPE_ROPE)
+  local rope = keyItemAdvice("frontier", ITEM_ESCAPE_ROPE, "ESCAPE ROPE")
   F.check("on the Frontier the ESCAPE ROPE gives ELM's advice, not DAD's",
     rope:find("ELM's advice", 1, true) ~= nil, rope)
 

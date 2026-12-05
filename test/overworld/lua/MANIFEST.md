@@ -280,7 +280,7 @@ is clean; keep it that way.
 | [`FrontierHofPcRegion.lua`](#frontierhofpcregionlua) | fresh new game | The Hall of Fame PC at the Battle Frontier opens the campaign's own Hall of Fame: a Kanto champion crossed in through the hub gets FireRed's viewer there, as at the Viridian City PC, and Johto and Hoenn get Emerald's. |
 | [`HofPcTopBarPalette.lua`](#hofpctopbarpalettelua) | fresh new game | The Hall of Fame PC's top bar is painted by the viewer that drew it, not by the map: a Kanto champion opens the same FireRed viewer at the Battle Frontier PC and at Viridian City's, and a Johto champion the same Emerald viewer at the Frontier and at Cherrygrove City's, and the bar's palette slot must hold the same sixteen colours both times. One run plays both arms; `HofPcTopBarPaletteKanto` and `HofPcTopBarPaletteJohto` narrow a manual run to one. |
 | [`CatchOddsBadgeBankByMap.lua`](#catchoddsbadgebankbymaplua) | fresh new game | A Ball's odds are measured against the campaign's badges, not the map's: a Kanto or Johto champion throws NET BALLS worth a certain catch at a wild MAGIKARP in their own first Pokemon Center's town and in Artisan Cave, whose map section is region-agnostic, a zero-badge row proves the missing-badge malus is visible to the suite at all, and the Johto arm adds a four-badge mid-campaign pair in Artisan Cave that tells the campaign's own count from a zero. One run plays both arms; `CatchOddsBadgeBankByMapKanto` and `CatchOddsBadgeBankByMapJohto` narrow a manual run to one. |
-| [`JohtoFrontierPassCardAndHatch.lua`](#johtofrontierpasscardandhatchlua) | fresh new game | A Johto champion with no Hoenn clear rides the hub's Frontier attendant, walks out of the reception gate on to Battle Frontier Outside West, and reads the screens nobody had read there: the ESCAPE ROPE's refusal advice, and the Trainer Card behind the FRONTIER PASS, which must open on the same Johto badge page it opens on in Johto. Then an Egg hatched in Artisan Cave, and another on a late Johto map, for the met location each one records. |
+| [`JohtoFrontierPassCardAndHatch.lua`](#johtofrontierpasscardandhatchlua) | fresh new game | A Johto champion with no Hoenn clear rides the hub's Frontier attendant, walks out of the reception gate on to Battle Frontier Outside West, and reads the screens nobody had read there: the ESCAPE ROPE's and the MACH BIKE's refusal advice, and the Trainer Card behind the FRONTIER PASS, which must open on the same Johto badge page it opens on in Johto. Then an Egg hatched in Artisan Cave, and another on a late Johto map, for the met location each one records. |
 | [`FrontierEscapeAttempts.lua`](#frontierescapeattemptslua) | fresh new game | Nothing walks out of a Battle Frontier challenge by the back door: the Escape Rope, Teleport and the HUB PASS tried with real input in the Battle Dome lobby and inside a real Lv. 50 Battle Pyramid challenge, and a Dome challenge lost for real, which ends in the lobby and not at the Pokemon Center. |
 | [`EarlyLeagueGates.lua`](#earlyleaguegateslua) | fresh new game | A player handed a flier and HM moves but no badges is driven at all three league frontiers, over all three fly maps and up to the hub's Sky Charm counter: every gate refuses in-world, the fly maps list only visited towns of their own region, and the charm follows the Fly badge. |
 | [`ElevatorRidesStress.lua`](#elevatorridesstresslua) | fresh new game | The Celadon, Rocket Hideout and Lilycove elevators to every floor, the current floor, EXIT and B, seeded mashes, the Lift Key refusal, walking out onto each floor's door with the follower, and a soft reset mid-ride after a save inside the Celadon car. |
@@ -8669,7 +8669,10 @@ free sprite, not a row list: `Task_HandleFrontierPassInput` moves it two pixels 
 only reads A on a frame the D-pad did not move it, and on a Frontier map it starts at (176, 48) in
 the MAP area, so 28 held frames of Down put it in the middle of CARD. **A key item refused**: the
 ESCAPE ROPE on SELECT reaches `GetCannotUseItemAdviceText` down a different gate from the rod pass
-16 played, and must give ELM's line on Frontier ground. **An Egg hatched off every region**:
+16 played, and must give ELM's line on Frontier ground; the MACH BIKE is the third gate into the
+same text (`Overworld_IsBikingAllowed`), taken in the reception gate, which sets `allow_cycling`
+false. Between the three callers and `PyramidBagRefusalAdvice`'s Johto arm, every refusal path the
+lane names is now played by a Johto player on Hoenn-sectioned ground. **An Egg hatched off every region**:
 `AddHatchedMonToParty` rebuilds the hatchling with `CreateMonWithIVs`, which stamps the met location
 from the map underfoot.
 
@@ -8698,7 +8701,7 @@ is ever widened or the sections renumbered, this is the check that will ask to b
 Refs #1120, which records the thirteen and the runtime proof; no fix is proposed there, because
 every one of them reaches data already written into saves.
 
-Found no defect: **62/62** in 12,798 frames, about 26 seconds.
+Found no defect: **64/64** in 12,942 frames, about 17 seconds.
 
 ### `FrontierEscapeAttempts.lua`
 

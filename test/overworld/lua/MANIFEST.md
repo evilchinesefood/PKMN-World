@@ -7515,3 +7515,35 @@ boulder is still where it was pushed, because object events are part of the save
 button but the soft-reset chord during each push. `--env PW_CGB_SEED=<n>`,
 `--env PW_CGB_ONLY=<scenario>`. Measured **36/36** on `bb98186946`; seeds 1 and 11 both passed.
 No defect found.
+
+### `SeafoamBoulderDrops.lua`
+
+Stress pass 16, lane `puzzles2`: the Seafoam Islands boulder drops, pushed with the D-pad instead
+of written into the save. A boulder shoved onto a hole tile is removed and clears the hide flag
+named in its own template's `trainerType` field, which is the flag of the boulder waiting on the
+floor below (`HandleBoulderFallThroughHole`, src/field_control_avatar.c); two boulders in a
+floor's water make that floor's `ON_TRANSITION` set the stopped-current flag and swap in the
+`CURRENT_STOPPED` layout. `SeafoamCurrents.lua` already rides both currents, but it sets the hide
+flags directly, so the pushes themselves had never been played.
+
+They are not simple. On B3F the boulder that reveals B4F's second one sits at (12,16) behind a wall
+at (11,16), inside a pocket that can only be entered after the decoy boulder beside it is shoved
+clear twice, so that floor takes nine pushes in a forced order. The order in `PLAN_B3F` was solved
+against the floor's own collision and then played on the real ROM. Four wild Pokemon spawn in the
+water the boulders cross, so the walker fights or routes around whatever is standing in a push
+lane.
+
+Every scenario walks Route 20 first, because the puzzle's reset lives on that map's
+`ON_TRANSITION` and is what a player passes on the way in. `b4f` plays the nine-push B3F solution
+and checks that the first drop reveals exactly one B4F boulder, that the second reveals the other,
+that a B3F drop leaves B3F's own current alone, and that B4F then reports a stopped current and
+loads the stopped-current layout. `b3f` pushes both B2F boulders into the B2F holes and checks the
+same chain one floor up. `continuesave` drops a boulder, saves, soft resets and Continues: the
+reveal and the missing boulder both survive, and control comes back on the same tile. `mash`
+hammers every button but the soft-reset chord through each push. `--env PW_SBD_SEED=<n>`,
+`--env PW_SBD_ONLY=<scenario>`. Measured **38/38** on `bb98186946`.
+
+The suite discriminates: commenting out the `FlagClear` in `HandleBoulderFallThroughHole` and
+rebuilding turns the `b4f` scenario into 13/17 with the two reveal checks and both stopped-current
+checks failing (`hidden: true true`, `(3,1) mid 310 beh 52`); reverting it returns 17/17.
+No defect found.

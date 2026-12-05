@@ -497,3 +497,4 @@ VictoryRoadFloorSwitches	lua/VictoryRoadFloorSwitches.lua	fresh	0	required
 GymLeaderLossRecovery	lua/GymLeaderLossRecovery.lua	fresh	0	required
 GoldenrodSwitchRoomShutters	lua/GoldenrodSwitchRoomShutters.lua	fresh	0	required
 CianwoodGymBoulders	lua/CianwoodGymBoulders.lua	fresh	0	required
+SeafoamBoulderDrops	lua/SeafoamBoulderDrops.lua	fresh	0	required

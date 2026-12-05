@@ -90,6 +90,7 @@ is clean; keep it that way.
 | [`HubIntroTourFollower.lua`](#hubintrotourfollowerlua) | fresh new game | The same escort with a follower out, at the exact sprite budget. |
 | [`EscortStress.lua`](#escortstresslua) | fresh new game | Cherrygrove guide gent, Violet Earl and Pewter gym guide escorts run from every reachable start and mashed through: no freeze, no menu, right final tile, flags landed. |
 | [`HubStairsGate.lua`](#hubstairsgatelua) | fresh new game | The champion-gated hub escalator: refusal, admission, and the ride back down. |
+| [`HubArrivalWhiteout.lua`](#hubarrivalwhiteoutlua) | fresh new game | Crossing each World Transit hub gate with the whiteout respawn deliberately pointed at another region, then fainting: the cross must re-arm the destination region's own respawn (never the hub, which nothing ever sets), the landing must be that region's player house, and the cutscene must say the player scurried back home rather than to a Pokemon Center. |
 | [`DebugParty.lua`](#debugpartylua) | fresh new game | Debug Set/Clear Party writes the party count and spawns the follower. |
 | [`VerifyBagLayout.lua`](#verifybaglayoutlua) | fresh new game | The expanded bag + item PC really shipped, and survives a save + core reboot. |
 | [`VerifyBedroomPC.lua`](#verifybedroompclua) | fresh new game | All four bedroom PCs, and the table-*pointer* test that distinguishes them. |
@@ -7475,3 +7476,31 @@ a bug fix, and no reverted-fix run was made. Both counters pass today, 30/30. Th
 pocket are both read out of RAM, so a counter that dropped the prize instead of holding it would
 fail "the clerk holds the prize", and one that conjured it into the full pocket would fail "no
 MASTER BALL was conjured into the full pocket".
+
+### `HubArrivalWhiteout.lua`
+
+Stress pass 16, lane `leftovers`. `HEAL_LOCATION_REGION_HUB` sits in
+`src/data/heal_locations.json` with a nurse and a respawn tile, and nothing in the game ever sets
+it: `RegionHub/scripts.inc` task 5a says the hub must never be a whiteout target (its PokeCenter is
+one of the most OAM-starved maps in the build) and arms the DESTINATION region's respawn on the
+gate cross instead. A cross that failed to re-arm would teleport the next whiteout back into the
+region the player just left, so each gate is crossed with the respawn deliberately poisoned to
+another region first.
+
+Each scenario walks to the region's attendant, answers YES, arrives, reads `lastHealLocation` back
+out of SaveBlock1, takes a fresh party (the cross boxes the carried one) and faints it with the
+debug battle, the same device `WhiteoutEveryCenter` uses. No in-game battle at the hub can white
+out at all: the Battle Net leader sim sets `B_FLAG_NO_WHITEOUT` for its duration, so the question
+is the respawn the cross armed, not how the faint happened.
+
+**Oracle:** Kanto arms `HEAL_LOCATION_PALLET_TOWN` and Johto `HEAL_LOCATION_NEW_BARK_TOWN`, both
+the town doorstep beside Mom. Hoenn is the one region that does not keep
+`SetRegionArrivalRespawn`'s doorstep entry: `RegionHub_EventScript_FirstVisitHoennMale` overwrites
+it with `HEAL_LOCATION_LITTLEROOT_TOWN_BRENDANS_HOUSE_2F`, deliberately and with its reasoning
+written out in the script, so the bedroom is the correct answer there. All three are listed in
+`IsLastHealLocationPlayerHouse`, so all three must print "scurried back home" and never "scurried
+to a POKeMON CENTER". **Discrimination:** this is coverage, not a bug fix; 33/33 today and no bug
+found. The respawn is read as raw warp bytes and the recovery line out of `gStringVar4`, so a
+cross that left the previous region's respawn in place would fail "the cross re-armed the respawn"
+and then land on the wrong map, and a respawn that was not a player house would print the Center
+line and fail "the cutscene says the player went home".

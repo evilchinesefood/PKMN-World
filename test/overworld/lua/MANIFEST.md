@@ -10760,3 +10760,39 @@ Measured **115/115** in each row, about 28,000 frames each; no defect found. Bui
 B with B's items. `--env PW_HRR_AUTOSAVE=1` makes the autosave due at both arrivals and resets after
 the game's own save instead of a Start-menu save; `--env PW_HRR_FEMALE=1` plays a female player
 (Hoenn's standard arrival respawns at May's house). Both passed on master.
+
+### `ContestStageResets.lua`
+
+Stress pass 19, lane `midsaves2`. A Master Rank Lilycove contest in every category played by real
+input to the results, the ribbon and the artist's painting offer, with a soft reset at every stage.
+`TentContestMidSaves` resets only between the desk and the first round of a Normal Rank contest and
+`MasterRankMuseum` never resets. One row per case: `ContestStageResets` plays Cool, and
+`ContestStageResetsBeauty`, `...Cute`, `...Smart`, `...Tough`, `...Held` and `...Eggs` set
+`PW_CSR_CASE` and run it.
+
+Setup gives a level 50 Milotic with maxed conditions and sheen and the Hyper ribbon of every
+category, leaves the museum curator upstairs so the artist can appear, and saves in front of the
+receptionist. At registration, hall entry, each of the five appeal turns, the results screen, the
+ribbon and the painting offer the suite takes a savestate, soft resets, Continues and compares the
+map and tile, the party bytes and ribbons, money, the entered and painting flags, the hall, type,
+prize pickup and lobby vars, and the Luxury Balls with the lobby save, needs control and a step,
+then loads the savestate and plays on. A lost contest, or a win short of the painting's 800
+points, is played again, up to six times. After the painting the game is saved and reset: the
+Master ribbon, the painting flag and the artist ribbon must survive. For Tough, Milotic's own moves
+win but never reach 800 points in six tries, so it appeals with four highly appealing Tough moves.
+
+`Held` enters a Milotic that already holds the Master Cool ribbon with every Poke Balls slot taken.
+The receptionist's "enter anyway?" is answered Yes; the contest must give no second ribbon and no
+ribbon flag, and the Luxury Ball that replaces it is held at the counter, which is a stage of its
+own. After the save and reset the counter must still hold it while the pocket is full, then hand
+over one Luxury Ball once a slot is free, and that must survive another save and reset. `Eggs`
+carries five Eggs ahead of the Milotic in slot 6: the suite picks an Egg first, which the
+receptionist refuses (a reset there too), then the Milotic. The ribbon must land on slot 6 and the
+Eggs must not change.
+
+Measured on master: **96/96** in each category row (Cool, Beauty, Smart and Tough win the painting
+on the first try in about 33,000 frames; Cute lost once and won twice short of 800 points, about
+98,000 frames), **109/109** Held and **107/107** Eggs, about 35,000 and 32,000 frames; no defect
+found. Built with `GiveMonContestRibbon` returning at once and `HasMonWonThisContestBefore` returning
+FALSE, Cool scores **86/88** (no ribbon stage, the Hyper ribbon stays), Eggs **96/99** and Held
+**94/101** (the ribbon path runs instead of the Luxury Ball, so nothing waits at the counter).

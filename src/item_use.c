@@ -363,6 +363,8 @@ void ItemUseOutOfBattle_Bike(u8 taskId)
 
 static void ItemUseOnFieldCB_Bike(u8 taskId)
 {
+    // Kanto's Bicycle rides as the Acro Bike by the owner's decision (#1145). The Acro Bike
+    // transition runs after the Mach Bike's and replaces it, so only the Acro Bike flag stays set.
     if (GetItemSecondaryId(gSpecialVar_ItemId) == STANDARD_BIKE)
         GetOnOffBike(PLAYER_AVATAR_FLAG_MACH_BIKE | PLAYER_AVATAR_FLAG_ACRO_BIKE);
     else if (GetItemSecondaryId(gSpecialVar_ItemId) == MACH_BIKE)

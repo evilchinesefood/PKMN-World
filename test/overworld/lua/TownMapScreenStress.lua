@@ -34,7 +34,7 @@ local RM_CURSOR_X, RM_CURSOR_Y, RM_MAP_TYPE = 0x54, 0x56, 0x84
 -- MAPSEC id blocks (include/constants/region_map_sections.h)
 local KANTO_FIRST, KANTO_LAST = 88, 191      -- MAPSEC_PALLET_TOWN .. below MAPSEC_SPECIAL_AREA
 local JOHTO_FIRST, JOHTO_LAST = 209, 265     -- MAPSEC_NEW_BARK_TOWN .. MAPSEC_JOHTO_INDIGO_PLATEAU
-local MAPSEC_NONE = 266
+local MAPSEC_NONE = 267       -- MAPSEC_WORLD_TRANSIT was appended ahead of it
 -- WIN_TITLE is window 1 on BG0 (charBaseIndex 0) at baseBlock 25, 7x2 tiles.
 local TITLE_TILE, TITLE_TILES = 25, 14
 local VRAM_BG0 = 0x06000000

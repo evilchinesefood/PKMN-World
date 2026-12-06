@@ -1,7 +1,7 @@
 -- The PokeNav / PokeGear MAP page opened inside the World Transit hub.
 --
--- Stress pass 15 (#1091, #1092) gave Hub 1F MAPSEC_SPECIAL_AREA and added that section to
--- region_map.c's sMapSecIdsOffMap. That list does two things: CreateRegionMapPlayerIcon draws no
+-- Stress pass 15 (#1091, #1092) gave Hub 1F the same off-map section as 2F and added it to
+-- region_map.c's sMapSecIdsOffMap (both floors are MAPSEC_WORLD_TRANSIT since pass 18). That list does two things: CreateRegionMapPlayerIcon draws no
 -- player icon, and PokenavCallback_Init_RegionMap swaps the map's input handler for
 -- HandleRegionMapInputZoomDisabled, which answers B and nothing else. Pass 15 played the TOWN MAP
 -- key item in the hub (HubMapSection) but recorded the PokeNav's own map there as read, not

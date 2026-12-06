@@ -2082,6 +2082,10 @@
       "y": 3,
       "width": 1,
       "height": 2
+    },
+    {
+      "id": "MAPSEC_WORLD_TRANSIT",
+      "name": "WORLD TRANSIT"
     }
   ]
 }

@@ -12,10 +12,12 @@
 -- met level 0 and 120 friendship, and its SwSh summary memo must say it hatched there. A Protein used
 -- from the Bag on the spot must add 3 friendship, plus the met-location bonus of 1 only where the
 -- stored met location is the section the player stands in and neither a special code nor
--- MAPSEC_SPECIAL_AREA. A sixth Togepi hatched in Ice Path gets its Protein in the Region Hub 2F,
--- whose own section is MAPSEC_SPECIAL_AREA: no bonus there either. The hub's 1F is the same special
--- area, so a Togepi hatched on its crest records MAPSEC_SPECIAL_AREA too (it used to record the
--- ferry's MAPSEC_DYNAMIC, and the memo named the location FERRY).
+-- MAPSEC_SPECIAL_AREA. A sixth Togepi hatched in Ice Path gets its Protein in the Region Hub 2F:
+-- no bonus there either, because the hub's own MAPSEC_WORLD_TRANSIT is itself past the u8, so the
+-- stored met location can never equal it. A Togepi hatched on the hub's 1F crest records
+-- MAPSEC_SPECIAL_AREA for the same reason (it used to record the ferry's MAPSEC_DYNAMIC, and the
+-- memo named the location FERRY). The hub's own name is asserted in SaveWindowHubLocation.lua;
+-- the "SPECIAL AREA" expected below is the u8 stand-in, not the place.
 -- Gift: a createmon gift (the command `givemon` runs) on Mt. Silver and in Dragon's Den must record
 -- MAPSEC_SPECIAL_AREA at the gift's level and the memo must say it was met there.
 -- OT name: the player's name is seven letters. A Lapras whose OT name is a prefix of it (same ID) is an

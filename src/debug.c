@@ -1806,8 +1806,11 @@ void DebugMenu_CalculateTime(struct ScriptContext *ctx)
     }
     else
     {
-        u32 day = ((gLocalTime.days - 1) + 6) % 7 ;
-        RtcCalcLocalTime();
+        // GetDayOfWeek() is what every script asks (Union Cave's Lapras gate among them) and it
+        // refreshes gLocalTime on the way. The hand-rolled copy that stood here read gLocalTime
+        // BEFORE refreshing it and counted from the wrong epoch weekday, so the readout named
+        // the day before the one the game was actually keeping.
+        enum Weekday day = GetDayOfWeek();
         StringExpandPlaceholders(gStringVar1, gDayNameStringsTable[day]);
         ConvertIntToDecimalStringN(gStringVar2, gLocalTime.hours, STR_CONV_MODE_LEFT_ALIGN, 3);
         ConvertIntToDecimalStringN(gStringVar3, gLocalTime.minutes, STR_CONV_MODE_LEADING_ZEROS, 2);

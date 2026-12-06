@@ -146,6 +146,28 @@ Useful offsets (these are structural, not addresses):
 > not uniformly wrong: an `offsetof` probe confirmed `objectEventTemplates` at `0xF94` exactly as
 > annotated. Probe, don't assume, in either direction.
 
+### The save blocks MOVE, twice per battle
+
+`MoveSaveBlocks_ResetHeap()` (`src/load_save.c:251`) copies `SaveBlock1`, `SaveBlock2` and the
+Pokemon storage into `gHeap`, calls `SetSaveBlocksPointers()` to slide all three to a **new base**,
+and only then copies the data back. `CB2_InitBattle` runs it on every battle entry
+(`src/battle_main.c:514`) and the field return runs it again (`src/overworld.c:3069`). The new base
+is `(offset + Random()) & (SAVEBLOCK_MOVE_RANGE - 4)` away from the old one, so it genuinely differs
+run to run and frame to frame.
+
+Two consequences for a suite:
+
+- **Never cache `F.sb1()` / `F.sb2()` / `F.sb3()` across a battle, a warp or a soft reset.** Call
+  them again. A cached base reads another object's bytes; `src/pokedex_area_screen.c:129` carries
+  the same warning for the game's own code.
+- **A once-a-frame sampler of a save field can see a change that is not a write.** Between the
+  pointer slide and the copy-back, the new base still holds whatever was there, so a watch reads a
+  bogus value for a frame or two. `PikeLostRunStreakWrites` logged a `1 -> 0 -> 1` pair on
+  consecutive frames this way, with the script context idle at the same address both times, and it
+  looked exactly like a double write. Sample such a field **only while `CB2_Overworld` owns the
+  screen** (which costs nothing when every writer is a script special), log the base with every
+  sample, and treat a base change as a relocation rather than as a write.
+
 ---
 
 ## 4. Boot reliably

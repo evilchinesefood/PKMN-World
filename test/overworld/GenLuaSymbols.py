@@ -115,6 +115,13 @@ WANT = [
     # ExchangeCornerPurchases.lua / MasterRankMuseum.lua: the scrollable prize list, the decoration
     # inventories, the contest's move-select task and the contest and painting screens.
     "ScrollableMultichoice_ProcessInput", "gDecorationInventories", "Task_HandleMoveSelectInput",
+    # VendorAndFerryTextNamesTheBagItem.lua reads the rows an open scrollable list is drawing out
+    # of the struct ListMenuItem array ShowScrollableMultichoice allocated, so the oracle is the
+    # text on screen and not a copy of the table in the suite.
+    "sScrollableMultichoice_ListMenuItem",
+    # ControlsGuideTopBarPalette.lua waits for FireRed's controls guide, the third and only
+    # unplayed caller of HofPCTopBar_AddWindow, by its own main callback.
+    "CB2_NewGameScene",
     "CB2_ContestMain", "CB2_ContestPainting",
     # PokeblockFeedScene.lua and BlenderFullCase.lua follow the Pokeblock Case, the feeding scene
     # and the Berry Blender by their main callbacks.
@@ -182,6 +189,12 @@ WANT = [
     "sUsmState", "sFirstTextPrinter", "sRegionMap", "sFlyMap",
     # StoryMapIslandTitles.lua reads the Story destination map's regional map titles.
     "sTitles",
+    # The place-name table GetMapName/GetMapNameGeneric copy out of. The save window's location
+    # line is GetMapNameGeneric(gMapHeader.regionMapSectionId) into gStringVar4, and all five of
+    # its lines reuse that one buffer inside a single frame, so the drawn string is gone before a
+    # suite can read it. SaveWindowHubLocation.lua reads the entry the live map header indexes
+    # instead, and proves the index with a named control map.
+    "gRegionMapEntries",
     # Overworld weather object. Route41SurfBgm.lua zeros curr/next/rain so a
     # Route 41 surf check cannot pass on a raining map (or fail on one).
     "gWeather",
@@ -295,6 +308,10 @@ WANT = [
     "CB2_Pokedex", "RunCollection",
     # BaobaMatchCall.lua reads the PokeNav Match Call list and waits for a call to end.
     "gPokenavResources", "CB2_HandleMatchCallInput",
+    # MatchCallSafariZonesRefuse.lua: the task StartMatchCall creates, which is what
+    # IsMatchCallTaskActive looks for. "the field controls are locked" is not a ring -- a stale
+    # lock and a script both read the same way -- so the suite asks for this task by name.
+    "ExecuteMatchCall",
     # PokeRiderFlyFrees.lua checks the TOWN MAP's handler is freed after an R-to-Fly.
     "sFieldRegionMapHandler",
     "Task_CallYesOrNoCallback", "Task_HandleYesNoInput", "Task_HandleMultichoiceInput",
@@ -619,6 +636,16 @@ OFFSETS_LUA = """  -- struct offsets (ABI-fixed; verify with an offsetof probe i
                                                             --   how a suite reads the palette indices a
                                                             --   window was actually drawn with.
   MapHeader    = { mapLayout = 0x00, events = 0x04, mapLayoutId = 0x12, regionMapSectionId = 0x14 },
+  RegionMapLoc = { stride = 8, x = 0, y = 1, width = 2, height = 3, name = 4 },
+                                                            -- struct RegionMapLocation
+                                                            --   (include/region_map.h): four u8 cells
+                                                            --   then a pointer to the place name.
+                                                            --   width 0 is what sends a section
+                                                            --   through the MAPSEC_NONE branch of
+                                                            --   InitMapBasedOnPlayerLocation, so an
+                                                            --   off-map section never reaches the TOWN
+                                                            --   MAP's name window and only the save
+                                                            --   window shows its name.
   MapEvents    = { objectEventCount = 0x00, warpCount = 0x01, coordEventCount = 0x02,
                    bgEventCount = 0x03, objectEvents = 0x04, warps = 0x08, coordEvents = 0x0C,
                    bgEvents = 0x10 },

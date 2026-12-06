@@ -279,14 +279,16 @@ static const union AnimCmd *const sRegionMapPlayerIconAnimTable[] =
 };
 
 // Event islands that don't appear on map. (Southern Island does)
-// Places with no cell on any region map: no player icon, and the PokeNav map cannot zoom. The
-// special area is the World Transit hub (both floors); its cursor falls back to the map's corner.
+// Places with no cell on any region map: no player icon, and the PokeNav map cannot zoom. World
+// Transit is the hub (both floors); its cursor falls back to the map's corner. The special area
+// stays listed for the FRLG link rooms that still carry it.
 static const mapsec_u8_t sMapSecIdsOffMap[] =
 {
     MAPSEC_BIRTH_ISLAND,
     MAPSEC_FARAWAY_ISLAND,
     MAPSEC_NAVEL_ROCK,
     MAPSEC_SPECIAL_AREA,
+    MAPSEC_WORLD_TRANSIT,
 };
 
 static const u16 sRegionMapFramePal[] = INCGFX_U16("graphics/pokenav/region_map/frame.pal", ".gbapal");

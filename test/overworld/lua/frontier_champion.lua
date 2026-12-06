@@ -46,7 +46,8 @@ local REGIONS = {
   hoenn = { name = "Hoenn", id = 3, x = 21, champion = 0xA4A, hof = { 16, 11, 7, 16 },
             badge = FLAG_BADGE01_GET, pcFlag = FLAG_SYS_PC_LANETTE, pcOwner = "LANETTE" },
 }
-local R = REGIONS[(os.getenv("PW_REGION") or "kanto"):lower()] or REGIONS.kanto
+-- A suite may set the global PW_DEFAULT_REGION before requiring this file to change its own default.
+local R = REGIONS[(os.getenv("PW_REGION") or PW_DEFAULT_REGION or "kanto"):lower()] or REGIONS.kanto
 local CONTEXT_RUNNING, CONTEXT_SHUTDOWN = 0, 2
 local USM_ICO_TRAINER = 5
 local GAME_STAT_ENTERED_HOF = 10

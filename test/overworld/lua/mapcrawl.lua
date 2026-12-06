@@ -152,7 +152,7 @@ local MUS_NONE = 0xFFFF
 
 -- include/constants/region_map_sections.h. MAPSEC_NONE is the terminator, so a header's
 -- regionMapSectionId must be below it. ValidateMapCrawl.py keeps this number in step with the enum.
-M.MAPSEC_NONE = 266
+M.MAPSEC_NONE = 267          -- MAPSEC_WORLD_TRANSIT was appended ahead of it
 
 -- The field's own window layer after a map load, from MapPopupStress.lua: a pop-up takes WIN0 and
 -- WINOUT while it slides and must give both back.

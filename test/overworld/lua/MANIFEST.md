@@ -102,6 +102,11 @@ is clean; keep it that way.
 | [`JohtoDayNightLive.lua`](#johtodaynightlivelua) | fresh new game | Johto's day/night world updates with no map reload, both directions, and on Continue. |
 | [`NationalParkTiles.lua`](#nationalparktileslua) | fresh new game | Metatile-attribute width: the two arrow warps and the encounter band. |
 | [`TinTowerRoof.lua`](#tintowerrooflua) | fresh new game | The Tin Tower roof after the night map's deletion, driven by the real clock. |
+| [`UnionCaveLaprasWeekdayClock.lua`](#unioncavelaprasweekdayclocklua) | fresh new game | Union Cave B2F's Friday Lapras gate on Thursday and on Friday, the debug Get-time readout against the day the scripts see, and a console clock standing behind the date the wall clock was set on. |
+| [`WeekdaySiblingDayGuess.lua`](#weekdaysiblingdayguesslua) | fresh new game | The Johto weekday siblings ask which day is theirs: Tuscany on Route 29 and Monica on Route 40, a wrong day first and then their own. |
+| [`WeekdaySiblingFamilyOrder.lua`](#weekdaysiblingfamilyorderlua) | fresh new game | The other six weekday siblings, each given the day before theirs, the day after theirs and then their own day, then talked to again the same day, where the family states its own birth order. |
+| [`DailyGiverClockNeighbours.lua`](#dailygiverclockneighbourslua) | fresh new game | The clock consumers next to #1127: six Hoenn daily givers and the Mossdeep launch tally across a real midnight rollover, a clock behind the wall-clock date, a year forward and a day back. |
+| [`BerryTreeClockJumps.lua`](#berrytreeclockjumpslua) | fresh new game | Berry trees in all three regions across a day forward, a year forward and a day back, read through the tree's own script. |
 | [`JohtoNightLights.lua`](#johtonightlightslua) | fresh new game | Johto street lamps, the Olivine beacon and Whirl Islands glow lichen draw their own lights, not Poke Mart signs. |
 | [`OlivineHarborBoard.lua`](#olivineharborboardlua) | fresh new game | The OLIVINE board's BATTLE FRONTIER row now demands the S.S. TICKET. |
 | [`OlivineSeaBorder.lua`](#olivineseaborderlua) | fresh new game | Olivine's south-west and south-east sea corners, which no connection covers, draw sea rather than the old forest border, including after swimming in from Route 40. |
@@ -345,6 +350,36 @@ is clean; keep it that way.
 | [`HubDexRewardTiers.lua`](#hubdexrewardtierslua) | fresh new game | The World Transit hub's dex researcher at every tier: the progress line, 150 (PP MAX), 300 (MASTER BALL), a complete dex with a full and an empty Items pocket (ten RARE CANDY and the promised diploma), the all-claimed line, and the tier-3 scene again under a seeded mash. |
 | [`KantoAideDexGifts.lua`](#kantoaidedexgiftslua) | fresh new game | Prof. Oak's five aides: a dex with no Kanto entry in it, one species short, NO at the offer, a full Items pocket, the threshold, and a repeat visit, against the numbers and gift each one quotes. |
 | [`DiplomaRepeatVisits.lua`](#diplomarepeatvisitslua) | fresh new game | Celadon's and Lilycove's game designers with an empty dex, with their own region complete, again in the same map visit, and again after leaving and returning. |
+| [`PyramidFloorTrainerFlags.lua`](#pyramidfloortrainerflagslua) | fresh new game | One Battle Pyramid floor walked from trainer to trainer as a champion: a trainer whose own battled-bit is clear must battle when talked to, so two different trainers are beaten on one floor. |
+| [`PyramidSevenFloorClimb.lua`](#pyramidsevenfloorclimblua) | fresh new game | A whole Lv. 50 Battle Pyramid round climbed floor by floor to the summit as a champion: the stairs on all seven floors, the battles the floors start, an item ball picked up, the Pyramid bag opened on a middle floor, and the Pyramid King fought at streak 21 for the Brave Symbol. |
+| [`PyramidQuitWithoutSavingPenalty.lua`](#pyramidquitwithoutsavingpenaltylua) | fresh new game | The four-button reset held mid-challenge on a Battle Pyramid floor with a floor's streak already earned: Continue lands in the lobby, which disqualifies the run, hands the held BAG back and clears the streak and its active flag, leaving the champion's own state alone. |
+| [`PikeChampionLoss.lua`](#pikechampionlosslua) | fresh new game | A Battle Pike challenge lost for real as a champion: the three entrants faint to real attacks in a room, the loss ends in the Pike lobby and not at a Pokemon Center, it moves no money, leaves no streak, pays no Battle Points, and the campaign, badges, champion flag and HARD difficulty survive it. |
+| [`PikeChampionQueen.lua`](#pikechampionqueenlua) | fresh new game | The Battle Pike Queen fought as a champion: a seeded Lv. 50 streak of 14 puts Lucy in the seventh room of a real challenge, and her silver symbol, the eleven-point award and the champion's own state are read afterwards. |
+| [`SafariJohtoLastBallPrompt.lua`](#safarijohtolastballpromptlua) | fresh new game | The Johto Safari Zone's out-of-balls prompt, which pass 17 never played: the last ball thrown in a real wild battle in Low Mid's grass, the prompt that follows, paying 500 to continue on Johto's own 500-step clock, declining, and the walk back out to the gate. |
+| [`SafariEntryFeeAndRefusals.lua`](#safarientryfeeandrefusalslua) | fresh new game | All three Safari Zone counters refusing and admitting: money 0, one short, exactly 500 and 999,999, NO at the offer, a full party, two seeded mashes, and a refused player walking at the door to prove the counter is a turnstile and not a suggestion. |
+| [`SafariKantoBaitHoldsMon.lua`](#safarikantobaitholdsmonlua) | fresh new game | The Kanto Safari Zone attendant's promise that BAIT makes a Pokemon less likely to flee, measured by feeding the same wild Pokemon bait on every turn and counting the ones that run anyway. |
+| [`DojoHitmonBallsStayTaken.lua`](#dojohitmonballsstaytakenlua) | fresh new game | The Saffron Dojo's two Hitmon balls: one each, both takeable in one visit (#240's QoL), and neither standing there or handing over a second Hitmon after the room is left and re-entered twice. |
+| [`CeladonPrizeMonsCoinsBox.lua`](#celadonprizemonscoinsboxlua) | fresh new game | Celadon's Pokemon prize clerk beyond the ABRA row `CeladonSlotsPrizes` plays: all five rows at their own price and FireRed's level, then a full-party prize boxed with and without the nickname keyboard, which her coins box stays open across, against the live window table. |
+| [`IngameTradeRegionsStress.lua`](#ingametraderegionsstresslua) | fresh new game | All 17 in-game trades in three regions played through their own NPCs: the species asked and offered, the received Pokemon's nickname, OT, ID, gender, ability, held item, Mail, IVs, ball, level and METLOC_IN_GAME_TRADE, the Pokemon handed over gone, the flag set and the second visit silent; plus a wrong offer, an Egg offered, a decline, a boxed trade whose Mail goes to the PC, a held item given away, a save and soft reset, the summary memo and a seeded mash. |
+| [`GoldenrodPrizeMonNicknameKeyboard.lua`](#goldenrodprizemonnicknamekeyboardlua) | fresh new game | Goldenrod's Pokemon prize clerk across the nickname keyboard with her coins box live: a party prize whose name is typed to the twelve-character cap, so substruct 0's `nickname11` and `nickname12` are written and the checksum repaired over them; the slot `getpartysize - 1` names, with five members already aboard; a refused nickname as the control; and a full-party prize that goes to the PC without a keyboard, all against the live window table. |
+| [`SaveWindowHubLocation.lua`](#savewindowhublocationlua) | fresh new game | The place the save window names when the player saves in the World Transit hub, on both floors and after a Continue, with Slateport City as the named control. |
+| [`ContinueSealedSceneEscape.lua`](#continuesealedsceneescapelua) | fresh new game | A Start-menu save, the player's own soft reset and Continue inside eight rooms whose only way out is a script, a trainer or one warp tile, each compared with a fresh entry to the same room. |
+| [`ViridianTeachyTvGone.lua`](#viridianteachytvgonelua) | fresh new game | Viridian City's tutorial old man, talked to with no badge, with the BOULDERBADGE, and at the state a finished catching tutorial leaves: no box he prints may name the TEACHY TV, an item the FRLG port dropped and no save can hold. |
+| [`MatchCallSafariZonesRefuse.lua`](#matchcallsafarizonesrefuselua) | fresh new game | A random Match Call paced for in all three Safari Zones and, as the control, in Mossdeep City: Hoenn's zone, Kanto's FRLG zone and Johto's HGSS zone must all refuse the call that Mossdeep must ring. |
+| [`RubyPathFrlgBoulderRocks.lua`](#rubypathfrlgboulderrockslua) | fresh new game | Kanto's own FRLG-variant breakable rock refused with no badge and with every JOHTO badge, then smashed by the Marsh Badge alone. |
+| [`RubyPathFrlgBoulderRocksCross.lua`](#rubypathfrlgboulderrockslua) | fresh new game | Ruby Path B2F crossed for real: two FRLG rocks smashed, Strength refused then granted at the boulder's own prompt, three FRLG boulders pushed, out by the B3F ladder. |
+| [`RubyPathFrlgBoulderRocksPersist.lua`](#rubypathfrlgboulderrockslua) | fresh new game | A smash and a push, then a save, soft reset and Continue, then a map reload: the rocks stay smashed, the boulder comes back on its template tile. |
+| [`RubyPathFrlgBoulderRocksMash.lua`](#rubypathfrlgboulderrockslua) | fresh new game | A seeded mash of every button through a smash and through a push. |
+| [`RubyPathFrlgBoulderRocksFollower.lua`](#rubypathfrlgboulderrockslua) | fresh new game | A field move the follower performs, and where EventScript_FollowerSwap leaves the player. |
+| [`BerryForestPouchGone.lua`](#berryforestpouchgonelua) | fresh new game | LOSTELLE's Berry Forest rescue played twice, with the Berries pocket full and with room: no box she prints may name the BERRY POUCH, a container the FRLG port dropped and no save can hold. |
+| [`TownMapSafariFerryUnderwater.lua`](#townmapsafariferryunderwaterlua) | fresh new game | The TOWN MAP screen opened afloat on the S.S. AQUA, in the Magnet Train station, underwater off Route 124, in the Battle Frontier and inside all three Safari Zones: the right region's map, the player's own section under the cursor, both ends of the cursor range, a mash, and the field and heap back. |
+| [`MatchCallRacesBattlesAndDoors.lua`](#matchcallracesbattlesanddoorslua) | fresh new game | A random Match Call raced against the two things that can take the same step: 300 steps of Route 110 tall grass with no Repel, every wild battle fled on the spot, and 200 steps on and off the Mossdeep Pokemon Center door. |
+| [`MatchCallOnIceAndBike.lua`](#matchcalloniceandbikelua) | fresh new game | A random Match Call on terrain the player does not fully steer: 220 sliding tiles of Ice Path B2F, where no call may ring because every ice tile in the game is on a cave floor, and 220 steps of Route 110 on the MACH BIKE, where they must. |
+| [`FastWaterSurfRefusal.lua`](#fastwatersurfrefusallua) | fresh new game | Pressing A on the fast water at Four Island's beach: the current-too-fast refusal must print for every party, and ordinary deep water must still offer SURF. |
+| [`SurfWaterfallDiveMash.lua`](#surfwaterfalldivemashlua) | fresh new game | Surf on and off, a fainted Surf user, the Route 119 waterfall and a Route 124 dive, each driven through a seeded mash of every button. |
+| [`FieldMoveBadgeMatrix.lua`](#fieldmovebadgematrixlua) | fresh new game | Every HM field move picked from the party menu in Hoenn, at the exact badge its own region's text names and one badge short, with the other two regions fully badged, and with ROCK CLIMB and DEFOG, which no badge can unlock. |
+| [`FieldMoveBadgeMatrixKanto.lua`](#fieldmovebadgematrixlua) | fresh new game | The same matrix in Kanto, against FireRed's badge order. |
+| [`FieldMoveBadgeMatrixJohto.lua`](#fieldmovebadgematrixlua) | fresh new game | The same matrix in Johto, against pokemonHnS's badge order. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -7366,6 +7401,66 @@ offsets plus `playerIconSprite` (0x20). Measured **85/96** on the integration RO
 section on Hoenn's map in the hub, the icon in the map's corner on 2F, FERRY on 1F against SPECIAL
 AREA on 2F; #1091, #1092) and **96/96** with the fixes.
 
+### `SaveWindowHubLocation.lua`
+
+Stress pass 18, lane `saves`: the save window's first line is where the player is, and in the World
+Transit hub it read `SPECIAL AREA`. Pass 15 (#1093) gave hub 1F `MAPSEC_SPECIAL_AREA` so the PokeNav
+would drop the player icon and refuse to zoom (2F already had it), and pokefirered's name for its
+link rooms came with the section. The save window is the only screen that shows it:
+`BufferSaveMenuText`'s `SAVE_MENU_LOCATION` calls `GetMapNameGeneric(gMapHeader.regionMapSectionId)`
+with no map-cell check, while the TOWN MAP and the PokeNav map send a section with no cell through
+`InitMapBasedOnPlayerLocation`'s `MAPSEC_NONE` branch, and both hub maps set `show_map_name: false`,
+so no popup and no map crawl could ever see the line.
+
+The window's five lines all build into `gStringVar4` inside one frame, so the drawn string cannot be
+read back. The suite reads the `gRegionMapEntries` row that the LIVE `gMapHeader.regionMapSectionId`
+selects while the real Start > SAVE window is up with its YES/NO live, and proves that read with
+Slateport City as a named control plus the window's own location-line pixels (from the window's tile
+buffer): hub 1F and hub 2F must draw the same line, the hub and Slateport must draw different ones.
+The last case saves for real, soft resets, Continues and requires the line back pixel-identical. One
+assertion is deliberately fix-shaped: `MAPSEC_SPECIAL_AREA` is also the stand-in for every met
+location a u8 cannot hold (`include/gametypes.h`, `CreateBoxMon`, #1120), so renaming it alone would
+make a Pokemon met on a late Johto map claim World Transit, and the suite requires the sentinel to
+keep a name of its own. Needs `gRegionMapEntries` and `RegionMapLoc` from `GenLuaSymbols.py`.
+
+Measured **21/25** on `E2F34F70` (`SPECIAL AREA` on 1F, on 2F and after the Continue, against
+`SLATEPORT CITY` on the control) and **25/25** on `75782DDF` with the fix, which gives the hub its own
+appended `MAPSEC_WORLD_TRANSIT`.
+
+### `ContinueSealedSceneEscape.lua`
+
+Stress pass 18, lane `saves2`. The earlier save suites cut the power (`client.reboot_core`) in a
+handful of places. This one presses the player's own soft reset, A+B+Start+Select held in the
+overworld, and aims it at the rooms whose only way out is a script, a trainer or one warp tile:
+an Elite Four room in each League (Hoenn Sidney, Kanto Lance, Johto Will), Mt. Silver's summit
+before Red, Trainer Tower 1F, Trainer Hill 1F, the S.S. Aqua cabin and its lower deck. Kanto uses
+Lance's room rather than Lorelei's because Lorelei's warp 0 sits in the layout's wall band with all
+four neighbours impassable, so no scene could step off it.
+
+The suite's lever is that **a fresh warp into the same room is the control for every scene**, so a
+resumed room is compared with a room entered normally rather than with a hand-written expectation.
+Each scene warps in, waits for real control, steps off the arrival warp tile, probes which of the
+four neighbours a real step can enter (stepping back each time, so a one-way tile is reported as
+`oneway` rather than silently desyncing the probe), reads the live object table, then saves through
+the real Start > SAVE wheel, soft resets, Continues and repeats the reads in the same order. The
+object table is read AFTER the walkability probe in both phases on purpose: a step runs the camera
+update's `TrySpawnObjectEvents`, so a table read before any step would not compare with one read
+after. Each scene must come back on the saved map and tile with control, the same party, money and
+campaign region, the same object roster as a fresh entry, the same walkable neighbours, and at least
+one walkable neighbour.
+
+The object comparison is split in two, because an NPC that walks on its own moves between any two
+observations and says nothing about the save. The **roster** (which local ids are live, and whether
+each is shown or hidden) is compared in full. **Tiles** are compared only for objects that held
+still across a pair of reads 60 frames apart in both phases. SSAqua_B1F's sailor, local id 6, is
+`MOVEMENT_TYPE_WALK_SEQUENCE_UP_RIGHT_LEFT_DOWN` over a 4x4 range; the first run of this suite
+failed on it at 104/105 with `6@(2,3)` against `6@(1,4)`, which is the NPC walking, not a save bug.
+
+Measured **113/113** on `c0982a889dec3219af384d4e87eb0e7f`. All eight scenes resumed on the saved
+tile with control, an identical roster, identical still-object tiles and identical walkability, and
+the paired `_fresh` / `_resumed` screenshots render the same room. No save or load defect was found
+in these scenes, so this suite is a regression net rather than a bug reproduction.
+
 ### `FishingWaterKinds.lua`
 
 Stress pass 15, lane `fishing`. `FishingAcrossRegions` fishes three shores; this suite fishes every
@@ -7727,6 +7822,155 @@ all 64 TM slots full of other TMs -- "Too bad! The BAG is full", no SLUDGE BOMB 
 flag is set; a third talk gives the grass line and no second copy. He stands at (3,5) inside the
 gate's wall band and is only talkable from (5,5) across the counter metatile at (4,5), which is
 what `ValidateReachability.py` calls his "face" route. Measured **29/29**; no defect found.
+
+### `CeladonPrizeMonsCoinsBox.lua`
+
+Stress pass 18, lane `gifts`: Celadon's Pokemon prize clerk past the one row anybody plays.
+`CeladonSlotsPrizes` covers her ABRA row at its coin edges and stops there, so the other four rows
+and the nickname question had never been driven. **Rows:** each of the five is chosen through the
+real multichoice with exactly its own price in the case, and must take that price to the coin and
+hand over that species at FireRed's level -- ABRA 180/9, CLEFAIRY 500/8, DRATINI 2,800/18,
+SCYTHER 5,500/25, PORYGON 9,999/26, matching pokefirered's FireRed arm (the `DratiniPinsir` and
+`ScytherDratini` label names are upstream, FireRed's and LeafGreen's two versions of the same two
+rows). The price lives in `VAR_TEMP_2` and the level in a per-row `givemon`, so a row and its own
+`GiveX` branch can disagree without failing to build; levels and species are read from the party,
+prices from the wallet. The five purchases fill the party, which sets up the rest.
+**The counter window across the keyboard:** her script shows the coins box and hides it only at
+`EventScript_EndPrizeExchange`, so a nickname answered YES crosses `fadescreen` + `special
+ChangePokemonNickname` with that window open. naming_screen.c ends on `FreeAllWindowBuffers()`
+(`:694`) and the field returns through `InitOverworldBgs_NoResetHeap` -> `InitStandardTextBoxWindows`
+-> `InitWindows`, which resets the whole window table, while `sCoinsWindowId` (`src/coins.c:13`)
+survives; the `hidecoinsbox 0, 0` afterwards therefore clears and removes what is now a dummy
+entry. It is inert only because `IsInvalidBg` drops every write for the dummy's bg 0xFF and
+`GetNumActiveWindowsOnBg(0xFF)` is never 0, so `RemoveWindow` frees no tilemap buffer -- three
+guards deep, stated nowhere, and played by no suite anywhere: Route 4's Magikarp salesman, the one
+other paid gift that can name a boxed Pokemon, hides its money box between the `fadescreen` and
+`special ChangePokemonNickname` (`data/maps/Route4_PokemonCenter_1F_Frlg/scripts.inc:60`, `:70`),
+so its keyboard never runs with that window live. Goldenrod's clerk is the one site with the
+identical path: its party prize offers a nickname and hides the coins box only at
+`EndPrizeExchange`, exactly as Celadon's does, and only its boxed prize skips the nickname for
+`Common_EventScript_TransferredToPC`; `GoldenrodPrizeClerk.lua` answers NO to every nickname
+question (`:100`), so it never crosses the keyboard either. **Oracle:** the live window table
+(`gWindows[i].window.bg != 0xFF`, with each window's bg, corner, width and height) is censused on
+the field before the clerk is first spoken to and must come back to exactly that set after every
+scenario; the boxed purchase that answers NO is the control for the one that answers YES, so a
+leak would be attributable to the keyboard and not the purchase. The keyboard opens on an empty
+field and fills to the ten-character cap before OK, so that case is also the full-length-name one.
+The PC notice, the species and the typed name are read from the box slot and `gStringVar4`.
+Measured **46/46**; no defect found. The notice reads "It was placed in BOX "BOX1."" because the
+box name already begins with BOX -- `data/text/pc_transfer.inc` is byte-for-byte pokeemerald's, so
+that is upstream wording, not this tree's.
+
+### `IngameTradeRegionsStress.lua`
+
+Every in-game trade in the game, played for the first time. `src/data/trade.h` holds 17
+`sIngameTrades` rows and every one is wired to a real NPC: four in Hoenn (Rustboro, Fortree,
+Pacifidlog, Battle Frontier Lounge 6), nine ported from FireRed (Route 2, Cerulean, Underground
+Path north entrance, Vermilion, Route 11 gate 2F, Route 18 gate 2F, the Cinnabar lab lounge twice
+and its experiment room) and four from HGSS (Violet, Goldenrod Dept. Store 6F, Olivine,
+Blackthorn). No suite had driven any of them; `JohtoTradeOddEgg` talks to Blackthorn's Emy about
+the Odd Egg, and `CeladonRoofDrinkTrade` is a drink-for-TM item trade.
+
+**Two script shapes.** Hoenn and Johto use the `ingame_trade` macro (`asm/macros/event.inc:2725`),
+whose `chooseboxmon SELECT_PC_MON_TRADE` opens the **PC storage picker** because
+`OW_CHOOSE_FROM_PC_AND_PARTY` is TRUE, and whose completion line is preceded by
+`bufferspeciesname STR_VAR_1, VAR_0x8009`. The nine FireRed NPCs call
+`EventScript_ChooseMonForInGameTrade` (`data/event_scripts.s:1967`), which is `special
+ChoosePartyMon`: the **party menu** only, no PC. Neither script carries a `waitstate` after its
+picker or after `DoInGameTradeScene`; both specials are declared `waitstate=1` in
+`data/specials.inc`, which is what stops the context, so the missing keyword is not a defect.
+Both paths read `EventScript_ShowReceivedTradeMailToPcStatus` out of `gSpecialVar_Result`, which
+`BufferInGameTradeMonName` writes on the way back to the field (PR #232 moved it there so an
+evolution during the scene cannot clobber it).
+
+**Oracle, per trade, against that trade's own `sIngameTrades` row:** the offer text names the
+species asked for and the species offered; the Pokemon that arrives is the right species at the
+level of the one handed over, with the row's nickname, OT name, OT ID, OT gender, ability number,
+held item and six IVs; its met location is `METLOC_IN_GAME_TRADE` (0xFE) and its ball is a POKE
+BALL; a census of every personality in the party and all 14 PC boxes loses exactly the Pokemon
+handed over and gains exactly one; the trade's own flag is set; and a second visit prints a
+different line and opens no Yes/No box. Mail trades (PLUSLE, HORSEA, MEOWTH, JYNX) additionally
+require the Mail to arrive attached.
+
+**Branches:** a MAGIKARP offered and an Egg offered (`GetTradeSpecies` returns `SPECIES_NONE`) on
+both script shapes, each refused by name with nothing moved and the trade still on offer after;
+NO at the offer then a real trade next visit; a **boxed** Pokemon handed over for a Mail trade,
+where `TradeMons` cannot hang Mail on a box mon and sends it to the PC MAILBOX ("The MAIL was sent
+to your PC."); a held item on the offered Pokemon leaving with it and not returning to the Bag; a
+save from the Start wheel and an A+B+Start+Select soft reset after a trade, then Continue; the
+real summary screen, whose trainer memo must read "Met in a trade" (`sText_MemoTraded`,
+`src/swsh_summary_screen.c:500`); and a seeded mash of A, B, Start, Select, L, R and the D-pad
+across one whole trade.
+
+**Traps paid for:** the conversation driver must press A itself and wait for the script to take
+the field, or it sees a free field on frame one and reports the visit finished before anyone
+speaks; and `gStringVar4` must be wiped **before** that A, not inside the driver, because the
+NPC's opening line is already expanded by the time the script is live. Blackthorn's Emy and Route
+11's Turner wander, so the approach faces whichever object event is actually adjacent (skipping
+the follower, local id 254) instead of facing Up blind. The POKEMON icon only joins the Start
+wheel once `FLAG_SYS_POKEMON_GET` is set, which a debug-built party does not do.
+
+Setup is coordinate warps, `createmon`, `giveegg` and flag writes; every A, YES/NO, party-menu and
+storage-picker choice and mash key is real input. `PW_TRADE_ONLY=<substring>` runs matching
+scenarios and `PW_TRADE_SEED=<n>` reseeds the mash. Measured **479/479** in about 293 s on a loaded machine, inside the sweep's default frame budget; no defect found.
+
+### `GoldenrodPrizeMonNicknameKeyboard.lua`
+
+Goldenrod's Pokemon prize clerk, crossed with her coins box still on screen.
+`GoldenrodPrizeClerk` already drives her refusals, her Abra at exactly 120 and a full-party Dratini
+boxed, but it answers NO to every nickname question, so her keyboard had never been crossed.
+`CeladonPrizeMonsCoinsBox` crosses Celadon's, and that is the BOX path
+(`Common_EventScript_NameReceivedBoxMon`, which sets `VAR_0x8004` to `PC_MON_CHOSEN` and re-`lock`s
+and `faceplayer`s afterwards). Goldenrod's keyboard is the PARTY path:
+`GoldenrodCity_GameCorner_PrizeRoom_EventScript_NicknamePartyMon` works the slot out as
+`getpartysize - 1` into `VAR_0x8004` and calls `Common_EventScript_NameReceivedPartyMon`
+(`data/event_scripts.s:1770`), which is `fadescreen FADE_TO_BLACK` then `special
+ChangePokemonNickname` and nothing else, with no re-`lock` and no `faceplayer`, so
+`GetSelectedBoxMonFromPcOrParty` indexes the party instead of a box slot.
+
+Celadon's suite types one letter. This one types to the cap, which is the point: with
+`POKEMON_NAME_LENGTH` raised to 12 here, `struct BoxPokemon` carries only
+`nickname[min(10, POKEMON_NAME_LENGTH)]` in plaintext, and characters 11 and 12 live in substruct 0
+as `nickname11` (word 1, bits 21-28) and `nickname12` (word 2, bits 22-29), inside the
+XOR-encrypted block. Only a full-length name exercises that write (`src/pokemon.c:2665`) and the
+checksum repair over it, so only a full-length name can show it landing. Pressing A alone is
+enough to get there: `KeyboardKeyHandler_Character` types, and when `AddTextCharacter` reports the
+field full the screen moves the cursor to OK itself (`STATE_MOVE_TO_OK_BUTTON`,
+`src/naming_screen.c:1498`), so the next A is OK. The cadence crosses the automatic swap to the
+lowercase page after the first capital (`SwapKeyboardToLowerAfterFirstCapitalLetter`) on the way,
+and START is never pressed, because START also dismisses a crash screen.
+
+**nickname_no** buys ABRA at exactly 120 with one party member and refuses the nickname: the row
+names it, 120 coins go and no more, it joins at level 15 under its species name. It is also the
+control for the substruct reads, and it pins the upstream contract they rest on. `givemon` names
+the mon from `GetSpeciesName`, which points at `gSpeciesInfo[].speciesName[POKEMON_NAME_LENGTH + 1]`,
+a 13-byte array the compiler zero-pads, and `SetBoxMonData(MON_DATA_NICKNAME)` copies data[10] and
+data[11] unconditionally. A four-character species name therefore stores CHAR_SPACE, not EOS, in
+both fields: in bounds, and exactly the case the getter's "vanilla Pokemon have 0s" branch
+(`src/pokemon.c:2113`) maps back to EOS, which is why the name still reads back as four characters.
+Measured `c11=00 c12=00` here against `c11=D5 c12=D5` after the keyboard, so the read is live and
+not a constant.
+
+**nickname_yes** buys CLEFAIRY at exactly 500 and accepts: the typed name is twelve characters,
+both substruct characters hold a letter, and the checksum still verifies. **nickname_last_slot**
+fills the party to five with Magikarp first (a species the prize is not, so the slot check means
+something), buys WOBBUFFET at exactly 2,800 and accepts: the typed name must land on slot 5, the
+slot `getpartysize - 1` names, and no other member may be renamed. **boxed_no_keyboard** buys
+DRATINI at exactly 5,500 with the party full: the PC notice prints, no nickname is offered at all,
+the box slot wears the species name and the party is still six.
+
+Oracle throughout: the live window table (`gWindows[i].window.bg != 0xFF`, with each window's bg,
+corner, width and height) is censused on the field before she is first spoken to and compared after
+every scenario, because her script shows the coins box at `ChoosePrizeMon` and hides it only at
+`EndPrizeExchange`, so an accepted nickname crosses `FreeAllWindowBuffers` and the field's
+`InitWindows` with that window live while `sCoinsWindowId` (`src/coins.c:13`) survives; the coin
+balance must fall by the row's own price and no further; species, level and the full twelve-character
+nickname are read out of the party or box slot; and the field must still be walkable afterwards.
+Setup is a coordinate warp, `createmon`, the Coin Case and a coin write; every A, prize row, YES/NO
+answer and typed letter is real input. Measured **36/36** in about 76 s. No defect found: the
+window table came back byte-identical after every crossing, and the twelve-character name survived
+the encrypted-substruct round trip intact.
+
 
 ### `CeladonPrizeRoomEdges.lua`
 
@@ -8405,6 +8649,33 @@ after warping out to the hub and back. Celadon keeps no state and re-shows the d
 Lilycove's `FLAG_TEMP_2` is cleared by the map load, so his greeting and fanfare come round again
 on the return visit and the diploma still follows. A step after each diploma proves control. Text
 is read from `gStringVar4`. Measured **43/43**; no defect found.
+
+### `DojoHitmonBallsStayTaken.lua`
+
+Stress pass 18, lane `gifts`: the Saffron Fighting Dojo's two Hitmon balls, which no suite had
+driven. PR #240 moved each ball off the shared `FLAG_GOT_HITMON_FROM_DOJO` gate on to its own hide
+flag so that taking one no longer locks the other, and rewrote the refusal line to "You already
+took this one." `ValidateGreedyGifts.py` pins that each ball reads its own hide flag; neither ball
+script writes one. What writes it is the engine, inside `removeobject VAR_LAST_TALKED` --
+`RemoveObjectEventByLocalIdAndMap` calls `FlagSet(GetObjectEventFlagIdByObjectEventId(...))`
+(`src/event_object_movement.c:1716`). One load-bearing engine side effect holds up the whole QoL
+change, in a room whose `AlreadyGotHitmon` branch nothing can reach while it works, so a map-event
+or engine change that broke it would be silent until a player walked back in and was handed a
+second Hitmon. **Scenarios:** take Hitmonlee; leave to Saffron City (40,13) and return, where the
+emptied ball must already be gone and the other must still answer (#240's QoL); take Hitmonchan;
+then two more round trips, pressing A at each emptied ball's tile. **Approach:** each ball from the
+tile below it, (5,4) and (7,4), never from (6,3) or (6,4). Both ball scripts run
+`applymovement LOCALID_KARATE_MASTER, Common_Movement_WalkInPlaceFasterUp`, which turns the Karate
+Master at (6,5) from FACE_DOWN to facing up, and his sight of 2 then covers his own column at (6,4)
+and (6,3); a first run taking the gift from (6,3) was challenged the moment the gift ended, which
+is real behaviour for a player who has not beaten him and not what this measures. A map reload puts
+him back to FACE_DOWN. **Oracle:** a census of HITMONLEE and HITMONCHAN across the party and all 14
+PC boxes must read one each throughout, no ball object may stand on (5,3) or (7,3) once emptied
+(`objdump`), no offer line may print again, and control must come back each time. Setup is a
+coordinate warp only; every A, each YES and the nickname answers are real input. Measured
+**36/36**; no defect found. **Discrimination:** not measured against a tamper build. The check that
+would go red is the census: drop `removeobject VAR_LAST_TALKED` from the two receive branches and
+nothing writes the hide flag, so every re-entry re-offers both balls and the census climbs 1, 2, 3.
 
 ### `DowsingMachineNameAgreement.lua`
 
@@ -9186,10 +9457,20 @@ middle, and a round lost on purpose. Open Level is what tells the scaling apart:
 levels are the ones that entered and the opponent is pulled up to the mode's floor of 60
 (`GetFrontierEnemyMonLevel`). The lost round inverts the driver's steering, holding the player's
 battlers at 1 HP while the foes stay at full, so the challenge is lost to real attacks; it must end
-with `gBattleOutcome` 2, no win streak, no Battle Point and no money moved. The traded lead is
+with `gBattleOutcome` 2, no Battle Point and no money moved. The traded lead is
 skipped in the Rest case alone, because a full save with a rewritten trainer id comes back from
 Continue with no party. Measured **76/76** as a Kanto champion on `91ACA469`, and **76/76** as a
 Hoenn champion. No defect found.
+
+**★ The lost round's streak check was flaky until pass 18 and is now `streak == wins`.** The lose
+steering holds the foes at full HP, but a strong hit can still knock one out, so the loss lands in
+battle 1 on some seeds and battle 2 on others. The old assertion demanded `streak == 0`, which only
+holds for a battle-1 loss: as a Johto champion the run won battle 1 and lost battle 2, and the
+suite reported `streak=1` as a failure (**75/76**). It is not a game bug, and it reproduces on the
+ROM before pass 18's own Frontier fix. `EventScript_LostChallenge` in both the Battle Tower and
+Battle Pike lobbies deliberately clears only the facility's `WIN_STREAK_ACTIVE` flag and leaves the
+value for the next challenge's init to zero, so the battles the lost run won are exactly what the
+streak should still hold.
 
 ### `KantoChampionFacilityRounds.lua`
 
@@ -9235,3 +9516,1114 @@ task, so the cursor is moved and read back from `sMenu.cursorPos` instead of pre
 cancel the retire. Measured **48/48** as a Kanto champion on `91ACA469`, and **48/48** as a Hoenn
 champion; the bag opened on the Pyramid's own Hyper Potion and Ether instead of refusing. No defect
 found.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+### `VendorAndFerryTextNamesTheBagItem.lua`
+
+Stress pass 18, lane `regress17`: the sibling strings of pass 16's item-name fixes. #1112 to #1115
+corrected five phrases that named a Bag item the way the Bag never shows it, and left the same
+mistake in the strings beside them. The clearest one is ten lines down the same file: pass 16
+changed `VermilionCity_Text_OhMysticTicketTakeYouToNavelRock` from `MYSTICTICKET` to
+`MYSTIC TICKET` and left `VermilionCity_Text_OhAuroraTicketTakeYouToBirthIsland` saying
+`AURORATICKET`, so a player holding both Sevii tickets reads both spellings in one conversation.
+`ValidateItemNameText.py` passed on all of them because its spacing rule only failed a phrase when
+some other text already spelled the same name the table's way, and `AURORATICKET`, `DEEPSEATOOTH`,
+`DEEPSEASCALE` and `BRIGHTPOWDER` are each the only text in the game that names their item.
+
+Three scenes, all triggered with real input on the real script:
+
+- **Vermilion City's Seagallop pier.** Both tickets in the Bag, both ship flags set and the Rainbow
+  Pass scene var seeded, so `VermilionCity_EventScript_HasMysticAndAuroraTickets` prints both ticket
+  lines back to back. B declines the World Transit offer the sailor makes first.
+- **Battle Frontier Exchange Service Corner, the hold-item clerk.** The scrollable list's rows are
+  read out of `sScrollableMultichoice_ListMenuItem`, the live `struct ListMenuItem` array
+  `ShowScrollableMultichoice` allocated, so the oracle is the text the open menu is drawing and not
+  a copy of the table. Row 4 is then picked, and the confirm box it opens is built by the script's
+  own `bufferitemname`: the row said `BRIGHTPOWDER` and the next box said "Bright Powder".
+- **Slateport City Harbor.** With the Scanner in the Bag and the seventh badge set, CAPT. STERN's
+  trade offer names the two items he would swap it for.
+
+**Oracle:** not a hardcoded name. Every item's name is asked of the game with a real
+`bufferitemname`, the same `CopyItemName` the Bag draws from, and every message read out of
+`gStringVar4` and every menu row must spell the item that way and never the run-together way.
+**Discrimination:** unfixed 27/35, fixed 35/35.
+
+### `ControlsGuideTopBarPalette.lua`
+
+Stress pass 18, lane `regress17`: the third caller of `HofPCTopBar_AddWindow`. Pass 16 (#1116)
+changed that function from reading the region of the map underfoot to taking a flag from its
+caller, and `HofPcTopBarPalette.lua` plays two of the three callers, Emerald's Hall of Fame PC and
+FireRed's. The third is FireRed's controls guide at the start of a new game (`src/oak_speech.c`,
+`Task_NewGameScene` case 7), which asks for `hof_pc_topbar.pal` and then recolors four of its
+entries to blue because FRLG's guide bars are blue and that palette is Emerald's green.
+
+The bar tiles are `0xD00F`, `0xD002` and `0xD00E` of `graphics/oak_speech/bg_tiles.png`, which
+between them ink palette indices 12, 13, 14 and 15. Index 15 is `hof_pc_topbar`'s green and is one
+of the four the recolor fixes; 12, 13 and 14 are already blue in the palette file and the recolor
+never touches them, so a recolor that missed an index the tiles use would leave a green band across
+the top of every new game. The suite boots without pressing anything (a press pages the guide away),
+waits for `CB2_NewGameScene`, reads BG palette slot 13 out of palette RAM and takes the screenshot.
+**Oracle:** the four recolored entries hold their intended blue, 12, 13 and 14 hold
+`hof_pc_topbar`'s own values, and no index from 12 to 15 is left holding that palette's green.
+**Control:** `PW_TAMPER=1` writes the green into index 14 just before the read; the suite must FAIL.
+No defect found: measured **13/13** in 411 frames to the guide; the tamper control reports 11/13.
+
+### `PyramidFloorTrainerFlags.lua`
+
+Stress pass 18, lane `frontier3`. Nobody had ever fought two trainers on one Battle Pyramid floor.
+`PyramidRestUsm` and `PyramidBagRefusalAdvice` stand on the first floor without fighting, and pass
+17's `KantoChampionPyramidRound` fights whichever trainer the dark floor happens to hand it and then
+retires; its own header says a whole round "is not scriptable" because the floors are dark
+procedurally laid mazes and `F.leg` is a greedy axis-first walk that stops at the first wall. The
+floor's collision and its `METATILE_BattlePyramid_Exit` are in `gBackupMapLayout` whether the floor
+is lit or not, so **pyramid_floor.lua** breadth-first searches that grid and hands out one step at a
+time, which is what makes a second trainer, the stairs and the next floor reachable at all.
+
+**★ Only the objects inside the camera's spawn window are in `gObjectEvents`,** and a Pyramid floor
+is 32x32, so the first version of this suite saw exactly one trainer and reported "the floor spawned
+at least two trainers -- n=1". The placed positions are in `SaveBlock1.objectEventTemplates`
+(`0xF94`, stride `0x18`, which `LoadBattlePyramidObjectEventTemplates` rewrites per floor), and a
+trainer is a template whose `frontier.trainerIds[localId - 1]` is not `0xFFFF`; the suite walks to
+the template's tile and switches to the live object's coordinates once the floor spawns it.
+
+**Oracle, from the floor's own save state rather than an implementation detail:**
+`MarkPyramidTrainerAsBattled` sets bit `localId - 1` of `frontier.pyramidTrainerFlags` for the
+trainer it beat, so a trainer whose own bit is still clear has not been beaten and owes the player a
+battle when talked to. The suite talks to trainers lowest local id first, on purpose, because that
+is the order under which a mask of all the lower bits would mark every later trainer as beaten, and
+it requires that at least one of its attempts was on a trainer above an already beaten id, so a run
+that never got the chance says so instead of passing vacuously. A trainer that spots the player on
+the way is counted as a real battle and the flags are re-read.
+
+**Found #1124:** `GetBattlePyramidTrainerFlag` read `((1u << localId) - 1)`, a mask of every lower
+bit, where the setter and Trainer Hill's `GetHillTrainerFlag` both number the bits `1u << (localId -
+1)`. With bit 0 set, local ids 2 to 8 all read "already battled", so after the first trainer on a
+floor every other one refused a battle (`GetTrainerFlag` ->
+`EventScript_NoNormalTrainerBattle` -> `gotopostbattlescript`) and would not spot the player either
+(`trainer_see.c`), while the floor's own hint still counted them as waiting. The suite runs inside
+the sweep's default frame budget and passes in all three campaigns on the fixed ROM: Kanto
+**46/46**, Johto **47/47**, Hoenn **47/47** (the count moves with how many battles the floor
+starts, which is one check each).
+
+**★ A Pyramid floor starts battles of its own, and the two kinds are not interchangeable.** A wild
+Pokemon must not cost the suite a round, while a trainer that spots the player ends that round
+because it has just been beaten. The flags cannot tell them apart:
+`MarkApproachingPyramidTrainersAsBattled` sets the bit when the trainer walks up, before the battle
+begins, so it is already set when the battle is first seen. `gBattleTypeFlags & BATTLE_TYPE_TRAINER`
+is what knows. The Hoenn control run spent all three of its rounds on wild battles before this was
+right, beat one trainer and honestly reported that the floor had never offered the case under test.
+
+A floor can also place a trainer the walk cannot get to: the search plans around objects, and a
+wandering wild Pokemon in a one-tile corridor blocks the only route while it stands there, so the
+walk waits and replans before giving up, and then asks the same question with the objects ignored
+to say whether it was an object or the floor's own walls. Reaching one more trainer after that is a
+bonus round, not a failure, because the mask is already answered once two trainers are beaten and
+one of them sat above an already beaten local id.
+
+### `PyramidSevenFloorClimb.lua`
+
+Stress pass 18, lane `frontier3`. The first suite to leave a Battle Pyramid floor. It climbs all
+seven floors of a real Lv. 50 round with real steps on `pyramid_floor.lua`'s search, scanning each
+floor's stairs once (1024 reads) and replanning after every step, because the floors' trainers and
+their wild Pokemon wander and a trainer only spawns when the player is near it. It takes whatever
+battles the floors start, stands next to an item ball and picks it up with a real A press, and on
+floor 3 opens the Start menu's ITEM row, which inside a challenge is `CB2_PyramidBag` rather than
+the normal bag.
+
+The summit is reachable only on the right streak: `gFrontierBrainInfo[FRONTIER_FACILITY_PYRAMID]`
+has `streakAppearances = {21, 70, 35, 0}`, and `BattlePyramid_WarpToNextFloor` calls
+`IncrementWinStreak` on each of the seven floors, so the Lv. 50 streak is seeded to **14** before
+the challenge — with `STREAK_PYRAMID_50` in `winStreakActiveFlags`, or the challenge's own init
+zeroes it again, the trap `FrontierBrainSymbolAward` already paid for. Seven floors then bring it to
+21, `GetFrontierBrainStatus` returns `FRONTIER_BRAIN_SILVER`, and the summit's `OnResume` leaves
+BRANDON at (17,7) instead of parking him at (0,0). The suite talks to the summit attendant, who
+steps aside, walks north onto the coord event at (17,9), fights the Pyramid King for real and then
+reads the Brave Symbol, the Battle Points, the Ranking Hall's Battle Pyramid board at (44,7) — found
+by the same search over the hall's collision — and the Frontier Pass, none of which had ever been
+read on a real Pyramid streak. A whole round is about eight minutes and needs
+`--env PW_MAX_FRAMES=900000`, well past the sweep's default, and a Pyramid round cannot be cut in
+half: the challenge lives in one run. It is registered `manual` for that reason. **73/73** as a
+Kanto champion: seven floors climbed, ten battles, one item ball, streak 14 to 21, the Brave Symbol
+awarded.
+
+Three traps cost this suite a run each, and all three are the same mistake in different clothes —
+**a button press is an action in the world, not a way to pass time**:
+
+- `BattlePyramid_WarpToNextFloor` sets `FRONTIER_DATA_BATTLE_NUM` *before* its warp, so a loop that
+  waits on the floor number breaks out with the old floor still loaded and reads the last floor's
+  grid. Every floor therefore waits for the new one to hand the field over before it scans.
+- An A-mash cannot fight a battle. Two A presses pick a move, the first move runs out of PP over
+  seven floors of battles (so the suite tops the PP up, as it already does the HP), and a B press
+  thrown in between walks back out of the move list: with one there, the climb sat at "What will
+  CHARIZARD do?" with the foe on 1 HP until its budget ran out.
+- After the Pyramid King, the script's own pauses hand the field back for a moment and an A press
+  there opens the Start menu; the next one picks POKEMON. The suite ended a run in
+  `CB2_UpdatePartyMenu` on the summit, having beaten Brandon. The wait for the lobby presses B.
+
+### `PyramidQuitWithoutSavingPenalty.lua`
+
+Stress pass 18, lane `frontier3`. Every Frontier lobby warns that "If you don't save before
+interrupting, your challenge will be ruled a loss" and nothing had ever taken it up on that.
+`FrontierMidSave` seeds a PAUSED Battle Tower challenge and `PikeRoomSave` saves inside a Pike room;
+neither resets out of a live challenge. The suite earns a real streak first (one floor climbed with
+real steps, which is what `IncrementWinStreak` counts), then holds the four-button reset on the next
+floor with no save of its own and Continues. The save is still on `CHALLENGE_STATUS_SAVING`, so the
+floor's `OnResume` warps to the lobby and the lobby's `OnFrame` table runs
+`EventScript_QuitWithoutSaving`. **Oracle:** the lobby says the challenge was not saved and hands
+the BAG back, the win streak and `STREAK_PYRAMID_50` are both cleared, the challenge status is 0, no
+Battle Points were paid, the held bag's slot count is the one that went in, the lobby is walkable,
+and the campaign, the eight badges, the empty other banks, the champion flag and HARD difficulty are
+untouched. **46/46** as a Kanto champion; the penalty path is correct, so this one found nothing.
+
+**★ Press nothing after the Continue.** The lobby's `OnFrame` disqualification runs during the
+Continue itself and `F.boot`'s own scene-dismisser pages it, so the message has to be read out of
+`gStringVar4`, which `message` expands into and leaves alone, before anything else writes a string.
+The first run of this suite instead mashed A while hunting for that text, and because the save puts
+the player back in front of the lobby attendant facing north, those presses took a whole new
+challenge: it ended in the party-select menu and reported the lobby as not handing the field back.
+
+### `PikeChampionLoss.lua`
+
+Stress pass 18, lane `frontier4`. Nothing had ever LOST a Battle Pike challenge.
+`PikeChallengeStress` and `KantoChampionPikeRound` win every room (the driver holds every foe at
+1 HP), `PikeChallengeStress`'s `reset_in_room` case leaves a challenge by the four-button reset
+rather than by losing it, and `FrontierEscapeAttempts` loses a Battle **Dome** challenge, not a
+Pike one. The Pike is the facility whose challenge walks real maps between battles, so its loss
+path is the one that has to put the player back through a warp rather than end a battle screen.
+`pike_challenge.lua` gained `lose`, the mirror of its normal steering and the same shape
+`frontier_facility.lua` already used: the room's foes are held at full HP and the player's
+battlers at 1, so the three entrants faint to real attacks and the challenge is lost in the first
+room that has a battle. Everything else is real input, the forced switch each faint opens
+included. **Oracle:** the loss ends in the Battle Pike **lobby** and not at a Pokemon Center, it
+moves **no money** (`Cmd_getmoneyreward`'s whiteout charge reads the campaign's badge count out of
+`sWhiteOutBadgeMoney`, and a champion's eight badges sit in that table's top bracket, which is why
+the case is fought as a champion), the party comes back byte-identical, the frontier status is
+cleared, the Pike's `WIN_STREAK_ACTIVE` flag is cleared, the completed-challenge total is
+unchanged, no Battle Points are paid, the follower walks again, and the campaign, the eight badges,
+the empty other banks, the champion flag and HARD difficulty are untouched.
+
+**It found #1125 on its first run.** A Pike wild-room loss took the whole wallet: `3000 -> 0`, the
+blackout payout `sWhiteOutBadgeMoney[8] * 50 = 6000` clamped to what the player held. Every jump
+into `BattleScript_LocalBattleLostPrintTrainersWinText` is a facility battle, and its first line
+sent any of them *without* a trainer into `BattleScript_LocalBattleLostPrintWhiteOut`, which opens
+with `getmoneyreward` -- so the two facilities that can be lost to a wild Pokemon (this room and the
+Battle Pyramid) charged a blackout fee for a loss that never leaves the lobby. **Discrimination:**
+**39/43** before the one-line fix (md5 `7691305d2a1f5713cc34318f7acd7752`), **43/43** after
+(md5 `1d07283045b7fc0582cb9dc95ee60af0`), same seed and same campaign.
+
+**★ `gBattleOutcome` is cleared on the way out of the battle**, so the first version of this suite
+read it after `F.ow()` came back and logged `outcome=0` for a loss it had just watched happen. It
+is sampled inside the battle loop now, which reads `outcome=2`. **★ The streak and record are
+logged, not asserted:** the run enters one room and clears none, yet both move to 1.
+`EventScript_LostChallenge` clears only `PIKE_DATA_WIN_STREAK_ACTIVE` and leaves the value for the
+next challenge's init to zero, which is what vanilla does, so the active flag is the contract this
+suite holds the Pike to. **Where the `+1` is written is no longer an open question:** lane
+`frontier5`'s `PikeLostRunStreakWrites` watched the field and caught the one write that happens,
+`BattleFrontier_BattlePikeThreePathRoom_EventScript_WarpNPCRoom` falling into `_EventScript_RoomWarp`
+as the player steps through an arch, with the run's battle count still zero. It is the three-path
+room's own door pick, one of the Pike's fourteen rooms per challenge, and it is upstream's design.
+
+### `PikeChampionQueen.lua`
+
+Stress pass 18, lane `frontier4`. The Pike Queen had never been met by a champion:
+`PikeChallengeStress`'s `queen` case reaches Lucy on the fresh game's own campaign (no badges, no
+champion flag, NORMAL difficulty), and `FrontierBrainSymbolAward` says in its own header that it
+covers the Brains fought "outside the Battle Pike". The Lv. 50 streak is seeded to 14 with its
+`winStreakActiveFlags` bit, as `PikeChallengeStress` does it, so the seventh room of a real
+challenge is hers. **Oracle:** the driver's own ending (seven rooms, the streak, the record, the
+total, the eleven-point award, the last room typed `queen`, `FLAG_SYS_PIKE_SILVER` set, the party
+byte-identical, the follower back) plus the champion reads before and after: the campaign, the
+eight badges in their own bank, the empty other banks, the champion flag and HARD difficulty all
+survive a Frontier Brain battle.
+
+### `SafariJohtoLastBallPrompt.lua`
+
+The Johto Safari Zone's out-of-balls prompt. Pass 16 left Johto's step budget out of lane and pass
+17 played the last ball in Kanto and Hoenn only, so this is the third zone's first run through that
+prompt. Setup gives one Pokemon and a Pokeblock case; paying Baoba's counter, the walk north out of
+`SafariZone_Enterance` across the map connection into `SafariZone_Low_Mid`, the wild battle in the
+grass at (13,26) and every answer to the prompt are real input. The ball count is lowered in RAM to
+one left, which is what 29 throws leave. A wild Pokemon that leaves before the throw is retried, so
+a flee is not a failure. Checks the 500 charged at the counter, Johto's own 500-step clock (not
+Kanto's 600), the prompt taking the field back inside the zone, Start opening no menu underneath
+it, paying 500 for 30 more balls and 500 more steps, declining into the walk back to the gate with
+`FLAG_IN_JOHTO_SAFARI_ZONE`, `VAR_SAFARI_ZONE_STATE` and the counters all cleared, and re-entry
+selling a fresh game. Measured **29/29**. No defect found.
+
+The Low Mid waypoints come from a flood of that layout's blockdata under the game's own collision
+and elevation rules, not from reading the map by eye; `SafariZone_Low_Mid` is map **6** of
+`gMapGroup_SafariZoneJohto`, not 5, which is `SafariZone_Low_Left`.
+
+### `SafariEntryFeeAndRefusals.lua`
+
+Every way the three Safari Zone counters can say no, and every way they can say yes. For Kanto,
+Johto and Hoenn in turn: money 0, 499, exactly 500 (the wallet ends empty), 999,999, NO at the
+offer, a full party with room in the boxes, and two seeded mashes of A, B, Start and the D-pad
+through the whole counter script. The invariant every scenario asserts is the one the script exists
+to keep: the fee is taken if and only if the game started, and a game that started is a whole game
+(30 balls and that region's own 600 or 500 steps). Each refusal then pushes the turnstile, walking
+at the door up to three more times, because all three entrances put the warp into the zone one tile
+past the counter's coord event and only the trigger re-firing keeps a refused player out. Measured
+**169/169**. No defect found.
+
+Two traps this suite walked into first. The "is the field free" probe steps one tile and back, and
+at the counter the tile it reaches is the coord event itself, so the probe re-ran the entry script
+and then read its lock as a frozen field; it now skips the trigger direction. Inside the zone the
+tile below the arrival point is the warp straight back out, so the probe must try Up first there.
+
+### `SafariKantoBaitHoldsMon.lua`
+
+Kanto's Safari Zone attendant explains BAIT and ROCKS in
+`FuchsiaCity_SafariZone_Entrance_Text_ExplainSafariZone`: bait makes a Pokemon "less likely to
+flee, but harder to catch", a rock the reverse. This suite measures the flee half the way a player
+would. It pays the Kanto counter, walks into the grass, and feeds BAIT on every turn of each wild
+battle, which keeps the bait counter topped up so the Pokemon is eating continuously; a Pokemon
+that is eating must not run away. Battles run until 50 fed turns have accumulated, and a
+Pokemon that will not leave is walked away from so every battle costs the same.
+
+The action menu is driven by reading `gActionSelectionCursor`, not by mashing a direction: the 2x2
+menu's cursor is an XOR toggle, so repeated Right walks BALL, BAIT, BALL, BAIT and throws Safari
+Balls. The suite's first run measured itself that way. The "only BAIT was ever chosen" assertion is
+the guard, since any stray ball shows up in the ball count.
+
+Measured **6/6** fixed and **5/6** on the unfixed ROM, where 13 of 14 wild Pokemon ran away while
+being fed on every turn, over 51 fed turns and without a single Safari Ball thrown. Five battles
+reach the 50-turn target on the fixed ROM against fourteen on the unfixed one, because nothing
+leaves early any more. `--env PW_BAIT_TURNS`, `PW_BAIT_PER_BATTLE` and `PW_BAIT_BATTLES` move the
+budget.
+
+### `UnionCaveLaprasWeekdayClock.lua`
+
+Union Cave B2F's `ON_TRANSITION` is the only map script in the game that asks what day it is
+(`specialvar VAR_RESULT, ScriptGetDayOfWeek`), so it is the one reachable player path through
+`ConvertTimeToDateTime()`. The suite warps in on a Thursday and on a Friday and reads
+`FLAG_HIDE_UNION_CAVE_LAPRAS`, which is what the script writes and what `TrySpawnObjectEvents`
+reads; the Lapras stands at (15,35) and warp 0 at (7,3) is far outside the spawn window, so
+`gObjectEvents` cannot answer this and the flag is the discriminating read.
+
+The clock lever is `SaveBlock2.localTimeOffset`, the field `StartWallClock` itself writes
+(`RtcCalcLocalTimeOffset`): `gLocalTime = sRtc - localTimeOffset`, so winding the offset forward
+winds the clock back. Setup only moves the clock; every verdict comes from the map's own script
+running on a real warp.
+
+Two defects, both found here and fixed in the same branch:
+
+* **The clock behind the wall-clock date froze the map.** `struct Time.days` is `s16` and
+  `ConvertTimeToDateTime` handed it to `DateTime_AddDays(struct DateTime *, u32)`, so one day
+  behind arrived as 4,294,967,295 and the month-at-a-time loop ran roughly 141 million times.
+  Measured on `E2F34F70`: control never came back in 1,800 frames, screen black, `vblankCounter1`
+  still advancing (a CPU-bound loop with interrupts on, not a crash), and the hide flag already
+  set, which places the stall at the `specialvar` the `setflag` precedes. Reachable without a
+  debugger two ways: a console clock moved back, and a dead RTC battery, which makes
+  `RtcGetInfo()` return the 2000-01-01 `sRtcDummy`.
+* **The debug Get-time readout named the wrong day.** `DebugMenu_CalculateTime` counted from the
+  wrong epoch weekday and read `gLocalTime` before refreshing it, so on the Friday the Lapras gate
+  had just fired for, the box read `Thursday, 7:02`.
+
+Measured 10/12 on `E2F34F70` before the fixes and 12/12 after. The Thursday and Friday halves were
+green on both runs, which is what makes the clock lever and the gate itself trustworthy: only the
+two attacks moved. After the fix the same wound-back clock hands control back in 0 frames with
+`gLocalTime.days=-1`, and the debug readout reads `FRI`.
+
+### `WeekdaySiblingDayGuess.lua`
+
+The seven Johto weekday siblings hand over a type-boost item only to a player who names their day.
+Six of them ask with `MULTI_DAYS_OF_WEEK`; Route 29's Tuscany asked in her text and then handed the
+Silk Scarf over with no question, a leftover from the first Johto port (`@ Slice: MULTI_DAYS_OF_WEEK
+list is out of scope`) that the later sibling work did not reach. The suite plays Tuscany and, as
+the control, Monica on Route 40: a wrong day first, then their own.
+
+The discriminating read is `menu.c`'s `sMenu`. A drawn 8-row list leaves `maxCursorPos == 7`, and a
+sibling who hands the item over with no list never gets there, so the wrong-day talk ends with the
+item already in the Bag. Both are asserted. `sMenu` is a static that keeps the LAST menu's fields,
+so `maxCursorPos` is zeroed before every wait, and `F.pick` reads the cursor instead of counting
+blind Downs. The greeting is paged with A on a per-press budget, not a per-page one, because a
+press landing mid-typewriter only finishes the line it is on: Monica's two-page greeting needs 12
+presses and Tuscany's three-page one needs 15.
+
+Measured 16/19 on `E2F34F70` before the fix, Monica green throughout and Tuscany red on all three
+(`tuscany: a wrong day hands over nothing -- count=1 flag=true`: she hands the Silk Scarf over and
+sets `FLAG_GOT_SILK_SCARF` having been asked nothing), and 21/21 after, where Tuscany's two
+`is selectable` checks reach the list and run instead of being skipped.
+
+### `ViridianTeachyTvGone.lua`
+
+The TEACHY TV is not in this game, and Viridian City's tutorial old man still asks about it. FRLG
+ends his catching demonstration with `giveitem ITEM_TEACHY_TV`, and the port dropped the gift:
+nothing in the tree gives the item, no mart sells it, and its `fieldUseFunc` is
+`ItemUseOutOfBattle_CannotUse`. `reference/FrlgPortSymbols.json` still records the item as one the
+upstream `ViridianCity_Frlg` script used. The FAME CHECKER got the same treatment in
+`CeruleanCity_Frlg` and its gift lines were rewritten to stop naming the device; the old man's were
+not. `ViridianCity_EventScript_TutorialOldMan` tests `FLAG_KANTO_BADGE_1` **before** every
+scene-state branch, so from the BOULDERBADGE onwards every talk opened
+`AskIfTeachyTVHelpful`: "Incidentally, is my old TEACHY TV helping you?", with a YES/NO whose NO arm
+scolded the player for being "too busy ... for TEACHY TV". He stands on the Route 2 road out of
+Viridian, so every Kanto campaign walks past him after Pewter.
+
+No suite had read what this NPC says, and no suite covers the TEACHY TV or the FAME CHECKER at all.
+
+Three real talks on one fresh save. **A**: lying across the road with no badge
+(`VAR_MAP_SCENE_VIRIDIAN_CITY_OLD_MAN` 0), where he must only refuse to let the player past.
+**B**: the same tile with `FLAG_KANTO_BADGE_1` set, which is the whole difference. **C**: scene
+state 2, what the finished tutorial leaves (its coord triggers beside him need Oak's parcel
+delivered), with the city reloaded through the school so `ON_TRANSITION` moves him off the road,
+talked to under a seeded mash of every button (`PW_TTV_SEED`, default 7261).
+
+**Oracle:** every field message the flow prints, read out of `gStringVar4` — `ShowFieldMessage`
+expands the script's string into it, so what the box prints is readable without decoding glyphs out
+of VRAM — decoded against `charmap.txt` and logged. None may name the TEACHY TV. Also
+`sMenu.maxCursorPos`, zeroed first because `sMenu` is a static that keeps the last menu's fields:
+no YES/NO may be offered about a device the save cannot hold. And the Key Items pocket must hold
+neither `ITEM_TEACHY_TV` nor `ITEM_FAME_CHECKER`.
+
+**Discrimination:** unfixed **17/19** on ROM `E2F34F707F155077C877334FF83B9121`, both failures
+naming the defect (`sMenu.maxCursorPos=1`, and the decoded box "Incidentally, is my old TEACHY TV /
+helping you?"); fixed **19/19** on `3DD0364289588E69C33050DCD3672F9C`, where box 2 reads
+"Incidentally, are you filling your POKéDEX?" instead. Segment A passes on **both**, so the line is
+the badge branch and nothing else.
+
+**Trap.** Page with B, not A. Each of these scripts releases the player at its end, and an A press
+while he still faces the old man re-opens the same script, so an A-spam driver re-prints the first
+box of the scene forever instead of reaching the next one. B pages a box just as well, starts
+nothing, and answers a YES/NO as NO — which is the arm the second TEACHY TV line is on.
+
+### `MatchCallSafariZonesRefuse.lua`
+
+`MapAllowsMatchCall` (`src/match_call.c`) kept random Match Calls out of the Safari Zone by testing
+one map section, `MAPSEC_SAFARI_ZONE`, which is Hoenn's. This game has three zones — Hoenn's,
+Kanto's FRLG zone (`MAPSEC_KANTO_SAFARI_ZONE`) and Johto's HGSS zone (`MAPSEC_SAFARI_ZONE_GATE`) —
+all `MAP_TYPE_ROUTE`, so `Overworld_MapTypeAllowsTeleportAndFly` passes them and only Hoenn's was
+named in the refusal. The Bug-Catching Contest was closed off the other way round, inside
+`Overworld_MapTypeAllowsTeleportAndFly` itself, so the two ported zones were the only step-limited
+minigames a Hoenn trainer could still phone into. No suite had rung a call in any Safari Zone;
+`PhoneMatchCallRegions` paces cities.
+
+The trigger is the real one, `TryStartMatchCall` on the player's own tenth step, with the state the
+Rustboro PokeNav scene and five registrations leave. Only the clock gate is stood down:
+`sMatchCallState.minutes` is held above the local time so `UpdateMatchCallMinutesCounter` answers
+yes on every tenth step instead of once per ten RTC minutes, which is what a player walking for ten
+minutes gets. The 30%/60% roll, the map test and the trainer selection run untouched, and a
+Lightning Rod Rhyhorn lead doubles the roll. `VAR_REPEL_STEP_COUNT` is topped up so grass
+encounters do not interrupt. Each zone is paced 400 steps along a row the layout's blockdata shows
+is clear of warps, reached by stepping off the arrival row first. Mossdeep City is the control and
+the no-regression half: a call must ring where the shipped game allows one.
+
+**Oracle:** whether `StartMatchCall`'s own `ExecuteMatchCall` task is live — *not* whether the field
+controls are locked, which a first draft used and which scored a ring on the frame it entered the
+Kanto zone having walked no steps at all. Plus control back, a walkable field, and money and
+registrations unchanged across each zone.
+
+**Discrimination:** unfixed **34/36** on ROM `E2F34F707F155077C877334FF83B9121` — Mossdeep rang
+after 20 steps, Hoenn's zone was silent for 400, and Kanto's rang after 6 and Johto's after 28, the
+two failures; fixed **36/36** on `3DD0364289588E69C33050DCD3672F9C`, Mossdeep still ringing after
+20 steps and all three zones silent for 400. Knobs: `PW_SAFARI_CALL_SEED` (default 2618),
+`PW_SAFARI_CALL_STEPS` (default 400).
+
+### `RubyPathFrlgBoulderRocks.lua`
+
+Stress pass 18, lane `fieldmoves`: Mt. Ember's Ruby Path B2F, the only floor whose puzzle is built
+out of Kanto's own obstacle sprites. `OBJ_EVENT_GFX_PUSHABLE_BOULDER_FRLG` and
+`OBJ_EVENT_GFX_BREAKABLE_ROCK_FRLG` go down separate arms of every check that matters
+(`CheckObjectGraphicsInFrontOfPlayer` in `fldeff_strength.c` and `fldeff_rocksmash.c`,
+`IsObstacleGraphicsId` in `event_object_movement.c`, the boulder test in `field_player_avatar.c`),
+and no suite had ever pushed or smashed one: the earlier boulder suites all drive Johto's and
+Hoenn's objects. Four FRLG rocks seal the arrival pocket and three FRLG boulders stand between it
+and the B3F ladder, so the floor cannot be crossed without both moves.
+
+Five scenarios, one `cases.tsv` row each so that every part fits the runner's default frame budget;
+each row but the first loads this suite from a one-line file that sets `PW_RPB_PART`, the way
+`KantoLeagueRoomDoors` splits. `PW_RPB_ONLY=<name>` picks one by hand, `PW_RPB_ONLY=all` plays them
+all, and `PW_RPB_SEED=<n>` reseeds the mashes.
+**`RubyPathFrlgBoulderRocks`** is the refusal: with no badge, and then with all eight JOHTO badges
+and no Kanto one, A on the arrival rock only describes it, and the Marsh Badge alone smashes it,
+because `sFieldMoveBadges` in `src/field_move.c` reads the campaign's own bank and Mt. Ember is a
+Kanto mapsec. **`...Cross`** plays the floor out: both corridor rocks smashed, Strength refused at
+the boulder with the Rainbow Badge cleared and granted once it is held, two pushes east on the row
+boulder, one east on the middle one, one north on the top one, and the step onto the B3F ladder.
+**`...Persist`** smashes, pushes once, saves, soft resets and Continues (the rocks stay smashed out
+of `SaveBlock3.clearedObstacleBits`, the pushed boulder stays where it was pushed), then leaves and
+re-enters: the boulder is back on its template tile and the rocks are still gone.
+**`...Mash`** answers the smash prompt with A and then hammers every button but the reset chord
+through the animation and through a push. **`...Follower`** is the one that keeps a follower in
+front: Mew performs the Rock Smash, so `EventScript_FollowerSwap` walks the **player** one tile
+with `applymovement`, and the suite reads back where that leaves them.
+
+Traps this suite had to work around, all of them the harness and not the game. Strength makes a
+turning press dangerous: `F.face` holds a direction for four frames, which is a real step input, so
+facing a boulder you already face pushes it. The suite reads `ObjectEvent.facingDirection` and only
+turns when it has to, and it reaches Strength through the boulder's own prompt rather than setting
+`FLAG_SYS_USE_STRENGTH`. The follower displaces the player, so every approach is a BFS over the
+live map grid that re-plans after each move instead of a fixed step list, and there is no way to
+send the follower away (`B_FLAG_FOLLOWERS_DISABLED` is 0 and `followerSlot` 0 means the lead
+follows). The follower also trails the player onto the tile a pushed boulder just left, so "the
+obstacle is gone from here" ignores local ids 254 and 255. The mash owns the D-pad, and (1,7) is
+the B1F ladder, so the mash can walk itself off the floor; the floor is re-entered from a known
+tile afterwards and the obstacle bits prove the smash.
+
+Measured **refuse 10/10, cross 21/21, persist 22/22, mash 17/17, follower 10/10**, and **75/75**
+for the five played back to back, on `e2f34f707f155077c877334ff83b9121`; no defect found.
+
+### `WeekdaySiblingFamilyOrder.lua`
+
+`WeekdaySiblingDayGuess.lua` plays two of the seven Johto weekday siblings and stops at the gift.
+This suite plays the other six and goes one talk further, to the page a sibling prints once its
+gift is gone: Tuscany (Route 29), Wesley (Lake of Rage), Arthur (Route 36), Frieda (Route 32),
+Santos (Blackthorn City) and Sunny (Route 37). Each is given the day before theirs and the day
+after theirs, which must hand over nothing, then their own day, which hands the gift over exactly
+once, then a second talk the same day, which must hand over nothing more.
+
+None of these six reads the clock: each asks the player to name a day on its own
+`MULTI_DAYS_OF_WEEK` list, so every guess is a real pick read through `menu.c`'s `sMenu` cursor
+rather than counted in blind Downs, and `maxCursorPos` is zeroed before each talk because `sMenu`
+is a static that keeps the last menu's fields. A sibling 78 tiles down a route costs the same as
+one beside a door: the player is put on the approach tile by a real `warp` script command written
+into a buffer, which runs a real map load. Route 37's Sunny is `MOVEMENT_TYPE_WANDER_AROUND`, so
+the talk tries her declared facing, then the other three, then re-warps (a map load puts every
+object back on its template tile) and tries again.
+
+The discriminating read is the second-talk page, decoded out of `gStringVar4` in the game's own
+charmap. The family's order is fixed by the family's own lines: Sunny says "My sisters and brothers
+are MONICA, TUSCANY, WESLEY, ARTHUR, FRIEDA and SANTOS. They're all older than me!", so Sunday is
+the youngest and Monday the eldest, and Tuscany says "Have you met MONICA, my older sister? Or my
+younger brother, WESLEY?", so Monday precedes Tuesday precedes Wednesday. That makes the ranks
+Monica 1, Tuscany 2, Wesley 3, Arthur 4, Frieda 5, Santos 6, Sunny 7. Any ordinal a sibling's page
+claims for itself has to be that number, and a rank counted from Sunday instead -- the row order of
+the list they ask with, where `WEEKDAY_SUN` is 0 -- comes out one too high.
+
+Measured 109/111 on `F5C5DE45` before the fix, with the two siblings that state a rank both red
+(`Tuscany: the rank Tuscany claims matches the family's own order -- says third (3), the family's
+order makes Tuscany 2` and `Arthur: ... says fifth (5), the family's order makes Arthur 4`) and the
+other four green, each logging "claims no rank". Every other check -- the day before, the day
+after, the gift on their own day, no second gift, control back, no crash -- is green throughout, so
+the two reds are the ranks and nothing else. 111/111 on `B6107741` after the fix, where the same
+two pages read "the second of seven children" and "the fourth son out of seven".
+
+### `DailyGiverClockNeighbours.lua`
+
+#1127 was a console clock standing behind the date the wall clock was set on: `struct Time.days`
+(`include/global.h`) is an `s16`, so it goes negative, `ConvertTimeToDateTime()` handed -1 to
+`DateTime_AddDays(u32)` and Union Cave B2F's `ON_TRANSITION` froze. `UnionCaveLaprasWeekdayClock.lua`
+covers that one caller. This suite plays the other consumers of the same clock, on five clocks:
+
+* the six daily givers behind the `DAILY_FLAGS` window (`0xA08..0xA47`) that `UpdatePerDay` clears
+  when `VAR_DAYS` reaches a new day -- the Route 123 Berry Master, the Route 104 Pretty Petal
+  flower-shop girl, the Lilycove Dept. Store lottery clerk, the Route 111 girl, the Route 120
+  beauty and Sootopolis's Kiri, each one a `dotimebasedevents` plus a `goto_if_set` in its own
+  script, so each talk runs the day check on the real clock rather than on anything the suite wrote;
+* `GetWeekCount()`, which the Mossdeep Space Center launch counter quotes into `VAR_RESULT` and
+  draws into the four wall metatiles above him (`DrawSpaceCenterLaunchTally`, `src/field_specials.c`);
+* the lottery number, which `SetRandomLotteryNumber(daysSince)` rerolls on the same rollover.
+
+The clock lever is `SaveBlock2.localTimeOffset`, the field `StartWallClock` itself writes
+(`RtcCalcLocalTimeOffset`, `src/rtc.c`): `gLocalTime = sRtc - localTimeOffset`, so winding the
+offset BACK moves the clock FORWARD. Setup only moves the clock and places the player; every
+verdict is an NPC's own script answering a real A press, and the clock is always recomputed through
+the game's own path (`gTimeUpdateCounter = 0`, which makes the time-of-day tick call
+`RtcCalcLocalTime`) rather than read back from a value the suite poked.
+
+Two of the suite's own assumptions are asserted rather than assumed. `DAILY_FLAGS_START` is
+`FLAG_SYS_DEXNAV_DETECTOR_MODE` rounded up to a byte, so it moves whenever the flag chain above it
+moves: the suite sets the window's first and last bit and the bit one past the end, lets a real
+rollover run, and reads which of the three the game touched -- without that, every "the flag
+cleared" verdict would be vacuous. And `VAR_DAYS` on a fresh save need not agree with the clock, so
+a throwaway map load syncs it first and the suite asserts the two match before measuring any
+rollover from it.
+
+The phases are: day 1, six givers each used up once and the day counter still where it started; one real day
+forward, wound while the player stands in front of Kiri, where nothing may turn over until her own
+`dotimebasedevents` or a map load asks, and then exactly one day, both window edges cleared, the
+bit below the window untouched, the lottery rerolled and all six giving again; the clock behind the
+wall-clock date, where nothing may roll over, control must come back and the field must stay
+walkable; a year at once, so `UpdatePerDay`'s per-day helpers run 365 iterations inside one talk;
+and the clock wound back a day, which must not roll the day over or lose state.
+
+Measured 134/134 on `F5C5DE45`. Nothing here is broken: #1127's neighbours hold up, including the
+clock behind the wall-clock date, where `gLocalTime.days` reads -1, no giver rolls the day over,
+the launch counter answers with a tally the four wall windows can hold, and the field stays
+walkable. The suite is a regression net around the fix that landed on the lane it branches from.
+
+### `BerryTreeClockJumps.lua`
+
+`UpdatePerMinute` (`src/clock.c`) is the half of `DoTimeBasedEvents` that `DailyGiverClockNeighbours.lua`
+does not reach: it diffs `SaveBlock2.lastBerryTreeUpdate` against `gLocalTime`, turns the difference
+into minutes and hands that to `BerryTreeTimeUpdate` (`src/berry.c`), which walks every planted tree
+one simulated minute at a time. Two things in there deserve real input. The growth loop is
+`while (time != 0)` over `minutesUntilNextStage`, so a long jump would be hundreds of thousands of
+iterations inside one map load if the guard above it did not fire first -- that guard is
+`minutes >= GetStageDurationByBerryType(berry) * 71`, which blanks the tree instead. And the whole
+update is skipped when `minutes < 0`, which is the clock wound back; the trees must then be exactly
+as they were, or the next forward step would double-count.
+
+Three trees, one per region, each a real object on a real map: Route 104's tree 8, Route 29's tree 90
+and Route 24's tree 111. They are planted through the game's own `setberrytree` and read back through
+the tree's own `BerryTreeScript`, whose first act is `ObjectEventInteractionGetBerryTreeData`, leaving
+the stage the game sees in `VAR_0x8004`; the save's bytes are only a cross-check of that reading, and
+every reading is taken after walking up to the tree and pressing A.
+
+Two setup details the suite asserts rather than assumes. `setberrytree` is
+`PlantBerryTree(..., allowGrowth = FALSE)`, which sets `stopGrowth` -- right for the new-game seeding
+it exists for, wrong here, so the suite clears that one bit, which is the only thing that differs
+from the player's own planting path. And a fresh save's `lastBerryTreeUpdate` is still at the epoch
+while the console clock reads 8767 days, so the first map load hands `BerryTreeTimeUpdate` twelve
+million minutes and blanks every tree in the game; that backlog is burnt off before anything is
+planted, so each phase measures only the jump it made.
+
+The expected stages are berry-specific, which is what makes the day phase sensitive to the duration
+table at all. A Cheri's `growthDuration` is 12 hours, so 180 minutes a stage: over a day it reaches
+BERRIES in 720 minutes, spends the next 720 ripe, then drops the crop and restarts at SPROUTED with
+`regrowthCount` 1. A Lum's is 48 hours, so 720 minutes a stage: two stages, TALLER, never fruited. A
+year blanks all three, with control back and the field walkable. A day back leaves all three at
+PLANTED with their berry intact.
+
+Measured **68/68** on `B6107741`. No bug: every one of these matches upstream pokeemerald.
+
+### `BerryForestPouchGone.lua`
+
+There is no BERRY POUCH in this game. FRLG kept Berries in a separate key item with its own screen
+(`src/berry_pouch.c` in pokefirered); this port dropped it. Nothing in the tree gives
+`ITEM_BERRY_POUCH`, its `fieldUseFunc` is `ItemUseOutOfBattle_CannotUse`, and Berries live in the
+BAG's BERRIES POCKET like Emerald's — which is what the game's own berry-tree scripts call it
+(`data/scripts/berry_tree.inc`: "The BAG's BERRIES POCKET is full."). Two ported FRLG scripts were
+left naming the dropped pouch at the player, and one of them is live: rescue LOSTELLE in the Berry
+Forest with no room for her IAPAPA BERRY and she says "Your BERRY POUCH is full." Same class as
+#1131, the Viridian old man's TEACHY TV. (The other, `CeruleanCity_House4`'s Wonder News man, is
+dead code — `WonderNews_GetRewardInfo` returns `NEWS_REWARD_NONE` unconditionally, so his script
+can only ever reach the "no news" line and never a `giveitem`.) No suite had read what LOSTELLE
+says, and no suite covered the BERRY POUCH.
+
+The suite plays her rescue twice on one fresh save, by real input both times. Each pass walks the
+197-step forest path from warp 0 to the tile below her and fights the HYPNO her script starts with
+a pure-A driver (a Lv100 Mewtwo whose move 1 is Psychic). Pass A fills all 46 Berries slots with
+distinct Berries other than IAPAPA, so the script's own `giveitem ITEM_IAPAPA_BERRY` fails and
+takes the no-room arm. Pass B clears the rescued and hide flags and empties the pocket, walks the
+same path and mashes every button through the scene: the Berry must actually arrive, which proves
+pass A read the full-pocket arm and that the fix does not touch the give path.
+
+**Oracle:** every field message the scene prints, decoded out of `gStringVar4`; plus the Berries
+pocket read where `AddBagItem` keeps it, control back, a walkable field, and no crash screen.
+
+**Trap.** The forest path is not the one the blockdata alone gives. Eleven cuttable trees and three
+item balls stand on cells the layout calls open, and a straight run east along y=23 walks into the
+tree at (38,23). `pw-s18/scratch/comms2/path.py` floods the map with ValidateReachability's own
+rules *and* the object-event tiles, which is where the 197-step route comes from.
+
+**Trap.** Page with B, not A, and give the battle a frame budget rather than an iteration count: a
+first draft spent its whole 900-iteration budget inside the HYPNO fight and never reached the line
+under test.
+
+**Discrimination:** unfixed **20/21** on ROM `E2F34F707F155077C877334FF83B9121` — box 4 read "Your
+BERRY POUCH is full." while box 9 of the same scene read "TOSH put away the Iapapa Berry in the
+BERRIES POCKET". Fixed **21/21** on ROM `1F755C970CB571CEA552F3EE2694831C`. Issue #1137. Knob:
+`PW_BFP_SEED` (default 52846).
+
+### `TownMapSafariFerryUnderwater.lua`
+
+The TOWN MAP key item's screen (`src/field_region_map.c`) opened from the places a player cannot
+simply walk out of: afloat on the S.S. AQUA, inside the Magnet Train's Goldenrod station,
+underwater off Route 124, in the Battle Frontier, and inside all three Safari Zones — Hoenn's,
+Kanto's FRLG zone (`MAPSEC_KANTO_SAFARI_ZONE`) and Johto's HGSS zone (`MAPSEC_SAFARI_ZONE_GATE`).
+`TownMapScreenStress` plays this screen in the Hub, Hoenn, Johto, Kanto and the Sevii Islands and
+`RegionMapAnywhereStress` plays the Story, Fly and PokeNav maps from odd places, but nothing had
+opened this screen in a step-limited zone, on a vessel or below the sea.
+
+With the TOWN MAP registered to Select, each stop opens the screen with real input and checks the
+map drawn is the region map that place's region uses, that the cursor opens on the map section the
+player's own map declares, that the cursor still reaches all four corners, that the screen survives
+a 300-frame mash of every key that does not close it, and that B gives back a settled field on the
+same map with the malloc arena byte-for-byte as it was.
+
+**Oracle:** the live `sRegionMap` struct — `regionMapType`, the section id and the name string the
+screen has drawn — not a screenshot. The screenshots are kept for the eye: each title window reads
+HOENN, JOHTO or KANTO correctly and no stop drew a stray or clipped tile.
+
+**Not a defect.** Underwater is deliberately not its own cell: `CorrectSpecialMapSecId` folds every
+`MAPSEC_UNDERWATER_*` onto the surface route above it, so Route 124's underwater map must and does
+report ROUTE 124. A first draft asserted `MAPSEC_UNDERWATER_124` and failed on correct behaviour.
+
+**Trap.** Do not close a stop with `F.ensureFree()`. It proves control with a Left/Right step, so
+it reports "stuck" in the S.S. AQUA's corridor and on the walled tile a debug warp lands on
+underwater (see README section 5); four of the five failures in the first run were that, not the
+game. The suite reads `sLockFieldControls` and the map instead.
+
+Measured **85/85**; no defect found. Knob: `PW_TMSFU_SEED` (default 90413).
+
+### `MatchCallRacesBattlesAndDoors.lua`
+
+A random Match Call rolls on the player's own tenth step, so the step it lands on can be the step
+that also starts a wild battle or fires a warp. Both races are real and neither had been played:
+`PhoneMatchCallRegions` and `MatchCallSafariZonesRefuse` both top `VAR_REPEL_STEP_COUNT` up and
+pace a row the layout shows is clear of warps, precisely so nothing interrupts the pacing. This
+suite removes both guards and keeps walking. Only the ten-RTC-minute clock gate is stood down
+(`sMatchCallState.minutes` held above the local time); the 30%/60% roll, `MapAllowsMatchCall` and
+the trainer selection run untouched, and a Lightning Rod Rhyhorn lead doubles the roll.
+
+**A — Route 110 tall grass, no Repel.** 300 steps along a row with eleven tall-grass cells.
+Encounters and calls compete for the same step. Every battle is fled on the spot and the walk
+resumes; a call that rings must still play out and hand control back. Measured 19 rings against 2
+wild battles, every ring answered and control back each time.
+
+**B — the Mossdeep Pokemon Center doorstep.** 200 steps on and off the door, 199 map loads, clock
+gate open the whole way, and no call rang — which is the finding, not a gap.
+`ProcessPlayerFieldInput` runs `TryStartWarpEventScript` before `TryStartStepCountScript`
+(`src/field_control_avatar.c:724` and `:728`), so a step that lands on a warp tile returns on the
+warp and never reaches the roll; the step counter is not advanced either, so no roll is lost. The
+other half of the walk is inside the Center, where `MAP_TYPE_INDOOR` fails
+`Overworld_MapTypeAllowsTeleportAndFly`. The ring-on-the-warp-frame race is not reachable from the
+field at all, and the suite asserts that ordering rather than assuming it.
+
+**Oracle:** `StartMatchCall`'s own `ExecuteMatchCall` task live in `gTasks` for a ring — not "the
+field controls are locked", which a battle and a warp both read as. Plus no crash screen, control
+back, a walkable field, and money and the five registrations unchanged across each segment.
+
+**Trap.** Flee with no directional press. Pin `gActionSelectionCursor` to RUN (3) and
+`gMoveSelectionCursor` to 0 and press only A: a stray Right/Down drifts the battle menu and
+strands CB2 in a submenu (README section 8), which is how the first draft hung in a Route 110
+encounter.
+
+**Trap.** On the doorstep `not F.ow()` means a map load, not a battle — the fade out, the load and
+the fade in all run under `CB2_LoadMap`. A second draft counted 99 of them as wild battles.
+
+**Trap.** The step budget can run out on the frame the player steps onto the door, so the last
+recorded position is a warp tile with a load already in flight. `settleOffWarp` walks one tile
+clear before the verdict is read; without it the segment's control and walkable checks both fail
+on correct behaviour.
+
+Measured **16/16** on ROM `1F755C970CB571CEA552F3EE2694831C`; no defect found. It fits the sweep's
+default frame budget. Knobs: `PW_MCRACE_SEED` (default 31771), `PW_MCRACE_GRASS_STEPS` (300),
+`PW_MCRACE_DOOR_STEPS` (200).
+
+### `MatchCallOnIceAndBike.lua`
+
+`TryStartMatchCall` sits outside the forced-movement guard in `TryStartStepCountScript`
+(`src/field_control_avatar.c` — the `if (!(gPlayerAvatar.flags & PLAYER_AVATAR_FLAG_FORCED_MOVE) &&
+!MetatileBehavior_IsForcedMovementTile(...))` block closes before it), so on paper a random trainer
+call can start on a tile the player neither chose nor can stop on. It can also start while the
+player is on a bike, a different avatar state machine. Neither had been played: every Match Call
+suite before this one paced a plain walkable row on foot.
+
+**Ice — no call can ring, and that is the finding.** Ice Path B2F (94,9), 220 slid tiles, the clock
+gate open throughout, zero rings. Every ice tile in this game is on a cave floor, and the Ice Path
+is `MAP_TYPE_UNDERGROUND`, which `Overworld_MapTypeAllowsTeleportAndFly` refuses — it passes only
+ROUTE, TOWN, OCEAN_ROUTE and CITY — so `MapAllowsMatchCall` turns the roll down on every one of
+those tiles. The forced-move path is dead for Match Call because the one terrain that uses it is
+dead for Match Call. The suite asserts both halves: the map really is a refused type, and nothing
+rang. A first draft asserted the opposite and failed on correct behaviour.
+
+**Bike — calls ring and the ride survives them.** Route 110's warp-free row on the MACH BIKE, used
+out of the Bag by real input (the item submenu's first entry is USE, so no Select registration is
+needed). 13 rings in 220 steps, every one answered, control back each time, and the avatar still
+carries `PLAYER_AVATAR_FLAG_MACH_BIKE` afterwards — a call that silently dismounted the player
+would be a visible change of state.
+
+Wild battles are held off in both segments (`VAR_REPEL_STEP_COUNT` topped up); the
+call-versus-battle race belongs to `MatchCallRacesBattlesAndDoors`.
+
+**Oracle:** `ExecuteMatchCall` live in `gTasks` for a ring, `gMapHeader.mapType` for the refusal,
+and `gPlayerAvatar.flags` for the mount. Mid-slide is read from
+`PLAYER_AVATAR_FLAG_FORCED_MOVE`, with a position drift under no input as the second reading.
+
+**Trap.** Do not warp into Ice Path B3F and pace freely: a slide ends on a ladder and the segment
+is over four tiles in. `pace` takes a rehome callback that warps back and keeps sliding.
+
+**Trap.** Pick the row direction once and keep it until a wall or an end turns it round. Choosing
+afresh every step rocks the bike between two tiles: an earlier run rang ten of its thirteen calls
+from the same tile.
+
+Measured **15/15** on ROM `1F755C970CB571CEA552F3EE2694831C`; no defect found. Knobs:
+`PW_MCIB_ICE_STEPS` (default 220), `PW_MCIB_BIKE_STEPS` (220).
+
+### `FastWaterSurfRefusal.lua`
+
+Stress pass 18, lane `fieldmoves2`. Fast water (`MB_FAST_WATER`) reaches the player only on the
+FRLG-ported Kanto maps, and `GetInteractedWaterScript` (`src/field_control_avatar.c`) answers it
+before the Surf branch, so facing it on foot always runs `EventScript_CurrentTooFast`: "The current
+is much too fast! SURF can't be used here…". Four Island's west beach has two such sand tiles,
+(5,6) and (5,9), both of them a tile an ordinary walk reaches.
+
+The refusal belongs to the tile, so the suite presses A there with three party shapes that differ
+only in where a Surf user sits: a Lapras that knows SURF alone, a Caterpie ahead of that Lapras,
+and a Caterpie alone. Each case gives the player all eight Kanto badges first, so nothing in the
+answer can be a badge gate, reads the message out of `gStringVar4`, and asks
+`checkfieldmove FIELD_MOVE_SURF` itself where the Surf user sits (0, 1 and `PARTY_SIZE`) so the
+case is pinned to its party shape whether or not the refusal still looks at it. It then asserts the
+player did not move, is not surfing, has control and can walk away. Seafoam Islands B3F's ordinary
+deep water is the control: the same party there must still be offered SURF.
+
+The guard in `EventScript_CurrentTooFast` compared that slot against `FALSE`, which is slot 0, so
+the one party shape it silenced was the ordinary one, a Surf user leading. Pressing A at the sea
+then did nothing at all: no sound, no message, no prompt. pokefirered, which these maps and this
+message come from, prints it with no party check at all, and the guard has been dropped to match.
+**Discrimination:** unfixed 48/50 (both lead-surfer cases print nothing), fixed 50/50, on
+`e2f34f707f155077c877334ff83b9121`. `PW_FASTWATER_ONLY=<text>` runs matching cases.
+
+### `SurfWaterfallDiveMash.lua`
+
+Stress pass 18, lane `fieldmoves2`. `WaterFieldMoves` plays Surf, Waterfall and Dive cleanly; this
+one plays them badly. Each case starts the move with a real A press at the real prompt and then
+hammers A, B, Start, Select, L, R and the D-pad across the whole transition: the Yes/No, the
+message, the mount or climb animation and the frames the avatar flags change on. Route 32's pier
+for the mount and the dismount, the same pier with the lead Lapras at 0 HP, Hoenn Route 119's falls
+for the climb, Route 124 for a dive and a surface.
+
+The mash owns B, so it is allowed to answer a prompt NO; the contract is about what it may not
+leave behind. Every case asserts no crash screen, control back, the avatar holding exactly one of
+on-foot, surfing and underwater, a field that still moves, and the party count and the lead's HP
+unchanged. The Surf cases add the stronger one: after the mash, a clean A press at the shore must
+still mount Surf, so a cancelled prompt cannot poison the tile. The fainted-lead case is clean
+rather than mashed, since the question there is whether a fainted Surf user carries the player at
+all; it does, and it is still fainted afterwards.
+
+Coverage; no defect found: **29/29** at seeds 20518, 1 and 90210 and **33/33** at 31337 (the seed
+decides how many prompts get far enough to assert on), on `e2f34f707f155077c877334ff83b9121`.
+`PW_SURF_SEED=<n>` reseeds, `PW_SURF_ONLY=<text>` runs matching cases.
+
+### `FieldMoveBadgeMatrix.lua`
+
+Stress pass 18, lane `fieldmoves3`. `src/field_move.c` holds one table, `sFieldMoveBadges[region]
+[fieldMove]`, and every field move asks `HasFieldMoveBadge(GetActiveRegion(), move)` before it
+does anything. The active region is the persisted campaign region (`SaveBlock2.currentRegion`,
+mirrored in `gCurrentRegion`), and every cross-region entry runs `SetCurrentRegion` or
+`ResyncCurrentRegionFromMap`, so a player standing in Kanto is always measured against Kanto's
+eight badges. Three cases, one per region, each inside that region's own Flash-dark cave (Granite
+Cave B1F, Rock Tunnel 1F, Dark Cave south), since the badge test happens before `SetUpFieldMove`
+and the cave is the one place where exactly one of the ten moves can succeed.
+
+`JohtoBadgeFieldMoves` plays Johto's gates against real field targets and `TmHmTeachStress`'s
+`field` segment plays Cut across the three regions; what is new here is every HM in every region,
+both ends of each gate, and the two field moves that are switched off at build time.
+
+Segments. `iso` fills the other two regions' banks and empties this one: all eight HMs are still
+refused, so no region's badges reach another's gate. `edge` walks each HM's own index, taken from
+the region's source game rather than from the table under test (FireRed for Kanto, Emerald for
+Hoenn, pokemonHnS for Johto): `idx` badges refuse and `idx + 1` allows. FLASH is the move the cave
+lets through, so its allowed case asserts the cave really lights (`FLAG_SYS_USE_FLASH`) rather
+than a message. `cfg` selects ROCK CLIMB and DEFOG with all 24 badges held.
+
+Oracles: the party menu's two refusals read differently, as `TmHmTeachStress` found. The badge
+refusal hands `gText_CantUseUntilNewBadge` to `DisplayPartyMenuMessage` raw and parks on
+`Task_ReturnToChooseMonAfterText`, so nothing reaches `gStringVar4`; a field refusal expands into
+`gStringVar4` and parks on `Task_CancelAfterAorBPress`. SURF and FLASH are a third shape, their
+own refusals being raw too. The task is therefore the oracle for "was this a badge refusal". The
+lead knows exactly four field moves, which fills the action buffer, so the
+`QOL_FIELD_MOVES_NO_TEACH` rows are never appended and row N is move slot N.
+
+Trap: `F.selectStartIcon` steps Left and Right up to a dozen times each, so a swallowed Start
+press walks the player, and one step in a cave is a wild encounter that eats the rest of the run.
+Each cell re-arms a Repel before it opens the menu.
+
+The gates held: **61/65** in every region on `e2f34f707f155077c877334ff83b9121`, with the four
+failures all in `cfg`. `OW_ROCK_CLIMB_FIELD_MOVE` and `OW_DEFOG_FIELD_MOVE` are FALSE, so
+`IsFieldMoveUnlocked` answers no for those two forever, and `CursorCb_FieldMove` was reading that
+no as "no badge yet" and promising a badge that does not exist, for a row a Hoothoot that learnt
+Defog at level 15 puts in front of the player. The fix picks the message by what the lock is: the
+badge line for the eight HMs (the condition the comment above the test already named), and the
+row's own `PARTY_MSG_CANT_USE_HERE` for a field move switched off at build time.
+**Discrimination:** `cfg` is **0/4** unfixed and **4/4** fixed. `PW_FMBM_ONLY=<text>` runs
+matching segments.
+### `PikeLostRunStreakWrites.lua`
+
+Stress pass 18, lane `frontier5`. The open question `PikeChampionLoss` left behind: a lost Battle
+Pike challenge entered one room, cleared none, and the Pike's win streak and record still moved
+0 to 1. Lane frontier4 logged the two values rather than asserting them, because nothing had
+watched the field. This suite watches it and names the writer.
+
+**There is no watchpoint to arm.** `mgba_shim.lua` keeps mGBA's core object private and exposes no
+debugger, so `pike_challenge.lua`'s new `watch` option samples
+`SaveBlock2.frontier.pikeWinStreaks[lvlMode]` once a frame instead and, at every change, logs the
+frame, the map underfoot, how many battles the run had seen, the live `gSaveBlock2Ptr`, the main
+callback and the live `sGlobalScriptContext.scriptPtr` -- which names the writer, because a
+script-driven write leaves the pointer inside the label that did it.
+
+**Verdict: design, and upstream's, measured rather than argued.** The run logs exactly ONE write:
+
+```
+STREAK 0 -> 1 at frame 1319 on 26/36 (battles=0 inBattle=false scriptStatus=0
+  scriptPtr=0842546B sb2=02014368 cb2=08190CE0 ow=true)
+```
+
+`0842546B` is `BattleFrontier_BattlePikeThreePathRoom_EventScript_WarpNPCRoom +10`, which falls
+straight into `_EventScript_RoomWarp`, and `08190CE0` is `CB2_Overworld`. So the `+1` is **the
+three-path room's own door pick**, written as the player steps through an arch, with the run's
+battle count still zero. The Pike counts FOURTEEN rooms in a challenge, not seven (`NUM_PIKE_ROOMS`
+is 14, and `GetCurrentFacilityWinStreak() / NUM_PIKE_ROOMS` is the challenge number): the door pick
+is one and the room behind the arch is the next, which is why `_EventScript_RoomWarp` and each
+room's `_EventScript_Exit` each raise it and a won challenge adds exactly 14 for seven rooms. A run
+lost in room k carries k door picks and k - 1 room exits and reads `2k - 1`; lost in room one it
+reads 1. `git diff` against the project's initial pokeemerald-expansion import shows
+`data/scripts/battle_pike.inc`, `BattleFrontier_BattlePikeLobby/scripts.inc` and
+`src/battle_pike.c` byte-identical, so the counting is upstream's.
+
+**★ The first run of the watch found an artifact, not a second write.** It logged a `1 -> 0 -> 1`
+pair on consecutive frames with the script context WAITING at the same address both times -- which
+no script command can do. Logging `gSaveBlock2Ptr` with every sample settled it: the pointer moved,
+`02014368 -> 0201434C`, under `cb2 = CB2_InitBattle`. `MoveSaveBlocks_ResetHeap`
+(`src/load_save.c:251`) backs the save blocks up into `gHeap`, slides all three to a new random
+base, and only then copies the data back, and `CB2_InitBattle` runs it on every battle entry
+(`src/battle_main.c:514`). A once-a-frame sampler can land between the slide and the copy-back and
+read the old occupant of the new address. The watch now counts a change as a write **only while
+`CB2_Overworld` owns the screen**, which loses no real write -- `pikeWinStreaks` has exactly three
+writers, `SetBattlePikeData` (`src/battle_pike.c:656`, reachable only as
+`BATTLE_PIKE_FUNC_SET_DATA` through the `CallBattlePikeFunction` special) and the two zeroing paths
+at `src/battle_pike.c:1616` and `src/frontier_util.c:1891`, and all three run from script specials
+-- and every change seen under another callback is recorded as a TRANSIENT and **asserted** to lie
+within two frames of a relocation, so the artifact is proven rather than hidden. The trap is now in
+`test/overworld/README.md` section 3, because it applies to any suite sampling a save field across
+a battle.
+
+The checks hold the ROM to that story rather than restating it: every write is a single step up, no
+write lands inside a battle, the writes on the three-path room number exactly the rooms entered,
+the writes inside a room number one fewer, the ending streak is `2k - 1`, the record only ever
+holds the streak the run reached, and the first write of all lands on the three-path room with the
+run's battle count still zero. A battle that wrote the field would fail three of those at once.
+
+No champion setup: the question is the Pike's own room counting and does not touch the campaign, so
+this runs on the fresh game inside the sweep's default frame budget. `PikeChampionLoss` remains the
+champion-state version of the same loss, and its own manifest paragraph no longer calls the `+1` an
+open question.
+
+### `PyramidWildLossNoBlackoutFee.lua`
+
+Stress pass 18, lane `frontier5`. #1125's other half. Lane frontier4 found that
+`BattleScript_LocalBattleLostPrintTrainersWinText` sent any battle reaching it without
+`BATTLE_TYPE_TRAINER` into `BattleScript_LocalBattleLostPrintWhiteOut`, whose first command is
+`getmoneyreward` -- the blackout payout. Every jump to that label is a facility battle, so the two
+reachable paths were the Battle Pike's wild room and a Battle Pyramid wild battle.
+`PikeChampionLoss` proved and fixed the Pike one; the Pyramid one had never been played at all.
+`PyramidQuitWithoutSavingPenalty` resets out of a challenge rather than losing it,
+`KantoChampionPyramidRound` wins its battle and retires, and `PyramidSevenFloorClimb` climbs.
+
+The walk does not take whatever the floor offers: `pyramid_floor.lua`'s search routes to a tile
+beside an object whose `frontier.trainerIds` entry is `0xFFFF` -- a wild Pokemon or an item ball,
+never a trainer -- and the suite bumps it. A trainer battle that starts on the way is WON and the
+walk goes on, because a trainer loss already ended at `BattleScript_LocalBattleLostEnd_` before the
+fix and proves nothing. **★ The money is set to 123,456 first**, well clear of the 120 x 50 = 6000
+the eight-badge bracket of `sWhiteOutBadgeMoney` would take, so a charge shows up as a charge
+instead of being clamped to an empty wallet and looking like a smaller bug.
+
+**★ The foe is pinned unkillable, `hp` AND `maxHP`, not merely restored.** Restoring the foe's HP
+once a frame is what `pike_challenge.lua`'s `steerBattle` does and it is not enough here: a KO
+registers inside the frame the damage lands, so the restore comes too late, and a champion's Lv. 50
+lead outruns and one-shots a Battle Pyramid wild Pokemon every time. The first version of this
+suite read `outcome=1`, a WIN, on **ten consecutive wild battles**, even with the move cursor
+cycling the whole 2x2 grid; the hunt-and-retry loop that found those ten is kept, because a win
+leaves the player on the same floor with the challenge live and the next wild Pokemon is a few
+steps away. Writing `hp` and `maxHP` both makes a win arithmetically impossible. It touches
+`gBattleMons`, which is torn down with the battle, so nothing persists into the party or the save
+-- and the party and the save are what the post-loss checks read.
+
+**★ An unwinnable battle is still an ESCAPABLE one, and A-mashing runs away.** The action menu is
+FIGHT/BAG over POKEMON/RUN, so an A press at whatever the cursor happens to sit on picks RUN often
+enough to break the suite outright: with the foe pinned, a **Kanto** champion's hunt spent its
+whole 600-step budget without ever losing -- three wild battles, one ending `outcome=4`,
+`B_OUTCOME_RAN`. Running ends the BATTLE without ending the CHALLENGE, so the blackout fee this
+suite exists to watch is never charged either way and every check after it fails for a reason that
+has nothing to do with the fee. The driver now homes the cursor on FIGHT (Up, Left) whenever
+`S.ActionInputFunctions` says the battle is asking for an action, and only cycles the move slot
+under `HandleInputChooseMove`. It also reads `gBattleOutcome` once more on the frame the battle
+hands the screen back, because sampling only while `inBattle()` can miss the outcome entirely --
+that is what `outcome=nil` in the hunt log meant.
+
+**Regions played: Johto (the registered case, 46/46) and Hoenn (`--case-name PyramidWildLossHoenn
+--env PW_REGION=hoenn`, 46/46).** Lane frontier5 also asked for a **Kanto** champion and it does
+not land: 38/46, reproducibly, and the eight failures are all one wedge rather than a finding. The
+Kanto run reaches the floor, wins its trainer battle and fights three wild battles (steps 21, 22,
+33), then the player stops moving at `26/26 (27,19)` and stays there for all 600 hunt steps. The
+pin survives every lever tried on it -- ignoring the item-ball spots, bypassing `P.firstStep`'s
+route to the exit, stepping raw directions, and backing out of the party menu -- so it is not the
+bump loop and not the router. The readable clue is the text the lobby check scrapes:
+`Venusaur is already in battle!`, with two of the three entrants fainted and the third active and
+unfainted, which says the run is parked in a battle-adjacent state the overworld will not accept
+steps in. **The product behaviour this suite exists to prove is region-independent** -- the
+blackout-fee charge is in the Pyramid's own loss path, not in anything a champion's region
+touches -- and it is proven twice, so the Kanto gap is a harness limitation, not an untested
+behaviour. Anyone picking it up should start from that string and from `(27,19)`.
+
+**Oracle:** the loss moves no money, it ends in the Battle Pyramid lobby and not at a Pokemon
+Center, the lobby hands the bag back in words, no Battle Point is paid, the challenge status is
+cleared, the Pyramid's win streak never moved (`IncrementWinStreak` runs per FLOOR climbed, in
+`BattlePyramid_WarpToNextFloor`, and this run climbs none), `STREAK_PYRAMID_50` is cleared, every
+Pokemon comes back the same one at the same level and healed, only the three that entered have their
+held item cleared (`ClearPyramidPartyHeldItems` clears exactly those three), and the campaign, the
+eight badges in their own bank, the empty other banks, the champion flag and HARD difficulty all
+survive.
+
+**#1125's Battle Pyramid half was real, and the one-line fix covers it.** The same run against the
+frozen pass 17 ROM (md5 `e2f34f707f155077c877334ff83b9121`) reads
+`123456 -> 117456` -- exactly `sWhiteOutBadgeMoney[8] * 50 = 120 * 50 = 6000` -- and against this
+branch reads `123456 -> 123456`. That is the whole reason the money is set to a round 123,456
+first: on an ordinary wallet the charge would have clamped to empty and looked like a smaller bug.
+
+**It also found #1134 on its first completed run.** Losing the battle left the player standing on
+the Pyramid floor in front of a resumable crash screen,
+`SRC/SCRIPT.C:79: LEAVING SCRIPT WHILE A WARP IS IN PROGRESS!`, whose two frames resolve (through
+the 0x0A ROM mirror) to `ScrCmd_end +17` and `StopScript +41`. The Pyramid floor's `OnResume`
+warped the player out on a lost battle, and an `OnResume` script is run by `RunScriptImmediately`,
+which executes the whole script inside one call; `waitstate` only flags the **global** script
+context, so it cannot wait there, and execution ran straight on to the script's `end` with the warp
+still queued. The warp now happens from the floor's `OnFrame` table, where the global context runs
+and `waitstate` does what it says, which is how every other Frontier lobby already drives
+`CHALLENGE_STATUS`. `BattlePyramid_Retire` still calls `EventScript_WarpToLobbyLost` directly and is
+untouched, because it already ran in the global context. **Discrimination:** **39/46** before the
+fix (md5 `4da137534f3ffe3d6493dd44963b721f`), **46/46** after (md5
+`f546f743f4b8cf2516dd61474dbdcd43`), and **38/46** on the frozen pass 17 ROM, so the crash predates
+pass 18. A trainer loss in the Pyramid takes the same `B_OUTCOME_LOST` branch.
+
+### `ChampionMidChallengePause.lua`
+
+Stress pass 18, lane `frontier5`. A champion pausing a Battle Dome, Palace, Arena or Factory
+challenge in the middle: Rest, save, the soft reset the save forces, Continue, and the rest of the
+challenge played out. `FrontierFacilityStress` takes the Rest in the Arena, the Palace and the Dome
+and `FactoryModesStress` in the Factory, all four on the fresh game's own campaign -- no badges, no
+champion flag, NORMAL difficulty. A champion's state is the one a save and a Continue can lose,
+because the Battle Frontier is a Hoenn map section while the campaign is the persisted region the
+player last crossed into, and Johto's badge bank lives in SaveBlock3. Only the Tower's Rest had ever
+been taken by a champion (`KantoChampionTowerModes`'s `tower_open_rest`).
+
+**★ The party is not made to read as traded in a case that Continues.** `champion_facility.lua`
+rewrites the save's trainer id so the obedience cap applies at all, and a full save with a rewritten
+trainer id comes back from Continue with no party; the reset cases are now excluded from that for
+the same reason the Rest cases already were.
+
+### `ChampionMidChallengeResetNoSave.lua`
+
+Stress pass 18, lane `frontier5`. Every Frontier lobby warns that "if you don't save before
+interrupting, your challenge will be ruled a loss", and only two suites had ever taken it up:
+`FrontierFacilityStress`'s `dome_reset_on_tree` and `FactoryRentalStress`'s reset on the swap
+screen, both on the fresh game's own campaign. **The Arena and the Palace had no reset point at
+all**, because `frontier_facility.lua` only armed the soft reset on the Dome's tourney tree and the
+Factory's swap screen, two screens the other facilities never show. The driver's new `resetAtMenu`
+holds the four-button reset on the **between-battle board** instead of picking its Rest row, which
+is where a player would quit.
+
+The Arena and Palace battle rooms have no `CHALLENGE_STATUS` `OnResume` of their own, unlike the
+Battle Pyramid floor which warps itself out, so what has to catch this is the save the challenge
+took on the way in -- the lobby's. Continue must land in the lobby and the lobby's own `OnFrame`
+table must run the "didn't save" ending: streak 0, no Battle Point, the party byte-identical. On top
+of that the champion reads: the campaign, the eight badges in their own bank, the empty other banks,
+the champion flag and HARD difficulty all have to survive a reboot out of a live challenge.
+
+**★ A reset case that never resets still passes most of its own checks**, which is how this one
+read 84/88 twice while `palace_reset_at_board` and `arena_reset_at_board` quietly played their
+challenges out: "soft reset hit its screen" was false and the player was still standing in the
+battle room, but the streak and Battle Point checks after it were satisfied by a run that had
+simply not finished. **The cause was the idle press, not the menu test.** The driver pressed B
+instead of A for the whole of a `resetAtMenu` case, and the between-battle board is opened by
+talking to the attendant -- so `liveMenu()` never returned anything and the reset branch was
+unreachable. B is right only *after* the reset, where an A press on the frame the lobby's "didn't
+save" script hands control back takes a whole new challenge (the trap
+`PyramidQuitWithoutSavingPenalty` lost its first run to); the press is now
+`(c.resetAtMenu and resetDone) and "B" or "A"`. The menu test was widened from `k == "multi"` to
+any live menu in the same pass, which is correct on its own terms but fixed nothing by itself.
+Only `palace_reset_at_board` and `arena_reset_at_board` set `resetAtMenu`, so neither change
+touches the Dome's tourney tree or the Factory's swap screen.
+
+### `PyramidMiddleFloorRestAndLateLoss.lua`
+
+Stress pass 18, lane `frontier5`. What was left after lane frontier3's `PyramidSevenFloorClimb`,
+which climbs all seven floors and wins: nobody had paused a challenge anywhere but floor one, and
+nobody had lost one deep in the Pyramid. A pause on floor one is the easy case -- the save has
+nothing to carry but the challenge itself. A pause on floor three has to bring the floor number, the
+Battle Bag's contents, the win streak and the three entrants back through a core reboot, and a
+champion's badge bank with them.
+
+Three things it plays that nothing had: **REST on floor three** and the Continue after it; a **full
+Battle Bag** (ten slots, `PYRAMID_BAG_ITEMS_COUNT`) met by a real item ball; and a **loss on floor
+four**, which must end in the Pyramid lobby with the player's own party back, the money untouched,
+no Battle Point paid and the streak still holding the floors the run really climbed.
+
+**★ `PYRAMID_BAG_ITEMS_COUNT` is a count of SLOTS, not of items, and the first run of this suite
+asserted the wrong contract.** The floor handed over a Hyper Potion the bag already held, so it
+stacked -- `30x1` became `30x2` -- and three checks failed at once on a bag that had behaved
+correctly: "a full Battle Bag took no eleventh item", "the floor says in words that there is no
+room" and "the item ball the full bag refused is still standing there". The suite cannot choose
+what the floor drops, so it now asserts what holds either way -- never more than ten slots, and no
+new slot id -- and then branches on the case it actually got: a stack must take the ball off the
+floor, a new item id must be refused in words with the ball still standing, because
+`BattlePyramid_FindItemBall` only calls `pyramid_hideitem` when the pick-up took.
+
+**★ `gSaveCounter` is not evidence that REST saved.** It lives in RAM, the soft reset reinitialises
+it, and the read after Continue came back 0 against 2 before -- a failure that said nothing about
+the save. The check is gone rather than relaxed: what proves the save is the resume itself, the
+floor index, the three entrants, the Battle Bag, the win streak and `STREAK_PYRAMID_50` all coming
+back. The late-floor loss also needs the unkillable-foe pin from `PyramidWildLossNoBlackoutFee`
+(`hp` **and** `maxHP`), because restoring HP once a frame is too late: a KO registers inside the
+frame the damage lands, and the battle kept reading `outcome=1`, a win.
+
+**★ A battle you cannot win is not a battle you have lost, and on a Pyramid floor the difference is
+whether a trainer is standing in it.** With the foe pinned, the late-floor battle still ended
+`outcome=nil` twice and `outcome=4` -- `B_OUTCOME_RAN` -- once: a wild Pyramid battle
+(`typeFlags=00200004`, no `BATTLE_TYPE_TRAINER`) can be **fled**, and mashing A through the battle
+menu eventually lands on RUN, which ends the battle without ending the challenge and leaves the
+player on the same floor. The suite therefore hunts: it loses whatever the floor starts, and on any
+non-`B_OUTCOME_LOST` result rebuilds the floor reader and goes looking for the next battle. The run
+that passes loses battle 4, a trainer (`typeFlags=0020000C`), which cannot be run from. Pinning the
+foe also does not make the turn **advance** -- a move slot with no PP re-opens the same menu
+forever -- so `fightItOut`'s losing branch cycles the slot off `HandleInputChooseMove` the way the
+wild-loss driver does.
+
+The climb is `pyramid_floor.lua`'s search with the seven-floor climb's three hard-won rules kept:
+wait for the NEXT floor to hand the field over before reading its grid, top the party's PP up as
+well as its HP, and press A only inside a battle, never B. One Pyramid challenge is one run from the
+lobby onwards, so this cannot be split by `PW_CASE_NAME`; registered `manual`, wants
+`--env PW_MAX_FRAMES=700000`.
+
+### `ChampionApprenticeAndScott.lua`
+
+Stress pass 18, lane `frontier5`. Two Battle Frontier people nothing had ever spoken to, met as a
+champion. `grep -rl Apprentice lua/` finds only `LiveSignsStress`, which clears the Johto
+overworld's unrelated hide flags; `grep -rl Scott lua/` finds only suites that name the tile he
+stands on so they can walk around him.
+
+**Neither case seeds a flag**, which is the point of playing them rather than reading them:
+`BattleFrontier_BattleTowerLobby_OnTransition` clears `FLAG_HIDE_APPRENTICE` and runs
+`apprentice_setgfx` on every entry while `FLAG_DAILY_APPRENTICE_LEAVES` is clear, so a fresh save
+shows the Apprentice at (1,5) with no setup at all; and `EventScript_Scott` takes its
+`WelcomeToFrontier` branch while `FLAG_SCOTT_GIVES_BATTLE_POINTS` is unset, which is the fresh-save
+state. Where a flag would normally be asserted the suite **walks out and walks back in and plays
+the conversation a second time**, because that is what the flag is for and it is observable: the
+Apprentice has to be gone, and Scott has to hand over no second helping of Battle Points. **★ A
+warp to the map you are already on no-ops and leaves the debug menu open**, so each return trip
+goes out through the Frontier's own outside map first.
+
+**Oracle, apprentice:** he is standing there unseeded; the first-meeting pages ask to be taught;
+both menus come up live and are taken by **reading menu.c's cursor** (`F.pick`) rather than
+counting blind Downs, so a changed row order fails instead of silently picking the other level
+mode; row 0 (`gText_Lv50`) lands as `PLAYER_APPRENTICE.lvlMode == APPRENTICE_LVL_MODE_50`, which is
+worth naming because `apprentice_setlvlmode VAR_RESULT` copies `VAR_RESULT` into `VAR_0x8005` and
+then does `addvar VAR_0x8005, 1`, so the menu row and the saved value are deliberately off by one;
+`apprentice_shufflespecies` filled his `speciesIds`; no Battle Point and no money moved; and the
+second entry does not bring him back.
+
+**Oracle, scott:** the welcome runs, `GiveFrontierBattlePoints` pays 1 to 4 Battle Points by
+`VAR_SCOTT_STATE` and says so in words, the **money is untouched** because BP and money are
+different currencies and the script moves only one of them, and a second visit pays nothing and
+mentions no Battle Points -- it falls through `CheckGiveItems` to `RandomComment`, having no
+symbols and no fifty-win Tower streak. On top of both, the champion reads once at the end: the
+campaign, the eight badges in their own bank, the empty other banks, the champion flag and HARD
+difficulty all survive two conversations and four warps.
+
+**★ An object event only exists while it is inside the spawn window around the camera**, so where
+you stand decides whether `F.objdump()` can see an NPC at all. The first version read for the
+Apprentice from the lobby's warp tile at (12,9), eleven tiles from his (1,5), and found nothing for
+a man who was standing right there. Worse than the one failure: the matching "he is gone after the
+second visit" check then **passed for the same empty reason**, so a vacuous presence oracle was
+paired with a vacuous absence oracle. Both reads are taken from (1,6) after the walk now, and both
+log `objectList()` so an empty window is distinguishable from an empty tile.

@@ -156,15 +156,22 @@ local function pickSlots(slots)
 end
 
 local switchKey = F.forcedSwitchKeys()
-local function steerBattle(f)
+-- lose: the mirror of the normal steering, as frontier_facility.lua does it. The foes stay at full
+-- HP and the player's battlers are held at 1, so the room's battle is lost to real attacks.
+local function steerBattle(f, lose)
   for b = 1, 3, 2 do
     local a = S.gBattleMons + b * S.BattlePokemon.size
-    if F.r16(a + S.BattlePokemon.hp) > 1 then F.w16(a + S.BattlePokemon.hp, 1) end
+    local mx = F.r16(a + S.BattlePokemon.maxHP)
+    if lose then
+      if F.r16(a + S.BattlePokemon.hp) > 0 and mx > 0 then F.w16(a + S.BattlePokemon.hp, mx) end
+    elseif F.r16(a + S.BattlePokemon.hp) > 1 then F.w16(a + S.BattlePokemon.hp, 1) end
   end
   for b = 0, 2, 2 do
     local a = S.gBattleMons + b * S.BattlePokemon.size
     local mx = F.r16(a + S.BattlePokemon.maxHP)
-    if F.r16(a + S.BattlePokemon.hp) > 0 and mx > 0 then F.w16(a + S.BattlePokemon.hp, mx) end
+    if lose then
+      if F.r16(a + S.BattlePokemon.hp) > 1 then F.w16(a + S.BattlePokemon.hp, 1) end
+    elseif F.r16(a + S.BattlePokemon.hp) > 0 and mx > 0 then F.w16(a + S.BattlePokemon.hp, mx) end
   end
   if f % 20 ~= 0 then F.idle(1); return end
   if (F.r32(S.gBattlerControllerFuncs) & ~1) == (S.HandleInputChooseMove & ~1) then
@@ -372,6 +379,10 @@ local function runCase(c, base, seed)
   local doors, rooms, pauseDone, resumed, ended = 0, {}, false, false, false
   local answers = {}
   local lastMap, talked, door, inB, battles, wilds, lastNum = -1, false, nil, false, 0, 0, -1
+  local lostRun = nil
+  local writes, lastStreak, baseStreak = {}, streak0, streak0
+  -- Save-block relocation bookkeeping for c.watch; see the watch block below.
+  local transients, lastBase, moves, lastMoveFrame = {}, 0, 0, -99
   local asked, wantHint, fortunes, queenWarnings, declines = false, nil, 0, 0, 0
   local resumeParty = nil
   for f = 1, 160000 do
@@ -383,6 +394,66 @@ local function runCase(c, base, seed)
       if f % 10000 == 0 then F.shot(tag .. "_trace") end
     end
     local m = F.mapn()
+    -- c.watch: every change of the Pike's own win-streak field, frame by frame, with the map it
+    -- happened on, how many battles the run had seen by then and the script command that was
+    -- running. The harness has no watchpoint API (mgba_shim.lua keeps mGBA's core object private
+    -- and exposes no debugger), so a once-a-frame sample of the save field plus the live
+    -- sGlobalScriptContext.scriptPtr is what names the writer: a script-driven write leaves the
+    -- pointer inside the label that did it, and a write from C code leaves the context idle.
+    if c.watch then
+      local base = F.sb2()
+      local v = F.r16(base + PIKE_STREAK + 2 * lv)
+      -- ★ THE SAVE BLOCKS MOVE, so two samples of "the same address" are not always samples of the
+      -- same object. MoveSaveBlocks_ResetHeap (src/load_save.c:251) backs SaveBlock1/2 and the
+      -- storage up into gHeap, calls SetSaveBlocksPointers to slide all three to a NEW base, and
+      -- only then copies the data back; CB2_InitBattle runs it on every battle entry
+      -- (src/battle_main.c:514) and the field return runs it again (src/overworld.c:3069). A
+      -- once-a-frame sampler can therefore land on the new base before the copy-back and read
+      -- whatever was there, which is how the first run of this watch logged a 1 -> 0 -> 1 pair on
+      -- consecutive frames with the script context WAITING at the same address both times.
+      --
+      -- A change is only counted as a WRITE while CB2_Overworld owns the screen. That loses no
+      -- real write and is not a guard over a symptom: pikeWinStreaks has exactly three writers --
+      -- SetBattlePikeData (src/battle_pike.c:656), reachable only as BATTLE_PIKE_FUNC_SET_DATA
+      -- through the CallBattlePikeFunction special, and the two zeroing paths at
+      -- src/battle_pike.c:1616 and src/frontier_util.c:1891 -- and all three run from script
+      -- specials, which only run under CB2_Overworld. Every change seen under any other main
+      -- callback is recorded as a TRANSIENT with the distance to the last relocation, and asserted
+      -- to be one, so the artifact is proven rather than hidden.
+      local inOw = (F.cb2() & ~1) == (S.CB2_Overworld & ~1)
+      -- The lobby's EventScript_EnterChallenge zeroes the streak as it starts the challenge, and
+      -- that runs in the attendant's menus, before this loop. Take the value the loop starts on as
+      -- the baseline so the init is not counted as one of the challenge's own writes.
+      if f == 1 then lastStreak, baseStreak, lastBase = v, v, base end
+      if base ~= lastBase then
+        moves = moves + 1
+        lastMoveFrame = f
+        F.L(string.format("    SAVE BLOCKS MOVED at frame %d: gSaveBlock2Ptr %08X -> %08X under cb2=%08X",
+          f, lastBase, base, F.cb2()))
+        lastBase = base
+      end
+      if v ~= lastStreak then
+        -- ★ The SaveBlock2 POINTER goes in the record too. A once-a-frame sample cannot tell a
+        -- write to the field from the field moving under the read, and the first run of this watch
+        -- logged a 1 -> 0 -> 1 pair on consecutive frames with the script context WAITING at the
+        -- same address both times -- which no script command and no sane C write can do. Logging
+        -- gSaveBlock2Ptr and the whole eight-byte neighbourhood (both level modes' streaks and both
+        -- records) says which it was: a real write moves one u16 and leaves the pointer alone.
+        local nb = {}
+        for i = 0, 3 do nb[#nb + 1] = string.format("%04X", F.r16(base + PIKE_STREAK + 2 * i)) end
+        local w = { f = f, from = lastStreak, to = v, map = m, battles = battles,
+                    battle = inBattle(), ctx = F.r8(S.sGlobalScriptContextStatus),
+                    ptr = F.r32(S.sGlobalScriptContext + S.ScriptCtx.scriptPtr),
+                    sb2 = base, grp = F.grp(), cb2 = F.cb2(), ow = F.ow(), inOw = inOw,
+                    sinceMove = f - lastMoveFrame, nb = table.concat(nb, " ") }
+        if inOw then writes[#writes + 1] = w else transients[#transients + 1] = w end
+        F.L(string.format("    %s %d -> %d at frame %d on %d/%d (battles=%d inBattle=%s " ..
+          "scriptStatus=%d scriptPtr=%08X sb2=%08X cb2=%08X ow=%s sinceMove=%d streak+record=[%s])",
+          inOw and "STREAK" or "TRANSIENT", w.from, w.to, w.f, w.grp, w.map, w.battles,
+          tostring(w.battle), w.ctx, w.ptr, w.sb2, w.cb2, tostring(w.ow), w.sinceMove, w.nb))
+        lastStreak = v
+      end
+    end
     if F.ow() and m ~= lastMap then
       local num = F.r16(F.sb2() + BATTLE_NUM)
       if (m == NORMAL or m == WILD) and num ~= lastNum then
@@ -403,7 +474,11 @@ local function runCase(c, base, seed)
         inB, battles = true, battles + 1
         if F.mapn() == WILD then wilds = wilds + 1 end
       end
-      steerBattle(f)
+      -- gBattleOutcome is set while the battle is still running and the overworld clears it
+      -- again on the way out, so sample it here rather than after F.ow() comes back.
+      local oc = F.r8(S.gBattleOutcome)
+      if oc ~= 0 then lostRun = oc end
+      steerBattle(f, c.lose)
     elseif inB and inPartyMenu() then
       -- A faint mid-battle opens the forced switch on the fainted Pokemon, where A alone loops.
       if f % 20 == 0 then F.press(switchKey(), 2) else F.idle(1) end
@@ -487,6 +562,65 @@ local function runCase(c, base, seed)
     F.check(tag .. ": the record and the total are unchanged", record == record0 and total == total0,
       string.format("record %d -> %d, total %d -> %d", record0, record, total0, total))
     F.check(tag .. ": no Battle Points for the unsaved challenge", bp == bp0, string.format("%d -> %d", bp0, bp))
+  elseif c.lose then
+    -- A facility loss ends in the lobby, never at a Pokemon Center, and pays nothing.
+    -- EventScript_LostChallenge clears PIKE_DATA_WIN_STREAK_ACTIVE and leaves the streak VALUE
+    -- alone (EventScript_QuitWithoutSaving is the one that zeroes it, and the next challenge's
+    -- own init zeroes it again), so the active flag is the contract to assert here. The streak
+    -- and record values are logged as well, and under c.watch they are asserted: the +1 on a run
+    -- that cleared no room is the three-path room's own door pick, not a battle.
+    F.L(string.format("  %s: streak %d -> %d, record %d -> %d, total %d -> %d after the loss",
+      tag, streak0, streak, record0, record, total0, total))
+    F.check(tag .. ": the challenge was lost for real", lostRun == 2,
+      string.format("rooms=%d battles=%d outcome=%s", doors, battles, tostring(lostRun)))
+    F.check(tag .. ": a lost challenge clears the Pike's active-streak flag",
+      (F.r32(F.sb2() + STREAK_ACTIVE) & STREAK_PIKE_50) == 0,
+      string.format("winStreakActiveFlags=%08X", F.r32(F.sb2() + STREAK_ACTIVE)))
+    F.check(tag .. ": the completed-challenge total is unchanged", total == total0,
+      string.format("total %d -> %d", total0, total))
+    F.check(tag .. ": a lost challenge pays no Battle Points", bp == bp0, string.format("%d -> %d", bp0, bp))
+    if c.watch then
+      -- Where the +1 comes from. The Pike counts fourteen "rooms" per challenge
+      -- (NUM_PIKE_ROOMS), not seven: the three-path room's own door pick is one and the room
+      -- behind it is the next. data/scripts/battle_pike.inc raises PIKE_DATA_WIN_STREAK in
+      -- BattlePikeThreePathRoom_EventScript_RoomWarp, which runs when the player steps through an
+      -- arch, and again in the rooms' own _EventScript_Exit. So a run lost in room k has k door
+      -- picks and k - 1 room exits behind it and the streak reads 2k - 1, with no write from the
+      -- battle at all. That is the claim, asserted here rather than reasoned about.
+      local onThree, inRoom, plusOne, duringBattle = 0, 0, true, 0
+      for _, w in ipairs(writes) do
+        if w.to ~= w.from + 1 then plusOne = false end
+        if w.battle then duringBattle = duringBattle + 1 end
+        if w.map == THREE then onThree = onThree + 1
+        elseif w.map == NORMAL or w.map == WILD then inRoom = inRoom + 1 end
+      end
+      F.L(string.format("  %s: %d streak writes; %d on the three-path room, %d in a room, %d during a battle",
+        tag, #writes, onThree, inRoom, duringBattle))
+      -- The relocation artifact, named and held to its own contract rather than dropped quietly.
+      local strayTransients = 0
+      for _, t in ipairs(transients) do if t.sinceMove > 2 then strayTransients = strayTransients + 1 end end
+      F.L(string.format("  %s: the save blocks moved %d times; %d changes seen outside CB2_Overworld",
+        tag, moves, #transients))
+      F.check(tag .. ": every change seen outside the overworld was the save blocks moving under the read",
+        strayTransients == 0,
+        string.format("%d of %d transients more than 2 frames from a relocation", strayTransients, #transients))
+      F.check(tag .. ": every streak write was a single step up", plusOne and #writes > 0,
+        "writes=" .. #writes)
+      F.check(tag .. ": no streak write happened inside a battle", duringBattle == 0,
+        "writes in battle=" .. duringBattle)
+      F.check(tag .. ": the door picks account for one write each", onThree == doors,
+        string.format("%d writes on the three-path room, %d rooms entered", onThree, doors))
+      F.check(tag .. ": the rooms the run left account for the rest", inRoom == doors - 1,
+        string.format("%d writes in a room, %d rooms entered", inRoom, doors))
+      F.check(tag .. ": the lost run's streak is its door picks plus its room exits",
+        streak == baseStreak + 2 * doors - 1,
+        string.format("%d -> %d, %d rooms entered", baseStreak, streak, doors))
+      F.check(tag .. ": the first write came before the run's first battle, on the three-path room",
+        writes[1] ~= nil and writes[1].battles == 0 and writes[1].map == THREE,
+        writes[1] and string.format("map=%d battles=%d", writes[1].map, writes[1].battles) or "none")
+      F.check(tag .. ": the record only ever holds the streak the run reached", record == math.max(record0, streak),
+        string.format("record %d -> %d, streak %d", record0, record, streak))
+    end
   else
     F.check(tag .. ": seven rooms were played", doors == 7, "doors=" .. doors)
     F.check(tag .. ": the streak counts the fourteen rooms", streak == streak0 + 14, string.format("%d -> %d", streak0, streak))

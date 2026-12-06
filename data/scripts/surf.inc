@@ -13,12 +13,13 @@ EventScript_ReleaseUseSurf::
 EventScript_EndUseSurf::
 	end
 
+@ The refusal belongs to the tile, not to the party: pokefirered, where the fast-water maps and
+@ this line come from, prints it with no party check. The check this file used to carry compared
+@ checkfieldmove's PARTY SLOT against FALSE, which is slot 0, so the one party it silenced was the
+@ ordinary one -- a Surf user leading -- and pressing A at the sea did nothing at all.
 EventScript_CurrentTooFast::
 	lockall
-	checkfieldmove FIELD_MOVE_SURF
-	goto_if_eq VAR_RESULT, FALSE, EventScript_CurrentTooFastEndMsg
 	playse SE_SELECT
 	msgbox Text_CurrentTooFast
-EventScript_CurrentTooFastEndMsg::
 	releaseall
 	end

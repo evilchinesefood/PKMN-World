@@ -384,6 +384,7 @@ is clean; keep it that way.
 | [`EggHatchStepEdges.lua`](#egghatchstepedgeslua) | fresh new game | The hatch step against a warp tile, a ledge, a trainer's sight line, the hub's stairs trigger, a Surf mount and dismount, each Safari Zone and its last step, a Frontier lobby, a save and soft reset, a typed nickname, NICKNAMES off and a mash. |
 | [`DayCareAcrossRegions.lua`](#daycareacrossregionslua) | fresh new game | A Johto deposit withdrawn in Hoenn after a hub trip, at $999,999 and with a full party, with level-up moves past four known moves; Route 5 and Four Island holding Pokemon at once, paid at $0 and the exact fee. |
 | [`EggHatchAcroBikeRails.lua`](#egghatchacrobikerailslua) | fresh new game | An Egg hatching on the Acro Bike: Route 119's rails (mid rail, last tile, vertical, isolated stone), a moving bunny hop and a wheelie along a rail, a wheelie ledge hop, the Hoenn Safari Zone South rail and the North bumpy slope; position, bike state and riding on after the scene. |
+| [`EggSummaryEntryPoints.lua`](#eggsummaryentrypointslua) | fresh new game | The SwSh summary on an Egg from the party menu, a PC box, the Route 117 Day Care box picker, the Route 34 party picker and the boxes R opens from it: the Info page only, Up/Down through Eggs on Info and past them elsewhere, seeded mashes, where B lands, and the Day Care never taking an Egg. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -10718,3 +10719,26 @@ counter, warps, EnterSafariMode, the bike in the Bag); the mount, the step and t
 **217/217** on `stress19/eggs2` (game code equal to master `6d0560b0c8`, ROM 5319B49D). **Discrimination:** a
 build whose `AcroBikeHandleInputBunnyHop` leaves a moving hop `NOT_MOVING` (so a hop is not a step) scores
 186/217. `PW_ABH_ONLY=<text>` runs matching cases, `PW_ABH_SEED=<n>` reseeds the mashes.
+
+### `EggSummaryEntryPoints.lua`
+
+The SwSh summary screen opened on an Egg from every place that reaches one, by real input after a debug-side
+setup (party of Lapras, a Togepi Egg, a Pichu Egg and Marill, with copies of Egg, Lapras, Egg in box 1). From
+the party menu, the PC's Move Pokemon box, the Route 34 Day Care's party picker (an Egg's only action there is
+SUMMARY) and the boxes that R opens from that picker (`SWSH_PARTY_MENU_PC_ACCESS`), the suite opens the Egg's
+summary; on the Route 117 Day Care's box picker (`chooseboxmon SELECT_PC_MON_DAYCARE`) an Egg is greyed and A on
+it opens nothing, so the Egg's summary is reached with Up from boxed Lapras's. On each, Left, Right, L, R, A and
+START keep the Egg on its Info page; Up and Down on Info reach the other Egg and the Pokemon (the party list
+wraps, a box list does not, as in pokeemerald's `AdvanceStorageMonIndex`); Up and Down on a Skills page never
+land on an Egg; a seeded mash of every button but B, START and SELECT (a dev build's SELECT opens the sprite
+visualizer) fails if an Egg is ever shown off the Info page. B then lands on the party menu or picker at the
+member last shown, in the box, or back in the box picker where A on the Egg still opens nothing. The Day Care
+passes cancel with nothing taken, then deposit: Lapras from the box at Route 117, Marill from the party at
+Route 34, and Marill again after the detour through the boxes reopens the Day Care picker. The member shown,
+its page and the summary's own index fields come from the summary's heap struct, found by its copy of the
+Pokemon (the party pass checks the index fields against what it shows, so a moved field fails). Every path
+asserts no crash screen, Eggs byte for byte and the rest by personality, species and checksum (A on a moves page
+may reorder moves) unless it deposits, and control back. About 34,000 frames. **169/169** on `stress19/eggs2`
+(game code equal to master `6d0560b0c8`). **Discrimination:** a build whose `ChangePage` turns an Egg's pages
+scores 35/52 (every path fails at its first Left). `PW_ESE_ONLY=<party|pc|daycare|daycare34>` runs one path,
+`PW_ESE_SEED=<n>` reseeds the mashes.

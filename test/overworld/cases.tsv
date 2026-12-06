@@ -619,3 +619,4 @@ EggGiftOfferEdges	lua/EggGiftOfferEdges.lua	fresh	0	required
 EggHatchStepEdges	lua/EggHatchStepEdges.lua	fresh	0	required
 DayCareAcrossRegions	lua/DayCareAcrossRegions.lua	fresh	0	required
 EggHatchAcroBikeRails	lua/EggHatchAcroBikeRails.lua	fresh	0	required
+EggSummaryEntryPoints	lua/EggSummaryEntryPoints.lua	fresh	0	required

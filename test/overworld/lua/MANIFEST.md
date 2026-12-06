@@ -215,6 +215,12 @@ is clean; keep it that way.
 | [`RefuseOldSave.lua`](#refuseoldsavelua) | `fixtures/v3.srm`, `fixtures/v13.srm` | The historical v3 and outgoing v13 saves are refused at load. |
 | [`TrimmedJohtoScenes.lua`](#trimmedjohtosceneslua) | fresh new game | The hub Curator, Mr. Pokemon's egg scene, Olivine's ticket woman, the S.S. Aqua cabin bed and the Safari Zone Gate incense clerk under seeded mashes, after 5ac8745870 cut their dead branches. |
 | [`SaveGateStress.lua`](#savegatestresslua) | fresh new game | Forged flash images (older, newer, damaged) each get their own main menu verdict, and NEW GAME over a refused cart replaces it cleanly, power cuts included. |
+| [`BadSectorBootStress.lua`](#badsectorbootstresslua) | fresh new game | One bad byte in every sector, every footer field and every SaveBlock3 chunk of a real two-save flash, plus interleaved, exchanged and truncated images and a damaged newest slot over a refused or a newer backup: each boot's verdict, and every survivor Continues, saves again and boots cleanly. |
+| [`SaveWriteFailStress.lua`](#savewritefailstresslua) | fresh new game | Flash sectors that will not verify, will not erase or cannot be wiped, in Start-menu saves: the save-failed screen's texts, an intact heap on every screen, and what the next boot loads. |
+| [`SaveWriteFailHofKanto.lua`](#savewritefailstresslua) | fresh new game | The same faults in the Kanto and Hoenn Hall of Fame inductions: the induction must reach its soft reset and keep its record. |
+| [`SaveWriteFailHofHoenn.lua`](#savewritefailstresslua) | fresh new game | A transient fault in the Hoenn induction after a clean Kanto one: the retry must keep both records. |
+| [`SaveWriteFailFrontier.lua`](#savewritefailstresslua) | fresh new game | The same faults in the Battle Tower lobby's SAVE_LINK save when a paused challenge resumes. |
+| [`SpecialSectorDamage.lua`](#specialsectordamagelua) | fresh new game | The Hall of Fame, Trainer Hill and recorded battle sectors damaged one at a time, then both Hall of Fame viewers and the Frontier Pass's Battle Record with real input. |
 | [`RelearnerHeartsMash.lua`](#relearnerheartsmashlua) | fresh new game | The move relearner's contest hearts checked every frame under seeded mashes of the summary relearner (both pages, the forget-move screen) and the Fallarbor, Blackthorn and Two Island relearners: none on the battle page or under a Yes/No, all 16 for a contest-page move, never stale; two Bs leave the summary relearner, B at a scripted give-up keeps the list. |
 | [`DexNavHudFrames.lua`](#dexnavhudframeslua) | fresh new game | DexNav's search HUD on a Hoenn, Kanto and Johto route with five Options frame types and four weathers: its frame tiles (0x223..) and palette 13 hold the ROM art, the message box and selected-frame tiles and palettes 14/15 stay untouched, and a sign, a walk and the Start menu leave BG0 clean. |
 | [`HofKantoFrames.lua`](#hofkantoframeslua) | fresh new game | The Kanto Hall of Fame trainer panel with all 20 Options frame types (three under a mash): the frame tiles and palette 14 in VRAM are that frame's ROM art, the panel uses them with its text on palette 15; then the Viridian PC's Hall of Fame viewer. |
@@ -1103,6 +1109,93 @@ after sectors 4 to 12 loading with the old wallpaper).
 The refusal messages also lost their warning. "will erase this save file." was a third row in the
 two-row window, so it never drew; `ValidateTextWidth.py` now checks the main menu's save-error
 strings and caught both.
+
+### `BadSectorBootStress.lua`
+
+Stress pass 19, lane `badsector`. Where `SaveGateStress` forges one image per load verdict, this
+suite damages every place in a real flash that can go bad on its own. A fresh hub game saves twice
+(counter 1 on one tile, counter 2 on the next) and those flash bytes are the base image; each case
+is swapped in with `client.loadsave` before a reset, and the main menu's load status, error window,
+menu rows and `gSaveCounter` are read. Cases, seeded by `PW_BSB_SEED` (default 1919) for the byte
+picked inside each region: a flipped byte in the checksummed data of each of the 14 sectors of the
+newest slot (ERROR, counter 1 loads), the same sector in both slots (CORRUPT); a flipped byte in each
+sector's 116-byte SaveBlock3 chunk, which no sector checksum covers (OK, and the region banks'
+`regionChecksum` must raise "region data damaged" exactly when the byte is a bank byte, offset 8 and
+up); a flipped id, checksum, signature and slot-final counter (ERROR) and an earlier sector's counter
+(OK, only the last read counter counts); the slots interleaved or exchanged (CORRUPT); truncated
+files (empty: EMPTY; both slots only and one byte short: OK; 32 KiB and 64 KiB only need a coherent
+verdict and read CORRUPT and ERROR); a damaged newest slot over a v13 backup
+(refused as too old) and a newer-format damaged slot over an intact backup (ERROR, the backup loads).
+Every survivor must CONTINUE onto its own tile, step, save from the Start menu and boot cleanly with
+the next counter, then CONTINUE onto the stepped tile.
+
+Measured **161/161** on the master ROM; no bug. Two verdicts are vanilla and recorded rather than
+asserted. The 64 KiB file prints "The previous save file will be loaded" and then loads counter 2,
+the newest: pokeemerald's `GetSaveValidStatus` returns ERROR whenever slot 2 errors, whichever slot
+is newer. An interleave that moves one sector with a matching id loads as OK, because the slot is
+validated sector by sector, as in pokeemerald.
+
+### `SaveWriteFailStress.lua`
+
+Stress pass 19, lane `badsector`. A flash sector that fails while a save is written. The suite points
+the flash driver's `ProgramFlashSector` pointer (and, for a sector that cannot be wiped either,
+`ProgramFlashByte`) at a Thumb stub above the IWRAM `.bss` end: for the chosen physical sector, or
+every sector, it returns without programming, as success ("will not verify") or error ("will not
+erase"). A transient fault restores the pointer when `CB2_SaveFailedScreen` opens, so the screen's
+own retry writes normally. The screen is followed CB2 by CB2; each message that waits for A is shot,
+and the heap is walked as a ring of `MemBlock` headers (magic `0xA3A3`, back links, closure) while it
+waits. Four `cases.tsv` rows; `SaveWriteFailHofKanto.lua`, `SaveWriteFailHofHoenn.lua` and
+`SaveWriteFailFrontier.lua` are wrappers that set `PW_SWF_PART`, because the inventory names each
+suite and fixture once:
+
+- `SaveWriteFailStress`: Start-menu saves. A sector that cannot be wiped (two waits, "cannot
+  continue" then "return to title"), will not verify, will not erase, every sector dead, and two
+  transient faults. A permanent fault must report damaged sectors and the next boot must load the
+  save before it; a transient one must report none and boot cleanly at the next counter. Every boot
+  Continues onto that save's tile.
+- `SaveWriteFailHofKanto`: the Kanto induction with a transient fault on the first Hall of Fame
+  sector (the team must be recorded), then the Hoenn induction with a permanent one. The screen must
+  hand back to the induction, which must reach its soft reset. CONTINUE after a Hoenn induction opens
+  Birch's National Dex scene, which ends on a Johto starter choice, so it is paged with A.
+- `SaveWriteFailHofHoenn`: a clean Kanto induction, then the Hoenn induction with a transient fault
+  on the first Hall of Fame sector: the retry must complete and the sector keep both teams.
+- `SaveWriteFailFrontier`: a party of three saved by hand, a paused Lv. 50 Tower singles challenge
+  seeded in RAM, and a script warp into the lobby, whose `ResumeChallenge` saves through
+  `SaveGameFrontier` (`TrySavingData(SAVE_LINK)`, the path every facility uses; a real link save needs
+  a link). A permanent fault, then a transient one. The screen has no game to hand back to, so it says
+  the game cannot continue and soft resets; the boot loads the hand save (with the "previous save"
+  window, the newer slot having a wiped sector) or the retried one, and CONTINUE reaches the field
+  (after a retried save the lobby's "didn't save before quitting" script ends the streak, as in
+  pokeemerald).
+
+Measured on the master ROM: **31/38**, **4/7**, **5/10** and **14/16**. Every save-failed screen
+found the block after the screen's text window overwritten (`magic F333`), and after the Kanto
+induction's failed save the induction never reached its soft reset (black screen in
+`CB2_DoHallOfFameScreenDontSaveDataFrlg`). The Hoenn transient case reported "The backup memory is
+damaged" with `damaged=0x10000000`, and the next boot found no Hall of Fame signature, so the
+earlier Kanto team was gone too.
+
+### `SpecialSectorDamage.lua`
+
+Stress pass 19, lane `badsector`. Sectors 28 to 31 lie outside the save slots and are checked only by
+their readers: the Hall of Fame by signature and checksum, Trainer Hill and the recorded battle by
+a sentinel word and their own byte sums. A fresh hub game is inducted in Kanto with Mewtwo and
+Pidgey (so the PC offers HALL OF FAME), gets the Frontier Pass and saves; sector 31 of
+`fixtures/palace_legacy_record.srm` (a recorded Palace battle, independent of the slot) is copied
+into that flash. Cases, seeded by `PW_SSD_SEED` (default 1931): intact; a flipped byte in each Hall of
+Fame sector; the second Hall of Fame sector erased; Trainer Hill's sector a valid sentinel over junk;
+a flipped byte in the record; and the record's sentinel flipped. Each must boot with no error window
+at the hand save's counter and CONTINUE to the field. Then, with real input, HALL OF FAME at the
+Viridian PC (`hall_of_fame_frlg.c`) and at the Cherrygrove PC (`hall_of_fame.c`): an intact Hall of
+Fame shows Mewtwo and Pidgey and leaves with B; a damaged one shows "The HALL OF FAME data is
+corrupted." with no record page and hands back to the PC menu on A. And the Frontier Pass's Battle
+Record: an intact record plays ("You are challenged") and quits back to the pass with B; a damaged
+one leaves `hasBattleRecord` clear and A on it starts nothing. Every viewer must give back control.
+
+Measured **130/130** on the master ROM and on the fixed ROM; no bug. Damage to one Hall of Fame
+sector hides every record in both viewers, as in pokeemerald, which loads the two sectors as one
+block. Not played: the next induction over a damaged Hall of Fame (the source starts the list over,
+as pokeemerald's does), and the Trainer Hill challenge itself.
 
 ## Host-side validators
 

@@ -275,7 +275,7 @@ MAKEFLAGS += --no-print-directory
 .DELETE_ON_ERROR:
 
 RULES_NO_SCAN += validate libagbsyscall clean clean-assets tidy tidymodern tidycheck tidyrelease generated clean-generated clean-teachables clean-teachables_intermediates
-.PHONY: all rom agbcc modern check validate obstacles debug release symbols
+.PHONY: all rom agbcc modern check validate obstacles flightseams debug release symbols
 .PHONY: $(RULES_NO_SCAN)
 
 infoshell = $(foreach line, $(shell $1 | sed "s/ /__SPACE__/g"), $(info $(subst __SPACE__, ,$(line))))
@@ -459,6 +459,11 @@ validate:
 # which makes every existing save's obstacles regrow once — intended, and self-healing.
 obstacles:
 	python3 tools/mapjson/GenObstacleTable.py
+
+# Regenerate the committed Sky Charm seam table (src/data/flight_seams.h) from data/maps/,
+# data/layouts/ and the tilesets (issue #1150). `make validate` fails if it drifts.
+flightseams:
+	python3 test/overworld/GenFlightSeams.py
 
 # Regenerate the headless mGBA Lua test symbol table from the freshly built ELF. Addresses move every
 # rebuild, so the promoted suites in test/overworld/lua/ `require("symbols")` instead of hardcoding them.

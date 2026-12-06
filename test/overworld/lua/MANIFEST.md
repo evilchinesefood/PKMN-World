@@ -1349,6 +1349,16 @@ in every region that shows it, checked against pokeemerald, pokefirered and poke
 stops matching fails as stale. It found the item refusal's "DAD's advice" (#695) and the Kanto diploma's
 "HOENN" (`DiplomaRegionName.lua`). Run it without `--check` for the full report.
 
+[`GenFlightSeams.py`](../GenFlightSeams.py) `--check` fails when the committed
+`src/data/flight_seams.h` no longer matches the maps, connections and tilesets (issue #1150). The
+engine draws a connected map's edge cells with the current map's tilesets; the generator rebuilds
+those cells for every map a Sky Charm flier can be on, compares each cell's 16x16 picture under the
+near and its own tilesets by day and by night, drops the cells a walker's camera already shows, and
+writes, per edge, how many cells nearest it a flier may not enter (5 rows or 7 columns at most, the
+camera's reach). An edge cell whose crossing lands inside the far map's strip is closed too. Run
+`make flightseams` after a map, connection or tileset edit and commit the header; `--report` lists
+each blocked seam with its wrong-cell count. `SkyCharmTilesetSeams.lua` flies at the result.
+
 Builds, Lua suites, battle checks, and feature-off builds run only through explicit local
 commands or [Verify on demand](../../../.github/workflows/Verify.yml). Smoke and Full can run
 on Linux CI or local macOS. There are no schedules and no build-output uploads. The

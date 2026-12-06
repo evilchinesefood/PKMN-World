@@ -617,3 +617,4 @@ PyramidMiddleFloorRestAndLateLoss	lua/PyramidMiddleFloorRestAndLateLoss.lua	fres
 ChampionApprenticeAndScott	lua/ChampionApprenticeAndScott.lua	fresh	0	required
 EggGiftOfferEdges	lua/EggGiftOfferEdges.lua	fresh	0	required
 EggHatchStepEdges	lua/EggHatchStepEdges.lua	fresh	0	required
+DayCareAcrossRegions	lua/DayCareAcrossRegions.lua	fresh	0	required

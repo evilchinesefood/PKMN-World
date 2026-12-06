@@ -382,6 +382,7 @@ is clean; keep it that way.
 | [`FieldMoveBadgeMatrixJohto.lua`](#fieldmovebadgematrixlua) | fresh new game | The same matrix in Johto, against pokemonHnS's badge order. |
 | [`EggGiftOfferEdges.lua`](#egggiftofferedgeslua) | fresh new game | The four Egg gifts (Lavaridge, Elm's aide, the Odd Egg, the Water Labyrinth) with six in the party and under a mash, refused and asked again, asked twice, with an empty party, on another region's campaign, across a save and soft reset, and (the aide) with the Items pocket full. |
 | [`EggHatchStepEdges.lua`](#egghatchstepedgeslua) | fresh new game | The hatch step against a warp tile, a ledge, a trainer's sight line, the hub's stairs trigger, a Surf mount and dismount, each Safari Zone and its last step, a Frontier lobby, a save and soft reset, a typed nickname, NICKNAMES off and a mash. |
+| [`DayCareAcrossRegions.lua`](#daycareacrossregionslua) | fresh new game | A Johto deposit withdrawn in Hoenn after a hub trip, at $999,999 and with a full party, with level-up moves past four known moves; Route 5 and Four Island holding Pokemon at once, paid at $0 and the exact fee. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -10674,3 +10675,24 @@ level 100 lead never levels into a move prompt in Erik's battle. **207/207** on 
 A60810C0). **Discrimination:** a build that runs the step-count scripts before the coordinate and warp
 events scores 200/207 (the warp tile and stairs trigger cases hatch on the wrong step). Not played: an Acro
 Bike rail. `PW_HATCH_ONLY=<text>` runs matching cases, `PW_HATCH_SEED=<n>` reseeds the mashes.
+
+### `DayCareAcrossRegions.lua`
+
+The Day Cares across the World Transit hub, at the wallet's edges and two at once. Route 117, Four Island
+and Route 34 share `SaveBlock1.daycare`; Route 5's single slot is `SaveBlock3.route5DayCareMon`.
+`DayCareRegionsStress`, `DaycareFullWithdraw` and `MoneySinkEdges` play each Day Care inside its own
+region; this suite plays what they do not. **hub:** after a real gate crossing to Johto, a level 9 Rattata
+with four moves (PP Ups 1, 2 and 3 on moves two to four, every move's PP partly spent) goes in at Route 34
+through the lady's party menu. The Hub Pass takes the player out of Johto and the hub gate into Hoenn, and
+real steps in the Route 117 Day Care grow it to 13. With $999,999 and six in the party the lady refuses with
+the money unchanged; with room she quotes and charges $500 (100 plus 100 a level), and the Rattata comes
+back at 13 knowing QUICK ATTACK, FOCUS ENERGY, BITE and LASER FOCUS: the kept moves with their spent PP and
+their PP Ups (2 and 3), the new ones with full PP and none, the Day Care empty. **two:** a Pidgey at Route 5
+and a Rattata at Four Island at once; every real step in the Four Island Day Care counts once in each.
+Four Island refuses $0 and the exact fee leaves $0; Route 5 takes its exact fee; each comes back with its
+Exp. plus the steps walked. Every scenario counts each Pokemon by personality across the party, the PC and
+both Day Cares. Setup is debug-side (party, PP, PP Ups, money, flags, warps onto a counter tile); every talk,
+answer, picker choice, Hub Pass use, gate menu and step is real input. **36/36** on master `6d0560b0c8` (ROM
+A60810C0). **Discrimination:** a build whose `DeleteFirstMoveAndGiveMoveToMon` does not shift the PP Ups
+scores 35/36. An Egg offered with a full party is not replayed here (`DayCareRegionsStress` plays it in all
+three two-slot Day Cares). `PW_DCX_ONLY=<hub|two>` runs one scenario.

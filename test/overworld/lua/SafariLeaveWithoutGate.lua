@@ -575,6 +575,7 @@ local function teleport(z)
   F.shot(tag .. "_landed")
   if not F.check(tag .. ": Teleport lands at the last heal location", landed, where()) then retire(z); return end
   awaitControl(900)
+  F.shot(tag .. "_standing")
   assertEnded(z, tag)
 end
 
@@ -627,6 +628,7 @@ local function fly(z)
   F.shot(tag .. "_landed")
   if not F.check(tag .. ": Fly lands in town", landed, where()) then retire(z); return end
   awaitControl(900)
+  F.shot(tag .. "_standing")
   assertEnded(z, tag)
 end
 

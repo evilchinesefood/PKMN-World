@@ -9518,6 +9518,27 @@ held item cleared (`ClearPyramidPartyHeldItems` clears exactly those three), and
 eight badges in their own bank, the empty other banks, the champion flag and HARD difficulty all
 survive.
 
+**#1125's Battle Pyramid half was real, and the one-line fix covers it.** The same run against the
+frozen pass 17 ROM (md5 `e2f34f707f155077c877334ff83b9121`) reads
+`123456 -> 117456` -- exactly `sWhiteOutBadgeMoney[8] * 50 = 120 * 50 = 6000` -- and against this
+branch reads `123456 -> 123456`. That is the whole reason the money is set to a round 123,456
+first: on an ordinary wallet the charge would have clamped to empty and looked like a smaller bug.
+
+**It also found #1134 on its first completed run.** Losing the battle left the player standing on
+the Pyramid floor in front of a resumable crash screen,
+`SRC/SCRIPT.C:79: LEAVING SCRIPT WHILE A WARP IS IN PROGRESS!`, whose two frames resolve (through
+the 0x0A ROM mirror) to `ScrCmd_end +17` and `StopScript +41`. The Pyramid floor's `OnResume`
+warped the player out on a lost battle, and an `OnResume` script is run by `RunScriptImmediately`,
+which executes the whole script inside one call; `waitstate` only flags the **global** script
+context, so it cannot wait there, and execution ran straight on to the script's `end` with the warp
+still queued. The warp now happens from the floor's `OnFrame` table, where the global context runs
+and `waitstate` does what it says, which is how every other Frontier lobby already drives
+`CHALLENGE_STATUS`. `BattlePyramid_Retire` still calls `EventScript_WarpToLobbyLost` directly and is
+untouched, because it already ran in the global context. **Discrimination:** **39/46** before the
+fix (md5 `4da137534f3ffe3d6493dd44963b721f`), **46/46** after (md5
+`f546f743f4b8cf2516dd61474dbdcd43`), and **38/46** on the frozen pass 17 ROM, so the crash predates
+pass 18. A trainer loss in the Pyramid takes the same `B_OUTCOME_LOST` branch.
+
 ### `ChampionMidChallengePause.lua`
 
 Stress pass 18, lane `frontier5`. A champion pausing a Battle Dome, Palace, Arena or Factory

@@ -418,6 +418,12 @@ is clean; keep it that way.
 | [`SafariLeaveWithoutGate.lua`](#safarileavewithoutgatelua) | fresh new game | A live Safari game left without the gate in all three zones: the Escape Rope, Dig, the Sky Charm, the HUB PASS and a poisoned walk refuse with true words, and Teleport, Fly and a soft reset then Continue end the game, give a normal wild battle outside and leave the counter offering entry again. |
 | [`SafariSessionEdges.lua`](#safarisessionedgeslua) | fresh new game | The edges of a Safari game in all three zones: a full party and full boxes at the counter, the last ball catching into the last box slot, the clock running out on a warp, a ledge jump and mid-Surf, the last ball and the last step together, and the continue prompt at money 0. |
 | [`SecretPotionName.lua`](#secretpotionnamelua) | fresh new game | The Cianwood medicine's name from the pharmacy to the lighthouse: the gift, the pharmacist's line after it and the hand-over to Jasmine must all name the item the Bag calls SecretPotion (SECRETPOTION in NPC text). |
+| [`CeruleanCaveGuardGate.lua`](#ceruleancaveguardgatelua) | fresh new game | The Cerulean Cave guard, walked to from Route 4, blocks the cave before the Hall of Fame and as Champion, and steps aside only after Celio is handed the Sapphire by real talk. |
+| [`CeruleanCaveGuardSurfSkyCharm.lua`](#ceruleancaveguardsurfskycharmlua) | fresh new game | Neither Surf from Route 24 nor a Sky Charm landing on the cave mouth gets past the Cerulean Cave guard; after the Sevii quest both routes walk in. |
+| [`CeruleanCaveLaddersItems.lua`](#ceruleancaveladdersitemslua) | fresh new game | Every Cerulean Cave ladder both ways, all eight item balls picked up by talk, and the front door out. |
+| [`MewtwoEncounterOutcomes.lua`](#mewtwoencounteroutcomeslua) | fresh new game | Mewtwo caught into the party, caught into a box, knocked out, run from, met with every box full, and lost to: party integrity, flags, and whether it is back after re-entry. |
+| [`SeagallopTicketDestinations.lua`](#seagallopticketdestinationslua) | fresh new game | The Seagallop at Vermilion and the island harbours in each ticket state, landing on the right harbour for the Tri-Pass, Rainbow Pass, Mystic Ticket and Aurora Ticket. |
+| [`KantoFlyMapInput.lua`](#kantoflymapinputlua) | fresh new game | The Kanto and Sevii 1-2-3 Fly maps by real input: edge clamps, A on an unvisited town, A and B on the same frame, B back to the party menu, and the landings. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -11743,3 +11749,71 @@ Setup fills the boxes with the debug menu's Fill PC Boxes Fast and gives the par
 menu; the conversation is real input, with one Pokemon and then with six. **Oracle:** the player stays
 at the gate with contest mode off, and the refusal names the PC boxes and does not mention the party.
 Measured **11/11** with the fix, **9/11** without it; about 4,000 frames.
+
+### `CeruleanCaveGuardGate.lua`
+
+Stress pass 19, lane `kantoside`. The guard in front of Cerulean Cave is the gate on Mewtwo, and
+nothing had walked up to him. The player comes along Route 4's top path into Cerulean before the
+Hall of Fame and again as Champion: both times he answers and the cave tile takes no step. Then the
+player hands Celio the Sapphire in the One Island Pokemon Center by real talk, which must set
+`FLAG_HIDE_CERULEAN_CAVE_GUARD`, and walks the same path back into Cerulean Cave 1F. FireRed hides
+the guard in the same Celio scene (`OneIsland_PokemonCenter_1F/scripts.inc`), not at the League.
+Discrimination: with the guard's object flag set to `0` (he never steps aside) the suite scores
+13/15, failing on the occupied tile and on the walk into 1F.
+
+### `CeruleanCaveGuardSurfSkyCharm.lua`
+
+Stress pass 19, lane `kantoside`. The other ways to reach the cave mouth. The player surfs from
+Route 24's west bank down the river to the ledge below the cave; surfing outpaces `F.route`'s held
+steps, so the suite moves one tile per press and releases the key once the coordinates change. The
+guard still answers and blocks. With the Sky Charm the player lands on the cave mouth tile itself
+and pushes north (the cave must not open past the guard), cannot land on the guard, and lands on the
+ledge to meet him. After the Sevii quest the Surf route and a Sky Charm landing on the guard's old
+tile both walk in. Discrimination: with the guard never hidden it scores 26/30, all four failures
+in the after-quest half.
+
+### `CeruleanCaveLaddersItems.lua`
+
+Stress pass 19, lane `kantoside`. Each of the seven ladders (six 1F to 2F, one 1F to B1F) is
+stepped on from the free tile beside it and must land on its pair, then stepped off and on again to
+return to the ladder it left. Each of the eight item balls is picked up by talk: its Kanto slice
+flag must set and the found-item text must name the item. The front door leads out below the cave
+mouth and the ledge walk continues. Discrimination: with 1F's (34,2) ladder pointed at 2F warp 1
+it scores 48/50, the climb landing at 2F (13,4) and the way back at 1F (10,2).
+
+### `MewtwoEncounterOutcomes.lua`
+
+Stress pass 19, lane `kantoside`. Mewtwo on Cerulean Cave B1F, played through every ending: a
+Master Ball catch into the party, a catch with a full party (to a box), a knockout, a run, a battle
+with the party and all boxes full (no ball can be thrown, so it is won), and a loss. Each case
+checks the outcome, that no Pokemon is lost, doubled or corrupted, the balls spent, that
+`FLAG_SYS_CTRL_OBJ_DELETE` is cleared, `FLAG_HIDE_MEWTWO` and `FLAG_FOUGHT_MEWTWO`, that the player
+can walk, and that after leaving the floor and coming back Mewtwo is back only after a run or a
+loss, as in FireRed's script. The battle driver is the one from `VictoryCatchStress.lua`. The
+lead is a Tyranitar; a disabled species (Darkrai) asserts in `createmon`. **The return check reads
+the expected outcome, not the live flag:** the first version compared against
+`FLAG_FOUGHT_MEWTWO` as read after the battle, so a build that never set it brought Mewtwo back
+after a catch and the check agreed with it. Discrimination: with the catch path's
+`setflag FLAG_FOUGHT_MEWTWO` removed it scores 80/84, failing the fought flag and the return check
+for both catches.
+
+### `SeagallopTicketDestinations.lua`
+
+Stress pass 19, lane `kantoside`. The Vermilion sailor before Bill's trip, the Tri-Pass to Two
+Island before and after the Cinnabar return, the Rainbow Pass menu pages and rows at Seven Island,
+the island chain Four, One, Three, Five, Six and home to Vermilion, the Mystic Ticket to Navel Rock
+and the Aurora Ticket to Birth Island. Every landing is checked against its harbour map. **The
+first version only checked that the player had left Vermilion** for the two event tickets, and
+passed against a build that sent the Mystic Ticket to Birth Island. Discrimination: with
+`SEAGALLOP_NAVEL_ROCK` pointed at Birth Island's harbour it scores 32/33.
+
+### `KantoFlyMapInput.lua`
+
+Stress pass 19, lane `kantoside`. The Fly map opened from the party menu in Kanto and the Sevii
+Islands. From Vermilion the Kanto map opens on Vermilion; holding each direction stops the cursor
+at (1,2) and (28,16); A on Lavender (not visited) stays on the map; A and B on the same frame on
+Cerulean fly there, because `ProcessRegionMapInput_Full` reads A before B as pokeemerald does; B
+alone returns to the party menu and then the field. From One Island the Sevii 1-2-3 map opens on
+One Island, its edges hold, and B and A on the same frame fly to Two Island. FireRed's Fly map has
+no switch button either (`sRegionMapPermissions`), so the Sevii map offers only its own islands.
+Discrimination: with B read before A it scores 25/29, both same-frame flights failing.

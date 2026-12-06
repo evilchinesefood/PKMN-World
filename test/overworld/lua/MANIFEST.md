@@ -137,6 +137,7 @@ is clean; keep it that way.
 | [`GoldenrodElevatorRides.lua`](#goldenrodelevatorrideslua) | fresh new game | The Goldenrod Department Store elevator to every floor and the basement, the current floor, both cancels, and seeded mashes through the doors and fades. |
 | [`AlphSlidingPuzzles.lua`](#alphslidingpuzzleslua) | fresh new game | All four Ruins of Alph sliding puzzles solved with real input: quit-and-retry, the floor drop to B1F, each reward picked up, and the Kabuto sensor and reward-room door. |
 | [`JohtoHeadbuttTrees.lua`](#johtoheadbutttreeslua) | fresh new game | A Johto tree answers A: the small-tree refusal without the Headbutt flag or a Pokemon that could know Headbutt, then "used Headbutt!" and a wild battle from the map's Headbutt table. |
+| [`JohtoHeadbuttTreeStress.lua`](#johtoheadbutttreestresslua) | fresh new game | Headbutt played adversarially: a catch with a party of one, to the PC with six, refused with full boxes, seeded mashes during the shake, trees on a map edge and a tree from each side it can be faced. |
 | [`JohtoViridianIndigoTiles.lua`](#johtoviridianindigotileslua) | fresh new game | Route 28, Route 26 North and the Johto Indigo Plateau draw pokemonHnS's art, and their window glass is blue by day and amber at night. |
 | [`JohtoBerrySlots.lua`](#johtoberryslotslua) | fresh new game | Nine Johto berry trees no longer share save slots with nine other Johto trees. |
 | [`KantoBerryOldSaves.lua`](#kantoberryoldsaveslua) | fresh new game | A save made beside a Kanto berry tree before the 5fac7e7f4d revision, resumed by Continue: every moved tree answers on its new tile and nothing stays on the old one, the added Route 6 and Route 25 plots appear, each harvest empties only its own slot, and a second save, reload and map change agree. |
@@ -305,6 +306,8 @@ is clean; keep it that way.
 | [`FishingWaterKinds.lua`](#fishingwaterkindslua) | fresh new game | Old, Good and Super Rod at sea, lake, river, pond, cave and Safari Zone water in all three regions by day, and one spot per region at night: each bite is from that map's fishing table, a Safari battle only in Safari mode, no Safari step or ball spent by a cast, control back with the rod away. |
 | [`FishingFeebasRoute119.lua`](#fishingfeebasroute119lua) | fresh new game | Feebas on Route 119 at the spot the save's trend seed picks (Emerald's algorithm reproduced over the shipped layout), level 20-25, the rest from Route 119's table; a neighbouring water tile never gives Feebas. |
 | [`FishingChainStress.lua`](#fishingchainstresslua) | fresh new game | The fishing chain counter (a bite adds one, a nibble and a map load reset it), a bite with a full party and full boxes, soft resets at four points of a cast, and the rod used from the Bag at night and facing land. |
+| [`FishingFastWaterSeafoam.lua`](#fishingfastwaterseafoamlua) | fresh new game | Every rod casts from Seafoam Islands' stairs into the running current (#1141). Runs `FishingRodEdgeStress.lua`'s fast-water case. |
+| [`FishingRodEdgeStress.lua`](#fishingrodedgestresslua) | fresh new game | The rods refused facing a waterfall, a bite from a bridge and under one, an A/B mash through the bite prompt, casts with the follower out, and a refused ball with full storage in each region. |
 | [`BugContestTimeLastBall.lua`](#bugcontesttimelastballlua) | fresh new game | The contest's 8-minute limit running out during a battle: with the last ball thrown the contest ends once ("The contest is over!"), with a ball left "Time's up!" comes on the first step, never both. |
 | [`BugContestEndReasonText.lua`](#bugcontestendreasontextlua) | fresh new game | What the Bug-Catching Contest announces when it ends early: retiring through the attendant, and a fifth real catch filling the party, must not say "Time's up!" with minutes left on the 8-minute clock. |
 | [`HofPcMixedRegions.lua`](#hofpcmixedregionslua) | fresh new game | The Hall of Fame PC viewer at a Johto PC (the Emerald viewer's Johto branch) and the Viridian PC, paging three records inducted in Hoenn, Johto and Kanto (two, three and six members, one an Egg): member and record steps, both ends, A off the oldest and B mid-way back to the PC menu. |
@@ -2550,6 +2553,26 @@ but can be taught it is refused without the flag; with it the tree says "Pidgey 
 and a wild battle against a species from Azalea's table starts within 30 tries (HnS accepts a
 Pokemon the tutor could teach). `HnsMetatileBehaviors.py` (host check) keeps HnS numbers out of
 the Johto tilesets. **11/18** on the unfixed ROM, **18/18** with the fix.
+
+### `JohtoHeadbuttTreeStress.lua`
+
+Stress pass 19, lane `headbutt`. `JohtoHeadbuttTrees` proves a tree answers A; this suite plays it
+adversarially with a level-20 Pidgey that knows Headbutt. **solo:** Azalea Town's tree at (28,12)
+from (28,13) with a party of one. Every miss shows only "Pidgey used Headbutt!" and gives control
+back; pokemonHnS also says nothing on a miss (`data/scripts/field_move_scripts.inc:131-133`). The
+foe is from Azalea's table, and a MASTER BALL puts it in party slot 2. **topc:** with six in the
+party the catch goes to the first empty box slot, and the battle text names the PC. **fullbox:** with
+six in the party and all 420 box slots taken, the ball is refused and not spent. **mash:** ten seeds
+mash A, B, Start, Select, L, R and the D-pad from the A press until the script lets go. Control comes
+back, and the party, money and Bag are unchanged. Two traps for the comparison: a battle re-rolls
+`encryptionKey`, so Bag quantities are compared decoded, and a battle recomputes stats in empty party
+slots, so only live members are digested. **sides:** Mahogany's (22,5) from the west, south and east,
+and Olivine's (16,26) from the north. **edges:** trees on a map edge beside a connection, at Azalea
+(61,22), Route 36 (14,29) and Lake of Rage (17,46); each battle uses the standing map's table.
+`OW_TIME_OF_DAY_ENCOUNTERS` is off, so every time of day shares one table. The suite logs the clock.
+Measured **82/82** at 07:01 (the row's default), 08:01, 14:01 and 23:01 (`--rtc` 1704114000,
+1704135600, 1704168000); no defect found. A `RockSmashWildEncounter` that never starts a battle
+fails it. About 55,000 frames.
 
 ### `JohtoViridianIndigoTiles.lua`
 
@@ -7510,6 +7533,43 @@ from the Key Items pocket (USE on the action menu): the Bag closes, the cast run
 land the Bag shows "ELM's advice" and gives the field back. A follower placed by a warp stays hidden
 until the first step, also across a save and Continue; that is the follower system's normal emergence,
 not a fishing effect. Measured **96/96** on the integration tree; no defect found. About 35,000 frames.
+
+### `FishingRodEdgeStress.lua`
+
+Stress pass 19, lane `headbutt`: the rod edges the other fishing suites leave. Its fast-water case
+runs as its own suite, `FishingFastWaterSeafoam.lua`, which loads this file.
+
+**Fast water** (#1141) tests Seafoam Islands B3F and B4F with the current running.
+The suite sets the boulder hide flags as Route 20's OnTransition does; without them, a debug warp
+lands on the calm layout. The player stands on the rock stairs at B3F (20,10) and (27,11) and B4F
+(12,12), facing the `MB_FAST_WATER` cell below. pokefirered casts there, because its
+`IsPlayerFacingSurfableFishableWater` takes any tile with the water terrain bit. Ours used Emerald's
+behaviour list, which leaves out fast water, so every rod got Oak's refusal: **17/26** on the unfixed
+ROM, **34/34** with the fix. Each rod must now bite or nibble, a bite must come from Seafoam's table,
+and control must come back. About 40,000 frames.
+
+**`FishingRodEdgeStress.lua`** runs the other five cases:
+- **waterfall:** surfing at the foot of Route 119's and Icefall Cave's falls, facing up. Every rod is
+  refused with the region's adviser line, and the player is still surfing.
+- **bridge:** a Super Rod bite from each map's table on foot from Route 44's bridge and Route 12's
+  Silence Bridge, and surfing under Route 120's bridge. The player is back on the same cell
+  afterwards. A nibble is not followed by a face press, because pressing toward the bridge swims a
+  surfing player under it.
+- **abmash:** six seeds mash only A and B from SELECT through the bite prompt, with each rod. Every
+  cast ends in a battle or a nibble, with the rod away.
+- **follower:** at New Bark, Vermilion and Route 104 the lead Lapras walks beside the player. A
+  follower placed by a warp or a battle stays hidden until the first step, so the suite steps off
+  the shore and back before each rod. Each rod bites from the map's table, and afterwards a step
+  lands and the follower walks beside the player again.
+- **fullstore:** the same three shores with six Lapras and all 420 box slots taken. The ball is
+  refused and not spent, and the party and boxes stay byte-identical.
+
+The Old Rod bites one cast in four, so a rod gets 24 casts to bite. Measured **147/147** on the
+fixed ROM and on master. Removing `CanFish`'s waterfall refusal fails it. About 106,000 frames.
+
+### `FishingFastWaterSeafoam.lua`
+
+`FishingRodEdgeStress.lua`'s fast-water case (#1141) as its own suite; see that entry.
 
 ### `BugContestTimeLastBall.lua`
 

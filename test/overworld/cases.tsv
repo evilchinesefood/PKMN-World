@@ -592,3 +592,8 @@ UnionCaveLaprasWeekdayClock	lua/UnionCaveLaprasWeekdayClock.lua	fresh	0	required
 WeekdaySiblingDayGuess	lua/WeekdaySiblingDayGuess.lua	fresh	0	required
 ViridianTeachyTvGone	lua/ViridianTeachyTvGone.lua	fresh	0	required
 MatchCallSafariZonesRefuse	lua/MatchCallSafariZonesRefuse.lua	fresh	0	required
+RubyPathFrlgBoulderRocks	lua/RubyPathFrlgBoulderRocks.lua	fresh	0	required
+RubyPathFrlgBoulderRocksCross	lua/RubyPathFrlgBoulderRocksCross.lua	fresh	0	required
+RubyPathFrlgBoulderRocksPersist	lua/RubyPathFrlgBoulderRocksPersist.lua	fresh	0	required
+RubyPathFrlgBoulderRocksMash	lua/RubyPathFrlgBoulderRocksMash.lua	fresh	0	required
+RubyPathFrlgBoulderRocksFollower	lua/RubyPathFrlgBoulderRocksFollower.lua	fresh	0	required

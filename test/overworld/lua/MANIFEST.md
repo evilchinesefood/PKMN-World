@@ -363,6 +363,11 @@ is clean; keep it that way.
 | [`ContinueSealedSceneEscape.lua`](#continuesealedsceneescapelua) | fresh new game | A Start-menu save, the player's own soft reset and Continue inside eight rooms whose only way out is a script, a trainer or one warp tile, each compared with a fresh entry to the same room. |
 | [`ViridianTeachyTvGone.lua`](#viridianteachytvgonelua) | fresh new game | Viridian City's tutorial old man, talked to with no badge, with the BOULDERBADGE, and at the state a finished catching tutorial leaves: no box he prints may name the TEACHY TV, an item the FRLG port dropped and no save can hold. |
 | [`MatchCallSafariZonesRefuse.lua`](#matchcallsafarizonesrefuselua) | fresh new game | A random Match Call paced for in all three Safari Zones and, as the control, in Mossdeep City: Hoenn's zone, Kanto's FRLG zone and Johto's HGSS zone must all refuse the call that Mossdeep must ring. |
+| [`RubyPathFrlgBoulderRocks.lua`](#rubypathfrlgboulderrockslua) | fresh new game | Kanto's own FRLG-variant breakable rock refused with no badge and with every JOHTO badge, then smashed by the Marsh Badge alone. |
+| [`RubyPathFrlgBoulderRocksCross.lua`](#rubypathfrlgboulderrockslua) | fresh new game | Ruby Path B2F crossed for real: two FRLG rocks smashed, Strength refused then granted at the boulder's own prompt, three FRLG boulders pushed, out by the B3F ladder. |
+| [`RubyPathFrlgBoulderRocksPersist.lua`](#rubypathfrlgboulderrockslua) | fresh new game | A smash and a push, then a save, soft reset and Continue, then a map reload: the rocks stay smashed, the boulder comes back on its template tile. |
+| [`RubyPathFrlgBoulderRocksMash.lua`](#rubypathfrlgboulderrockslua) | fresh new game | A seeded mash of every button through a smash and through a push. |
+| [`RubyPathFrlgBoulderRocksFollower.lua`](#rubypathfrlgboulderrockslua) | fresh new game | A field move the follower performs, and where EventScript_FollowerSwap leaves the player. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -9916,3 +9921,47 @@ after 20 steps, Hoenn's zone was silent for 400, and Kanto's rang after 6 and Jo
 two failures; fixed **36/36** on `3DD0364289588E69C33050DCD3672F9C`, Mossdeep still ringing after
 20 steps and all three zones silent for 400. Knobs: `PW_SAFARI_CALL_SEED` (default 2618),
 `PW_SAFARI_CALL_STEPS` (default 400).
+
+### `RubyPathFrlgBoulderRocks.lua`
+
+Stress pass 18, lane `fieldmoves`: Mt. Ember's Ruby Path B2F, the only floor whose puzzle is built
+out of Kanto's own obstacle sprites. `OBJ_EVENT_GFX_PUSHABLE_BOULDER_FRLG` and
+`OBJ_EVENT_GFX_BREAKABLE_ROCK_FRLG` go down separate arms of every check that matters
+(`CheckObjectGraphicsInFrontOfPlayer` in `fldeff_strength.c` and `fldeff_rocksmash.c`,
+`IsObstacleGraphicsId` in `event_object_movement.c`, the boulder test in `field_player_avatar.c`),
+and no suite had ever pushed or smashed one: the earlier boulder suites all drive Johto's and
+Hoenn's objects. Four FRLG rocks seal the arrival pocket and three FRLG boulders stand between it
+and the B3F ladder, so the floor cannot be crossed without both moves.
+
+Five scenarios, one `cases.tsv` row each so that every part fits the runner's default frame budget;
+each row but the first loads this suite from a one-line file that sets `PW_RPB_PART`, the way
+`KantoLeagueRoomDoors` splits. `PW_RPB_ONLY=<name>` picks one by hand, `PW_RPB_ONLY=all` plays them
+all, and `PW_RPB_SEED=<n>` reseeds the mashes.
+**`RubyPathFrlgBoulderRocks`** is the refusal: with no badge, and then with all eight JOHTO badges
+and no Kanto one, A on the arrival rock only describes it, and the Marsh Badge alone smashes it,
+because `sFieldMoveBadges` in `src/field_move.c` reads the campaign's own bank and Mt. Ember is a
+Kanto mapsec. **`...Cross`** plays the floor out: both corridor rocks smashed, Strength refused at
+the boulder with the Rainbow Badge cleared and granted once it is held, two pushes east on the row
+boulder, one east on the middle one, one north on the top one, and the step onto the B3F ladder.
+**`...Persist`** smashes, pushes once, saves, soft resets and Continues (the rocks stay smashed out
+of `SaveBlock3.clearedObstacleBits`, the pushed boulder stays where it was pushed), then leaves and
+re-enters: the boulder is back on its template tile and the rocks are still gone.
+**`...Mash`** answers the smash prompt with A and then hammers every button but the reset chord
+through the animation and through a push. **`...Follower`** is the one that keeps a follower in
+front: Mew performs the Rock Smash, so `EventScript_FollowerSwap` walks the **player** one tile
+with `applymovement`, and the suite reads back where that leaves them.
+
+Traps this suite had to work around, all of them the harness and not the game. Strength makes a
+turning press dangerous: `F.face` holds a direction for four frames, which is a real step input, so
+facing a boulder you already face pushes it. The suite reads `ObjectEvent.facingDirection` and only
+turns when it has to, and it reaches Strength through the boulder's own prompt rather than setting
+`FLAG_SYS_USE_STRENGTH`. The follower displaces the player, so every approach is a BFS over the
+live map grid that re-plans after each move instead of a fixed step list, and there is no way to
+send the follower away (`B_FLAG_FOLLOWERS_DISABLED` is 0 and `followerSlot` 0 means the lead
+follows). The follower also trails the player onto the tile a pushed boulder just left, so "the
+obstacle is gone from here" ignores local ids 254 and 255. The mash owns the D-pad, and (1,7) is
+the B1F ladder, so the mash can walk itself off the floor; the floor is re-entered from a known
+tile afterwards and the obstacle bits prove the smash.
+
+Measured **refuse 10/10, cross 21/21, persist 22/22, mash 17/17, follower 10/10**, and **75/75**
+for the five played back to back, on `e2f34f707f155077c877334ff83b9121`; no defect found.

@@ -69,7 +69,7 @@ end
 
 local function pre(F, S, tag)
   state = { levels = {}, disobeyed = nil, bag = nil, bagCursor = nil, shot = 0,
-            entering = {}, held = true }
+            entering = {}, held = true, lines = {} }
   state.money = money(F, S)
   for i = 0, F.r8(S.gPartiesCount) - 1 do
     state.entering[i + 1] = F.r8(S.gParties + i * S.Pokemon.size + 0x54)
@@ -94,7 +94,17 @@ local function onTurn(F, S, tag, battles, f)
 
   -- The line the battle is printing right now, read once a frame: the disobedience check and the
   -- BAG attempt below both key on it.
+  -- The party slot the battle sent out first, read once the first battle has a live battler 0.
+  if battles == 1 and state.firstOut == nil
+     and F.r16(S.gBattleMons + S.BattlePokemon.maxHP) > 0 then
+    state.firstOut = F.r16(S.gBattlerPartyIndexes)
+    state.firstOutHp = F.r16(S.gBattleMons + S.BattlePokemon.hp)
+  end
   state.line = decode(F, S.gDisplayedStringBattle, 120)
+  if state.line ~= "" and state.line ~= state.lastLine then
+    state.lastLine = state.line
+    state.lines[#state.lines + 1] = state.line
+  end
 
   -- A disobedience line can only come from the player's own Pokemon, and in a facility battle
   -- there must never be one.
@@ -272,16 +282,207 @@ local function after(F, S, tag)
       state.bag or "nothing printed")
   end
   if state.records then readRecords(F, S, tag) end
+  if state.lose then
+    -- A facility loss is not a blackout: the battle prints the winner's words and ends, and the
+    -- lobby takes over. None of the whiteout lines (src/battle_message.c) may appear.
+    local n = #state.lines
+    F.L(string.format("  %s: the losing battle's last lines: %s", tag,
+      table.concat(state.lines, " // ", math.max(1, n - 5), n)))
+    local whiteout
+    for _, line in ipairs(state.lines) do
+      local low = line:lower()
+      if low:find("no more pok") or low:find("panicked") or low:find("to the winner")
+         or low:find("overwhelmed") or low:find("whited out") or low:find("blacked out") then
+        whiteout = line
+      end
+    end
+    F.check(tag .. ": the lost battle printed no whiteout line", whiteout == nil, whiteout or "")
+  end
+  if state.faintLead then
+    -- The challenge was entered with slot 0 at 0 HP. The Tower heals the party before every
+    -- battle (DoTowerBattle's HealPlayerParty, as in pokeemerald), so battle 1 opens with that
+    -- lead back at full HP: a fainted lead never reaches a Tower battle.
+    F.check(tag .. ": the Tower healed the fainted lead and sent it out first",
+      state.firstOut == 0 and (state.firstOutHp or 0) > 0
+        and state.firstOutHp == F.r16(S.gParties + S.Pokemon.maxHP),
+      string.format("slot=%s hp=%s", tostring(state.firstOut), tostring(state.firstOutHp)))
+  end
 end
+
+-- ------------------------------------------------------------ switching edges
+
+-- Lane item: switching and fainting inside facility battles. Each edge is set up on the first
+-- frame battle 1 has a live lead (setup, not under test: moves and bench HP written into the
+-- battle's own state), then played by real input.
+local MOVE_BATON_PASS, MOVE_U_TURN = 226, 369   -- include/constants/moves.h
+
+local function setMoves(F, S, b, move)
+  local a = S.gBattleMons + b * S.BattlePokemon.size
+  for i = 0, 3 do
+    F.w16(a + S.BattlePokemon.moves + 2 * i, move)
+    F.w8(a + S.BattlePokemon.pp + i, 20)
+  end
+end
+local function benchHp(F, S, slot, hp) F.w16(S.gParties + slot * S.Pokemon.size + S.Pokemon.hp, hp) end
+local function saw(pattern)
+  for _, line in ipairs(state.lines or {}) do if line:lower():find(pattern) then return true end end
+  return false
+end
+
+-- Every frame of every battle: no party member may stand in both slots of a double at once, and
+-- the party slots battler 0 has held are kept for the edges' checks.
+local function watchField(F, S)
+  local idx0 = F.r16(S.gBattlerPartyIndexes)
+  local a0 = S.gBattleMons
+  if F.r16(a0 + S.BattlePokemon.maxHP) > 0 then state.held0[idx0] = true end
+  if F.r8(S.gBattlersCount) == 4 then
+    local a2 = S.gBattleMons + 2 * S.BattlePokemon.size
+    local idx2 = F.r16(S.gBattlerPartyIndexes + 4)
+    if F.r16(a2 + S.BattlePokemon.maxHP) > 0 then state.held2[idx2] = true end
+    if idx0 == idx2 and F.r16(a0 + S.BattlePokemon.hp) > 0 and F.r16(a2 + S.BattlePokemon.hp) > 0
+       and not state.twice then
+      state.twice = string.format("slot %d in both battlers 0 and 2", idx0)
+      F.shot("field_twice")
+    end
+  end
+end
+
+local EDGES = {}
+
+-- Doubles, one live member left on the bench: the forced switch must refuse B, take that member
+-- under a mashed Send Out, and never put it in both slots.
+EDGES.lastOneMash = {
+  setup = function(F, S, c) benchHp(F, S, 3, 0) end,
+  partyMenu = function(F, S, tag, key, c)
+    if not state.bTried then
+      state.bTried = true
+      for _ = 1, 3 do F.press("B", 2); F.idle(20) end
+      state.bHeld = (F.cb2() == (S.CB2_UpdatePartyMenu & ~1))
+      return
+    end
+    local k = key()
+    if k == "A" and F.taskLive(S.Task_HandleSelectionMenuInput) then
+      -- The Send Out press, mashed: 40 presses three frames apart straddle the menu closing, the
+      -- switch-in and any second menu that opens.
+      state.mashes = (state.mashes or 0) + 1
+      for _ = 1, 40 do F.press("A", 1); F.idle(2) end
+    else
+      F.press(k, 2); F.idle(20)
+    end
+  end,
+  check = function(F, S, tag)
+    F.check(tag .. ": the forced switch refused B with one member left", state.bHeld == true,
+      "bTried=" .. tostring(state.bTried))
+    F.check(tag .. ": the Send Out press was mashed", (state.mashes or 0) >= 1, "mashes=" .. tostring(state.mashes))
+    F.check(tag .. ": the last live member came out", state.held0[2] or state.held2[2], "")
+    F.check(tag .. ": no Pokemon stood in both slots of the double", state.twice == nil, state.twice or "")
+  end,
+}
+
+-- U-turn with one fainted and one live member on the bench: the switch it opens must refuse the
+-- fainted one ("no energy left") and send out the live one. Both sides are held at full HP until
+-- the switch is done, then the round is lost as usual.
+EDGES.uturn = {
+  setup = function(F, S, c)
+    setMoves(F, S, 0, MOVE_U_TURN)
+    benchHp(F, S, 1, 0)
+    c.hold = true
+  end,
+  partyMenu = function(F, S, tag, key, c)
+    if not state.refused then
+      if F.taskLive(S.Task_ReturnToChooseMonAfterText) then
+        state.refused = decode(F, S.gStringVar4, 120)
+        F.shot(tag .. "_refused")
+        F.press("B", 2); F.idle(20)
+        return
+      end
+      -- Steer to the fainted slot 1 and press Send Out on it.
+      if F.taskLive(S.Task_HandleSelectionMenuInput) then
+        if F.r8(S.gPartyMenu + 9) == 1 then F.press("A", 2); F.idle(30) else F.press("B", 2); F.idle(20) end
+        return
+      end
+      state.menuTries = (state.menuTries or 0) + 1
+      if state.menuTries > 40 then state.refused = "never refused" return end
+      if F.r8(S.gPartyMenu + 9) == 1 then F.press("A", 2) else F.press("Down", 2) end
+      F.idle(20)
+      return
+    end
+    F.press(key(), 2); F.idle(20)
+  end,
+  turn = function(F, S, tag, c)
+    if c.hold and F.r16(S.gBattlerPartyIndexes) == 2 then
+      state.uturnDone = true
+      c.hold = nil
+    end
+  end,
+  check = function(F, S, tag)
+    F.check(tag .. ": the lead used U-turn", saw("u%-turn"), "")
+    F.check(tag .. ": U-turn's switch refused the fainted member",
+      state.refused ~= nil and state.refused:lower():find("energy") ~= nil, tostring(state.refused))
+    F.check(tag .. ": U-turn's switch sent out the live member, never the fainted one",
+      state.uturnDone == true and not state.held0[1], "held slot 1=" .. tostring(state.held0[1]))
+  end,
+}
+
+-- Baton Pass with every bench member fainted: it must fail and open no party menu. Both sides are
+-- held at full HP until it has failed, then the round is lost.
+EDGES.batonPass = {
+  setup = function(F, S, c)
+    setMoves(F, S, 0, MOVE_BATON_PASS)
+    benchHp(F, S, 1, 0); benchHp(F, S, 2, 0)
+    c.hold = true
+  end,
+  partyMenu = function(F, S, tag, key, c)
+    state.batonMenu = true
+    F.press(key(), 2); F.idle(20)
+  end,
+  turn = function(F, S, tag, c)
+    if c.hold and saw("baton.pass") and saw("but.it.failed") then
+      state.batonFailed = true
+      c.hold = nil
+    end
+  end,
+  check = function(F, S, tag)
+    F.check(tag .. ": the lead used Baton Pass", saw("baton.pass"), "")
+    F.check(tag .. ": Baton Pass with no live bench failed", state.batonFailed == true, "")
+    F.check(tag .. ": Baton Pass with no live bench opened no party menu", not state.batonMenu, "")
+  end,
+}
 
 -- ------------------------------------------------------------------- the cases
 
 local function case(name, fac, extra)
   local c = { name = name, fac = fac, mode = "full", pre = pre, onTurn = onTurn, after = after }
   for k, v in pairs(extra or {}) do c[k] = v end
+  local edge = c.edge and EDGES[c.edge]
+  if edge then
+    c.onTurn = function(F, S, tag, battles, f)
+      onTurn(F, S, tag, battles, f)
+      watchField(F, S)
+      if battles == 1 and not state.edgeSet and F.r16(S.gBattleMons + S.BattlePokemon.maxHP) > 0 then
+        state.edgeSet = true
+        edge.setup(F, S, c)
+      end
+      if edge.turn then edge.turn(F, S, tag, c) end
+    end
+    c.partyMenu = function(F, S, tag, key) edge.partyMenu(F, S, tag, key, c) end
+    c.after = function(F, S, tag)
+      -- Drop the hold however the edge left it, then the shared checks and the edge's.
+      c.hold = nil
+      after(F, S, tag)
+      edge.check(F, S, tag)
+    end
+  end
   local inner = c.pre
   c.pre = function(F, S, tag)
+    -- Setup, never the thing under test: money a whiteout fee could not clamp away.
+    if c.lose then
+      F.w32(F.sb1() + S.SaveBlock1.money, 123456 ~ F.r32(F.sb2() + S.SaveBlock2.encryptionKey))
+    end
     inner(F, S, tag)
+    state.lose = c.lose
+    state.faintLead = c.faintLead
+    state.held0, state.held2 = {}, {}
     state.mode = c.open and "open" or "lv50"
     state.wantBag = c.wantBag
     state.records = c.records
@@ -298,6 +499,19 @@ local ALL = {
   TowerDoubles = case("tower_doubles", "tower_doubles"),
   TowerOpenRest = case("tower_open_rest", "tower", { mode = "rest", open = true }),
   TowerLoss = case("tower_loss", "tower", { mode = "lose", lose = true }),
+  -- Losses in every other facility, a double battle among them, and one with a fainted lead.
+  TowerDoublesLoss = case("tower_doubles_loss", "tower_doubles", { mode = "lose", lose = true }),
+  TowerFaintedLeadLoss = case("tower_fainted_lead_loss", "tower", { mode = "lose", lose = true, faintLead = true }),
+  DomeLoss = case("dome_loss", "dome", { mode = "lose", lose = true }),
+  PalaceLoss = case("palace_loss", "palace", { mode = "lose", lose = true }),
+  ArenaLoss = case("arena_loss", "arena", { mode = "lose", lose = true }),
+  FactoryLoss = case("factory_loss", "factory", { mode = "lose", lose = true }),
+  FactoryDoublesLoss = case("factory_doubles_loss", "factory_doubles", { mode = "lose", lose = true }),
+  -- Switching and fainting edges inside facility battles.
+  TowerDoublesLastOneMash = case("tower_doubles_last_one_mash", "tower_doubles",
+    { mode = "lose", lose = true, edge = "lastOneMash" }),
+  TowerUturnFaintedSlot = case("tower_uturn_fainted_slot", "tower", { mode = "lose", lose = true, edge = "uturn" }),
+  TowerBatonPassNoBench = case("tower_baton_pass_no_bench", "tower", { mode = "lose", lose = true, edge = "batonPass" }),
   Dome = case("dome_round", "dome"),
   Palace = case("palace_round", "palace"),
   Arena = case("arena_round", "arena"),
@@ -316,7 +530,10 @@ local ALL = {
   FactoryRest = case("factory_rest", "factory", { mode = "rest" }),
   FactoryReset = case("factory_reset_on_swap", "factory", { mode = "reset" }),
 }
-local ORDER = { "TowerSingles", "TowerDoubles", "TowerOpenRest", "TowerLoss", "Dome", "Palace",
+local ORDER = { "TowerSingles", "TowerDoubles", "TowerOpenRest", "TowerLoss", "TowerDoublesLoss",
+                "TowerFaintedLeadLoss", "DomeLoss", "PalaceLoss", "ArenaLoss", "FactoryLoss",
+                "FactoryDoublesLoss", "TowerDoublesLastOneMash", "TowerUturnFaintedSlot",
+                "TowerBatonPassNoBench", "Dome", "Palace",
                 "Arena", "Factory", "DomeRest", "PalaceRest", "ArenaRest", "FactoryRest",
                 "DomeReset", "PalaceReset", "ArenaReset", "FactoryReset" }
 

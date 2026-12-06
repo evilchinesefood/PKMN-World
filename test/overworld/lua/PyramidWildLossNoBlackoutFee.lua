@@ -39,9 +39,13 @@
 --   * the campaign, the eight badges in their own bank, the empty other banks, the champion flag
 --     and HARD difficulty all survive the loss.
 --
--- PW_REGION picks the campaign: johto (default, the registered case), hoenn or kanto. The Kanto run
--- wedges in the driver, not the game: the suite leaves its third wild battle while the game still
--- waits at the action menu (see MANIFEST), so Kanto is not the default.
+--   * the lost battle printed none of the whiteout lines.
+--
+-- PW_REGION picks the campaign: johto (default, the registered case), hoenn or kanto.
+-- PyramidWildLossKanto.lua is the Kanto row: it sets PW_PYRAMID_WILD_REGION and runs this file.
+-- PyramidTrainerLossKanto.lua and PyramidTrainerLossJohto.lua lose to a floor TRAINER instead
+-- (PW_PYRAMID_LOSE_TO), the Kanto one with its first entrant fainted on the floor first
+-- (PW_PYRAMID_FAINT_LEAD), and assert the same loss path plus the live first send-out.
 --
 -- Run via: test/overworld/mgba-run.sh test/overworld/lua/PyramidWildLossNoBlackoutFee.lua <rom.gba>
 
@@ -50,9 +54,15 @@ package.path = here .. "?.lua;" .. package.path
 local S = require("symbols")
 local SUITE = os.getenv("PW_CASE_NAME") or "PyramidWildLossNoBlackoutFee"
 local F = require("lib").new(S, SUITE)
-PW_DEFAULT_REGION = "johto"
+PW_DEFAULT_REGION = PW_PYRAMID_WILD_REGION or "johto"
 local C = require("frontier_champion")
 local R = C.R
+-- PW_PYRAMID_LOSE_TO = "trainer" loses to a floor trainer instead and wins any wild battle on the
+-- way. PW_PYRAMID_FAINT_LEAD puts the first entrant at 0 HP once on the floor, as after a battle
+-- it fainted in and the others won: the Pyramid does not heal between battles.
+local LOSE_TO = PW_PYRAMID_LOSE_TO or "wild"
+local KIND = LOSE_TO == "trainer" and "trainer" or "wild"
+local FAINT_LEAD = PW_PYRAMID_FAINT_LEAD and true or false
 
 local HUB, FRONTIER = 100, 26
 local LOBBY, FLOOR = 25, 26
@@ -69,6 +79,11 @@ local STATUS = S.SaveBlock2.frontierChallengeStatus
 local CONTEXT_RUNNING = 0
 local MONEY_SET = 123456
 local BATTLE_TYPE_TRAINER = 1 << 3
+-- struct PartyMenu (include/party_menu.h): exitCallback, task, the menuType/layout byte, slotId,
+-- slotId2, then action at +11. PARTY_ACTION_SEND_OUT is the forced switch after a faint.
+local PARTY_MENU_ACTION, PARTY_ACTION_SEND_OUT = 11, 1
+-- gParties is [MAX_BATTLE_TRAINERS][PARTY_SIZE]; row 1 is the opponent's, the wild Pokemon's.
+local PARTY_SIZE = 6
 
 local function cb(addr) return F.cb2() == (addr & ~1) end
 local function inBattle() return cb(S.BattleMainCB2) end
@@ -210,6 +225,21 @@ F.run(function()
   F.check("the Pyramid's active streak flag is set for the Lv. 50 round",
     (F.r32(F.sb2() + WIN_STREAK_FLAGS) & STREAK_PYRAMID_50) ~= 0,
     string.format("winStreakActiveFlags=%08X", F.r32(F.sb2() + WIN_STREAK_FLAGS)))
+  if FAINT_LEAD then
+    -- Setup, not under test: the challenge party's first entrant at 0 HP.
+    F.w16(S.gParties + S.Pokemon.hp, 0)
+    F.L("  the first entrant now has 0 HP")
+  end
+  -- The party slot the first battle sends out, and its HP then.
+  local firstOut, firstOutHp
+  local function noteLead()
+    if firstOut == nil and F.r16(S.gBattleMons + S.BattlePokemon.maxHP) > 0 then
+      firstOut = F.r16(S.gBattlerPartyIndexes)
+      firstOutHp = F.r16(S.gBattleMons + S.BattlePokemon.hp)
+    end
+  end
+  -- Every line the lost battle printed, for the whiteout-text check.
+  local lines, lastLine = {}, nil
 
   -- Walk to a tile beside a non-trainer object and bump it. A trainer that spots the player is
   -- fought and WON, because only a wild loss reaches the script line under test.
@@ -220,7 +250,7 @@ F.run(function()
   local function nonTrainerSpots()
     local spots = {}
     for _, o in ipairs(P.objects()) do
-      if not o.hidden and not P.isTrainer(o.localId) then spots[#spots + 1] = o end
+      if not o.hidden and P.isTrainer(o.localId) == (KIND == "trainer") then spots[#spots + 1] = o end
     end
     return spots
   end
@@ -236,8 +266,9 @@ F.run(function()
   -- suite read outcome=1 -- a WIN -- on ten consecutive wild battles in a row, even with the move
   -- cursor cycling the whole 2x2 grid. Writing hp and maxHP both makes a win arithmetically
   -- impossible, so the battle can only end the way the thing under test needs it to end. It touches
-  -- gBattleMons, which is torn down with the battle, so nothing persists into the party or the save:
-  -- the post-loss checks read the party and the save, and they are what the suite is actually about.
+  -- gBattleMons and the wild Pokemon's own slot in the opponent's party, both torn down with the
+  -- battle, so nothing persists into the player's party or the save: the post-loss checks read the
+  -- party and the save, and they are what the suite is actually about.
   local FOE_HP = 9999
   -- ★ 12000 frames, not 60000. A battle that has not resolved in 12000 frames is not going to,
   -- and the long cap turned one stuck battle into the whole suite's budget: a Kanto champion got
@@ -248,10 +279,13 @@ F.run(function()
   local function loseWildBattle(n)
     local oc = nil
     local stuck = true
-    local partyFrames = 0
+    local moveTries = 0
     for f = 1, BATTLE_FRAMES do
       if f % 20 == 0 and F.reportCrash(string.format("lose%d_%d", n, f)) then stuck = false; break end
       if inBattle() then
+        noteLead()
+        local line = C.decode(F, S.gDisplayedStringBattle, 120)
+        if line ~= "" and line ~= lastLine then lastLine = line; lines[#lines + 1] = line end
         if not foeLevel then
           local e = F.r8(S.gBattleMons + S.BattlePokemon.size + S.BattlePokemon.level)
           if e > 0 then foeLevel = e end
@@ -271,6 +305,15 @@ F.run(function()
             if F.r16(a + S.BattlePokemon.hp) ~= FOE_HP then F.w16(a + S.BattlePokemon.hp, FOE_HP) end
           end
         end
+        -- ★ Pin the foe's PARTY mon as well. The health bar takes its max from the party mon
+        -- (BtlController_HandleHealthBarUpdate) and drains max/24 HP a frame (B_FAST_HP_DRAIN),
+        -- so a battler on 9999 HP over a party max of 94 crawled 9999 -> 94 three HP a frame:
+        -- some 3,300 frames for every hit the foe took, and a three-faint loss outran the cap.
+        local foeMon = S.gParties + (PARTY_SIZE + F.r16(S.gBattlerPartyIndexes + 2)) * S.Pokemon.size
+        if F.r16(foeMon + S.Pokemon.maxHP) > 0 then
+          if F.r16(foeMon + S.Pokemon.maxHP) ~= FOE_HP then F.w16(foeMon + S.Pokemon.maxHP, FOE_HP) end
+          if F.r16(foeMon + S.Pokemon.hp) ~= FOE_HP then F.w16(foeMon + S.Pokemon.hp, FOE_HP) end
+        end
         for b = 0, 2, 2 do
           local a = S.gBattleMons + b * S.BattlePokemon.size
           if F.r16(a + S.BattlePokemon.hp) > 1 then F.w16(a + S.BattlePokemon.hp, 1) end
@@ -289,7 +332,13 @@ F.run(function()
           F.press("A", 2)
         else
           if (F.r32(S.gBattlerControllerFuncs) & ~1) == (S.HandleInputChooseMove & ~1) then
-            local slot = (f // 20) % 4
+            -- ★ The next slot per ATTEMPT, not per frame. Under Encore (B_ENCORE_TARGET Gen 5+)
+            -- the move menu refuses every other move with BattleScript_EncoredMove and reopens
+            -- 40 loop ticks later, so a slot taken from the frame count stepped by two and never
+            -- reached the encored one: a Kanto champion's Blastoise, encored into Ice Beam by a
+            -- Plusle, offered Surf and its other even slot for the rest of the 12000 frames.
+            moveTries = moveTries + 1
+            local slot = moveTries % 4
             F.press("Up", 2); F.idle(4); F.press("Left", 2); F.idle(4)
             if slot % 2 == 1 then F.press("Right", 2); F.idle(4) end
             if slot >= 2 then F.press("Down", 2); F.idle(4) end
@@ -297,25 +346,29 @@ F.run(function()
           F.press("A", 2)
         end
       elseif inPartyMenu() then
-        -- ★ Back out of a party menu that cannot resolve. `F.forcedSwitchKeys()` walks the party
-        -- for the first live non-egg Pokemon, which is right for a FORCED switch but wrong for
-        -- the POKEMON menu opened off the action menu: there the first live Pokemon is often the
-        -- one already on the field, the game answers "<mon> is already in battle!", and the
-        -- helper picks it again forever. A Kanto champion sat in that loop at (27,19) for all 600
-        -- hunt steps with two of three fainted and the third active. After 600 frames in the
-        -- menu, press B and go back to fighting.
-        partyFrames = partyFrames + 1
-        if partyFrames > 600 then
-          if f % 20 == 0 then F.press("B", 2) else F.idle(1) end
-        elseif f % 20 == 0 then F.press(switchKey(), 2) else F.idle(1) end
+        -- ★ Drive only a FORCED switch (gPartyMenu.action == PARTY_ACTION_SEND_OUT, the menu each
+        -- faint opens). `F.forcedSwitchKeys()` walks the party for the first live non-egg
+        -- Pokemon, which is wrong for the POKEMON menu opened off the action menu: there the
+        -- first live Pokemon can be the one already on the field, the game answers "<mon> is
+        -- already in battle!", and the helper picks it again forever. Any other party menu was
+        -- opened by a stray press, and B closes it.
+        if f % 20 ~= 0 then F.idle(1)
+        elseif F.r8(S.gPartyMenu + PARTY_MENU_ACTION) == PARTY_ACTION_SEND_OUT then F.press(switchKey(), 2)
+        else F.press("B", 2) end
       else
-        -- One last read: gBattleOutcome survives the battle's teardown, and sampling only while
-        -- inBattle() can miss an outcome set on the frame the screen changes hands -- which is
-        -- what "outcome=nil" in the hunt log means.
+        -- gBattleOutcome survives the battle's teardown, and sampling only while inBattle() can
+        -- miss an outcome set on the frame the screen changes hands.
         local seen = F.r8(S.gBattleOutcome)
         if oc == nil and seen ~= 0 then oc = seen end
-        stuck = false
-        break
+        -- ★ Neither the battle nor the party menu owns the screen, and that is NOT the end of
+        -- the battle until the field is back. Every forced switch returns through
+        -- CB2_SetUpReshowBattleScreenAfterMenu, and leaving on that callback handed a live
+        -- battle to the hunt below, whose field steps and A presses then drove the action menu:
+        -- RUN (outcome=4), or POKEMON, where a Kanto champion parked on "Venusaur is already in
+        -- battle!" with two of three fainted, every later field step a cursor move in the party
+        -- menu. Only CB2_Overworld ends the loop; B in the meantime is harmless.
+        if F.ow() then stuck = false; break end
+        if f % 20 == 0 then F.press("B", 2) else F.idle(1) end
       end
     end
     if stuck then
@@ -341,25 +394,28 @@ F.run(function()
     steps = s
     if inBattle() then
       local flags = F.r32(S.gBattleTypeFlags)
-      if (flags & BATTLE_TYPE_TRAINER) == 0 then
+      if ((flags & BATTLE_TYPE_TRAINER) ~= 0) == (KIND == "trainer") then
         wildSeen = true
         wildBattles = wildBattles + 1
-        F.L(string.format("  a WILD Pyramid battle started at step %d, typeFlags=%08X", s, flags))
-        F.shot("wild_battle_" .. wildBattles)
+        F.L(string.format("  a %s Pyramid battle started at step %d, typeFlags=%08X", KIND:upper(), s, flags))
+        F.shot(KIND .. "_battle_" .. wildBattles)
+        lines, lastLine = {}, nil
         outcome = loseWildBattle(wildBattles)
         if outcome == 2 then break end
         -- A win here is the steering losing the race described above, not a finding. Winning a
-        -- wild battle leaves the player on the same floor with the challenge still live, so the
-        -- hunt simply carries on and loses the next one.
-        F.L(string.format("  the wild battle at step %d ended outcome=%s, not a loss; hunting another",
-          s, tostring(outcome)))
-        C.awaitControl(F, S, "after_wild_" .. wildBattles, 4000)
+        -- battle leaves the player on the same floor with the challenge still live, so the hunt
+        -- simply carries on and loses the next one.
+        F.L(string.format("  the %s battle at step %d ended outcome=%s, not a loss; hunting another",
+          KIND, s, tostring(outcome)))
+        C.awaitControl(F, S, "after_" .. KIND .. "_" .. wildBattles, 4000)
       else
-      -- A trainer battle: win it with the ordinary steering and keep looking for a wild one.
+      -- The other kind of battle: win it with the ordinary steering and keep looking.
       trainerBattles = trainerBattles + 1
-      F.L(string.format("  a trainer battle started at step %d (typeFlags=%08X); winning it", s, flags))
+      F.L(string.format("  a %s battle started at step %d (typeFlags=%08X); winning it",
+        KIND == "trainer" and "wild" or "trainer", s, flags))
       for f = 1, 30000 do
         if not inBattle() then break end
+        noteLead()
         for b = 1, 3, 2 do
           local a = S.gBattleMons + b * S.BattlePokemon.size
           if F.r16(a + S.BattlePokemon.hp) > 1 then F.w16(a + S.BattlePokemon.hp, 1) end
@@ -451,14 +507,29 @@ F.run(function()
     end
     ::nextStep::
   end
-  F.L(string.format("  %d steps, %d bumps, %d trainer battles won, %d wild battles fought",
-    steps, bumps, trainerBattles, wildBattles))
-  if not F.check("a wild Pyramid battle started on the floor", wildSeen, where()) then
-    F.shot("no_wild_battle"); F.finish(); return
+  F.L(string.format("  %d steps, %d bumps, %d other battles won, %d %s battles fought",
+    steps, bumps, trainerBattles, wildBattles, KIND))
+  if not F.check("a " .. KIND .. " Pyramid battle started on the floor", wildSeen, where()) then
+    F.shot("no_" .. KIND .. "_battle"); F.finish(); return
   end
-  F.check("the wild Pyramid battle was lost for real", outcome == 2,
-    string.format("outcome=%s after %d wild battles", tostring(outcome), wildBattles))
-  F.L("  the floor's wild Pokemon was level " .. tostring(foeLevel))
+  F.check("the " .. KIND .. " Pyramid battle was lost for real", outcome == 2,
+    string.format("outcome=%s after %d %s battles", tostring(outcome), wildBattles, KIND))
+  F.L("  the floor's " .. (KIND == "wild" and "wild Pokemon" or "trainer's lead") .. " was level " .. tostring(foeLevel))
+  -- A facility loss is not a blackout: none of the whiteout lines (src/battle_message.c) may print.
+  F.L("  the losing battle's last lines: " .. table.concat(lines, " // ", math.max(1, #lines - 5), #lines))
+  local whiteout
+  for _, line in ipairs(lines) do
+    local low = line:lower()
+    if low:find("no more pok") or low:find("panicked") or low:find("to the winner")
+       or low:find("overwhelmed") then whiteout = line end
+  end
+  F.check("the lost battle printed no whiteout line", whiteout == nil, whiteout or "")
+  if FAINT_LEAD then
+    -- SetBattlePartyIds sends out the first IsValidForBattle member, never a fainted one.
+    F.check("the first battle sent out a live entrant, not the fainted lead",
+      firstOut ~= nil and firstOut ~= 0 and (firstOutHp or 0) > 0,
+      string.format("slot=%s hp=%s", tostring(firstOut), tostring(firstOutHp)))
+  end
 
   -- The lobby's own loss script: read its words out of gStringVar4 before pressing anything, as
   -- PyramidQuitWithoutSavingPenalty has to, because the pages are what the player reads.
@@ -475,13 +546,13 @@ F.run(function()
     if i % 30 == 0 then F.press("B", 2) else F.idle(1) end
   end
   C.awaitControl(F, S, "lobby", 6000)
-  F.shot("lobby_after_wild_loss")
+  F.shot("lobby_after_" .. KIND .. "_loss")
   F.L("  the lobby said: " .. table.concat(pages, " // "):sub(1, 700))
 
   local money1 = money()
   F.check("the loss put the player back in the Battle Pyramid lobby",
     inLobby and F.grp() == FRONTIER and F.mapn() == LOBBY, where())
-  F.check("a Pyramid loss to a wild Pokemon moved no money", money1 == money0,
+  F.check("a Pyramid loss to a " .. (KIND == "wild" and "wild Pokemon" or "trainer") .. " moved no money", money1 == money0,
     string.format("%d -> %d", money0, money1))
   F.check("the lobby handed the Pyramid bag back in words",
     table.concat(pages, " "):lower():find("bag") ~= nil, table.concat(pages, " // "):sub(1, 300))

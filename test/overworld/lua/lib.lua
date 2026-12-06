@@ -184,18 +184,35 @@ function M.new(S, name, opts)
   -- slots 0 and 1 are on the field in a double, 0 in a single), then A for Send Out / Summary /
   -- Cancel and A for Send Out. A box open on any other slot takes Down for its own cursor, so B
   -- closes it first; B on the list itself would cancel a voluntary switch.
+  -- The game can refuse a live member: when both Pokemon of a double faint together, the second
+  -- menu refuses the one the first menu already chose ("already been selected", TrySwitchInPokemon).
+  -- The refusal runs Task_ReturnToChooseMonAfterText; that member is skipped for the rest of this
+  -- menu, and the next live one is steered to. A gap of over 300 frames between calls starts a
+  -- new menu, so the skip list never outlives the menu that refused.
   self.forcedSwitchKeys = function()
-    local pending = false
+    local pending, sent, refused, lastCall = false, nil, {}, nil
     return function()
+      local now = emu.framecount()
+      if lastCall == nil or now < lastCall or now - lastCall > 300 then refused, sent = {}, nil end
+      lastCall = now
+      if self.taskLive(S.Task_ReturnToChooseMonAfterText) then
+        if sent ~= nil then refused[sent] = true; sent = nil end
+        pending = false
+        return "B"
+      end
       if pending then pending = false; return "A" end
       local target
-      for t = (r8(S.gBattlersCount) > 2) and 2 or 1, r8(S.gPartiesCount) - 1 do
-        local a = S.gParties + t * S.Pokemon.size
-        -- BoxPokemon flags byte: bit 1 hasSpecies, bit 2 isEgg.
-        if (r8(a + 19) & 6) == 2 and r16(a + S.Pokemon.hp) > 0 then target = t; break end
+      for pass = 1, 2 do
+        for t = (r8(S.gBattlersCount) > 2) and 2 or 1, r8(S.gPartiesCount) - 1 do
+          local a = S.gParties + t * S.Pokemon.size
+          -- BoxPokemon flags byte: bit 1 hasSpecies, bit 2 isEgg.
+          if (r8(a + 19) & 6) == 2 and r16(a + S.Pokemon.hp) > 0 and not refused[t] then target = t; break end
+        end
+        if target ~= nil or next(refused) == nil then break end
+        refused = {}
       end
       if target == nil then return "B" end
-      if rs8(S.gPartyMenu + 9) == target then pending = true; return "A" end
+      if rs8(S.gPartyMenu + 9) == target then sent, pending = target, true; return "A" end
       return self.taskLive(S.Task_HandleSelectionMenuInput) and "B" or "Down"
     end
   end

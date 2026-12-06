@@ -647,3 +647,9 @@ JohtoHeadbuttNoTable	lua/JohtoHeadbuttNoTable.lua	fresh	0	required
 TentContestMidSaves	lua/TentContestMidSaves.lua	fresh	0	required
 HubDeskMidSaves	lua/HubDeskMidSaves.lua	fresh	0	required
 RideArrivalSaves	lua/RideArrivalSaves.lua	fresh	0	required
+PyramidWildLossKanto	lua/PyramidWildLossKanto.lua	fresh	0	required
+ChampionFacilityLosses	lua/ChampionFacilityLosses.lua	fresh	0	required
+ChampionFacilityLossesJohto	lua/ChampionFacilityLossesJohto.lua	fresh	0	required
+ChampionFacilitySwitchEdges	lua/ChampionFacilitySwitchEdges.lua	fresh	0	required
+PyramidTrainerLossKanto	lua/PyramidTrainerLossKanto.lua	fresh	0	required
+PyramidTrainerLossJohto	lua/PyramidTrainerLossJohto.lua	fresh	0	required

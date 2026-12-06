@@ -358,6 +358,13 @@ is clean; keep it that way.
 | [`PyramidFloorTrainerFlags.lua`](#pyramidfloortrainerflagslua) | fresh new game | One Battle Pyramid floor walked from trainer to trainer as a champion: a trainer whose own battled-bit is clear must battle when talked to, so two different trainers are beaten on one floor. |
 | [`PyramidSevenFloorClimb.lua`](#pyramidsevenfloorclimblua) | fresh new game | A whole Lv. 50 Battle Pyramid round climbed floor by floor to the summit as a champion: the stairs on all seven floors, the battles the floors start, an item ball picked up, the Pyramid bag opened on a middle floor, and the Pyramid King fought at streak 21 for the Brave Symbol. |
 | [`PyramidQuitWithoutSavingPenalty.lua`](#pyramidquitwithoutsavingpenaltylua) | fresh new game | The four-button reset held mid-challenge on a Battle Pyramid floor with a floor's streak already earned: Continue lands in the lobby, which disqualifies the run, hands the held BAG back and clears the streak and its active flag, leaving the champion's own state alone. |
+| [`PyramidWildLossNoBlackoutFee.lua`](#pyramidwildlossnoblackoutfeelua) | fresh new game | A Battle Pyramid challenge lost to a wild Pokemon as a Johto champion: no blackout fee, the loss ends in the Pyramid lobby, the bag is handed back, the party is restored and healed, and no streak or Battle Point moves. |
+| [`PyramidWildLossKanto.lua`](#pyramidwildlossnoblackoutfeelua) | fresh new game | The same Battle Pyramid wild loss as a Kanto champion. |
+| [`PyramidTrainerLossKanto.lua`](#pyramidwildlossnoblackoutfeelua) | fresh new game | The Battle Pyramid loss to a floor trainer as a Kanto champion whose first entrant fainted on the floor first: no fee, no whiteout line, a live first send-out. |
+| [`PyramidTrainerLossJohto.lua`](#pyramidwildlossnoblackoutfeelua) | fresh new game | The Battle Pyramid loss to a floor trainer as a Johto champion. |
+| [`ChampionFacilityLosses.lua`](#championfacilitylosseslua) | fresh new game | A challenge lost as a Kanto champion in the Tower (doubles, fainted lead), Dome, Palace, Arena and Factory (singles, doubles): no money, no whiteout line, party and follower back, no Battle Points, the streak right. |
+| [`ChampionFacilityLossesJohto.lua`](#championfacilitylosseslua) | fresh new game | The same seven facility losses as a Johto champion. |
+| [`ChampionFacilitySwitchEdges.lua`](#championfacilitylosseslua) | fresh new game | Switching edges in Tower battles: a mashed last replacement in a double, U-turn onto a fainted bench member, Baton Pass with no live bench. |
 | [`PikeChampionLoss.lua`](#pikechampionlosslua) | fresh new game | A Battle Pike challenge lost for real as a champion: the three entrants faint to real attacks in a room, the loss ends in the Pike lobby and not at a Pokemon Center, it moves no money, leaves no streak, pays no Battle Points, and the campaign, badges, champion flag and HARD difficulty survive it. |
 | [`PikeChampionQueen.lua`](#pikechampionqueenlua) | fresh new game | The Battle Pike Queen fought as a champion: a seeded Lv. 50 streak of 14 puts Lucy in the seventh room of a real challenge, and her silver symbol, the eleven-point award and the champion's own state are read afterwards. |
 | [`SafariJohtoLastBallPrompt.lua`](#safarijohtolastballpromptlua) | fresh new game | The Johto Safari Zone's out-of-balls prompt, which pass 17 never played: the last ball thrown in a real wild battle in Low Mid's grass, the prompt that follows, paying 500 to continue on Johto's own 500-step clock, declining, and the walk back out to the gate. |
@@ -10671,20 +10678,39 @@ under `HandleInputChooseMove`. It also reads `gBattleOutcome` once more on the f
 hands the screen back, because sampling only while `inBattle()` can miss the outcome entirely --
 that is what `outcome=nil` in the hunt log meant.
 
-**Regions played: Johto (the registered case, 46/46) and Hoenn (`--case-name PyramidWildLossHoenn
---env PW_REGION=hoenn`, 46/46).** Lane frontier5 also asked for a **Kanto** champion and it does
-not land: 38/46, reproducibly, and the eight failures are all one wedge rather than a finding. The
-Kanto run reaches the floor, wins its trainer battle and fights three wild battles (steps 21, 22,
-33), then the player stops moving at `26/26 (27,19)` and stays there for all 600 hunt steps. The
-pin survives every lever tried on it -- ignoring the item-ball spots, bypassing `P.firstStep`'s
-route to the exit, stepping raw directions, and backing out of the party menu -- so it is not the
-bump loop and not the router. The readable clue is the text the lobby check scrapes:
-`Venusaur is already in battle!`, with two of the three entrants fainted and the third active and
-unfainted, which says the run is parked in a battle-adjacent state the overworld will not accept
-steps in. **The product behaviour this suite exists to prove is region-independent** -- the
-blackout-fee charge is in the Pyramid's own loss path, not in anything a champion's region
-touches -- and it is proven twice, so the Kanto gap is a harness limitation, not an untested
-behaviour. Anyone picking it up should start from that string and from `(27,19)`.
+**Regions played: Johto (the registered case), Kanto (`PyramidWildLossKanto`, its own row) and
+Hoenn (`--case-name PyramidWildLossHoenn --env PW_REGION=hoenn`), 46/46 each.** Pass 18 left the
+Kanto run parked at 38/46 on `Venusaur is already in battle!` at `26/26 (27,19)`. Stress pass 19
+(lane `pyramidkanto`) saved that state and played it on by hand: it is the voluntary POKEMON menu
+(`CB2_UpdatePartyMenu`, `gPartyMenu.action == PARTY_ACTION_CHOOSE_MON`) with the active Venusaur
+under the cursor, and two B presses return to the battle's action menu
+(`HandleInputChooseAction`), where the fight goes on. A player is never stuck there; the driver was.
+Three driver faults, all fixed in this file:
+
+- **★ It left the battle on the forced switch's way back.** The loss loop ended on the first frame
+  neither `BattleMainCB2` nor the party menu owned the screen, and every forced switch returns
+  through `CB2_SetUpReshowBattleScreenAfterMenu`. The hunt then took a live battle for the field:
+  its steps moved the action-menu cursor and its A presses picked RUN (the `outcome=4` above) or
+  POKEMON, then Venusaur, then SHIFT, and the hunt never presses B. Only `CB2_Overworld` ends the
+  loop now. Pass 18's "three wild battles" at steps 21, 22 and 33 were two: 21 and 22 are one battle counted
+  twice.
+- **★ The pin made every hit cost about 3,300 frames.** The health bar takes its max from the
+  party mon (`BtlController_HandleHealthBarUpdate`) and drains max/24 a frame
+  (`B_FAST_HP_DRAIN`), so a battler held at 9999 over a party max of 94 crawled from 9999 to 94
+  three HP a frame. The wild Pokemon's own party slot is pinned to 9999 too; a turn is now about
+  500 frames, and the Kanto case ran in 12 s instead of 48 on the same loaded machine.
+- **★ The move slot came from the frame count.** Under Encore (`B_ENCORE_TARGET` is Gen 5+) the
+  move menu refuses every other move with `BattleScript_EncoredMove` ("Blastoise can only use Ice
+  Beam!") and reopens a fixed number of loop ticks later, so `(f // 20) % 4` stepped by two and
+  never reached the encored slot. The slot now advances once per attempt.
+
+The party-menu branch also drives only a forced switch (`PARTY_ACTION_SEND_OUT`) and presses B in
+any other party menu, instead of a 600-frame timer that a second forced switch could exhaust.
+**Discrimination:** the Kanto row read 38/46 on the old driver and reads 46/46 now, on the same ROM
+(md5 `a60810c0d7ed75557fe98b88a20e62e5`); Johto and Hoenn stay 46/46 and each case loses its first
+wild battle without a retry. With #1125's line reverted (`jumpifnotbattletype BATTLE_TYPE_TRAINER,
+BattleScript_LocalBattleLostPrintWhiteOut`, md5 `5cfc9654a090cf7940e45488912648ea`) the Kanto row
+reads 45/46: `123456 -> 117456`, the 6000 blackout fee.
 
 **Oracle:** the loss moves no money, it ends in the Battle Pyramid lobby and not at a Pokemon
 Center, the lobby hands the bag back in words, no Battle Point is paid, the challenge status is
@@ -10715,6 +10741,21 @@ untouched, because it already ran in the global context. **Discrimination:** **3
 fix (md5 `4da137534f3ffe3d6493dd44963b721f`), **46/46** after (md5
 `f546f743f4b8cf2516dd61474dbdcd43`), and **38/46** on the frozen pass 17 ROM, so the crash predates
 pass 18. A trainer loss in the Pyramid takes the same `B_OUTCOME_LOST` branch.
+
+**Trainer losses and a fainted lead (stress pass 19, lane `pyramidkanto`).** Two knobs, set by
+wrapper rows: `PW_PYRAMID_LOSE_TO = "trainer"` hunts a floor trainer (`frontier.trainerIds` not
+0xFFFF) and loses to it, winning any wild battle on the way; `PW_PYRAMID_FAINT_LEAD` puts the first
+entrant at 0 HP once on the floor, the state after a battle it fainted in and the others won (the
+Pyramid never heals between battles). `PyramidTrainerLossKanto` uses both, `PyramidTrainerLossJohto`
+only the first. Every row now also reads each line the lost battle prints and fails on any
+whiteout line ("You have no more Pokemon that can fight!", "You gave ... to the winner",
+"You were overwhelmed by your defeat!"), and the fainted-lead row asserts the battle sent out a
+live entrant (`SetBattlePartyIds` takes the first `IsValidForBattle` member). Kanto 48/48, Johto
+47/47, and the two wild rows 47/47, on md5 `67c84a97908d0e2c7c3644ade20dbbf4` (built at
+`3386aca818`). **Discrimination:**
+with `BattleScript_LocalBattleLost`'s two facility jumps deleted (`jumpifbattletype
+BATTLE_TYPE_DOME` and `BATTLE_TYPE_FRONTIER`, md5 `9df53a02238e8ca36ccf6463fe4e8884`) both trainer
+rows fail on `123456 -> 117456` and "You were overwhelmed by your defeat!".
 
 ### `ChampionMidChallengePause.lua`
 
@@ -11276,3 +11317,59 @@ money.
 Measured **319/319** in about 103,000 frames; no defect found. Built without `SetCurrentRegion`'s
 `gSaveBlock2Ptr->currentRegion = region` it scores **318/319**: the S.S. Aqua's arrival save reads
 Kanto. `--env PW_RAS_ONLY=<text>` runs matching cases, `PW_RAS_SEED=<n>` reseeds the mashing.
+
+### `ChampionFacilityLosses.lua`
+
+Stress pass 19, lane `pyramidkanto`. Rows: `ChampionFacilityLosses` (Kanto),
+`ChampionFacilityLossesJohto` and `ChampionFacilitySwitchEdges`, all on the shared
+`champion_facility.lua` / `frontier_facility.lua` driver as a League champion on HARD.
+
+**Losses.** Before this, only a singles Tower round (`KantoChampionTowerModes`' `TowerLoss`) and
+the Pike were ever lost as a champion. These rows lose a Tower doubles round, a Tower round entered
+with a fainted lead, and a Dome, Palace, Arena, Factory and Factory doubles round. Each must move no
+money (the wallet is set to 123,456 first, clear of the 6,000 fee), print no whiteout line (every
+battle line is read), come back to the lobby with control, the party byte-identical, the follower
+walking, the frontier status cleared, no Battle Point, and the streak holding only what the run won,
+with the campaign, badges and HARD difficulty intact. Kanto 157/157 and Johto 157/157 on md5
+`67c84a97908d0e2c7c3644ade20dbbf4` (built at `3386aca818`).
+
+- **The Dome counts titles, not battles.** The streak check in `frontier_facility.lua`'s lose branch
+  expected the battles won; a Dome loss in round two read `streak=0 wins=1`, which is right:
+  `IncrementDomeStreaks` runs once per tournament won (`streakAfter = 1`). A lost tournament now
+  expects the streak where it started.
+- **The fainted lead is healed before battle 1.** `DoTowerBattle` runs `HealPlayerParty` before
+  every Tower battle, exactly as pokeemerald does, so a fainted lead never reaches a Tower battle.
+  The case asserts the lead is sent out healed; the fainted lead inside a battle is
+  `PyramidTrainerLossKanto`'s. The 0 HP is written after the entry snapshot, so the lost
+  challenge's `LoadPlayerParty` and `HealPlayerParty` must hand back the snapshot byte for byte.
+- **★ The doubles losses wedged lib.lua's `forcedSwitchKeys`.** When both Pokemon of a double faint
+  together, the second menu refuses the member the first menu already chose
+  (`TrySwitchInPokemon`, "Venusaur has already been selected...", the same check as
+  pokeemerald's), and the helper, which always steered to the first live member, chose it again:
+  traced from frame 3,117 to 10,817 with the text unchanged, until the run was killed. The helper
+  now marks a member refused when `Task_ReturnToChooseMonAfterText` runs after its Send Out, steers
+  to the next live one, and forgets refusals after a 300-frame gap between calls (a new menu).
+  `DoubleBattleStress` 331/331, `PikeChampionLoss` (Kanto and Johto) 43/43 and both Pyramid wild
+  rows still pass on it.
+
+**Switching edges** (`ChampionFacilitySwitchEdges`), each set up on battle 1's first live frame by
+writing moves and bench HP into the battle's own state, then played by real input, then lost:
+
+- `TowerDoublesLastOneMash`: one live member left on a double's bench. The forced switch refuses B
+  three times, takes that member under a mashed Send Out (40 presses three frames apart), and no
+  Pokemon ever stands in both slots (checked every battle frame).
+- `TowerUturnFaintedSlot`: U-turn with one fainted and one live member on the bench. The switch
+  answers "Blastoise has no energy left to battle!" for the fainted one and sends out the live one.
+- `TowerBatonPassNoBench`: Baton Pass with every bench member fainted prints "But it failed!" and
+  opens no party menu.
+
+The U-turn and Baton Pass cases hold both sides at full HP (`c.hold`, read by `steerBattle` like
+`judge` but without making the run an Arena run) until the edge has played. 88/88 on md5
+`67c84a97908d0e2c7c3644ade20dbbf4`.
+
+**Discrimination**, one mutation ROM (md5 `9df53a02238e8ca36ccf6463fe4e8884`): the two facility
+jumps at the top of `BattleScript_LocalBattleLost` deleted, and `TrySwitchInPokemon`'s 0-HP refusal
+deleted. Kanto and Johto losses 143/157 each: every case fails on `123456 -> 117456` and "You were overwhelmed by
+your defeat!", the Dome included. Switching edges 77/88: the U-turn case finds no refusal and never
+finishes its switch, and the other two fail on the fee. No game bug was found in these rows.
+

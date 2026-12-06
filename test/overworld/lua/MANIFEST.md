@@ -10864,3 +10864,27 @@ answer, picker choice, Hub Pass use, gate menu and step is real input. **36/36**
 A60810C0). **Discrimination:** a build whose `DeleteFirstMoveAndGiveMoveToMon` does not shift the PP Ups
 scores 35/36. An Egg offered with a full party is not replayed here (`DayCareRegionsStress` plays it in all
 three two-slot Day Cares). `PW_DCX_ONLY=<hub|two>` runs one scenario.
+
+### `CyclingRoadNoBikeWalker.lua`
+
+A player with no bike can land on Kanto's Cycling Road side with the Sky Charm. The first tile inside
+Route 18's gate from that side ran `EventScript_SetEnteringCyclingRoad`, so stepping straight back out
+made Route 18's warp script force an Acro Bike the Bag did not hold: no item could get the player off,
+the Sky Charm refused to take off, and the gate's guard stopped the "pedestrian" who was riding. With
+Kanto's third badge and the Sky Charm, the suite takes off east of the gate, lands at (38,9), walks in
+by the west door, takes one step and walks back out. It does the same at Route 16's north gate (land at
+(18,13)), then repeats Route 18 carrying a Mach Bike. Each part starts from a clean road, on foot.
+**Oracle:** the walker stays on foot with `VAR_MAP_SCENE_ROUTE16` 0 and `FLAG_SYS_ON_CYCLING_ROAD`
+clear and can take off again at both gates; the bike owner is put on the Mach Bike with the road armed,
+as FRLG puts every bike owner on the road. **Discrimination:** unfixed 27/33 (at both gates: avatar
+0x24 with no bike in the Bag, road armed, Sky Charm refused), fixed 33/33.
+
+### `CyclingRoadSlopeBrake.lua`
+
+Route 17's sign says to press B to stay in place on a slope, and FRLG's bike obeys. Kanto's Bicycle
+rides on the Acro Bike's handlers, and their slope state kept `runningState` at MOVING, so it never
+returned to the normal state where B is read: a braking rider rolled to the bottom and Start could not
+open the menu mid-slope. Entering by Route 18's gate with the Bicycle, the suite climbs to (16,140)
+holding Up, lets the slope pull, then holds B. **Oracle:** the bike stops within three tiles and stays
+put for 120 frames, Start opens the menu on that tile, and with B released the slope pulls again.
+**Discrimination:** unfixed 9/11 (y 143 -> 153 -> 159 under B, then nothing left to pull), fixed 11/11.

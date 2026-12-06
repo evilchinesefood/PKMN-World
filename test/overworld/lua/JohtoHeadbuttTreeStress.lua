@@ -19,9 +19,9 @@
 --   edges     Trees on a map edge beside a connection: Azalea (61,22) from (61,23) beside Route 33,
 --             Route 36 (14,29) from (15,29) above Route 35, and Lake of Rage (17,46) from (18,46)
 --             above Route 43. Each uses the standing map's table.
---   notable   (the JohtoHeadbuttNoTable row) the Johto Safari Zone's reachable trees and the
---             Goldenrod Department Store rooftop's tree, maps with no Headbutt table here or in
---             pokemonHnS: a full party with the Headbutt user in slot 6, the clock set to 07:30,
+--   notable   (the JohtoHeadbuttNoTable row) the Johto Safari Zone's reachable trees, maps with no
+--             Headbutt table here or in pokemonHnS (the Goldenrod rooftop cell was a floor tile and
+--             is plain floor since #1142; FieldMoveBadgeMatrixFacingJohto plays it): a full party with the Headbutt user in slot 6, the clock set to 07:30,
 --             13:30, 19:30 and 23:30 (morning, day, evening, night), Safari mode on in the park. Each shake must say only "Spearow
 --             used Headbutt!", start no battle, give the field back on the stand tile and leave the
 --             party, the Bag and the Safari balls and steps alone.
@@ -628,21 +628,18 @@ local function caseEdges()
 end
 
 -- ---- trees with no Headbutt table (stress pass 19, lane headbutt2) ----------------------------------
--- The Johto Safari Zone's trees and the Goldenrod Department Store rooftop's tree are MB_HEADBUTT_TREE
--- on maps with no rock_smash_mons table, as in pokemonHnS (src/data/wild_encounters.json has no
+-- The Johto Safari Zone's trees are MB_HEADBUTT_TREE on maps with no rock_smash_mons table, as in pokemonHnS (src/data/wild_encounters.json has no
 -- Headbutt table for them either, and its EventScript_Headbutt ends silently when
 -- RockSmashWildEncounter starts nothing). Each tree is shaken with a full party whose Headbutt user
 -- is in the last slot, at four times of day; inside the Safari Zone the park's Safari mode runs.
 local SPECIES_SPEAROW = 21
 local SAFARI = { top_mid = { 96, 8 }, top_left = { 96, 3 }, top_right = { 96, 9 } }
-local ROOFTOP = { 84, 10 }
 local NO_TABLE_TREES = {
   { "safari_top_mid_N", SAFARI.top_mid, { 8, 7 }, "Up", true },
   { "safari_top_mid_E", SAFARI.top_mid, { 9, 8 }, "Right", true },
   { "safari_top_mid_W", SAFARI.top_mid, { 22, 5 }, "Left", true },
   { "safari_top_left_S", SAFARI.top_left, { 19, 26 }, "Down", true },
   { "safari_top_right_edge", SAFARI.top_right, { 2, 18 }, "Left", true },
-  { "rooftop", ROOFTOP, { 23, 7 }, "Up", false },
 }
 -- Morning, day, evening (19:00-20:00 under GEN_LATEST, include/constants/rtc.h) and night.
 local HOURS = { 7, 13, 19, 23 }

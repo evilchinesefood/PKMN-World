@@ -622,3 +622,4 @@ SecretBaseCampaigns	lua/SecretBaseCampaigns.lua	fresh	0	required
 ShoalCaveTideShellBell	lua/ShoalCaveTideShellBell.lua	fresh	0	required
 MirageTowerLeaveReset	lua/MirageTowerLeaveReset.lua	fresh	0	required
 CableCarSaveEachSide	lua/CableCarSaveEachSide.lua	fresh	0	required
+HubPassStoryRooms	lua/HubPassStoryRooms.lua	fresh	0	required

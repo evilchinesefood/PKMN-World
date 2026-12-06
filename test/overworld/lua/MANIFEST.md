@@ -10741,3 +10741,17 @@ down, a save the moment control returns beside the car, soft reset, Continue bes
 attendant asking, a ride up and the station door out to Mt. Chimney, where the due autosave fires
 (control). Coverage, no defect found: **34/34** (13,230 frames); a scratch build without the ride's
 `incrementgamestat` failed 32/34.
+### `HubPassStoryRooms.lua`
+
+Stress pass 19, lane `trickhouse2`, the #1154 class outside the Trick House: Hoenn rooms whose state
+is put right by the ON_TRANSITION of the map their only door leads to. **trainerhill:** the
+receptionist starts a challenge (save, YES, a mode), and the HUB PASS is refused in the live lobby
+(`InTrainerHillChallenge` counts `TRAINER_HILL_ENTRANCE`); out by the door and back in, Route 111 has
+cleared `VAR_TRAINER_HILL_IS_ACTIVE`, the counter asks again and NO pushes the player back.
+**museum:** the Oceanic Museum fee paid, the HUB PASS out with the state kept; back in from Slateport
+the fee is asked and paid once more and the stairs lead to 2F. **institute:** the Weather Institute as
+Shelly's defeat and the Castform gift leave it (state 1), the HUB PASS out of 2F; back in from Route
+119 the state is 2, the workers are on 1F and not 2F, and 2F holds no Team Aqua. Each check also
+wants the player shown and walkable. Indoor rooms refuse the Sky Charm and Teleport by map type, as
+Fly in vanilla. Coverage, no defect found: **34/34** (14,944 frames); a scratch build without the
+three ON_TRANSITION resets (Route 111, Slateport, Route 119) failed 26/34.

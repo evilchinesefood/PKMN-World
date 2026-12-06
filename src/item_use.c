@@ -1879,6 +1879,14 @@ static bool32 IsValidLocationForVsSeeker(void)
         { MAP_GROUP(MAP_SOOTOPOLIS_CITY_GYM_B1F),  MAP_NUM(MAP_SOOTOPOLIS_CITY_GYM_B1F) },
     };
 
+    // FireRed keeps the seeker off these route-typed Kanto maps.
+    if (mapGroup == MAP_GROUP(MAP_VIRIDIAN_FOREST)
+     && (mapNum == MAP_NUM(MAP_VIRIDIAN_FOREST)
+      || mapNum == MAP_NUM(MAP_MT_EMBER_EXTERIOR)
+      || mapNum == MAP_NUM(MAP_THREE_ISLAND_BERRY_FOREST)
+      || mapNum == MAP_NUM(MAP_SIX_ISLAND_PATTERN_BUSH)))
+        return FALSE;
+
     if (IsMapTypeOutdoors(mapType))
         return TRUE;
 

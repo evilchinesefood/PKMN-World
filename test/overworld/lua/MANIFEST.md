@@ -396,6 +396,8 @@ is clean; keep it that way.
 | [`FieldMoveBadgeMatrixMash.lua`](#fieldmovebadgematrixlua) | fresh new game | Seeded mashes of every button from the YES of each facing use (Cut per region, Surf, Waterfall, Dive, a whirlpool, a Headbutt battle) to control. |
 | [`EggHatchAcroBikeRails.lua`](#egghatchacrobikerailslua) | fresh new game | An Egg hatching on the Acro Bike: Route 119's rails (mid rail, last tile, vertical, isolated stone), a moving bunny hop and a wheelie along a rail, a wheelie ledge hop, the Hoenn Safari Zone South rail and the North bumpy slope; position, bike state and riding on after the scene. |
 | [`EggSummaryEntryPoints.lua`](#eggsummaryentrypointslua) | fresh new game | The SwSh summary on an Egg from the party menu, a PC box, the Route 117 Day Care box picker, the Route 34 party picker and the boxes R opens from it: the Info page only, Up/Down through Eggs on Info and past them elsewhere, seeded mashes, where B lands, and the Day Care never taking an Egg. |
+| [`RematchOffersRegionTravel.lua`](#rematchoffersregiontravellua) | fresh new game | A Hoenn Match Call rematch request and a champion leader request carried through real hub crossings to Kanto and Johto, a VS Seeker use and battles there, a Johto save and Continue: both requests survive untouched and are fought on return, and the Kanto offers clear on the first map load. |
+| [`VsSeekerEverywhere.lua`](#vsseekereverywherelua) | fresh new game | The VS Seeker on every kind of map in the three regions: 0, 99 and 100 charge steps, nobody or only beaten or only unbeaten trainers on screen, towns, caves, Safari Zones, the four route-typed maps FireRed refuses, surfing, the bicycle and the cycling road, the hub, underwater and Frontier maps, with mashes. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -10974,3 +10976,65 @@ may reorder moves) unless it deposits, and control back. About 34,000 frames. **
 (game code equal to master `6d0560b0c8`). **Discrimination:** a build whose `ChangePage` turns an Egg's pages
 scores 35/52 (every path fails at its first Left). `PW_ESE_ONLY=<party|pc|daycare|daycare34>` runs one path,
 `PW_ESE_SEED=<n>` reseeds the mashes.
+
+### `RematchOffersRegionTravel.lua`
+
+Stress pass 19, lane `rematch`. Every crossing is real: the Hub Pass from the Select key and the
+hub attendants' remembered-team, arrival and confirm menus. Setup gives five Hoenn badges, the
+Hoenn championship, three Kanto badges and the first Johto badge, Calvin beaten and registered,
+Roxanne beaten, the Route 3 trainers beaten, and the VS Seeker and Hub Pass (an injected
+`giveitem`). Petalburg walks the shared step byte (`trainerRematchStepCounter`'s low byte) to 255
+and crossings into Route 102 roll until Calvin asks; Roxanne's champion request is posted as
+`UpdateGymLeaderRematch` leaves it. Then the hub (steps), Kanto by the attendant (Vermilion steps),
+Route 3: Kanto steps charge the seeker, a mashed use (`PW_SEED`, default 1919) makes Ben, Colton
+and Janice offer, Ben's rematch is fought, and 60 more steps leave a part charge with two offers
+pending. Then the hub, Johto by the attendant, 30 steps on Route 30, a first battle with Youngster
+Mikey, a Start-menu save, a soft reset and Continue. Then Hoenn by the attendant: Petalburg walks the
+byte full again, Route 102 is entered (where Calvin is still asking), Calvin fields `CALVIN_2` and
+Roxanne `ROXANNE_1`. Last, Kanto again and one more seeker use.
+
+**Oracle:** after every leg, Calvin's and Roxanne's requests are exactly as posted and no other
+Hoenn entry (`trainerRematches[0..77]`) moves; the Kanto offers and the charging window are gone
+after the first map load out of Kanto (FireRed's `MapResetTrainerRematches`) and come back on no
+later map, Continue included; Ben, Mikey, Calvin and Roxanne field the right parties and pay; the
+shared byte survives the save; control returns and no crash screen shows.
+
+**Open, #1146 (needs the owner's decision):** the seeker leaves Kanto with 62 steps of charge and
+comes back with 7, because Hoenn's roll on Route 102 clears the byte the two counters share; the
+last seeker use says "The battery isn't charged". The suite logs the charge and asserts it only with
+`PW_SEEKER_CHARGE_KEPT=1` (52/53 on master). **Discrimination:** with `ClearAllTrainerRematchStates`
+clearing the whole array again (the old Match Call breakage) 3/4, Calvin's roll wiped on the same
+map load; with `MapResetTrainerRematches` skipped outside Kanto 49/52, Colton's and Janice's offers
+and the charging flag carried to the hub, Route 30 and through the Johto save. Master 52/52 in
+46,649 frames.
+
+### `VsSeekerEverywhere.lua`
+
+Stress pass 19, lane `rematch`. Setup gives a level 100 Rattata, the VS Seeker and the Bicycle
+(injected `giveitem`), three Kanto badges and a Repel count, and sets the Route 3 trainers without a
+rematch party, the Route 17 bikers, Tony, David and Douglas on Route 19, and Nash and Logan beaten.
+Each spot is reached by a scripted warp; every use is a real SELECT press and every charge step a
+real step. Route 3 east, nobody on screen: uses at 0, 99 and 100 charge, and a mash at 100. Then
+beaten trainers with no rematch party (Calvin, James, Robin), Pewter City, Mt. Moon 1F with unbeaten
+Iris on screen, the Kanto Safari Zone, then Mt. Ember Exterior, Berry Forest, Pattern Bush and
+Viridian Forest (unbeaten Rick on screen). Back on Route 3 among unbeaten Ben, Janice and Greg, then
+Ben's first battle by sight. Route 19: 100 surf steps, a use among Tony and David, Tony's rematch on
+the water. The Bicycle: steps on Route 3 and a use among Ben, Colton, Janice and Greg; steps again
+and a use at the top of the Route 17 cycling road while holding B (the brake). Last, the hub, Union
+Cave, Cherrygrove, the Johto Safari Zone, Granite Cave, underwater on Route 124 (plain and mashed),
+Rustboro Gym, Battle Frontier west, the Battle Tower lobby and the Hoenn Safari Zone.
+
+**Oracle:** FireRed's `FieldUseFunc_VsSeeker` in Kanto: route, town and city maps run the seeker,
+other map types and Viridian Forest, Mt. Ember Exterior, Berry Forest and Pattern Bush give OAK's
+"not the time" line, never start the seeker and keep the charge. Under 100 steps the battery line
+names the steps still needed (100, then 1); at 100 with nobody fightable it says nobody is in range
+and keeps the charge; unbeaten trainers alone answer "unfought", spend the charge and get no offer;
+Ben, Colton, Tony and Isaiah are offered and Tony fields `TONY_2`. Outside Kanto a usable map says
+nobody is in range and a refused one gives ELM's or DAD's line; neither touches the step byte or any
+offer. Control returns after every use, the surf, bike and dive states and the player graphics come
+back, and on the cycling road the player has not moved.
+
+**Discrimination:** master (#1147) 114/119: the seeker runs on the four maps FireRed refuses
+(nobody-in-range on Mt. Ember Exterior and Berry Forest; on Pattern Bush unbeaten Joana answers and
+the charge drops from 100 to 0, so Viridian Forest then shows the battery line). With the fix
+119/119 in 28,802 frames.

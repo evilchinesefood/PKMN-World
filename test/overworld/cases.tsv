@@ -633,3 +633,5 @@ CyclingRoadNoBikeWalker	lua/CyclingRoadNoBikeWalker.lua	fresh	0	required
 CyclingRoadSlopeBrake	lua/CyclingRoadSlopeBrake.lua	fresh	0	required
 EggHatchAcroBikeRails	lua/EggHatchAcroBikeRails.lua	fresh	0	required
 EggSummaryEntryPoints	lua/EggSummaryEntryPoints.lua	fresh	0	required
+RematchOffersRegionTravel	lua/RematchOffersRegionTravel.lua	fresh	0	required
+VsSeekerEverywhere	lua/VsSeekerEverywhere.lua	fresh	0	required

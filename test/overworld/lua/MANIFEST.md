@@ -352,6 +352,9 @@ is clean; keep it that way.
 | [`RubyPathFrlgBoulderRocksFollower.lua`](#rubypathfrlgboulderrockslua) | fresh new game | A field move the follower performs, and where EventScript_FollowerSwap leaves the player. |
 | [`FastWaterSurfRefusal.lua`](#fastwatersurfrefusallua) | fresh new game | Pressing A on the fast water at Four Island's beach: the current-too-fast refusal must print for every party, and ordinary deep water must still offer SURF. |
 | [`SurfWaterfallDiveMash.lua`](#surfwaterfalldivemashlua) | fresh new game | Surf on and off, a fainted Surf user, the Route 119 waterfall and a Route 124 dive, each driven through a seeded mash of every button. |
+| [`FieldMoveBadgeMatrix.lua`](#fieldmovebadgematrixlua) | fresh new game | Every HM field move picked from the party menu in Hoenn, at the exact badge its own region's text names and one badge short, with the other two regions fully badged, and with ROCK CLIMB and DEFOG, which no badge can unlock. |
+| [`FieldMoveBadgeMatrixKanto.lua`](#fieldmovebadgematrixlua) | fresh new game | The same matrix in Kanto, against FireRed's badge order. |
+| [`FieldMoveBadgeMatrixJohto.lua`](#fieldmovebadgematrixlua) | fresh new game | The same matrix in Johto, against pokemonHnS's badge order. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -9331,3 +9334,47 @@ all; it does, and it is still fainted afterwards.
 Coverage; no defect found: **29/29** at seeds 20518, 1 and 90210 and **33/33** at 31337 (the seed
 decides how many prompts get far enough to assert on), on `e2f34f707f155077c877334ff83b9121`.
 `PW_SURF_SEED=<n>` reseeds, `PW_SURF_ONLY=<text>` runs matching cases.
+
+### `FieldMoveBadgeMatrix.lua`
+
+Stress pass 18, lane `fieldmoves3`. `src/field_move.c` holds one table, `sFieldMoveBadges[region]
+[fieldMove]`, and every field move asks `HasFieldMoveBadge(GetActiveRegion(), move)` before it
+does anything. The active region is the persisted campaign region (`SaveBlock2.currentRegion`,
+mirrored in `gCurrentRegion`), and every cross-region entry runs `SetCurrentRegion` or
+`ResyncCurrentRegionFromMap`, so a player standing in Kanto is always measured against Kanto's
+eight badges. Three cases, one per region, each inside that region's own Flash-dark cave (Granite
+Cave B1F, Rock Tunnel 1F, Dark Cave south), since the badge test happens before `SetUpFieldMove`
+and the cave is the one place where exactly one of the ten moves can succeed.
+
+`JohtoBadgeFieldMoves` plays Johto's gates against real field targets and `TmHmTeachStress`'s
+`field` segment plays Cut across the three regions; what is new here is every HM in every region,
+both ends of each gate, and the two field moves that are switched off at build time.
+
+Segments. `iso` fills the other two regions' banks and empties this one: all eight HMs are still
+refused, so no region's badges reach another's gate. `edge` walks each HM's own index, taken from
+the region's source game rather than from the table under test (FireRed for Kanto, Emerald for
+Hoenn, pokemonHnS for Johto): `idx` badges refuse and `idx + 1` allows. FLASH is the move the cave
+lets through, so its allowed case asserts the cave really lights (`FLAG_SYS_USE_FLASH`) rather
+than a message. `cfg` selects ROCK CLIMB and DEFOG with all 24 badges held.
+
+Oracles: the party menu's two refusals read differently, as `TmHmTeachStress` found. The badge
+refusal hands `gText_CantUseUntilNewBadge` to `DisplayPartyMenuMessage` raw and parks on
+`Task_ReturnToChooseMonAfterText`, so nothing reaches `gStringVar4`; a field refusal expands into
+`gStringVar4` and parks on `Task_CancelAfterAorBPress`. SURF and FLASH are a third shape, their
+own refusals being raw too. The task is therefore the oracle for "was this a badge refusal". The
+lead knows exactly four field moves, which fills the action buffer, so the
+`QOL_FIELD_MOVES_NO_TEACH` rows are never appended and row N is move slot N.
+
+Trap: `F.selectStartIcon` steps Left and Right up to a dozen times each, so a swallowed Start
+press walks the player, and one step in a cave is a wild encounter that eats the rest of the run.
+Each cell re-arms a Repel before it opens the menu.
+
+The gates held: **61/65** in every region on `e2f34f707f155077c877334ff83b9121`, with the four
+failures all in `cfg`. `OW_ROCK_CLIMB_FIELD_MOVE` and `OW_DEFOG_FIELD_MOVE` are FALSE, so
+`IsFieldMoveUnlocked` answers no for those two forever, and `CursorCb_FieldMove` was reading that
+no as "no badge yet" and promising a badge that does not exist, for a row a Hoothoot that learnt
+Defog at level 15 puts in front of the player. The fix picks the message by what the lock is: the
+badge line for the eight HMs (the condition the comment above the test already named), and the
+row's own `PARTY_MSG_CANT_USE_HERE` for a field move switched off at build time.
+**Discrimination:** `cfg` is **0/4** unfixed and **4/4** fixed. `PW_FMBM_ONLY=<text>` runs
+matching segments.

@@ -615,3 +615,6 @@ ChampionMidChallengePause	lua/ChampionMidChallengePause.lua	fresh	0	required
 ChampionMidChallengeResetNoSave	lua/ChampionMidChallengeResetNoSave.lua	fresh	0	required
 PyramidMiddleFloorRestAndLateLoss	lua/PyramidMiddleFloorRestAndLateLoss.lua	fresh	0	manual
 ChampionApprenticeAndScott	lua/ChampionApprenticeAndScott.lua	fresh	0	required
+TentContestMidSaves	lua/TentContestMidSaves.lua	fresh	0	required
+HubDeskMidSaves	lua/HubDeskMidSaves.lua	fresh	0	required
+RideArrivalSaves	lua/RideArrivalSaves.lua	fresh	0	required

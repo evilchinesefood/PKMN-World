@@ -183,7 +183,8 @@ is clean; keep it that way.
 | [`TextWidthTour.lua`](#textwidthtourlua) | fresh new game | One fixed-input pass over 211 screenshots of the screens that centre or size text with `GetStringWidth`, for pixel-diffing two builds; the BW battle action labels (normal, Hoenn Safari, Kanto Safari) are centred in their buttons. |
 | [`AlphSlidingPuzzleMash.lua`](#alphslidingpuzzlemashlua) | fresh new game | Seeded mashes on all four Ruins of Alph sliding puzzles keep every board invariant; B beats A on one frame; a final placement with A and L leaves the cursor upright and the board solved. |
 | [`RevisedHintLines.lua`](#revisedhintlineslua) | fresh new game | The six rewritten NPC and sign lines (Elm, both Goldenrod bike clerks, the 2F youngster, the Radio Tower quiz, the Pallet notice, the Six Island old man) through their real triggers, with the bike gift's refuse, bag-full and accept branches. |
-| [`HatchMetLocation.lua`](#hatchmetlocationlua) | fresh new game | Eggs hatched in Ecruteak and in four Johto sections at or past 0xFD record the right met location, summary memo and Protein friendship bonus; no bonus for a special area, even in the Hub 2F; gifts there read SPECIAL AREA; an OT that is a prefix of a seven-letter player name is an outsider (EXP, obedience, memo). |
+| [`HatchMetLocation.lua`](#hatchmetlocationlua) | fresh new game | Eggs hatched, gifts given and wild Pokemon caught in Ecruteak, in Johto sections at or past 0xFD and in the hub record their own section as the met location, with the summary memo and the Protein friendship bonus to match; an OT that is a prefix of a seven-letter player name is an outsider (EXP, obedience, memo). |
+| [`MetLocationOldSave.lua`](#metlocationoldsavelua) | `fixtures/v15_metloc_special_area.srm` | A format 15 save made on the master ROM, holding Pokemon met on late Johto maps as SPECIAL AREA, continues as format 16 with every party and PC byte unchanged; they still read SPECIAL AREA, its old Egg hatches with ICE PATH, and the re-save is format 16 with the PC sectors byte for byte. |
 | [`RelearnerLongLearnset.lua`](#relearnerlonglearnsetlua) | fresh new game | Fallarbor's relearner lists all 29 of Gallade's and 24 of Zangoose's relearnable moves, scrolls to both ends, survives a mash and teaches the last one into a full moveset. |
 | [`CapacityArrivals.lua`](#capacityarrivalslua) | fresh new game | Nineteen Pokémon givers in three regions with the party and every PC box full, accepted and mashed at Instant and Mid text: nothing given or moved, control back; with one free slot the gift lands there once and takes the typed nickname. |
 | [`BattleNetShardEdges.lua`](#battlenetshardedgeslua) | fresh new game | The Battle Net BP clerk, stone vendor and Director at short, exact and full-pocket balances, and menu mashes that must conserve BP and shards. |
@@ -5056,11 +5057,12 @@ scores **39/53**, every failure a line still carrying the old wording.
 
 ### `HatchMetLocation.lua`
 
-Where a Pokemon was met, as hatching, gifts and OT names record it. Met location is a u8, but
-Johto's map sections run past 255 and three of them sit on the special met codes: Route 46 is 0xFD
-(`METLOC_SPECIAL_EGG`), Ice Path 0xFE (`METLOC_IN_GAME_TRADE`) and Dragon's Den 0xFF
-(`METLOC_FATEFUL_ENCOUNTER`). `CreateBoxMon` stores `MAPSEC_SPECIAL_AREA` for any section from 0xFD
-up, and the hatch takes its met location from that call. Five hatch cases (Ecruteak, Route 46, Ice
+Where a Pokemon was met, as hatching, gifts, wild catches and OT names record it. Until save format
+16 the met location was a u8, but Johto's map sections run past 255 and three of them sat on the
+special met codes: Route 46 is 0xFD (`METLOC_SPECIAL_EGG`), Ice Path 0xFE (`METLOC_IN_GAME_TRADE`)
+and Dragon's Den 0xFF (`METLOC_FATEFUL_ENCOUNTER`). `CreateBoxMon` stored `MAPSEC_SPECIAL_AREA` for
+any section from 0xFD up, and the hatch took its met location from that call (the pass 20 paragraph
+below has the current behaviour). Five hatch cases (Ecruteak, Route 46, Ice
 Path, Dragon's Den, Mt. Silver) give a Togepi Egg with the `giveegg` command, leave it no cycles and
 the Day Care step counter one short, take one real step on the map and drive the scene with B. The
 Togepi must record the section (or `MAPSEC_SPECIAL_AREA`), met level 0 and 120 friendship; its SwSh
@@ -5086,6 +5088,45 @@ Stress pass 15 (lane `hubregion`) adds a hatch on the hub's 1F crest, which must
 `MAPSEC_SPECIAL_AREA` and a SPECIAL AREA memo like 2F. `PW_MET_ONLY=Region` runs it with the 2F case. On the
 integration ROM `7020c5be` the 1F hatch recorded 0x57 (FERRY, `MAPSEC_DYNAMIC`), #1091; with the
 fix the suite scores **75/75**.
+
+Stress pass 20 (lane `metloc`, #1120) widens the met location to nine bits: the substruct 3 byte
+plus bit 3 of the box header's flags byte (+19), the old `blockBoxRS` bit that no build ever set.
+`METLOC_SPECIAL_EGG`, `METLOC_IN_GAME_TRADE` and `METLOC_FATEFUL_ENCOUNTER` are now 0x1FD to 0x1FF,
+above every map section, and keep the stored form 0xFD to 0xFF that older saves hold;
+`SwapMetLocationSpecials` (`src/pokemon.c`) swaps the ninth bit of any value whose low byte is 0xFD
+to 0xFF, so Route 46, Ice Path and Dragon's Den are stored as 0x1FD to 0x1FF and every other
+section as itself. `CreateBoxMon` no longer substitutes `MAPSEC_SPECIAL_AREA`. The suite now
+decodes the nine bits, and every hatch, gift and Protein case expects the section itself: Route 46,
+Ice Path, Dragon's Den, Mt. Silver (0x103) and the hub 1F crest (`MAPSEC_WORLD_TRANSIT`, 0x10A, whose
+memo reads WORLD TRANSIT), each with the bonus earned where it was met. The Ice Path Togepi gets no
+bonus in the hub 2F. Each hatch also checks that the Egg holds `METLOC_SPECIAL_EGG` stored as 0xFD
+with the ninth bit clear. Two wild-catch cases were added: the player paces in Route 46 grass (8
+steps north of warp 0) and on Dark Cave South's floor (section 256) with a Lapras, throws a Master
+Ball from the last-ball shortcut, names the catch and reads the memo. Measured **90/90** in 57,196
+frames on the metloc ROM and **65/90** on master `F4F28CA3`: all 25 failures are the late Johto and
+hub sections recording 0xC0 with a SPECIAL AREA memo, and the Protein bonus missing where it was met.
+
+### `MetLocationOldSave.lua`
+
+Stress pass 20, lane `metloc` (#1120). Save format 16 gives the met location a ninth bit in the box
+header, so what it must not do is change a Pokemon already stored. The fixture was made on master
+201bcc3061 (ROM `F4F28CA3`) with that tree's own runner: a new game; Lapras given in Ecruteak; a wild
+Geodude caught on Route 46 with a Master Ball from a real battle; a Togepi Egg from `giveegg`; three
+`createmon` Rattata on Route 46; a wild Teddiursa caught in Dark Cave with the party full and sent to
+BOX 1; saved from the Start wheel in Ecruteak. That ROM stored the Geodude, the Rattata and the
+Teddiursa as `MAPSEC_SPECIAL_AREA` (0xC0) and the Egg as 0xFD, and logged each record's
+personality, species, stored met location and met level and an FNV-1a digest of the party
+(`5E004022`) and of all 14 boxes (`6309F8DD`); the suite pins them.
+**Oracle:** the save continues in Ecruteak with six in the party and the version moved from 15 to
+`SAVE_FORMAT_VERSION`; both digests and every record (personality, species, stored met code,
+checksum) are what master saved; the Geodude and the Teddiursa still read `MAPSEC_SPECIAL_AREA` and
+the Geodude's memo still says SPECIAL AREA; the Egg still reads `METLOC_SPECIAL_EGG`. The old Egg,
+left no cycles, hatches on a real step on the Ice Path and records ICE PATH at met level 0 with a
+matching memo. A save from the Start wheel writes format 16 into the other slot, with the nine PC
+sectors' data byte for byte as the fixture held them, and a reset continues it with the hatchling
+stored as 0x1FE. Measured **34/34** in 7,197 frames on the metloc ROM and **29/34** on master
+`F4F28CA3`, where the version stays 15 and the hatchling records SPECIAL AREA. The re-saved file,
+given to master, is refused as too new (`gSaveVersionRefusal` 2, NEW GAME and OPTIONS only).
 
 ### `RelearnerLongLearnset.lua`
 
@@ -7658,8 +7699,9 @@ selects while the real Start > SAVE window is up with its YES/NO live, and prove
 Slateport City as a named control plus the window's own location-line pixels (from the window's tile
 buffer): hub 1F and hub 2F must draw the same line, the hub and Slateport must draw different ones.
 The last case saves for real, soft resets, Continues and requires the line back pixel-identical. One
-assertion is deliberately fix-shaped: `MAPSEC_SPECIAL_AREA` is also the stand-in for every met
-location a u8 cannot hold (`include/gametypes.h`, `CreateBoxMon`, #1120), so renaming it alone would
+assertion is deliberately fix-shaped: `MAPSEC_SPECIAL_AREA` was also the stand-in for every met
+location a u8 could not hold (`include/gametypes.h`, `CreateBoxMon`, #1120), and Pokemon stored
+before save format 16 still carry it, so renaming it alone would
 make a Pokemon met on a late Johto map claim World Transit, and the suite requires the sentinel to
 keep a name of its own. Needs `gRegionMapEntries` and `RegionMapLoc` from `GenLuaSymbols.py`.
 
@@ -9276,7 +9318,8 @@ alone would step off the tile and back on to it and land the run back in the gat
 
 The met location is read out of the Pokemon rather than off the screen: the four 12-byte substructs
 start at +32, are XORed with `personality ^ otId` and ordered by `personality % 24`, and
-`metLocation` is byte 1 of substruct 3. A hatchling's met level is 0, and the case requires that
+`metLocation` is byte 1 of substruct 3, with its ninth bit in bit 3 of the box header's flags byte
+(+19) since save format 16. A hatchling's met level is 0, and the case requires that
 before it trusts the met location, which is the control that the decode landed on the met bytes and
 not on plausible garbage. `GetMonData` decrypts a box in place for the length of the call, so the
 read is resampled until the met level reads 0.
@@ -9290,10 +9333,15 @@ are over that line (Route 46, Ice Path, Dragon's Den, Dark Cave, SS Aqua, Safari
 Silver, Routes 26 to 28, Tohjo Falls, Johto Victory Road, Johto Indigo Plateau), so a Pokemon met in
 any of them says SPECIAL AREA on its summary. The row pins that where it can be seen: if the field
 is ever widened or the sections renumbered, this is the check that will ask to be rewritten.
-Refs #1120, which records the thirteen and the runtime proof; no fix is proposed there, because
-every one of them reaches data already written into saves.
+Refs #1120, which records the thirteen and the runtime proof.
 
 Found no defect: **64/64** in 12,942 frames, about 17 seconds.
+
+Stress pass 20 (lane `metloc`) widened the field as #1120 asked: a met location is nine bits and
+the special codes moved above every section (see [`HatchMetLocation.lua`](#hatchmetlocationlua)).
+The last check now requires the Ice Path hatchling to record 254 and decodes the nine bits, swapping
+the ninth bit back for a low byte of 0xFD to 0xFF. **64/64** in 12,942 frames on the metloc ROM;
+**63/64** on master `F4F28CA3`, where the Ice Path hatchling records 192.
 
 ### `FrontierEscapeAttempts.lua`
 

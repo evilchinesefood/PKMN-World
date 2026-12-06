@@ -5,7 +5,11 @@ All notable player-facing changes. For the full feature reference see
 
 ## Unreleased
 
-**Save format v15 loads v14 saves.** Existing Pokémon start with no ribbon title. Once saved in v15, that save requires a v15-compatible ROM.
+**Save format v16 loads v14 and v15 saves.** Existing Pokémon start with no ribbon title, and Pokémon already met on the late Johto maps keep SPECIAL AREA. Once saved in v16, that save requires a v16-compatible ROM.
+
+### Pokémon
+
+- **The late Johto maps are named where a Pokémon was met** (#1120). Pokémon caught, received or hatched on Route 46, Ice Path, Dragon's Den, Dark Cave, the S.S. Aqua, the Safari Zone Gate, Mt. Silver, Routes 26 to 28, Tohjo Falls, Johto's Victory Road and Indigo Plateau, or in the World Transit hub show that place on the Summary instead of SPECIAL AREA, and earn the met-location friendship bonus there.
 
 ### Battles
 

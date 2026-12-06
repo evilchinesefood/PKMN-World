@@ -346,6 +346,7 @@ TextWidthTour	lua/TextWidthTour.lua	fresh	0	required
 AlphSlidingPuzzleMash	lua/AlphSlidingPuzzleMash.lua	fresh	0	required
 RevisedHintLines	lua/RevisedHintLines.lua	fresh	0	required
 HatchMetLocation	lua/HatchMetLocation.lua	fresh	0	required
+MetLocationOldSave	lua/MetLocationOldSave.lua	lua/fixtures/v15_metloc_special_area.srm	0	required
 RelearnerLongLearnset	lua/RelearnerLongLearnset.lua	fresh	0	required
 SkyCharmLeagueGate	lua/SkyCharmLeagueGate.lua	fresh	0	required
 CapacityArrivals	lua/CapacityArrivals.lua	fresh	0	required

@@ -686,3 +686,7 @@ CeruleanCaveLaddersItems	lua/CeruleanCaveLaddersItems.lua	fresh	0	required
 MewtwoEncounterOutcomes	lua/MewtwoEncounterOutcomes.lua	fresh	0	required
 SeagallopTicketDestinations	lua/SeagallopTicketDestinations.lua	fresh	0	required
 KantoFlyMapInput	lua/KantoFlyMapInput.lua	fresh	0	required
+LinkDesksNoPartner	lua/LinkDesksNoPartner.lua	fresh	0	required
+LinkDesksSealed	lua/LinkDesksSealed.lua	fresh	0	required
+LinkDesksMainMenu	lua/LinkDesksMainMenu.lua	fresh	0	required
+LinkDesksCenterExit	lua/LinkDesksCenterExit.lua	fresh	0	required

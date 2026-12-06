@@ -424,6 +424,10 @@ is clean; keep it that way.
 | [`MewtwoEncounterOutcomes.lua`](#mewtwoencounteroutcomeslua) | fresh new game | Mewtwo caught into the party, caught into a box, knocked out, run from, met with every box full, and lost to: party integrity, flags, and whether it is back after re-entry. |
 | [`SeagallopTicketDestinations.lua`](#seagallopticketdestinationslua) | fresh new game | The Seagallop at Vermilion and the island harbours in each ticket state, landing on the right harbour for the Tri-Pass, Rainbow Pass, Mystic Ticket and Aurora Ticket. |
 | [`KantoFlyMapInput.lua`](#kantoflymapinputlua) | fresh new game | The Kanto and Sevii 1-2-3 Fly maps by real input: edge clamps, A on an unvisited town, A and B on the same frame, B back to the party menu, and the landings. |
+| [`LinkDesksNoPartner.lua`](#linkdesksnopartnerlua) | fresh new game | Link entry points with no partner: the mart questionnaire in Pewter, Petalburg and the Frontier (NO, backing out, a filled form and its thank-you, a soft reset inside Easy Chat), the sealed link desks, and the main menu with the Mystery Gift and Mystery Event unlocks set. Wrapper rows `LinkDesksSealed`, `LinkDesksMainMenu`, `LinkDesksCenterExit`. |
+| [`LinkDesksSealed.lua`](#linkdesksnopartnerlua) | fresh new game | The sealed link desks of `LinkDesksNoPartner.lua`, as its own row. |
+| [`LinkDesksMainMenu.lua`](#linkdesksnopartnerlua) | fresh new game | The main menu with the Mystery Gift and Mystery Event unlocks, as its own row. |
+| [`LinkDesksCenterExit.lua`](#linkdesksnopartnerlua) | fresh new game | Leaving a Hoenn, a Kanto and a Johto Pokemon Center after a cancelled terminal visit, as its own row. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -11817,3 +11821,47 @@ alone returns to the party menu and then the field. From One Island the Sevii 1-
 One Island, its edges hold, and B and A on the same frame fly to Two Island. FireRed's Fly map has
 no switch button either (`sRegionMapPermissions`), so the Sevii map offers only its own islands.
 Discrimination: with B read before A it scores 25/29, both same-frame flights failing.
+
+### `LinkDesksNoPartner.lua`
+
+Stress pass 19 (linkless). Every link and wireless entry point a player can still reach, played with no
+partner. The Pokemon Center 2F floors and their Cable Club desks are gone from the merged game; what is
+left is the mart questionnaire, a set of sealed desks and the main menu. Setup gives two Pokemon; every
+trigger is real input. Run directly, the suite plays the questionnaire; the wrappers
+`LinkDesksSealed.lua`, `LinkDesksMainMenu.lua` and `LinkDesksCenterExit.lua` set `PW_LINKDESKS_CASE`
+and run the other cases as their own `cases.tsv` rows.
+
+**LinkDesksQuestionnaire.** The questionnaire on the counter of the Pewter (Kanto), Petalburg (Hoenn) and
+Battle Frontier marts: NO at its YES/NO; YES and Quit editing from the Easy Chat screen (its prompt opens
+on No); YES, one word (the first word of the first group) and Okay. A filled form must end in the
+thank-you with the clerk facing down, as `questionnaire.inc` does in pokeemerald and pokefirered; the
+empty form gets no thank-you and no turn. Then a save at the counter, a soft reset inside the Easy Chat
+screen and Continue: the player stands where the save was, party, Bag and money match the save, and the
+questionnaire answers again. Mystery Gift and Mystery Event never unlock, and party, Bag (quantities
+decrypted, since a return to the field re-rolls the key) and money are unchanged after each mart.
+
+**LinkDesksSealed.** Each sealed desk talked to with a seeded mash: the Battle Tower LINK MULTI
+attendant, the Lilycove LINK CONTEST receptionist and link Berry Blender, both Mossdeep game corner
+hosts, and the World Transit 2F wireless monitor tile, which is Kanto-only and must start nothing in
+the hub. Each gives its text (the Tower attendant must name the hub WORLD TRANSIT, as every sign and
+the save window do), hands control back, and leaves party, Bag and money intact.
+
+**LinkDesksMainMenu.** `FLAG_SYS_MYSTERY_GIFT_ENABLE` and `FLAG_SYS_MYSTERY_EVENT_ENABLE` set and saved,
+then a soft reset to the main menu: three rows, the cursor stops on OPTION, OPTION opens and returns to
+the same three rows on OPTION, and CONTINUE resumes the save with party, Bag and money intact.
+
+**LinkDesksCenterExit.** Oldale (Hoenn), Viridian (Kanto) and Violet (Johto): the Battle Net terminal
+that took the link desks' place opened and backed out of with B, a Start menu round trip (the map's
+ON_RESUME `CableClub_OnResume`), then the walk out of the door. The player must land below the
+town's center door with the town's music playing (`sCurrentMapMusic` and the map header agree), the
+follower out beside them, the link closed (`gWirelessCommType`, `gReceivedRemoteLinkPlayers`,
+`gLinkStatus`, `sLinkOpen` all zero and unchanged) and party, Bag and money intact. Only Hoenn
+centers are in `UsedPokemonCenterWarp`'s list; with no link ever opened that list changes nothing.
+
+Discrimination. On the ROM before the fixes, LinkDesksQuestionnaire scores 59/65 (no thank-you and no
+clerk turn at all three marts, since `FREE_MYSTERY_GIFT` left the questionnaire's saved phrase aliased
+to the live one, #1158) and LinkDesksSealed 37/38 (the Tower attendant says REGION HUB, #1160). With
+only the #1158 fix the questionnaire scores 64/65: the Pewter clerk, local id 3, still does not turn
+(#1159). With every fix: 65/65, 38/38, LinkDesksMainMenu 13/13 and LinkDesksCenterExit 34/34.
+
+Knob: `PW_SEED=<n>`.

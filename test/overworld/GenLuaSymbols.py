@@ -488,6 +488,8 @@ WANT = [
     # player and the Burned Tower beast release. RidingMusicOption.lua reads the map music id.
     "sRoamerArrivalCueSpecies", "SpriteCB_TrainerIcons", "InitJohtoBeastRoamers",
     "gMPlay_PokemonCry", "sCurrentMapMusic",
+    # LinkDesksNoPartner.lua: the link state a Pokemon Center exit must leave closed.
+    "gWirelessCommType", "gReceivedRemoteLinkPlayers", "gLinkStatus", "sLinkOpen",
     # RegionDexCountScreens.lua reads the dex counts the Trainer Card, the save window and the
     # Continue screen print. Both specials write their answer into 0x8005 / 0x8006, so the suite
     # reads the same numbers those screens do without decoding drawn glyphs.

@@ -1524,7 +1524,12 @@ void ShowEasyChatScreen(void)
         words = gSaveBlock2Ptr->apprentices[0].speechWon;
         break;
     case EASY_CHAT_TYPE_QUESTIONNAIRE:
+#if FREE_MYSTERY_GIFT == FALSE
         words = GetQuestionnaireWordsPtr();
+#else
+        words = (u16 *)gStringVar3;
+        InitializeEasyChatWordArray(words, NUM_QUESTIONNAIRE_WORDS);
+#endif
         break;
     default:
         return;

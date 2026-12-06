@@ -187,6 +187,9 @@ WANT = [
     # IsEnoughForCostInVar0x8005 and SubtractMoneyFromVar0x8005.
     "gSpecialVar_0x8005",
     "sUsmState", "sFirstTextPrinter", "sRegionMap", "sFlyMap",
+    # PartySurfWaterEdges.lua: the party menu prints its Surf refusals raw, so the suite names the
+    # one on screen by the string the live text printer is walking.
+    "gText_CantSurfHere", "gText_AlreadySurfing", "gText_CurrentIsTooFast", "gText_EnjoyCycling",
     # StoryMapIslandTitles.lua reads the Story destination map's regional map titles.
     "sTitles",
     # The place-name table GetMapName/GetMapNameGeneric copy out of. The save window's location
@@ -443,6 +446,8 @@ WANT = [
     # FishingAcrossRegions.lua reads the rod task's step (data[0]) to reel in on the bite.
     "Task_Fishing",
     "sDexNavSearchDataPtr", "gChainFishingDexNavStreak", "EnterSafariMode",
+    # JohtoHeadbuttTreeStress.lua's notable case leaves the Johto Safari Zone's Safari mode as it found it.
+    "ExitSafariMode",
     "gScanlineEffectRegBuffers", "sBugContestStartTime", "sBugContestTimerActive",
     # PC storage screen state (src/swsh_storage_system.c): the cursor, the Pokemon or item in hand.
     "sStorage", "sCursorArea", "sCursorPosition", "sIsMonBeingMoved", "sMovingItemId",

@@ -137,7 +137,7 @@ is clean; keep it that way.
 | [`GoldenrodElevatorRides.lua`](#goldenrodelevatorrideslua) | fresh new game | The Goldenrod Department Store elevator to every floor and the basement, the current floor, both cancels, and seeded mashes through the doors and fades. |
 | [`AlphSlidingPuzzles.lua`](#alphslidingpuzzleslua) | fresh new game | All four Ruins of Alph sliding puzzles solved with real input: quit-and-retry, the floor drop to B1F, each reward picked up, and the Kabuto sensor and reward-room door. |
 | [`JohtoHeadbuttTrees.lua`](#johtoheadbutttreeslua) | fresh new game | A Johto tree answers A: the small-tree refusal without the Headbutt flag or a Pokemon that could know Headbutt, then "used Headbutt!" and a wild battle from the map's Headbutt table. |
-| [`JohtoHeadbuttTreeStress.lua`](#johtoheadbutttreestresslua) | fresh new game | Headbutt played adversarially: a catch with a party of one, to the PC with six, refused with full boxes, seeded mashes during the shake, trees on a map edge and a tree from each side it can be faced. |
+| [`JohtoHeadbuttTreeStress.lua`](#johtoheadbutttreestresslua) | fresh new game | Headbutt played adversarially: a catch with a party of one, to the PC with six, refused with full boxes, seeded mashes during the shake, trees on a map edge and a tree from each side it can be faced. `JohtoHeadbuttNoTable.lua` runs row `JohtoHeadbuttNoTable`: the Johto Safari Zone's trees and the Goldenrod rooftop tree at four times of day with a full party. |
 | [`JohtoViridianIndigoTiles.lua`](#johtoviridianindigotileslua) | fresh new game | Route 28, Route 26 North and the Johto Indigo Plateau draw pokemonHnS's art, and their window glass is blue by day and amber at night. |
 | [`JohtoBerrySlots.lua`](#johtoberryslotslua) | fresh new game | Nine Johto berry trees no longer share save slots with nine other Johto trees. |
 | [`KantoBerryOldSaves.lua`](#kantoberryoldsaveslua) | fresh new game | A save made beside a Kanto berry tree before the 5fac7e7f4d revision, resumed by Continue: every moved tree answers on its new tile and nothing stays on the old one, the added Route 6 and Route 25 plots appear, each harvest empties only its own slot, and a second save, reload and map change agree. |
@@ -166,7 +166,7 @@ is clean; keep it that way.
 | [`KenyaMail.lua`](#kenyamaillua) | fresh new game | Randy's Kenya gift carries RetroMail; Route 31 sleeper removes her; TM41 bag-full is first. |
 | [`FamilyOptions.lua`](#familyoptionslua) | fresh new game | Four choices on every rate control and Text Speed, staged writes, reopen, real save/Continue, and global regional travel. |
 | [`FamilyOptionsFieldStress.lua`](#familyoptionsfieldstresslua) | fresh new game | Options from the main menu (before New Game and Continue) and from the Start menu with a follower, a Repel, rain and Surf, restoring the field each time. |
-| [`RepelExpiryEdges.lua`](#repelexpiryedgeslua) | fresh new game | A Repel or Max Repel running out on a warp step, a ledge hop, the Surf mount and dismount, and the step into a trainer's sight; the prompt answered with one left and with none. |
+| [`RepelExpiryEdges.lua`](#repelexpiryedgeslua) | fresh new game | A Repel or Max Repel running out on a warp step, a ledge hop, the Surf mount and dismount, and the step into a trainer's sight; the prompt answered with one left and with none. `RepelExpiryEdgesSuper.lua` and `RepelForcedMoves.lua` run rows `RepelExpiryEdgesSuper` (the same with a Super Repel, and No to the prompt and the spray menu) and `RepelForcedMoves` (ice, spin tiles, a slide, the muddy slope, a current, a ledge chain, an escalator). |
 | [`InstantTextStress.lua`](#instanttextstresslua) | fresh new game | Instant text mashed through nurses in all three regions, building PCs, the Pokedex, Trainer Card, PokeNav, Name Raters, Move Relearners, a Day Care, TV, a catch with nickname, Cut, Rock Smash, Strength and Flash, Safari Zone time's up and Bug-Catching Contest judging. |
 | [`OptionFrameScreenTour.lua`](#optionframescreentourlua) | fresh new game | Each of the 20 window frame types chosen on the real Options screen and then carried through 17 UI screens, shot after the palette settles and checked against every other frame type's palette; one case per third of the table plus an Instant text run. |
 | [`OptionsScreenMashStress.lua`](#optionsscreenmashstresslua) | fresh new game | The Options screen played adversarially: the 16-row scrolling list walked past both ends, seeded button and chord mashes, open/close races during the fade, and a real save of every row read back across a soft reset, with every stored field range-checked. |
@@ -309,6 +309,7 @@ is clean; keep it that way.
 | [`FishingChainStress.lua`](#fishingchainstresslua) | fresh new game | The fishing chain counter (a bite adds one, a nibble and a map load reset it), a bite with a full party and full boxes, soft resets at four points of a cast, and the rod used from the Bag at night and facing land. |
 | [`FishingFastWaterSeafoam.lua`](#fishingfastwaterseafoamlua) | fresh new game | Every rod casts from Seafoam Islands' stairs into the running current (#1141). Runs `FishingRodEdgeStress.lua`'s fast-water case. |
 | [`FishingRodEdgeStress.lua`](#fishingrodedgestresslua) | fresh new game | The rods refused facing a waterfall, a bite from a bridge and under one, an A/B mash through the bite prompt, casts with the follower out, and a refused ball with full storage in each region. |
+| [`PartySurfWaterEdges.lua`](#partysurfwateredgeslua) | fresh new game | SURF from the party menu, A at the water and an Old Rod cast at fast water, Cycling Road, a waterfall, bridges and ordinary water in all three regions, and on every shore tile beside fast water; DexNav water searches and overworld wild Pokemon beside currents, a waterfall and bridges (row `PartySurfWaterEdges`; `PartySurfFastWaterShores.lua`, `PartySurfFastWaterShoresSevii.lua` and `PartySurfWaterEdgesDexNav.lua` run the rows of the same names). |
 | [`BugContestTimeLastBall.lua`](#bugcontesttimelastballlua) | fresh new game | The contest's 8-minute limit running out during a battle: with the last ball thrown the contest ends once ("The contest is over!"), with a ball left "Time's up!" comes on the first step, never both. |
 | [`BugContestEndReasonText.lua`](#bugcontestendreasontextlua) | fresh new game | What the Bug-Catching Contest announces when it ends early: retiring through the attendant, and a fifth real catch filling the party, must not say "Time's up!" with minutes left on the 8-minute clock. |
 | [`HofPcMixedRegions.lua`](#hofpcmixedregionslua) | fresh new game | The Hall of Fame PC viewer at a Johto PC (the Emerald viewer's Johto branch) and the Viridian PC, paging three records inducted in Hoenn, Johto and Kanto (two, three and six members, one an Egg): member and record steps, both ends, A off the oldest and B mid-way back to the PC menu. |
@@ -2147,6 +2148,30 @@ Measured **60/60** at 07:01 and 23:01; no defect found. Calling `UpdateRepelCoun
 `TryStartWarpEventScript` fails it: the prompt then eats the warp, and the player stays on the
 entrance. About 22,000 frames.
 
+**`RepelExpiryEdgesSuper`** (stress pass 19, lane `headbutt2`) plays the four cases with one Super
+Repel left. The prompt reads "Use a Super Repel?", and Yes sets 200 steps. Two more cases on the
+hub's 2F, where there are no wild Pokemon, answer no:
+- One Super Repel left: NO on the Yes/No box (Down, then A).
+- A Repel and a Super Repel: B on the spray menu ("Use another?").
+In both, the count stays 0, the Bag keeps the sprays, and three more steps bring no prompt.
+Measured **80/80**, about 23,000 frames.
+
+**`RepelForcedMoves`** sets the count to 1 and plays a forced move by real input, logging every
+tile entered:
+- Shoal Cave's ice room, up the ice and back down;
+- a Rocket Hideout B2F spin tile;
+- Sootopolis Gym 1F's slide;
+- Route 119's muddy slope, down it and pushed back up it;
+- Route 134's westward current while surfing;
+- three Jagged Pass ledges in a row, with the count at 2;
+- the hub's up escalator.
+
+`TryStartStepBasedScript` skips `UpdateRepelCounter` while a forced move runs. That is
+pokefirered's guard (`src/field_control_avatar.c`), and it applies in every region. So the prompt
+never shows on a forced tile or mid-move. Every forced move runs its course, and the first ordinary
+step afterwards shows the prompt on its own tile. The step that ends a slide does not count.
+Measured **90/90** with no defect found, about 21,000 frames.
+
 ### `ArtisanCaveDeparture.lua`
 
 Artisan Cave is part of the Battle Frontier island: both entrances open off the Frontier and no
@@ -2619,6 +2644,25 @@ and Olivine's (16,26) from the north. **edges:** trees on a map edge beside a co
 Measured **82/82** at 07:01 (the row's default), 08:01, 14:01 and 23:01 (`--rtc` 1704114000,
 1704135600, 1704168000); no defect found. A `RockSmashWildEncounter` that never starts a battle
 fails it. About 55,000 frames.
+
+**`JohtoHeadbuttNoTable`** (stress pass 19, lane `headbutt2`) shakes trees on maps with no Headbutt
+table. Five are the Johto Safari Zone's reachable trees: Top Mid from the north, east and west, Top
+Left from the south, and Top Right's tree at the map's west edge. The sixth is the Goldenrod
+Department Store rooftop tree (7F). pokemonHnS has no Headbutt table for these maps either. Its
+`EventScript_Headbutt` ends with no text when `RockSmashWildEncounter` starts nothing, so silence
+after the line is correct.
+
+The party is full, with the Headbutt user, a Spearow, in slot 6. Inside the park, Safari mode runs
+(`callnative EnterSafariMode`, then `ExitSafariMode`). The clock is set to 07:30, 13:30, 19:30 and
+23:30, which `gTimeOfDay` reads as morning, day, evening and night. An indoor map does not
+recompute the local time on its own, so on the rooftop the suite walks back in through a warp after
+each clock change. Each shake must:
+- say only "Spearow used Headbutt!";
+- start no battle;
+- give the field back on the stand tile;
+- leave the party, the Bag and the Safari balls and steps unchanged.
+
+Measured **16/16** with no defect found, about 20,000 frames.
 
 ### `JohtoViridianIndigoTiles.lua`
 
@@ -7616,6 +7660,50 @@ fixed ROM and on master. Removing `CanFish`'s waterfall refusal fails it. About 
 ### `FishingFastWaterSeafoam.lua`
 
 `FishingRodEdgeStress.lua`'s fast-water case (#1141) as its own suite; see that entry.
+
+### `PartySurfWaterEdges.lua`
+
+Stress pass 19, lane `headbutt2`. #1141 gave the rods their own water check and left
+`IsPlayerFacingSurfableFishableWater` to SURF; this suite plays its callers, the party menu's SURF row
+and A at the water, with an Old Rod cast through SELECT on the same tile. The lead is a Lapras that
+knows only SURF, so the selection rows are SUMMARY then SURF. The party menu prints its refusals
+raw, so the suite names the line by the string the live text printer is walking
+(`sFirstTextPrinter`), with each string's length read from the ROM.
+
+**`PartySurfWaterEdges`** (default) plays one edge of each kind. Fast water: Seafoam B3F's two
+stairs and B4F's with the current running, and Four Island's beach, where the current carries the
+collision bit. The rod casts from the stairs and gets Oak's refusal on the beach, A says the current
+is too fast, and the party menu must refuse with "The current is much too fast!" as pokefirered's
+`DisplayCantUseSurfMessage` does (#1148). Cycling Road: Route 17 and 18 facing a wall, where FireRed
+answers "Let's enjoy cycling!". Ordinary water (Seafoam B3F with the current stopped, Route 119,
+New Bark), Route 134's sandbar facing a westward current, and on foot on Route 12's and Route 44's
+bridges: the rod casts, A asks the SURF question and the party menu starts SURF. Surfing at the foot of Route 119's falls: DAD's refusal, the
+waterfall line and "You're already SURFING.". On top of Route 120's elevation-15 bridge everything
+refuses, as in Emerald. Every probe checks the player stays put and control comes back.
+
+**`PartySurfFastWaterShores`** and **`PartySurfFastWaterShoresSevii`** find every walkable tile
+beside an `MB_FAST_WATER` cell from the live map grid and play each one: the rod casts where the
+current is open (Seafoam) and gets Oak's refusal where it carries the collision bit (the Sevii seas,
+as in FRLG), and the party menu refuses SURF with the current line. The first row plays Seafoam B3F
+and B4F, Four Island, Three Island Port and Six Island (60 tiles); the second Two Island, Seven
+Island, Sevault Canyon Entrance, Birth Island and Navel Rock.
+
+**`PartySurfWaterEdgesDexNav`** runs eight water searches (R with a water species registered) at
+each spot. On foot it searches from Seafoam B4F's stairs and from Route 12's, 44's and 120's
+bridges. Surfing, it searches in Seafoam B4F with the current stopped, at the foot of Route 119's
+falls and on Route 134 beside the currents. The search data's `tileX`/`tileY` are map-grid
+coordinates (the save position plus 7). Every hidden Pokemon must be on open water, with no
+collision, at the player's elevation. On foot the water is below the player, so every search
+answers "It couldn't be found nearby." Surfing, the suite then watches overworld wild Pokemon
+(local ids 249-252) for 1800 frames, and each must stand on encounter water. DexNav still places
+hidden Pokemon on Route 119's waterfall and Route 134's currents, because it accepts any surfable
+tile, as pokeemerald-expansion does. The log names those tiles. The debug menu opens with R, so the
+suite unregisters the species after each search, or the next warp would start another one.
+Measured **29/29**, about 32,000 frames.
+
+Four Island's first arrival plays the rival's scene, which walks a warped-in player onto the sea,
+so the suite sets `VAR_MAP_SCENE_FOUR_ISLAND`. Route 120's bridge is walked onto from (6,15); a warp
+straight onto it leaves the player free to walk onto the water. On the unfixed ROM the rows scored **65/71**, **11/16** and **11/16**: each refusal said "You can't SURF here.". With the fix they score **71/71**, **16/16** and **16/16**. The rows take about 35,000, 109,000 and 199,000 frames. The Route 134 spot came later and adds five checks, so the first row now measures **76/76**.
 
 ### `BugContestTimeLastBall.lua`
 

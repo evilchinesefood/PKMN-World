@@ -637,3 +637,10 @@ EggSummaryEntryPoints	lua/EggSummaryEntryPoints.lua	fresh	0	required
 RematchOffersRegionTravel	lua/RematchOffersRegionTravel.lua	fresh	0	required
 VsSeekerEverywhere	lua/VsSeekerEverywhere.lua	fresh	0	required
 BagRegisterSlotPrompt	lua/BagRegisterSlotPrompt.lua	fresh	0	required
+PartySurfWaterEdges	lua/PartySurfWaterEdges.lua	fresh	0	required
+PartySurfFastWaterShores	lua/PartySurfFastWaterShores.lua	fresh	0	required
+PartySurfFastWaterShoresSevii	lua/PartySurfFastWaterShoresSevii.lua	fresh	0	required
+PartySurfWaterEdgesDexNav	lua/PartySurfWaterEdgesDexNav.lua	fresh	0	required
+RepelExpiryEdgesSuper	lua/RepelExpiryEdgesSuper.lua	fresh	0	required
+RepelForcedMoves	lua/RepelForcedMoves.lua	fresh	0	required
+JohtoHeadbuttNoTable	lua/JohtoHeadbuttNoTable.lua	fresh	0	required

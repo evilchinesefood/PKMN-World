@@ -19,6 +19,12 @@
 --   edges     Trees on a map edge beside a connection: Azalea (61,22) from (61,23) beside Route 33,
 --             Route 36 (14,29) from (15,29) above Route 35, and Lake of Rage (17,46) from (18,46)
 --             above Route 43. Each uses the standing map's table.
+--   notable   (the JohtoHeadbuttNoTable row) the Johto Safari Zone's reachable trees and the
+--             Goldenrod Department Store rooftop's tree, maps with no Headbutt table here or in
+--             pokemonHnS: a full party with the Headbutt user in slot 6, the clock set to 07:30,
+--             13:30, 19:30 and 23:30 (morning, day, evening, night), Safari mode on in the park. Each shake must say only "Spearow
+--             used Headbutt!", start no battle, give the field back on the stand tile and leave the
+--             party, the Bag and the Safari balls and steps alone.
 --
 -- The clock is logged on every case; run the suite under --rtc for morning, day and night.
 --
@@ -621,9 +627,96 @@ local function caseEdges()
     TABLES.lakeofrage, line)
 end
 
+-- ---- trees with no Headbutt table (stress pass 19, lane headbutt2) ----------------------------------
+-- The Johto Safari Zone's trees and the Goldenrod Department Store rooftop's tree are MB_HEADBUTT_TREE
+-- on maps with no rock_smash_mons table, as in pokemonHnS (src/data/wild_encounters.json has no
+-- Headbutt table for them either, and its EventScript_Headbutt ends silently when
+-- RockSmashWildEncounter starts nothing). Each tree is shaken with a full party whose Headbutt user
+-- is in the last slot, at four times of day; inside the Safari Zone the park's Safari mode runs.
+local SPECIES_SPEAROW = 21
+local SAFARI = { top_mid = { 96, 8 }, top_left = { 96, 3 }, top_right = { 96, 9 } }
+local ROOFTOP = { 84, 10 }
+local NO_TABLE_TREES = {
+  { "safari_top_mid_N", SAFARI.top_mid, { 8, 7 }, "Up", true },
+  { "safari_top_mid_E", SAFARI.top_mid, { 9, 8 }, "Right", true },
+  { "safari_top_mid_W", SAFARI.top_mid, { 22, 5 }, "Left", true },
+  { "safari_top_left_S", SAFARI.top_left, { 19, 26 }, "Down", true },
+  { "safari_top_right_edge", SAFARI.top_right, { 2, 18 }, "Left", true },
+  { "rooftop", ROOFTOP, { 23, 7 }, "Up", false },
+}
+-- Morning, day, evening (19:00-20:00 under GEN_LATEST, include/constants/rtc.h) and night.
+local HOURS = { 7, 13, 19, 23 }
+local TOD = { [7] = 0, [13] = 1, [19] = 2, [23] = 3 }
+-- The local time is the RTC less SaveBlock2's offset (DexNavFogGrass.lua's setClock).
+local function setClock(hour)
+  local off = F.sb2() + S.SaveBlock2.localTimeOffset
+  local h, m = F.rs8(S.gLocalTime + S.Time.hours), F.rs8(S.gLocalTime + S.Time.minutes)
+  local delta = ((h * 60 + m) - (hour * 60 + 30)) % (24 * 60)
+  local mins = F.rs8(off + S.Time.minutes) + delta % 60
+  local carry = 0
+  if mins >= 60 then mins, carry = mins - 60, 1 end
+  F.w8(off + S.Time.minutes, mins % 60)
+  F.w8(off + S.Time.hours, (F.rs8(off + S.Time.hours) + delta // 60 + carry) % 24)
+  F.w8(S.sHoursOverride, 0)
+  F.idle(90)
+end
+local function safariState()
+  return string.format("safari=%s balls=%d steps=%d", tostring((F.r8(flagAddr(0x948 + 0x2C)) & (1 << ((0x948 + 0x2C) % 8))) ~= 0),
+    F.r8(S.gNumSafariBalls), F.r16(S.gSafariZoneStepCounter))
+end
+local function fullPartyLastHeadbutt()
+  clearParty()
+  for _ = 1, PARTY_SIZE - 1 do createMon(SPECIES_PIDGEY, 5, { MOVE_TACKLE }) end
+  createMon(SPECIES_SPEAROW, 20, { MOVE_HEADBUTT, MOVE_TACKLE })
+  return F.r8(S.gPartiesCount)
+end
+local function caseNoTable()
+  if not prepare("notable", 1, MAP.azalea[1], MAP.azalea[2], AZ_TREE_STAND) then return end
+  F.check("notable: a full party with Headbutt in slot 6", fullPartyLastHeadbutt() == PARTY_SIZE
+    and partySpecies(5) == SPECIES_SPEAROW, "n=" .. F.r8(S.gPartiesCount))
+  local line = "Spearow used Headbutt!"
+  for _, t in ipairs(NO_TABLE_TREES) do
+    local tag, map, stand, face, safari = table.unpack(t)
+    if F.check(tag .. ": reaches the tree", warpToCoords(map[1], map[2], stand[1], stand[2], tag), where()) then
+      if safari then runScript({ 0x23, (S.EnterSafariMode | 1) & 0xFF, ((S.EnterSafariMode | 1) >> 8) & 0xFF,
+        ((S.EnterSafariMode | 1) >> 16) & 0xFF, ((S.EnterSafariMode | 1) >> 24) & 0xFF, 0x02 }); waitFree(60) end
+      F.face(face)
+      local bad = {}
+      for _, hour in ipairs(HOURS) do
+        setClock(hour)
+        -- An indoor map does not recompute the local time on its own; walk back in through a warp.
+        if F.rs8(S.gLocalTime + S.Time.hours) ~= hour and warpToCoords(map[1], map[2], stand[1], stand[2], tag .. "_" .. hour) then
+          F.face(face)
+        end
+        if F.rs8(S.gLocalTime + S.Time.hours) ~= hour or F.r8(S.gTimeOfDay) ~= TOD[hour] then
+          bad[#bad + 1] = string.format("clock %s, wanted %02d:30 tod=%d", clock(), hour, TOD[hour])
+        end
+        local before, p0, b0 = safariState(), partyDigest(), bagDigest()
+        local ran, texts, battle = headbutt(tag .. "_" .. hour, tag .. "_" .. hour)
+        waitFree(60)
+        local x, y = F.pos()
+        local after = safariState()
+        F.L(string.format("  %s at %s: ran=%s battle=%s texts=%s %s -> %s %s", tag, clock(), tostring(ran), tostring(battle),
+          table.concat(texts, " / "), before, after, where()))
+        if not ran or battle or #texts ~= 1 or texts[1] ~= line or not hasControl() or x ~= stand[1] or y ~= stand[2]
+          or after ~= before or partyDigest() ~= p0 or bagDigest() ~= b0 then
+          bad[#bad + 1] = string.format("%02d:30 ran=%s battle=%s texts=%s free=%s at (%d,%d) %s -> %s", hour, tostring(ran),
+            tostring(battle), table.concat(texts, " / "), tostring(hasControl()), x, y, before, after)
+        end
+        if battle then runAway(tag) end
+      end
+      F.check(tag .. ": at 07:30, 13:30, 19:30 and 23:30 only \"" .. line .. "\", no battle, the field back on the stand tile"
+        .. (safari and ", Safari balls and steps untouched" or ""), #bad == 0, table.concat(bad, "; "))
+      if safari then runScript({ 0x23, (S.ExitSafariMode | 1) & 0xFF, ((S.ExitSafariMode | 1) >> 8) & 0xFF,
+        ((S.ExitSafariMode | 1) >> 16) & 0xFF, ((S.ExitSafariMode | 1) >> 24) & 0xFF, 0x02 }); waitFree(60) end
+    end
+  end
+end
+
 local CASES = { solo = caseSolo, topc = caseToPc, fullbox = caseFullBox, mash = caseMash, sides = caseSides,
-                edges = caseEdges }
+                edges = caseEdges, notable = caseNoTable }
 local ORDER = { "solo", "topc", "mash", "sides", "edges", "fullbox" }
+if (os.getenv("PW_CASE_NAME") or "") == "JohtoHeadbuttNoTable" then ORDER = { "notable" } end
 
 F.run(function()
   if not F.boot(HUB_GROUP) then F.check("boot", false); F.finish(); return end

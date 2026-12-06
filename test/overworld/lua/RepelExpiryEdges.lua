@@ -21,19 +21,35 @@
 --            After it, the next step shows only the message.
 -- Every case ends with control back, normal player graphics and a step that lands.
 --
+-- RepelExpiryEdgesSuper (stress pass 19, lane headbutt2) plays the same four cases with one Super
+-- Repel left ("Use a Super Repel?", Yes sets 200 steps), then answers no on the hub's 2F: NO on the
+-- Yes/No box with one Super Repel left, and B on the spray menu ("Use another?") with a Repel and a
+-- Super Repel. The count stays 0, the Bag keeps both, and three more steps bring no prompt.
+--
+-- RepelForcedMoves sets the count to 1 and plays a forced move by real input: Shoal Cave's ice,
+-- Rocket Hideout B2F's spin tiles, Sootopolis Gym's slide, Route 119's muddy slope down and up,
+-- Route 134's current while surfing, three Jagged Pass ledges in a row (count 2) and the hub's
+-- escalator. TryStartStepBasedScript skips UpdateRepelCounter on a forced move (pokefirered's
+-- guard), so the prompt must never show on a forced tile or mid-move: the forced moves run their
+-- course, and the first ordinary step afterwards shows the prompt on its own tile. Yes then gives
+-- control back with 100 steps.
+--
 -- Run via test/overworld/mgba-run.sh test/overworld/lua/RepelExpiryEdges.lua
 
 local here = (debug.getinfo(1, "S").source:sub(2)):match("^(.*[/\\])") or ""
 package.path = here .. "?.lua;" .. package.path
 local S = require("symbols")
-local F = require("lib").new(S, os.getenv("PW_CASE_NAME") or "RepelExpiryEdges")
+local ROW = os.getenv("PW_CASE_NAME") or "RepelExpiryEdges"
+local F = require("lib").new(S, ROW)
 
 local HUB_GROUP = 100
 local CONTEXT_RUNNING = 0
 local PARTY_SIZE = 6
 local SPECIES_LAPRAS = 131
 local MOVE_SURF, MOVE_ICE_BEAM = 57, 58
-local ITEM_REPEL, ITEM_MAX_REPEL = 114, 116
+local ITEM_REPEL, ITEM_SUPER_REPEL, ITEM_MAX_REPEL = 114, 115, 116
+-- RepelExpiryEdgesSuper plays the warp, ledge and surf cases with one Super Repel left instead.
+local SUPER = ROW == "RepelExpiryEdgesSuper"
 local ITEM_SURF_TOOL = 876
 local POCKET_ITEMS = 0
 local AVATAR_SURFING = 1 << 3
@@ -94,18 +110,25 @@ local function countItem(id)
   end
   return n
 end
--- Leaves exactly `repels` Repels and `maxes` Max Repels in the Items pocket.
-local function setSprays(repels, maxes)
+-- Leaves exactly `repels` Repels, `maxes` Max Repels and `supers` Super Repels in the Items pocket.
+-- In RepelExpiryEdgesSuper a case's one Repel or Max Repel becomes one Super Repel.
+local function setSprays(repels, maxes, supers)
+  supers = supers or 0
+  if SUPER and repels + maxes == 1 and supers == 0 then repels, maxes, supers = 0, 0, 1 end
   local ptr = pocketPtr(POCKET_ITEMS)
   for s = 0, F.pocketCap(POCKET_ITEMS) - 1 do
     local id = F.r16(ptr + s * 4)
-    if id == ITEM_REPEL or id == ITEM_MAX_REPEL then F.w16(ptr + s * 4, 0); F.w16(ptr + s * 4 + 2, qtyKey()) end
+    if id == ITEM_REPEL or id == ITEM_SUPER_REPEL or id == ITEM_MAX_REPEL then F.w16(ptr + s * 4, 0); F.w16(ptr + s * 4 + 2, qtyKey()) end
   end
   if repels > 0 then addItem(ITEM_REPEL, repels) end
+  if supers > 0 then addItem(ITEM_SUPER_REPEL, supers) end
   if maxes > 0 then addItem(ITEM_MAX_REPEL, maxes) end
 end
-local function sprays() return string.format("repels=%d max=%d steps=%d", countItem(ITEM_REPEL), countItem(ITEM_MAX_REPEL),
-  repelSteps()) end
+local function sprays() return string.format("repels=%d super=%d max=%d steps=%d", countItem(ITEM_REPEL),
+  countItem(ITEM_SUPER_REPEL), countItem(ITEM_MAX_REPEL), repelSteps()) end
+-- What a case's "one left" offers and leaves, by row.
+local function offer(name) return SUPER and "Use a Super Repel%?" or ("Use a " .. name .. "%?") end
+local function stepsFor(n) return SUPER and 200 or n end
 
 -- gStringVar4 decoded far enough to read the expiry lines.
 local function text()
@@ -214,13 +237,14 @@ local function checkExpiry(tag, seen, wantMap, wantX, wantY, wantSurf)
     seen.y, tostring(seen.surfing), wantX, wantY, tostring(wantSurf)))
   return true
 end
-local function checkAfter(tag, ok, once, wantSteps, wantRepels, wantMaxes, wantSurf)
+local function checkAfter(tag, ok, once, wantSteps, wantRepels, wantMaxes, wantSurf, wantSupers)
+  wantSupers = wantSupers or 0
   F.L(string.format("  %s: after %s %s", tag, sprays(), where()))
   F.check(tag .. ": control comes back", ok, where())
   F.check(tag .. ": the prompt does not come back", once, text())
   F.check(tag .. ": the count and the Bag are right", repelSteps() == wantSteps and countItem(ITEM_REPEL) == wantRepels
-    and countItem(ITEM_MAX_REPEL) == wantMaxes, string.format("%s want steps=%d repels=%d max=%d", sprays(), wantSteps,
-    wantRepels, wantMaxes))
+    and countItem(ITEM_MAX_REPEL) == wantMaxes and countItem(ITEM_SUPER_REPEL) == wantSupers,
+    string.format("%s want steps=%d repels=%d super=%d max=%d", sprays(), wantSteps, wantRepels, wantSupers, wantMaxes))
   F.check(tag .. ": the surfing state is right", surfing() == wantSurf, where())
 end
 
@@ -248,9 +272,9 @@ local function caseWarp()
   F.step("Up")
   seen = watchForExpiry(120)
   if checkExpiry(tag, seen, RUSTURF, 4, 9, false) then
-    F.check(tag .. ": one left offers it", seen.text:find("Use a Repel%?") ~= nil, seen.text)
+    F.check(tag .. ": one left offers it", seen.text:find(offer("Repel")) ~= nil, seen.text)
     local ok, once = answer()
-    checkAfter(tag, ok, once, 100, 0, 0, false)
+    checkAfter(tag, ok, once, stepsFor(100), 0, 0, false)
   end
   F.check(tag .. ": a step lands afterwards", F.step("Down") and at(RUSTURF, 4, 10), where())
 end
@@ -263,9 +287,9 @@ local function caseLedge()
   F.step("Down")
   local seen = watchForExpiry(120)
   if checkExpiry(tag, seen, ROUTE102, 21, 7, false) then
-    F.check(tag .. ": one Max Repel left offers it", seen.text:find("Use a Max Repel%?") ~= nil, seen.text)
+    F.check(tag .. ": one Max Repel left offers it", seen.text:find(offer("Max Repel")) ~= nil, seen.text)
     local ok, once = answer()
-    checkAfter(tag, ok, once, 250, 0, 0, false)
+    checkAfter(tag, ok, once, stepsFor(250), 0, 0, false)
   end
   F.check(tag .. ": a step lands afterwards", F.step("Left") and at(ROUTE102, 20, 7), where())
 end
@@ -289,9 +313,9 @@ local function caseSurf()
   stepOne("Right")
   local seen = watchForExpiry(120)
   if checkExpiry(tag .. "_water", seen, NEWBARK, 26, 12, true) then
-    F.check(tag .. "_water: one left offers it", seen.text:find("Use a Repel%?") ~= nil, seen.text)
+    F.check(tag .. "_water: one left offers it", seen.text:find(offer("Repel")) ~= nil, seen.text)
     local ok, once = answer()
-    checkAfter(tag .. "_water", ok, once, 100, 0, 0, true)
+    checkAfter(tag .. "_water", ok, once, stepsFor(100), 0, 0, true)
   end
 
   local tag2 = "surf_dismount"
@@ -358,8 +382,197 @@ local function caseTrainer()
   F.check(tag .. ": a step lands afterwards", F.step("Right"), where())
 end
 
-local CASES = { warp = caseWarp, ledge = caseLedge, surf = caseSurf, trainer = caseTrainer }
-local ORDER = { "warp", "ledge", "surf", "trainer" }
+
+-- ---- No to the prompt -------------------------------------------------------------------------
+local function taskLive(fn)
+  for i = 0, S.Task.count - 1 do
+    local t = S.gTasks + i * S.Task.stride
+    if F.r8(t + S.Task.isActive) ~= 0 and (F.r32(t + S.Task.func) & ~1) == (fn & ~1) then return true end
+  end
+  return false
+end
+-- Declines whatever the expiry put up: NO on the Yes/No box (Down, A), B on the spray menu.
+local function decline(tag)
+  local how
+  for i = 1, 600 do
+    if taskLive(S.Task_HandleYesNoInput) then
+      F.idle(10); F.shot(tag .. "_yesno"); F.press("Down", 2); F.idle(10); F.press("A", 2); how = "yesno"; break
+    end
+    if taskLive(S.Task_HandleMultichoiceInput) then
+      F.idle(10); F.shot(tag .. "_menu"); F.press("B", 2); how = "menu"; break
+    end
+    if hasControl() then break end
+    if i % 30 == 0 and not taskLive(S.Task_HandleYesNoInput) then F.press("A", 2) else F.idle(1) end
+  end
+  local ok = settle(600)
+  clearText()
+  return how, ok, watchForExpiry(90) == nil
+end
+-- The hub's 2F (no wild Pokemon, nothing behind the player): one spray left (or a Repel and a Super
+-- Repel) and the answer is no. The count stays 0, the Bag keeps them, and three more steps bring
+-- nothing back.
+local HUB_2F_ROW = { 100, 1 }
+local function caseNo(tag, repels, supers, wantHow)
+  if not F.check(tag .. ": reaches the hub's 2F", warpToCoords(HUB_2F_ROW, 4, 4, tag), where()) then return end
+  stepOffAndBack("Left", "Right")
+  setSprays(repels, 0, supers); setRepelSteps(1); clearText()
+  F.step("Right")
+  local seen = watchForExpiry(120)
+  if not checkExpiry(tag, seen, HUB_2F_ROW, 5, 4, false) then return end
+  local how, ok, once = decline(tag)
+  F.L(string.format("  %s: declined by %s, %s %s", tag, tostring(how), sprays(), where()))
+  F.check(tag .. ": the expiry asks (" .. wantHow .. ")", how == wantHow, tostring(how) .. " " .. seen.text)
+  checkAfter(tag, ok, once, 0, repels, 0, false, supers)
+  local quiet, steps = true, {}
+  for _, dir in ipairs({ "Right", "Right", "Right" }) do
+    clearText()
+    local moved = stepOne(dir)
+    local back = watchForExpiry(60)
+    steps[#steps + 1] = string.format("%s:%s%s", dir, moved and "moved" or "stuck", back and "+prompt" or "")
+    if not moved or back then quiet = false end
+  end
+  F.check(tag .. ": three more steps bring no prompt and keep the sprays", quiet and repelSteps() == 0
+    and countItem(ITEM_REPEL) == repels and countItem(ITEM_SUPER_REPEL) == supers,
+    table.concat(steps, " ") .. " " .. sprays() .. " " .. where())
+end
+local function caseNoOne() caseNo(SUPER and "no_super" or "no_one", SUPER and 0 or 1, SUPER and 1 or 0, "yesno") end
+local function caseNoMenu() caseNo("no_menu", 1, 1, "menu") end
+
+-- ---- forced movement -------------------------------------------------------------------------
+local function gridAt(x, y)
+  local w = F.r32(S.gBackupMapLayout + S.BackupMapLayout.width)
+  return F.r16(F.r32(S.gBackupMapLayout + S.BackupMapLayout.map) + ((x + 7) + (y + 7) * w) * 2)
+end
+local function behaviorAt(x, y)
+  local id = gridAt(x, y) & S.Metatiles.idMask
+  local layout = F.r32(S.gMapHeader + S.MapHeader.mapLayout)
+  local split = (F.r8(layout + S.MapLayout.isFrlg) ~= 0 or F.r8(layout + S.MapLayout.isJohto) ~= 0)
+    and S.Metatiles.inPrimaryFrlg or S.Metatiles.inPrimary
+  local ts, idx = F.r32(layout + S.MapLayout.primaryTileset), id
+  if id >= split then ts, idx = F.r32(layout + S.MapLayout.secondaryTileset), id - split end
+  local attrs = F.r32(ts + S.Tileset.metatileAttributes)
+  if (F.r8(ts + S.Tileset.flags1) & S.Tileset.hasFrlgAttributesBit) ~= 0 then
+    return F.r32(attrs + idx * 4) & S.Metatiles.behaviorMaskFrlg
+  end
+  return F.r16(attrs + idx * 2) & S.Metatiles.behaviorMask
+end
+-- MetatileBehavior_IsForcedMovementTile's set (src/metatile_behavior.c): waterfall, ice, walk/slide,
+-- currents, spin tiles, the secret base mats, muddy slope and cracked floor.
+local FORCED = { [19] = true, [32] = true, [187] = true, [188] = true, [208] = true, [210] = true }
+for b = 64, 72 do FORCED[b] = true end
+for b = 80, 87 do FORCED[b] = true end
+local function forcedTile(b) return FORCED[b] == true end
+local AVATAR_FORCED_MOVE = 1 << 6
+-- Holds dir until the player leaves the tile, then plays frames until the player has stood still
+-- with control for 20 frames, recording every tile entered and where the expiry first showed.
+local function play(dir, log, seenRef, frames)
+  local x0, y0 = F.pos()
+  for _ = 1, 30 do
+    joypad.set({ [dir] = true }); emu.frameadvance()
+    local x, y = F.pos()
+    if x ~= x0 or y ~= y0 or woreOff() then break end
+  end
+  local still, lx, ly = 0, x0, y0
+  for _ = 1, frames or 600 do
+    local x, y = F.pos()
+    if (x ~= lx or y ~= ly) and (x ~= 0 or y ~= 0) then
+      log[#log + 1] = string.format("(%d,%d)%s", x, y, forcedTile(behaviorAt(x, y)) and "f" or "")
+      lx, ly, still = x, y, 0
+    end
+    if woreOff() and not seenRef.seen then
+      seenRef.seen = { x = x, y = y, b = behaviorAt(x, y), forced = (F.r8(S.gPlayerAvatar) & AVATAR_FORCED_MOVE) ~= 0,
+        text = text(), surfing = surfing() }
+      return
+    end
+    if hasControl() then still = still + 1 else still = 0 end
+    if still >= 20 then return end
+    F.idle(1)
+  end
+end
+
+
+-- One forced-movement case: the count at 1, then each input in turn. The prompt must show once, on
+-- a tile that is not a forced-movement tile and with no forced move running; the forced moves must
+-- run their course (the tiles entered match `path`), and Yes afterwards must give control back.
+local SHOAL_ICE, ROCKET_B2F, SOOTO_GYM, ROUTE119, ROUTE134, JAGGED, HUB, HUB_2F =
+  { 24, 83 }, { 35, 43 }, { 15, 0 }, { 0, 34 }, { 0, 49 }, { 24, 13 }, { 100, 0 }, { 100, 1 }
+local function caseForced(c)
+  local tag = c.tag
+  if not F.check(tag .. ": reaches the start", warpToCoords(c.map, c.x, c.y, tag), where()) then return end
+  if c.setup and not F.check(tag .. ": set up", c.setup(), where()) then return end
+  setSprays(1, 0); setRepelSteps(c.count or 1); clearText()
+  local log, ref = {}, {}
+  for i, dir in ipairs(c.inputs) do
+    play(dir, log, ref)
+    if ref.seen then
+      F.L(string.format("  %s: prompt after input %d (%s)", tag, i, dir))
+      break
+    end
+  end
+  F.L(string.format("  %s: path %s, %s %s", tag, table.concat(log, " "), sprays(), where()))
+  local seen = ref.seen
+  if not F.check(tag .. ": the expiry prompt shows", seen ~= nil, where()) then F.shot(tag .. "_noprompt"); return end
+  F.L(string.format("  %s: expiry at (%d,%d) mb=%d forcedMove=%s surfing=%s text=%q", tag, seen.x, seen.y, seen.b,
+    tostring(seen.forced), tostring(seen.surfing), seen.text))
+  F.shot(tag .. "_prompt")
+  F.check(tag .. ": the forced moves ran their course", table.concat(log, " ") == c.path, table.concat(log, " "))
+  F.check(tag .. ": it shows on " .. string.format("(%d,%d)", c.at[1], c.at[2]) .. ", off the forced tiles",
+    seen.x == c.at[1] and seen.y == c.at[2] and not forcedTile(seen.b) and not seen.forced,
+    string.format("(%d,%d) mb=%d forcedMove=%s", seen.x, seen.y, seen.b, tostring(seen.forced)))
+  local ok, once = answer()
+  checkAfter(tag, ok, once, 100, 0, 0, c.surf == true)
+  local x, y = F.pos()
+  F.check(tag .. ": the player stays on the prompt's tile", x == seen.x and y == seen.y, where())
+  if c.last then F.check(tag .. ": a step lands afterwards", stepOne(c.last), where()) end
+end
+
+local function surfFromHere(dir)
+  F.face(dir)
+  for _ = 1, 8 do
+    F.press("A", 2); F.idle(40)
+    if surfing() then break end
+  end
+  for _ = 1, 600 do if hasControl() then break end; F.idle(1) end
+  F.idle(60)
+  return surfing() and hasControl()
+end
+local FORCED_CASES = {
+  -- Shoal Cave's ice room: up the ice from (4,7) to the wall, back down onto (4,7), then a step.
+  { tag = "ice", map = SHOAL_ICE, x = 4, y = 7, inputs = { "Up", "Down", "Right" },
+    path = "(4,6)f (4,5)f (4,4)f (4,3)f (4,2)f (4,3)f (4,4)f (4,5)f (4,6)f (4,7) (5,7)", at = { 5, 7 }, last = "Left" },
+  -- Rocket Hideout B2F: onto a spin-right tile, carried along row 6, then a step.
+  { tag = "spin", map = ROCKET_B2F, x = 2, y = 6, inputs = { "Right", "Right" },
+    path = "(3,6)f (4,6) (5,6) (6,6) (7,6) (8,6)", at = { 8, 6 }, last = "Left" },
+  -- Sootopolis Gym 1F: down the slide from (8,3) to (8,6), then a step.
+  { tag = "slide", map = SOOTO_GYM, x = 8, y = 3, inputs = { "Down", "Down" }, path = "(8,4)f (8,5)f (8,6) (8,7)",
+    at = { 8, 7 }, last = "Up" },
+  -- Route 119's muddy slope on foot: down it from (6,53), then up it from (6,56) and back.
+  { tag = "muddy_down", map = ROUTE119, x = 6, y = 53, inputs = { "Down", "Right" }, path = "(6,54)f (6,55)f (6,56) (7,56)",
+    at = { 7, 56 }, last = "Left" },
+  { tag = "muddy_up", map = ROUTE119, x = 6, y = 56, inputs = { "Up", "Right" }, path = "(6,55)f (6,56) (7,56)",
+    at = { 7, 56 }, last = "Left" },
+  -- Route 134: surf onto the westward current at (27,4), ride it to (24,4), then step onto it again
+  -- and ride back, then a step up.
+  { tag = "current", map = ROUTE134, x = 28, y = 4, setup = function() return surfFromHere("Left") end,
+    inputs = { "Right", "Up" }, path = "(25,4)f (24,4) (24,3)", at = { 24, 3 }, surf = true, last = "Down" },
+  -- Jagged Pass: Down over three ledges in a row from (14,8), out of the hiker's sight.
+  { tag = "ledge_chain", map = JAGGED, x = 14, y = 8, count = 2, inputs = { "Down", "Down", "Down" },
+    path = "(14,9) (14,10) (14,11) (14,12)", at = { 14, 12 }, last = "Down" },
+  -- The hub's up escalator to 2F, then a step.
+  { tag = "escalator", map = HUB, x = 2, y = 14, inputs = { "Left", "Right" }, path = "(1,14) (1,6) (2,6) (3,6)",
+    at = { 3, 6 }, last = "Left" },
+}
+local FORCED_BY_TAG = {}
+for _, c in ipairs(FORCED_CASES) do FORCED_BY_TAG[c.tag] = c end
+
+local CASES = { warp = caseWarp, ledge = caseLedge, surf = caseSurf, trainer = caseTrainer, no = caseNoOne, no_menu = caseNoMenu }
+for tag, c in pairs(FORCED_BY_TAG) do CASES[tag] = function() caseForced(c) end end
+local ORDERS = {
+  RepelExpiryEdges = { "warp", "ledge", "surf", "trainer" },
+  RepelExpiryEdgesSuper = { "warp", "ledge", "surf", "trainer", "no", "no_menu" },
+  RepelForcedMoves = { "ice", "spin", "slide", "muddy_down", "muddy_up", "current", "ledge_chain", "escalator" },
+}
+local ORDER = ORDERS[ROW] or ORDERS.RepelExpiryEdges
 
 F.run(function()
   if not F.boot(HUB_GROUP) then F.check("boot to the hub", false); F.finish(); return end

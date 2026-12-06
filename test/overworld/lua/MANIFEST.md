@@ -166,6 +166,7 @@ is clean; keep it that way.
 | [`KenyaMail.lua`](#kenyamaillua) | fresh new game | Randy's Kenya gift carries RetroMail; Route 31 sleeper removes her; TM41 bag-full is first. |
 | [`FamilyOptions.lua`](#familyoptionslua) | fresh new game | Four choices on every rate control and Text Speed, staged writes, reopen, real save/Continue, and global regional travel. |
 | [`FamilyOptionsFieldStress.lua`](#familyoptionsfieldstresslua) | fresh new game | Options from the main menu (before New Game and Continue) and from the Start menu with a follower, a Repel, rain and Surf, restoring the field each time. |
+| [`RepelExpiryEdges.lua`](#repelexpiryedgeslua) | fresh new game | A Repel or Max Repel running out on a warp step, a ledge hop, the Surf mount and dismount, and the step into a trainer's sight; the prompt answered with one left and with none. |
 | [`InstantTextStress.lua`](#instanttextstresslua) | fresh new game | Instant text mashed through nurses in all three regions, building PCs, the Pokedex, Trainer Card, PokeNav, Name Raters, Move Relearners, a Day Care, TV, a catch with nickname, Cut, Rock Smash, Strength and Flash, Safari Zone time's up and Bug-Catching Contest judging. |
 | [`OptionFrameScreenTour.lua`](#optionframescreentourlua) | fresh new game | Each of the 20 window frame types chosen on the real Options screen and then carried through 17 UI screens, shot after the palette settles and checked against every other frame type's palette; one case per third of the table plus an Instant text run. |
 | [`OptionsScreenMashStress.lua`](#optionsscreenmashstresslua) | fresh new game | The Options screen played adversarially: the 16-row scrolling list walked past both ends, seeded button and chord mashes, open/close races during the fade, and a real save of every row read back across a soft reset, with every stored field range-checked. |
@@ -2101,6 +2102,36 @@ nothing; at expiry with only Repels, Yes uses one and restarts the count; with a
 Repel the menu's second row uses the Max Repel (250 steps); cancelling the menu uses nothing; with
 none left only the message shows. Coverage for a flow the third stress pass found clean:
 **22/22**.
+### `RepelExpiryEdges.lua`
+
+Stress pass 19, lane `headbutt`. `BagRepelFlow` plays the expiry prompt on a plain hub step; this
+suite plays it on the steps that are not plain walking. `ProcessPlayerFieldInput` checks trainers
+before any step script. `TryStartStepBasedScript` runs `UpdateRepelCounter` after the coord, warp
+and step-count scripts, as pokeemerald does (`src/field_control_avatar.c:483-496`). The count is set
+to 1 before each step, and the step is played by real input with the lead Lapras following.
+
+- **warp:** Up onto Rusturf Tunnel's entrance from Route 116 (47,9). The warp runs with no prompt,
+  and the count is still 1 inside. The first step in the tunnel offers the last Repel, and Yes
+  leaves none and 100 steps.
+- **ledge:** Down over Route 102's ledge with one Max Repel left. The prompt comes after the landing
+  on (21,7), and Yes sets 250 steps.
+- **surf:** A on New Bark's sea. The mount leaves the count alone, and the first step on the water
+  asks while surfing. The jump back onto the shore leaves the count alone too, because
+  `CreateStopSurfingTask` moves the player with controls locked, as in pokeemerald
+  (`src/field_player_avatar.c:1647-1694`). The first step on land then shows only the message.
+- **trainer:** Right into Calvin's line on Route 102. His battle starts with the count still 1, and
+  after it the next step shows only the message.
+
+Every case checks:
+- the prompt shows on the tile the player landed on;
+- it does not come back after it is answered;
+- the count, the Repels and the surfing state are right;
+- control returns and a step lands.
+
+Measured **60/60** at 07:01 and 23:01; no defect found. Calling `UpdateRepelCounter` before
+`TryStartWarpEventScript` fails it: the prompt then eats the warp, and the player stays on the
+entrance. About 22,000 frames.
+
 ### `ArtisanCaveDeparture.lua`
 
 Artisan Cave is part of the Battle Frontier island: both entrances open off the Frontier and no

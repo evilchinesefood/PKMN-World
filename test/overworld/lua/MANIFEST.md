@@ -137,7 +137,7 @@ is clean; keep it that way.
 | [`GoldenrodElevatorRides.lua`](#goldenrodelevatorrideslua) | fresh new game | The Goldenrod Department Store elevator to every floor and the basement, the current floor, both cancels, and seeded mashes through the doors and fades. |
 | [`AlphSlidingPuzzles.lua`](#alphslidingpuzzleslua) | fresh new game | All four Ruins of Alph sliding puzzles solved with real input: quit-and-retry, the floor drop to B1F, each reward picked up, and the Kabuto sensor and reward-room door. |
 | [`JohtoHeadbuttTrees.lua`](#johtoheadbutttreeslua) | fresh new game | A Johto tree answers A: the small-tree refusal without the Headbutt flag or a Pokemon that could know Headbutt, then "used Headbutt!" and a wild battle from the map's Headbutt table. |
-| [`JohtoHeadbuttTreeStress.lua`](#johtoheadbutttreestresslua) | fresh new game | Headbutt played adversarially: a catch with a party of one, to the PC with six, refused with full boxes, seeded mashes during the shake, trees on a map edge and a tree from each side it can be faced. |
+| [`JohtoHeadbuttTreeStress.lua`](#johtoheadbutttreestresslua) | fresh new game | Headbutt played adversarially: a catch with a party of one, to the PC with six, refused with full boxes, seeded mashes during the shake, trees on a map edge and a tree from each side it can be faced. Row `JohtoHeadbuttNoTable`: the Johto Safari Zone's trees and the Goldenrod rooftop tree at four times of day with a full party. |
 | [`JohtoViridianIndigoTiles.lua`](#johtoviridianindigotileslua) | fresh new game | Route 28, Route 26 North and the Johto Indigo Plateau draw pokemonHnS's art, and their window glass is blue by day and amber at night. |
 | [`JohtoBerrySlots.lua`](#johtoberryslotslua) | fresh new game | Nine Johto berry trees no longer share save slots with nine other Johto trees. |
 | [`KantoBerryOldSaves.lua`](#kantoberryoldsaveslua) | fresh new game | A save made beside a Kanto berry tree before the 5fac7e7f4d revision, resumed by Continue: every moved tree answers on its new tile and nothing stays on the old one, the added Route 6 and Route 25 plots appear, each harvest empties only its own slot, and a second save, reload and map change agree. |
@@ -2629,6 +2629,25 @@ and Olivine's (16,26) from the north. **edges:** trees on a map edge beside a co
 Measured **82/82** at 07:01 (the row's default), 08:01, 14:01 and 23:01 (`--rtc` 1704114000,
 1704135600, 1704168000); no defect found. A `RockSmashWildEncounter` that never starts a battle
 fails it. About 55,000 frames.
+
+**`JohtoHeadbuttNoTable`** (stress pass 19, lane `headbutt2`) shakes trees on maps with no Headbutt
+table. Five are the Johto Safari Zone's reachable trees: Top Mid from the north, east and west, Top
+Left from the south, and Top Right's tree at the map's west edge. The sixth is the Goldenrod
+Department Store rooftop tree (7F). pokemonHnS has no Headbutt table for these maps either. Its
+`EventScript_Headbutt` ends with no text when `RockSmashWildEncounter` starts nothing, so silence
+after the line is correct.
+
+The party is full, with the Headbutt user, a Spearow, in slot 6. Inside the park, Safari mode runs
+(`callnative EnterSafariMode`, then `ExitSafariMode`). The clock is set to 07:30, 13:30, 19:30 and
+23:30, which `gTimeOfDay` reads as morning, day, evening and night. An indoor map does not
+recompute the local time on its own, so on the rooftop the suite walks back in through a warp after
+each clock change. Each shake must:
+- say only "Spearow used Headbutt!";
+- start no battle;
+- give the field back on the stand tile;
+- leave the party, the Bag and the Safari balls and steps unchanged.
+
+Measured **16/16** with no defect found, about 20,000 frames.
 
 ### `JohtoViridianIndigoTiles.lua`
 

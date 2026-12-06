@@ -444,6 +444,8 @@ WANT = [
     # FishingAcrossRegions.lua reads the rod task's step (data[0]) to reel in on the bite.
     "Task_Fishing",
     "sDexNavSearchDataPtr", "gChainFishingDexNavStreak", "EnterSafariMode",
+    # JohtoHeadbuttTreeStress.lua's notable case leaves the Johto Safari Zone's Safari mode as it found it.
+    "ExitSafariMode",
     "gScanlineEffectRegBuffers", "sBugContestStartTime", "sBugContestTimerActive",
     # PC storage screen state (src/swsh_storage_system.c): the cursor, the Pokemon or item in hand.
     "sStorage", "sCursorArea", "sCursorPosition", "sIsMonBeingMoved", "sMovingItemId",

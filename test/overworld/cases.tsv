@@ -625,3 +625,4 @@ PartySurfFastWaterShoresSevii	lua/PartySurfWaterEdges.lua	fresh	0	required
 PartySurfWaterEdgesDexNav	lua/PartySurfWaterEdges.lua	fresh	0	required
 RepelExpiryEdgesSuper	lua/RepelExpiryEdges.lua	fresh	0	required
 RepelForcedMoves	lua/RepelExpiryEdges.lua	fresh	0	required
+JohtoHeadbuttNoTable	lua/JohtoHeadbuttTreeStress.lua	fresh	0	required

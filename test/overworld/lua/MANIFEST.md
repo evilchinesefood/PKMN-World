@@ -10689,3 +10689,55 @@ in the PC. **★ Johto's flags live in SaveBlock3** (`region.johtoFlags`, ids fr
 SaveBlock1's bank. Coverage, no defect found: **76/76** (18,613 frames); a scratch build that skipped
 `InitSecretBaseAppearance`'s decoration redraw failed 74/76 (Continue restores the saved map view, so
 only re-entry shows it).
+### `livewalk.lua` (helper)
+
+Stress pass 19, lane `trickhouse2`. A walking and talking helper for suites that play by real input:
+`require("livewalk").new(S, F, seed)` returns flag, var, clock and map readers, a breadth-first
+planner over the live map (collision, elevation, ledges, Surf on and off, cracked floors and warp
+tiles only as the goal, `MAPGRID_UNDEFINED` padding as wall), `go`/`through`/`legs` walks that
+replan after a stopped step, `talk` with a YES/NO answer or a seeded mash, a Start-menu save, a soft
+reset and the Items pocket writers. It is listed with the other helpers in `NativeRunner.py`.
+### `ShoalCaveTideShellBell.lua`
+
+Stress pass 19, lane `trickhouse2`. Shoal Cave across a clock change made while inside, and the Shell
+Bell trade. **ShoalCaveTide:** at 08:56 the player walks in from Route 125 to the low tide room, asks
+the Shell Bell expert (tide out), walks four rooms to Shoal Salt 2 and picks it while the clock passes
+09:00. Back in the entrance room the layout must stay low tide (`UpdateShoalTideFlag` reads the clock
+only on entry from outdoors) and the expert must still say "out"; out and back in gives high tide and
+"in". A save, soft reset, the clock moved to 15:30 and Continue keep the high tide room until the next
+walk in from outside. The next day the expert respawns the Shoal items and the same pile gives a
+second salt. **ShoalCaveShellBell:** the trade with 0, 3 and 4 of each, NO, YES under a seeded mash,
+and a full Items pocket holding 4/4, 5/5, 5/4 and a SHELL BELL already. The default row plays both in
+one boot (37,283 frames). Coverage, no defect found: **54/54**; a scratch build that refreshed the tide
+on every entry and skipped `CheckSpaceWillBeFreed` failed 50/54.
+### `MirageTowerLeaveReset.lua`
+
+Stress pass 19, lane `trickhouse2`. **MirageIslandWatcher:** the Pacifidlog watcher and the telescope,
+walked in from the town, with the island out and gone and then across midnight in the house; each
+answer must match `IsMirageIslandPresent`, the scope window must show the island or the sea
+(`gSpecialVar_0x8004` 4 or 3, screenshot) and close under a mash. **MirageTowerLeave:** on 1F the Sky
+Charm is refused and the HUB PASS leaves with the tower untouched; back in, a save under the Root
+Fossil on 4F with autosave on, then a soft reset at four points of the collapse (the "obtained"
+message, the shake, Route 111 at state 1, the fall at state 2), each with an autosave made due and
+`gSaveCounter` unchanged; every Continue lands under the fossil with the tower standing. An Escape
+Rope after Continue lands on the doorstep, and there the due autosave fires (the control that the
+arming is live). The Claw Fossil collapse under a mash; the Sky Charm is refused over the ruin's wall
+(18,58) and lands on its step (19,58) without a warp; the HUB PASS leaves at state 2, the walk back
+sets state 3 with the ruin kept; the Desert Underpass gives the Root Fossil. **★ `SetWarpDestination`
+takes s8 coordinates**, so a warp script to x 131 lands in the map's centre; the suite warps to x 120
+and walks. 2F and 3F need the Mach Bike over cracked floors, so a warp script reaches 4F. The default
+row plays both in one boot (26,058 frames). Coverage, no defect found: **97/97**; a scratch build that
+dropped the telescope's island view and the Sky Charm's landing collision failed 94/97. The reset
+checks have no one-line mutation: a mid-script autosave is stopped both by `ScriptContext_IsEnabled`
+and by `ArePlayerFieldControlsLocked`.
+### `CableCarSaveEachSide.lua`
+
+Stress pass 19, lane `trickhouse2`. The cable car with a save and a soft reset on each side, where
+`CableCarRides` saves only downstairs. A save in the Mt. Chimney station, soft reset and Continue;
+then a ride down with an autosave due and a soft reset while the Route 112 station's ON_FRAME script
+walks the player out of the car (state 2): no save written, and Continue stands the player back
+upstairs with the state clear, the ride count from the save and the attendant asking. Then a ride
+down, a save the moment control returns beside the car, soft reset, Continue beside the car, the
+attendant asking, a ride up and the station door out to Mt. Chimney, where the due autosave fires
+(control). Coverage, no defect found: **34/34** (13,230 frames); a scratch build without the ride's
+`incrementgamestat` failed 32/34.

@@ -68,6 +68,11 @@ local STATUS = S.SaveBlock2.frontierChallengeStatus
 local CONTEXT_RUNNING = 0
 local MONEY_SET = 123456
 local BATTLE_TYPE_TRAINER = 1 << 3
+-- struct PartyMenu (include/party_menu.h): exitCallback, task, the menuType/layout byte, slotId,
+-- slotId2, then action at +11. PARTY_ACTION_SEND_OUT is the forced switch after a faint.
+local PARTY_MENU_ACTION, PARTY_ACTION_SEND_OUT = 11, 1
+-- gParties is [MAX_BATTLE_TRAINERS][PARTY_SIZE]; row 1 is the opponent's, the wild Pokemon's.
+local PARTY_SIZE = 6
 
 local function cb(addr) return F.cb2() == (addr & ~1) end
 local function inBattle() return cb(S.BattleMainCB2) end
@@ -235,8 +240,9 @@ F.run(function()
   -- suite read outcome=1 -- a WIN -- on ten consecutive wild battles in a row, even with the move
   -- cursor cycling the whole 2x2 grid. Writing hp and maxHP both makes a win arithmetically
   -- impossible, so the battle can only end the way the thing under test needs it to end. It touches
-  -- gBattleMons, which is torn down with the battle, so nothing persists into the party or the save:
-  -- the post-loss checks read the party and the save, and they are what the suite is actually about.
+  -- gBattleMons and the wild Pokemon's own slot in the opponent's party, both torn down with the
+  -- battle, so nothing persists into the player's party or the save: the post-loss checks read the
+  -- party and the save, and they are what the suite is actually about.
   local FOE_HP = 9999
   -- ★ 12000 frames, not 60000. A battle that has not resolved in 12000 frames is not going to,
   -- and the long cap turned one stuck battle into the whole suite's budget: a Kanto champion got
@@ -247,7 +253,7 @@ F.run(function()
   local function loseWildBattle(n)
     local oc = nil
     local stuck = true
-    local partyFrames = 0
+    local moveTries = 0
     for f = 1, BATTLE_FRAMES do
       if f % 20 == 0 and F.reportCrash(string.format("lose%d_%d", n, f)) then stuck = false; break end
       if inBattle() then
@@ -270,6 +276,15 @@ F.run(function()
             if F.r16(a + S.BattlePokemon.hp) ~= FOE_HP then F.w16(a + S.BattlePokemon.hp, FOE_HP) end
           end
         end
+        -- ★ Pin the foe's PARTY mon as well. The health bar takes its max from the party mon
+        -- (BtlController_HandleHealthBarUpdate) and drains max/24 HP a frame (B_FAST_HP_DRAIN),
+        -- so a battler on 9999 HP over a party max of 94 crawled 9999 -> 94 three HP a frame:
+        -- some 3,300 frames for every hit the foe took, and a three-faint loss outran the cap.
+        local foeMon = S.gParties + (PARTY_SIZE + F.r16(S.gBattlerPartyIndexes + 2)) * S.Pokemon.size
+        if F.r16(foeMon + S.Pokemon.maxHP) > 0 then
+          if F.r16(foeMon + S.Pokemon.maxHP) ~= FOE_HP then F.w16(foeMon + S.Pokemon.maxHP, FOE_HP) end
+          if F.r16(foeMon + S.Pokemon.hp) ~= FOE_HP then F.w16(foeMon + S.Pokemon.hp, FOE_HP) end
+        end
         for b = 0, 2, 2 do
           local a = S.gBattleMons + b * S.BattlePokemon.size
           if F.r16(a + S.BattlePokemon.hp) > 1 then F.w16(a + S.BattlePokemon.hp, 1) end
@@ -288,7 +303,13 @@ F.run(function()
           F.press("A", 2)
         else
           if (F.r32(S.gBattlerControllerFuncs) & ~1) == (S.HandleInputChooseMove & ~1) then
-            local slot = (f // 20) % 4
+            -- ★ The next slot per ATTEMPT, not per frame. Under Encore (B_ENCORE_TARGET Gen 5+)
+            -- the move menu refuses every other move with BattleScript_EncoredMove and reopens
+            -- 40 loop ticks later, so a slot taken from the frame count stepped by two and never
+            -- reached the encored one: a Kanto champion's Blastoise, encored into Ice Beam by a
+            -- Plusle, offered Surf and its other even slot for the rest of the 12000 frames.
+            moveTries = moveTries + 1
+            local slot = moveTries % 4
             F.press("Up", 2); F.idle(4); F.press("Left", 2); F.idle(4)
             if slot % 2 == 1 then F.press("Right", 2); F.idle(4) end
             if slot >= 2 then F.press("Down", 2); F.idle(4) end
@@ -296,25 +317,29 @@ F.run(function()
           F.press("A", 2)
         end
       elseif inPartyMenu() then
-        -- ★ Back out of a party menu that cannot resolve. `F.forcedSwitchKeys()` walks the party
-        -- for the first live non-egg Pokemon, which is right for a FORCED switch but wrong for
-        -- the POKEMON menu opened off the action menu: there the first live Pokemon is often the
-        -- one already on the field, the game answers "<mon> is already in battle!", and the
-        -- helper picks it again forever. A Kanto champion sat in that loop at (27,19) for all 600
-        -- hunt steps with two of three fainted and the third active. After 600 frames in the
-        -- menu, press B and go back to fighting.
-        partyFrames = partyFrames + 1
-        if partyFrames > 600 then
-          if f % 20 == 0 then F.press("B", 2) else F.idle(1) end
-        elseif f % 20 == 0 then F.press(switchKey(), 2) else F.idle(1) end
+        -- ★ Drive only a FORCED switch (gPartyMenu.action == PARTY_ACTION_SEND_OUT, the menu each
+        -- faint opens). `F.forcedSwitchKeys()` walks the party for the first live non-egg
+        -- Pokemon, which is wrong for the POKEMON menu opened off the action menu: there the
+        -- first live Pokemon can be the one already on the field, the game answers "<mon> is
+        -- already in battle!", and the helper picks it again forever. Any other party menu was
+        -- opened by a stray press, and B closes it.
+        if f % 20 ~= 0 then F.idle(1)
+        elseif F.r8(S.gPartyMenu + PARTY_MENU_ACTION) == PARTY_ACTION_SEND_OUT then F.press(switchKey(), 2)
+        else F.press("B", 2) end
       else
-        -- One last read: gBattleOutcome survives the battle's teardown, and sampling only while
-        -- inBattle() can miss an outcome set on the frame the screen changes hands -- which is
-        -- what "outcome=nil" in the hunt log means.
+        -- gBattleOutcome survives the battle's teardown, and sampling only while inBattle() can
+        -- miss an outcome set on the frame the screen changes hands.
         local seen = F.r8(S.gBattleOutcome)
         if oc == nil and seen ~= 0 then oc = seen end
-        stuck = false
-        break
+        -- ★ Neither the battle nor the party menu owns the screen, and that is NOT the end of
+        -- the battle until the field is back. Every forced switch returns through
+        -- CB2_SetUpReshowBattleScreenAfterMenu, and leaving on that callback handed a live
+        -- battle to the hunt below, whose field steps and A presses then drove the action menu:
+        -- RUN (outcome=4), or POKEMON, where a Kanto champion parked on "Venusaur is already in
+        -- battle!" with two of three fainted, every later field step a cursor move in the party
+        -- menu. Only CB2_Overworld ends the loop; B in the meantime is harmless.
+        if F.ow() then stuck = false; break end
+        if f % 20 == 0 then F.press("B", 2) else F.idle(1) end
       end
     end
     if stuck then

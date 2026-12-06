@@ -10443,20 +10443,39 @@ under `HandleInputChooseMove`. It also reads `gBattleOutcome` once more on the f
 hands the screen back, because sampling only while `inBattle()` can miss the outcome entirely --
 that is what `outcome=nil` in the hunt log meant.
 
-**Regions played: Johto (the registered case, 46/46) and Hoenn (`--case-name PyramidWildLossHoenn
---env PW_REGION=hoenn`, 46/46).** Lane frontier5 also asked for a **Kanto** champion and it does
-not land: 38/46, reproducibly, and the eight failures are all one wedge rather than a finding. The
-Kanto run reaches the floor, wins its trainer battle and fights three wild battles (steps 21, 22,
-33), then the player stops moving at `26/26 (27,19)` and stays there for all 600 hunt steps. The
-pin survives every lever tried on it -- ignoring the item-ball spots, bypassing `P.firstStep`'s
-route to the exit, stepping raw directions, and backing out of the party menu -- so it is not the
-bump loop and not the router. The readable clue is the text the lobby check scrapes:
-`Venusaur is already in battle!`, with two of the three entrants fainted and the third active and
-unfainted, which says the run is parked in a battle-adjacent state the overworld will not accept
-steps in. **The product behaviour this suite exists to prove is region-independent** -- the
-blackout-fee charge is in the Pyramid's own loss path, not in anything a champion's region
-touches -- and it is proven twice, so the Kanto gap is a harness limitation, not an untested
-behaviour. Anyone picking it up should start from that string and from `(27,19)`.
+**Regions played: Johto (the registered case), Kanto (`PyramidWildLossKanto`, its own row) and
+Hoenn (`--case-name PyramidWildLossHoenn --env PW_REGION=hoenn`), 46/46 each.** Pass 18 left the
+Kanto run parked at 38/46 on `Venusaur is already in battle!` at `26/26 (27,19)`. Stress pass 19
+(lane `pyramidkanto`) saved that state and played it on by hand: it is the voluntary POKEMON menu
+(`CB2_UpdatePartyMenu`, `gPartyMenu.action == PARTY_ACTION_CHOOSE_MON`) with the active Venusaur
+under the cursor, and two B presses return to the battle's action menu
+(`HandleInputChooseAction`), where the fight goes on. A player is never stuck there; the driver was.
+Three driver faults, all fixed in this file:
+
+- **★ It left the battle on the forced switch's way back.** The loss loop ended on the first frame
+  neither `BattleMainCB2` nor the party menu owned the screen, and every forced switch returns
+  through `CB2_SetUpReshowBattleScreenAfterMenu`. The hunt then took a live battle for the field:
+  its steps moved the action-menu cursor and its A presses picked RUN (the `outcome=4` above) or
+  POKEMON, then Venusaur, then SHIFT, and the hunt never presses B. Only `CB2_Overworld` ends the
+  loop now. Pass 18's "three wild battles" at steps 21, 22 and 33 were two: 21 and 22 are one battle counted
+  twice.
+- **★ The pin made every hit cost about 3,300 frames.** The health bar takes its max from the
+  party mon (`BtlController_HandleHealthBarUpdate`) and drains max/24 a frame
+  (`B_FAST_HP_DRAIN`), so a battler held at 9999 over a party max of 94 crawled from 9999 to 94
+  three HP a frame. The wild Pokemon's own party slot is pinned to 9999 too; a turn is now about
+  500 frames, and the Kanto case ran in 12 s instead of 48 on the same loaded machine.
+- **★ The move slot came from the frame count.** Under Encore (`B_ENCORE_TARGET` is Gen 5+) the
+  move menu refuses every other move with `BattleScript_EncoredMove` ("Blastoise can only use Ice
+  Beam!") and reopens a fixed number of loop ticks later, so `(f // 20) % 4` stepped by two and
+  never reached the encored slot. The slot now advances once per attempt.
+
+The party-menu branch also drives only a forced switch (`PARTY_ACTION_SEND_OUT`) and presses B in
+any other party menu, instead of a 600-frame timer that a second forced switch could exhaust.
+**Discrimination:** the Kanto row read 38/46 on the old driver and reads 46/46 now, on the same ROM
+(md5 `a60810c0d7ed75557fe98b88a20e62e5`); Johto and Hoenn stay 46/46 and each case loses its first
+wild battle without a retry. With #1125's line reverted (`jumpifnotbattletype BATTLE_TYPE_TRAINER,
+BattleScript_LocalBattleLostPrintWhiteOut`, md5 `5cfc9654a090cf7940e45488912648ea`) the Kanto row
+reads 45/46: `123456 -> 117456`, the 6000 blackout fee.
 
 **Oracle:** the loss moves no money, it ends in the Battle Pyramid lobby and not at a Pokemon
 Center, the lobby hands the bag back in words, no Battle Point is paid, the challenge status is

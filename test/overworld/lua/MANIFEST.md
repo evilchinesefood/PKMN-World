@@ -380,6 +380,7 @@ is clean; keep it that way.
 | [`FieldMoveBadgeMatrix.lua`](#fieldmovebadgematrixlua) | fresh new game | Every HM field move picked from the party menu in Hoenn, at the exact badge its own region's text names and one badge short, with the other two regions fully badged, and with ROCK CLIMB and DEFOG, which no badge can unlock. |
 | [`FieldMoveBadgeMatrixKanto.lua`](#fieldmovebadgematrixlua) | fresh new game | The same matrix in Kanto, against FireRed's badge order. |
 | [`FieldMoveBadgeMatrixJohto.lua`](#fieldmovebadgematrixlua) | fresh new game | The same matrix in Johto, against pokemonHnS's badge order. |
+| [`LinkDesksNoPartner.lua`](#linkdesksnopartnerlua) | fresh new game | Link entry points with no partner: the mart questionnaire in Pewter, Petalburg and the Frontier (NO, backing out, a filled form and its thank-you, a soft reset inside Easy Chat), the sealed link desks, and the main menu with the Mystery Gift and Mystery Event unlocks set. Rows `LinkDesksQuestionnaire`, `LinkDesksSealed`, `LinkDesksMainMenu`. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -10627,3 +10628,32 @@ a man who was standing right there. Worse than the one failure: the matching "he
 second visit" check then **passed for the same empty reason**, so a vacuous presence oracle was
 paired with a vacuous absence oracle. Both reads are taken from (1,6) after the walk now, and both
 log `objectList()` so an empty window is distinguishable from an empty tile.
+
+### `LinkDesksNoPartner.lua`
+
+Stress pass 19 (linkless). Every link and wireless entry point a player can still reach, played with no
+partner. The Pokemon Center 2F floors and their Cable Club desks are gone from the merged game; what is
+left is the mart questionnaire, a set of sealed desks and the main menu. Setup gives two Pokemon; every
+trigger is real input. Three `cases.tsv` rows pick the case from `PW_CASE_NAME`; the default is
+`LinkDesksQuestionnaire`.
+
+**LinkDesksQuestionnaire.** The questionnaire on the counter of the Pewter (Kanto), Petalburg (Hoenn) and
+Battle Frontier marts: NO at its YES/NO; YES and Quit editing from the Easy Chat screen (its prompt opens
+on No); YES, one word (the first word of the first group) and Okay. A filled form must end in the
+thank-you with the clerk facing down, as `questionnaire.inc` does in pokeemerald and pokefirered; the
+empty form gets no thank-you and no turn. Then a save at the counter, a soft reset inside the Easy Chat
+screen and Continue: the player stands where the save was, party, Bag and money match the save, and the
+questionnaire answers again. Mystery Gift and Mystery Event never unlock, and party, Bag (quantities
+decrypted, since a return to the field re-rolls the key) and money are unchanged after each mart.
+
+**LinkDesksSealed.** Each sealed desk talked to with a seeded mash: the Battle Tower LINK MULTI
+attendant, the Lilycove LINK CONTEST receptionist and link Berry Blender, both Mossdeep game corner
+hosts, and the World Transit 2F wireless monitor tile, which is Kanto-only and must start nothing in
+the hub. Each gives its text (the Tower attendant must name the hub WORLD TRANSIT, as every sign and
+the save window do), hands control back, and leaves party, Bag and money intact.
+
+**LinkDesksMainMenu.** `FLAG_SYS_MYSTERY_GIFT_ENABLE` and `FLAG_SYS_MYSTERY_EVENT_ENABLE` set and saved,
+then a soft reset to the main menu: three rows, the cursor stops on OPTION, OPTION opens and returns to
+the same three rows on OPTION, and CONTINUE resumes the save with party, Bag and money intact.
+
+Knob: `PW_SEED=<n>`.

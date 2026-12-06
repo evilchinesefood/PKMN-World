@@ -615,3 +615,6 @@ ChampionMidChallengePause	lua/ChampionMidChallengePause.lua	fresh	0	required
 ChampionMidChallengeResetNoSave	lua/ChampionMidChallengeResetNoSave.lua	fresh	0	required
 PyramidMiddleFloorRestAndLateLoss	lua/PyramidMiddleFloorRestAndLateLoss.lua	fresh	0	manual
 ChampionApprenticeAndScott	lua/ChampionApprenticeAndScott.lua	fresh	0	required
+LinkDesksQuestionnaire	lua/LinkDesksNoPartner.lua	fresh	0	required
+LinkDesksSealed	lua/LinkDesksNoPartner.lua	fresh	0	required
+LinkDesksMainMenu	lua/LinkDesksNoPartner.lua	fresh	0	required

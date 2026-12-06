@@ -10,6 +10,11 @@
 -- game is saved mid-cruise and an Egg hatches. A last pass mashes every button through the train,
 -- Seagallop, S.S. Aqua and Briney rides and needs each to arrive with the same party and money.
 --
+-- RideArrivalSavesPowerCut.lua sets PW_RAS_POWER and runs this file: it cuts the power (a core reset, no
+-- soft-reset chord) at each of those moments instead, with the autosave made due before every
+-- boarding, and adds power cuts inside the cable car and the S.S. Anne's departure scene. It skips
+-- the mashed pass.
+--
 -- PW_RAS_ONLY=<text> runs matching cases, PW_RAS_SEED=<n> reseeds the mashing.
 --
 -- Run via test/overworld/mgba-run.sh test/overworld/lua/RideArrivalSaves.lua <rom>
@@ -17,7 +22,9 @@
 local here = (debug.getinfo(1, "S").source:sub(2)):match("^(.*[/\\])") or ""
 package.path = here .. "?.lua;" .. package.path
 local S = require("symbols")
-local F = require("lib").new(S, "RideArrivalSaves")
+local CASE = os.getenv("PW_CASE_NAME") or "RideArrivalSaves"
+local F = require("lib").new(S, CASE)
+local POWER = rawget(_G, "PW_RAS_POWER") == true
 
 local HUB_GROUP = 100
 local USM_ICO_SAVE = 7
@@ -214,10 +221,39 @@ local function softReset()
   joypad.set({})
 end
 
+-- The autosave made due (as after ten minutes of play), so a ride that let it write would show.
+local AUTOSAVE_INTERVAL, AUTOSAVE_BIT = 60 * 600, 13
+local stamp = 0
+local function autosaveDue()
+  local a = F.sb2() + S.SaveBlock2.optionsU16
+  F.w16(a, F.r16(a) | (1 << AUTOSAVE_BIT))
+  stamp = (F.r32(S.gMain + 0x20) - AUTOSAVE_INTERVAL - 10) & 0xFFFFFFFF
+  F.w32(S.sLastAutosaveFrame, stamp)
+end
+-- A reset inside a ride: the soft-reset chord, or in the PowerCut row a core reset.
+local function cut(tag)
+  if POWER then
+    local wrote = F.r32(S.sLastAutosaveFrame) ~= stamp
+    F.L(string.format("  %s: power cut, autosave written since boarding: %s", tag, tostring(wrote)))
+    F.check(tag .. ": no autosave inside the ride", not wrote, string.format("at %d/%d", F.grp(), F.mapn()))
+    client.reboot_core()
+  else
+    softReset()
+  end
+end
+local function boardDue() if POWER then autosaveDue() end end
+
 local MASH = { "A", "B", "Start", "Select", "L", "R", "Up", "Down", "Left", "Right" }
-local function mashFrames(n, tag)
+-- In the PowerCut row `dest` ends the mashing early when the ride's destination map loads, so the cut
+-- still comes inside the ride, before the arrival hands back control and the autosave may run.
+local function mashFrames(n, tag, dest)
   local f = 0
   while f < n do
+    if POWER and dest and F.grp() == dest.g and F.mapn() == dest.m then
+      joypad.set({})
+      F.L(string.format("  %s: the destination map loaded %d frames in", tag, f))
+      return true
+    end
     local hold = 2 + rnd(4)
     local btn = MASH[rnd(#MASH) + 1]
     for _ = 1, hold do joypad.set({ [btn] = true }); emu.frameadvance() end
@@ -350,11 +386,12 @@ local function seagallopCase()
     local tag = "seagallop reset " .. k
     F.check(tag .. ": saved by the sailor", saveNow() == "done")
     local before = snapshot()
+    boardDue()
     if not boardSeagallopAtVermilion(tag) then F.check(tag .. ": the ferry started", false); return end
-    if not mashFrames(at, tag) then F.check(tag .. ": no crash while mashing", false); return end
+    if not mashFrames(at, tag, ONE_HARBOR) then F.check(tag .. ": no crash while mashing", false); return end
     F.L(string.format("  %s: reset %d frames in, cb2=%08X at %d/%d", tag, at, F.cb2(), F.grp(), F.mapn()))
     F.shot(tag .. "_before_reset")
-    softReset()
+    cut(tag)
     if not continueAndCheck(tag, before, "Up") then return end
     if not F.leg(24, 32) then F.check(tag .. ": back to the sailor", false); return end
     F.face("Down")
@@ -399,11 +436,12 @@ local function trainCase()
     local tag = "train reset " .. k
     F.check(tag .. ": saved by the attendant", saveNow() == "done")
     local before = snapshot()
+    boardDue()
     if not boardTrain(tag) then F.check(tag .. ": the train started", false); return end
-    if not mashFrames(at, tag) then F.check(tag .. ": no crash while mashing", false); return end
+    if not mashFrames(at, tag, { g = HUB_GROUP, m = 0 }) then F.check(tag .. ": no crash while mashing", false); return end
     F.L(string.format("  %s: reset %d frames in, cb2=%08X at %d/%d", tag, at, F.cb2(), F.grp(), F.mapn()))
     F.shot(tag .. "_before_reset")
-    softReset()
+    cut(tag)
     if not continueAndCheck(tag, before, "Down") then return end
     if not F.leg(16, 21) then F.check(tag .. ": back to the attendant", false); return end
     F.face("Up")
@@ -479,11 +517,12 @@ local function tidalCase()
     local tag = "tidal reset " .. k
     F.check(tag .. ": saved by the attendant", saveNow() == "done")
     local before = snapshot()
+    boardDue()
     if not boardTidalAtSlateport(tag) then F.check(tag .. ": the ferry started", false); return end
-    if not mashFrames(at, tag) then F.check(tag .. ": no crash while mashing", false); return end
+    if not mashFrames(at, tag, CORRIDOR) then F.check(tag .. ": no crash while mashing", false); return end
     F.L(string.format("  %s: reset %d frames in, cb2=%08X at %d/%d", tag, at, F.cb2(), F.grp(), F.mapn()))
     F.shot(tag .. "_before_reset")
-    softReset()
+    cut(tag)
     if not continueAndCheck(tag, before, "Down") then return end
     if not F.leg(8, 11) then F.check(tag .. ": back to the attendant", false); return end
     F.face("Up")
@@ -510,7 +549,8 @@ local function tidalCase()
   F.check("tidal: saved mid-cruise", saveNow() == "done")
   local before = snapshot()
   local beforeCruise = cruise()
-  softReset()
+  if POWER then stamp = F.r32(S.sLastAutosaveFrame) end
+  cut("tidal mid-cruise")
   local after = continueAndCheck("tidal mid-cruise", before, "Left")
   if not after then return end
   F.L("  cruise before " .. beforeCruise .. " after " .. cruise())
@@ -564,11 +604,12 @@ local function aquaCase()
     local tag = "aqua reset " .. k
     F.check(tag .. ": saved by the sailor", saveNow() == "done")
     local before = snapshot()
+    boardDue()
     if not boardAquaAtVermilion(tag) then F.check(tag .. ": the ferry started", false); return end
-    if not mashFrames(at, tag) then F.check(tag .. ": no crash while mashing", false); return end
+    if not mashFrames(at, tag, OLIVINE_PORT) then F.check(tag .. ": no crash while mashing", false); return end
     F.L(string.format("  %s: reset %d frames in, cb2=%08X at %d/%d", tag, at, F.cb2(), F.grp(), F.mapn()))
     F.shot(tag .. "_before_reset")
-    softReset()
+    cut(tag)
     if not continueAndCheck(tag, before, "Up") then return end
     if not F.leg(8, 16) then F.check(tag .. ": back to the sailor", false); return end
     F.face("Down")
@@ -610,11 +651,12 @@ local function brineyCase()
     local tag = "briney reset " .. k
     F.check(tag .. ": saved by Briney", saveNow() == "done")
     local before = snapshot()
+    boardDue()
     if not boardBriney(tag) then F.check(tag .. ": the voyage started", false); return end
-    if not mashFrames(at, tag) then F.check(tag .. ": no crash while mashing", false); return end
+    if not mashFrames(at, tag, DEWFORD) then F.check(tag .. ": no crash while mashing", false); return end
     F.L(string.format("  %s: reset %d frames in, cb2=%08X at %d/%d", tag, at, F.cb2(), F.grp(), F.mapn()))
     F.shot(tag .. "_before_reset")
-    softReset()
+    cut(tag)
     if not continueAndCheck(tag, before, "Down") then return end
     if not F.leg(5, 4) then F.check(tag .. ": back to Briney", false); return end
     F.face("Up")
@@ -633,6 +675,22 @@ local function cableCase()
   F.idle(60); awaitControl(900)
   if not F.leg(6, 7) then F.check("walk to the cable car attendant", false); return end
   F.face("Up")
+  for k, at in ipairs(POWER and { 60, 300, 700, 1200 } or {}) do
+    local tag = "cable reset " .. k
+    F.check(tag .. ": saved by the attendant", saveNow() == "done")
+    local before = snapshot()
+    boardDue()
+    F.press("A", 2)
+    if not F.check(tag .. ": YES/NO", awaitTask(S.Task_HandleYesNoInput, 900)) then return end
+    F.press("A", 2)
+    if not mashFrames(at, tag, { g = 19, m = 1 }) then F.check(tag .. ": no crash while mashing", false); return end
+    F.L(string.format("  %s: reset %d frames in, cb2=%08X at %d/%d", tag, at, F.cb2(), F.grp(), F.mapn()))
+    F.shot(tag .. "_before_reset")
+    cut(tag)
+    if not continueAndCheck(tag, before, "Down") then return end
+    if not F.leg(6, 7) then F.check(tag .. ": back to the attendant", false); return end
+    F.face("Up")
+  end
   F.press("A", 2)
   if not F.check("cable car: YES/NO", awaitTask(S.Task_HandleYesNoInput, 900)) then return end
   F.press("A", 2)
@@ -705,6 +763,21 @@ end
 -- ---------------------------------------------------------------- S.S. Anne departure
 local function anneCase()
   regionVarSet(VAR_MAP_SCENE_VERMILION_CITY, 1)
+  for k, at in ipairs(POWER and { 120, 400, 800 } or {}) do
+    local tag = "anne reset " .. k
+    F.check(tag .. ": saved before the berth", saveNow() == "done")
+    local before = snapshot()
+    boardDue()
+    warp(35, 4, 2, tag)
+    if not mashFrames(at, tag, VERMILION) then F.check(tag .. ": no crash while mashing", false); return end
+    F.L(string.format("  %s: reset %d frames in, cb2=%08X at %d/%d scene=%d", tag, at, F.cb2(), F.grp(), F.mapn(),
+      regionVar(VAR_MAP_SCENE_VERMILION_CITY)))
+    F.shot(tag .. "_before_reset")
+    cut(tag)
+    if not continueAndCheck(tag, before, "Up") then return end
+    F.check(tag .. ": the departure has not happened", regionVar(VAR_MAP_SCENE_VERMILION_CITY) == 1,
+      "scene=" .. regionVar(VAR_MAP_SCENE_VERMILION_CITY))
+  end
   if not warp(35, 4, 2, "anne exterior") then
     -- The departure scene starts on arrival, so the debug warp's own check may land mid-scene.
     F.L("  anne: warp reported no arrival at " .. fmt(snapshot()))
@@ -758,7 +831,7 @@ F.run(function()
   case("tidal", tidalCase)
   case("briney", brineyCase)
   case("cable", cableCase)
-  case("mash", mashCase)
+  if not POWER then case("mash", mashCase) end
   F.check("no crash screen at the end", not F.reportCrash("end"))
   F.finish()
 end)

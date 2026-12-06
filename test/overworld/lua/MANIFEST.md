@@ -10706,6 +10706,14 @@ three `rest` cases come back with the three challenge Pokemon instead of the fou
 (Slateport's with the rentals and the wrong follower). `--env PW_TCM_ONLY=<text>` runs matching
 cases.
 
+**`TentContestMidSavesMore.lua`** (stress pass 19, lane `midsaves2`) sets `PW_TCM_MORE` and runs the
+Tent cases this row leaves out: Slateport's `prompt`, `corridor` and `desk` and Fallarbor's
+`corridor` and `desk`. Slateport's prompt comes after the rental screen and the first battle with
+the three rentals out; its corridor reset comes before the rentals, with the real party in the save.
+Measured **77/77** in about 38,000 frames; no defect found. Built without `frontier_set
+FRONTIER_DATA_CHALLENGE_STATUS, CHALLENGE_STATUS_SAVING` in both lobbies' `SaveBeforeChallenge` it
+scores **74/77**: the prompt and both corridor resets Continue with no challenge marked as saving.
+
 ### `RideArrivalSaves.lua`
 
 Stress pass 19, lane `midsaves`. Rides taken with a follower out and a full party whose last slot is
@@ -10730,6 +10738,18 @@ money.
 Measured **319/319** in about 103,000 frames; no defect found. Built without `SetCurrentRegion`'s
 `gSaveBlock2Ptr->currentRegion = region` it scores **318/319**: the S.S. Aqua's arrival save reads
 Kanto. `--env PW_RAS_ONLY=<text>` runs matching cases, `PW_RAS_SEED=<n>` reseeds the mashing.
+
+**`RideArrivalSavesPowerCut.lua`** (stress pass 19, lane `midsaves2`) sets `PW_RAS_POWER` and runs the
+same rides with a power cut (`client.reboot_core()`, no soft-reset chord) at every moment inside a
+ride, the autosave made due before every boarding, and four cuts inside the cable car and three
+inside the S.S. Anne's departure scene (from a save taken before the berth, whose scene var must
+still read 1). Each cut first checks that no autosave was written since boarding. The mashing stops
+when the ride's destination map loads, so a late moment cuts during the arrival rather than after
+it: past that point the arrival hands back control and the autosave the player turned on writes
+on the arrival tile, as it should. The mashed pass is left out. Measured
+**407/407** inside the default budget (64 s against the soft-reset row's 58 s); no defect found.
+Built without `SetCurrentRegion`'s `gSaveBlock2Ptr->currentRegion = region` it scores **406/407**:
+the S.S. Aqua's arrival save reads Kanto.
 
 ### `HubRecallResumeSaves.lua`
 

@@ -17,6 +17,9 @@
 -- Every case checks the party bytes and held items, the region, control, a walkable field and the
 -- follower after Continue, and that no autosave was written inside a challenge, hall or park.
 --
+-- TentContestMidSavesMore.lua sets PW_TCM_MORE and runs this file for the cases the first row leaves
+-- out: Slateport's prompt, corridor and desk resets and Fallarbor's corridor and desk resets.
+--
 -- PW_TCM_ONLY=<text> runs matching cases.
 --
 -- Run via test/overworld/mgba-run.sh test/overworld/lua/TentContestMidSaves.lua <rom>
@@ -24,7 +27,9 @@
 local here = (debug.getinfo(1, "S").source:sub(2)):match("^(.*[/\\])") or ""
 package.path = here .. "?.lua;" .. package.path
 local S = require("symbols")
-local F = require("lib").new(S, "TentContestMidSaves")
+local CASE = os.getenv("PW_CASE_NAME") or "TentContestMidSaves"
+local F = require("lib").new(S, CASE)
+local MORE = rawget(_G, "PW_TCM_MORE") == true
 local rentals = require("frontier_rentals")
 
 local HUB_GROUP = 100
@@ -681,6 +686,11 @@ local CASES = {
   { name = "fallarbor_prompt", tent = "fallarbor", mode = "prompt" },
   { name = "slateport_rest", tent = "slateport", mode = "rest" },
   { name = "slateport_rental", tent = "slateport", mode = "rental" },
+  { name = "slateport_prompt", tent = "slateport", mode = "prompt", more = true },
+  { name = "slateport_corridor", tent = "slateport", mode = "corridor", more = true },
+  { name = "slateport_desk", tent = "slateport", mode = "desk", more = true },
+  { name = "fallarbor_corridor", tent = "fallarbor", mode = "corridor", more = true },
+  { name = "fallarbor_desk", tent = "fallarbor", mode = "desk", more = true },
 }
 
 F.run(function()
@@ -699,7 +709,7 @@ F.run(function()
   local baseFrame = emu.framecount()
   local total = baseFrame
   for _, c in ipairs(CASES) do
-    if not ONLY or c.name:find(ONLY, 1, true) then
+    if (c.more == true) == MORE and (not ONLY or c.name:find(ONLY, 1, true)) then
       local ok, err = pcall(c.bug and runBug or c.contest and runContest or runTent, c, base)
       if not ok then F.check(c.name .. ": ran without a Lua error", false, tostring(err)) end
       total = total + emu.framecount() - baseFrame

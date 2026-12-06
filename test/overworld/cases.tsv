@@ -628,3 +628,5 @@ ContestStageResetsSmart	lua/ContestStageResetsSmart.lua	fresh	0	required
 ContestStageResetsTough	lua/ContestStageResetsTough.lua	fresh	0	required
 ContestStageResetsHeld	lua/ContestStageResetsHeld.lua	fresh	0	required
 ContestStageResetsEggs	lua/ContestStageResetsEggs.lua	fresh	0	required
+TentContestMidSavesMore	lua/TentContestMidSavesMore.lua	fresh	0	required
+RideArrivalSavesPowerCut	lua/RideArrivalSavesPowerCut.lua	fresh	0	required

@@ -104,6 +104,9 @@ is clean; keep it that way.
 | [`TinTowerRoof.lua`](#tintowerrooflua) | fresh new game | The Tin Tower roof after the night map's deletion, driven by the real clock. |
 | [`UnionCaveLaprasWeekdayClock.lua`](#unioncavelaprasweekdayclocklua) | fresh new game | Union Cave B2F's Friday Lapras gate on Thursday and on Friday, the debug Get-time readout against the day the scripts see, and a console clock standing behind the date the wall clock was set on. |
 | [`WeekdaySiblingDayGuess.lua`](#weekdaysiblingdayguesslua) | fresh new game | The Johto weekday siblings ask which day is theirs: Tuscany on Route 29 and Monica on Route 40, a wrong day first and then their own. |
+| [`WeekdaySiblingFamilyOrder.lua`](#weekdaysiblingfamilyorderlua) | fresh new game | The other six weekday siblings, each given the day before theirs, the day after theirs and then their own day, then talked to again the same day, where the family states its own birth order. |
+| [`DailyGiverClockNeighbours.lua`](#dailygiverclockneighbourslua) | fresh new game | The clock consumers next to #1127: six Hoenn daily givers and the Mossdeep launch tally across a real midnight rollover, a clock behind the wall-clock date, a year forward and a day back. |
+| [`BerryTreeClockJumps.lua`](#berrytreeclockjumpslua) | fresh new game | Berry trees in all three regions across a day forward, a year forward and a day back, read through the tree's own script. |
 | [`JohtoNightLights.lua`](#johtonightlightslua) | fresh new game | Johto street lamps, the Olivine beacon and Whirl Islands glow lichen draw their own lights, not Poke Mart signs. |
 | [`OlivineHarborBoard.lua`](#olivineharborboardlua) | fresh new game | The OLIVINE board's BATTLE FRONTIER row now demands the S.S. TICKET. |
 | [`OlivineSeaBorder.lua`](#olivineseaborderlua) | fresh new game | Olivine's south-west and south-east sea corners, which no connection covers, draw sea rather than the old forest border, including after swimming in from Route 40. |
@@ -9965,3 +9968,117 @@ tile afterwards and the obstacle bits prove the smash.
 
 Measured **refuse 10/10, cross 21/21, persist 22/22, mash 17/17, follower 10/10**, and **75/75**
 for the five played back to back, on `e2f34f707f155077c877334ff83b9121`; no defect found.
+
+### `WeekdaySiblingFamilyOrder.lua`
+
+`WeekdaySiblingDayGuess.lua` plays two of the seven Johto weekday siblings and stops at the gift.
+This suite plays the other six and goes one talk further, to the page a sibling prints once its
+gift is gone: Tuscany (Route 29), Wesley (Lake of Rage), Arthur (Route 36), Frieda (Route 32),
+Santos (Blackthorn City) and Sunny (Route 37). Each is given the day before theirs and the day
+after theirs, which must hand over nothing, then their own day, which hands the gift over exactly
+once, then a second talk the same day, which must hand over nothing more.
+
+None of these six reads the clock: each asks the player to name a day on its own
+`MULTI_DAYS_OF_WEEK` list, so every guess is a real pick read through `menu.c`'s `sMenu` cursor
+rather than counted in blind Downs, and `maxCursorPos` is zeroed before each talk because `sMenu`
+is a static that keeps the last menu's fields. A sibling 78 tiles down a route costs the same as
+one beside a door: the player is put on the approach tile by a real `warp` script command written
+into a buffer, which runs a real map load. Route 37's Sunny is `MOVEMENT_TYPE_WANDER_AROUND`, so
+the talk tries her declared facing, then the other three, then re-warps (a map load puts every
+object back on its template tile) and tries again.
+
+The discriminating read is the second-talk page, decoded out of `gStringVar4` in the game's own
+charmap. The family's order is fixed by the family's own lines: Sunny says "My sisters and brothers
+are MONICA, TUSCANY, WESLEY, ARTHUR, FRIEDA and SANTOS. They're all older than me!", so Sunday is
+the youngest and Monday the eldest, and Tuscany says "Have you met MONICA, my older sister? Or my
+younger brother, WESLEY?", so Monday precedes Tuesday precedes Wednesday. That makes the ranks
+Monica 1, Tuscany 2, Wesley 3, Arthur 4, Frieda 5, Santos 6, Sunny 7. Any ordinal a sibling's page
+claims for itself has to be that number, and a rank counted from Sunday instead -- the row order of
+the list they ask with, where `WEEKDAY_SUN` is 0 -- comes out one too high.
+
+Measured 109/111 on `F5C5DE45` before the fix, with the two siblings that state a rank both red
+(`Tuscany: the rank Tuscany claims matches the family's own order -- says third (3), the family's
+order makes Tuscany 2` and `Arthur: ... says fifth (5), the family's order makes Arthur 4`) and the
+other four green, each logging "claims no rank". Every other check -- the day before, the day
+after, the gift on their own day, no second gift, control back, no crash -- is green throughout, so
+the two reds are the ranks and nothing else. 111/111 on `B6107741` after the fix, where the same
+two pages read "the second of seven children" and "the fourth son out of seven".
+
+### `DailyGiverClockNeighbours.lua`
+
+#1127 was a console clock standing behind the date the wall clock was set on: `struct Time.days`
+(`include/global.h`) is an `s16`, so it goes negative, `ConvertTimeToDateTime()` handed -1 to
+`DateTime_AddDays(u32)` and Union Cave B2F's `ON_TRANSITION` froze. `UnionCaveLaprasWeekdayClock.lua`
+covers that one caller. This suite plays the other consumers of the same clock, on five clocks:
+
+* the six daily givers behind the `DAILY_FLAGS` window (`0xA08..0xA47`) that `UpdatePerDay` clears
+  when `VAR_DAYS` reaches a new day -- the Route 123 Berry Master, the Route 104 Pretty Petal
+  flower-shop girl, the Lilycove Dept. Store lottery clerk, the Route 111 girl, the Route 120
+  beauty and Sootopolis's Kiri, each one a `dotimebasedevents` plus a `goto_if_set` in its own
+  script, so each talk runs the day check on the real clock rather than on anything the suite wrote;
+* `GetWeekCount()`, which the Mossdeep Space Center launch counter quotes into `VAR_RESULT` and
+  draws into the four wall metatiles above him (`DrawSpaceCenterLaunchTally`, `src/field_specials.c`);
+* the lottery number, which `SetRandomLotteryNumber(daysSince)` rerolls on the same rollover.
+
+The clock lever is `SaveBlock2.localTimeOffset`, the field `StartWallClock` itself writes
+(`RtcCalcLocalTimeOffset`, `src/rtc.c`): `gLocalTime = sRtc - localTimeOffset`, so winding the
+offset BACK moves the clock FORWARD. Setup only moves the clock and places the player; every
+verdict is an NPC's own script answering a real A press, and the clock is always recomputed through
+the game's own path (`gTimeUpdateCounter = 0`, which makes the time-of-day tick call
+`RtcCalcLocalTime`) rather than read back from a value the suite poked.
+
+Two of the suite's own assumptions are asserted rather than assumed. `DAILY_FLAGS_START` is
+`FLAG_SYS_DEXNAV_DETECTOR_MODE` rounded up to a byte, so it moves whenever the flag chain above it
+moves: the suite sets the window's first and last bit and the bit one past the end, lets a real
+rollover run, and reads which of the three the game touched -- without that, every "the flag
+cleared" verdict would be vacuous. And `VAR_DAYS` on a fresh save need not agree with the clock, so
+a throwaway map load syncs it first and the suite asserts the two match before measuring any
+rollover from it.
+
+The phases are: day 1, six givers each used up once and the day counter still where it started; one real day
+forward, wound while the player stands in front of Kiri, where nothing may turn over until her own
+`dotimebasedevents` or a map load asks, and then exactly one day, both window edges cleared, the
+bit below the window untouched, the lottery rerolled and all six giving again; the clock behind the
+wall-clock date, where nothing may roll over, control must come back and the field must stay
+walkable; a year at once, so `UpdatePerDay`'s per-day helpers run 365 iterations inside one talk;
+and the clock wound back a day, which must not roll the day over or lose state.
+
+Measured 134/134 on `F5C5DE45`. Nothing here is broken: #1127's neighbours hold up, including the
+clock behind the wall-clock date, where `gLocalTime.days` reads -1, no giver rolls the day over,
+the launch counter answers with a tally the four wall windows can hold, and the field stays
+walkable. The suite is a regression net around the fix that landed on the lane it branches from.
+
+### `BerryTreeClockJumps.lua`
+
+`UpdatePerMinute` (`src/clock.c`) is the half of `DoTimeBasedEvents` that `DailyGiverClockNeighbours.lua`
+does not reach: it diffs `SaveBlock2.lastBerryTreeUpdate` against `gLocalTime`, turns the difference
+into minutes and hands that to `BerryTreeTimeUpdate` (`src/berry.c`), which walks every planted tree
+one simulated minute at a time. Two things in there deserve real input. The growth loop is
+`while (time != 0)` over `minutesUntilNextStage`, so a long jump would be hundreds of thousands of
+iterations inside one map load if the guard above it did not fire first -- that guard is
+`minutes >= GetStageDurationByBerryType(berry) * 71`, which blanks the tree instead. And the whole
+update is skipped when `minutes < 0`, which is the clock wound back; the trees must then be exactly
+as they were, or the next forward step would double-count.
+
+Three trees, one per region, each a real object on a real map: Route 104's tree 8, Route 29's tree 90
+and Route 24's tree 111. They are planted through the game's own `setberrytree` and read back through
+the tree's own `BerryTreeScript`, whose first act is `ObjectEventInteractionGetBerryTreeData`, leaving
+the stage the game sees in `VAR_0x8004`; the save's bytes are only a cross-check of that reading, and
+every reading is taken after walking up to the tree and pressing A.
+
+Two setup details the suite asserts rather than assumes. `setberrytree` is
+`PlantBerryTree(..., allowGrowth = FALSE)`, which sets `stopGrowth` -- right for the new-game seeding
+it exists for, wrong here, so the suite clears that one bit, which is the only thing that differs
+from the player's own planting path. And a fresh save's `lastBerryTreeUpdate` is still at the epoch
+while the console clock reads 8767 days, so the first map load hands `BerryTreeTimeUpdate` twelve
+million minutes and blanks every tree in the game; that backlog is burnt off before anything is
+planted, so each phase measures only the jump it made.
+
+The expected stages are berry-specific, which is what makes the day phase sensitive to the duration
+table at all. A Cheri's `growthDuration` is 12 hours, so 180 minutes a stage: over a day it reaches
+BERRIES in 720 minutes, spends the next 720 ripe, then drops the crop and restarts at SPROUTED with
+`regrowthCount` 1. A Lum's is 48 hours, so 720 minutes a stage: two stages, TALLER, never fruited. A
+year blanks all three, with control back and the field walkable. A day back leaves all three at
+PLANTED with their berry intact.
+
+Measured **68/68** on `B6107741`. No bug: every one of these matches upstream pokeemerald.

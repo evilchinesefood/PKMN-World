@@ -231,7 +231,7 @@ Route29_Text_TuscanyTuesday:
 	.string "TUSCANY: Have you met MONICA,\n"
 	.string "my older sister?\p"
 	.string "Or my younger brother, WESLEY?\p"
-	.string "I am the third of seven\n"
+	.string "I am the second of seven\n"
 	.string "children.$"
 
 Route29_Text_Sign1:

@@ -287,7 +287,7 @@ Route36_Text_ArthurGaveGift:
 
 Route36_Text_ArthurThursday:
 	.string "ARTHUR: I'm ARTHUR of Thursday.\n"
-	.string "I'm the fifth son out of seven.$"
+	.string "I'm the fourth son out of seven.$"
 
 Route36_Text_Sign_RuinsNorth:
 	.string "RUINS OF ALPH\n"

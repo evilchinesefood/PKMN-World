@@ -383,6 +383,7 @@ is clean; keep it that way.
 | [`EggGiftOfferEdges.lua`](#egggiftofferedgeslua) | fresh new game | The four Egg gifts (Lavaridge, Elm's aide, the Odd Egg, the Water Labyrinth) with six in the party and under a mash, refused and asked again, asked twice, with an empty party, on another region's campaign, across a save and soft reset, and (the aide) with the Items pocket full. |
 | [`EggHatchStepEdges.lua`](#egghatchstepedgeslua) | fresh new game | The hatch step against a warp tile, a ledge, a trainer's sight line, the hub's stairs trigger, a Surf mount and dismount, each Safari Zone and its last step, a Frontier lobby, a save and soft reset, a typed nickname, NICKNAMES off and a mash. |
 | [`DayCareAcrossRegions.lua`](#daycareacrossregionslua) | fresh new game | A Johto deposit withdrawn in Hoenn after a hub trip, at $999,999 and with a full party, with level-up moves past four known moves; Route 5 and Four Island holding Pokemon at once, paid at $0 and the exact fee. |
+| [`EggHatchAcroBikeRails.lua`](#egghatchacrobikerailslua) | fresh new game | An Egg hatching on the Acro Bike: Route 119's rails (mid rail, last tile, vertical, isolated stone), a moving bunny hop and a wheelie along a rail, a wheelie ledge hop, the Hoenn Safari Zone South rail and the North bumpy slope; position, bike state and riding on after the scene. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -10696,3 +10697,24 @@ answer, picker choice, Hub Pass use, gate menu and step is real input. **36/36**
 A60810C0). **Discrimination:** a build whose `DeleteFirstMoveAndGiveMoveToMon` does not shift the PP Ups
 scores 35/36. An Egg offered with a full party is not replayed here (`DayCareRegionsStress` plays it in all
 three two-slot Day Cares). `PW_DCX_ONLY=<hub|two>` runs one scenario.
+
+### `EggHatchAcroBikeRails.lua`
+
+An Egg hatching under the Acro Bike. The hatch is a step-count script, so it starts on the tile the bike lands
+on. Each case arms the hatch (the Egg's cycles at 0, the Day Care step counter one short), mounts the Acro Bike
+with SELECT and takes the step by real input: a ride to the middle of Route 119's first rail (16,18) and onto
+its last tile (17,18), a ride down the vertical rail to (5,8), a moving bunny hop along the rail paged with A
+taps, the same hop paged with B and B held again as the field comes back (a held B does not pop a wheelie,
+since `AcroBikeHandleInputNormal` reads a new press, as pokeemerald's does; a fresh press hops on), a wheelie
+ridden along the rail, a sideways hop onto the isolated stone (17,17), a wheelie hop off the ledge at (9,19)
+that hatches on landing at (9,20), a seeded mash through the scene with the Egg leading, the Hoenn Safari Zone
+South rail and its last tile (neither hatch step is a Safari step), and the Safari Zone North bumpy slope hopped
+down to (22,22), onto its last bump and off it (Instant text, a mash). Every case asserts the step that started
+it, one Togepi with a valid checksum, the other party slot byte for byte, no crash screen, control back, the
+player on the landing tile in the Acro Bike graphics, the bike state the tile needs (a normal ride on a rail, a
+kept wheelie on the bumps) and that it rides on as the tile allows: along a rail but never off its side, off a
+stone only by a sideways hop, down the bumps only by hopping. Setup is debug-side (party, Egg cycles, step
+counter, warps, EnterSafariMode, the bike in the Bag); the mount, the step and the scene are real input.
+**217/217** on `stress19/eggs2` (game code equal to master `6d0560b0c8`, ROM 5319B49D). **Discrimination:** a
+build whose `AcroBikeHandleInputBunnyHop` leaves a moving hop `NOT_MOVING` (so a hop is not a step) scores
+186/217. `PW_ABH_ONLY=<text>` runs matching cases, `PW_ABH_SEED=<n>` reseeds the mashes.

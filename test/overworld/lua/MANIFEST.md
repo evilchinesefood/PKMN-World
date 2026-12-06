@@ -307,6 +307,7 @@ is clean; keep it that way.
 | [`FishingChainStress.lua`](#fishingchainstresslua) | fresh new game | The fishing chain counter (a bite adds one, a nibble and a map load reset it), a bite with a full party and full boxes, soft resets at four points of a cast, and the rod used from the Bag at night and facing land. |
 | [`BugContestTimeLastBall.lua`](#bugcontesttimelastballlua) | fresh new game | The contest's 8-minute limit running out during a battle: with the last ball thrown the contest ends once ("The contest is over!"), with a ball left "Time's up!" comes on the first step, never both. |
 | [`BugContestEndReasonText.lua`](#bugcontestendreasontextlua) | fresh new game | What the Bug-Catching Contest announces when it ends early: retiring through the attendant, and a fifth real catch filling the party, must not say "Time's up!" with minutes left on the 8-minute clock. |
+| [`BugContestDexNavBattle.lua`](#bugcontestdexnavbattlelua) | fresh new game | A DexNav battle inside the Bug-Catching Contest ends by the contest's rules: catching with the last ball and a catch that fills the party end the contest, a loss forfeits it, and each time the team is back at the gate. |
 | [`HofPcMixedRegions.lua`](#hofpcmixedregionslua) | fresh new game | The Hall of Fame PC viewer at a Johto PC (the Emerald viewer's Johto branch) and the Viridian PC, paging three records inducted in Hoenn, Johto and Kanto (two, three and six members, one an Egg): member and record steps, both ends, A off the oldest and B mid-way back to the PC menu. |
 | [`PokedexEmptyListEnds.lua`](#pokedexemptylistendslua) | fresh new game | REGION DEX with nothing seen from the region's dex is an empty list: the D-pad, A, LIST TOP and LIST BOTTOM must keep the cursor on row 0; with one row both ends land on it and open it. |
 | [`DayCareMailPc.lua`](#daycaremailpclua) | fresh new game | Route 117 (and, through `DayCareMailRoute34.lua` and `DayCareMailRoute5.lua`, the other two Day Cares): a Mail holder handed over and taken back keeps its letter byte for byte. `DayCareRefusalPc.lua`: Route 117's refusals while the PC holds Pokemon, a boxed Pokemon taken through the storage picker. |
@@ -10627,3 +10628,22 @@ a man who was standing right there. Worse than the one failure: the matching "he
 second visit" check then **passed for the same empty reason**, so a vacuous presence oracle was
 paired with a vacuous absence oracle. Both reads are taken from (1,6) after the walk now, and both
 log `objectList()` so an empty window is distinguishable from an empty tile.
+
+### `BugContestDexNavBattle.lua`
+
+Stress pass 19, lane `johtoside`. DexNav's hidden-Pokemon battle starts from `EventScript_StartDexNavBattle`
+through `dowildbattle`, so it took `BattleSetup_StartScriptedWildBattle` and its savedCallback
+`CB2_EndScriptedWildBattle` even in the contest, where `BattleSetup_StartWildBattle` sends grass
+battles to `CB2_EndBugContestBattle`. A loss blacked out to the last heal spot with contest mode and
+the timer on, a one-Pokemon party and the parked team stranded in SaveBlock1; the last ball caught
+and the contest ran on with none; a fifth catch filled the party and the contest ran on. **Fix:** the
+scripted single battle takes `CB2_EndBugContestBattle` while contest mode is on.
+
+Three contests from the gate with real input: the last contest ball (set in RAM) thrown in a DexNav
+battle, five DexNav catches, and a DexNav battle lost to the lead's own Self-Destruct (move 1 set in
+RAM). The searches use R with `VAR_DEXNAV_SPECIES` set, and a Repel against a level-100 lead byte
+keeps grass battles away on the walk. **Oracle:** "The contest is over!" after the last ball, "You
+can't carry any more" after the fifth catch, "forfeited the contest" after the loss, the first four
+catches leave the player free in the contest, and each contest ends at the gate with contest mode
+off, `VAR_BUG_CONTEST_STATE` 0, the team of three back and no contest ball. Measured **32/32** with
+the fix, **18/26** without it; about 55,000 frames.

@@ -10627,3 +10627,26 @@ a man who was standing right there. Worse than the one failure: the matching "he
 second visit" check then **passed for the same empty reason**, so a vacuous presence oracle was
 paired with a vacuous absence oracle. Both reads are taken from (1,6) after the walk now, and both
 log `objectList()` so an empty window is distinguishable from an empty tile.
+
+### `CyclingRoadNoBikeWalker.lua`
+
+A player with no bike can land on Kanto's Cycling Road side with the Sky Charm. The first tile inside
+Route 18's gate from that side ran `EventScript_SetEnteringCyclingRoad`, so stepping straight back out
+made Route 18's warp script force an Acro Bike the Bag did not hold: no item could get the player off,
+the Sky Charm refused to take off, and the gate's guard stopped the "pedestrian" who was riding. With
+Kanto's third badge and the Sky Charm, the suite takes off east of the gate, lands at (38,9), walks in
+by the west door, takes one step and walks back out; then repeats it carrying a Mach Bike. **Oracle:**
+the walker stays on foot with `VAR_MAP_SCENE_ROUTE16` 0 and `FLAG_SYS_ON_CYCLING_ROAD` clear and can
+take off again; the bike owner is put on the Mach Bike with the road armed, as FRLG puts every bike
+owner on the road. **Discrimination:** unfixed 13/22 (avatar 0x24 with no bike in the Bag, road armed,
+Sky Charm refused), fixed 22/22.
+
+### `CyclingRoadSlopeBrake.lua`
+
+Route 17's sign says to press B to stay in place on a slope, and FRLG's bike obeys. Kanto's Bicycle
+rides on the Acro Bike's handlers, and their slope state kept `runningState` at MOVING, so it never
+returned to the normal state where B is read: a braking rider rolled to the bottom and Start could not
+open the menu mid-slope. Entering by Route 18's gate with the Bicycle, the suite climbs to (16,140)
+holding Up, lets the slope pull, then holds B. **Oracle:** the bike stops within three tiles and stays
+put for 120 frames, Start opens the menu on that tile, and with B released the slope pulls again.
+**Discrimination:** unfixed 8/11 (y 143 -> 153 -> 159 under B), fixed 11/11.

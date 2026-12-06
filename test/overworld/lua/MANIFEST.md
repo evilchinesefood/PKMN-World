@@ -10635,11 +10635,12 @@ Route 18's gate from that side ran `EventScript_SetEnteringCyclingRoad`, so step
 made Route 18's warp script force an Acro Bike the Bag did not hold: no item could get the player off,
 the Sky Charm refused to take off, and the gate's guard stopped the "pedestrian" who was riding. With
 Kanto's third badge and the Sky Charm, the suite takes off east of the gate, lands at (38,9), walks in
-by the west door, takes one step and walks back out; then repeats it carrying a Mach Bike. **Oracle:**
-the walker stays on foot with `VAR_MAP_SCENE_ROUTE16` 0 and `FLAG_SYS_ON_CYCLING_ROAD` clear and can
-take off again; the bike owner is put on the Mach Bike with the road armed, as FRLG puts every bike
-owner on the road. **Discrimination:** unfixed 13/22 (avatar 0x24 with no bike in the Bag, road armed,
-Sky Charm refused), fixed 22/22.
+by the west door, takes one step and walks back out. It does the same at Route 16's north gate (land at
+(18,13)), then repeats Route 18 carrying a Mach Bike. Each part starts from a clean road, on foot.
+**Oracle:** the walker stays on foot with `VAR_MAP_SCENE_ROUTE16` 0 and `FLAG_SYS_ON_CYCLING_ROAD`
+clear and can take off again at both gates; the bike owner is put on the Mach Bike with the road armed,
+as FRLG puts every bike owner on the road. **Discrimination:** unfixed 27/33 (at both gates: avatar
+0x24 with no bike in the Bag, road armed, Sky Charm refused), fixed 33/33.
 
 ### `CyclingRoadSlopeBrake.lua`
 
@@ -10649,4 +10650,4 @@ returned to the normal state where B is read: a braking rider rolled to the bott
 open the menu mid-slope. Entering by Route 18's gate with the Bicycle, the suite climbs to (16,140)
 holding Up, lets the slope pull, then holds B. **Oracle:** the bike stops within three tiles and stays
 put for 120 frames, Start opens the menu on that tile, and with B released the slope pulls again.
-**Discrimination:** unfixed 8/11 (y 143 -> 153 -> 159 under B), fixed 11/11.
+**Discrimination:** unfixed 9/11 (y 143 -> 153 -> 159 under B, then nothing left to pull), fixed 11/11.

@@ -6,8 +6,9 @@
 -- carrying a bike who does the same is still put on it, as FRLG puts every bike owner on the road.
 --
 -- Kanto's third badge unlocks the Sky Charm. The suite takes off east of Route 18's gate, flies over it,
--- lands on the road side, walks into the gate's west door, takes one step in and walks back out. Then it
--- repeats the walk carrying a Mach Bike.
+-- lands on the road side, walks into the gate's west door, takes one step in and walks back out. It does
+-- the same at Route 16's north gate, whose road-side tiles run the same script, then repeats Route 18
+-- carrying a Mach Bike.
 --
 -- Run via test/overworld/mgba-run.sh test/overworld/lua/CyclingRoadNoBikeWalker.lua <rom>
 
@@ -17,7 +18,8 @@ local S = require("symbols")
 local F = require("lib").new(S, "CyclingRoadNoBikeWalker")
 
 local HUB = 100
-local ROUTE18, GATE18 = { 37, 36 }, { 60, 0 }
+local ROUTE16, GATE16, ROUTE18, GATE18 = { 37, 34 }, { 59, 1 }, { 37, 36 }, { 60, 0 }
+local FUCHSIA_PC = { 45, 5 }
 local ITEM_BICYCLE, ITEM_MACH_BIKE, ITEM_ACRO_BIKE = 706, 707, 708
 local ITEM_SKY_CHARM = 891
 local FLAG_SYS_ON_CYCLING_ROAD = 0xDC6
@@ -34,7 +36,9 @@ local function onBike() return F.r8(S.gPlayerAvatar) & AVATAR_BIKE ~= 0 end
 local function flying() return F.r8(S.sFlightActive) ~= 0 end
 local function flagGet(id) return (F.r8(F.sb1() + S.SaveBlock1.flags + id // 8) >> (id % 8)) & 1 == 1 end
 local function flagSet(id) local a = F.sb1() + S.SaveBlock1.flags + id // 8; F.w8(a, F.r8(a) | (1 << (id % 8))) end
-local function scene16() return F.r16(F.sb3() + S.SaveBlock3.regionVars + (VAR_MAP_SCENE_ROUTE16 - 0xA000) * 2) end
+local function flagClear(id) local a = F.sb1() + S.SaveBlock1.flags + id // 8; F.w8(a, F.r8(a) & ~(1 << (id % 8))) end
+local function scene16Addr() return F.sb3() + S.SaveBlock3.regionVars + (VAR_MAP_SCENE_ROUTE16 - 0xA000) * 2 end
+local function scene16() return F.r16(scene16Addr()) end
 local function state()
   return string.format("%s avatar=%02X road=%s scene16=%d flying=%s", where(), F.r8(S.gPlayerAvatar),
     tostring(flagGet(FLAG_SYS_ON_CYCLING_ROAD)), scene16(), tostring(flying()))
@@ -75,6 +79,14 @@ local function warpXY(m, x, y)
   end
   return false
 end
+local function warpW(m, w)
+  runScript({ 0x39, m[1], m[2], w, 0, 0, 0, 0, 0x27, 0x02 })
+  for _ = 1, 600 do
+    F.idle(4)
+    if mapIs(m) and hasControl() then F.idle(30); return true end
+  end
+  return false
+end
 local function pushInto(dir, target)
   for _ = 1, 300 do
     if mapIs(target) then break end
@@ -108,20 +120,39 @@ local function flyTo(tx, ty)
   return at(tx, ty)
 end
 
--- Land west of the gate, walk in by its west door, one step in, and back out the same door.
-local function stepInAndOut(tag)
-  F.check(tag .. ": on foot on Route 18 east of the gate", warpXY(ROUTE18, 52, 9) and not onBike(), state())
+-- Take off east of a gate, land on its road (west) side, walk in by its west door, one step in, and back
+-- out the same door.
+local R18 = { tag = "r18", route = ROUTE18, gate = GATE18, takeoff = { 52, 9 }, land = { 38, 9 }, door = { 40, 9 } }
+local R16 = { tag = "r16", route = ROUTE16, gate = GATE16, takeoff = { 29, 13 }, land = { 18, 13 }, door = { 19, 13 } }
+-- Each part starts from a clean road and on foot: an earlier part that left a forced bike behind must
+-- not decide this one. Fuchsia's Pokemon Center is indoors, so arriving there puts the player on foot.
+local function resetRoad()
+  F.w16(scene16Addr(), 0); flagClear(FLAG_SYS_ON_CYCLING_ROAD)
+  warpW(FUCHSIA_PC, 0)
+end
+local function stepInAndOut(tag, g)
+  tag = tag .. " " .. g.tag
+  resetRoad()
+  F.check(tag .. ": on foot east of the gate", warpXY(g.route, g.takeoff[1], g.takeoff[2]) and not onBike(), state())
   skyCharm()
   F.check(tag .. ": took off with the Sky Charm", flying(), state())
-  F.check(tag .. ": flew west over the gate to (38,9)", flyTo(38, 9), state())
+  F.check(tag .. ": flew west over the gate", flyTo(g.land[1], g.land[2]), state())
   skyCharm()
   F.check(tag .. ": landed on the road side on foot", not flying() and not onBike() and scene16() == 0, state())
-  F.check(tag .. ": walked to the gate's west door", F.leg(40, 9), state())
-  F.check(tag .. ": into the gate", pushInto("Right", GATE18), state())
+  F.check(tag .. ": walked to the gate's west door", F.leg(g.door[1], g.door[2]), state())
+  F.check(tag .. ": into the gate", pushInto("Right", g.gate), state())
   F.check(tag .. ": one step in", F.step("Right"), state())
   F.step("Left")
-  F.check(tag .. ": back out the west door", pushInto("Left", ROUTE18), state())
-  F.shot(tag .. "_outside")
+  F.check(tag .. ": back out the west door", pushInto("Left", g.route), state())
+  F.shot(tag:gsub(" ", "_") .. "_outside")
+end
+local function walkerStaysOnFoot(g)
+  stepInAndOut("walker", g)
+  F.check("walker " .. g.tag .. ": a player with no bike stays on foot", not onBike(), state())
+  F.check("walker " .. g.tag .. ": the road is not armed for them", scene16() == 0 and not flagGet(FLAG_SYS_ON_CYCLING_ROAD), state())
+  skyCharm()
+  F.check("walker " .. g.tag .. ": and the Sky Charm still takes off", flying(), state())
+  if flying() then skyCharm() end
 end
 
 F.run(function()
@@ -132,15 +163,11 @@ F.run(function()
   for i = 0, 79 do F.w8(F.sb3() + S.SaveBlock3.kantoTrainerFlags + i, 0xFF) end
   F.check("setup: no bike of any kind", F.itemCount(ITEM_BICYCLE) + F.itemCount(ITEM_MACH_BIKE) + F.itemCount(ITEM_ACRO_BIKE) == 0, "")
 
-  stepInAndOut("walker")
-  F.check("walker: a player with no bike stays on foot", not onBike(), state())
-  F.check("walker: the road is not armed for them", scene16() == 0 and not flagGet(FLAG_SYS_ON_CYCLING_ROAD), state())
-  skyCharm()
-  F.check("walker: and the Sky Charm still takes off", flying(), state())
-  if flying() then skyCharm() end
+  walkerStaysOnFoot(R18)
+  walkerStaysOnFoot(R16)
 
   addItem(ITEM_MACH_BIKE)
-  stepInAndOut("rider")
+  stepInAndOut("rider", R18)
   F.check("rider: a bike owner is put on the Mach Bike", F.r8(S.gPlayerAvatar) & 0x02 ~= 0, state())
   F.check("rider: and the road is armed", scene16() == 1 and flagGet(FLAG_SYS_ON_CYCLING_ROAD), state())
   F.finish()

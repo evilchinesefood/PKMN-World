@@ -414,7 +414,15 @@ local function runCase(c, base)
   elseif c.lose then
     F.check(tag .. ": the challenge was lost for real", lostRun == 2,
       "battles=" .. battles .. " outcome=" .. tostring(lostRun))
-    F.check(tag .. ": a lost challenge leaves no win streak", streak == 0, "streak=" .. streak)
+    -- The streak holds the battles this run actually won before it was lost, which is not always
+    -- zero: the lose steering holds the foes at full HP, but a strong hit can still knock one out,
+    -- so the loss can land in battle 2 instead of battle 1. The facility lobbies clear the
+    -- ACTIVE flag and leave the value for the next challenge's own init to zero
+    -- (EventScript_LostChallenge in the Tower and Pike lobbies both do exactly that), so
+    -- "streak == 0" only held while the loss happened to come first. It passed in pass 17 on a
+    -- battle-1 loss and failed in pass 18 on a battle-2 one, on the same case.
+    F.check(tag .. ": the win streak holds only the battles the lost run won", streak == wins,
+      string.format("streak=%d wins=%d battles=%d", streak, wins, battles))
     F.check(tag .. ": a lost challenge pays no Battle Points", bp == bp0,
       string.format("%d -> %d", bp0, bp))
   elseif c.mode == "retire" then

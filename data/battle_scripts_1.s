@@ -2950,7 +2950,13 @@ BattleScript_LocalBattleLostEnd::
 BattleScript_CheckDomeDrew::
 	jumpifbyte CMP_EQUAL, gBattleOutcome, B_OUTCOME_DREW, BattleScript_LocalBattleLostEnd_
 BattleScript_LocalBattleLostPrintTrainersWinText::
-	jumpifnotbattletype BATTLE_TYPE_TRAINER, BattleScript_LocalBattleLostPrintWhiteOut
+@ Every jump to this label is a facility battle: BATTLE_TYPE_FRONTIER, BATTLE_TYPE_TRAINER_HILL,
+@ or the BATTLE_TYPE_DOME fall-through above. One of those with no trainer is the Battle Pike's
+@ wild room or a Battle Pyramid wild battle. Losing one ends the challenge in the facility's own
+@ lobby with the party restored and no Battle Points, so it must not take the whiteout payout the
+@ way a real blackout does: the player never whites out. A facility loss to a trainer already ends
+@ below without one, so the two halves of the Frontier agreed only for trainers until this line.
+	jumpifnotbattletype BATTLE_TYPE_TRAINER, BattleScript_LocalBattleLostEnd_
 	returnopponentmon1toball
 	waitstate
 	returnopponentmon2toball

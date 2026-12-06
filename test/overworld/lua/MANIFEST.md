@@ -345,6 +345,11 @@ is clean; keep it that way.
 | [`HubDexRewardTiers.lua`](#hubdexrewardtierslua) | fresh new game | The World Transit hub's dex researcher at every tier: the progress line, 150 (PP MAX), 300 (MASTER BALL), a complete dex with a full and an empty Items pocket (ten RARE CANDY and the promised diploma), the all-claimed line, and the tier-3 scene again under a seeded mash. |
 | [`KantoAideDexGifts.lua`](#kantoaidedexgiftslua) | fresh new game | Prof. Oak's five aides: a dex with no Kanto entry in it, one species short, NO at the offer, a full Items pocket, the threshold, and a repeat visit, against the numbers and gift each one quotes. |
 | [`DiplomaRepeatVisits.lua`](#diplomarepeatvisitslua) | fresh new game | Celadon's and Lilycove's game designers with an empty dex, with their own region complete, again in the same map visit, and again after leaving and returning. |
+| [`PyramidFloorTrainerFlags.lua`](#pyramidfloortrainerflagslua) | fresh new game | One Battle Pyramid floor walked from trainer to trainer as a champion: a trainer whose own battled-bit is clear must battle when talked to, so two different trainers are beaten on one floor. |
+| [`PyramidSevenFloorClimb.lua`](#pyramidsevenfloorclimblua) | fresh new game | A whole Lv. 50 Battle Pyramid round climbed floor by floor to the summit as a champion: the stairs on all seven floors, the battles the floors start, an item ball picked up, the Pyramid bag opened on a middle floor, and the Pyramid King fought at streak 21 for the Brave Symbol. |
+| [`PyramidQuitWithoutSavingPenalty.lua`](#pyramidquitwithoutsavingpenaltylua) | fresh new game | The four-button reset held mid-challenge on a Battle Pyramid floor with a floor's streak already earned: Continue lands in the lobby, which disqualifies the run, hands the held BAG back and clears the streak and its active flag, leaving the champion's own state alone. |
+| [`PikeChampionLoss.lua`](#pikechampionlosslua) | fresh new game | A Battle Pike challenge lost for real as a champion: the three entrants faint to real attacks in a room, the loss ends in the Pike lobby and not at a Pokemon Center, it moves no money, leaves no streak, pays no Battle Points, and the campaign, badges, champion flag and HARD difficulty survive it. |
+| [`PikeChampionQueen.lua`](#pikechampionqueenlua) | fresh new game | The Battle Pike Queen fought as a champion: a seeded Lv. 50 streak of 14 puts Lucy in the seventh room of a real challenge, and her silver symbol, the eleven-point award and the champion's own state are read afterwards. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -9186,10 +9191,20 @@ middle, and a round lost on purpose. Open Level is what tells the scaling apart:
 levels are the ones that entered and the opponent is pulled up to the mode's floor of 60
 (`GetFrontierEnemyMonLevel`). The lost round inverts the driver's steering, holding the player's
 battlers at 1 HP while the foes stay at full, so the challenge is lost to real attacks; it must end
-with `gBattleOutcome` 2, no win streak, no Battle Point and no money moved. The traded lead is
+with `gBattleOutcome` 2, no Battle Point and no money moved. The traded lead is
 skipped in the Rest case alone, because a full save with a rewritten trainer id comes back from
 Continue with no party. Measured **76/76** as a Kanto champion on `91ACA469`, and **76/76** as a
 Hoenn champion. No defect found.
+
+**★ The lost round's streak check was flaky until pass 18 and is now `streak == wins`.** The lose
+steering holds the foes at full HP, but a strong hit can still knock one out, so the loss lands in
+battle 1 on some seeds and battle 2 on others. The old assertion demanded `streak == 0`, which only
+holds for a battle-1 loss: as a Johto champion the run won battle 1 and lost battle 2, and the
+suite reported `streak=1` as a failure (**75/76**). It is not a game bug, and it reproduces on the
+ROM before pass 18's own Frontier fix. `EventScript_LostChallenge` in both the Battle Tower and
+Battle Pike lobbies deliberately clears only the facility's `WIN_STREAK_ACTIVE` flag and leaves the
+value for the next challenge's init to zero, so the battles the lost run won are exactly what the
+streak should still hold.
 
 ### `KantoChampionFacilityRounds.lua`
 
@@ -9304,3 +9319,168 @@ waits for `CB2_NewGameScene`, reads BG palette slot 13 out of palette RAM and ta
 `hof_pc_topbar`'s own values, and no index from 12 to 15 is left holding that palette's green.
 **Control:** `PW_TAMPER=1` writes the green into index 14 just before the read; the suite must FAIL.
 No defect found: measured **13/13** in 411 frames to the guide; the tamper control reports 11/13.
+
+### `PyramidFloorTrainerFlags.lua`
+
+Stress pass 18, lane `frontier3`. Nobody had ever fought two trainers on one Battle Pyramid floor.
+`PyramidRestUsm` and `PyramidBagRefusalAdvice` stand on the first floor without fighting, and pass
+17's `KantoChampionPyramidRound` fights whichever trainer the dark floor happens to hand it and then
+retires; its own header says a whole round "is not scriptable" because the floors are dark
+procedurally laid mazes and `F.leg` is a greedy axis-first walk that stops at the first wall. The
+floor's collision and its `METATILE_BattlePyramid_Exit` are in `gBackupMapLayout` whether the floor
+is lit or not, so **pyramid_floor.lua** breadth-first searches that grid and hands out one step at a
+time, which is what makes a second trainer, the stairs and the next floor reachable at all.
+
+**★ Only the objects inside the camera's spawn window are in `gObjectEvents`,** and a Pyramid floor
+is 32x32, so the first version of this suite saw exactly one trainer and reported "the floor spawned
+at least two trainers -- n=1". The placed positions are in `SaveBlock1.objectEventTemplates`
+(`0xF94`, stride `0x18`, which `LoadBattlePyramidObjectEventTemplates` rewrites per floor), and a
+trainer is a template whose `frontier.trainerIds[localId - 1]` is not `0xFFFF`; the suite walks to
+the template's tile and switches to the live object's coordinates once the floor spawns it.
+
+**Oracle, from the floor's own save state rather than an implementation detail:**
+`MarkPyramidTrainerAsBattled` sets bit `localId - 1` of `frontier.pyramidTrainerFlags` for the
+trainer it beat, so a trainer whose own bit is still clear has not been beaten and owes the player a
+battle when talked to. The suite talks to trainers lowest local id first, on purpose, because that
+is the order under which a mask of all the lower bits would mark every later trainer as beaten, and
+it requires that at least one of its attempts was on a trainer above an already beaten id, so a run
+that never got the chance says so instead of passing vacuously. A trainer that spots the player on
+the way is counted as a real battle and the flags are re-read.
+
+**Found #1124:** `GetBattlePyramidTrainerFlag` read `((1u << localId) - 1)`, a mask of every lower
+bit, where the setter and Trainer Hill's `GetHillTrainerFlag` both number the bits `1u << (localId -
+1)`. With bit 0 set, local ids 2 to 8 all read "already battled", so after the first trainer on a
+floor every other one refused a battle (`GetTrainerFlag` ->
+`EventScript_NoNormalTrainerBattle` -> `gotopostbattlescript`) and would not spot the player either
+(`trainer_see.c`), while the floor's own hint still counted them as waiting. The suite runs inside
+the sweep's default frame budget and passes in all three campaigns on the fixed ROM: Kanto
+**46/46**, Johto **47/47**, Hoenn **47/47** (the count moves with how many battles the floor
+starts, which is one check each).
+
+**★ A Pyramid floor starts battles of its own, and the two kinds are not interchangeable.** A wild
+Pokemon must not cost the suite a round, while a trainer that spots the player ends that round
+because it has just been beaten. The flags cannot tell them apart:
+`MarkApproachingPyramidTrainersAsBattled` sets the bit when the trainer walks up, before the battle
+begins, so it is already set when the battle is first seen. `gBattleTypeFlags & BATTLE_TYPE_TRAINER`
+is what knows. The Hoenn control run spent all three of its rounds on wild battles before this was
+right, beat one trainer and honestly reported that the floor had never offered the case under test.
+
+A floor can also place a trainer the walk cannot get to: the search plans around objects, and a
+wandering wild Pokemon in a one-tile corridor blocks the only route while it stands there, so the
+walk waits and replans before giving up, and then asks the same question with the objects ignored
+to say whether it was an object or the floor's own walls. Reaching one more trainer after that is a
+bonus round, not a failure, because the mask is already answered once two trainers are beaten and
+one of them sat above an already beaten local id.
+
+### `PyramidSevenFloorClimb.lua`
+
+Stress pass 18, lane `frontier3`. The first suite to leave a Battle Pyramid floor. It climbs all
+seven floors of a real Lv. 50 round with real steps on `pyramid_floor.lua`'s search, scanning each
+floor's stairs once (1024 reads) and replanning after every step, because the floors' trainers and
+their wild Pokemon wander and a trainer only spawns when the player is near it. It takes whatever
+battles the floors start, stands next to an item ball and picks it up with a real A press, and on
+floor 3 opens the Start menu's ITEM row, which inside a challenge is `CB2_PyramidBag` rather than
+the normal bag.
+
+The summit is reachable only on the right streak: `gFrontierBrainInfo[FRONTIER_FACILITY_PYRAMID]`
+has `streakAppearances = {21, 70, 35, 0}`, and `BattlePyramid_WarpToNextFloor` calls
+`IncrementWinStreak` on each of the seven floors, so the Lv. 50 streak is seeded to **14** before
+the challenge — with `STREAK_PYRAMID_50` in `winStreakActiveFlags`, or the challenge's own init
+zeroes it again, the trap `FrontierBrainSymbolAward` already paid for. Seven floors then bring it to
+21, `GetFrontierBrainStatus` returns `FRONTIER_BRAIN_SILVER`, and the summit's `OnResume` leaves
+BRANDON at (17,7) instead of parking him at (0,0). The suite talks to the summit attendant, who
+steps aside, walks north onto the coord event at (17,9), fights the Pyramid King for real and then
+reads the Brave Symbol, the Battle Points, the Ranking Hall's Battle Pyramid board at (44,7) — found
+by the same search over the hall's collision — and the Frontier Pass, none of which had ever been
+read on a real Pyramid streak. A whole round is about eight minutes and needs
+`--env PW_MAX_FRAMES=900000`, well past the sweep's default, and a Pyramid round cannot be cut in
+half: the challenge lives in one run. It is registered `manual` for that reason. **73/73** as a
+Kanto champion: seven floors climbed, ten battles, one item ball, streak 14 to 21, the Brave Symbol
+awarded.
+
+Three traps cost this suite a run each, and all three are the same mistake in different clothes —
+**a button press is an action in the world, not a way to pass time**:
+
+- `BattlePyramid_WarpToNextFloor` sets `FRONTIER_DATA_BATTLE_NUM` *before* its warp, so a loop that
+  waits on the floor number breaks out with the old floor still loaded and reads the last floor's
+  grid. Every floor therefore waits for the new one to hand the field over before it scans.
+- An A-mash cannot fight a battle. Two A presses pick a move, the first move runs out of PP over
+  seven floors of battles (so the suite tops the PP up, as it already does the HP), and a B press
+  thrown in between walks back out of the move list: with one there, the climb sat at "What will
+  CHARIZARD do?" with the foe on 1 HP until its budget ran out.
+- After the Pyramid King, the script's own pauses hand the field back for a moment and an A press
+  there opens the Start menu; the next one picks POKEMON. The suite ended a run in
+  `CB2_UpdatePartyMenu` on the summit, having beaten Brandon. The wait for the lobby presses B.
+
+### `PyramidQuitWithoutSavingPenalty.lua`
+
+Stress pass 18, lane `frontier3`. Every Frontier lobby warns that "If you don't save before
+interrupting, your challenge will be ruled a loss" and nothing had ever taken it up on that.
+`FrontierMidSave` seeds a PAUSED Battle Tower challenge and `PikeRoomSave` saves inside a Pike room;
+neither resets out of a live challenge. The suite earns a real streak first (one floor climbed with
+real steps, which is what `IncrementWinStreak` counts), then holds the four-button reset on the next
+floor with no save of its own and Continues. The save is still on `CHALLENGE_STATUS_SAVING`, so the
+floor's `OnResume` warps to the lobby and the lobby's `OnFrame` table runs
+`EventScript_QuitWithoutSaving`. **Oracle:** the lobby says the challenge was not saved and hands
+the BAG back, the win streak and `STREAK_PYRAMID_50` are both cleared, the challenge status is 0, no
+Battle Points were paid, the held bag's slot count is the one that went in, the lobby is walkable,
+and the campaign, the eight badges, the empty other banks, the champion flag and HARD difficulty are
+untouched. **46/46** as a Kanto champion; the penalty path is correct, so this one found nothing.
+
+**★ Press nothing after the Continue.** The lobby's `OnFrame` disqualification runs during the
+Continue itself and `F.boot`'s own scene-dismisser pages it, so the message has to be read out of
+`gStringVar4`, which `message` expands into and leaves alone, before anything else writes a string.
+The first run of this suite instead mashed A while hunting for that text, and because the save puts
+the player back in front of the lobby attendant facing north, those presses took a whole new
+challenge: it ended in the party-select menu and reported the lobby as not handing the field back.
+
+### `PikeChampionLoss.lua`
+
+Stress pass 18, lane `frontier4`. Nothing had ever LOST a Battle Pike challenge.
+`PikeChallengeStress` and `KantoChampionPikeRound` win every room (the driver holds every foe at
+1 HP), `PikeChallengeStress`'s `reset_in_room` case leaves a challenge by the four-button reset
+rather than by losing it, and `FrontierEscapeAttempts` loses a Battle **Dome** challenge, not a
+Pike one. The Pike is the facility whose challenge walks real maps between battles, so its loss
+path is the one that has to put the player back through a warp rather than end a battle screen.
+`pike_challenge.lua` gained `lose`, the mirror of its normal steering and the same shape
+`frontier_facility.lua` already used: the room's foes are held at full HP and the player's
+battlers at 1, so the three entrants faint to real attacks and the challenge is lost in the first
+room that has a battle. Everything else is real input, the forced switch each faint opens
+included. **Oracle:** the loss ends in the Battle Pike **lobby** and not at a Pokemon Center, it
+moves **no money** (`Cmd_getmoneyreward`'s whiteout charge reads the campaign's badge count out of
+`sWhiteOutBadgeMoney`, and a champion's eight badges sit in that table's top bracket, which is why
+the case is fought as a champion), the party comes back byte-identical, the frontier status is
+cleared, the Pike's `WIN_STREAK_ACTIVE` flag is cleared, the completed-challenge total is
+unchanged, no Battle Points are paid, the follower walks again, and the campaign, the eight badges,
+the empty other banks, the champion flag and HARD difficulty are untouched.
+
+**It found #1125 on its first run.** A Pike wild-room loss took the whole wallet: `3000 -> 0`, the
+blackout payout `sWhiteOutBadgeMoney[8] * 50 = 6000` clamped to what the player held. Every jump
+into `BattleScript_LocalBattleLostPrintTrainersWinText` is a facility battle, and its first line
+sent any of them *without* a trainer into `BattleScript_LocalBattleLostPrintWhiteOut`, which opens
+with `getmoneyreward` -- so the two facilities that can be lost to a wild Pokemon (this room and the
+Battle Pyramid) charged a blackout fee for a loss that never leaves the lobby. **Discrimination:**
+**39/43** before the one-line fix (md5 `7691305d2a1f5713cc34318f7acd7752`), **43/43** after
+(md5 `1d07283045b7fc0582cb9dc95ee60af0`), same seed and same campaign.
+
+**★ `gBattleOutcome` is cleared on the way out of the battle**, so the first version of this suite
+read it after `F.ow()` came back and logged `outcome=0` for a loss it had just watched happen. It
+is sampled inside the battle loop now, which reads `outcome=2`. **★ The streak and record are
+logged, not asserted:** the run enters one room and clears none, yet both move to 1.
+`EventScript_LostChallenge` clears only `PIKE_DATA_WIN_STREAK_ACTIVE` and leaves the value for the
+next challenge's init to zero, which is what vanilla does, so the active flag is the contract this
+suite holds the Pike to. Where the `+1` is written is an open question, recorded rather than
+guessed at.
+
+### `PikeChampionQueen.lua`
+
+Stress pass 18, lane `frontier4`. The Pike Queen had never been met by a champion:
+`PikeChallengeStress`'s `queen` case reaches Lucy on the fresh game's own campaign (no badges, no
+champion flag, NORMAL difficulty), and `FrontierBrainSymbolAward` says in its own header that it
+covers the Brains fought "outside the Battle Pike". The Lv. 50 streak is seeded to 14 with its
+`winStreakActiveFlags` bit, as `PikeChallengeStress` does it, so the seventh room of a real
+challenge is hers. **Oracle:** the driver's own ending (seven rooms, the streak, the record, the
+total, the eleven-point award, the last room typed `queen`, `FLAG_SYS_PIKE_SILVER` set, the party
+byte-identical, the follower back) plus the champion reads before and after: the campaign, the
+eight badges in their own bank, the empty other banks, the champion flag and HARD difficulty all
+survive a Frontier Brain battle.

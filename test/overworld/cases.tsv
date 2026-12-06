@@ -574,3 +574,8 @@ KantoChampionPikeRound	lua/KantoChampionPikeRound.lua	fresh	0	required
 KantoChampionPyramidRound	lua/KantoChampionPyramidRound.lua	fresh	0	required
 VendorAndFerryTextNamesTheBagItem	lua/VendorAndFerryTextNamesTheBagItem.lua	fresh	0	required
 ControlsGuideTopBarPalette	lua/ControlsGuideTopBarPalette.lua	fresh	0	required
+PyramidFloorTrainerFlags	lua/PyramidFloorTrainerFlags.lua	fresh	0	required
+PyramidSevenFloorClimb	lua/PyramidSevenFloorClimb.lua	fresh	0	manual
+PyramidQuitWithoutSavingPenalty	lua/PyramidQuitWithoutSavingPenalty.lua	fresh	0	required
+PikeChampionLoss	lua/PikeChampionLoss.lua	fresh	0	required
+PikeChampionQueen	lua/PikeChampionQueen.lua	fresh	0	required

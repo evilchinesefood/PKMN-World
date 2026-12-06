@@ -39,8 +39,13 @@
 --   * the campaign, the eight badges in their own bank, the empty other banks, the champion flag
 --     and HARD difficulty all survive the loss.
 --
+--   * the lost battle printed none of the whiteout lines.
+--
 -- PW_REGION picks the campaign: johto (default, the registered case), hoenn or kanto.
 -- PyramidWildLossKanto.lua is the Kanto row: it sets PW_PYRAMID_WILD_REGION and runs this file.
+-- PyramidTrainerLossKanto.lua and PyramidTrainerLossJohto.lua lose to a floor TRAINER instead
+-- (PW_PYRAMID_LOSE_TO), the Kanto one with its first entrant fainted on the floor first
+-- (PW_PYRAMID_FAINT_LEAD), and assert the same loss path plus the live first send-out.
 --
 -- Run via: test/overworld/mgba-run.sh test/overworld/lua/PyramidWildLossNoBlackoutFee.lua <rom.gba>
 
@@ -52,6 +57,12 @@ local F = require("lib").new(S, SUITE)
 PW_DEFAULT_REGION = PW_PYRAMID_WILD_REGION or "johto"
 local C = require("frontier_champion")
 local R = C.R
+-- PW_PYRAMID_LOSE_TO = "trainer" loses to a floor trainer instead and wins any wild battle on the
+-- way. PW_PYRAMID_FAINT_LEAD puts the first entrant at 0 HP once on the floor, as after a battle
+-- it fainted in and the others won: the Pyramid does not heal between battles.
+local LOSE_TO = PW_PYRAMID_LOSE_TO or "wild"
+local KIND = LOSE_TO == "trainer" and "trainer" or "wild"
+local FAINT_LEAD = PW_PYRAMID_FAINT_LEAD and true or false
 
 local HUB, FRONTIER = 100, 26
 local LOBBY, FLOOR = 25, 26
@@ -214,6 +225,21 @@ F.run(function()
   F.check("the Pyramid's active streak flag is set for the Lv. 50 round",
     (F.r32(F.sb2() + WIN_STREAK_FLAGS) & STREAK_PYRAMID_50) ~= 0,
     string.format("winStreakActiveFlags=%08X", F.r32(F.sb2() + WIN_STREAK_FLAGS)))
+  if FAINT_LEAD then
+    -- Setup, not under test: the challenge party's first entrant at 0 HP.
+    F.w16(S.gParties + S.Pokemon.hp, 0)
+    F.L("  the first entrant now has 0 HP")
+  end
+  -- The party slot the first battle sends out, and its HP then.
+  local firstOut, firstOutHp
+  local function noteLead()
+    if firstOut == nil and F.r16(S.gBattleMons + S.BattlePokemon.maxHP) > 0 then
+      firstOut = F.r16(S.gBattlerPartyIndexes)
+      firstOutHp = F.r16(S.gBattleMons + S.BattlePokemon.hp)
+    end
+  end
+  -- Every line the lost battle printed, for the whiteout-text check.
+  local lines, lastLine = {}, nil
 
   -- Walk to a tile beside a non-trainer object and bump it. A trainer that spots the player is
   -- fought and WON, because only a wild loss reaches the script line under test.
@@ -224,7 +250,7 @@ F.run(function()
   local function nonTrainerSpots()
     local spots = {}
     for _, o in ipairs(P.objects()) do
-      if not o.hidden and not P.isTrainer(o.localId) then spots[#spots + 1] = o end
+      if not o.hidden and P.isTrainer(o.localId) == (KIND == "trainer") then spots[#spots + 1] = o end
     end
     return spots
   end
@@ -257,6 +283,9 @@ F.run(function()
     for f = 1, BATTLE_FRAMES do
       if f % 20 == 0 and F.reportCrash(string.format("lose%d_%d", n, f)) then stuck = false; break end
       if inBattle() then
+        noteLead()
+        local line = C.decode(F, S.gDisplayedStringBattle, 120)
+        if line ~= "" and line ~= lastLine then lastLine = line; lines[#lines + 1] = line end
         if not foeLevel then
           local e = F.r8(S.gBattleMons + S.BattlePokemon.size + S.BattlePokemon.level)
           if e > 0 then foeLevel = e end
@@ -365,25 +394,28 @@ F.run(function()
     steps = s
     if inBattle() then
       local flags = F.r32(S.gBattleTypeFlags)
-      if (flags & BATTLE_TYPE_TRAINER) == 0 then
+      if ((flags & BATTLE_TYPE_TRAINER) ~= 0) == (KIND == "trainer") then
         wildSeen = true
         wildBattles = wildBattles + 1
-        F.L(string.format("  a WILD Pyramid battle started at step %d, typeFlags=%08X", s, flags))
-        F.shot("wild_battle_" .. wildBattles)
+        F.L(string.format("  a %s Pyramid battle started at step %d, typeFlags=%08X", KIND:upper(), s, flags))
+        F.shot(KIND .. "_battle_" .. wildBattles)
+        lines, lastLine = {}, nil
         outcome = loseWildBattle(wildBattles)
         if outcome == 2 then break end
         -- A win here is the steering losing the race described above, not a finding. Winning a
-        -- wild battle leaves the player on the same floor with the challenge still live, so the
-        -- hunt simply carries on and loses the next one.
-        F.L(string.format("  the wild battle at step %d ended outcome=%s, not a loss; hunting another",
-          s, tostring(outcome)))
-        C.awaitControl(F, S, "after_wild_" .. wildBattles, 4000)
+        -- battle leaves the player on the same floor with the challenge still live, so the hunt
+        -- simply carries on and loses the next one.
+        F.L(string.format("  the %s battle at step %d ended outcome=%s, not a loss; hunting another",
+          KIND, s, tostring(outcome)))
+        C.awaitControl(F, S, "after_" .. KIND .. "_" .. wildBattles, 4000)
       else
-      -- A trainer battle: win it with the ordinary steering and keep looking for a wild one.
+      -- The other kind of battle: win it with the ordinary steering and keep looking.
       trainerBattles = trainerBattles + 1
-      F.L(string.format("  a trainer battle started at step %d (typeFlags=%08X); winning it", s, flags))
+      F.L(string.format("  a %s battle started at step %d (typeFlags=%08X); winning it",
+        KIND == "trainer" and "wild" or "trainer", s, flags))
       for f = 1, 30000 do
         if not inBattle() then break end
+        noteLead()
         for b = 1, 3, 2 do
           local a = S.gBattleMons + b * S.BattlePokemon.size
           if F.r16(a + S.BattlePokemon.hp) > 1 then F.w16(a + S.BattlePokemon.hp, 1) end
@@ -475,14 +507,29 @@ F.run(function()
     end
     ::nextStep::
   end
-  F.L(string.format("  %d steps, %d bumps, %d trainer battles won, %d wild battles fought",
-    steps, bumps, trainerBattles, wildBattles))
-  if not F.check("a wild Pyramid battle started on the floor", wildSeen, where()) then
-    F.shot("no_wild_battle"); F.finish(); return
+  F.L(string.format("  %d steps, %d bumps, %d other battles won, %d %s battles fought",
+    steps, bumps, trainerBattles, wildBattles, KIND))
+  if not F.check("a " .. KIND .. " Pyramid battle started on the floor", wildSeen, where()) then
+    F.shot("no_" .. KIND .. "_battle"); F.finish(); return
   end
-  F.check("the wild Pyramid battle was lost for real", outcome == 2,
-    string.format("outcome=%s after %d wild battles", tostring(outcome), wildBattles))
-  F.L("  the floor's wild Pokemon was level " .. tostring(foeLevel))
+  F.check("the " .. KIND .. " Pyramid battle was lost for real", outcome == 2,
+    string.format("outcome=%s after %d %s battles", tostring(outcome), wildBattles, KIND))
+  F.L("  the floor's " .. (KIND == "wild" and "wild Pokemon" or "trainer's lead") .. " was level " .. tostring(foeLevel))
+  -- A facility loss is not a blackout: none of the whiteout lines (src/battle_message.c) may print.
+  F.L("  the losing battle's last lines: " .. table.concat(lines, " // ", math.max(1, #lines - 5), #lines))
+  local whiteout
+  for _, line in ipairs(lines) do
+    local low = line:lower()
+    if low:find("no more pok") or low:find("panicked") or low:find("to the winner")
+       or low:find("overwhelmed") then whiteout = line end
+  end
+  F.check("the lost battle printed no whiteout line", whiteout == nil, whiteout or "")
+  if FAINT_LEAD then
+    -- SetBattlePartyIds sends out the first IsValidForBattle member, never a fainted one.
+    F.check("the first battle sent out a live entrant, not the fainted lead",
+      firstOut ~= nil and firstOut ~= 0 and (firstOutHp or 0) > 0,
+      string.format("slot=%s hp=%s", tostring(firstOut), tostring(firstOutHp)))
+  end
 
   -- The lobby's own loss script: read its words out of gStringVar4 before pressing anything, as
   -- PyramidQuitWithoutSavingPenalty has to, because the pages are what the player reads.
@@ -499,13 +546,13 @@ F.run(function()
     if i % 30 == 0 then F.press("B", 2) else F.idle(1) end
   end
   C.awaitControl(F, S, "lobby", 6000)
-  F.shot("lobby_after_wild_loss")
+  F.shot("lobby_after_" .. KIND .. "_loss")
   F.L("  the lobby said: " .. table.concat(pages, " // "):sub(1, 700))
 
   local money1 = money()
   F.check("the loss put the player back in the Battle Pyramid lobby",
     inLobby and F.grp() == FRONTIER and F.mapn() == LOBBY, where())
-  F.check("a Pyramid loss to a wild Pokemon moved no money", money1 == money0,
+  F.check("a Pyramid loss to a " .. (KIND == "wild" and "wild Pokemon" or "trainer") .. " moved no money", money1 == money0,
     string.format("%d -> %d", money0, money1))
   F.check("the lobby handed the Pyramid bag back in words",
     table.concat(pages, " "):lower():find("bag") ~= nil, table.concat(pages, " // "):sub(1, 300))

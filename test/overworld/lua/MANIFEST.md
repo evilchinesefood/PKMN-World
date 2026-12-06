@@ -355,6 +355,11 @@ is clean; keep it that way.
 | [`PyramidQuitWithoutSavingPenalty.lua`](#pyramidquitwithoutsavingpenaltylua) | fresh new game | The four-button reset held mid-challenge on a Battle Pyramid floor with a floor's streak already earned: Continue lands in the lobby, which disqualifies the run, hands the held BAG back and clears the streak and its active flag, leaving the champion's own state alone. |
 | [`PyramidWildLossNoBlackoutFee.lua`](#pyramidwildlossnoblackoutfeelua) | fresh new game | A Battle Pyramid challenge lost to a wild Pokemon as a Johto champion: no blackout fee, the loss ends in the Pyramid lobby, the bag is handed back, the party is restored and healed, and no streak or Battle Point moves. |
 | [`PyramidWildLossKanto.lua`](#pyramidwildlossnoblackoutfeelua) | fresh new game | The same Battle Pyramid wild loss as a Kanto champion. |
+| [`PyramidTrainerLossKanto.lua`](#pyramidwildlossnoblackoutfeelua) | fresh new game | The Battle Pyramid loss to a floor trainer as a Kanto champion whose first entrant fainted on the floor first: no fee, no whiteout line, a live first send-out. |
+| [`PyramidTrainerLossJohto.lua`](#pyramidwildlossnoblackoutfeelua) | fresh new game | The Battle Pyramid loss to a floor trainer as a Johto champion. |
+| [`ChampionFacilityLosses.lua`](#championfacilitylosseslua) | fresh new game | A challenge lost as a Kanto champion in the Tower (doubles, fainted lead), Dome, Palace, Arena and Factory (singles, doubles): no money, no whiteout line, party and follower back, no Battle Points, the streak right. |
+| [`ChampionFacilityLossesJohto.lua`](#championfacilitylosseslua) | fresh new game | The same seven facility losses as a Johto champion. |
+| [`ChampionFacilitySwitchEdges.lua`](#championfacilitylosseslua) | fresh new game | Switching edges in Tower battles: a mashed last replacement in a double, U-turn onto a fainted bench member, Baton Pass with no live bench. |
 | [`PikeChampionLoss.lua`](#pikechampionlosslua) | fresh new game | A Battle Pike challenge lost for real as a champion: the three entrants faint to real attacks in a room, the loss ends in the Pike lobby and not at a Pokemon Center, it moves no money, leaves no streak, pays no Battle Points, and the campaign, badges, champion flag and HARD difficulty survive it. |
 | [`PikeChampionQueen.lua`](#pikechampionqueenlua) | fresh new game | The Battle Pike Queen fought as a champion: a seeded Lv. 50 streak of 14 puts Lucy in the seventh room of a real challenge, and her silver symbol, the eleven-point award and the champion's own state are read afterwards. |
 | [`SafariJohtoLastBallPrompt.lua`](#safarijohtolastballpromptlua) | fresh new game | The Johto Safari Zone's out-of-balls prompt, which pass 17 never played: the last ball thrown in a real wild battle in Low Mid's grass, the prompt that follows, paying 500 to continue on Johto's own 500-step clock, declining, and the walk back out to the gate. |
@@ -10507,6 +10512,20 @@ fix (md5 `4da137534f3ffe3d6493dd44963b721f`), **46/46** after (md5
 `f546f743f4b8cf2516dd61474dbdcd43`), and **38/46** on the frozen pass 17 ROM, so the crash predates
 pass 18. A trainer loss in the Pyramid takes the same `B_OUTCOME_LOST` branch.
 
+**Trainer losses and a fainted lead (stress pass 19, lane `pyramidkanto`).** Two knobs, set by
+wrapper rows: `PW_PYRAMID_LOSE_TO = "trainer"` hunts a floor trainer (`frontier.trainerIds` not
+0xFFFF) and loses to it, winning any wild battle on the way; `PW_PYRAMID_FAINT_LEAD` puts the first
+entrant at 0 HP once on the floor, the state after a battle it fainted in and the others won (the
+Pyramid never heals between battles). `PyramidTrainerLossKanto` uses both, `PyramidTrainerLossJohto`
+only the first. Every row now also reads each line the lost battle prints and fails on any
+whiteout line ("You have no more Pokemon that can fight!", "You gave ... to the winner",
+"You were overwhelmed by your defeat!"), and the fainted-lead row asserts the battle sent out a
+live entrant (`SetBattlePartyIds` takes the first `IsValidForBattle` member). Kanto 48/48, Johto
+47/47, and the two wild rows 47/47, on md5 `23e7dceae5000e5e1a208c3fa53791fa`. **Discrimination:**
+with `BattleScript_LocalBattleLost`'s two facility jumps deleted (`jumpifbattletype
+BATTLE_TYPE_DOME` and `BATTLE_TYPE_FRONTIER`, md5 `9df53a02238e8ca36ccf6463fe4e8884`) both trainer
+rows fail on `123456 -> 117456` and "You were overwhelmed by your defeat!".
+
 ### `ChampionMidChallengePause.lua`
 
 Stress pass 18, lane `frontier5`. A champion pausing a Battle Dome, Palace, Arena or Factory
@@ -10648,3 +10667,59 @@ a man who was standing right there. Worse than the one failure: the matching "he
 second visit" check then **passed for the same empty reason**, so a vacuous presence oracle was
 paired with a vacuous absence oracle. Both reads are taken from (1,6) after the walk now, and both
 log `objectList()` so an empty window is distinguishable from an empty tile.
+
+### `ChampionFacilityLosses.lua`
+
+Stress pass 19, lane `pyramidkanto`. Rows: `ChampionFacilityLosses` (Kanto),
+`ChampionFacilityLossesJohto` and `ChampionFacilitySwitchEdges`, all on the shared
+`champion_facility.lua` / `frontier_facility.lua` driver as a League champion on HARD.
+
+**Losses.** Before this, only a singles Tower round (`KantoChampionTowerModes`' `TowerLoss`) and
+the Pike were ever lost as a champion. These rows lose a Tower doubles round, a Tower round entered
+with a fainted lead, and a Dome, Palace, Arena, Factory and Factory doubles round. Each must move no
+money (the wallet is set to 123,456 first, clear of the 6,000 fee), print no whiteout line (every
+battle line is read), come back to the lobby with control, the party byte-identical, the follower
+walking, the frontier status cleared, no Battle Point, and the streak holding only what the run won,
+with the campaign, badges and HARD difficulty intact. Kanto 157/157 and Johto 157/157 on md5
+`23e7dceae5000e5e1a208c3fa53791fa`.
+
+- **The Dome counts titles, not battles.** The streak check in `frontier_facility.lua`'s lose branch
+  expected the battles won; a Dome loss in round two read `streak=0 wins=1`, which is right:
+  `IncrementDomeStreaks` runs once per tournament won (`streakAfter = 1`). A lost tournament now
+  expects the streak where it started.
+- **The fainted lead is healed before battle 1.** `DoTowerBattle` runs `HealPlayerParty` before
+  every Tower battle, exactly as pokeemerald does, so a fainted lead never reaches a Tower battle.
+  The case asserts the lead is sent out healed; the fainted lead inside a battle is
+  `PyramidTrainerLossKanto`'s. The 0 HP is written after the entry snapshot, so the lost
+  challenge's `LoadPlayerParty` and `HealPlayerParty` must hand back the snapshot byte for byte.
+- **★ The doubles losses wedged lib.lua's `forcedSwitchKeys`.** When both Pokemon of a double faint
+  together, the second menu refuses the member the first menu already chose
+  (`TrySwitchInPokemon`, "Venusaur has already been selected...", the same check as
+  pokeemerald's), and the helper, which always steered to the first live member, chose it again:
+  traced from frame 3,117 to 10,817 with the text unchanged, until the run was killed. The helper
+  now marks a member refused when `Task_ReturnToChooseMonAfterText` runs after its Send Out, steers
+  to the next live one, and forgets refusals after a 300-frame gap between calls (a new menu).
+  `DoubleBattleStress` 331/331, `PikeChampionLoss` (Kanto and Johto) 43/43 and both Pyramid wild
+  rows still pass on it.
+
+**Switching edges** (`ChampionFacilitySwitchEdges`), each set up on battle 1's first live frame by
+writing moves and bench HP into the battle's own state, then played by real input, then lost:
+
+- `TowerDoublesLastOneMash`: one live member left on a double's bench. The forced switch refuses B
+  three times, takes that member under a mashed Send Out (40 presses three frames apart), and no
+  Pokemon ever stands in both slots (checked every battle frame).
+- `TowerUturnFaintedSlot`: U-turn with one fainted and one live member on the bench. The switch
+  answers "Blastoise has no energy left to battle!" for the fainted one and sends out the live one.
+- `TowerBatonPassNoBench`: Baton Pass with every bench member fainted prints "But it failed!" and
+  opens no party menu.
+
+The U-turn and Baton Pass cases hold both sides at full HP (`c.hold`, read by `steerBattle` like
+`judge` but without making the run an Arena run) until the edge has played. 44 + 43 + 43 checks,
+all passing.
+
+**Discrimination**, one mutation ROM (md5 `9df53a02238e8ca36ccf6463fe4e8884`): the two facility
+jumps at the top of `BattleScript_LocalBattleLost` deleted, and `TrySwitchInPokemon`'s 0-HP refusal
+deleted. Kanto losses 143/157: every case fails on `123456 -> 117456` and "You were overwhelmed by
+your defeat!", the Dome included. Switching edges 77/88: the U-turn case finds no refusal and never
+finishes its switch, and the other two fail on the fee. No game bug was found in these rows.
+

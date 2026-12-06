@@ -616,3 +616,8 @@ ChampionMidChallengeResetNoSave	lua/ChampionMidChallengeResetNoSave.lua	fresh	0	
 PyramidMiddleFloorRestAndLateLoss	lua/PyramidMiddleFloorRestAndLateLoss.lua	fresh	0	manual
 ChampionApprenticeAndScott	lua/ChampionApprenticeAndScott.lua	fresh	0	required
 PyramidWildLossKanto	lua/PyramidWildLossKanto.lua	fresh	0	required
+ChampionFacilityLosses	lua/ChampionFacilityLosses.lua	fresh	0	required
+ChampionFacilityLossesJohto	lua/ChampionFacilityLossesJohto.lua	fresh	0	required
+ChampionFacilitySwitchEdges	lua/ChampionFacilitySwitchEdges.lua	fresh	0	required
+PyramidTrainerLossKanto	lua/PyramidTrainerLossKanto.lua	fresh	0	required
+PyramidTrainerLossJohto	lua/PyramidTrainerLossJohto.lua	fresh	0	required

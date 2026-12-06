@@ -10641,3 +10641,34 @@ carry his farewell note and the player must stay visible and off the scroll's ti
 door, talk, reward and HUB PASS is real input; the return from the hub to Route 110 is a warp script.
 Master `6d0560b0c8` measured **37/44 FAIL**: state 1 after the HUB PASS, puzzle 2 opened without the
 third badge, and after puzzle 8 the scroll's "big hole" left the player invisible on (5,1).
+### `TrickHouseCampaignGates.lua`
+
+Stress pass 19, lane `trickhouse`. The Trick House's badge gates for a Kanto, a Johto and a Hoenn
+campaign player, in that order in one boot. Each crosses into its campaign
+region through the hub attendant with real input; Kanto and Johto take that region's eight badges, its
+championship and `FLAG_SYS_GAME_CLEAR`, then cross into Hoenn holding no Hoenn badge, while the Hoenn
+player holds badges 1 to 3. From Route 110 the player finds the Trick Master under a seeded mash of
+every button, opens the scroll door, puzzle 1's scroll and password door under an A/B mash, claims the
+Rare Candy and walks out through the corridor. Next visit: another region's eight badges must not open
+puzzle 2 (state 3, "devising new tricky challenges"), Hoenn's third badge must (state 0, hiding); with
+seven puzzles done and all eight Hoenn badges, another region's Hall of Fame must keep him devising and
+the Hoenn title must send him into hiding. `TrickHouseOddPaths` scenario 7 covers the gates with flags
+set in Hoenn; this suite reaches them as a real campaign player. **★ Each case clears every region's
+badges, titles and `FLAG_SYS_GAME_CLEAR` and drops the carried Rare Candy first:** once a Hoenn badge
+is set, Hoenn's opening counts as complete and the attendant shows the regional travel menus instead
+of the first-visit YES/NO, and `F.itemCount` counts bag slots, so a second Rare Candy stacks unseen.
+Coverage, no defect found: **109/109** (29,163 frames); a scratch build without the puzzle 2 and
+puzzle 8 gates failed 85/103.
+### `TrickHousePuzzle2SaveExits.lua`
+
+Stress pass 19, lane `trickhouse`. Trick House puzzle 2 mid-challenge. The player walks onto switch 1:
+its pressed metatile and the closed shutter over pit 1 must appear and the other three stay up. Dig and
+Teleport from the party menu, an Escape Rope from the Bag and the SKY CHARM on SELECT are each refused
+with the room, tile, party, rope and switch unchanged. A save three tiles below the switch, a soft reset
+and Continue must restore the pressed switch and its shutter (ON_RESUME from the saved `VAR_TEMP_1`),
+and the player walks across the closed pit. Out through the start door and back in, every switch is up.
+Then the Timer Ball with the Balls pocket full: the Trick Master keeps it (prize pickup 1), refuses
+again while the pocket is full and hands it over once there is room. **★ No warp may land inside puzzle
+2 between the switch and the walk across:** a warp reloads the room and its ON_TRANSITION releases every
+switch. Coverage, no defect found: **48/48**; a scratch build with an empty ON_RESUME failed 46/48
+(switch 1 up after Continue, pit open).

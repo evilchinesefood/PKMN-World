@@ -350,9 +350,35 @@ local function runCase(c, base)
         elseif k == "yesno" and c.swapLast and battles >= 1 and battles < fac.battles - 1 then
           want = 1 -- "Would you like to swap?" NO until the last battle
         end
-        choose(want)
+        -- resetAtMenu: the four-button reset held on the between-battle board instead of picking
+        -- its Rest row, which is "quit without saving" as a player would do it. The Dome and the
+        -- Factory already have their own reset points (the tourney tree, the swap screen); the
+        -- Tower, Arena and Palace never had one, and their battle rooms have no
+        -- CHALLENGE_STATUS OnResume of their own -- the save the challenge took is the LOBBY's, so
+        -- Continue has to land there and the lobby's own OnFrame has to rule the challenge a loss.
+        -- ★ ANY live menu, not just a multichoice. The Dome's between-battle board is a
+        -- multichoice, but the Arena's and the Palace's ask with a yes/no, so a `k == "multi"`
+        -- condition never fired there and both cases simply played the challenge out: 84/88, with
+        -- "soft reset hit its screen" false and the player still standing in the battle room.
+        -- Only palace_reset_at_board and arena_reset_at_board set resetAtMenu, so widening it
+        -- leaves the Dome's and the Factory's own reset points alone.
+        if c.resetAtMenu and k and battles >= c.resetAtMenu and not resetDone then
+          softReset("menu_" .. tag); resetDone = true
+        else
+          choose(want)
+        end
       elseif f % 30 == 0 then
-        F.press("A", 2)
+        -- ★ B only AFTER the reset, A before it. The challenge's save puts the player back in
+        -- front of the lobby attendant, so an A press on the frame the lobby's "didn't save"
+        -- script hands control back takes a WHOLE NEW challenge -- the trap
+        -- PyramidQuitWithoutSavingPenalty lost its first run to. B pages the same messages and
+        -- talks to nobody. But B BEFORE the reset is just as wrong in the other direction: the
+        -- between-battle board is opened by talking to the attendant, so a case that presses B
+        -- throughout never opens the menu it is supposed to reset at, `liveMenu()` never returns
+        -- anything, and palace_reset_at_board and arena_reset_at_board quietly played their
+        -- challenges out instead (84/88, twice, with "soft reset hit its screen" false). Widening
+        -- the menu test alone did not fix it, because the menu was never reached at all.
+        F.press((c.resetAtMenu and resetDone) and "B" or "A", 2)
       else
         F.idle(1)
       end

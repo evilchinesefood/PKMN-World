@@ -285,9 +285,9 @@ local function case(name, fac, extra)
     state.mode = c.open and "open" or "lv50"
     state.wantBag = c.wantBag
     state.records = c.records
-    -- Not in the Rest case: that one saves and Continues, and a Continue after a full save with a
-    -- changed trainer id comes back with no party.
-    state.traded = c.mode ~= "rest"
+    -- Not in a case that Continues: a full save with a changed trainer id comes back with no
+    -- party, which is both the Rest cases and the reset-without-saving ones.
+    state.traded = c.mode ~= "rest" and c.mode ~= "reset"
     if state.traded then makePartyTraded(F, S, tag) end
   end
   return c
@@ -302,9 +302,23 @@ local ALL = {
   Palace = case("palace_round", "palace"),
   Arena = case("arena_round", "arena"),
   Factory = case("factory_round", "factory"),
+  -- Mid-challenge exits as a champion. "Rest" is pause, save, the soft reset the save forces and
+  -- Continue, which must resume the PAUSED challenge and let it run to its end. "Reset" is the
+  -- four-button reset with no save of its own, which must land in the lobby on the "didn't save"
+  -- ending: streak 0, no Battle Point, the party back. Nobody had taken either of those in the
+  -- Dome, the Palace, the Arena or the Factory as a champion of any region.
+  DomeRest = case("dome_rest", "dome", { mode = "rest" }),
+  DomeReset = case("dome_reset_on_tree", "dome", { mode = "reset" }),
+  PalaceRest = case("palace_rest", "palace", { mode = "rest" }),
+  PalaceReset = case("palace_reset_at_board", "palace", { mode = "reset", resetAtMenu = 1 }),
+  ArenaRest = case("arena_rest", "arena", { mode = "rest" }),
+  ArenaReset = case("arena_reset_at_board", "arena", { mode = "reset", resetAtMenu = 1 }),
+  FactoryRest = case("factory_rest", "factory", { mode = "rest" }),
+  FactoryReset = case("factory_reset_on_swap", "factory", { mode = "reset" }),
 }
 local ORDER = { "TowerSingles", "TowerDoubles", "TowerOpenRest", "TowerLoss", "Dome", "Palace",
-                "Arena", "Factory" }
+                "Arena", "Factory", "DomeRest", "PalaceRest", "ArenaRest", "FactoryRest",
+                "DomeReset", "PalaceReset", "ArenaReset", "FactoryReset" }
 
 -- PICK is the suite file's own slice of ORDER, in that order. A --case-name that ends in one of
 -- its keys runs that case alone, which is how a single round is replayed by hand.

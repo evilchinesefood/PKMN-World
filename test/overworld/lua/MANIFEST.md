@@ -10686,3 +10686,8 @@ Ben, Colton, Tony and Isaiah are offered and Tony fields `TONY_2`. Outside Kanto
 nobody is in range and a refused one gives ELM's or DAD's line; neither touches the step byte or any
 offer. Control returns after every use, the surf, bike and dive states and the player graphics come
 back, and on the cycling road the player has not moved.
+
+**Discrimination:** master (#1147) 114/119: the seeker runs on the four maps FireRed refuses
+(nobody-in-range on Mt. Ember Exterior and Berry Forest; on Pattern Bush unbeaten Joana answers and
+the charge drops from 100 to 0, so Viridian Forest then shows the battery line). With the fix
+119/119 in 28,802 frames.

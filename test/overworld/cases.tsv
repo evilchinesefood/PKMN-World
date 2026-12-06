@@ -690,3 +690,8 @@ LinkDesksNoPartner	lua/LinkDesksNoPartner.lua	fresh	0	required
 LinkDesksSealed	lua/LinkDesksSealed.lua	fresh	0	required
 LinkDesksMainMenu	lua/LinkDesksMainMenu.lua	fresh	0	required
 LinkDesksCenterExit	lua/LinkDesksCenterExit.lua	fresh	0	required
+ShoalCaveTideShellBell	lua/ShoalCaveTideShellBell.lua	fresh	0	required
+MirageTowerLeaveReset	lua/MirageTowerLeaveReset.lua	fresh	0	required
+CableCarSaveEachSide	lua/CableCarSaveEachSide.lua	fresh	0	required
+HubPassStoryRooms	lua/HubPassStoryRooms.lua	fresh	0	required
+TrickHouseGates3to7	lua/TrickHouseGates3to7.lua	fresh	0	required

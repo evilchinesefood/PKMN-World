@@ -11865,3 +11865,80 @@ only the #1158 fix the questionnaire scores 64/65: the Pewter clerk, local id 3,
 (#1159). With every fix: 65/65, 38/38, LinkDesksMainMenu 13/13 and LinkDesksCenterExit 34/34.
 
 Knob: `PW_SEED=<n>`.
+### `livewalk.lua` (helper)
+
+Stress pass 19, lane `trickhouse2`. A walking and talking helper for suites that play by real input:
+`require("livewalk").new(S, F, seed)` returns flag, var, clock and map readers, a breadth-first
+planner over the live map (collision, elevation, ledges, Surf on and off, cracked floors and warp
+tiles only as the goal, `MAPGRID_UNDEFINED` padding as wall), `go`/`through`/`legs` walks that
+replan after a stopped step, `talk` with a YES/NO answer or a seeded mash, a Start-menu save, a soft
+reset and the Items pocket writers. It is listed with the other helpers in `NativeRunner.py`.
+### `ShoalCaveTideShellBell.lua`
+
+Stress pass 19, lane `trickhouse2`. Shoal Cave across a clock change made while inside, and the Shell
+Bell trade. **ShoalCaveTide:** at 08:56 the player walks in from Route 125 to the low tide room, asks
+the Shell Bell expert (tide out), walks four rooms to Shoal Salt 2 and picks it while the clock passes
+09:00. Back in the entrance room the layout must stay low tide (`UpdateShoalTideFlag` reads the clock
+only on entry from outdoors) and the expert must still say "out"; out and back in gives high tide and
+"in". A save, soft reset, the clock moved to 15:30 and Continue keep the high tide room until the next
+walk in from outside. The next day the expert respawns the Shoal items and the same pile gives a
+second salt. **ShoalCaveShellBell:** the trade with 0, 3 and 4 of each, NO, YES under a seeded mash,
+and a full Items pocket holding 4/4, 5/5, 5/4 and a SHELL BELL already. The default row plays both in
+one boot (37,283 frames). Coverage, no defect found: **54/54**; a scratch build that refreshed the tide
+on every entry and skipped `CheckSpaceWillBeFreed` failed 50/54.
+### `MirageTowerLeaveReset.lua`
+
+Stress pass 19, lane `trickhouse2`. **MirageIslandWatcher:** the Pacifidlog watcher and the telescope,
+walked in from the town, with the island out and gone and then across midnight in the house; each
+answer must match `IsMirageIslandPresent`, the scope window must show the island or the sea
+(`gSpecialVar_0x8004` 4 or 3, screenshot) and close under a mash. **MirageTowerLeave:** on 1F the Sky
+Charm is refused and the HUB PASS leaves with the tower untouched; back in, a save under the Root
+Fossil on 4F with autosave on, then a soft reset at four points of the collapse (the "obtained"
+message, the shake, Route 111 at state 1, the fall at state 2), each with an autosave made due and
+`gSaveCounter` unchanged; every Continue lands under the fossil with the tower standing. An Escape
+Rope after Continue lands on the doorstep, and there the due autosave fires (the control that the
+arming is live). The Claw Fossil collapse under a mash; the Sky Charm is refused over the ruin's wall
+(18,58) and lands on its step (19,58) without a warp; the HUB PASS leaves at state 2, the walk back
+sets state 3 with the ruin kept; the Desert Underpass gives the Root Fossil. **★ `SetWarpDestination`
+takes s8 coordinates**, so a warp script to x 131 lands in the map's centre; the suite warps to x 120
+and walks. 2F and 3F need the Mach Bike over cracked floors, so a warp script reaches 4F. The default
+row plays both in one boot (26,058 frames). Coverage, no defect found: **97/97**; a scratch build that
+dropped the telescope's island view and the Sky Charm's landing collision failed 94/97. The reset
+checks have no one-line mutation: a mid-script autosave is stopped both by `ScriptContext_IsEnabled`
+and by `ArePlayerFieldControlsLocked`.
+### `CableCarSaveEachSide.lua`
+
+Stress pass 19, lane `trickhouse2`. The cable car with a save and a soft reset on each side, where
+`CableCarRides` saves only downstairs. A save in the Mt. Chimney station, soft reset and Continue;
+then a ride down with an autosave due and a soft reset while the Route 112 station's ON_FRAME script
+walks the player out of the car (state 2): no save written, and Continue stands the player back
+upstairs with the state clear, the ride count from the save and the attendant asking. Then a ride
+down, a save the moment control returns beside the car, soft reset, Continue beside the car, the
+attendant asking, a ride up and the station door out to Mt. Chimney, where the due autosave fires
+(control). Coverage, no defect found: **34/34** (13,230 frames); a scratch build without the ride's
+`incrementgamestat` failed 32/34.
+### `HubPassStoryRooms.lua`
+
+Stress pass 19, lane `trickhouse2`, the #1154 class outside the Trick House: Hoenn rooms whose state
+is put right by the ON_TRANSITION of the map their only door leads to. **trainerhill:** the
+receptionist starts a challenge (save, YES, a mode), and the HUB PASS is refused in the live lobby
+(`InTrainerHillChallenge` counts `TRAINER_HILL_ENTRANCE`); out by the door and back in, Route 111 has
+cleared `VAR_TRAINER_HILL_IS_ACTIVE`, the counter asks again and NO pushes the player back.
+**museum:** the Oceanic Museum fee paid, the HUB PASS out with the state kept; back in from Slateport
+the fee is asked and paid once more and the stairs lead to 2F. **institute:** the Weather Institute as
+Shelly's defeat and the Castform gift leave it (state 1), the HUB PASS out of 2F; back in from Route
+119 the state is 2, the workers are on 1F and not 2F, and 2F holds no Team Aqua. Each check also
+wants the player shown and walkable. Indoor rooms refuse the Sky Charm and Teleport by map type, as
+Fly in vanilla. Coverage, no defect found: **34/34** (14,944 frames); a scratch build without the
+three ON_TRANSITION resets (Route 111, Slateport, Route 119) failed 26/34.
+### `TrickHouseGates3to7.lua`
+
+Stress pass 19, lane `trickhouse2`. The Trick House's badge gates for puzzles 3 to 7 for a Kanto and a
+Johto campaign player (`TrickHouseCampaignGates` covers 2 and 8). Each case crosses into its region by
+the hub attendant, takes its eight badges, title and `FLAG_SYS_GAME_CLEAR`, and crosses into Hoenn.
+For each finished level 2 to 6 the player holds Hoenn's badges 1 to L+1 with the challenge complete
+(entrance state 5): walked in from Route 110 the Trick Master must wait by the scroll still devising
+(state 3, and he says so); with Hoenn badge L+2 added, out and back in, he must be hiding (state 0).
+**★ Johto's flags live in SaveBlock3**, so badges and titles are set with `setflag`/`clearflag`
+scripts. Coverage, no defect found: **96/96** (26,023 frames); a scratch build whose puzzle 4 gate read
+a flag every player holds failed 90/96.

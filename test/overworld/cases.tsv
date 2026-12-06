@@ -675,3 +675,6 @@ ContestStageResetsHeld	lua/ContestStageResetsHeld.lua	fresh	0	required
 ContestStageResetsEggs	lua/ContestStageResetsEggs.lua	fresh	0	required
 TentContestMidSavesMore	lua/TentContestMidSavesMore.lua	fresh	0	required
 RideArrivalSavesPowerCut	lua/RideArrivalSavesPowerCut.lua	fresh	0	required
+SafariLeaveWithoutGate	lua/SafariLeaveWithoutGate.lua	fresh	0	required
+SafariSessionEdges	lua/SafariSessionEdges.lua	fresh	0	required
+SecretPotionName	lua/SecretPotionName.lua	fresh	0	required

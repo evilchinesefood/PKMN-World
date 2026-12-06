@@ -424,7 +424,7 @@ void ItemUseOutOfBattle_SkyCharm(u8 taskId)
         case MAP_TYPE_CITY:
         case MAP_TYPE_ROUTE:
         case MAP_TYPE_OCEAN_ROUTE:
-            if (!TestPlayerAvatarFlags(PLAYER_AVATAR_FLAG_ON_FOOT) || PlayerHasFollowerNPC())
+            if (!TestPlayerAvatarFlags(PLAYER_AVATAR_FLAG_ON_FOOT) || PlayerHasFollowerNPC() || GetSafariZoneFlag())
                 DisplayDadsAdviceCannotUseItemMessage(taskId, tUsingRegisteredKeyItem);
             else
                 DisplayCannotUseItemMessage(taskId, tUsingRegisteredKeyItem, sText_SkyCharmNoBadge);

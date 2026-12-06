@@ -413,6 +413,9 @@ is clean; keep it that way.
 | [`RematchOffersRegionTravel.lua`](#rematchoffersregiontravellua) | fresh new game | A Hoenn Match Call rematch request and a champion leader request carried through real hub crossings to Kanto and Johto, a VS Seeker use and battles there, a Johto save and Continue: both requests survive untouched and are fought on return, and the Kanto offers clear on the first map load. |
 | [`VsSeekerEverywhere.lua`](#vsseekereverywherelua) | fresh new game | The VS Seeker on every kind of map in the three regions: 0, 99 and 100 charge steps, nobody or only beaten or only unbeaten trainers on screen, towns, caves, Safari Zones, the four route-typed maps FireRed refuses, surfing, the bicycle and the cycling road, the hub, underwater and Frontier maps, with mashes. |
 | [`FrontierCampaignWaterPrompts.lua`](#frontiercampaignwaterpromptslua) | fresh new game | A Kanto and then a Johto campaign travel to the Battle Frontier through the hub attendant and the reception gate with real input, press A at the Frontier East shore and, surfing below the Frontier East falls, at the waterfall, against their own badge, the other banks, no badge, the tool item, and with and without a capable Pokemon. |
+| [`SafariLeaveWithoutGate.lua`](#safarileavewithoutgatelua) | fresh new game | A live Safari game left without the gate in all three zones: the Escape Rope, Dig, the Sky Charm, the HUB PASS and a poisoned walk refuse with true words, and Teleport, Fly and a soft reset then Continue end the game, give a normal wild battle outside and leave the counter offering entry again. |
+| [`SafariSessionEdges.lua`](#safarisessionedgeslua) | fresh new game | The edges of a Safari game in all three zones: a full party and full boxes at the counter, the last ball catching into the last box slot, the clock running out on a warp, a ledge jump and mid-Surf, the last ball and the last step together, and the continue prompt at money 0. |
+| [`SecretPotionName.lua`](#secretpotionnamelua) | fresh new game | The Cianwood medicine's name from the pharmacy to the lighthouse: the gift, the pharmacist's line after it and the hand-over to Jasmine must all name the item the Bag calls SecretPotion (SECRETPOTION in NPC text). |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -11625,3 +11628,83 @@ on the first try in about 33,000 frames; Cute lost once and won twice short of 8
 found. Built with `GiveMonContestRibbon` returning at once and `HasMonWonThisContestBefore` returning
 FALSE, Cool scores **86/88** (no ribbon stage, the Hyper ribbon stays), Eggs **96/99** and Held
 **94/101** (the ribbon path runs instead of the Luxury Ball, so nothing waits at the counter).
+
+### `SafariLeaveWithoutGate.lua`
+
+A live Safari game left without the gate, in the Kanto, Johto and Hoenn zones. Each zone is entered
+through its real counter (pay 500, 30 balls), then every non-gate way out is tried by real input.
+Refused, with the player, the game, the balls and the item still there: the Escape Rope from the
+Bag, Dig from the party menu, the Sky Charm and the HUB PASS on SELECT, and twelve steps with a
+poisoned lead (this build has no overworld poison damage, `OW_POISON_DAMAGE` at `GEN_LATEST`, so a
+poison whiteout cannot happen). Allowed, as in pokeemerald, pokefirered and pokemonHnS, whose
+`SetUpFieldMove_Teleport` and `SetUpFieldMove_Fly` accept `MAP_TYPE_ROUTE` and whose Safari maps are
+routes: Teleport and Fly from the party menu, and a soft reset then Continue from a save made at the
+counter. Each of those must clear Safari mode, the Johto zone flag, `VAR_SAFARI_ZONE_STATE` and the
+Kanto exit scene, drop RETIRE from the Start menu, give a normal (not Safari) wild battle in grass
+outside, and leave the counter's next talk as the entry offer, not the exit prompt. The Continue
+case also checks the fee comes back with the save and no ball or step survives.
+
+Issue: the Sky Charm's refusal inside a Safari Zone said "won't respond without this region's BADGE
+that commands the skies" while that badge was held, in all three zones. `CanUseOverworldFlight`
+refuses a live Safari game, but `ItemUseOutOfBattle_SkyCharm` chose its message without that case,
+so it fell to the missing-badge line. The refusal now uses the region's advice line, the same one
+the Escape Rope shows there. Measured **245/248** on master (the three Sky Charm checks) and
+**248/248** with the fix.
+
+Setup only builds the party (a Mew with Teleport, Fly, Dig and Splash), the bag, the badges, the
+visited towns, the last heal location and the wallet, and warps to the entrances and to outside
+grass. `--case-name SafariLeaveWithoutGateKanto` (or `Johto`, `Hoenn`) runs one zone; the default
+runs all three in about 89,000 frames. `PW_SLWG_ONLY=<text>` runs matching scenarios (`refused`,
+`teleport`, `fly`, `continue`).
+
+Traps: a Gen 8+ Teleport in a wild battle is a switch, not an escape (`B_TELEPORT_BEHAVIOR`), so a
+one-Pokemon party that mashes it never leaves the battle; the suite runs with RUN. The Kanto Fly
+map opens on the Safari Zone's own section over Fuchsia's cell, which is not a fly target until the
+cursor steps off and back.
+
+### `SafariSessionEdges.lua`
+
+The edges of a Safari game in the Kanto, Johto and Hoenn zones, each entered through its real
+counter. `entryfull`: a full party and 420 full box slots at the counter, refused with "Your PC BOX
+is full" and no fee. `lastcatch`: one free box slot, the ball count lowered to one, and the last ball
+thrown in a real wild battle until it catches; the catch must fill the slot and the out-of-balls
+prompt must end the game for want of room without offering 30 balls for 500. Each miss on the way is
+answered YES at the same prompt (500 taken, 30 balls and the region's clock back), so that path is
+played as well. `warp`: the clock ending on Kanto's north arrow tile (paid, then the arrow taken into
+the North area with the game intact), on Johto's south arrow to the gate (declined), and at Hoenn's
+rest house door, which as a warp event takes no step (the same order as pokeemerald
+`src/field_control_avatar.c:483`), so the clock ends on the first step inside. `ledge`: the clock
+ending on a ledge jump in Hoenn's South and Johto's Top Left (Kanto's zone has no ledges); the jump
+lands two tiles on. `surf`: the clock ending mid-Surf; declined, the player leaves on foot, and in
+Kanto paid, the player keeps surfing on a refilled clock and lands. `both`: the last ball and the
+last step together; the step into the grass runs out the clock before any encounter and paying
+refills both. `payzero`: the entry fee spends the last 500 and YES at the continue prompt says there
+is not enough money. Every exit asserts the entrance, Safari mode, the Johto zone flag and
+`VAR_SAFARI_ZONE_STATE` cleared, the wallet, on foot, a walkable field and no crash.
+
+Setup builds the party (a Mew with Surf and five Rattata), fills the boxes with the debug menu's
+Fill PC Boxes Fast, frees or refills one box slot in RAM, sets every badge, and warps to cells in
+each zone; the clock and ball count are lowered in RAM to one left. Measured **198/198** in about
+113,000 frames. No defect found. It discriminates: with the room check removed from
+`SafariZone_EventScript_OutOfBalls` it runs **175/188**, failing every zone's `lastcatch` (the
+prompt sells 30 balls with the boxes full). The catch is luck: a zone may miss several times before
+the last ball holds, so the loop allows thirty battles. `--case-name SafariSessionEdgesKanto` (or
+`Johto`, `Hoenn`) runs one zone; `PW_SSE_ONLY=<text>` runs matching scenarios.
+
+Trap: `gBattlersCount` keeps the last battle's value on the field, so "no battle started" is read
+as the field staying up, not as zero battlers.
+
+### `SecretPotionName.lua`
+
+The Cianwood medicine's name as the player meets it. The item table names it SecretPotion, so the
+obtain message and the Bag print that; the pharmacist's line after the gift and the lighthouse
+hand-over must name the same item in the game's uppercase NPC style (SQUIRTBOTTLE for
+Squirtbottle), SECRETPOTION, not SECRET POTION. Setup sets Johto, `VAR_OLIVINE_CITY_STATE` 3 and
+shows Jasmine on the top floor; it warps to the pharmacy counter and to the top-floor stairs (warp
+14). Talking to the pharmacist twice, walking up to Jasmine and the hand-over are real input. Each
+talk records every message shown. Measured **11/11** in about 9,200 frames; master runs **7/11**
+(both lines say SECRET POTION, issue #1155).
+
+Trap: the script `warp` keeps cell coordinates in s8 (`SetWarpData`, as in pokeemerald), so a cell
+past x 127 lands in the middle of the map. The lighthouse top floor (x 156) is reached through its
+stairs warp instead.

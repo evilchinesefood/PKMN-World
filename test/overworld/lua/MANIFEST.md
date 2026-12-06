@@ -382,6 +382,7 @@ is clean; keep it that way.
 | [`FieldMoveBadgeMatrixJohto.lua`](#fieldmovebadgematrixlua) | fresh new game | The same matrix in Johto, against pokemonHnS's badge order. |
 | [`SafariLeaveWithoutGate.lua`](#safarileavewithoutgatelua) | fresh new game | A live Safari game left without the gate in all three zones: the Escape Rope, Dig, the Sky Charm, the HUB PASS and a poisoned walk refuse with true words, and Teleport, Fly and a soft reset then Continue end the game, give a normal wild battle outside and leave the counter offering entry again. |
 | [`SafariSessionEdges.lua`](#safarisessionedgeslua) | fresh new game | The edges of a Safari game in all three zones: a full party and full boxes at the counter, the last ball catching into the last box slot, the clock running out on a warp, a ledge jump and mid-Surf, the last ball and the last step together, and the continue prompt at money 0. |
+| [`SecretPotionName.lua`](#secretpotionnamelua) | fresh new game | The Cianwood medicine's name from the pharmacy to the lighthouse: the gift, the pharmacist's line after it and the hand-over to Jasmine must all name the item the Bag calls SecretPotion (SECRETPOTION in NPC text). |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -10694,3 +10695,18 @@ the last ball holds, so the loop allows thirty battles. `--case-name SafariSessi
 
 Trap: `gBattlersCount` keeps the last battle's value on the field, so "no battle started" is read
 as the field staying up, not as zero battlers.
+
+### `SecretPotionName.lua`
+
+The Cianwood medicine's name as the player meets it. The item table names it SecretPotion, so the
+obtain message and the Bag print that; the pharmacist's line after the gift and the lighthouse
+hand-over must name the same item in the game's uppercase NPC style (SQUIRTBOTTLE for
+Squirtbottle), SECRETPOTION, not SECRET POTION. Setup sets Johto, `VAR_OLIVINE_CITY_STATE` 3 and
+shows Jasmine on the top floor; it warps to the pharmacy counter and to the top-floor stairs (warp
+14). Talking to the pharmacist twice, walking up to Jasmine and the hand-over are real input. Each
+talk records every message shown. Measured **11/11** in about 9,200 frames; master runs **7/11**
+(both lines say SECRET POTION, issue #1155).
+
+Trap: the script `warp` keeps cell coordinates in s8 (`SetWarpData`, as in pokeemerald), so a cell
+past x 127 lands in the middle of the map. The lighthouse top floor (x 156) is reached through its
+stairs warp instead.

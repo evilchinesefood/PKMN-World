@@ -390,6 +390,10 @@ is clean; keep it that way.
 | [`EggGiftOfferEdges.lua`](#egggiftofferedgeslua) | fresh new game | The four Egg gifts (Lavaridge, Elm's aide, the Odd Egg, the Water Labyrinth) with six in the party and under a mash, refused and asked again, asked twice, with an empty party, on another region's campaign, across a save and soft reset, and (the aide) with the Items pocket full. |
 | [`EggHatchStepEdges.lua`](#egghatchstepedgeslua) | fresh new game | The hatch step against a warp tile, a ledge, a trainer's sight line, the hub's stairs trigger, a Surf mount and dismount, each Safari Zone and its last step, a Frontier lobby, a save and soft reset, a typed nickname, NICKNAMES off and a mash. |
 | [`DayCareAcrossRegions.lua`](#daycareacrossregionslua) | fresh new game | A Johto deposit withdrawn in Hoenn after a hub trip, at $999,999 and with a full party, with level-up moves past four known moves; Route 5 and Four Island holding Pokemon at once, paid at $0 and the exact fee. |
+| [`FieldMoveBadgeMatrixFacing.lua`](#fieldmovebadgematrixlua) | fresh new game | A Hoenn campaign presses A on a Cut tree, a Rock Smash rock and a Strength boulder in all three regions, at a water edge (and the Battle Frontier shore), a waterfall, Route 124's deep water and B beneath it, a Route 41 whirlpool and a Route 29 Headbutt tree, with the right badge, another region's badge, none, the tool item, and with and without a capable Pokemon. |
+| [`FieldMoveBadgeMatrixFacingKanto.lua`](#fieldmovebadgematrixlua) | fresh new game | The same facing matrix for a Kanto campaign. |
+| [`FieldMoveBadgeMatrixFacingJohto.lua`](#fieldmovebadgematrixlua) | fresh new game | The same facing matrix for a Johto campaign. |
+| [`FieldMoveBadgeMatrixMash.lua`](#fieldmovebadgematrixlua) | fresh new game | Seeded mashes of every button from the YES of each facing use (Cut per region, Surf, Waterfall, Dive, a whirlpool, a Headbutt battle) to control. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -10435,6 +10439,42 @@ badge line for the eight HMs (the condition the comment above the test already n
 row's own `PARTY_MSG_CANT_USE_HERE` for a field move switched off at build time.
 **Discrimination:** `cfg` is **0/4** unfixed and **4/4** fixed. `PW_FMBM_ONLY=<text>` runs
 matching segments.
+
+**Facing half (stress pass 19, lane `badgefacing`).** The `...Facing` rows press A at the field
+target itself, the half pass 18 only read. `REGION` is the campaign. Each row stands at one tree,
+rock and boulder per region; play reaches another region's maps only through the hub gate, which
+sets the campaign, so those cross cells stage the campaign by hand, and the Battle Frontier shore
+is the one cross-campaign spot real play reaches. Eight cells per target: no capable Pokemon with
+the badge and with the tool item, no badge, only another region's badges, this region's other
+seven badges, the tool item alone, the badge with a Pokemon that can learn the move (answered
+NO) and one that knows it (answered YES). Oracles are the exact text, whether any script ran
+(`sGlobalScriptContextStatus`, `sLockFieldControls`), and the end state: the tree or rock gone
+and its tile walkable, the boulder pushed, the player surfing, up the falls, underwater on a
+`MAP_TYPE_UNDERWATER` map and back on Route 124.
+
+Water follows the engine, not the object scripts. A at a shore runs `EventScript_UseSurf` only
+when Surf is unlocked and the party can surf; otherwise nothing runs, as in Emerald and FireRed. A
+waterfall says "A wall of water..." when locked. Dive and its B underwater run nothing when
+locked. Whirlpools (Route 41, Dragon's Den) check the Johto Glacier Badge whatever the campaign
+and ask for no Pokemon, as pokemonHnS does; YES slides the surfer three tiles over the quad and
+back. Headbutt trees check the Ilex Forest tutor flag and a Pokemon that knows or can learn
+Headbutt, and no badge. `JohtoWhirlpool` and `JohtoHeadbuttTrees` already play the plain refusal
+and use; the matrix adds the other banks' badges, the seven-badge gap, a party that cannot learn
+the move, the slide back and the campaign split. The dark caves (Granite Cave B1F, Rock Tunnel 1F, Dark Cave) darken and
+run no script: Flash has no facing or map prompt. Rock Climb and Defog are off at build time and no
+tileset holds an `MB_ROCK_CLIMB` metatile, so neither has a target.
+
+Traps: the follower jumps to the obstacle and walks the player back one tile, so a cleared tile
+is reached with `F.leg`, not one step. The question's first page ends in `\p`, which waits for a
+press even at Instant speed. Holding Up while already facing a waterfall steps onto it, and the
+current pushes the surfer back facing Down (`ForcedMovement_PushedSouthByCurrent`, as in
+Emerald), so the suite turns only when not facing the falls. The bag's error boxes
+(`HandleErrorMessage`) read only A, so the mash settler answers that one box with A.
+
+**Bug found:** the Goldenrod Department Store rooftop's floor beside the stairs (7F and 7F night,
+(23,6)) carried pokemonHnS's Headbutt-tree behaviour on `shop_rooftop` metatile 1, so A there
+printed "Mew used Headbutt!". The `rooftop floor` cell fails on the master ROM and passes with the
+attribute set to `MB_NORMAL`. About 52,000 frames per facing row and 31,000 for the mash row.
 ### `PikeLostRunStreakWrites.lua`
 
 Stress pass 18, lane `frontier5`. The open question `PikeChampionLoss` left behind: a lost Battle

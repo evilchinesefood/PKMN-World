@@ -1,25 +1,26 @@
--- Where a Pokemon was met, as hatching, gifts and OT names record it and the summary, friendship,
--- EXP and obedience read it.
+-- Where a Pokemon was met, as hatching, gifts, wild catches and OT names record it and the summary,
+-- friendship, EXP and obedience read it.
 --
--- Met location is a u8 in the box data, but Johto's map sections run past 255 and three of them land
--- on the special met codes: Route 46 is 0xFD (METLOC_SPECIAL_EGG), Ice Path 0xFE (METLOC_IN_GAME_TRADE)
--- and Dragon's Den 0xFF (METLOC_FATEFUL_ENCOUNTER). CreateBoxMon stores MAPSEC_SPECIAL_AREA for any
--- section from 0xFD up, and the hatch takes its met location from that same CreateBoxMon call.
+-- Johto's map sections run past 255 and three of them share a low byte with the special met codes:
+-- Route 46 is 0xFD (METLOC_SPECIAL_EGG's stored code), Ice Path 0xFE (METLOC_IN_GAME_TRADE's) and
+-- Dragon's Den 0xFF (METLOC_FATEFUL_ENCOUNTER's). Since save format 16 a met location is nine bits:
+-- the substruct 3 byte and bit 3 of the box header's flags byte (+19). The special codes keep the
+-- stored form 0xFD-0xFF that older saves hold, and a section whose low byte is 0xFD-0xFF is stored
+-- with the ninth bit set (SwapMetLocationSpecials), so every section records itself. Before format
+-- 16 CreateBoxMon stored MAPSEC_SPECIAL_AREA for every section from 0xFD up (#1120).
 --
 -- Hatch: an Egg (giveegg script command) with no cycles left hatches on the player's next real step,
--- and the scene is driven with B. In Ecruteak (an ordinary section) and on Route 46, Ice Path,
--- Dragon's Den and Mt. Silver the hatched Togepi must record the section (or MAPSEC_SPECIAL_AREA),
--- met level 0 and 120 friendship, and its SwSh summary memo must say it hatched there. A Protein used
--- from the Bag on the spot must add 3 friendship, plus the met-location bonus of 1 only where the
--- stored met location is the section the player stands in and neither a special code nor
--- MAPSEC_SPECIAL_AREA. A sixth Togepi hatched in Ice Path gets its Protein in the Region Hub 2F:
--- no bonus there either, because the hub's own MAPSEC_WORLD_TRANSIT is itself past the u8, so the
--- stored met location can never equal it. A Togepi hatched on the hub's 1F crest records
--- MAPSEC_SPECIAL_AREA for the same reason (it used to record the ferry's MAPSEC_DYNAMIC, and the
--- memo named the location FERRY). The hub's own name is asserted in SaveWindowHubLocation.lua;
--- the "SPECIAL AREA" expected below is the u8 stand-in, not the place.
+-- and the scene is driven with B. Before it hatches the Egg holds METLOC_SPECIAL_EGG in its old stored
+-- form. In Ecruteak (an ordinary section), on Route 46, Ice Path, Dragon's Den and Mt. Silver, and on
+-- the hub's 1F crest (MAPSEC_WORLD_TRANSIT) the hatched Togepi must record the section, met level 0
+-- and 120 friendship, and its SwSh summary memo must say it hatched there. A Protein used from the Bag
+-- on the spot must add 3 friendship, plus the met-location bonus of 1 where the stored met location is
+-- the section the player stands in and not MAPSEC_SPECIAL_AREA. A seventh Togepi hatched in Ice Path
+-- gets its Protein in the Region Hub 2F and earns no bonus there.
 -- Gift: a createmon gift (the command `givemon` runs) on Mt. Silver and in Dragon's Den must record
--- MAPSEC_SPECIAL_AREA at the gift's level and the memo must say it was met there.
+-- the section at the gift's level and the memo must say it was met there.
+-- Wild catch: the player paces on Route 46 and in Dark Cave (section 256) until a wild battle starts,
+-- throws a Master Ball and names the catch; it must record the section and the memo must name it.
 -- OT name: the player's name is seven letters. A Lapras whose OT name is a prefix of it (same ID) is an
 -- outsider: in a scripted wild battle it gains 1.5 times the EXP of an identical own Lapras; at level
 -- 100 (met at 5) it disobeys under the no-badge cap while the own one knocks its foe out on the first
@@ -45,8 +46,10 @@ local SPECIES_TOGEPI, SPECIES_LAPRAS, SPECIES_DRATINI, SPECIES_LARVITAR, SPECIES
 local ITEM_PROTEIN = 66
 local MOVE_SURF, MOVE_TACKLE, MOVE_PSYCHIC = 57, 33, 94
 local MAPSEC_SPECIAL_AREA, MAPSEC_ECRUTEAK_CITY = 0xC0, 0xE5
+local MAPSEC_ROUTE_46, MAPSEC_ICE_PATH, MAPSEC_DRAGONS_DEN, MAPSEC_MT_SILVER = 0xFD, 0xFE, 0xFF, 0x103
+local MAPSEC_WORLD_TRANSIT = 0x10A
 local FLAG_SYS_POKEMON_GET = 0x948
-local METLOC_SPECIAL_EGG = 0xFD
+local METLOC_SPECIAL_EGG = 0x1FD
 
 local function slot(i) return S.gParties + i * MON end
 local function count() return F.r8(S.gPartiesCount) end
@@ -79,11 +82,13 @@ local function info(i)
   local a = slot(i)
   local w, o = words(a)
   local misc = w[o[3]]
+  local stored = ((misc >> 8) & 0xFF) | (((F.r8(a + 19) >> 3) & 1) << 8)
   return {
     species = w[o[0]] & 0x7FF,
     exp = w[o[0] + 1] & 0x1FFFFF,
     friendship = (w[o[0] + 2] >> 8) & 0xFF,
-    metLocation = (misc >> 8) & 0xFF,
+    storedMet = stored,
+    metLocation = ((stored & 0xFF) >= 0xFD) and (stored ~ 0x100) or stored,
     metLevel = (misc >> 16) & 0x7F,
     egg = (F.r8(a + 19) & 0x04) ~= 0,
     otId = F.r32(a + 4),
@@ -93,8 +98,9 @@ local function info(i)
 end
 local function describe(i)
   local m = info(i)
-  return string.format("[%d] sp=%d egg=%s met=0x%02X metLv=%d friend=%d lv=%d exp=%d sum=%s", i, m.species,
-    tostring(m.egg), m.metLocation, m.metLevel, m.friendship, m.level, m.exp, m.sum and "ok" or "BAD")
+  return string.format("[%d] sp=%d egg=%s met=0x%03X (stored 0x%03X) metLv=%d friend=%d lv=%d exp=%d sum=%s", i,
+    m.species, tostring(m.egg), m.metLocation, m.storedMet, m.metLevel, m.friendship, m.level, m.exp,
+    m.sum and "ok" or "BAD")
 end
 local function setCycles(i, v)
   local a = slot(i)
@@ -114,6 +120,7 @@ local function decode(addr, max)
     elseif c >= 0xD5 and c <= 0xEE then s[#s + 1] = string.char(97 + c - 0xD5)
     elseif c >= 0xA1 and c <= 0xAA then s[#s + 1] = string.char(48 + c - 0xA1)
     elseif c == 0xAD then s[#s + 1] = "."
+    elseif c == 0xB4 then s[#s + 1] = "'"
     elseif c == 0xF0 then s[#s + 1] = ":"
     elseif c == 0xFE then s[#s + 1] = "/"
     elseif c == 0xFC then
@@ -279,14 +286,13 @@ end
 -- `dir` is a step from the warp's arrival tile that stays on the map (Route 46's Down is the gate door).
 local HATCHES = {
   { tag = "Ecruteak City", g = 85, m = 0, w = 11, dir = "Left", met = MAPSEC_ECRUTEAK_CITY, place = "ECRUTEAK" },
-  { tag = "Route 46", g = 93, m = 2, w = 0, dir = "Right", met = MAPSEC_SPECIAL_AREA, place = "SPECIAL AREA" },
-  { tag = "Ice Path", g = 94, m = 7, w = 1, dir = "Left", met = MAPSEC_SPECIAL_AREA, place = "SPECIAL AREA" },
-  { tag = "Dragon's Den", g = 94, m = 12, w = 0, dir = "Left", met = MAPSEC_SPECIAL_AREA, place = "SPECIAL AREA" },
-  { tag = "Mt. Silver", g = 97, m = 0, w = 0, dir = "Left", met = MAPSEC_SPECIAL_AREA, place = "SPECIAL AREA" },
-  -- The hub's 1F is region-agnostic like its 2F: an Egg hatched there is met in the special area.
-  { tag = "the Region Hub", g = 100, m = 0, w = 0, dir = "Left", met = MAPSEC_SPECIAL_AREA, place = "SPECIAL AREA" },
-  { tag = "Ice Path, Protein in the Region Hub 2F", g = 94, m = 7, w = 1, dir = "Left", met = MAPSEC_SPECIAL_AREA,
-    place = "SPECIAL AREA", proteinIn = { 100, 1, 0 } },
+  { tag = "Route 46", g = 93, m = 2, w = 0, dir = "Right", met = MAPSEC_ROUTE_46, place = "ROUTE 46" },
+  { tag = "Ice Path", g = 94, m = 7, w = 1, dir = "Left", met = MAPSEC_ICE_PATH, place = "ICE PATH" },
+  { tag = "Dragon's Den", g = 94, m = 12, w = 0, dir = "Left", met = MAPSEC_DRAGONS_DEN, place = "DRAGON'S DEN" },
+  { tag = "Mt. Silver", g = 97, m = 0, w = 0, dir = "Left", met = MAPSEC_MT_SILVER, place = "MT. SILVER" },
+  { tag = "the Region Hub", g = 100, m = 0, w = 0, dir = "Left", met = MAPSEC_WORLD_TRANSIT, place = "WORLD TRANSIT" },
+  { tag = "Ice Path, Protein in the Region Hub 2F", g = 94, m = 7, w = 1, dir = "Left", met = MAPSEC_ICE_PATH,
+    place = "ICE PATH", proteinIn = { 100, 1, 0 } },
 }
 
 local function hatchHere(c)
@@ -298,6 +304,8 @@ local function hatchHere(c)
   setVar(VAR_REPEL_STEP_COUNT, 0x7FFF)
   setCycles(0, 0)
   F.check(tag .. ": slot 0 is an Egg", info(0).egg, describe(0))
+  F.check(tag .. ": the Egg is METLOC_SPECIAL_EGG, stored as 0xFD with the ninth bit clear",
+    info(0).metLocation == METLOC_SPECIAL_EGG and info(0).storedMet == 0xFD, describe(0))
   local mapsec = currentMapsec()
   armCycle()
   -- A wandering overworld Pokemon can stand on the planned tile; fall back to the other directions.
@@ -311,8 +319,8 @@ local function hatchHere(c)
   F.check(tag .. ": the hatch scene ran from a real step on the map", sawScene and stepped)
   F.check(tag .. ": control returns", back)
   F.check(tag .. ": a Togepi hatched with a valid checksum", m.species == SPECIES_TOGEPI and not m.egg and m.sum, describe(0))
-  F.check(string.format("%s: met location is 0x%02X", tag, c.met), m.metLocation == c.met,
-    string.format("met=0x%02X mapsec=0x%03X", m.metLocation, mapsec))
+  F.check(string.format("%s: met location is 0x%03X", tag, c.met), m.metLocation == c.met,
+    string.format("met=0x%03X mapsec=0x%03X", m.metLocation, mapsec))
   F.check(tag .. ": met level 0 (hatched) and 120 friendship", m.metLevel == 0 and m.friendship == 120, describe(0))
 
   local memo = summaryMemo(tag:gsub("%W", "_"), 0)
@@ -320,8 +328,6 @@ local function hatchHere(c)
   F.check(tag .. ": the summary memo says it hatched at " .. c.place,
     memo:find("Hatched from an egg", 1, true) ~= nil and memo:upper():find(c.place, 1, true) ~= nil, memo)
 
-  -- RegionHub_2F's own section is MAPSEC_SPECIAL_AREA, the value stored for every unrepresentable
-  -- section, so a special-area Pokemon must not count as met there.
   if c.proteinIn then
     if not warp(c.proteinIn[1], c.proteinIn[2], c.proteinIn[3], "protein_map") then F.check(tag .. ": warp for the Protein", false) end
     mapsec = currentMapsec()
@@ -329,16 +335,15 @@ local function hatchHere(c)
   local before = info(0).friendship
   local used = useProtein(tag:gsub("%W", "_"))
   local after = info(0).friendship
-  local bonus = (m.metLocation < METLOC_SPECIAL_EGG and m.metLocation ~= MAPSEC_SPECIAL_AREA
-    and m.metLocation == mapsec) and 1 or 0
+  local bonus = (c.met ~= MAPSEC_SPECIAL_AREA and c.met == mapsec) and 1 or 0
   F.check(string.format("%s: a Protein here adds %d friendship", tag, 3 + bonus), used and after - before == 3 + bonus,
-    string.format("friendship %d -> %d, met=0x%02X mapsec=0x%03X", before, after, m.metLocation, mapsec))
+    string.format("friendship %d -> %d, met=0x%03X mapsec=0x%03X", before, after, m.metLocation, mapsec))
   F.check(tag .. ": no crash screen", not F.crashScreen())
 end
 
 local GIFTS = {
-  { tag = "Mt. Silver", g = 97, m = 0, w = 0, sp = SPECIES_LARVITAR },
-  { tag = "Dragon's Den", g = 94, m = 12, w = 0, sp = SPECIES_DRATINI },
+  { tag = "Mt. Silver", g = 97, m = 0, w = 0, sp = SPECIES_LARVITAR, met = MAPSEC_MT_SILVER, place = "MT. SILVER" },
+  { tag = "Dragon's Den", g = 94, m = 12, w = 0, sp = SPECIES_DRATINI, met = MAPSEC_DRAGONS_DEN, place = "DRAGON'S DEN" },
 }
 
 local function giftHere(c)
@@ -348,12 +353,78 @@ local function giftHere(c)
   createMon(c.sp, 15, { MOVE_TACKLE })
   local m = info(0)
   F.L("  " .. tag .. ": " .. describe(0))
-  F.check(tag .. ": met location is MAPSEC_SPECIAL_AREA at level 15", m.species == c.sp and m.metLocation == MAPSEC_SPECIAL_AREA
-    and m.metLevel == 15, describe(0))
+  F.check(string.format("%s: met location is 0x%03X at level 15", tag, c.met), m.species == c.sp
+    and m.metLocation == c.met and m.metLevel == 15, describe(0))
   local memo = summaryMemo(tag:gsub("%W", "_"), 0)
   F.L("  memo: " .. memo)
-  F.check(tag .. ": the memo says it was met at 15 in the SPECIAL AREA",
-    memo:find("Met when it was", 1, true) ~= nil and memo:find("15", 1, true) ~= nil and memo:upper():find("SPECIAL AREA", 1, true) ~= nil, memo)
+  F.check(tag .. ": the memo says it was met at 15 in " .. c.place,
+    memo:find("Met when it was", 1, true) ~= nil and memo:find("15", 1, true) ~= nil and memo:upper():find(c.place, 1, true) ~= nil, memo)
+end
+
+local ITEM_MASTER_BALL = 4
+local function inBattle() return F.cb2() == (S.BattleMainCB2 & ~1) end
+local function actionMenu()
+  local c = F.r32(S.gBattlerControllerFuncs) & ~1
+  for _, p in ipairs(S.ActionInputFunctions) do if c == (p & ~1) then return true end end
+  return false
+end
+
+-- Pace the player between two tiles until a wild battle starts (a random encounter or an overworld
+-- Pokemon walking into the player), then throw a Master Ball with the last-ball shortcut, answer the
+-- nickname question through the naming screen and come back to the field.
+local CATCHES = {
+  { tag = "Route 46", g = 93, m = 2, w = 0, path = { "Up", "Up", "Up", "Up", "Up", "Up", "Up", "Up" },
+    pace = { "Up", "Down" }, place = "ROUTE 46" },
+  { tag = "Dark Cave", g = 94, m = 16, w = 0, path = { "Up", "Up" }, pace = { "Up", "Down" }, place = "DARK CAVE" },
+}
+
+local function catchHere(c)
+  local tag = "catch in " .. c.tag
+  if not warp(c.g, c.m, c.w, tag:gsub("%W", "_")) then F.check(tag .. ": warp", false); return end
+  clearParty()
+  createMon(SPECIES_LAPRAS, 50, { MOVE_SURF })
+  local b = { 0x44 }; le16(b, ITEM_MASTER_BALL); le16(b, 1); b[#b + 1] = 0x02
+  runScript(b)
+  setVar(VAR_REPEL_STEP_COUNT, 0)
+  local mapsec = currentMapsec()
+  for _, dir in ipairs(c.path) do F.step(dir) end
+  local dir, started = c.pace[1], false
+  for f = 1, 9000 do
+    if inBattle() and F.battlers() >= 2 then started = true; break end
+    if F.ow() and F.r8(S.sLockFieldControls) == 0 then
+      if f % 32 == 0 then dir = (dir == c.pace[1]) and c.pace[2] or c.pace[1] end
+      joypad.set({ [dir] = true })
+    else
+      joypad.set({})
+    end
+    emu.frameadvance()
+  end
+  joypad.set({})
+  F.check(tag .. ": a wild battle started from walking on the map", started and (F.battleFlags() & 8) == 0,
+    string.format("started=%s flags=0x%X", tostring(started), F.battleFlags()))
+  if not started then F.shot(tag:gsub("%W", "_") .. "_no_battle"); return end
+  local threw = false
+  for _ = 1, 4000 do
+    if inBattle() then
+      if actionMenu() and not threw then F.idle(10); F.press("R", 2); F.idle(30); threw = true
+      else F.press("A", 2); F.idle(10) end
+    elseif F.ow() and threw then
+      break
+    else
+      F.press("Start", 2); F.idle(20); F.press("A", 2); F.idle(40)   -- naming screen: START jumps to OK
+    end
+  end
+  untilControl(tag .. "_after", "B", 900)
+  local m = info(1)
+  F.L(string.format("  %s: mapsec=0x%03X %s", tag, mapsec, describe(1)))
+  F.check(tag .. ": the wild Pokemon was caught into the party", F.outcome() == 7 and count() == 2 and m.sum,
+    string.format("outcome=%d count=%d %s", F.outcome(), count(), describe(1)))
+  F.check(string.format("%s: met location is the map's section 0x%03X", tag, mapsec),
+    m.metLocation == mapsec and m.metLevel > 0, describe(1))
+  local memo = summaryMemo(tag:gsub("%W", "_"), 1)
+  F.L("  memo: " .. memo)
+  F.check(tag .. ": the summary memo says it was met in " .. c.place,
+    memo:find("Met when it was", 1, true) ~= nil and memo:upper():find(c.place, 1, true) ~= nil, memo)
 end
 
 local PLAYER_NAME = "MARSHAL"
@@ -474,8 +545,10 @@ F.run(function()
 
   for _, c in ipairs(HATCHES) do scenario("hatch in " .. c.tag, function() hatchHere(c) end) end
   for _, c in ipairs(GIFTS) do scenario("gift in " .. c.tag, function() giftHere(c) end) end
+  for _, c in ipairs(CATCHES) do scenario("catch in " .. c.tag, function() catchHere(c) end) end
   scenario("traded OT prefix", otScenario)
 
   F.check("no crash screen", not F.crashScreen())
+  F.L("frames " .. emu.framecount())
   F.finish()
 end)

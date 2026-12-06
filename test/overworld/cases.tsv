@@ -618,3 +618,6 @@ ChampionApprenticeAndScott	lua/ChampionApprenticeAndScott.lua	fresh	0	required
 TentContestMidSaves	lua/TentContestMidSaves.lua	fresh	0	required
 HubDeskMidSaves	lua/HubDeskMidSaves.lua	fresh	0	required
 RideArrivalSaves	lua/RideArrivalSaves.lua	fresh	0	required
+HubRecallResumeSaves	lua/HubRecallResumeSaves.lua	fresh	0	required
+HubRecallResumeSavesJohto	lua/HubRecallResumeSavesJohto.lua	fresh	0	required
+HubRecallResumeSavesHoenn	lua/HubRecallResumeSavesHoenn.lua	fresh	0	required

@@ -10730,3 +10730,33 @@ money.
 Measured **319/319** in about 103,000 frames; no defect found. Built without `SetCurrentRegion`'s
 `gSaveBlock2Ptr->currentRegion = region` it scores **318/319**: the S.S. Aqua's arrival save reads
 Kanto. `--env PW_RAS_ONLY=<text>` runs matching cases, `PW_RAS_SEED=<n>` reseeds the mashing.
+
+### `HubRecallResumeSaves.lua`
+
+Stress pass 19, lane `midsaves2`. The World Transit desk's "Use regional team" and "Resume at CENTER"
+choices played through to the region, with a soft reset on each menu and a save and reset on the
+arrival tile, plus the Hub Pass trip that records the team. `HubDeskMidSaves` reset on the desk's
+menus but always kept the party and took the standard arrival; `GateRecallStress` recalls only
+Hoenn and resets only after the final Yes. One row per region: `HubRecallResumeSaves` plays Kanto,
+and `HubRecallResumeSavesJohto.lua` and `HubRecallResumeSavesHoenn.lua` set `PW_HRR_REGION` and run it.
+
+Team A (four Pokemon, four held items) starts in the hub without a Hub Pass. The desk gives it at the
+final Yes of a "Keep current party" and standard crossing, which must land at Vermilion, Goldenrod
+station (Whitney's badge puts the player past Ilex Forest) or Slateport Harbor (Roxanne's badge, the
+PokeNav, a visited Dewford and Slateport and Mr. Briney's boat on Route 109, as his voyages leave
+them). A saves on that arrival tile, resets and Continues, walks into the region's Center, saves,
+resets with the Hub Pass Yes/No up, then takes the Hub Pass to the hub, saves on the hub tile and
+resets. In the hub A goes into the PC and team B (two Pokemon, two items) is carried. The desk then
+recalls A and resumes at that Center, with a reset on the team menu, the arrival menu and the
+confirm, and a save and reset on the Center's resume tile. After every Continue the suite compares
+the map and tile, the party bytes and held items, the first two PC boxes, the regional travel bank
+(remembered teams and Centers), the persisted and live region, the whiteout point, Mr. Briney's
+location var and hide flags, money, the Hub Pass and the follower slot with the save, then needs
+control and a walkable field. The recall must arrive with A in remembered order holding its items,
+B in the PC, the region's campaign and the Center's whiteout point.
+
+Measured **115/115** in each row, about 28,000 frames each; no defect found. Built without the party
+`memcpy` in `RegionalTravel_Commit` the Kanto row scores **113/115**: the recall arrives carrying team
+B with B's items. `--env PW_HRR_AUTOSAVE=1` makes the autosave due at both arrivals and resets after
+the game's own save instead of a Start-menu save; `--env PW_HRR_FEMALE=1` plays a female player
+(Hoenn's standard arrival respawns at May's house). Both passed on master.

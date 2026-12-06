@@ -1168,12 +1168,23 @@ suite and fixture once:
   (after a retried save the lobby's "didn't save before quitting" script ends the streak, as in
   pokeemerald).
 
-Measured on the master ROM: **31/38**, **4/7**, **5/10** and **14/16**. Every save-failed screen
-found the block after the screen's text window overwritten (`magic F333`), and after the Kanto
-induction's failed save the induction never reached its soft reset (black screen in
-`CB2_DoHallOfFameScreenDontSaveDataFrlg`). The Hoenn transient case reported "The backup memory is
-damaged" with `damaged=0x10000000`, and the next boot found no Hall of Fame signature, so the
-earlier Kanto team was gone too.
+Two bugs, measured on the master ROM at **31/38**, **4/7**, **5/10** and **14/16**:
+
+- #1151: `struct SaveFailedBuffers` gave the 28x6 text window 0x200 bytes of tiles where it needs
+  5376 (vanilla used 0x1500 bytes of `gDecompressionBuffer`), so every save-failed screen overwrote
+  the next heap block (`block 0201A024 magic F333`), and after a failed Kanto induction save the
+  induction lost `sHofGfxPtr` and never reached its soft reset (black screen in
+  `CB2_DoHallOfFameScreenDontSaveDataFrlg`). The buffers are now sized from the window templates.
+- #1152: `Task_Hof_TrySaveData` freed `gHoFSaveBuffer` on a failed save before the screen's retry,
+  and `HandleSavingData` writes the Hall of Fame only while that buffer exists. A transient fault in
+  the Hoenn induction reported "The backup memory is damaged" (`damaged=0x10000000`) and the next
+  boot found no Hall of Fame signature, so the earlier Kanto team was gone. The failure path now
+  frees only the display buffers, as vanilla does, and `CB2_DoHallOfFameScreenDontSaveData`
+  allocates only the team buffer.
+
+Measured **38/38**, **12/12**, **10/10** and **16/16** with both fixes. A permanent fault on a Hall of
+Fame sector still loses the earlier records: the screen wipes the sector before its retry, as
+pokeemerald's does.
 
 ### `SpecialSectorDamage.lua`
 

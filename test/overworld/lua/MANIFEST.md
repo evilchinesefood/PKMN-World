@@ -398,6 +398,7 @@ is clean; keep it that way.
 | [`EggSummaryEntryPoints.lua`](#eggsummaryentrypointslua) | fresh new game | The SwSh summary on an Egg from the party menu, a PC box, the Route 117 Day Care box picker, the Route 34 party picker and the boxes R opens from it: the Info page only, Up/Down through Eggs on Info and past them elsewhere, seeded mashes, where B lands, and the Day Care never taking an Egg. |
 | [`RematchOffersRegionTravel.lua`](#rematchoffersregiontravellua) | fresh new game | A Hoenn Match Call rematch request and a champion leader request carried through real hub crossings to Kanto and Johto, a VS Seeker use and battles there, a Johto save and Continue: both requests survive untouched and are fought on return, and the Kanto offers clear on the first map load. |
 | [`VsSeekerEverywhere.lua`](#vsseekereverywherelua) | fresh new game | The VS Seeker on every kind of map in the three regions: 0, 99 and 100 charge steps, nobody or only beaten or only unbeaten trainers on screen, towns, caves, Safari Zones, the four route-typed maps FireRed refuses, surfing, the bicycle and the cycling road, the hub, underwater and Frontier maps, with mashes. |
+| [`FrontierCampaignWaterPrompts.lua`](#frontiercampaignwaterpromptslua) | fresh new game | A Kanto and then a Johto campaign travel to the Battle Frontier through the hub attendant and the reception gate with real input, press A at the Frontier East shore and, surfing below the Frontier East falls, at the waterfall, against their own badge, the other banks, no badge, the tool item, and with and without a capable Pokemon. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -11052,3 +11053,35 @@ for the four menu shapes, an offset the suite first checks against an open menu)
 `gText_PressAnyDpadKey` has at most two lines; the slots match each choice and the list returns
 with no menu window. **Discrimination:** unfixed 20/24 (window 14 still open at both prompts, 3
 lines), fixed 24/24.
+
+### `FrontierCampaignWaterPrompts.lua`
+
+Stress pass 19, lane `badgefacing2`. The Battle Frontier is a set of Hoenn maps that a Kanto or a
+Johto campaign reaches through the hub's Frontier attendant, which leaves `SaveBlock2.currentRegion`
+alone. Every field move asks `HasFieldMoveBadge(GetActiveRegion(), move)`, so at the Frontier a
+Kanto player must still be measured against Kanto's badges and a Johto player against Johto's, never
+against the Hoenn bank the maps' MAPSEC names. `FieldMoveBadgeMatrix` stages the campaign by hand at
+the Frontier West shore and has no Frontier waterfall; this suite travels there with real input.
+
+For each campaign (champion flag and campaign region are setup) the player walks to the attendant at
+(4,2), talks and answers YES, walks through the reception gate and out onto Battle Frontier West, then
+80 steps east to the Frontier East shore at (34,58), the nearest shore a walker reaches. **★ The first
+visit runs the gate's welcome, which walks the player off the door**, so the walk returns to the
+door's column before heading north. At the shore A runs seven cells: a Magikarp with the campaign's
+Surf badge, and with the Surf tool, runs nothing; a Mew that can learn Surf runs nothing with no badges
+or with only the other two banks full, is offered Surf with the tool or with the campaign's own badge
+(NO stays ashore), and a Mew that knows Surf surfs on YES. On the sea, A with every badge and the Dive
+tool runs nothing: the Frontier has no dive map. Then, warped surfing into the pool below the Frontier
+East falls (the shore's upper pond is walled off from them), A facing the falls must refuse with the
+falls' own line with no badges, with the other banks plus every own badge but the gate, and for a
+Magikarp with the badge; offer with the tool or the badge; and ride up on YES. Gates come from each
+source game: Kanto Surf = Soul (4), Waterfall = Volcano (6); Johto Surf = Fog (3), Waterfall = Rising
+(7). Cut and Rock Smash have no target on the Frontier or in the hub, and the hub's four doors stand
+behind attendants who never move. No ITEM_*_TOOL is sold, given or found anywhere in the game data;
+the tool cells hand it over as setup.
+
+**Discrimination:** a mutant `HasFieldMoveBadge` that reads the map's region (`GetCurrentRegion()`)
+instead of the campaign measured both campaigns against Hoenn's bank at the Frontier: **58/72**,
+with each campaign's Surf and Waterfall refused under its own badge, the other banks unlocking both,
+and no surf or climb on YES. Measured **72/72** on master `a60810c0d7ed75557fe98b88a20e62e5` and on
+`49c0b30434910ddff4b45592fb6d8c9a`, about 17,500 frames.

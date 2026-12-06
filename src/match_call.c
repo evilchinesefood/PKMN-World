@@ -2010,19 +2010,39 @@ void DrawMatchCallTextBoxBorder(u32 windowId, u32 tileOffset, u32 paletteId)
     DrawMatchCallTextBoxBorder_Internal(windowId, tileOffset, paletteId);
 }
 
-u32 GetTrainerRematchStepCounter(void)
+// trainerRematchStepCounter keeps two step counts, one per byte (#1146). The low byte counts Match
+// Call steps toward the next random rematch roll, 0 to 255. The high byte is the Kanto VS Seeker's
+// charge, 0 to VSSEEKER_RECHARGE_STEPS: each use zeroes it and Kanto steps fill it. A use that finds
+// rematches opens the charging window at that same zero, so the charge is also the window's count.
+u32 GetMatchCallSteps(void)
 {
 #if FREE_MATCH_CALL == FALSE
-    return gSaveBlock1Ptr->trainerRematchStepCounter;
+    return gSaveBlock1Ptr->trainerRematchStepCounter & 0xFF;
 #else
     return 0;
 #endif
 }
 
-void SetTrainerRematchStepCounter(u32 value)
+void SetMatchCallSteps(u32 steps)
 {
 #if FREE_MATCH_CALL == FALSE
-    gSaveBlock1Ptr->trainerRematchStepCounter = value;
+    gSaveBlock1Ptr->trainerRematchStepCounter = (gSaveBlock1Ptr->trainerRematchStepCounter & 0xFF00) | steps;
+#endif
+}
+
+u32 GetVsSeekerCharge(void)
+{
+#if FREE_MATCH_CALL == FALSE
+    return gSaveBlock1Ptr->trainerRematchStepCounter >> 8;
+#else
+    return 0;
+#endif
+}
+
+void SetVsSeekerCharge(u32 steps)
+{
+#if FREE_MATCH_CALL == FALSE
+    gSaveBlock1Ptr->trainerRematchStepCounter = (gSaveBlock1Ptr->trainerRematchStepCounter & 0x00FF) | (steps << 8);
 #endif
 }
 

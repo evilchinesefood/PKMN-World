@@ -300,7 +300,7 @@ is clean; keep it that way.
 | [`CableCarRides.lua`](#cablecarrideslua) | fresh new game | The Mt. Chimney cable car: NO, both directions plain and mashed, a ride at Instant text, the walk out, the follower, the station exits, and a soft reset mid-scene after a save in the station. |
 | [`BugContestJudgingText.lua`](#bugcontestjudgingtextlua) | fresh new game | The contest judge's lines as they print: "Are you ready for this?", and each placing named once, with the player's catch placed second and third by branching the judge's roll. |
 | [`BugContestOutOfBalls.lua`](#bugcontestoutofballslua) | fresh new game | Throwing the last contest ball ends the contest once the battle is over: judging after a catch, the forfeit after a miss, the team back at the gate. |
-| [`VsSeekerRegions.lua`](#vsseekerregionslua) | fresh new game | The VS Seeker on Johto and Hoenn routes refuses without touching the shared step counter, rematch offers, flags or trainers, charged, uncharged and mashed; indoors in Kanto it gives OAK's line. |
+| [`VsSeekerRegions.lua`](#vsseekerregionslua) | fresh new game | The VS Seeker on Johto and Hoenn routes refuses without touching the step counter, rematch offers, flags or trainers, charged, uncharged and mashed; indoors in Kanto it gives OAK's line. |
 | [`HoennHofResetSweep.lua`](#hoennhofresetsweeplua-manual) | fresh new game | Manual. Soft resets and power cuts swept across the whole Hall of Fame sequence: a real champion win, the post-battle scene, the walk in, every frame offset of the induction's own save (each slot sector and both Hall of Fame sectors), the record displays, the warp home, two inductions back to back, the PC's HALL OF FAME viewer, and the same write swept in Kanto and Johto. |
 | [`BirchRatingNoMythicals.lua`](#birchratingnomythicalslua) | fresh new game | Prof. Birch's Match Call rating of a complete Hoenn Pokedex says it is complete when he is called from Hoenn, Johto and Kanto alike. |
 | [`OakRatingKantoComplete.lua`](#oakratingkantocompletelua) | fresh new game | Prof. Oak rates a complete Kanto Pokedex, with or without Mew, as entirely complete, and one species short as not. |
@@ -412,7 +412,7 @@ is clean; keep it that way.
 | [`FieldMoveBadgeMatrixMash.lua`](#fieldmovebadgematrixlua) | fresh new game | Seeded mashes of every button from the YES of each facing use (Cut per region, Surf, Waterfall, Dive, a whirlpool, a Headbutt battle) to control. |
 | [`EggHatchAcroBikeRails.lua`](#egghatchacrobikerailslua) | fresh new game | An Egg hatching on the Acro Bike: Route 119's rails (mid rail, last tile, vertical, isolated stone), a moving bunny hop and a wheelie along a rail, a wheelie ledge hop, the Hoenn Safari Zone South rail and the North bumpy slope; position, bike state and riding on after the scene. |
 | [`EggSummaryEntryPoints.lua`](#eggsummaryentrypointslua) | fresh new game | The SwSh summary on an Egg from the party menu, a PC box, the Route 117 Day Care box picker, the Route 34 party picker and the boxes R opens from it: the Info page only, Up/Down through Eggs on Info and past them elsewhere, seeded mashes, where B lands, and the Day Care never taking an Egg. |
-| [`RematchOffersRegionTravel.lua`](#rematchoffersregiontravellua) | fresh new game | A Hoenn Match Call rematch request and a champion leader request carried through real hub crossings to Kanto and Johto, a VS Seeker use and battles there, a Johto save and Continue: both requests survive untouched and are fought on return, and the Kanto offers clear on the first map load. |
+| [`RematchOffersRegionTravel.lua`](#rematchoffersregiontravellua) | fresh new game | A Hoenn Match Call rematch request and a champion leader request carried through real hub crossings to Kanto and Johto, a VS Seeker use and battles there, a Johto save and Continue: both requests survive untouched and are fought on return, the Kanto offers clear on the first map load, and the seeker's charge and Hoenn's step count never move each other. |
 | [`VsSeekerEverywhere.lua`](#vsseekereverywherelua) | fresh new game | The VS Seeker on every kind of map in the three regions: 0, 99 and 100 charge steps, nobody or only beaten or only unbeaten trainers on screen, towns, caves, Safari Zones, the four route-typed maps FireRed refuses, surfing, the bicycle and the cycling road, the hub, underwater and Frontier maps, with mashes. |
 | [`FrontierCampaignWaterPrompts.lua`](#frontiercampaignwaterpromptslua) | fresh new game | A Kanto and then a Johto campaign travel to the Battle Frontier through the hub attendant and the reception gate with real input, press A at the Frontier East shore and, surfing below the Frontier East falls, at the waterfall, against their own badge, the other banks, no badge, the tool item, and with and without a capable Pokemon. |
 | [`SafariLeaveWithoutGate.lua`](#safarileavewithoutgatelua) | fresh new game | A live Safari game left without the gate in all three zones: the Escape Rope, Dig, the Sky Charm, the HUB PASS and a poisoned walk refuse with true words, and Teleport, Fly and a soft reset then Continue end the game, give a normal wild battle outside and leave the counter offering entry again. |
@@ -7453,14 +7453,14 @@ unable to start. **26/26** with the fix.
 
 ### `VsSeekerRegions.lua`
 
-Stress pass 15 (travel). The VS Seeker is a Kanto mechanic; Johto and Hoenn keep Match Call and
-share the low byte of `trainerRematchStepCounter`. Used through SELECT on Johto Route 30 and Hoenn
-Route 102 with trainers on screen, uncharged, charged and at Match Call's full count, plain and
-with a seeded mash, it must say there are no Trainers within range and give control back, leaving
-the shared step byte, the rematch offers, the flags and every object's movement type untouched
-(an active seeker rewrites trainers' movement types; wandering NPCs move on their own, so only
-fixed-facing objects have their facing compared). Indoors in Kanto (Pewter Gym) it gives OAK's
-"not the time" line and keeps the charge.
+Stress pass 15 (travel). The VS Seeker is a Kanto mechanic; Johto and Hoenn keep Match Call, which
+counts its steps in the low byte of `trainerRematchStepCounter` (the seeker's charge has the high
+byte since #1146). Used through SELECT on Johto Route 30 and Hoenn Route 102 with trainers on screen,
+uncharged, charged and at Match Call's full count, plain and with a seeded mash, it must say there
+are no Trainers within range and give control back, leaving the step counter, the rematch offers,
+the flags and every object's movement type untouched (an active seeker rewrites trainers' movement
+types; wandering NPCs move on their own, so only fixed-facing objects have their facing compared).
+Indoors in Kanto (Pewter Gym) it gives OAK's "not the time" line and keeps the charge.
 
 `IsValidLocationForVsSeeker` follows expansion's list, which allows Viridian Forest, Mt. Ember's
 exterior, Berry Forest and Pattern Bush where FireRed refused; none of them has a rematch table
@@ -11233,30 +11233,35 @@ Stress pass 19, lane `rematch`. Every crossing is real: the Hub Pass from the Se
 hub attendants' remembered-team, arrival and confirm menus. Setup gives five Hoenn badges, the
 Hoenn championship, three Kanto badges and the first Johto badge, Calvin beaten and registered,
 Roxanne beaten, the Route 3 trainers beaten, and the VS Seeker and Hub Pass (an injected
-`giveitem`). Petalburg walks the shared step byte (`trainerRematchStepCounter`'s low byte) to 255
-and crossings into Route 102 roll until Calvin asks; Roxanne's champion request is posted as
+`giveitem`). Petalburg walks the Match Call step count (`trainerRematchStepCounter`'s low byte) to
+255 and crossings into Route 102 roll until Calvin asks; Roxanne's champion request is posted as
 `UpdateGymLeaderRematch` leaves it. Then the hub (steps), Kanto by the attendant (Vermilion steps),
-Route 3: Kanto steps charge the seeker, a mashed use (`PW_SEED`, default 1919) makes Ben, Colton
+Route 3: 100 Kanto steps charge the seeker, a mashed use (`PW_SEED`, default 1919) makes Ben, Colton
 and Janice offer, Ben's rematch is fought, and 60 more steps leave a part charge with two offers
 pending. Then the hub, Johto by the attendant, 30 steps on Route 30, a first battle with Youngster
 Mikey, a Start-menu save, a soft reset and Continue. Then Hoenn by the attendant: Petalburg walks the
-byte full again, Route 102 is entered (where Calvin is still asking), Calvin fields `CALVIN_2` and
-Roxanne `ROXANNE_1`. Last, Kanto again and one more seeker use.
+count full again and the walk into Route 102 (where Calvin is still asking) runs the roll, Calvin
+fields `CALVIN_2` and Roxanne `ROXANNE_1`. Last, Kanto again: the seeker is used one step short of
+the charge it left Kanto with, and again on the next step.
 
 **Oracle:** after every leg, Calvin's and Roxanne's requests are exactly as posted and no other
 Hoenn entry (`trainerRematches[0..77]`) moves; the Kanto offers and the charging window are gone
 after the first map load out of Kanto (FireRed's `MapResetTrainerRematches`) and come back on no
 later map, Continue included; Ben, Mikey, Calvin and Roxanne field the right parties and pay; the
-shared byte survives the save; control returns and no crash screen shows.
+step counter survives the save; control returns and no crash screen shows. The two step counts keep
+apart (#1146): the seeker's Kanto steps and its use leave Hoenn's Match Call count where the hub left
+it, the roll on Route 102 restarts that count, and back in Kanto the seeker asks for exactly 1 step
+one step short of the charge it left with and finds Colton and Janice on the next step.
 
-**Open, #1146 (needs the owner's decision):** the seeker leaves Kanto with 62 steps of charge and
-comes back with 7, because Hoenn's roll on Route 102 clears the byte the two counters share; the
-last seeker use says "The battery isn't charged". The suite logs the charge and asserts it only with
-`PW_SEEKER_CHARGE_KEPT=1` (52/53 on master). **Discrimination:** with `ClearAllTrainerRematchStates`
-clearing the whole array again (the old Match Call breakage) 3/4, Calvin's roll wiped on the same
-map load; with `MapResetTrainerRematches` skipped outside Kanto 49/52, Colton's and Janice's offers
-and the charging flag carried to the hub, Route 30 and through the Johto save. Master 52/52 in
-46,649 frames.
+**Discrimination (#1146):** master `201bcc3061` 51/54: Hoenn's count goes from 14 to 62 under the
+seeker (both shared the low byte), and back in Kanto the seeker asks for 56 and then 55 steps because
+the roll cleared its charge with the count. With the fix but the roll clearing both bytes 52/54 (the
+seeker asks for 63 and 62); with the fix but a seeker use also zeroing the Match Call byte 53/54
+(Hoenn's count 11 to 0). Fixed 54/54 in 48,630 frames.
+**Discrimination (pass 19):** with `ClearAllTrainerRematchStates` clearing the whole array again (the
+old Match Call breakage) 3/4, Calvin's roll wiped on the same map load; with
+`MapResetTrainerRematches` skipped outside Kanto 49/52, Colton's and Janice's offers and the charging
+flag carried to the hub, Route 30 and through the Johto save.
 
 ### `VsSeekerEverywhere.lua`
 

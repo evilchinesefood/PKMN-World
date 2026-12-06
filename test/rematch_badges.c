@@ -3,6 +3,7 @@
 #include "event_data.h"
 #include "fieldmap.h"
 #include "load_save.h"
+#include "match_call.h"
 #include "main.h"
 #include "regions.h"
 #include "vs_seeker.h"
@@ -39,7 +40,7 @@ TEST("Hoenn Match Call rematch steps count Hoenn badges, not Kanto or Johto ones
     GiveBadges(region, count);
     for (u32 i = 0; i < 3; i++)
         IncrementRematchStepCounter();
-    EXPECT_EQ(gSaveBlock1Ptr->trainerRematchStepCounter & 0xFF, steps);
+    EXPECT_EQ(GetMatchCallSteps(), steps);
 }
 
 TEST("Kanto VS Seeker rematch stage counts Kanto badges, not Hoenn ones")

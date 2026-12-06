@@ -1,22 +1,25 @@
 -- Rematch offers carried across region travel, played with real input.
 --
 -- Hoenn's Calvin (beaten, registered) asks for a rematch by the real roll: Petalburg fills the
--- shared step byte (trainerRematchStepCounter's low byte) to 255 and a crossing into Route 102
+-- Match Call step count (trainerRematchStepCounter's low byte) to 255 and a crossing into Route 102
 -- rolls for him. Roxanne's champion request is posted as UpdateGymLeaderRematch leaves it. The
 -- player then leaves by the Hub Pass, walks in the hub, crosses to Kanto through the attendant,
 -- charges the VS Seeker on Route 3 and uses it (Ben, Colton and Janice offer), fights Ben, and
 -- walks 60 steps more so the seeker holds a part charge with two offers pending. Next the hub and
 -- Johto: Route 30 steps, a first battle with Youngster Mikey, a Start-menu save, a soft reset and
--- Continue. Back in Hoenn the shared byte is walked full again in Petalburg and Route 102 entered
--- (where Calvin is still asking), Calvin's rematch fields CALVIN_2 and Roxanne's fields ROXANNE_1.
--- Last, back in Kanto, the seeker is used again.
+-- Continue. Back in Hoenn the Match Call count is walked full again in Petalburg and Route 102
+-- entered (where Calvin is still asking, so the roll runs), Calvin's rematch fields CALVIN_2 and
+-- Roxanne's fields ROXANNE_1. Last, back in Kanto, the seeker is used one step short of the charge
+-- it left Kanto with and again on the next step.
 --
 -- Oracle, after every leg: the two Hoenn requests are exactly as posted and no other Hoenn entry
 -- changes; the Kanto offers are cleared by the first map load (FireRed's MapResetTrainerRematches)
 -- and never come back on another map; the battles field the right parties; control returns and no
--- crash screen shows. The seeker's charge back in Kanto is logged, not asserted (issue #1146).
+-- crash screen shows. The two step counts keep apart (#1146): Kanto's seeker steps and its use leave
+-- Hoenn's Match Call count alone, and the hub, Johto and Hoenn (with its roll) leave the seeker's
+-- charge alone, so back in Kanto it needs exactly the steps it lacked when it left.
 --
--- Knobs: PW_SEED=<n> reseeds the seeker mash; PW_SEEKER_CHARGE_KEPT=1 asserts the Kanto charge.
+-- Knobs: PW_SEED=<n> reseeds the seeker mash.
 -- Run via test/overworld/mgba-run.sh test/overworld/lua/RematchOffersRegionTravel.lua <rom> --timeout 1800
 
 local here = (debug.getinfo(1, "S").source:sub(2)):match("^(.*[/\\])") or ""
@@ -75,7 +78,8 @@ local function var(id, v)
   F.w16(a, v)
 end
 local function counter() return F.r16(F.sb1() + S.SaveBlock1.trainerRematchStepCounter) end
-local function charge() return counter() & 0xFF end
+local function charge() return F.seekerCharge() end
+local function matchCall() return F.matchCallSteps() end
 local function rematchState(id, v)
   local a = F.sb1() + S.SaveBlock1.trainerRematches + id
   if v == nil then return F.r8(a) end
@@ -296,6 +300,19 @@ local function useSeeker(tag, mash)
   return ok
 end
 
+-- A use, and the step count its "battery isn't charged" line showed ({STR_VAR_1}), nil for none.
+local function batteryLine(tag)
+  F.w8(S.gStringVar1, 0xFF)
+  local ok = useSeeker(tag)
+  local digits = ""
+  for i = 0, 2 do
+    local c = F.r8(S.gStringVar1 + i)
+    if c < 0xA1 or c > 0xAA then break end
+    digits = digits .. (c - 0xA1)
+  end
+  return ok, tonumber(digits)
+end
+
 local USM_ICO_SAVE = 7
 local function driveSave()
   awaitControl(300)
@@ -350,7 +367,7 @@ F.run(function()
 
   -- Hoenn: Calvin asks for a rematch by the real roll.
   if not F.check("Petalburg reached", warpToCoords(PETALBURG.g, PETALBURG.m, 27, 17, "petal"), where()) then F.finish(); return end
-  walkSteps(math.max(0, 255 - charge()), 22, 27, "petal255")
+  walkSteps(math.max(0, 255 - matchCall()), 22, 27, "petal255")
   F.L("  Petalburg full: " .. states())
   local wanted = false
   for c = 1, 25 do
@@ -373,12 +390,9 @@ F.run(function()
   ensureParty("kanto")
   hoennKept("Vermilion")
   if not F.check("Route 3 reached", warpToCoords(ROUTE3.g, ROUTE3.m, 21, 5, "route3"), where()) then F.finish(); return end
-  local walked = 0
-  while charge() < VSSEEKER_RECHARGE_STEPS and walked < 140 do
-    if walkSteps(1, 19, 23, "charge") == 0 then break end
-    walked = walked + 1
-  end
-  F.check("Kanto steps charge the seeker", charge() >= VSSEEKER_RECHARGE_STEPS, string.format("walked %d, %s", walked, states()))
+  local mc0 = matchCall()
+  local walked = walkSteps(VSSEEKER_RECHARGE_STEPS, 19, 23, "charge")
+  F.check("Route 3: 100 Kanto steps to charge the seeker", walked == VSSEEKER_RECHARGE_STEPS, string.format("walked %d, %s", walked, states()))
   F.route({ { 18, 5 } }, "toTrainers")
   F.check("seeker among the Route 3 trainers: control returns", useSeeker("route3_use", true), where())
   F.check("Ben, Colton and Janice are offered rematches",
@@ -398,11 +412,12 @@ F.run(function()
   F.L(string.format("  leaving Kanto with charge %d: %s", departure, states()))
   F.check("leaving Kanto: a part charge and two offers pending", departure > 0 and departure < VSSEEKER_RECHARGE_STEPS
     and rematchState(FAMILY.COLTON) ~= 0 and rematchState(FAMILY.JANICE) ~= 0 and flag(FLAG_SYS_VS_SEEKER_CHARGING), states())
+  F.check("Kanto: the seeker's steps and its use leave Hoenn's Match Call count alone", matchCall() == mc0,
+    string.format("%d on reaching Route 3, %d leaving: %s", mc0, matchCall(), states()))
 
   -- The hub and Johto: steps, a Johto trainer, a save and Continue.
   if not F.check("Hub Pass from Route 3 reaches the hub", passToHub("hub2"), where()) then F.finish(); return end
   F.check("hub: the Kanto offers and the charging window are gone", kantoClear() and not flag(FLAG_SYS_VS_SEEKER_CHARGING), states())
-  F.check("hub: the seeker keeps its charge", charge() >= departure, states())
   hoennKept("hub again")
   jiggle(4, "hub2 steps")
   if not F.check("the Johto attendant lands in Johto", cross(2, "johto"), where()) then F.finish(); return end
@@ -410,7 +425,7 @@ F.run(function()
   ensureParty("johto")
   if not F.check("Johto Route 30 reached", warpToCoords(ROUTE30.g, ROUTE30.m, 20, 32, "route30"), where()) then F.finish(); return end
   walkSteps(30, 20, 23, "route30")
-  F.check("Route 30: no Kanto offer comes back, the charge is kept", kantoClear() and charge() >= departure, states())
+  F.check("Route 30: no Kanto offer comes back", kantoClear(), states())
   hoennKept("Route 30 steps")
   if not F.check("beside Youngster Mikey", warpToCoords(ROUTE30.g, ROUTE30.m, 22, 23, "mikey"), where()) then F.finish(); return end
   F.step("Up")
@@ -424,7 +439,7 @@ F.run(function()
   softReset(); F.idle(60)
   if not F.check("Continue reaches the field after the reset", F.boot(nil, true)) then F.finish(); return end
   F.check("Continue: control returns on Route 30", awaitControl(1200) and mapIs(ROUTE30), where())
-  F.check("Continue: the shared step byte is the one saved", counter() == savedCounter, string.format("0x%04X vs 0x%04X", counter(), savedCounter))
+  F.check("Continue: the step counter is the one saved", counter() == savedCounter, string.format("0x%04X vs 0x%04X", counter(), savedCounter))
   F.check("Continue: no Kanto offer is restored", kantoClear(), states())
   hoennKept("Continue")
 
@@ -435,12 +450,13 @@ F.run(function()
   ensureParty("hoenn")
   hoennKept("Slateport")
   if not F.check("Petalburg reached again", warpToCoords(PETALBURG.g, PETALBURG.m, 27, 17, "petal2"), where()) then F.finish(); return end
-  walkSteps(math.max(0, 255 - charge()), 22, 27, "petal255b")
+  walkSteps(math.max(0, 255 - matchCall()), 22, 27, "petal255b")
   F.L("  Petalburg full again: " .. states())
-  for _ = 1, 6 do if mapIs(ROUTE102) then break end; if not F.step("Right") then awaitControl(300) end end
-  F.L("  Route 102 entered: " .. states())
-  F.check("Route 102: Calvin still asks and nobody else on the route does", rematchState(REMATCH_CALVIN) == calvin0
+  for _ = 1, 12 do if mapIs(ROUTE102) then break end; if not F.step("Right") then awaitControl(300) end end
+  F.L("  Route 102 entered: " .. where() .. " " .. states())
+  F.check("Route 102: Calvin still asks and nobody else on the route does", mapIs(ROUTE102) and rematchState(REMATCH_CALVIN) == calvin0
     and rematchState(REMATCH_ROXANNE) == roxanne0 and hoennBlock() == hoenn0, states())
+  F.check("Route 102: the roll ran on the full count and restarted it", mapIs(ROUTE102) and matchCall() <= 1, states())
   if F.check("Calvin reached", warpToCoords(ROUTE102.g, ROUTE102.m, 33, 15, "calvin"), where()) then
     m0 = F.money()
     battled, outcome, opp = talk("Up", "calvin")
@@ -456,22 +472,23 @@ F.run(function()
     F.check("Roxanne's request is consumed", rematchState(REMATCH_ROXANNE) == 0, states())
   end
 
-  -- Back to Kanto: the seeker must still hold what it left Kanto with.
+  -- Back to Kanto: the seeker still holds the charge it left Kanto with. One step short of full it
+  -- refuses and needs one step; the next step charges it and it finds the Route 3 trainers.
   if not F.check("Hub Pass from Rustboro reaches the hub", passToHub("hub4"), where()) then F.finish(); return end
   if not F.check("the Kanto attendant lands in Vermilion again", cross(1, "kanto2"), where()) then F.finish(); return end
   ensureParty("kanto2")
   if not F.check("Route 3 reached again", warpToCoords(ROUTE3.g, ROUTE3.m, 18, 5, "route3b"), where()) then F.finish(); return end
-  -- The shared byte cannot hold both counters: Hoenn's roll on Route 102 reset it to 0, so the
-  -- charge the seeker left Kanto with is gone (issue #1146, open for the owner's decision because
-  -- any fix changes what the saved counter means). PW_SEEKER_CHARGE_KEPT=1 asserts the charge.
-  local kept = charge() >= departure
-  F.L(string.format("  back in Kanto: charge %d, left Kanto with %d (kept=%s, #1146)", charge(), departure, tostring(kept)))
-  if os.getenv("PW_SEEKER_CHARGE_KEPT") == "1" then
-    F.check("back in Kanto: the seeker keeps the charge it left Kanto with", kept,
-      string.format("charge %d, left Kanto with %d: %s", charge(), departure, states()))
-  end
+  F.L(string.format("  back in Kanto: charge %d, left Kanto with %d", charge(), departure))
   F.check("back in Kanto: no offer is pending before a use", kantoClear(), states())
-  F.check("back in Kanto: control returns after a seeker use", useSeeker("route3_return"), where())
+  walkSteps(VSSEEKER_RECHARGE_STEPS - departure - 1, 18, 19, "short")
+  local ok, need = batteryLine("route3_short")
+  F.check("one step short of the charge it left Kanto with, the seeker needs 1 step", ok and need == 1 and kantoClear(),
+    string.format("needs %s, left Kanto with %d: %s", tostring(need), departure, states()))
+  walkSteps(1, 18, 19, "full")
+  ok, need = batteryLine("route3_full")
+  F.check("the next step charges it: Colton and Janice are offered rematches", ok and need == nil
+    and rematchState(FAMILY.COLTON) ~= 0 and rematchState(FAMILY.JANICE) ~= 0 and flag(FLAG_SYS_VS_SEEKER_CHARGING),
+    string.format("needs %s: %s", tostring(need), states()))
   F.check("no crash screen", not F.reportCrash("end"))
   F.shot("end")
   F.L("  frames " .. emu.framecount())

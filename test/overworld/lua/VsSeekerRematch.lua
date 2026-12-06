@@ -8,8 +8,8 @@
 -- (BEN_2, COLTON_2), pay once, clear only that trainer's offer and record the party beaten. A second
 -- talk must start nothing. 100 steps after the use the charge runs out: control returns and the
 -- untouched offer (Janice) lapses. The charged seeker then walks three steps in the World Transit
--- hub and three on Hoenn's Route 104 (both tick the shared Match Call step byte); back on Route 3
--- it must still be charged. With an empty party a talk to Janice is refused and keeps her offer,
+-- hub and three on Hoenn's Route 104 (both count Match Call steps, never the seeker's charge); back
+-- on Route 3 it must still be charged. With an empty party a talk to Janice is refused and keeps her offer,
 -- and with the party back she battles JANICE_2. Without a Repel the seeker is charged among the wild
 -- Pokemon and used with one within three tiles and the follower out, under a mash. As Kanto champion (Hoenn champion all along, so
 -- Kanto stays on the Normal tier until then) Ben's next rematch is BEN_3. Last, a Start-menu save
@@ -75,7 +75,7 @@ local function var(id, v)
   F.w16(a, v)
 end
 local function counter() return F.r16(F.sb1() + S.SaveBlock1.trainerRematchStepCounter) end
-local function charge() return counter() & 0xFF end
+local function charge() return F.seekerCharge() end
 local function rematchState(tableId) return F.r8(F.sb1() + S.SaveBlock1.trainerRematches + tableId) end
 local function states()
   return string.format("ben=%d colton=%d janice=%d", rematchState(FAMILY.BEN), rematchState(FAMILY.COLTON), rematchState(FAMILY.JANICE))
@@ -339,7 +339,7 @@ F.run(function()
     not flag(FLAG_SYS_VS_SEEKER_CHARGING) and rematchState(FAMILY.JANICE) == 0, states())
   F.check("charge done: the seeker is charged again", charge() == VSSEEKER_RECHARGE_STEPS, string.format("0x%04X", counter()))
 
-  -- Travel with a charged seeker: the hub and Hoenn both count steps on the shared byte.
+  -- Travel with a charged seeker: the hub and Hoenn count Match Call steps and leave the charge.
   if not F.check("World Transit hub reached", warpToCoords(HUB.g, HUB.m, 16, 4, "hub"), where()) then F.finish(); return end
   F.step("Down"); F.step("Down"); F.step("Up")
   F.L(string.format("  hub: counter 0x%04X", counter()))

@@ -2,8 +2,8 @@
 --
 -- With five Hoenn badges, the PokeNav and Match Call, and Calvin beaten and registered, the player
 -- walks 150 steps on Route 104 and crosses into Petalburg by the connection: Emerald's rematch step
--- count (trainerRematchStepCounter, the low byte the Kanto VS Seeker shares) must survive the map
--- change. Petalburg then fills it to 255 and each crossing into Route 102 rolls for Calvin; a
+-- count (trainerRematchStepCounter's low byte; the VS Seeker's charge is the high one) must survive
+-- the map change. Petalburg then fills it to 255 and each crossing into Route 102 rolls for Calvin; a
 -- crossing back into Petalburg (no rematch trainer) must keep the full count. Once Calvin asks (by
 -- that roll or by a Match Call), talking to him must field CALVIN_2, pay once, consume the request
 -- and keep him registered; a second talk starts nothing. Then, as Hoenn champion, with Roxanne's
@@ -65,6 +65,7 @@ local function var(id, v)
   F.w16(a, v)
 end
 local function stepCounter() return F.r16(F.sb1() + S.SaveBlock1.trainerRematchStepCounter) end
+local function matchCall() return F.matchCallSteps() end
 local function rematchState(id, v)
   local a = F.sb1() + S.SaveBlock1.trainerRematches + id
   if v == nil then return F.r8(a) end
@@ -259,19 +260,19 @@ F.run(function()
   local n = walkSteps(150, 28, 37, "r104")
   F.L(string.format("  walked %d on Route 104: counter 0x%04X", n, stepCounter()))
   F.step("Down")
-  local before = stepCounter() & 0xFF
+  local before = matchCall()
   for _ = 1, 12 do
     if F.grp() == PETALBURG.g and F.mapn() == PETALBURG.m then break end
     if not F.step("Right") then awaitControl(300) end
   end
   F.L(string.format("  entered %s: counter 0x%04X (was %d before the last steps)", where(), stepCounter(), before))
   F.check("Petalburg reached by the Route 104 connection", F.grp() == PETALBURG.g and F.mapn() == PETALBURG.m, where())
-  F.check("the Match Call step count survives a map change", (stepCounter() & 0xFF) >= before, string.format("0x%04X", stepCounter()))
+  F.check("the Match Call step count survives a map change", matchCall() >= before, string.format("0x%04X", stepCounter()))
 
 
   -- Fill the count in Petalburg, then cross into Route 102 (Calvin's map) until he wants a rematch.
   if not F.check("Petalburg east edge reached", warpToCoords(PETALBURG.g, PETALBURG.m, 27, 17, "petal"), where()) then F.finish(); return end
-  walkSteps(math.max(0, 255 - (stepCounter() & 0xFF)), 22, 27, "petal255")
+  walkSteps(math.max(0, 255 - matchCall()), 22, 27, "petal255")
   F.L(string.format("  Petalburg full: counter 0x%04X at %s", stepCounter(), where()))
   local wanted, crossings = false, 0
   for c = 1, 20 do
@@ -280,8 +281,8 @@ F.run(function()
     F.L(string.format("  crossing %d into %s: counter 0x%04X calvin=%d", c, where(), stepCounter(), rematchState(REMATCH_CALVIN)))
     if rematchState(REMATCH_CALVIN) ~= 0 then wanted = true; break end
     for _ = 1, 6 do if F.grp() == PETALBURG.g and F.mapn() == PETALBURG.m then break end; if not F.step("Left") then awaitControl(300) end end
-    F.check(string.format("crossing %d: Petalburg keeps a full count", c), (stepCounter() & 0xFF) == 255, string.format("0x%04X", stepCounter()))
-    if (stepCounter() & 0xFF) ~= 255 then break end
+    F.check(string.format("crossing %d: Petalburg keeps a full count", c), matchCall() == 255, string.format("0x%04X", stepCounter()))
+    if matchCall() ~= 255 then break end
   end
   F.check("Calvin asks for a rematch on entering Route 102", wanted, "crossings=" .. crossings)
   if wanted then

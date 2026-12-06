@@ -17,6 +17,7 @@
 #include "field_player_avatar.h"
 #include "fieldmap.h"
 #include "vs_seeker.h"
+#include "match_call.h"
 #include "regions.h"
 #include "menu.h"
 #include "string_util.h"
@@ -81,8 +82,6 @@ struct VsSeekerStruct
 // static declarations
 static EWRAM_DATA struct VsSeekerStruct *sVsSeeker = NULL;
 
-static void VsSeekerResetInBagStepCounter(void);
-static void VsSeekerResetChargingStepCounter(void);
 static void Task_ResetObjectsRematchWantedState(u8 taskId);
 static void ResetMovementOfRematchableTrainers(void);
 static void Task_VsSeekerFrameCountdown(u8 taskId);
@@ -233,34 +232,20 @@ void VsSeekerResetObjectMovementAfterChargeComplete(void)
 bool8 UpdateVsSeekerStepCounter(void)
 {
 #if FREE_MATCH_CALL == FALSE
-    u8 x = 0;
-
     if (!I_VS_SEEKER_CHARGING) return FALSE;
 
-    // Kanto-only ticker: outside the FRLG maps the Match Call ticker owns the low
-    // byte (IncrementRematchStepCounter) and the seeker's recharge simply pauses.
+    // The seeker charges only on Kanto (FRLG) maps; elsewhere its charge holds.
     if (GetCurrentRegion() != REGION_KANTO) return FALSE;
 
-    if (CheckBagHasItem(ITEM_VS_SEEKER, 1))
-    {
-        if ((gSaveBlock1Ptr->trainerRematchStepCounter & 0xFF) < VSSEEKER_RECHARGE_STEPS)
-            gSaveBlock1Ptr->trainerRematchStepCounter++;
-    }
+    if (CheckBagHasItem(ITEM_VS_SEEKER, 1) && GetVsSeekerCharge() < VSSEEKER_RECHARGE_STEPS)
+        SetVsSeekerCharge(GetVsSeekerCharge() + 1);
 
-    if (FlagGet(I_VS_SEEKER_CHARGING))
+    // The window opened on the use that zeroed the charge, so a full charge closes it.
+    if (FlagGet(I_VS_SEEKER_CHARGING) && GetVsSeekerCharge() >= VSSEEKER_RECHARGE_STEPS)
     {
-        if (((gSaveBlock1Ptr->trainerRematchStepCounter >> 8) & 0xFF) < VSSEEKER_RECHARGE_STEPS)
-        {
-            x = (((gSaveBlock1Ptr->trainerRematchStepCounter >> 8) & 0xFF) + 1);
-            gSaveBlock1Ptr->trainerRematchStepCounter = (gSaveBlock1Ptr->trainerRematchStepCounter & 0xFF) | (x << 8);
-        }
-        if (((gSaveBlock1Ptr->trainerRematchStepCounter >> 8) & 0xFF) == VSSEEKER_RECHARGE_STEPS)
-        {
-            FlagClear(I_VS_SEEKER_CHARGING);
-            VsSeekerResetChargingStepCounter();
-            ClearAllTrainerRematchStates();
-            return TRUE;
-        }
+        FlagClear(I_VS_SEEKER_CHARGING);
+        ClearAllTrainerRematchStates();
+        return TRUE;
     }
 #endif //FREE_MATCH_CALL
 
@@ -272,7 +257,6 @@ void MapResetTrainerRematches(u16 mapGroup, u16 mapNum)
     if (!I_VS_SEEKER_CHARGING) return;
 
     FlagClear(I_VS_SEEKER_CHARGING);
-    VsSeekerResetChargingStepCounter();
     ClearAllTrainerRematchStates();
     ResetMovementOfRematchableTrainers();
 }
@@ -297,20 +281,6 @@ static void ResetMovementOfRematchableTrainers(void)
         gSprites[objectEvent->spriteId].y2 = 0;
         SetTrainerMovementType(objectEvent, movementType);
     }
-}
-
-static void VsSeekerResetInBagStepCounter(void)
-{
-#if FREE_MATCH_CALL == FALSE
-    gSaveBlock1Ptr->trainerRematchStepCounter &= 0xFF00;
-#endif //FREE_MATCH_CALL
-}
-
-static void VsSeekerResetChargingStepCounter(void)
-{
-#if FREE_MATCH_CALL == FALSE
-    gSaveBlock1Ptr->trainerRematchStepCounter &= 0x00FF;
-#endif //FREE_MATCH_CALL
 }
 
 #define tCountdown      data[0]
@@ -382,7 +352,7 @@ static void Task_VsSeeker_PlaySoundAndGetResponseCode(u8 taskId)
 
     if (!FieldEffectActiveListContains(FLDEFF_USE_VS_SEEKER))
     {
-        VsSeekerResetInBagStepCounter();
+        SetVsSeekerCharge(0);
         tResponseCode = GetVsSeekerResponseInArea();
         ScriptMovement_StartObjectMovementScript(LOCALID_PLAYER, gSaveBlock1Ptr->location.mapNum, gSaveBlock1Ptr->location.mapGroup, sMovementScript_Wait48);
         gTasks[taskId].func = Task_VsSeeker_ShowResponseToPlayer;
@@ -446,9 +416,7 @@ static void GatherNearbyTrainerInfo(void)
 static u8 CanUseVsSeeker(void)
 {
 #if FREE_MATCH_CALL == FALSE
-    // Match Call counts the same byte to 255 outside Kanto, so anything past the
-    // recharge mark is a full charge.
-    u8 vsSeekerChargeSteps = gSaveBlock1Ptr->trainerRematchStepCounter;
+    u8 vsSeekerChargeSteps = GetVsSeekerCharge();
 
     if ((vsSeekerChargeSteps >= VSSEEKER_RECHARGE_STEPS) && !HasFightableTrainers())
         return VSSEEKER_NO_ONE_IN_RANGE;
@@ -509,7 +477,6 @@ static u8 GetVsSeekerResponseInArea(void)
     {
         PlaySE(SE_PIN);
         FlagSet(I_VS_SEEKER_CHARGING);
-        VsSeekerResetChargingStepCounter();
         return VSSEEKER_RESPONSE_FOUND_REMATCHES;
     }
 

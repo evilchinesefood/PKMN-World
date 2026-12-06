@@ -11943,3 +11943,16 @@ For each finished level 2 to 6 the player holds Hoenn's badges 1 to L+1 with the
 **★ Johto's flags live in SaveBlock3**, so badges and titles are set with `setflag`/`clearflag`
 scripts. Coverage, no defect found: **96/96** (26,023 frames); a scratch build whose puzzle 4 gate read
 a flag every player holds failed 90/96.
+### `BicycleRidesAsAcro.lua`
+
+Issue #1145, decided by the owner: Kanto's Bicycle keeps riding as Hoenn's Acro Bike. The suite
+mounts the Acro Bike and the Mach Bike with SELECT on Route 119 and records each one's avatar state
+and player graphics, then mounts the Bicycle the same way. It must match the Acro Bike (avatar 0x04,
+Acro graphics) and not the Mach Bike, ride onto the first rail and along it, hop sideways onto the
+isolated stone (17,17) and back, and wheelie and bunny hop with B. In each region (Route 2 into
+Diglett's Cave, Route 32 into Union Cave, Route 106 into Granite Cave) it mounts, wheelies and rides
+through the cave entrance, a walked warp that stores the avatar state for the next map
+(`StoreInitialPlayerAvatarState`). In the cave it must still be the Acro Bike and still wheelie. Last
+it saves on the rail, soft resets and continues: same tile, Acro Bike, a sideways hop and a wheelie.
+Coverage, no defect found: **74/74** (about 10,400 frames); a scratch build whose Bicycle mounted the
+Mach Bike failed 34/74.

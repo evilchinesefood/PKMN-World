@@ -695,3 +695,4 @@ MirageTowerLeaveReset	lua/MirageTowerLeaveReset.lua	fresh	0	required
 CableCarSaveEachSide	lua/CableCarSaveEachSide.lua	fresh	0	required
 HubPassStoryRooms	lua/HubPassStoryRooms.lua	fresh	0	required
 TrickHouseGates3to7	lua/TrickHouseGates3to7.lua	fresh	0	required
+BicycleRidesAsAcro	lua/BicycleRidesAsAcro.lua	fresh	0	required

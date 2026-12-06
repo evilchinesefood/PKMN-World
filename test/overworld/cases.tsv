@@ -609,6 +609,10 @@ SurfWaterfallDiveMash	lua/SurfWaterfallDiveMash.lua	fresh	0	required
 FieldMoveBadgeMatrix	lua/FieldMoveBadgeMatrix.lua	fresh	0	required
 FieldMoveBadgeMatrixKanto	lua/FieldMoveBadgeMatrixKanto.lua	fresh	0	required
 FieldMoveBadgeMatrixJohto	lua/FieldMoveBadgeMatrixJohto.lua	fresh	0	required
+FieldMoveBadgeMatrixFacing	lua/FieldMoveBadgeMatrixFacing.lua	fresh	0	required
+FieldMoveBadgeMatrixFacingKanto	lua/FieldMoveBadgeMatrixFacingKanto.lua	fresh	0	required
+FieldMoveBadgeMatrixFacingJohto	lua/FieldMoveBadgeMatrixFacingJohto.lua	fresh	0	required
+FieldMoveBadgeMatrixMash	lua/FieldMoveBadgeMatrixMash.lua	fresh	0	required
 PikeLostRunStreakWrites	lua/PikeLostRunStreakWrites.lua	fresh	0	required
 PyramidWildLossNoBlackoutFee	lua/PyramidWildLossNoBlackoutFee.lua	fresh	0	required
 ChampionMidChallengePause	lua/ChampionMidChallengePause.lua	fresh	0	required

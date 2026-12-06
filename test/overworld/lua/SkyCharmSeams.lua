@@ -11,10 +11,18 @@
 -- with no people, doors or warps; the real city is entered through its gatehouses. A flier entered
 -- it, and so did a walker stepping off the sealed pockets those routes keep beside each seam.
 --
+-- Both seams also draw their far side wrongly (issue #1150): Route 26 North and Route 28 colour the
+-- same rock with different primary tilesets, and the stand-in is drawn with each route's tilesets.
+-- The generated flight-seam table (SkyCharmTilesetSeams.lua) stops a flier short of them, seven
+-- columns from the Route 26 North / Route 28 seam on either side whatever the guard, and three or
+-- four tiles from the stand-in. Route 5's pocket now lies inside its strip; that suite continues a
+-- save landed there. The pockets of Routes 7 and 8 at row 6 are still landed in and walked to the
+-- seam here.
+--
 -- Setup writes badges, gives the Sky Charm on Select and warps; every takeoff, flight, landing and
 -- step uses real input. Two controls: a player already on Mt. Silver (a save that flew in before)
--- still flies home over Route 28, and after the Hall of Fame's own first-clear script the flight
--- from Route 26 North reaches Mt. Silver.
+-- still flies over Route 28 and lands at the Reception Gate's west door, and after the Hall of Fame's
+-- own first-clear script a walker crosses the Reception Gate to Route 28 and flies on to Mt. Silver.
 --
 -- Run via test/overworld/mgba-run.sh test/overworld/lua/SkyCharmSeams.lua
 
@@ -25,6 +33,7 @@ local F = require("lib").new(S, "SkyCharmSeams")
 
 local HUB = 100
 local ROUTE26, ROUTE26_NORTH, ROUTE28 = { 98, 0 }, { 98, 1 }, { 97, 10 }
+local RECEPTION_GATE = { 98, 10 }
 local MT_SILVER, MT_SILVER_CENTER = { 97, 0 }, { 97, 9 }
 local ROUTE5, ROUTE6, ROUTE7, ROUTE8 = { 37, 23 }, { 37, 24 }, { 37, 25 }, { 37, 26 }
 local STAND_IN = { 37, 11 }
@@ -32,6 +41,7 @@ local ITEM_SKY_CHARM = 891
 local FLAG_JOHTO_BADGE_1 = 0x63F8
 local FLAG_KANTO_BADGE_3 = 0xA40 + 0x0D
 local FLAG_GUARD_GONE = 0x6000 + 0x1E5
+local VAR_ECRUTEAK_CITY_THEATER = 0xA080 + 0x04
 local CONTEXT_RUNNING, CONTEXT_SHUTDOWN = 0, 2
 
 local function on(m) return F.grp() == m[1] and F.mapn() == m[2] end
@@ -45,6 +55,7 @@ local function johtoFlag(id)
   return a, b
 end
 local function johtoFlagSet(id) local a, b = johtoFlag(id); F.w8(a, F.r8(a) | (1 << b)) end
+local function varAddr(id) return F.sb3() + S.SaveBlock3.regionVars + (id - 0xA000) * 2 end
 local function johtoFlagGet(id) local a, b = johtoFlag(id); return (F.r8(a) >> b) & 1 == 1 end
 local function flagSet(id) local a = F.sb1() + S.SaveBlock1.flags + id // 8; F.w8(a, F.r8(a) | (1 << (id % 8))) end
 local function d(n) return (n // 100) % 10, (n // 10) % 10, n % 10 end
@@ -127,8 +138,8 @@ local function mtSilverClosed()
   F.check("silver: took off on Route 26 North", flying(), where())
   goUntil("Left", function() return not on(ROUTE26_NORTH) end, 20, "west")
   F.shot("silver_west")
-  F.check("silver: five badges are stopped at Route 26 North's west edge", on(ROUTE26_NORTH) and select(1, F.pos()) == 0,
-    where())
+  F.check("silver: five badges are stopped seven columns short of Route 26 North's west edge",
+    on(ROUTE26_NORTH) and select(1, F.pos()) == 7, where())
   if on(ROUTE28) then goUntil("Right", function() return on(ROUTE26_NORTH) end, 20, "back") end
   goUntil("Right", function() return on(ROUTE26_NORTH) and select(1, F.pos()) >= 12 end, 20, "to_door")
   goUntil("Down", function() return select(2, F.pos()) >= 7 end, 2, "below_trigger")
@@ -141,7 +152,8 @@ local function mtSilverClosed()
   F.check("seam: flight still crosses an open seam, Route 26 North into Route 26", south and flying(), where())
 end
 
--- A save that flew to Mt. Silver before the seam closed still flies home over Route 28.
+-- A save that flew to Mt. Silver before the seam closed still flies over Route 28, stops seven
+-- columns short of Route 26 North (whose rock Route 28 colours wrongly), and lands at the gate.
 local function mtSilverSideOpen()
   if not F.check("silver side: warped to Mt. Silver", warp(MT_SILVER, 0, "mt_silver"), where()) then return end
   settle()
@@ -152,8 +164,18 @@ local function mtSilverSideOpen()
   local r28 = goUntil("Right", function() return on(ROUTE28) end, 50, "silver_side_east")
   F.check("silver side: flight crosses east into Route 28 before the guard leaves", r28, where())
   goUntil("Down", function() return select(2, F.pos()) >= 29 end, 25, "silver_side_down")
-  local home = goUntil("Right", function() return on(ROUTE26_NORTH) end, 80, "silver_side_home")
-  F.check("silver side: and on into Route 26 North", home, where())
+  goUntil("Right", function() return on(ROUTE26_NORTH) end, 80, "silver_side_home")
+  F.shot("silver_side_east")
+  F.check("silver side: flight stops seven columns short of Route 26 North",
+    on(ROUTE28) and select(1, F.pos()) == 59 and flying(), where())
+  goUntil("Up", function() return select(2, F.pos()) <= 13 end, 20, "silver_side_up")
+  goUntil("Left", function() return select(1, F.pos()) <= 53 end, 10, "silver_side_gate")
+  skyCharm("silver_side_land")
+  F.check("silver side: landed at the Reception Gate's west door", on(ROUTE28) and not flying(), where())
+  F.step("Up")
+  for _ = 1, 120 do if on(RECEPTION_GATE) then break end F.idle(2) end
+  settle()
+  F.check("silver side: and walked into the Reception Gate", on(RECEPTION_GATE), where())
 end
 
 local function saffron()
@@ -165,16 +187,9 @@ local function saffron()
   F.check("saffron: took off on Route 5", flying(), where())
   goUntil("Down", function() return not on(ROUTE5) end, 20, "route5_south")
   F.shot("route5_south")
-  F.check("saffron: flight from Route 5 stops at its south edge", on(ROUTE5) and select(2, F.pos()) == 39, where())
-  if on(STAND_IN) then move("Up") end
-  skyCharm("route5_pocket_land")
-  F.check("saffron: landed in Route 5's pocket below the gatehouse", on(ROUTE5) and not flying(), where())
-  local g, m = pressOn("Down", "route5_pocket_walk")
-  F.check("saffron: walking south out of Route 5's pocket stays on Route 5", g == ROUTE5[1] and m == ROUTE5[2], where())
+  F.check("saffron: flight from Route 5 stops four rows short of its south edge",
+    on(ROUTE5) and select(2, F.pos()) == 35 and flying(), where())
   F.check("saffron: never inside the stand-in from Route 5", not on(STAND_IN), where())
-  if on(STAND_IN) then pressOn("Up", "route5_back") end
-  skyCharm("route5_pocket_takeoff")
-  F.check("saffron: the Sky Charm lifts off from Route 5's pocket", flying(), where())
 
   if not F.check("saffron: warped to Route 6's gatehouse door", warp(ROUTE6, 1, "route6"), where()) then return end
   settle()
@@ -182,8 +197,8 @@ local function saffron()
   local x6 = select(1, F.pos())
   goUntil("Up", function() return not on(ROUTE6) end, 20, "route6_north")
   F.shot("route6_north")
-  F.check("saffron: flight from Route 6 stops at its north edge in the same column",
-    on(ROUTE6) and select(2, F.pos()) == 0 and select(1, F.pos()) == x6, where())
+  F.check("saffron: flight from Route 6 stops three rows short of its north edge in the same column",
+    on(ROUTE6) and select(2, F.pos()) == 3 and select(1, F.pos()) == x6, where())
   if on(STAND_IN) then
     goUntil("Down", function() return on(ROUTE6) end, 10, "route6_back")
     F.L("  back on Route 6 at " .. where() .. ", took off at x=" .. x6)
@@ -192,24 +207,31 @@ local function saffron()
   if not F.check("saffron: warped to Route 8's gatehouse door", warp(ROUTE8, 1, "route8"), where()) then return end
   settle()
   skyCharm("route8_takeoff")
+  goUntil("Up", function() return select(2, F.pos()) <= 6 end, 5, "route8_row")
   goUntil("Left", function() return not on(ROUTE8) end, 20, "route8_west")
-  F.check("saffron: flight from Route 8 stops at its west edge", on(ROUTE8) and select(1, F.pos()) == 0, where())
+  F.check("saffron: flight from Route 8 stops three columns short of its west edge, over its pocket",
+    on(ROUTE8) and select(1, F.pos()) == 3 and select(2, F.pos()) == 6, where())
   if on(STAND_IN) then move("Right") end
   skyCharm("route8_pocket_land")
-  g, m = pressOn("Left", "route8_pocket_walk")
+  F.check("saffron: landed in Route 8's pocket", on(ROUTE8) and not flying(), where())
+  local g, m = pressOn("Left", "route8_pocket_walk")
   F.shot("route8_pocket_walk")
-  F.check("saffron: walking west out of Route 8's pocket stays on Route 8", g == ROUTE8[1] and m == ROUTE8[2], where())
+  F.check("saffron: walking west out of Route 8's pocket stays on Route 8",
+    g == ROUTE8[1] and m == ROUTE8[2] and select(1, F.pos()) == 0, where())
 
   if not F.check("saffron: warped to Route 7's gatehouse door", warp(ROUTE7, 1, "route7"), where()) then return end
   settle()
   skyCharm("route7_takeoff")
-  goUntil("Up", function() return select(2, F.pos()) <= 9 end, 5, "route7_row")
+  goUntil("Up", function() return select(2, F.pos()) <= 6 end, 5, "route7_row")
   goUntil("Right", function() return not on(ROUTE7) end, 20, "route7_east")
-  F.check("saffron: flight from Route 7 stops at its east edge", on(ROUTE7) and select(1, F.pos()) == 23, where())
+  F.check("saffron: flight from Route 7 stops three columns short of its east edge, over its pocket",
+    on(ROUTE7) and select(1, F.pos()) == 20 and select(2, F.pos()) == 6, where())
   if on(STAND_IN) then move("Left") end
   skyCharm("route7_pocket_land")
+  F.check("saffron: landed in Route 7's pocket", on(ROUTE7) and not flying(), where())
   g, m = pressOn("Right", "route7_pocket_walk")
-  F.check("saffron: walking east out of Route 7's pocket stays on Route 7", g == ROUTE7[1] and m == ROUTE7[2], where())
+  F.check("saffron: walking east out of Route 7's pocket stays on Route 7",
+    g == ROUTE7[1] and m == ROUTE7[2] and select(1, F.pos()) == 23, where())
   F.check("saffron: walkable in Route 7's pocket", F.step("Left") and F.step("Right"), where())
 end
 
@@ -219,11 +241,39 @@ local function mtSilverOpen()
     (S.JohtoPokemonLeague_HallOfFame_EventScript_SetFirstGameClearFlags >> 16) & 0xFF,
     (S.JohtoPokemonLeague_HallOfFame_EventScript_SetFirstGameClearFlags >> 24) & 0xFF, 0x02 })
   F.check("champion: the Hall of Fame's first clear sends the guard away", johtoFlagGet(FLAG_GUARD_GONE))
+  -- A champion holds all eight badges and has seen the theater, so the gate's officer lets them by.
+  for b = 5, 7 do johtoFlagSet(FLAG_JOHTO_BADGE_1 + b) end
+  F.w16(varAddr(VAR_ECRUTEAK_CITY_THEATER), 8)
   if not F.check("champion: warped to Route 26 North", warp(ROUTE26_NORTH, 0, "route26north_champ"), where()) then return end
   settle()
   skyCharm("champ_takeoff")
-  local crossed = goUntil("Left", function() return on(ROUTE28) end, 20, "champ_west")
-  F.check("champion: flight crosses into Route 28", crossed, where())
+  goUntil("Left", function() return on(ROUTE28) end, 20, "champ_west")
+  F.check("champion: flight still stops seven columns short of Route 28",
+    on(ROUTE26_NORTH) and select(1, F.pos()) == 7 and flying(), where())
+  goUntil("Right", function() return select(1, F.pos()) >= 12 end, 10, "champ_door_x")
+  goUntil("Down", function() return select(2, F.pos()) >= 7 end, 5, "champ_door_y")
+  skyCharm("champ_land_r26n")
+  -- On foot through the gate: up its middle, west past the guard's tile, out of the west door.
+  goUntil("Up", function() return on(RECEPTION_GATE) end, 4, "champ_gate_door")
+  for _ = 1, 120 do if on(RECEPTION_GATE) then break end F.idle(2) end
+  settle()
+  goUntil("Up", function() return select(2, F.pos()) <= 14 end, 6, "champ_gate_officer")
+  F.idle(60)
+  settle()
+  goUntil("Up", function() return select(2, F.pos()) <= 7 end, 10, "champ_gate_up")
+  goUntil("Left", function() return select(1, F.pos()) <= 3 end, 10, "champ_gate_west")
+  F.check("champion: walked past the guard's tile in the Reception Gate",
+    on(RECEPTION_GATE) and select(1, F.pos()) == 3 and select(2, F.pos()) == 7, where())
+  goUntil("Down", function() return select(2, F.pos()) >= 9 end, 3, "champ_gate_down")
+  goUntil("Left", function() return select(1, F.pos()) <= 1 end, 3, "champ_gate_door")
+  for _ = 1, 60 do
+    joypad.set({ Down = true }); emu.frameadvance()
+    if on(ROUTE28) then break end
+  end
+  F.idle(60); settle()
+  F.check("champion: walked out of the Reception Gate onto Route 28", on(ROUTE28) and not flying(), where())
+  skyCharm("champ_takeoff_r28")
+  F.check("champion: took off on Route 28", flying(), where())
   goUntil("Up", function() return select(2, F.pos()) <= 10 end, 40, "champ_up")
   F.check("champion: flight crosses into Mt. Silver", goUntil("Left", function() return on(MT_SILVER) end, 80, "champ_mt"),
     where())

@@ -307,6 +307,7 @@ is clean; keep it that way.
 | [`OakRatingKantoComplete.lua`](#oakratingkantocompletelua) | fresh new game | Prof. Oak rates a complete Kanto Pokedex, with or without Mew, as entirely complete, and one species short as not. |
 | [`RegionTransitChaos.lua`](#regiontransitchaoslua) | fresh new game | Soft resets and power cuts inside FLY in all three regions, the Magnet Train, the S.S. Aqua and the hub attendants, with a full party, a full Items pocket and the wallet at an edge, continue with nothing lost and the crossing still works. |
 | [`OldSavePass14.lua`](#oldsavepass14lua) | `fixtures/v15_p14_hoenn_feebas.srm`, `fixtures/v15_p14_johto_fly.srm`, `fixtures/v15_p14_kanto_dex.srm` (loaded by the suite) | Saves made on the ROM before stress pass 14 continue where they were saved, and pass 14's Prism Scale, Johto REGION DEX, Sky Charm keeper and Kanto PokeNav zoom fixes reach them. |
+| [`SkyCharmTilesetSeams.lua`](#skycharmtilesetseamslua) | `fixtures/v15_p19_route5_pocket.srm` (loaded by the suite) | Sky Charm flight stops short of the seams whose far side the near map's tilesets draw wrongly (#1150), at the stops `src/data/flight_seams.h` gives, including a corner and a step into a neighbour's strip; three good seams still fly across; a save landed inside a strip on the older ROM walks, lifts off and flies out. |
 | [`DayCareRegionsStress.lua`](#daycareregionsstresslua) | fresh new game | Day Care and breeding at Route 117, Four Island, Route 34 and Route 5 with real input: deposits through each picker, the man's verdict and Egg spot, Egg moves, a Flame Body hatch met in the right place, full-party and 0-money refusals, levels and a move learned in care; a boxed Ditto with another trainer's Charmander, and a pair with no shared Egg group. |
 | [`NameRaterRegions.lua`](#nameraterregionslua) | fresh new game | The Slateport, Goldenrod and Lavender Name Raters: NO, backing out of the picker, an Egg, another trainer's Pokemon, NO to a new name, an unchanged and an emptied name, a twelve-letter name typed on the keyboard, a second visit, and (Slateport) a Pokemon in a PC box. |
 | [`DecorShopStress.lua`](#decorshopstresslua) | fresh new game | Lilycove 5F's doll clerk and Fortree's desk clerk one dollar short, at the exact price and with that decoration category's PC space full. |
@@ -1348,6 +1349,16 @@ unpicked use that `REVIEWED` or a `SCOPED` file does not explain; each entry say
 in every region that shows it, checked against pokeemerald, pokefirered and pokemonHnS. An entry that
 stops matching fails as stale. It found the item refusal's "DAD's advice" (#695) and the Kanto diploma's
 "HOENN" (`DiplomaRegionName.lua`). Run it without `--check` for the full report.
+
+[`GenFlightSeams.py`](../GenFlightSeams.py) `--check` fails when the committed
+`src/data/flight_seams.h` no longer matches the maps, connections and tilesets (issue #1150). The
+engine draws a connected map's edge cells with the current map's tilesets; the generator rebuilds
+those cells for every map a Sky Charm flier can be on, compares each cell's 16x16 picture under the
+near and its own tilesets by day and by night, drops the cells a walker's camera already shows, and
+writes, per edge, how many cells nearest it a flier may not enter (5 rows or 7 columns at most, the
+camera's reach). An edge cell whose crossing lands inside the far map's strip is closed too. Run
+`make flightseams` after a map, connection or tileset edit and commit the header; `--report` lists
+each blocked seam with its wrong-cell count. `SkyCharmTilesetSeams.lua` flies at the result.
 
 Builds, Lua suites, battle checks, and feature-off builds run only through explicit local
 commands or [Verify on demand](../../../.github/workflows/Verify.yml). Smoke and Full can run
@@ -5152,11 +5163,14 @@ so a six-badge player could land at the League door and walk in. Once that playe
 and Liza hand over Calm Mind and offer only rematches, so the Mind Badge, the Space Center scene,
 Steven's Dive and the rest of Hoenn's story are gone for good. With Hoenn badges 1 to 6 and the Sky
 Charm registered, the suite takes off in Mossdeep, flies south through Route 127 into Route 128 and
-east into Ever Grande below the waterfall, lands at (18,6) in front of the League, walks in and talks
-to the left guard from (9,3); then it adds badges 7 and 8 and talks again. **Oracle:** the six-badge
-talk leaves `FLAG_ENTERED_ELITE_FOUR` clear and both guards on (9,2)/(10,2); the eight-badge talk sets
-the flag and moves them aside. **Discrimination:** unfixed 14/16 (admitted at six badges, guards on
-(8,2)/(11,2), so the eight-badge talk finds no guard in front), fixed 16/16.
+east along row 20, where #1150's flight-seam strip stops it at (118,20) because Route 128's tilesets draw
+Ever Grande's cells there wrongly; it flies up to row 4, crosses into Ever Grande, lands at (18,6) in
+front of the League, walks in and talks to the left guard from (9,3); then it adds badges 7 and 8 and
+talks again. **Oracle:** the six-badge talk leaves `FLAG_ENTERED_ELITE_FOUR` clear and both guards on
+(9,2)/(10,2); the eight-badge talk sets the flag and moves them aside. **Discrimination:** unfixed 14/16
+(admitted at six badges, guards on (8,2)/(11,2), so the eight-badge talk finds no guard in front), fixed
+16/16. With the row 20 stop it has 17 checks: 16/17 on the ROM before #1150's table (row 20 crossed), 17/17
+with it.
 
 ### `CapacityArrivals.lua`
 
@@ -5285,16 +5299,57 @@ doors or warps. A flier entered it, and so did a walker stepping off the sealed 
 beside each seam; every way out on foot ends in a pocket or a wall, and Route 6's seam is offset 0 one way
 and 12 the other, so going north and back moved the player 12 tiles west. A player may no longer cross
 into the stand-in, or from Route 26 North into Route 28 while the guard stands, flying or on foot
-(`IsConnectionClosedAt` in `src/field_player_avatar.c`). With Johto badges 1-5 and the Sky Charm
-registered, the suite flies west from Route 26 North, lands below the gate and flies south into Route 26
-(an open seam). From Mt. Silver Outside it flies east over Route 28 into Route 26 North, the way home for a
-save that flew in before. With Kanto's third badge it flies at the stand-in from Routes 5, 6, 7 and 8,
-lands in the Route 5, 7 and 8 pockets and walks at the seam. Last it runs the Hall of Fame's own
-first-clear subroutine and flies into Route 28, Mt. Silver and its Center. **Oracle:** each closed flight
-stops on the edge row or column it took off toward, in the same column on Route 6; each pocket walk ends
-on its route; the Route 26 seam, the flight home and the champion's flight cross. **Discrimination:**
-unfixed 24/33 (each of the five closed flights and the three pocket walks entered Route 28 or the
-stand-in; Route 6 came back at (0,0)), fixed 33/33.
+(`IsConnectionClosedAt` in `src/field_player_avatar.c`). Since #1150 both seams also sit behind the
+generated flight-seam strips (see `SkyCharmTilesetSeams.lua`): Route 26 North and Route 28 colour the
+same rock with different primary tilesets, so a flier stops seven columns short of that seam from either
+side whatever the guard, and three or four tiles short of the stand-in. With Johto badges 1-5 and the Sky
+Charm registered, the suite flies west from Route 26 North, lands below the gate and flies south into
+Route 26 (an open seam). From Mt. Silver Outside, a save that flew in before, it flies east over Route 28,
+stops at (59,29), lands at the Reception Gate's west door and walks in. With Kanto's third badge it flies
+at the stand-in from Routes 5, 6, 7 and 8, lands in the Route 7 and 8 pockets at row 6 and walks to the
+seam; Route 5's pocket at row 39 is inside its strip now, and `SkyCharmTilesetSeams.lua` continues a save
+landed there. Last it runs the Hall of Fame's own first-clear subroutine, gives the champion's other three
+badges and the theater state, walks through the Reception Gate past the guard's tile onto Route 28, and
+flies on into Mt. Silver and its Center. **Oracle:** each closed flight stops where the strip begins, in
+the same column on Route 6; each pocket walk ends on its route at the seam; the Route 26 seam, the Mt.
+Silver crossing and the champion's walk cross. **Discrimination:** before #1150's table, 23/37 (every
+flight reached the edge row or column, the Mt. Silver save flew into Route 26 North, the champion flew
+into Route 28); with it 37/37. When the seams were first closed this suite scored 24/33 without that
+fix. The guard's closure is now unreachable by flight while the table blocks the whole seam; it stays for
+walkers and for any future art that draws the seam correctly.
+
+### `SkyCharmTilesetSeams.lua`
+
+Issue #1150. The engine draws a connected map's edge cells with the current map's tilesets, so where two
+maps use different tilesets a Sky Charm flier, which passes the trees and cliffs that hold walkers back,
+saw the neighbour as building fronts, black voids or patchwork. The owner chose to stop flight short of
+those seams rather than repaint them. `test/overworld/GenFlightSeams.py` writes `src/data/flight_seams.h`:
+per map edge, runs of positions and how many cells nearest the edge a flier may not enter, at most 5 rows
+or 7 columns (the camera's reach), fewer where fewer wrong cells reach the screen. 82 rows on 59 edges
+block 39 seams; 375 edge cells are closed because their crossing lands inside the far map's strip.
+`CheckForPlayerAvatarFlyingCollision` refuses a step that goes into a strip, and lets a flier already
+inside one (a save landed there before the table) take any step that leaves it shallower.
+
+Setup gives Hoenn's Feather, Kanto's Thunder and Johto's Storm badges, a Mew and the Sky Charm on Select,
+and warps by the debug menu to a walker's tile; the takeoff, every flight step, the landing and the walks
+use real input. **Blocked:** the eight seams the issue lists (Route 34 into Ilex Forest, Route 22 into
+Route 23, Routes 5 to 8 into Saffron's stand-in, Route 111 into Route 112, Route 38 into Ecruteak City)
+and Violet City into Route 31 (a crossing into Route 31's strip) each stop at the table's cell, still in
+flight on the same map, and a second press is refused. Ecruteak City stops at (58,37) going east and then
+at (58,55) going south, and both directions stay refused in that corner. Each stop is shot; the shots show
+no wrongly drawn cells. **Open:** Route 101 into Oldale Town, Route 1 into Pallet Town and Route 30 into
+Cherrygrove City still fly to the edge and across. **Old save:** `fixtures/v15_p19_route5_pocket.srm` was
+made on the ROM before the table (md5 F4F28CA37C9AFDF48C022A3820E53AE1): the Sky Charm flown into Route
+5's pocket at (24,39), landed, saved from the Start wheel. It continues on foot there with its party and
+the Sky Charm on Select, walking south stays on Route 5 and the pocket walks; the Sky Charm lifts off, west,
+east and south are refused, four steps north reach (24,35), flight cannot drop back in, and it lands at
+(25,32) and walks. **Discrimination:** master 49/75 (every blocked flight reached the edge or crossed,
+the old save moved along the strip and back into it), fixed 75/75. `PW_SEAM_CASE=<text>` runs matching
+cases.
+
+Not covered: a player who lands in a sealed pocket outside every strip can still walk into one on foot
+and see the wrong cells. `GenFlightSeams.py`'s data shows eight maps with such pockets (Ecruteak City's
+row 39 west of (8,39), Lilycove City, Routes 7, 8, 33, 36, 38 and 128); the table governs flight only.
 
 ### `EscapeRopeExits.lua`
 

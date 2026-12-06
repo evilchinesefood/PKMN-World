@@ -10627,3 +10627,17 @@ a man who was standing right there. Worse than the one failure: the matching "he
 second visit" check then **passed for the same empty reason**, so a vacuous presence oracle was
 paired with a vacuous absence oracle. Both reads are taken from (1,6) after the walk now, and both
 log `objectList()` so an empty window is distinguishable from an empty tile.
+### `TrickHouseHubPassEndRoom.lua`
+
+Stress pass 19, lane `trickhouse` (#1154). The Trick House's end room has one exit in vanilla, the
+corridor, and the corridor's ON_TRANSITION is what tells the entrance the challenge is over. The HUB
+PASS warps out of the end room too. **mid** (control): the HUB PASS from puzzle 1 with its door
+open keeps the challenge on (entrance state 1) and the scroll leads back into puzzle 1 and on to the
+end room. **end:** the Rare Candy, then the HUB PASS instead of the corridor, holding Hoenn's badges 1
+and 2 only; back in through the front door the Trick Master must wait by the scroll (state 3) and the
+scroll must not open puzzle 2. **final:** puzzle 8 for the Hoenn champion (scroll, password door,
+stairs), the RED TENT, then the HUB PASS; back in, the entrance must be at state 4, the scroll must
+carry his farewell note and the player must stay visible and off the scroll's tile. Every scroll,
+door, talk, reward and HUB PASS is real input; the return from the hub to Route 110 is a warp script.
+Master `6d0560b0c8` measured **37/44 FAIL**: state 1 after the HUB PASS, puzzle 2 opened without the
+third badge, and after puzzle 8 the scroll's "big hole" left the player invisible on (5,1).

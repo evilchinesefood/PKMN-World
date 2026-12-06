@@ -615,3 +615,4 @@ ChampionMidChallengePause	lua/ChampionMidChallengePause.lua	fresh	0	required
 ChampionMidChallengeResetNoSave	lua/ChampionMidChallengeResetNoSave.lua	fresh	0	required
 PyramidMiddleFloorRestAndLateLoss	lua/PyramidMiddleFloorRestAndLateLoss.lua	fresh	0	manual
 ChampionApprenticeAndScott	lua/ChampionApprenticeAndScott.lua	fresh	0	required
+TrickHouseHubPassEndRoom	lua/TrickHouseHubPassEndRoom.lua	fresh	0	required

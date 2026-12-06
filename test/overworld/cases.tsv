@@ -616,3 +616,4 @@ ChampionMidChallengeResetNoSave	lua/ChampionMidChallengeResetNoSave.lua	fresh	0	
 PyramidMiddleFloorRestAndLateLoss	lua/PyramidMiddleFloorRestAndLateLoss.lua	fresh	0	manual
 ChampionApprenticeAndScott	lua/ChampionApprenticeAndScott.lua	fresh	0	required
 SafariLeaveWithoutGate	lua/SafariLeaveWithoutGate.lua	fresh	0	required
+SafariSessionEdges	lua/SafariSessionEdges.lua	fresh	0	required

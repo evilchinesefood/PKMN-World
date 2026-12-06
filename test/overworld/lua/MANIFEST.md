@@ -381,6 +381,7 @@ is clean; keep it that way.
 | [`FieldMoveBadgeMatrixKanto.lua`](#fieldmovebadgematrixlua) | fresh new game | The same matrix in Kanto, against FireRed's badge order. |
 | [`FieldMoveBadgeMatrixJohto.lua`](#fieldmovebadgematrixlua) | fresh new game | The same matrix in Johto, against pokemonHnS's badge order. |
 | [`SafariLeaveWithoutGate.lua`](#safarileavewithoutgatelua) | fresh new game | A live Safari game left without the gate in all three zones: the Escape Rope, Dig, the Sky Charm, the HUB PASS and a poisoned walk refuse with true words, and Teleport, Fly and a soft reset then Continue end the game, give a normal wild battle outside and leave the counter offering entry again. |
+| [`SafariSessionEdges.lua`](#safarisessionedgeslua) | fresh new game | The edges of a Safari game in all three zones: a full party and full boxes at the counter, the last ball catching into the last box slot, the clock running out on a warp, a ledge jump and mid-Surf, the last ball and the last step together, and the continue prompt at money 0. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -10661,3 +10662,35 @@ Traps: a Gen 8+ Teleport in a wild battle is a switch, not an escape (`B_TELEPOR
 one-Pokemon party that mashes it never leaves the battle; the suite runs with RUN. The Kanto Fly
 map opens on the Safari Zone's own section over Fuchsia's cell, which is not a fly target until the
 cursor steps off and back.
+
+### `SafariSessionEdges.lua`
+
+The edges of a Safari game in the Kanto, Johto and Hoenn zones, each entered through its real
+counter. `entryfull`: a full party and 420 full box slots at the counter, refused with "Your PC BOX
+is full" and no fee. `lastcatch`: one free box slot, the ball count lowered to one, and the last ball
+thrown in a real wild battle until it catches; the catch must fill the slot and the out-of-balls
+prompt must end the game for want of room without offering 30 balls for 500. Each miss on the way is
+answered YES at the same prompt (500 taken, 30 balls and the region's clock back), so that path is
+played as well. `warp`: the clock ending on Kanto's north arrow tile (paid, then the arrow taken into
+the North area with the game intact), on Johto's south arrow to the gate (declined), and at Hoenn's
+rest house door, which as a warp event takes no step (the same order as pokeemerald
+`src/field_control_avatar.c:483`), so the clock ends on the first step inside. `ledge`: the clock
+ending on a ledge jump in Hoenn's South and Johto's Top Left (Kanto's zone has no ledges); the jump
+lands two tiles on. `surf`: the clock ending mid-Surf; declined, the player leaves on foot, and in
+Kanto paid, the player keeps surfing on a refilled clock and lands. `both`: the last ball and the
+last step together; the step into the grass runs out the clock before any encounter and paying
+refills both. `payzero`: the entry fee spends the last 500 and YES at the continue prompt says there
+is not enough money. Every exit asserts the entrance, Safari mode, the Johto zone flag and
+`VAR_SAFARI_ZONE_STATE` cleared, the wallet, on foot, a walkable field and no crash.
+
+Setup builds the party (a Mew with Surf and five Rattata), fills the boxes with the debug menu's
+Fill PC Boxes Fast, frees or refills one box slot in RAM, sets every badge, and warps to cells in
+each zone; the clock and ball count are lowered in RAM to one left. Measured **198/198** in about
+113,000 frames. No defect found. It discriminates: with the room check removed from
+`SafariZone_EventScript_OutOfBalls` it runs **175/188**, failing every zone's `lastcatch` (the
+prompt sells 30 balls with the boxes full). The catch is luck: a zone may miss several times before
+the last ball holds, so the loop allows thirty battles. `--case-name SafariSessionEdgesKanto` (or
+`Johto`, `Hoenn`) runs one zone; `PW_SSE_ONLY=<text>` runs matching scenarios.
+
+Trap: `gBattlersCount` keeps the last battle's value on the field, so "no battle started" is read
+as the field staying up, not as zero battlers.

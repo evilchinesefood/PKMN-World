@@ -351,6 +351,7 @@ is clean; keep it that way.
 | [`RubyPathFrlgBoulderRocksMash.lua`](#rubypathfrlgboulderrockslua) | fresh new game | A seeded mash of every button through a smash and through a push. |
 | [`RubyPathFrlgBoulderRocksFollower.lua`](#rubypathfrlgboulderrockslua) | fresh new game | A field move the follower performs, and where EventScript_FollowerSwap leaves the player. |
 | [`FastWaterSurfRefusal.lua`](#fastwatersurfrefusallua) | fresh new game | Pressing A on the fast water at Four Island's beach: the current-too-fast refusal must print for every party, and ordinary deep water must still offer SURF. |
+| [`SurfWaterfallDiveMash.lua`](#surfwaterfalldivemashlua) | fresh new game | Surf on and off, a fainted Surf user, the Route 119 waterfall and a Route 124 dive, each driven through a seeded mash of every button. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -9309,3 +9310,24 @@ then did nothing at all: no sound, no message, no prompt. pokefirered, which the
 message come from, prints it with no party check at all, and the guard has been dropped to match.
 **Discrimination:** unfixed 48/50 (both lead-surfer cases print nothing), fixed 50/50, on
 `e2f34f707f155077c877334ff83b9121`. `PW_FASTWATER_ONLY=<text>` runs matching cases.
+
+### `SurfWaterfallDiveMash.lua`
+
+Stress pass 18, lane `fieldmoves2`. `WaterFieldMoves` plays Surf, Waterfall and Dive cleanly; this
+one plays them badly. Each case starts the move with a real A press at the real prompt and then
+hammers A, B, Start, Select, L, R and the D-pad across the whole transition: the Yes/No, the
+message, the mount or climb animation and the frames the avatar flags change on. Route 32's pier
+for the mount and the dismount, the same pier with the lead Lapras at 0 HP, Hoenn Route 119's falls
+for the climb, Route 124 for a dive and a surface.
+
+The mash owns B, so it is allowed to answer a prompt NO; the contract is about what it may not
+leave behind. Every case asserts no crash screen, control back, the avatar holding exactly one of
+on-foot, surfing and underwater, a field that still moves, and the party count and the lead's HP
+unchanged. The Surf cases add the stronger one: after the mash, a clean A press at the shore must
+still mount Surf, so a cancelled prompt cannot poison the tile. The fainted-lead case is clean
+rather than mashed, since the question there is whether a fainted Surf user carries the player at
+all; it does, and it is still fainted afterwards.
+
+Coverage; no defect found: **29/29** at seeds 20518, 1 and 90210 and **33/33** at 31337 (the seed
+decides how many prompts get far enough to assert on), on `e2f34f707f155077c877334ff83b9121`.
+`PW_SURF_SEED=<n>` reseeds, `PW_SURF_ONLY=<text>` runs matching cases.

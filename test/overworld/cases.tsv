@@ -578,3 +578,4 @@ RubyPathFrlgBoulderRocksPersist	lua/RubyPathFrlgBoulderRocksPersist.lua	fresh	0	
 RubyPathFrlgBoulderRocksMash	lua/RubyPathFrlgBoulderRocksMash.lua	fresh	0	required
 RubyPathFrlgBoulderRocksFollower	lua/RubyPathFrlgBoulderRocksFollower.lua	fresh	0	required
 FastWaterSurfRefusal	lua/FastWaterSurfRefusal.lua	fresh	0	required
+SurfWaterfallDiveMash	lua/SurfWaterfallDiveMash.lua	fresh	0	required

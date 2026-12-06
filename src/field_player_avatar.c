@@ -2046,19 +2046,34 @@ bool8 IsPlayerSurfingNorth(void)
         return FALSE;
 }
 
-bool8 IsPlayerFacingSurfableFishableWater(void)
+// The tile the player faces lies below the shore the player stands on.
+static bool32 IsPlayerFacingTileBelow(u32 *behavior)
 {
     struct ObjectEvent *playerObjEvent = &gObjectEvents[gPlayerAvatar.objectEventId];
     s16 x = playerObjEvent->currentCoords.x;
     s16 y = playerObjEvent->currentCoords.y;
 
     MoveCoords(playerObjEvent->facingDirection, &x, &y);
-    if (GetCollisionAtCoords(playerObjEvent, x, y, playerObjEvent->facingDirection) == COLLISION_ELEVATION_MISMATCH
-     && PlayerGetElevation() == ELEVATION_DEFAULT
-     && MetatileBehavior_IsSurfableFishableWater(MapGridGetMetatileBehaviorAt(x, y)))
-        return TRUE;
-    else
-        return FALSE;
+    *behavior = MapGridGetMetatileBehaviorAt(x, y);
+    return GetCollisionAtCoords(playerObjEvent, x, y, playerObjEvent->facingDirection) == COLLISION_ELEVATION_MISMATCH
+        && PlayerGetElevation() == ELEVATION_DEFAULT;
+}
+
+bool8 IsPlayerFacingSurfableFishableWater(void)
+{
+    u32 behavior;
+
+    return IsPlayerFacingTileBelow(&behavior) && MetatileBehavior_IsSurfableFishableWater(behavior);
+}
+
+// FireRed's rod casts into any water-terrain tile below the shore, so it also takes the current
+// that is too fast to Surf, which Seafoam Islands keeps in front of its stairs.
+bool8 IsPlayerFacingFishableWater(void)
+{
+    u32 behavior;
+
+    return IsPlayerFacingTileBelow(&behavior)
+        && (MetatileBehavior_IsSurfableFishableWater(behavior) || MetatileBehavior_IsFastWater(behavior));
 }
 
 void ClearPlayerAvatarInfo(void)

@@ -621,3 +621,7 @@ RouletteAndSlotsEdges	lua/RouletteAndSlotsEdges.lua	fresh	0	required
 EggGiftOfferEdges	lua/EggGiftOfferEdges.lua	fresh	0	required
 EggHatchStepEdges	lua/EggHatchStepEdges.lua	fresh	0	required
 DayCareAcrossRegions	lua/DayCareAcrossRegions.lua	fresh	0	required
+JohtoHeadbuttTreeStress	lua/JohtoHeadbuttTreeStress.lua	fresh	0	required
+FishingFastWaterSeafoam	lua/FishingFastWaterSeafoam.lua	fresh	0	required
+FishingRodEdgeStress	lua/FishingRodEdgeStress.lua	fresh	0	required
+RepelExpiryEdges	lua/RepelExpiryEdges.lua	fresh	0	required

@@ -125,8 +125,19 @@ def collect():
                     # like the move PROTECT followed by "or" reading as Protector.
                     kind = "case" if len(phrase.split()) > len(name.split()) else "spacing"
                     hits[kind][(name, phrase)].append((path, lineno))
-    # A spacing slip is only a slip when other text spells the same name the table's way.
-    moved = [k for k in hits["spacing"] if not spelled_right[k[0]]]
+    # A spacing slip used to count only when other text spelled the same name the table's way.
+    # That gate excused every name whose only mention is the wrong one, which is most of them:
+    # AURORATICKET, DEEPSEATOOTH, DEEPSEASCALE, BRIGHTPOWDER and RAGECANDYBAR are each the only
+    # text in the game that names their item, so the check passed on all five while the Bag beside
+    # them wrote Aurora Ticket and Deep Sea Tooth (stress pass 18, issue #1122).
+    #
+    # What the corroboration was standing in for is narrower: `phrases` cuts at a letter, so a
+    # period or a brace at either end of the name is not in the phrase at all and the text is
+    # innocent. The Celadon sign really does write GUARD SPEC. and the blender really does write
+    # {POKEBLOCK} CASE. Punctuation anywhere INSIDE the name is the text's own, so Vs. Seeker
+    # written VS SEEKER is a slip like the rest.
+    edge = re.compile(r"^[^A-Za-z0-9]+|[^A-Za-z0-9]+$")
+    moved = [k for k in hits["spacing"] if fold(edge.sub("", k[0])) == fold(k[1])]
     for k in moved:
         hits["case"][k] = hits["spacing"].pop(k)
     return hits, spelled_right

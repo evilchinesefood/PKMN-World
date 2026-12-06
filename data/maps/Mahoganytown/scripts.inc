@@ -291,7 +291,7 @@ MahoganyTown_Text_RageCandyBarMerchantTryOne:
 	.string "Hiya, kid!\p"
 	.string "I see you're new in MAHOGANY TOWN.\p"
 	.string "Since you're new, you should try a\n"
-	.string "yummy RAGECANDYBAR!\p"
+	.string "yummy RAGE CANDY BAR!\p"
 	.string "Right now, it can be yours for just\n"
 	.string "¥300! Want one?$"
 
@@ -305,7 +305,7 @@ MahoganyTown_Text_RageCandyBarMerchantRefused:
     .string "Oh, fine then…$"
 
 MahoganyTown_Text_RageCandyBarMerchantSoldOut:
-    .string "RAGECANDYBAR's sold out.\p"
+    .string "RAGE CANDY BAR's sold out.\p"
     .string "I'm packing up. Don't bother me,\n"
     .string "kiddo.$"
 
@@ -335,7 +335,7 @@ MahoganyTown_Text_Sign:
 
 MahoganyTown_Text_RagecandybarSign:
     .string "While visiting MAHOGANY TOWN, try\n"
-    .string "a RAGECANDYBAR!$"
+    .string "a RAGE CANDY BAR!$"
 
 MahoganyTown_Text_GymSign:
     .string "MAHOGANY TOWN POKéMON GYM\p"

@@ -9235,3 +9235,72 @@ task, so the cursor is moved and read back from `sMenu.cursorPos` instead of pre
 cancel the retire. Measured **48/48** as a Kanto champion on `91ACA469`, and **48/48** as a Hoenn
 champion; the bag opened on the Pyramid's own Hyper Potion and Ether instead of refusing. No defect
 found.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+### `VendorAndFerryTextNamesTheBagItem.lua`
+
+Stress pass 18, lane `regress17`: the sibling strings of pass 16's item-name fixes. #1112 to #1115
+corrected five phrases that named a Bag item the way the Bag never shows it, and left the same
+mistake in the strings beside them. The clearest one is ten lines down the same file: pass 16
+changed `VermilionCity_Text_OhMysticTicketTakeYouToNavelRock` from `MYSTICTICKET` to
+`MYSTIC TICKET` and left `VermilionCity_Text_OhAuroraTicketTakeYouToBirthIsland` saying
+`AURORATICKET`, so a player holding both Sevii tickets reads both spellings in one conversation.
+`ValidateItemNameText.py` passed on all of them because its spacing rule only failed a phrase when
+some other text already spelled the same name the table's way, and `AURORATICKET`, `DEEPSEATOOTH`,
+`DEEPSEASCALE` and `BRIGHTPOWDER` are each the only text in the game that names their item.
+
+Three scenes, all triggered with real input on the real script:
+
+- **Vermilion City's Seagallop pier.** Both tickets in the Bag, both ship flags set and the Rainbow
+  Pass scene var seeded, so `VermilionCity_EventScript_HasMysticAndAuroraTickets` prints both ticket
+  lines back to back. B declines the World Transit offer the sailor makes first.
+- **Battle Frontier Exchange Service Corner, the hold-item clerk.** The scrollable list's rows are
+  read out of `sScrollableMultichoice_ListMenuItem`, the live `struct ListMenuItem` array
+  `ShowScrollableMultichoice` allocated, so the oracle is the text the open menu is drawing and not
+  a copy of the table. Row 4 is then picked, and the confirm box it opens is built by the script's
+  own `bufferitemname`: the row said `BRIGHTPOWDER` and the next box said "Bright Powder".
+- **Slateport City Harbor.** With the Scanner in the Bag and the seventh badge set, CAPT. STERN's
+  trade offer names the two items he would swap it for.
+
+**Oracle:** not a hardcoded name. Every item's name is asked of the game with a real
+`bufferitemname`, the same `CopyItemName` the Bag draws from, and every message read out of
+`gStringVar4` and every menu row must spell the item that way and never the run-together way.
+**Discrimination:** unfixed 27/35, fixed 35/35.
+
+### `ControlsGuideTopBarPalette.lua`
+
+Stress pass 18, lane `regress17`: the third caller of `HofPCTopBar_AddWindow`. Pass 16 (#1116)
+changed that function from reading the region of the map underfoot to taking a flag from its
+caller, and `HofPcTopBarPalette.lua` plays two of the three callers, Emerald's Hall of Fame PC and
+FireRed's. The third is FireRed's controls guide at the start of a new game (`src/oak_speech.c`,
+`Task_NewGameScene` case 7), which asks for `hof_pc_topbar.pal` and then recolors four of its
+entries to blue because FRLG's guide bars are blue and that palette is Emerald's green.
+
+The bar tiles are `0xD00F`, `0xD002` and `0xD00E` of `graphics/oak_speech/bg_tiles.png`, which
+between them ink palette indices 12, 13, 14 and 15. Index 15 is `hof_pc_topbar`'s green and is one
+of the four the recolor fixes; 12, 13 and 14 are already blue in the palette file and the recolor
+never touches them, so a recolor that missed an index the tiles use would leave a green band across
+the top of every new game. The suite boots without pressing anything (a press pages the guide away),
+waits for `CB2_NewGameScene`, reads BG palette slot 13 out of palette RAM and takes the screenshot.
+**Oracle:** the four recolored entries hold their intended blue, 12, 13 and 14 hold
+`hof_pc_topbar`'s own values, and no index from 12 to 15 is left holding that palette's green.
+**Control:** `PW_TAMPER=1` writes the green into index 14 just before the read; the suite must FAIL.
+No defect found: measured **13/13** in 411 frames to the guide; the tamper control reports 11/13.

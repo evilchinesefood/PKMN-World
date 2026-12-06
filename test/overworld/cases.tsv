@@ -617,3 +617,4 @@ PyramidMiddleFloorRestAndLateLoss	lua/PyramidMiddleFloorRestAndLateLoss.lua	fres
 ChampionApprenticeAndScott	lua/ChampionApprenticeAndScott.lua	fresh	0	required
 CyclingRoadNoBikeWalker	lua/CyclingRoadNoBikeWalker.lua	fresh	0	required
 CyclingRoadSlopeBrake	lua/CyclingRoadSlopeBrake.lua	fresh	0	required
+BagRegisterSlotPrompt	lua/BagRegisterSlotPrompt.lua	fresh	0	required

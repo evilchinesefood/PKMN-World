@@ -10651,3 +10651,17 @@ open the menu mid-slope. Entering by Route 18's gate with the Bicycle, the suite
 holding Up, lets the slope pull, then holds B. **Oracle:** the bike stops within three tiles and stays
 put for 120 frames, Start opens the menu on that tile, and with B released the slope pulls again.
 **Discrimination:** unfixed 9/11 (y 143 -> 153 -> 159 under B, then nothing left to pull), fixed 11/11.
+
+### `BagRegisterSlotPrompt.lua`
+
+With a key item already on SELECT, REGISTER on another asks which wheel slot to use and waits for a
+D-pad direction. The prompt was printed while the Use/Register/Cancel menu was still drawn over the
+description window, so the menu hid most of it, and its three lines overflowed the two-line window, so
+"in that slot." never appeared. From a free hub with a Mach Bike, an Old Rod and a Good Rod (setup),
+every key is real input: the Mach Bike registers to slot Up with no prompt; REGISTER on the Old Rod
+opens the prompt and Right puts it in slot Right; REGISTER on the Good Rod opens it again and B
+registers nothing. **Oracle:** at each prompt no action-menu window is open (`gBagMenu->windowIds`
+for the four menu shapes, an offset the suite first checks against an open menu) and
+`gText_PressAnyDpadKey` has at most two lines; the slots match each choice and the list returns
+with no menu window. **Discrimination:** unfixed 20/24 (window 14 still open at both prompts, 3
+lines), fixed 24/24.

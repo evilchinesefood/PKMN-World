@@ -577,3 +577,4 @@ MatchCallSafariZonesRefuse	lua/MatchCallSafariZonesRefuse.lua	fresh	0	required
 BerryForestPouchGone	lua/BerryForestPouchGone.lua	fresh	0	required
 TownMapSafariFerryUnderwater	lua/TownMapSafariFerryUnderwater.lua	fresh	0	required
 MatchCallRacesBattlesAndDoors	lua/MatchCallRacesBattlesAndDoors.lua	fresh	0	required
+MatchCallOnIceAndBike	lua/MatchCallOnIceAndBike.lua	fresh	0	required

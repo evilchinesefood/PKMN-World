@@ -350,6 +350,7 @@ is clean; keep it that way.
 | [`BerryForestPouchGone.lua`](#berryforestpouchgonelua) | fresh new game | LOSTELLE's Berry Forest rescue played twice, with the Berries pocket full and with room: no box she prints may name the BERRY POUCH, a container the FRLG port dropped and no save can hold. |
 | [`TownMapSafariFerryUnderwater.lua`](#townmapsafariferryunderwaterlua) | fresh new game | The TOWN MAP screen opened afloat on the S.S. AQUA, in the Magnet Train station, underwater off Route 124, in the Battle Frontier and inside all three Safari Zones: the right region's map, the player's own section under the cursor, both ends of the cursor range, a mash, and the field and heap back. |
 | [`MatchCallRacesBattlesAndDoors.lua`](#matchcallracesbattlesanddoorslua) | fresh new game | A random Match Call raced against the two things that can take the same step: 300 steps of Route 110 tall grass with no Repel, every wild battle fled on the spot, and 200 steps on and off the Mossdeep Pokemon Center door. |
+| [`MatchCallOnIceAndBike.lua`](#matchcalloniceandbikelua) | fresh new game | A random Match Call on terrain the player does not fully steer: 220 sliding tiles of Ice Path B2F, where no call may ring because every ice tile in the game is on a cave floor, and 220 steps of Route 110 on the MACH BIKE, where they must. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -9428,3 +9429,43 @@ on correct behaviour.
 Measured **16/16** on ROM `1F755C970CB571CEA552F3EE2694831C`; no defect found. It fits the sweep's
 default frame budget. Knobs: `PW_MCRACE_SEED` (default 31771), `PW_MCRACE_GRASS_STEPS` (300),
 `PW_MCRACE_DOOR_STEPS` (200).
+
+### `MatchCallOnIceAndBike.lua`
+
+`TryStartMatchCall` sits outside the forced-movement guard in `TryStartStepCountScript`
+(`src/field_control_avatar.c` — the `if (!(gPlayerAvatar.flags & PLAYER_AVATAR_FLAG_FORCED_MOVE) &&
+!MetatileBehavior_IsForcedMovementTile(...))` block closes before it), so on paper a random trainer
+call can start on a tile the player neither chose nor can stop on. It can also start while the
+player is on a bike, a different avatar state machine. Neither had been played: every Match Call
+suite before this one paced a plain walkable row on foot.
+
+**Ice — no call can ring, and that is the finding.** Ice Path B2F (94,9), 220 slid tiles, the clock
+gate open throughout, zero rings. Every ice tile in this game is on a cave floor, and the Ice Path
+is `MAP_TYPE_UNDERGROUND`, which `Overworld_MapTypeAllowsTeleportAndFly` refuses — it passes only
+ROUTE, TOWN, OCEAN_ROUTE and CITY — so `MapAllowsMatchCall` turns the roll down on every one of
+those tiles. The forced-move path is dead for Match Call because the one terrain that uses it is
+dead for Match Call. The suite asserts both halves: the map really is a refused type, and nothing
+rang. A first draft asserted the opposite and failed on correct behaviour.
+
+**Bike — calls ring and the ride survives them.** Route 110's warp-free row on the MACH BIKE, used
+out of the Bag by real input (the item submenu's first entry is USE, so no Select registration is
+needed). 13 rings in 220 steps, every one answered, control back each time, and the avatar still
+carries `PLAYER_AVATAR_FLAG_MACH_BIKE` afterwards — a call that silently dismounted the player
+would be a visible change of state.
+
+Wild battles are held off in both segments (`VAR_REPEL_STEP_COUNT` topped up); the
+call-versus-battle race belongs to `MatchCallRacesBattlesAndDoors`.
+
+**Oracle:** `ExecuteMatchCall` live in `gTasks` for a ring, `gMapHeader.mapType` for the refusal,
+and `gPlayerAvatar.flags` for the mount. Mid-slide is read from
+`PLAYER_AVATAR_FLAG_FORCED_MOVE`, with a position drift under no input as the second reading.
+
+**Trap.** Do not warp into Ice Path B3F and pace freely: a slide ends on a ladder and the segment
+is over four tiles in. `pace` takes a rehome callback that warps back and keeps sliding.
+
+**Trap.** Pick the row direction once and keep it until a wall or an end turns it round. Choosing
+afresh every step rocks the bike between two tiles: an earlier run rang ten of its thirteen calls
+from the same tile.
+
+Measured **15/15** on ROM `1F755C970CB571CEA552F3EE2694831C`; no defect found. Knobs:
+`PW_MCIB_ICE_STEPS` (default 220), `PW_MCIB_BIKE_STEPS` (220).

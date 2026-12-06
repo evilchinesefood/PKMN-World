@@ -380,6 +380,7 @@ is clean; keep it that way.
 | [`FieldMoveBadgeMatrix.lua`](#fieldmovebadgematrixlua) | fresh new game | Every HM field move picked from the party menu in Hoenn, at the exact badge its own region's text names and one badge short, with the other two regions fully badged, and with ROCK CLIMB and DEFOG, which no badge can unlock. |
 | [`FieldMoveBadgeMatrixKanto.lua`](#fieldmovebadgematrixlua) | fresh new game | The same matrix in Kanto, against FireRed's badge order. |
 | [`FieldMoveBadgeMatrixJohto.lua`](#fieldmovebadgematrixlua) | fresh new game | The same matrix in Johto, against pokemonHnS's badge order. |
+| [`SafariLeaveWithoutGate.lua`](#safarileavewithoutgatelua) | fresh new game | A live Safari game left without the gate in all three zones: the Escape Rope, Dig, the Sky Charm, the HUB PASS and a poisoned walk refuse with true words, and Teleport, Fly and a soft reset then Continue end the game, give a normal wild battle outside and leave the counter offering entry again. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -10627,3 +10628,35 @@ a man who was standing right there. Worse than the one failure: the matching "he
 second visit" check then **passed for the same empty reason**, so a vacuous presence oracle was
 paired with a vacuous absence oracle. Both reads are taken from (1,6) after the walk now, and both
 log `objectList()` so an empty window is distinguishable from an empty tile.
+
+### `SafariLeaveWithoutGate.lua`
+
+A live Safari game left without the gate, in the Kanto, Johto and Hoenn zones. Each zone is entered
+through its real counter (pay 500, 30 balls), then every non-gate way out is tried by real input.
+Refused, with the player, the game, the balls and the item still there: the Escape Rope from the
+Bag, Dig from the party menu, the Sky Charm and the HUB PASS on SELECT, and twelve steps with a
+poisoned lead (this build has no overworld poison damage, `OW_POISON_DAMAGE` at `GEN_LATEST`, so a
+poison whiteout cannot happen). Allowed, as in pokeemerald, pokefirered and pokemonHnS, whose
+`SetUpFieldMove_Teleport` and `SetUpFieldMove_Fly` accept `MAP_TYPE_ROUTE` and whose Safari maps are
+routes: Teleport and Fly from the party menu, and a soft reset then Continue from a save made at the
+counter. Each of those must clear Safari mode, the Johto zone flag, `VAR_SAFARI_ZONE_STATE` and the
+Kanto exit scene, drop RETIRE from the Start menu, give a normal (not Safari) wild battle in grass
+outside, and leave the counter's next talk as the entry offer, not the exit prompt. The Continue
+case also checks the fee comes back with the save and no ball or step survives.
+
+Issue: the Sky Charm's refusal inside a Safari Zone said "won't respond without this region's BADGE
+that commands the skies" while that badge was held, in all three zones. `CanUseOverworldFlight`
+refuses a live Safari game, but `ItemUseOutOfBattle_SkyCharm` chose its message without that case,
+so it fell to the missing-badge line. The refusal now uses the region's advice line, the same one
+the Escape Rope shows there.
+
+Setup only builds the party (a Mew with Teleport, Fly, Dig and Splash), the bag, the badges, the
+visited towns, the last heal location and the wallet, and warps to the entrances and to outside
+grass. `--case-name SafariLeaveWithoutGateKanto` (or `Johto`, `Hoenn`) runs one zone; the default
+runs all three in about 89,000 frames. `PW_SLWG_ONLY=<text>` runs matching scenarios (`refused`,
+`teleport`, `fly`, `continue`).
+
+Traps: a Gen 8+ Teleport in a wild battle is a switch, not an escape (`B_TELEPORT_BEHAVIOR`), so a
+one-Pokemon party that mashes it never leaves the battle; the suite runs with RUN. The Kanto Fly
+map opens on the Safari Zone's own section over Fuchsia's cell, which is not a fly target until the
+cursor steps off and back.

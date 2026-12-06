@@ -10521,7 +10521,8 @@ only the first. Every row now also reads each line the lost battle prints and fa
 whiteout line ("You have no more Pokemon that can fight!", "You gave ... to the winner",
 "You were overwhelmed by your defeat!"), and the fainted-lead row asserts the battle sent out a
 live entrant (`SetBattlePartyIds` takes the first `IsValidForBattle` member). Kanto 48/48, Johto
-47/47, and the two wild rows 47/47, on md5 `23e7dceae5000e5e1a208c3fa53791fa`. **Discrimination:**
+47/47, and the two wild rows 47/47, on md5 `67c84a97908d0e2c7c3644ade20dbbf4` (built at
+`3386aca818`). **Discrimination:**
 with `BattleScript_LocalBattleLost`'s two facility jumps deleted (`jumpifbattletype
 BATTLE_TYPE_DOME` and `BATTLE_TYPE_FRONTIER`, md5 `9df53a02238e8ca36ccf6463fe4e8884`) both trainer
 rows fail on `123456 -> 117456` and "You were overwhelmed by your defeat!".
@@ -10681,7 +10682,7 @@ money (the wallet is set to 123,456 first, clear of the 6,000 fee), print no whi
 battle line is read), come back to the lobby with control, the party byte-identical, the follower
 walking, the frontier status cleared, no Battle Point, and the streak holding only what the run won,
 with the campaign, badges and HARD difficulty intact. Kanto 157/157 and Johto 157/157 on md5
-`23e7dceae5000e5e1a208c3fa53791fa`.
+`67c84a97908d0e2c7c3644ade20dbbf4` (built at `3386aca818`).
 
 - **The Dome counts titles, not battles.** The streak check in `frontier_facility.lua`'s lose branch
   expected the battles won; a Dome loss in round two read `streak=0 wins=1`, which is right:
@@ -10714,12 +10715,12 @@ writing moves and bench HP into the battle's own state, then played by real inpu
   opens no party menu.
 
 The U-turn and Baton Pass cases hold both sides at full HP (`c.hold`, read by `steerBattle` like
-`judge` but without making the run an Arena run) until the edge has played. 44 + 43 + 43 checks,
-all passing.
+`judge` but without making the run an Arena run) until the edge has played. 88/88 on md5
+`67c84a97908d0e2c7c3644ade20dbbf4`.
 
 **Discrimination**, one mutation ROM (md5 `9df53a02238e8ca36ccf6463fe4e8884`): the two facility
 jumps at the top of `BattleScript_LocalBattleLost` deleted, and `TrySwitchInPokemon`'s 0-HP refusal
-deleted. Kanto losses 143/157: every case fails on `123456 -> 117456` and "You were overwhelmed by
+deleted. Kanto and Johto losses 143/157 each: every case fails on `123456 -> 117456` and "You were overwhelmed by
 your defeat!", the Dome included. Switching edges 77/88: the U-turn case finds no refusal and never
 finishes its switch, and the other two fail on the fee. No game bug was found in these rows.
 

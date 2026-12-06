@@ -619,3 +619,6 @@ JohtoHeadbuttTreeStress	lua/JohtoHeadbuttTreeStress.lua	fresh	0	required
 FishingFastWaterSeafoam	lua/FishingFastWaterSeafoam.lua	fresh	0	required
 FishingRodEdgeStress	lua/FishingRodEdgeStress.lua	fresh	0	required
 RepelExpiryEdges	lua/RepelExpiryEdges.lua	fresh	0	required
+PartySurfWaterEdges	lua/PartySurfWaterEdges.lua	fresh	0	required
+PartySurfFastWaterShores	lua/PartySurfWaterEdges.lua	fresh	0	required
+PartySurfFastWaterShoresSevii	lua/PartySurfWaterEdges.lua	fresh	0	required

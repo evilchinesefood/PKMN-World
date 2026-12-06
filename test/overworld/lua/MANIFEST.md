@@ -309,6 +309,7 @@ is clean; keep it that way.
 | [`FishingChainStress.lua`](#fishingchainstresslua) | fresh new game | The fishing chain counter (a bite adds one, a nibble and a map load reset it), a bite with a full party and full boxes, soft resets at four points of a cast, and the rod used from the Bag at night and facing land. |
 | [`FishingFastWaterSeafoam.lua`](#fishingfastwaterseafoamlua) | fresh new game | Every rod casts from Seafoam Islands' stairs into the running current (#1141). Runs `FishingRodEdgeStress.lua`'s fast-water case. |
 | [`FishingRodEdgeStress.lua`](#fishingrodedgestresslua) | fresh new game | The rods refused facing a waterfall, a bite from a bridge and under one, an A/B mash through the bite prompt, casts with the follower out, and a refused ball with full storage in each region. |
+| [`PartySurfWaterEdges.lua`](#partysurfwateredgeslua) | fresh new game | SURF from the party menu, A at the water and an Old Rod cast at fast water, Cycling Road, a waterfall, bridges and ordinary water in all three regions, and on every shore tile beside fast water (rows `PartySurfWaterEdges`, `PartySurfFastWaterShores`, `PartySurfFastWaterShoresSevii`). |
 | [`BugContestTimeLastBall.lua`](#bugcontesttimelastballlua) | fresh new game | The contest's 8-minute limit running out during a battle: with the last ball thrown the contest ends once ("The contest is over!"), with a ball left "Time's up!" comes on the first step, never both. |
 | [`BugContestEndReasonText.lua`](#bugcontestendreasontextlua) | fresh new game | What the Bug-Catching Contest announces when it ends early: retiring through the attendant, and a fifth real catch filling the party, must not say "Time's up!" with minutes left on the 8-minute clock. |
 | [`HofPcMixedRegions.lua`](#hofpcmixedregionslua) | fresh new game | The Hall of Fame PC viewer at a Johto PC (the Emerald viewer's Johto branch) and the Viridian PC, paging three records inducted in Hoenn, Johto and Kanto (two, three and six members, one an Egg): member and record steps, both ends, A off the oldest and B mid-way back to the PC menu. |
@@ -7601,6 +7602,37 @@ fixed ROM and on master. Removing `CanFish`'s waterfall refusal fails it. About 
 ### `FishingFastWaterSeafoam.lua`
 
 `FishingRodEdgeStress.lua`'s fast-water case (#1141) as its own suite; see that entry.
+
+### `PartySurfWaterEdges.lua`
+
+Stress pass 19, lane `headbutt2`. #1141 gave the rods their own water check and left
+`IsPlayerFacingSurfableFishableWater` to SURF; this suite plays its callers, the party menu's SURF row
+and A at the water, with an Old Rod cast through SELECT on the same tile. The lead is a Lapras that
+knows only SURF, so the selection rows are SUMMARY then SURF. The party menu prints its refusals
+raw, so the suite names the line by the string the live text printer is walking
+(`sFirstTextPrinter`), with each string's length read from the ROM.
+
+**`PartySurfWaterEdges`** (default) plays one edge of each kind. Fast water: Seafoam B3F's two
+stairs and B4F's with the current running, and Four Island's beach, where the current carries the
+collision bit. The rod casts from the stairs and gets Oak's refusal on the beach, A says the current
+is too fast, and the party menu must refuse with "The current is much too fast!" as pokefirered's
+`DisplayCantUseSurfMessage` does (#1148). Cycling Road: Route 17 and 18 facing a wall, where FireRed
+answers "Let's enjoy cycling!". Ordinary water (Seafoam B3F with the current stopped, Route 119,
+New Bark) and on foot on Route 12's and Route 44's bridges: the rod casts, A asks the SURF question
+and the party menu starts SURF. Surfing at the foot of Route 119's falls: DAD's refusal, the
+waterfall line and "You're already SURFING.". On top of Route 120's elevation-15 bridge everything
+refuses, as in Emerald. Every probe checks the player stays put and control comes back.
+
+**`PartySurfFastWaterShores`** and **`PartySurfFastWaterShoresSevii`** find every walkable tile
+beside an `MB_FAST_WATER` cell from the live map grid and play each one: the rod casts where the
+current is open (Seafoam) and gets Oak's refusal where it carries the collision bit (the Sevii seas,
+as in FRLG), and the party menu refuses SURF with the current line. The first row plays Seafoam B3F
+and B4F, Four Island, Three Island Port and Six Island (60 tiles); the second Two Island, Seven
+Island, Sevault Canyon Entrance, Birth Island and Navel Rock.
+
+Four Island's first arrival plays the rival's scene, which walks a warped-in player onto the sea,
+so the suite sets `VAR_MAP_SCENE_FOUR_ISLAND`. Route 120's bridge is walked onto from (6,15); a warp
+straight onto it leaves the player free to walk onto the water. On the unfixed ROM the rows scored **65/71**, **11/16** and **11/16**: each refusal said "You can't SURF here.". With the fix they score **71/71**, **16/16** and **16/16**. The rows take about 35,000, 109,000 and 199,000 frames.
 
 ### `BugContestTimeLastBall.lua`
 

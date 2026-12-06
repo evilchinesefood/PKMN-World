@@ -9326,7 +9326,8 @@ Measured 109/111 on `F5C5DE45` before the fix, with the two siblings that state 
 order makes Tuscany 2` and `Arthur: ... says fifth (5), the family's order makes Arthur 4`) and the
 other four green, each logging "claims no rank". Every other check -- the day before, the day
 after, the gift on their own day, no second gift, control back, no crash -- is green throughout, so
-the two reds are the ranks and nothing else.
+the two reds are the ranks and nothing else. 111/111 on `B6107741` after the fix, where the same
+two pages read "the second of seven children" and "the fourth son out of seven".
 
 ### `DailyGiverClockNeighbours.lua`
 

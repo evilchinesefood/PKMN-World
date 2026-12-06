@@ -683,7 +683,10 @@ void BattleSetup_StartScriptedWildBattle(void)
     if (RefuseScriptedWildBattleIfPartyless())
         return;
     LockPlayerFieldControls();
-    gMain.savedCallback = CB2_EndScriptedWildBattle;
+    // DexNav's battle reaches the contest through dowildbattle: it ends by the contest's rules, as
+    // BattleSetup_StartWildBattle's grass battles do (a loss forfeits, the last ball or a full
+    // party ends the contest).
+    gMain.savedCallback = GetBugContestFlag() ? CB2_EndBugContestBattle : CB2_EndScriptedWildBattle;
     gBattleTypeFlags = 0;
     CreateBattleStartTask(GetWildBattleTransition(), 0);
     IncrementGameStat(GAME_STAT_TOTAL_BATTLES);

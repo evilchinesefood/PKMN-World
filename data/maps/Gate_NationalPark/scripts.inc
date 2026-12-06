@@ -272,13 +272,14 @@ Route35NationalParkGate_Text_FirstMonCantBattle:
 	.string "Please switch it with the POKéMON\n"
 	.string "you want to use, then come see me.$"
 
+@ The Pokemon kept from the contest always goes to the PC (TransferBugContestMon), so only box
+@ space matters here: room in the party would not help.
 Route35NationalParkGate_Text_MakeRoom:
-	.string "Uh-oh… Both your party and your\n"
-	.string "PC BOX are full.\p"
+	.string "Uh-oh… Your PC BOXES are full.\p"
 	.string "You have no room to put the bug\n"
 	.string "POKéMON you catch.\p"
-	.string "Please make room in your party or\n"
-	.string "your PC BOX, then come see me.$"
+	.string "Please make room in a PC BOX,\n"
+	.string "then come see me.$"
 
 Route35NationalParkGate_Text_ContestIsOver:
 	.string "Today's Contest is over. We hope you\n"

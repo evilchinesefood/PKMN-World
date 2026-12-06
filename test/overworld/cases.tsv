@@ -678,3 +678,5 @@ RideArrivalSavesPowerCut	lua/RideArrivalSavesPowerCut.lua	fresh	0	required
 SafariLeaveWithoutGate	lua/SafariLeaveWithoutGate.lua	fresh	0	required
 SafariSessionEdges	lua/SafariSessionEdges.lua	fresh	0	required
 SecretPotionName	lua/SecretPotionName.lua	fresh	0	required
+BugContestDexNavBattle	lua/BugContestDexNavBattle.lua	fresh	0	required
+BugContestBoxesFullText	lua/BugContestBoxesFullText.lua	fresh	0	required

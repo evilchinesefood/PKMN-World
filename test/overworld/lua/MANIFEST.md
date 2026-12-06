@@ -380,6 +380,7 @@ is clean; keep it that way.
 | [`FieldMoveBadgeMatrix.lua`](#fieldmovebadgematrixlua) | fresh new game | Every HM field move picked from the party menu in Hoenn, at the exact badge its own region's text names and one badge short, with the other two regions fully badged, and with ROCK CLIMB and DEFOG, which no badge can unlock. |
 | [`FieldMoveBadgeMatrixKanto.lua`](#fieldmovebadgematrixlua) | fresh new game | The same matrix in Kanto, against FireRed's badge order. |
 | [`FieldMoveBadgeMatrixJohto.lua`](#fieldmovebadgematrixlua) | fresh new game | The same matrix in Johto, against pokemonHnS's badge order. |
+| [`RematchOffersRegionTravel.lua`](#rematchoffersregiontravellua) | fresh new game | A Hoenn Match Call rematch request and a champion leader request carried through real hub crossings to Kanto and Johto, a VS Seeker use and battles there, a Johto save and Continue: both requests survive untouched and are fought on return, and the Kanto offers clear on the first map load. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -10627,3 +10628,34 @@ a man who was standing right there. Worse than the one failure: the matching "he
 second visit" check then **passed for the same empty reason**, so a vacuous presence oracle was
 paired with a vacuous absence oracle. Both reads are taken from (1,6) after the walk now, and both
 log `objectList()` so an empty window is distinguishable from an empty tile.
+
+### `RematchOffersRegionTravel.lua`
+
+Stress pass 19, lane `rematch`. Every crossing is real: the Hub Pass from the Select key and the
+hub attendants' remembered-team, arrival and confirm menus. Setup gives five Hoenn badges, the
+Hoenn championship, three Kanto badges and the first Johto badge, Calvin beaten and registered,
+Roxanne beaten, the Route 3 trainers beaten, and the VS Seeker and Hub Pass (an injected
+`giveitem`). Petalburg walks the shared step byte (`trainerRematchStepCounter`'s low byte) to 255
+and crossings into Route 102 roll until Calvin asks; Roxanne's champion request is posted as
+`UpdateGymLeaderRematch` leaves it. Then the hub (steps), Kanto by the attendant (Vermilion steps),
+Route 3: Kanto steps charge the seeker, a mashed use (`PW_SEED`, default 1919) makes Ben, Colton
+and Janice offer, Ben's rematch is fought, and 60 more steps leave a part charge with two offers
+pending. Then the hub, Johto by the attendant, 30 steps on Route 30, a first battle with Youngster
+Mikey, a Start-menu save, a soft reset and Continue. Then Hoenn by the attendant: Petalburg walks the
+byte full again, Route 102 is entered (where Calvin is still asking), Calvin fields `CALVIN_2` and
+Roxanne `ROXANNE_1`. Last, Kanto again and one more seeker use.
+
+**Oracle:** after every leg, Calvin's and Roxanne's requests are exactly as posted and no other
+Hoenn entry (`trainerRematches[0..77]`) moves; the Kanto offers and the charging window are gone
+after the first map load out of Kanto (FireRed's `MapResetTrainerRematches`) and come back on no
+later map, Continue included; Ben, Mikey, Calvin and Roxanne field the right parties and pay; the
+shared byte survives the save; control returns and no crash screen shows.
+
+**Open, #1146 (needs the owner's decision):** the seeker leaves Kanto with 62 steps of charge and
+comes back with 7, because Hoenn's roll on Route 102 clears the byte the two counters share; the
+last seeker use says "The battery isn't charged". The suite logs the charge and asserts it only with
+`PW_SEEKER_CHARGE_KEPT=1` (52/53 on master). **Discrimination:** with `ClearAllTrainerRematchStates`
+clearing the whole array again (the old Match Call breakage) 3/4, Calvin's roll wiped on the same
+map load; with `MapResetTrainerRematches` skipped outside Kanto 49/52, Colton's and Janice's offers
+and the charging flag carried to the hub, Route 30 and through the Johto save. Master 52/52 in
+46,649 frames.

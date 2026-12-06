@@ -11477,3 +11477,65 @@ deleted. Kanto and Johto losses 143/157 each: every case fails on `123456 -> 117
 your defeat!", the Dome included. Switching edges 77/88: the U-turn case finds no refusal and never
 finishes its switch, and the other two fail on the fee. No game bug was found in these rows.
 
+### `TrickHouseHubPassEndRoom.lua`
+
+Stress pass 19, lane `trickhouse` (#1154). The Trick House's end room has one exit in vanilla, the
+corridor, and the corridor's ON_TRANSITION is what tells the entrance the challenge is over. The HUB
+PASS warps out of the end room too. **mid** (control): the HUB PASS from puzzle 1 with its door
+open keeps the challenge on (entrance state 1) and the scroll leads back into puzzle 1 and on to the
+end room. **end:** the Rare Candy, then the HUB PASS instead of the corridor, holding Hoenn's badges 1
+and 2 only; back in through the front door the Trick Master must wait by the scroll (state 3) and the
+scroll must not open puzzle 2. **final:** puzzle 8 for the Hoenn champion (scroll, password door,
+stairs), the RED TENT, then the HUB PASS; back in, the entrance must be at state 4, the scroll must
+carry his farewell note and the player must stay visible and off the scroll's tile. Every scroll,
+door, talk, reward and HUB PASS is real input; the return from the hub to Route 110 is a warp script.
+Master `6d0560b0c8` measured **37/44 FAIL**: state 1 after the HUB PASS, puzzle 2 opened without the
+third badge, and after puzzle 8 the scroll's "big hole" left the player invisible on (5,1).
+### `TrickHouseCampaignGates.lua`
+
+Stress pass 19, lane `trickhouse`. The Trick House's badge gates for a Kanto, a Johto and a Hoenn
+campaign player, in that order in one boot. Each crosses into its campaign
+region through the hub attendant with real input; Kanto and Johto take that region's eight badges, its
+championship and `FLAG_SYS_GAME_CLEAR`, then cross into Hoenn holding no Hoenn badge, while the Hoenn
+player holds badges 1 to 3. From Route 110 the player finds the Trick Master under a seeded mash of
+every button, opens the scroll door, puzzle 1's scroll and password door under an A/B mash, claims the
+Rare Candy and walks out through the corridor. Next visit: another region's eight badges must not open
+puzzle 2 (state 3, "devising new tricky challenges"), Hoenn's third badge must (state 0, hiding); with
+seven puzzles done and all eight Hoenn badges, another region's Hall of Fame must keep him devising and
+the Hoenn title must send him into hiding. `TrickHouseOddPaths` scenario 7 covers the gates with flags
+set in Hoenn; this suite reaches them as a real campaign player. **★ Each case clears every region's
+badges, titles and `FLAG_SYS_GAME_CLEAR` and drops the carried Rare Candy first:** once a Hoenn badge
+is set, Hoenn's opening counts as complete and the attendant shows the regional travel menus instead
+of the first-visit YES/NO, and `F.itemCount` counts bag slots, so a second Rare Candy stacks unseen.
+Coverage, no defect found: **109/109** (29,163 frames); a scratch build without the puzzle 2 and
+puzzle 8 gates failed 85/103.
+### `TrickHousePuzzle2SaveExits.lua`
+
+Stress pass 19, lane `trickhouse`. Trick House puzzle 2 mid-challenge. The player walks onto switch 1:
+its pressed metatile and the closed shutter over pit 1 must appear and the other three stay up. Dig and
+Teleport from the party menu, an Escape Rope from the Bag and the SKY CHARM on SELECT are each refused
+with the room, tile, party, rope and switch unchanged. A save three tiles below the switch, a soft reset
+and Continue must restore the pressed switch and its shutter (ON_RESUME from the saved `VAR_TEMP_1`),
+and the player walks across the closed pit. Out through the start door and back in, every switch is up.
+Then the Timer Ball with the Balls pocket full: the Trick Master keeps it (prize pickup 1), refuses
+again while the pocket is full and hands it over once there is room. **★ No warp may land inside puzzle
+2 between the switch and the walk across:** a warp reloads the room and its ON_TRANSITION releases every
+switch. Coverage, no defect found: **48/48**; a scratch build with an empty ON_RESUME failed 46/48
+(switch 1 up after Continue, pit open).
+### `SecretBaseCampaigns.lua`
+
+Stress pass 19, lane `trickhouse`. Secret bases for a Kanto and a Johto campaign player, which no
+suite had: every other base suite writes Hoenn as the region. Each case crosses into its region
+through the hub attendant, takes that region's eight badges, its title and `FLAG_SYS_GAME_CLEAR`, and
+crosses into Hoenn (campaign region Hoenn, Hoenn's opening unplayed; the crossing banks the team, so a
+Machop with SECRET POWER is given there). **kanto:** the Route 118 red cave by SECRET POWER from the
+party menu. **johto:** the Route 114 brown cave by the indent's own prompt under a seeded A/B mash; B
+at "make your SECRET BASE here?" puts the player back outside facing away, so the mash turns back and
+goes again (measured: two NOs, then YES). Each reads the PC's three rows, places a SMALL DESK, saves
+off the PC, soft resets and continues on the saved tile with the desk drawn, the campaign region and
+the region's badges and title kept; then out by the exit to below the entrance, back in under the
+mash with the desk still there, and PACK UP back to the route with the entrance closed and the desk
+in the PC. **★ Johto's flags live in SaveBlock3** (`region.johtoFlags`, ids from 0x6000), not in
+SaveBlock1's bank. Coverage, no defect found: **76/76** (18,613 frames); a scratch build that skipped
+`InitSecretBaseAppearance`'s decoration redraw failed 74/76 (Continue restores the saved map view, so
+only re-entry shows it).

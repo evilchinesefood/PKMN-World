@@ -106,6 +106,7 @@ is clean; keep it that way.
 | [`WeekdaySiblingDayGuess.lua`](#weekdaysiblingdayguesslua) | fresh new game | The Johto weekday siblings ask which day is theirs: Tuscany on Route 29 and Monica on Route 40, a wrong day first and then their own. |
 | [`WeekdaySiblingFamilyOrder.lua`](#weekdaysiblingfamilyorderlua) | fresh new game | The other six weekday siblings, each given the day before theirs, the day after theirs and then their own day, then talked to again the same day, where the family states its own birth order. |
 | [`DailyGiverClockNeighbours.lua`](#dailygiverclockneighbourslua) | fresh new game | The clock consumers next to #1127: six Hoenn daily givers and the Mossdeep launch tally across a real midnight rollover, a clock behind the wall-clock date, a year forward and a day back. |
+| [`BerryTreeClockJumps.lua`](#berrytreeclockjumpslua) | fresh new game | Berry trees in all three regions across a day forward, a year forward and a day back, read through the tree's own script. |
 | [`JohtoNightLights.lua`](#johtonightlightslua) | fresh new game | Johto street lamps, the Olivine beacon and Whirl Islands glow lichen draw their own lights, not Poke Mart signs. |
 | [`OlivineHarborBoard.lua`](#olivineharborboardlua) | fresh new game | The OLIVINE board's BATTLE FRONTIER row now demands the S.S. TICKET. |
 | [`OlivineSeaBorder.lua`](#olivineseaborderlua) | fresh new game | Olivine's south-west and south-east sea corners, which no connection covers, draw sea rather than the old forest border, including after swimming in from Route 40. |
@@ -9372,3 +9373,38 @@ Measured 134/134 on `F5C5DE45`. Nothing here is broken: #1127's neighbours hold 
 clock behind the wall-clock date, where `gLocalTime.days` reads -1, no giver rolls the day over,
 the launch counter answers with a tally the four wall windows can hold, and the field stays
 walkable. The suite is a regression net around the fix that landed on the lane it branches from.
+
+### `BerryTreeClockJumps.lua`
+
+`UpdatePerMinute` (`src/clock.c`) is the half of `DoTimeBasedEvents` that `DailyGiverClockNeighbours.lua`
+does not reach: it diffs `SaveBlock2.lastBerryTreeUpdate` against `gLocalTime`, turns the difference
+into minutes and hands that to `BerryTreeTimeUpdate` (`src/berry.c`), which walks every planted tree
+one simulated minute at a time. Two things in there deserve real input. The growth loop is
+`while (time != 0)` over `minutesUntilNextStage`, so a long jump would be hundreds of thousands of
+iterations inside one map load if the guard above it did not fire first -- that guard is
+`minutes >= GetStageDurationByBerryType(berry) * 71`, which blanks the tree instead. And the whole
+update is skipped when `minutes < 0`, which is the clock wound back; the trees must then be exactly
+as they were, or the next forward step would double-count.
+
+Three trees, one per region, each a real object on a real map: Route 104's tree 8, Route 29's tree 90
+and Route 24's tree 111. They are planted through the game's own `setberrytree` and read back through
+the tree's own `BerryTreeScript`, whose first act is `ObjectEventInteractionGetBerryTreeData`, leaving
+the stage the game sees in `VAR_0x8004`; the save's bytes are only a cross-check of that reading, and
+every reading is taken after walking up to the tree and pressing A.
+
+Two setup details the suite asserts rather than assumes. `setberrytree` is
+`PlantBerryTree(..., allowGrowth = FALSE)`, which sets `stopGrowth` -- right for the new-game seeding
+it exists for, wrong here, so the suite clears that one bit, which is the only thing that differs
+from the player's own planting path. And a fresh save's `lastBerryTreeUpdate` is still at the epoch
+while the console clock reads 8767 days, so the first map load hands `BerryTreeTimeUpdate` twelve
+million minutes and blanks every tree in the game; that backlog is burnt off before anything is
+planted, so each phase measures only the jump it made.
+
+The expected stages are berry-specific, which is what makes the day phase sensitive to the duration
+table at all. A Cheri's `growthDuration` is 12 hours, so 180 minutes a stage: over a day it reaches
+BERRIES in 720 minutes, spends the next 720 ripe, then drops the crop and restarts at SPROUTED with
+`regrowthCount` 1. A Lum's is 48 hours, so 720 minutes a stage: two stages, TALLER, never fruited. A
+year blanks all three, with control back and the field walkable. A day back leaves all three at
+PLANTED with their berry intact.
+
+Measured **68/68** on `B6107741`. No bug: every one of these matches upstream pokeemerald.

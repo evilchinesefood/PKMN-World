@@ -576,3 +576,4 @@ UnionCaveLaprasWeekdayClock	lua/UnionCaveLaprasWeekdayClock.lua	fresh	0	required
 WeekdaySiblingDayGuess	lua/WeekdaySiblingDayGuess.lua	fresh	0	required
 WeekdaySiblingFamilyOrder	lua/WeekdaySiblingFamilyOrder.lua	fresh	0	required
 DailyGiverClockNeighbours	lua/DailyGiverClockNeighbours.lua	fresh	0	required
+BerryTreeClockJumps	lua/BerryTreeClockJumps.lua	fresh	0	required

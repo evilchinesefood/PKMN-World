@@ -382,6 +382,7 @@ is clean; keep it that way.
 | [`FieldMoveBadgeMatrixJohto.lua`](#fieldmovebadgematrixlua) | fresh new game | The same matrix in Johto, against pokemonHnS's badge order. |
 | [`CoinDeskBuyEdges.lua`](#coindeskbuyedgeslua) | fresh new game | The Celadon and Mauville coin desks with no COIN CASE and with one found in Johto: money 0, one short of each row, exact prices, 9,950 coins held (49 fit, for 980) and a full case, B and EXIT, and seeded mashes across many talks, each with the money, the coins and the clerk's exact last line. |
 | [`PrizeCounterEdges.lua`](#prizecounteredgeslua) | fresh new game | Mauville's doll and TM counters, Celadon's item counter with 999 held and Goldenrod's Pokemon counter with full storage, plus every row of the Mauville and Goldenrod lists quoting the coins its purchase takes. |
+| [`RouletteAndSlotsEdges.lua`](#rouletteandslotsedgeslua) | fresh new game | The Mauville and Goldenrod roulette tables at 0 to 3 coins, near and at 9,999, declined, and soft reset mid-spin, plus Mauville's slot machine at 0, 1, 2, 9,998 and 9,999 coins and through a mash and Celadon's at 0, 1 and 9,999, each banking the count the game showed. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -10676,3 +10677,30 @@ runs matching cases. About 13,000 frames.
 **Measured:** master **61/66** (each Goldenrod row quotes no price; ROM `a60810c0`); fixed **66/66**.
 The Goldenrod confirmation plays SE_SHOP and redraws the coins box before `givemon` even when the
 boxes are full and nothing is taken; pokemonHnS orders it the same way, so that is left alone.
+
+### `RouletteAndSlotsEdges.lua`
+
+Stress pass 19, lane `coins`. The roulette tables, which no suite had played, and the slot machines
+at their coin edges, all with real input after a coordinate warp and a seeded balance. Mauville's
+table 1 (minimum 1) and table 2 (minimum 3) and Goldenrod's table: 0 and 2 coins refused in the
+table's own words with the coins kept, B at the minimum-wager question, 1 and 3 coins played to the
+end, 9,990 for twelve balls, 9,999 (the first ball costs one coin and a win stops at 9,999), and one
+ball per visit from 9,998 at table 2 until a win, which must stop at 9,999 rather than reach 10,004.
+The bet grid is driven by a seeded mash (`PW_TABLES_SEED`, default 29). The coins live in the
+roulette task (`data[13]`) until the game ends, so the count is read at every "Keep playing?" and
+must stay within 0 to 9,999, and the saved coins after the fade must equal the count shown where B
+quit, or fall below the minimum when the coins ran out. A save beside table 1, a talk, a bet and a
+soft reset while the ball spins must Continue at the table with the saved 500. Slots: Mauville's
+machine 0 at 0, 1, 2 (a max bet refused), 9,998 and 9,999 coins and through a mash of A, B, Start,
+Down and R, and Celadon's machine 5 at 0, 1 and 9,999 after its "Want to play?". Every case must
+hand back a walkable field with no crash screen. `PW_TABLES_ONLY=<text>` runs matching cases. About
+42,000 frames.
+
+The refusal and the NO leave the script context waiting with the field unlocked, because
+`special PlayRoulette` carries an implicit `waitstate` and those paths never resume it. The
+expansion does the same (`data/specials.inc:181`, `src/roulette.c:3400-3419`) and the player is not
+held, so those cases check the field lock and a walk instead of the script context.
+
+**Measured:** 86/86 at seed 29; no defect found. With `Task_GivePayout` stopping at `MAX_COINS + 50` instead of
+`MAX_COINS` it scores **82/86**: table 2's counts reach 10,004 and 10,031 and Goldenrod banks
+10,017.

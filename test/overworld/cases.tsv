@@ -617,3 +617,4 @@ PyramidMiddleFloorRestAndLateLoss	lua/PyramidMiddleFloorRestAndLateLoss.lua	fres
 ChampionApprenticeAndScott	lua/ChampionApprenticeAndScott.lua	fresh	0	required
 CoinDeskBuyEdges	lua/CoinDeskBuyEdges.lua	fresh	0	required
 PrizeCounterEdges	lua/PrizeCounterEdges.lua	fresh	0	required
+RouletteAndSlotsEdges	lua/RouletteAndSlotsEdges.lua	fresh	0	required

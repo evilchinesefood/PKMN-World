@@ -108,6 +108,17 @@ void ConvertRtcToDateTime(struct DateTime *result, struct SiiRtcInfo *rtc)
 void ConvertTimeToDateTime(struct DateTime *result, struct Time *timeSinceEpoch)
 {
     result = memcpy(result, &gGen3Epoch, sizeof(struct DateTime));
+    // struct Time is a SIGNED offset from the date the wall clock was set on (gLocalTime =
+    // console RTC - SaveBlock2.localTimeOffset), so it goes negative whenever the console clock
+    // stands behind that date: a clock moved back, or a dead RTC battery, which makes
+    // RtcGetInfo() hand back the 2000-01-01 sRtcDummy. The epoch is the earliest date a
+    // struct DateTime can hold and the DateTime_Add* helpers take u32, so without this a single
+    // day behind arrives as 4294967295 and DateTime_AddDays walks its month loop ~141 million
+    // times. Union Cave B2F asks for the weekday in its ON_TRANSITION, so the player walked
+    // downstairs and the screen stayed black for minutes.
+    if (timeSinceEpoch->days < 0 || timeSinceEpoch->hours < 0
+     || timeSinceEpoch->minutes < 0 || timeSinceEpoch->seconds < 0)
+        return;
     DateTime_AddSeconds(result, timeSinceEpoch->seconds);
     DateTime_AddMinutes(result, timeSinceEpoch->minutes);
     DateTime_AddHours(result, timeSinceEpoch->hours);

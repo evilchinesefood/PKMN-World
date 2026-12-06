@@ -588,3 +588,5 @@ IngameTradeRegionsStress	lua/IngameTradeRegionsStress.lua	fresh	0	required
 GoldenrodPrizeMonNicknameKeyboard	lua/GoldenrodPrizeMonNicknameKeyboard.lua	fresh	0	required
 SaveWindowHubLocation	lua/SaveWindowHubLocation.lua	fresh	0	required
 ContinueSealedSceneEscape	lua/ContinueSealedSceneEscape.lua	fresh	0	required
+UnionCaveLaprasWeekdayClock	lua/UnionCaveLaprasWeekdayClock.lua	fresh	0	required
+WeekdaySiblingDayGuess	lua/WeekdaySiblingDayGuess.lua	fresh	0	required

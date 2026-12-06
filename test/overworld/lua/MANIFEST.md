@@ -380,6 +380,7 @@ is clean; keep it that way.
 | [`FieldMoveBadgeMatrix.lua`](#fieldmovebadgematrixlua) | fresh new game | Every HM field move picked from the party menu in Hoenn, at the exact badge its own region's text names and one badge short, with the other two regions fully badged, and with ROCK CLIMB and DEFOG, which no badge can unlock. |
 | [`FieldMoveBadgeMatrixKanto.lua`](#fieldmovebadgematrixlua) | fresh new game | The same matrix in Kanto, against FireRed's badge order. |
 | [`FieldMoveBadgeMatrixJohto.lua`](#fieldmovebadgematrixlua) | fresh new game | The same matrix in Johto, against pokemonHnS's badge order. |
+| [`EggGiftOfferEdges.lua`](#egggiftofferedgeslua) | fresh new game | The four Egg gifts (Lavaridge, Elm's aide, the Odd Egg, the Water Labyrinth) with six in the party and under a mash, refused and asked again, asked twice, with an empty party, on another region's campaign, across a save and soft reset, and (the aide) with the Items pocket full. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -10627,3 +10628,25 @@ a man who was standing right there. Worse than the one failure: the matching "he
 second visit" check then **passed for the same empty reason**, so a vacuous presence oracle was
 paired with a vacuous absence oracle. Both reads are taken from (1,6) after the walk now, and both
 log `objectList()` so an empty window is distinguishable from an empty tile.
+
+### `EggGiftOfferEdges.lua`
+
+The four Egg gifts through each giver's own script: the Lavaridge Wynaut Egg, Elm's aide's Togepi Egg in
+the Violet City Pokemon Center, the Route 34 Day Care son's Odd Egg and the Five Island Water Labyrinth
+gentleman's Togepi Egg. `CapacityArrivals` plays three of them with every box full and `JohtoTradeOddEgg`
+plays the Odd Egg answers; this suite plays what they do not. Each giver is talked to with six in the party
+(A to every line at Mid text, then a seeded mash at Instant), refused and asked again (NO at Lavaridge;
+NO, NO and YES to the aide, who asks again after every NO; a lead one point short of full friendship at the
+Water Labyrinth; B and "Quit editing?" out of the Odd Egg question), taken, and asked a second time. Then
+with an empty party (the state a hub crossing leaves when it boxes another campaign's team), with five on a
+save whose campaign is another region's, across a save and soft reset (an Egg taken after the save and reset
+away must take its flag with it; one taken and saved must come back with it), and under a seeded mash with
+five. The aide also gives his Egg while the Items pocket is full: the EXP. SHARE waits, he stays, and the next
+talk gives the EXP. SHARE and no second Egg. The Odd Egg is refused once more with every PC box full. Every
+scenario asserts the giver's line, the flag, that exactly the expected party slot changed and no box slot,
+that the Egg is an Egg of the right species with the player as its trainer, no crash screen, control back
+and a walkable field. Setup is debug-side only (party from `createmon`, the giver's flags, the region and a
+coordinate warp); facing the giver every press is real input. **258/258** on master `6d0560b0c8` (ROM
+A60810C0). **Discrimination:** a build without `setflag FLAG_RECEIVED_LAVARIDGE_EGG` scores 52/60 on
+`PW_EGG_ONLY=wynaut` (the flag checks, the second talk's line and the mash's Egg-and-flag agreement fail).
+`PW_EGG_ONLY=<text>` runs matching givers, `PW_EGG_SEED=<n>` reseeds the mashes.

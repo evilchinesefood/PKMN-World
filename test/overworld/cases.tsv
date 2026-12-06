@@ -579,3 +579,6 @@ PyramidSevenFloorClimb	lua/PyramidSevenFloorClimb.lua	fresh	0	manual
 PyramidQuitWithoutSavingPenalty	lua/PyramidQuitWithoutSavingPenalty.lua	fresh	0	required
 PikeChampionLoss	lua/PikeChampionLoss.lua	fresh	0	required
 PikeChampionQueen	lua/PikeChampionQueen.lua	fresh	0	required
+SafariJohtoLastBallPrompt	lua/SafariJohtoLastBallPrompt.lua	fresh	0	required
+SafariEntryFeeAndRefusals	lua/SafariEntryFeeAndRefusals.lua	fresh	0	required
+SafariKantoBaitHoldsMon	lua/SafariKantoBaitHoldsMon.lua	fresh	0	required

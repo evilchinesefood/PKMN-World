@@ -663,3 +663,15 @@ TrickHouseHubPassEndRoom	lua/TrickHouseHubPassEndRoom.lua	fresh	0	required
 TrickHouseCampaignGates	lua/TrickHouseCampaignGates.lua	fresh	0	required
 TrickHousePuzzle2SaveExits	lua/TrickHousePuzzle2SaveExits.lua	fresh	0	required
 SecretBaseCampaigns	lua/SecretBaseCampaigns.lua	fresh	0	required
+HubRecallResumeSaves	lua/HubRecallResumeSaves.lua	fresh	0	required
+HubRecallResumeSavesJohto	lua/HubRecallResumeSavesJohto.lua	fresh	0	required
+HubRecallResumeSavesHoenn	lua/HubRecallResumeSavesHoenn.lua	fresh	0	required
+ContestStageResets	lua/ContestStageResets.lua	fresh	0	required
+ContestStageResetsBeauty	lua/ContestStageResetsBeauty.lua	fresh	0	required
+ContestStageResetsCute	lua/ContestStageResetsCute.lua	fresh	0	required
+ContestStageResetsSmart	lua/ContestStageResetsSmart.lua	fresh	0	required
+ContestStageResetsTough	lua/ContestStageResetsTough.lua	fresh	0	required
+ContestStageResetsHeld	lua/ContestStageResetsHeld.lua	fresh	0	required
+ContestStageResetsEggs	lua/ContestStageResetsEggs.lua	fresh	0	required
+TentContestMidSavesMore	lua/TentContestMidSavesMore.lua	fresh	0	required
+RideArrivalSavesPowerCut	lua/RideArrivalSavesPowerCut.lua	fresh	0	required

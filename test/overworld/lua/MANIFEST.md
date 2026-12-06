@@ -11397,6 +11397,14 @@ three `rest` cases come back with the three challenge Pokemon instead of the fou
 (Slateport's with the rentals and the wrong follower). `--env PW_TCM_ONLY=<text>` runs matching
 cases.
 
+**`TentContestMidSavesMore.lua`** (stress pass 19, lane `midsaves2`) sets `PW_TCM_MORE` and runs the
+Tent cases this row leaves out: Slateport's `prompt`, `corridor` and `desk` and Fallarbor's
+`corridor` and `desk`. Slateport's prompt comes after the rental screen and the first battle with
+the three rentals out; its corridor reset comes before the rentals, with the real party in the save.
+Measured **77/77** in about 38,000 frames; no defect found. Built without `frontier_set
+FRONTIER_DATA_CHALLENGE_STATUS, CHALLENGE_STATUS_SAVING` in both lobbies' `SaveBeforeChallenge` it
+scores **74/77**: the prompt and both corridor resets Continue with no challenge marked as saving.
+
 ### `RideArrivalSaves.lua`
 
 Stress pass 19, lane `midsaves`. Rides taken with a follower out and a full party whose last slot is
@@ -11539,3 +11547,81 @@ in the PC. **★ Johto's flags live in SaveBlock3** (`region.johtoFlags`, ids fr
 SaveBlock1's bank. Coverage, no defect found: **76/76** (18,613 frames); a scratch build that skipped
 `InitSecretBaseAppearance`'s decoration redraw failed 74/76 (Continue restores the saved map view, so
 only re-entry shows it).
+
+**`RideArrivalSavesPowerCut.lua`** (stress pass 19, lane `midsaves2`) sets `PW_RAS_POWER` and runs the
+same rides with a power cut (`client.reboot_core()`, no soft-reset chord) at every moment inside a
+ride, the autosave made due before every boarding, and four cuts inside the cable car and three
+inside the S.S. Anne's departure scene (from a save taken before the berth, whose scene var must
+still read 1). Each cut first checks that no autosave was written since boarding. The mashing stops
+when the ride's destination map loads, so a late moment cuts during the arrival rather than after
+it: past that point the arrival hands back control and the autosave the player turned on writes
+on the arrival tile, as it should. The mashed pass is left out. Measured
+**407/407** inside the default budget (64 s against the soft-reset row's 58 s); no defect found.
+Built without `SetCurrentRegion`'s `gSaveBlock2Ptr->currentRegion = region` it scores **406/407**:
+the S.S. Aqua's arrival save reads Kanto.
+
+### `HubRecallResumeSaves.lua`
+
+Stress pass 19, lane `midsaves2`. The World Transit desk's "Use regional team" and "Resume at CENTER"
+choices played through to the region, with a soft reset on each menu and a save and reset on the
+arrival tile, plus the Hub Pass trip that records the team. `HubDeskMidSaves` reset on the desk's
+menus but always kept the party and took the standard arrival; `GateRecallStress` recalls only
+Hoenn and resets only after the final Yes. One row per region: `HubRecallResumeSaves` plays Kanto,
+and `HubRecallResumeSavesJohto.lua` and `HubRecallResumeSavesHoenn.lua` set `PW_HRR_REGION` and run it.
+
+Team A (four Pokemon, four held items) starts in the hub without a Hub Pass. The desk gives it at the
+final Yes of a "Keep current party" and standard crossing, which must land at Vermilion, Goldenrod
+station (Whitney's badge puts the player past Ilex Forest) or Slateport Harbor (Roxanne's badge, the
+PokeNav, a visited Dewford and Slateport and Mr. Briney's boat on Route 109, as his voyages leave
+them). A saves on that arrival tile, resets and Continues, walks into the region's Center, saves,
+resets with the Hub Pass Yes/No up, then takes the Hub Pass to the hub, saves on the hub tile and
+resets. In the hub A goes into the PC and team B (two Pokemon, two items) is carried. The desk then
+recalls A and resumes at that Center, with a reset on the team menu, the arrival menu and the
+confirm, and a save and reset on the Center's resume tile. After every Continue the suite compares
+the map and tile, the party bytes and held items, the first two PC boxes, the regional travel bank
+(remembered teams and Centers), the persisted and live region, the whiteout point, Mr. Briney's
+location var and hide flags, money, the Hub Pass and the follower slot with the save, then needs
+control and a walkable field. The recall must arrive with A in remembered order holding its items,
+B in the PC, the region's campaign and the Center's whiteout point.
+
+Measured **115/115** in each row, about 28,000 frames each; no defect found. Built without the party
+`memcpy` in `RegionalTravel_Commit` the Kanto row scores **113/115**: the recall arrives carrying team
+B with B's items. `--env PW_HRR_AUTOSAVE=1` makes the autosave due at both arrivals and resets after
+the game's own save instead of a Start-menu save; `--env PW_HRR_FEMALE=1` plays a female player
+(Hoenn's standard arrival respawns at May's house). Both passed on master.
+
+### `ContestStageResets.lua`
+
+Stress pass 19, lane `midsaves2`. A Master Rank Lilycove contest in every category played by real
+input to the results, the ribbon and the artist's painting offer, with a soft reset at every stage.
+`TentContestMidSaves` resets only between the desk and the first round of a Normal Rank contest and
+`MasterRankMuseum` never resets. One row per case: `ContestStageResets` plays Cool, and
+`ContestStageResetsBeauty`, `...Cute`, `...Smart`, `...Tough`, `...Held` and `...Eggs` set
+`PW_CSR_CASE` and run it.
+
+Setup gives a level 50 Milotic with maxed conditions and sheen and the Hyper ribbon of every
+category, leaves the museum curator upstairs so the artist can appear, and saves in front of the
+receptionist. At registration, hall entry, each of the five appeal turns, the results screen, the
+ribbon and the painting offer the suite takes a savestate, soft resets, Continues and compares the
+map and tile, the party bytes and ribbons, money, the entered and painting flags, the hall, type,
+prize pickup and lobby vars, and the Luxury Balls with the lobby save, needs control and a step,
+then loads the savestate and plays on. A lost contest, or a win short of the painting's 800
+points, is played again, up to six times. After the painting the game is saved and reset: the
+Master ribbon, the painting flag and the artist ribbon must survive. For Tough, Milotic's own moves
+win but never reach 800 points in six tries, so it appeals with four highly appealing Tough moves.
+
+`Held` enters a Milotic that already holds the Master Cool ribbon with every Poke Balls slot taken.
+The receptionist's "enter anyway?" is answered Yes; the contest must give no second ribbon and no
+ribbon flag, and the Luxury Ball that replaces it is held at the counter, which is a stage of its
+own. After the save and reset the counter must still hold it while the pocket is full, then hand
+over one Luxury Ball once a slot is free, and that must survive another save and reset. `Eggs`
+carries five Eggs ahead of the Milotic in slot 6: the suite picks an Egg first, which the
+receptionist refuses (a reset there too), then the Milotic. The ribbon must land on slot 6 and the
+Eggs must not change.
+
+Measured on master: **96/96** in each category row (Cool, Beauty, Smart and Tough win the painting
+on the first try in about 33,000 frames; Cute lost once and won twice short of 800 points, about
+98,000 frames), **109/109** Held and **107/107** Eggs, about 35,000 and 32,000 frames; no defect
+found. Built with `GiveMonContestRibbon` returning at once and `HasMonWonThisContestBefore` returning
+FALSE, Cool scores **86/88** (no ribbon stage, the Hyper ribbon stays), Eggs **96/99** and Held
+**94/101** (the ribbon path runs instead of the Luxury Ball, so nothing waits at the counter).

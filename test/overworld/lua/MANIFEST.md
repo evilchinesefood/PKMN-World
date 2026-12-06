@@ -381,6 +381,7 @@ is clean; keep it that way.
 | [`FieldMoveBadgeMatrixKanto.lua`](#fieldmovebadgematrixlua) | fresh new game | The same matrix in Kanto, against FireRed's badge order. |
 | [`FieldMoveBadgeMatrixJohto.lua`](#fieldmovebadgematrixlua) | fresh new game | The same matrix in Johto, against pokemonHnS's badge order. |
 | [`EggGiftOfferEdges.lua`](#egggiftofferedgeslua) | fresh new game | The four Egg gifts (Lavaridge, Elm's aide, the Odd Egg, the Water Labyrinth) with six in the party and under a mash, refused and asked again, asked twice, with an empty party, on another region's campaign, across a save and soft reset, and (the aide) with the Items pocket full. |
+| [`EggHatchStepEdges.lua`](#egghatchstepedgeslua) | fresh new game | The hatch step against a warp tile, a ledge, a trainer's sight line, the hub's stairs trigger, a Surf mount and dismount, each Safari Zone and its last step, a Frontier lobby, a save and soft reset, a typed nickname, NICKNAMES off and a mash. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -10650,3 +10651,26 @@ coordinate warp); facing the giver every press is real input. **258/258** on mas
 A60810C0). **Discrimination:** a build without `setflag FLAG_RECEIVED_LAVARIDGE_EGG` scores 52/60 on
 `PW_EGG_ONLY=wynaut` (the flag checks, the second talk's line and the mash's Egg-and-flag agreement fail).
 `PW_EGG_ONLY=<text>` runs matching givers, `PW_EGG_SEED=<n>` reseeds the mashes.
+
+### `EggHatchStepEdges.lua`
+
+Where and how an Egg hatches. The hatch is a step-count script: a trainer's sight, a coordinate trigger and a
+warp tile run before it on the same step and the Safari Zone's step limit after it. Each case arms the hatch
+(the Egg's cycles at 0, the Day Care step counter one short) and takes the step by real input. The step onto
+the Route 45 Dark Cave mouth warps and the Egg hatches on the first step inside; the jump off a Route 45 ledge
+hatches on landing; the step into Hiker Erik's sight starts his battle and the Egg hatches on the first step
+after it; the hub's stairs trigger turns a new player back and the Egg hatches on the next step, on the hub
+floor; on Route 40 the Surf mount is not a step, the first Surf step hatches and the player keeps surfing,
+and a second Egg armed one tile out waits through the dismount and hatches on the first step on land. In the
+Hoenn, Kanto and Johto Safari Zones (entered with EnterSafariMode and the gate's flags) the hatch step is not
+a Safari step, and a hatch on the last step leaves the time-up to the next step, which still ends the game
+(declined with B). Also a Battle Tower lobby, a save and soft reset one step before the hatch, YES to the
+nickname with "Aa" typed (the keyboard drops to lower case after the first capital), NICKNAMES off with
+nothing pressed during the scene, and a seeded mash of every button at Instant and Mid text with the Egg
+second and first. Every case asserts the step that started it, one Togepi with a valid checksum, every other
+party slot byte for byte (the friendship walk counter is reset so the step cannot raise friendship), no crash
+screen, control back and a walkable field. The party is a level 100 Lapras (Surf, Ice Beam) and the Egg; a
+level 100 lead never levels into a move prompt in Erik's battle. **207/207** on master `6d0560b0c8` (ROM
+A60810C0). **Discrimination:** a build that runs the step-count scripts before the coordinate and warp
+events scores 200/207 (the warp tile and stairs trigger cases hatch on the wrong step). Not played: an Acro
+Bike rail. `PW_HATCH_ONLY=<text>` runs matching cases, `PW_HATCH_SEED=<n>` reseeds the mashes.

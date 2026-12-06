@@ -616,3 +616,4 @@ ChampionMidChallengeResetNoSave	lua/ChampionMidChallengeResetNoSave.lua	fresh	0	
 PyramidMiddleFloorRestAndLateLoss	lua/PyramidMiddleFloorRestAndLateLoss.lua	fresh	0	manual
 ChampionApprenticeAndScott	lua/ChampionApprenticeAndScott.lua	fresh	0	required
 EggGiftOfferEdges	lua/EggGiftOfferEdges.lua	fresh	0	required
+EggHatchStepEdges	lua/EggHatchStepEdges.lua	fresh	0	required

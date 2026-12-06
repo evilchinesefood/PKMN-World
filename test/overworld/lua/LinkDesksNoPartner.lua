@@ -1,7 +1,7 @@
 -- Link and wireless entry points played with no partner. The merged game retired every link
 -- service; what is left on reachable maps is a set of sealed desks and the mart questionnaire.
 --
--- Case "LinkDesksQuestionnaire" (default): the questionnaire on the counter of the Pewter (Kanto),
+-- Case "LinkDesksQuestionnaire" (this file's own row): the questionnaire on the counter of the Pewter (Kanto),
 -- Petalburg (Hoenn) and Battle Frontier marts, by real input. NO at its YES/NO; YES and back out of
 -- the Easy Chat screen; YES, one word and confirm. A filled questionnaire ends with the clerk facing
 -- down for the thank-you, as FireRed and Emerald do (pokefirered field_specials.c sMartMaps names
@@ -24,9 +24,10 @@
 local here = (debug.getinfo(1, "S").source:sub(2)):match("^(.*[/\\])") or ""
 package.path = here .. "?.lua;" .. package.path
 local S = require("symbols")
-local CASE = os.getenv("PW_CASE_NAME") or ""
-if CASE ~= "LinkDesksSealed" and CASE ~= "LinkDesksMainMenu" then CASE = "LinkDesksQuestionnaire" end
-local F = require("lib").new(S, CASE)
+-- The wrappers LinkDesksSealed.lua, LinkDesksMainMenu.lua and LinkDesksCenterExit.lua set
+-- PW_LINKDESKS_CASE; run directly, this file plays the questionnaire.
+local CASE = PW_LINKDESKS_CASE or "LinkDesksQuestionnaire"
+local F = require("lib").new(S, os.getenv("PW_CASE_NAME") or (PW_LINKDESKS_CASE or "LinkDesksNoPartner"))
 
 local CONTEXT_RUNNING, CONTEXT_SHUTDOWN = 0, 2
 local PARTY_SIZE = 6
@@ -468,6 +469,80 @@ local function mainMenuCase()
   walkable("menu")
 end
 
+-- ---------------------------------------------------------------------------------------------
+-- Leaving a Pokemon Center after a cancelled link-desk visit, one center per region
+-- ---------------------------------------------------------------------------------------------
+local MAP_HEADER_MUSIC = 0x10
+local CENTERS = {
+  { name = "Oldale",   g = 2,  n = 2, tx = 11, door = { 7, 8 }, og = 0,  on = 10, ox = 6,  oy = 16, music = 363 },
+  { name = "Viridian", g = 39, n = 4, tx = 12, door = { 7, 8 }, og = 37, on = 1,  ox = 26, oy = 26, music = 526 },
+  -- Violet's aide stands at (9,4), so that walk drops a row first.
+  { name = "Violet",   g = 78, n = 4, tx = 12, door = { 7, 8 }, og = 75, on = 6,  ox = 39, oy = 45, music = 657,
+    path = { { 12, 4 }, { 10, 4 }, { 10, 5 }, { 7, 5 } } },
+}
+local function linkState()
+  return string.format("comm=%d remote=%d status=%08x open=%d", F.r8(S.gWirelessCommType),
+    F.r8(S.gReceivedRemoteLinkPlayers), F.r32(S.gLinkStatus), F.r8(S.sLinkOpen))
+end
+local function followerNear()
+  local x, y = F.pos()
+  for i = 0, 15 do
+    local o = S.gObjectEvents + i * S.ObjectEvent.stride
+    if (F.r8(o) & 1) ~= 0 and F.r8(o + S.ObjectEvent.localId) == 0xFE then
+      local hidden = ((F.r8(o + 1) >> 5) & 1) == 1
+      local fx, fy = F.rs16(o + 0x10) - 7, F.rs16(o + 0x12) - 7
+      return not hidden and math.abs(fx - x) + math.abs(fy - y) <= 1, string.format("(%d,%d) hidden=%s", fx, fy, tostring(hidden))
+    end
+  end
+  return false, "none"
+end
+
+local function centerExit(c)
+  local T = c.name
+  if not F.check(T .. ": warp into the center", warp(c.g, c.n, c.tx, 2), where()) then return end
+  local link0 = linkState()
+  local sig0 = stateParts()
+  -- The Battle Net terminal took the link desks' place: open it and back out with B.
+  F.face("Up")
+  resetHeard()
+  tap("A")
+  local menu = false
+  for i = 1, 900 do
+    if F.r8(S.sMenu + S.Menu.maxCursorPos) >= 1 and not hasControl() and has(heard(), "BATTLE NET") then menu = true; idleN(20); break end
+    if i % 30 == 0 then tap("A") end
+    frame()
+  end
+  F.check(T .. ": the terminal menu opens", menu, heard())
+  tap("B")
+  F.check(T .. ": B backs out", settle(T .. "_terminal", false, 1500), where())
+  -- A Start menu round trip runs the map's ON_RESUME table (CableClub_OnResume).
+  F.press("Start", 2); F.idle(60); F.press("B", 2)
+  F.check(T .. ": the Start menu closes", awaitControl(900), where())
+  local walked = true
+  for _, p in ipairs(c.path or { { c.tx, 4 } }) do walked = walked and F.leg(p[1], p[2]) end
+  if not (walked and F.leg(c.door[1], c.door[2] - 1)) then F.check(T .. ": walks to the door", false, where()); return end
+  for _ = 1, 120 do
+    if F.grp() ~= c.g or F.mapn() ~= c.n then break end
+    frame({ Down = true })
+  end
+  frame()
+  F.check(T .. ": control returns outside", awaitControl(1500), where())
+  local x, y = F.pos()
+  F.check(T .. ": the door leads to the town's center door", F.grp() == c.og and F.mapn() == c.on
+    and x == c.ox and y == c.oy + 1, where())
+  F.check(T .. ": the town's music plays", F.r16(S.sCurrentMapMusic) == c.music
+    and F.r16(S.gMapHeader + MAP_HEADER_MUSIC) == c.music,
+    string.format("playing %d header %d want %d", F.r16(S.sCurrentMapMusic), F.r16(S.gMapHeader + MAP_HEADER_MUSIC), c.music))
+  F.step("Down"); F.idle(30)
+  local near, fdesc = followerNear()
+  F.check(T .. ": the follower walks out beside the player", near, fdesc)
+  F.check(T .. ": the link stays closed", linkState() == link0 and F.r8(S.gWirelessCommType) == 0
+    and F.r8(S.gReceivedRemoteLinkPlayers) == 0 and F.r8(S.sLinkOpen) == 0, link0 .. " -> " .. linkState())
+  F.check(T .. ": party, Bag and money intact", stateDiff(sig0, stateParts()) == "", stateDiff(sig0, stateParts()))
+  F.check(T .. ": no crash screen", not F.reportCrash(T), "")
+  F.shot(T .. "_outside")
+end
+
 F.run(function()
   client.speedmode(800)
   if not F.boot(100) then F.check("boot", false); F.finish(); return end
@@ -476,7 +551,9 @@ F.run(function()
   F.check("two Pokemon in the party", F.r8(S.gPartiesCount) == 2, tostring(F.r8(S.gPartiesCount)))
   F.L("case " .. CASE .. " seed " .. tostring(seed))
 
-  if CASE == "LinkDesksMainMenu" then
+  if CASE == "LinkDesksCenterExit" then
+    for _, c in ipairs(CENTERS) do centerExit(c) end
+  elseif CASE == "LinkDesksMainMenu" then
     mainMenuCase()
   elseif CASE == "LinkDesksSealed" then
     for _, d in ipairs(DESKS) do talkDesk(d) end

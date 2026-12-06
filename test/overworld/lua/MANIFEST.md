@@ -380,7 +380,10 @@ is clean; keep it that way.
 | [`FieldMoveBadgeMatrix.lua`](#fieldmovebadgematrixlua) | fresh new game | Every HM field move picked from the party menu in Hoenn, at the exact badge its own region's text names and one badge short, with the other two regions fully badged, and with ROCK CLIMB and DEFOG, which no badge can unlock. |
 | [`FieldMoveBadgeMatrixKanto.lua`](#fieldmovebadgematrixlua) | fresh new game | The same matrix in Kanto, against FireRed's badge order. |
 | [`FieldMoveBadgeMatrixJohto.lua`](#fieldmovebadgematrixlua) | fresh new game | The same matrix in Johto, against pokemonHnS's badge order. |
-| [`LinkDesksNoPartner.lua`](#linkdesksnopartnerlua) | fresh new game | Link entry points with no partner: the mart questionnaire in Pewter, Petalburg and the Frontier (NO, backing out, a filled form and its thank-you, a soft reset inside Easy Chat), the sealed link desks, and the main menu with the Mystery Gift and Mystery Event unlocks set. Rows `LinkDesksQuestionnaire`, `LinkDesksSealed`, `LinkDesksMainMenu`. |
+| [`LinkDesksNoPartner.lua`](#linkdesksnopartnerlua) | fresh new game | Link entry points with no partner: the mart questionnaire in Pewter, Petalburg and the Frontier (NO, backing out, a filled form and its thank-you, a soft reset inside Easy Chat), the sealed link desks, and the main menu with the Mystery Gift and Mystery Event unlocks set. Wrapper rows `LinkDesksSealed`, `LinkDesksMainMenu`, `LinkDesksCenterExit`. |
+| [`LinkDesksSealed.lua`](#linkdesksnopartnerlua) | fresh new game | The sealed link desks of `LinkDesksNoPartner.lua`, as its own row. |
+| [`LinkDesksMainMenu.lua`](#linkdesksnopartnerlua) | fresh new game | The main menu with the Mystery Gift and Mystery Event unlocks, as its own row. |
+| [`LinkDesksCenterExit.lua`](#linkdesksnopartnerlua) | fresh new game | Leaving a Hoenn, a Kanto and a Johto Pokemon Center after a cancelled terminal visit, as its own row. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -10634,8 +10637,9 @@ log `objectList()` so an empty window is distinguishable from an empty tile.
 Stress pass 19 (linkless). Every link and wireless entry point a player can still reach, played with no
 partner. The Pokemon Center 2F floors and their Cable Club desks are gone from the merged game; what is
 left is the mart questionnaire, a set of sealed desks and the main menu. Setup gives two Pokemon; every
-trigger is real input. Three `cases.tsv` rows pick the case from `PW_CASE_NAME`; the default is
-`LinkDesksQuestionnaire`.
+trigger is real input. Run directly, the suite plays the questionnaire; the wrappers
+`LinkDesksSealed.lua`, `LinkDesksMainMenu.lua` and `LinkDesksCenterExit.lua` set `PW_LINKDESKS_CASE`
+and run the other cases as their own `cases.tsv` rows.
 
 **LinkDesksQuestionnaire.** The questionnaire on the counter of the Pewter (Kanto), Petalburg (Hoenn) and
 Battle Frontier marts: NO at its YES/NO; YES and Quit editing from the Easy Chat screen (its prompt opens
@@ -10655,5 +10659,13 @@ the save window do), hands control back, and leaves party, Bag and money intact.
 **LinkDesksMainMenu.** `FLAG_SYS_MYSTERY_GIFT_ENABLE` and `FLAG_SYS_MYSTERY_EVENT_ENABLE` set and saved,
 then a soft reset to the main menu: three rows, the cursor stops on OPTION, OPTION opens and returns to
 the same three rows on OPTION, and CONTINUE resumes the save with party, Bag and money intact.
+
+**LinkDesksCenterExit.** Oldale (Hoenn), Viridian (Kanto) and Violet (Johto): the Battle Net terminal
+that took the link desks' place opened and backed out of with B, a Start menu round trip (the map's
+ON_RESUME `CableClub_OnResume`), then the walk out of the door. The player must land below the
+town's center door with the town's music playing (`sCurrentMapMusic` and the map header agree), the
+follower out beside them, the link closed (`gWirelessCommType`, `gReceivedRemoteLinkPlayers`,
+`gLinkStatus`, `sLinkOpen` all zero and unchanged) and party, Bag and money intact. Only Hoenn
+centers are in `UsedPokemonCenterWarp`'s list; with no link ever opened that list changes nothing.
 
 Knob: `PW_SEED=<n>`.

@@ -16,6 +16,7 @@
 --                cycling!" there (the same function), ours with "You can't SURF here." (#1148).
 --   ordinary     Seafoam B3F with the current stopped, Route 119 below its falls, New Bark's shore:
 --                the rod casts, A asks the SURF question and the party menu starts SURF.
+--   current      Route 134's sandbar facing a westward current: the same, and SURF lands on the current.
 --   waterfall    surfing at the foot of Route 119's falls: the rod gets the adviser's refusal, A reads
 --                the waterfall, the party menu says "You're already SURFING."
 --   bridge       on foot on Route 12's and Route 44's bridges facing the water: rod, question and SURF
@@ -28,6 +29,15 @@
 -- cell next to it), and face the current: the rod casts where the current is open water (Seafoam) and
 -- is refused where it carries the collision bit (the Sevii seas), and the party menu refuses SURF
 -- with the current line everywhere. The player must not move.
+--
+-- PartySurfWaterEdgesDexNav runs eight water searches (R, with a water species registered) on foot
+-- at Seafoam B4F's stairs facing the current and on Route 12's, 44's and 120's bridges, and surfing
+-- in Seafoam B4F with the current stopped, at the foot of Route 119's falls and on Route 134 beside
+-- the currents. Every hidden Pokemon must be on open water with no collision at the player's
+-- elevation; on foot the water is below the player, so no search finds one. Surfing, it then
+-- watches the overworld wild Pokemon for 1800 frames: each must stand on encounter water, never on
+-- a current, a waterfall or fast water. DexNav does place hidden Pokemon on Route 119's waterfall
+-- and Route 134's currents (any surfable tile, as in pokeemerald-expansion); the log names them.
 --
 -- PW_PSWE_ONLY=<text> runs only the spots or maps whose tag contains it.
 local here = (debug.getinfo(1, "S").source:sub(2)):match("^(.*[/\\])") or ""
@@ -54,6 +64,9 @@ local REGION = { kanto = 1, johto = 2, hoenn = 3 }
 local MB_FAST_WATER = 44
 local WATER = { [16] = true, [17] = true, [18] = true, [19] = true, [20] = true, [21] = true, [23] = true,
   [44] = true, [80] = true, [81] = true, [82] = true, [83] = true }
+local MB_SHALLOW_WATER = 23
+-- Water with TILE_FLAG_HAS_ENCOUNTERS: no current, waterfall, fast water or Sootopolis deep water.
+local ENCOUNTER_WATER = { [16] = true, [17] = true, [18] = true, [21] = true }
 local ONLY = os.getenv("PW_PSWE_ONLY")
 
 -- ---- script lever --------------------------------------------------------------------------
@@ -380,6 +393,8 @@ local SPOTS = {
     rod = "cast", a = QUESTION_A, surf = true,
     then_ = { dir = "Up", tag = "route119_falls_surfing", rod = "DAD", a = "A wall of water is crashing down with a mighty roar.",
       surf = "already surfing" } },
+  { tag = "route134_current", region = "hoenn", g = 0, m = 49, x = 28, y = 4, dir = "Left",
+    rod = "cast", a = QUESTION_A, surf = true },
   { tag = "route120_bridge_top", region = "hoenn", g = 0, m = 35, x = 12, y = 15, dir = "Up", from = { 6, 15 },
     rod = "DAD", surf = "cant surf here" },
   { tag = "route44_bridge", region = "johto", g = 91, m = 3, x = 20, y = 23, dir = "Up",
@@ -513,6 +528,137 @@ local function rowShores(maps)
   F.L(string.format("  shore tiles played: %d", total))
 end
 
+-- ---- DexNav water searches ---------------------------------------------------------------------
+local FLAG_SYS_DEXNAV_SEARCHING = 0x948 + 0xBD
+local VAR_DEXNAV_SPECIES = 0x40FE
+local DEXNAV_WATER = 1 << 14
+-- struct DexNavSearch (dexnav.h), offsets measured with the compiler.
+local DN_ENVIRONMENT, DN_TILE_X, DN_TILE_Y = 17, 18, 20
+local OE_ELEVATION = 0x0B
+local function setVar(id, v) F.w16(F.sb1() + S.SaveBlock1.vars + (id - 0x4000) * 2, v) end
+local function flagOn(id) return (F.r8(F.sb1() + S.SaveBlock1.flags + id // 8) & (1 << (id % 8))) ~= 0 end
+local function elevationAt(x, y) return (gridAt(x, y) >> 12) & 0xF end
+local function playerElevation() return F.r8(playerObj() + OE_ELEVATION) & 0xF end
+-- One R search for species on the water: the picked tile, or nil and why.
+local function dexSearch(tag, species)
+  for _ = 1, 160 do if freeOnField() then break end; F.press("B", 2); F.idle(15) end
+  setVar(VAR_DEXNAV_SPECIES, species | DEXNAV_WATER)
+  F.press("R", 2)
+  local pick
+  for _ = 1, 240 do
+    F.idle(1)
+    local ptr = F.r32(S.sDexNavSearchDataPtr)
+    if flagOn(FLAG_SYS_DEXNAV_SEARCHING) and ptr >= 0x02000000 and ptr < 0x02040000 then
+      F.idle(20)
+      -- tileX/tileY are map-grid coordinates (the save's position plus 7, GetPlayerDistance).
+      pick = { x = F.rs16(ptr + DN_TILE_X) - 7, y = F.rs16(ptr + DN_TILE_Y) - 7, env = F.r8(ptr + DN_ENVIRONMENT) }
+      break
+    end
+  end
+  if pick then
+    pick.b, pick.c, pick.e = behaviorAt(pick.x, pick.y), collisionAt(pick.x, pick.y), elevationAt(pick.x, pick.y)
+  end
+  for _ = 1, 3 do
+    if not flagOn(FLAG_SYS_DEXNAV_SEARCHING) then break end
+    F.press("Start", 2); F.idle(60); F.press("B", 2); F.idle(30)
+  end
+  -- A failed search leaves "It couldn't be found nearby." up as a sign message.
+  if not pick and not tag:match("_%d$") then F.idle(60); F.shot(tag .. "_none") end
+  for _ = 1, 160 do if freeOnField() then break end; F.press("B", 2); F.idle(15) end
+  -- The debug menu opens with R: unregister, or the next warp starts another search.
+  setVar(VAR_DEXNAV_SPECIES, 0)
+  return pick
+end
+-- Overworld wild encounters (local ids 249-252) seen on screen: tile -> behaviour.
+local OWE_FIRST, OWE_LAST = 249, 252
+local function oweWatch(tag, frames)
+  F.w16(F.sb1() + S.SaveBlock1.vars + (VAR_REPEL_STEP_COUNT - 0x4000) * 2, 0)
+  local seen, n = {}, 0
+  for i = 1, frames do
+    for k = 0, 15 do
+      local o = S.gObjectEvents + k * S.ObjectEvent.stride
+      local lid = F.r8(o + S.ObjectEvent.localId)
+      if (F.r8(o) & 1) ~= 0 and lid >= OWE_FIRST and lid <= OWE_LAST then
+        local x, y = F.rs16(o + S.ObjectEvent.x) - 7, F.rs16(o + S.ObjectEvent.y) - 7
+        local key = string.format("(%d,%d)", x, y)
+        if not seen[key] then seen[key] = behaviorAt(x, y); n = n + 1 end
+      end
+    end
+    if (F.cb2() & ~1) == (S.BattleMainCB2 & ~1) then
+      F.w8(S.gActionSelectionCursor, 3)
+      if i % 10 == 0 then F.press("A", 2) end
+    end
+    F.idle(1)
+  end
+  for _ = 1, 160 do if freeOnField() then break end; F.press("B", 2); F.idle(15) end
+  local list = {}
+  for k, b in pairs(seen) do list[#list + 1] = k .. "=" .. b end
+  table.sort(list)
+  F.L(string.format("  %s OWE tiles over %d frames: %d %s %s", tag, frames, n, table.concat(list, " "), where()))
+  repel()
+  return seen
+end
+local DEXNAV_SPOTS = {
+  { tag = "dn_seafoam_b4f_stairs", region = "kanto", g = 35, m = 87, x = 13, y = 12, setup = seafoam, species = 86 },
+  { tag = "dn_seafoam_b4f_surfing", region = "kanto", g = 35, m = 87, x = 13, y = 12, dir = "Down", surf = true,
+    setup = function() currents(false) end, species = 86 },
+  { tag = "dn_route119_falls_surfing", region = "hoenn", g = 0, m = 34, x = 16, y = 29, dir = "Right", surf = true, species = 72 },
+  { tag = "dn_route134_current", region = "hoenn", g = 0, m = 49, x = 28, y = 4, dir = "Left", surf = true, species = 72 },
+  { tag = "dn_route120_bridge_top", region = "hoenn", g = 0, m = 35, x = 12, y = 15, from = { 6, 15 }, species = 183 },
+  { tag = "dn_route44_bridge", region = "johto", g = 91, m = 3, x = 20, y = 23, species = 60 },
+  { tag = "dn_route12_bridge", region = "kanto", g = 37, m = 30, x = 16, y = 14, species = 72 },
+}
+local function rowDexNav()
+  setFlag(0x948 + 0xBE, true)
+  setFlag(0x948 + 1, true)
+  for _, s in ipairs(DEXNAV_SPOTS) do
+    case(s.tag, function()
+      if s.setup then s.setup() end
+      setRegion(s.region)
+      local wx, wy = s.x, s.y
+      if s.from then wx, wy = s.from[1], s.from[2] end
+      if not F.check(s.tag .. ": warp", warpToCoords(s.g, s.m, wx, wy, s.tag), where()) then return end
+      if s.from then F.check(s.tag .. ": walks onto the spot", F.leg(s.x, s.y), where()) end
+      setRegion(s.region)
+      textSpeed(1)
+      if s.surf then
+        face(s.dir)
+        local surfed = partySurf(s.tag, false)
+        F.check(s.tag .. ": surfing", surfed, where())
+        waitFree(300)
+      end
+      local av = F.r8(S.gPlayerAvatar + 4)
+      local oid = F.r8(S.gPlayerAvatar + 5)
+      F.L(string.format("  %s player spriteId=%d objectEventId=%d elevation=%d gObjectEvents[spriteId].elevation=%d %s",
+        s.tag, av, oid, playerElevation(), F.r8(S.gObjectEvents + av * S.ObjectEvent.stride + OE_ELEVATION) & 0xF, where()))
+      local picks, bad = 0, {}
+      for i = 1, 8 do
+        local p = dexSearch(i == 1 and s.tag or (s.tag .. "_" .. i), s.species)
+        if p then
+          picks = picks + 1
+          F.L(string.format("  %s pick %d: (%d,%d) mb=%d coll=%d elev=%d env=%d player elev=%d %s", s.tag, i, p.x, p.y, p.b, p.c, p.e,
+            p.env, playerElevation(), where()))
+          if i == 1 then F.shot(s.tag .. "_pick") end
+          if not WATER[p.b] or p.b == MB_SHALLOW_WATER or p.c ~= 0 or p.e ~= playerElevation() or p.env ~= 1 then
+            bad[#bad + 1] = string.format("(%d,%d) mb=%d coll=%d elev=%d", p.x, p.y, p.b, p.c, p.e)
+          end
+        else
+          F.L(string.format("  %s pick %d: none %s", s.tag, i, where()))
+        end
+      end
+      F.check(s.tag .. ": every hidden Pokemon is on open water at the player's elevation", #bad == 0, table.concat(bad, "; "))
+      if s.surf then
+        F.check(s.tag .. ": surfing, a search finds the Pokemon at least once in 8", picks > 0, picks .. " picks")
+        local owes, off = oweWatch(s.tag, 1800), {}
+        for k, b in pairs(owes) do if not ENCOUNTER_WATER[b] then off[#off + 1] = k .. "=" .. b end end
+        F.check(s.tag .. ": overworld wild Pokemon appear only on encounter water", #off == 0, table.concat(off, " "))
+      else
+        F.check(s.tag .. ": on foot above the water, no search finds a water Pokemon", picks == 0, picks .. " picks")
+      end
+    end)
+  end
+end
+
 F.run(function()
   if not F.boot(HUB_GROUP) then F.check("boot to the hub", false); F.finish(); return end
   F.dbg(); F.idle(30); F.bOut(4); F.idle(30)
@@ -525,7 +671,9 @@ F.run(function()
   addItem(ITEM_SURF_TOOL, 1)
   addItem(ITEM_OLD_ROD, 1)
   F.check("the party is one Lapras that knows SURF", F.r8(S.gPartiesCount) == 1)
-  if SHORE_MAPS[ROW] then rowShores(SHORE_MAPS[ROW]) else rowEdges() end
+  if SHORE_MAPS[ROW] then rowShores(SHORE_MAPS[ROW])
+  elseif ROW == "PartySurfWaterEdgesDexNav" then rowDexNav()
+  else rowEdges() end
   F.L(string.format("  frames: %d", emu.framecount()))
   F.finish()
 end)

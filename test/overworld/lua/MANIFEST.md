@@ -309,7 +309,7 @@ is clean; keep it that way.
 | [`FishingChainStress.lua`](#fishingchainstresslua) | fresh new game | The fishing chain counter (a bite adds one, a nibble and a map load reset it), a bite with a full party and full boxes, soft resets at four points of a cast, and the rod used from the Bag at night and facing land. |
 | [`FishingFastWaterSeafoam.lua`](#fishingfastwaterseafoamlua) | fresh new game | Every rod casts from Seafoam Islands' stairs into the running current (#1141). Runs `FishingRodEdgeStress.lua`'s fast-water case. |
 | [`FishingRodEdgeStress.lua`](#fishingrodedgestresslua) | fresh new game | The rods refused facing a waterfall, a bite from a bridge and under one, an A/B mash through the bite prompt, casts with the follower out, and a refused ball with full storage in each region. |
-| [`PartySurfWaterEdges.lua`](#partysurfwateredgeslua) | fresh new game | SURF from the party menu, A at the water and an Old Rod cast at fast water, Cycling Road, a waterfall, bridges and ordinary water in all three regions, and on every shore tile beside fast water (rows `PartySurfWaterEdges`, `PartySurfFastWaterShores`, `PartySurfFastWaterShoresSevii`). |
+| [`PartySurfWaterEdges.lua`](#partysurfwateredgeslua) | fresh new game | SURF from the party menu, A at the water and an Old Rod cast at fast water, Cycling Road, a waterfall, bridges and ordinary water in all three regions, and on every shore tile beside fast water; DexNav water searches and overworld wild Pokemon beside currents, a waterfall and bridges (rows `PartySurfWaterEdges`, `PartySurfFastWaterShores`, `PartySurfFastWaterShoresSevii`, `PartySurfWaterEdgesDexNav`). |
 | [`BugContestTimeLastBall.lua`](#bugcontesttimelastballlua) | fresh new game | The contest's 8-minute limit running out during a battle: with the last ball thrown the contest ends once ("The contest is over!"), with a ball left "Time's up!" comes on the first step, never both. |
 | [`BugContestEndReasonText.lua`](#bugcontestendreasontextlua) | fresh new game | What the Bug-Catching Contest announces when it ends early: retiring through the attendant, and a fifth real catch filling the party, must not say "Time's up!" with minutes left on the 8-minute clock. |
 | [`HofPcMixedRegions.lua`](#hofpcmixedregionslua) | fresh new game | The Hall of Fame PC viewer at a Johto PC (the Emerald viewer's Johto branch) and the Viridian PC, paging three records inducted in Hoenn, Johto and Kanto (two, three and six members, one an Egg): member and record steps, both ends, A off the oldest and B mid-way back to the PC menu. |
@@ -7618,8 +7618,8 @@ collision bit. The rod casts from the stairs and gets Oak's refusal on the beach
 is too fast, and the party menu must refuse with "The current is much too fast!" as pokefirered's
 `DisplayCantUseSurfMessage` does (#1148). Cycling Road: Route 17 and 18 facing a wall, where FireRed
 answers "Let's enjoy cycling!". Ordinary water (Seafoam B3F with the current stopped, Route 119,
-New Bark) and on foot on Route 12's and Route 44's bridges: the rod casts, A asks the SURF question
-and the party menu starts SURF. Surfing at the foot of Route 119's falls: DAD's refusal, the
+New Bark), Route 134's sandbar facing a westward current, and on foot on Route 12's and Route 44's
+bridges: the rod casts, A asks the SURF question and the party menu starts SURF. Surfing at the foot of Route 119's falls: DAD's refusal, the
 waterfall line and "You're already SURFING.". On top of Route 120's elevation-15 bridge everything
 refuses, as in Emerald. Every probe checks the player stays put and control comes back.
 
@@ -7630,9 +7630,22 @@ as in FRLG), and the party menu refuses SURF with the current line. The first ro
 and B4F, Four Island, Three Island Port and Six Island (60 tiles); the second Two Island, Seven
 Island, Sevault Canyon Entrance, Birth Island and Navel Rock.
 
+**`PartySurfWaterEdgesDexNav`** runs eight water searches (R with a water species registered) at
+each spot. On foot it searches from Seafoam B4F's stairs and from Route 12's, 44's and 120's
+bridges. Surfing, it searches in Seafoam B4F with the current stopped, at the foot of Route 119's
+falls and on Route 134 beside the currents. The search data's `tileX`/`tileY` are map-grid
+coordinates (the save position plus 7). Every hidden Pokemon must be on open water, with no
+collision, at the player's elevation. On foot the water is below the player, so every search
+answers "It couldn't be found nearby." Surfing, the suite then watches overworld wild Pokemon
+(local ids 249-252) for 1800 frames, and each must stand on encounter water. DexNav still places
+hidden Pokemon on Route 119's waterfall and Route 134's currents, because it accepts any surfable
+tile, as pokeemerald-expansion does. The log names those tiles. The debug menu opens with R, so the
+suite unregisters the species after each search, or the next warp would start another one.
+Measured **29/29**, about 32,000 frames.
+
 Four Island's first arrival plays the rival's scene, which walks a warped-in player onto the sea,
 so the suite sets `VAR_MAP_SCENE_FOUR_ISLAND`. Route 120's bridge is walked onto from (6,15); a warp
-straight onto it leaves the player free to walk onto the water. On the unfixed ROM the rows scored **65/71**, **11/16** and **11/16**: each refusal said "You can't SURF here.". With the fix they score **71/71**, **16/16** and **16/16**. The rows take about 35,000, 109,000 and 199,000 frames.
+straight onto it leaves the player free to walk onto the water. On the unfixed ROM the rows scored **65/71**, **11/16** and **11/16**: each refusal said "You can't SURF here.". With the fix they score **71/71**, **16/16** and **16/16**. The rows take about 35,000, 109,000 and 199,000 frames. The Route 134 spot came later and adds five checks, so the first row now measures **76/76**.
 
 ### `BugContestTimeLastBall.lua`
 

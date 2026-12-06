@@ -39,9 +39,8 @@
 --   * the campaign, the eight badges in their own bank, the empty other banks, the champion flag
 --     and HARD difficulty all survive the loss.
 --
--- PW_REGION picks the campaign: johto (default, the registered case), hoenn or kanto. The Kanto run
--- wedges in the driver, not the game: the suite leaves its third wild battle while the game still
--- waits at the action menu (see MANIFEST), so Kanto is not the default.
+-- PW_REGION picks the campaign: johto (default, the registered case), hoenn or kanto.
+-- PyramidWildLossKanto.lua is the Kanto row: it sets PW_PYRAMID_WILD_REGION and runs this file.
 --
 -- Run via: test/overworld/mgba-run.sh test/overworld/lua/PyramidWildLossNoBlackoutFee.lua <rom.gba>
 
@@ -50,7 +49,7 @@ package.path = here .. "?.lua;" .. package.path
 local S = require("symbols")
 local SUITE = os.getenv("PW_CASE_NAME") or "PyramidWildLossNoBlackoutFee"
 local F = require("lib").new(S, SUITE)
-PW_DEFAULT_REGION = "johto"
+PW_DEFAULT_REGION = PW_PYRAMID_WILD_REGION or "johto"
 local C = require("frontier_champion")
 local R = C.R
 

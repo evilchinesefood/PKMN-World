@@ -11173,3 +11173,106 @@ instead of the campaign measured both campaigns against Hoenn's bank at the Fron
 with each campaign's Surf and Waterfall refused under its own badge, the other banks unlocking both,
 and no surf or climb on YES. Measured **72/72** on master `a60810c0d7ed75557fe98b88a20e62e5` and on
 `49c0b30434910ddff4b45592fb6d8c9a`, about 17,500 frames.
+
+### `HubDeskMidSaves.lua`
+
+Stress pass 19, lane `midsaves`. The World Transit desks and the clerks that ferry back to them,
+saved and soft reset mid-conversation, with a follower out and four Pokemon holding four different
+items. `ResetTransitStress` and `RegionTransitChaos` reset a seeded number of frames into a hub
+crossing. This suite resets with each of the desk's menus up in turn instead, and once a region's
+opening is done those are menus nothing had reset on: the regional travel flow asks which team to
+take, how to arrive, and a final Yes/No.
+
+Each desk case saves in front of the desk, resets at each menu, Continues and compares the hub
+tile, the party bytes and count, the held items, the first two PC boxes, the persisted region, the
+whiteout point, money and the Hub Pass, then needs control and a walkable field. Then it crosses
+for real, checks that the persisted region is the desk's, saves on the arrival tile before the first
+step, resets and Continues. The legacy cases take Kanto, Johto and Hoenn before their openings (one
+Yes/No); the regional cases take all four desks, the Frontier's included, with a badge in every
+region (keep the party, standard arrival, YES). The return clerks (the Vermilion sailor, the
+Slateport harbor attendant, the Battle Frontier shuttle) add a reset ten frames after YES, while the
+departure is being recorded and the screen fades, and a save on the hub arrival tile. No desk
+charges a fee, so the lane's "right after paying" is that reset after YES.
+
+**★ The held item is ten bits.** Substruct 0 packs `heldItem:10` with `regionalId0:6` above it, and
+a return clerk's departure capture stamps the regional id, so a reader that takes the whole
+halfword sees 1496 for Leftovers (472 + 0x400) after a hub return. Mask with `& 0x3FF`.
+
+**★ The first Frontier arrival plays Scott's scene in the reception gate**, so the arrival wait
+needs a long budget and B presses, or "arrives with control" times out.
+
+Measured **348/348** in about 95,000 frames; no defect found. Built without `SetCurrentRegion`'s
+`gSaveBlock2Ptr->currentRegion = region` (the line that keeps the region across a reset) it scores
+**342/348**: the region check after each Kanto, Johto and Hoenn crossing fails.
+`--env PW_HDM_ONLY=<text>` runs matching cases.
+
+### `TentContestMidSaves.lua`
+
+Stress pass 19, lane `midsaves`. The three Hoenn Battle Tents, the Lilycove contest desk and the
+Bug-Catching Contest gate, saved and soft reset at their odd moments, with a follower out, four
+Pokemon holding four different items and the autosave made due throughout. `FrontierLobbyContinue`
+saves in the Tent lobbies and `OddSaveSpots` resets inside the Bug-Catching park, but nothing had
+taken a Tent's own REST and "save and quit" in the middle of a challenge, reset with that prompt up,
+or reset between a contest desk and its first round.
+
+**Tents.** `rest` wins battle 1, takes REST and YES, and Continues in the lobby with the challenge
+PAUSED at battle 2, the full party byte-identical and Hoenn kept; the challenge is then won through
+and the prize goes into the Bag once. `prompt` resets with the "save and quit" Yes/No up: Continue
+lands in the lobby, which rules the challenge lost with no prize, as in Emerald (only YES writes the
+PAUSED save). `corridor` resets after the challenge's own save, before battle 1. `desk` resets with
+the lobby's "save before the challenge" Yes/No up. `rental` resets on Slateport's rental screen.
+Every Tent case ends in the lobby with control, the party byte-identical, the challenge status
+cleared, the follower shown with its own graphics, and no autosave inside the corridor or battle
+room.
+
+**Contests.** Save in front of the desk, then reset at one moment: Lilycove's rank menu, party menu,
+after registering, in the hall, in the first round; the Bug-Catching attendant's first or second
+Yes/No, the team parked, or standing still in the park past the autosave's settle time. Continue must
+give exactly the desk save: the tile, the party bytes and held items, the entered flag and hall
+state, contest mode off and no Park Balls, the region, control, a walkable field and the follower.
+
+**★ The autosave is made due by stamping `sLastAutosaveFrame` ten minutes in the past** after every
+boot and every load. After a soft reset it is 0, so the real game would not autosave for ten minutes
+and a "no autosave here" check would pass for that reason alone. A manual save stamps the same
+variable, so the watcher counts an autosave only while `Task_Autosave` is live, and re-arms
+otherwise.
+
+**★ The park's entry scene forfeits the autosave on its own.** A build without `GetBugContestFlag()`
+in `IsAutosaveBlocked` still passes "no autosave in the park": the gate's warp arms the autosave,
+but the park's `ON_FRAME` table starts `NationalPark_BugContest_EventScript_Enter` on the first field
+frame, and any script inside the settle window cancels it. The flag check only matters if that
+scene ever goes away.
+
+**★ The contest counter is row 3**, so the receptionist is talked to from (14,4) facing Up; a walk
+to (14,3) stops at (14,4) and looks like a blocked path.
+
+Measured **247/247** in about 191,000 frames (each Tent challenge won through costs 30,000 to 36,000);
+no defect found. Built without `LoadPlayerParty()` in `SaveGameFrontier` it scores **240/247**: the
+three `rest` cases come back with the three challenge Pokemon instead of the four that entered
+(Slateport's with the rentals and the wrong follower). `--env PW_TCM_ONLY=<text>` runs matching
+cases.
+
+### `RideArrivalSaves.lua`
+
+Stress pass 19, lane `midsaves`. Rides taken with a follower out and a full party whose last slot is
+an Egg: soft resets inside the ride, then a save on the tile the ride leaves the player on, before
+the first step, then Continue. `RegionTransitChaos` resets inside the Magnet Train and the S.S. Aqua
+and `CableCarRides` resets mid-scene, but nothing had reset inside the Seagallop, the S.S. Tidal's
+boarding or Mr. Briney's boat, or saved on any ride's arrival tile.
+
+The Seagallop (Vermilion to One Island and back), the Magnet Train to the hub, the S.S. Aqua to
+Olivine and the S.S. Tidal from Slateport each save in front of the clerk and reset at seeded
+moments while every button is mashed through the ride. Continue must load the clerk save (map, tile,
+party, money, persisted region, whiteout point), give control back and leave the field walkable.
+The ride then runs for real and saves on the arrival tile; the S.S. Aqua's arrival must also read
+Johto. Mr. Briney's boat resets the same way and saves on Dewford's dock; the cable car and the S.S.
+Anne's departure scene (mashed, then a save in Vermilion and another on the empty berth) add arrival
+saves. Aboard the S.S. Tidal a Repel with 25 steps left wears off mid-cruise, the game is saved
+mid-cruise and must Continue with the cruise flag and step count, an Egg hatches aboard, and the
+first half still ends on its step count. A last pass mashes every button through the train,
+Seagallop, S.S. Aqua and Briney rides and needs each to arrive with control and the same party and
+money.
+
+Measured **319/319** in about 103,000 frames; no defect found. Built without `SetCurrentRegion`'s
+`gSaveBlock2Ptr->currentRegion = region` it scores **318/319**: the S.S. Aqua's arrival save reads
+Kanto. `--env PW_RAS_ONLY=<text>` runs matching cases, `PW_RAS_SEED=<n>` reseeds the mashing.

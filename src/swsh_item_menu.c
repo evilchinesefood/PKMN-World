@@ -3757,7 +3757,8 @@ static void ItemMenu_Register(u8 taskId)
         RefreshBagAfterRegister(taskId);
         return;
     }
-    // Otherwise prompt for which slot (D-Pad direction).
+    // Otherwise prompt for which slot (D-Pad direction). The action menu sits over the description.
+    RemoveContextWindow();
     FillWindowPixelBuffer(WIN_DESCRIPTION, PIXEL_FILL(0));
     BagMenu_Print(WIN_DESCRIPTION, FONT_NORMAL, gText_PressAnyDpadKey, 3, 1, 0, 0, 0, COLORID_NORMAL);
     gTasks[taskId].func = Task_RegisterUsingDpad;

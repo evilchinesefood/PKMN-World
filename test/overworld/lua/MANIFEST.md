@@ -11038,3 +11038,17 @@ back, and on the cycling road the player has not moved.
 (nobody-in-range on Mt. Ember Exterior and Berry Forest; on Pattern Bush unbeaten Joana answers and
 the charge drops from 100 to 0, so Viridian Forest then shows the battery line). With the fix
 119/119 in 28,802 frames.
+
+### `BagRegisterSlotPrompt.lua`
+
+With a key item already on SELECT, REGISTER on another asks which wheel slot to use and waits for a
+D-pad direction. The prompt was printed while the Use/Register/Cancel menu was still drawn over the
+description window, so the menu hid most of it, and its three lines overflowed the two-line window, so
+"in that slot." never appeared. From a free hub with a Mach Bike, an Old Rod and a Good Rod (setup),
+every key is real input: the Mach Bike registers to slot Up with no prompt; REGISTER on the Old Rod
+opens the prompt and Right puts it in slot Right; REGISTER on the Good Rod opens it again and B
+registers nothing. **Oracle:** at each prompt no action-menu window is open (`gBagMenu->windowIds`
+for the four menu shapes, an offset the suite first checks against an open menu) and
+`gText_PressAnyDpadKey` has at most two lines; the slots match each choice and the list returns
+with no menu window. **Discrimination:** unfixed 20/24 (window 14 still open at both prompts, 3
+lines), fixed 24/24.

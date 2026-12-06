@@ -635,3 +635,4 @@ EggHatchAcroBikeRails	lua/EggHatchAcroBikeRails.lua	fresh	0	required
 EggSummaryEntryPoints	lua/EggSummaryEntryPoints.lua	fresh	0	required
 RematchOffersRegionTravel	lua/RematchOffersRegionTravel.lua	fresh	0	required
 VsSeekerEverywhere	lua/VsSeekerEverywhere.lua	fresh	0	required
+BagRegisterSlotPrompt	lua/BagRegisterSlotPrompt.lua	fresh	0	required

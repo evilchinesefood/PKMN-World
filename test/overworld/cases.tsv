@@ -574,3 +574,4 @@ KantoChampionPikeRound	lua/KantoChampionPikeRound.lua	fresh	0	required
 KantoChampionPyramidRound	lua/KantoChampionPyramidRound.lua	fresh	0	required
 ViridianTeachyTvGone	lua/ViridianTeachyTvGone.lua	fresh	0	required
 MatchCallSafariZonesRefuse	lua/MatchCallSafariZonesRefuse.lua	fresh	0	required
+BerryForestPouchGone	lua/BerryForestPouchGone.lua	fresh	0	required

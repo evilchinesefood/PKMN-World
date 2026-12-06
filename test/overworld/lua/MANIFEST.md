@@ -347,6 +347,7 @@ is clean; keep it that way.
 | [`DiplomaRepeatVisits.lua`](#diplomarepeatvisitslua) | fresh new game | Celadon's and Lilycove's game designers with an empty dex, with their own region complete, again in the same map visit, and again after leaving and returning. |
 | [`ViridianTeachyTvGone.lua`](#viridianteachytvgonelua) | fresh new game | Viridian City's tutorial old man, talked to with no badge, with the BOULDERBADGE, and at the state a finished catching tutorial leaves: no box he prints may name the TEACHY TV, an item the FRLG port dropped and no save can hold. |
 | [`MatchCallSafariZonesRefuse.lua`](#matchcallsafarizonesrefuselua) | fresh new game | A random Match Call paced for in all three Safari Zones and, as the control, in Mossdeep City: Hoenn's zone, Kanto's FRLG zone and Johto's HGSS zone must all refuse the call that Mossdeep must ring. |
+| [`BerryForestPouchGone.lua`](#berryforestpouchgonelua) | fresh new game | LOSTELLE's Berry Forest rescue played twice, with the Berries pocket full and with room: no box she prints may name the BERRY POUCH, a container the FRLG port dropped and no save can hold. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -9310,3 +9311,41 @@ after 20 steps, Hoenn's zone was silent for 400, and Kanto's rang after 6 and Jo
 two failures; fixed **36/36** on `3DD0364289588E69C33050DCD3672F9C`, Mossdeep still ringing after
 20 steps and all three zones silent for 400. Knobs: `PW_SAFARI_CALL_SEED` (default 2618),
 `PW_SAFARI_CALL_STEPS` (default 400).
+
+### `BerryForestPouchGone.lua`
+
+There is no BERRY POUCH in this game. FRLG kept Berries in a separate key item with its own screen
+(`src/berry_pouch.c` in pokefirered); this port dropped it. Nothing in the tree gives
+`ITEM_BERRY_POUCH`, its `fieldUseFunc` is `ItemUseOutOfBattle_CannotUse`, and Berries live in the
+BAG's BERRIES POCKET like Emerald's — which is what the game's own berry-tree scripts call it
+(`data/scripts/berry_tree.inc`: "The BAG's BERRIES POCKET is full."). Two ported FRLG scripts were
+left naming the dropped pouch at the player, and one of them is live: rescue LOSTELLE in the Berry
+Forest with no room for her IAPAPA BERRY and she says "Your BERRY POUCH is full." Same class as
+#1131, the Viridian old man's TEACHY TV. (The other, `CeruleanCity_House4`'s Wonder News man, is
+dead code — `WonderNews_GetRewardInfo` returns `NEWS_REWARD_NONE` unconditionally, so his script
+can only ever reach the "no news" line and never a `giveitem`.) No suite had read what LOSTELLE
+says, and no suite covered the BERRY POUCH.
+
+The suite plays her rescue twice on one fresh save, by real input both times. Each pass walks the
+197-step forest path from warp 0 to the tile below her and fights the HYPNO her script starts with
+a pure-A driver (a Lv100 Mewtwo whose move 1 is Psychic). Pass A fills all 46 Berries slots with
+distinct Berries other than IAPAPA, so the script's own `giveitem ITEM_IAPAPA_BERRY` fails and
+takes the no-room arm. Pass B clears the rescued and hide flags and empties the pocket, walks the
+same path and mashes every button through the scene: the Berry must actually arrive, which proves
+pass A read the full-pocket arm and that the fix does not touch the give path.
+
+**Oracle:** every field message the scene prints, decoded out of `gStringVar4`; plus the Berries
+pocket read where `AddBagItem` keeps it, control back, a walkable field, and no crash screen.
+
+**Trap.** The forest path is not the one the blockdata alone gives. Eleven cuttable trees and three
+item balls stand on cells the layout calls open, and a straight run east along y=23 walks into the
+tree at (38,23). `pw-s18/scratch/comms2/path.py` floods the map with ValidateReachability's own
+rules *and* the object-event tiles, which is where the 197-step route comes from.
+
+**Trap.** Page with B, not A, and give the battle a frame budget rather than an iteration count: a
+first draft spent its whole 900-iteration budget inside the HYPNO fight and never reached the line
+under test.
+
+**Discrimination:** unfixed **20/21** on ROM `E2F34F707F155077C877334FF83B9121` — box 4 read "Your
+BERRY POUCH is full." while box 9 of the same scene read "TOSH put away the Iapapa Berry in the
+BERRIES POCKET". Fixed **21/21** on ROM `PENDING`. Knob: `PW_BFP_SEED` (default 52846).

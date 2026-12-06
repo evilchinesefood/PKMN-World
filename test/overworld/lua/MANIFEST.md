@@ -10672,3 +10672,20 @@ again while the pocket is full and hands it over once there is room. **★ No wa
 2 between the switch and the walk across:** a warp reloads the room and its ON_TRANSITION releases every
 switch. Coverage, no defect found: **48/48**; a scratch build with an empty ON_RESUME failed 46/48
 (switch 1 up after Continue, pit open).
+### `SecretBaseCampaigns.lua`
+
+Stress pass 19, lane `trickhouse`. Secret bases for a Kanto and a Johto campaign player, which no
+suite had: every other base suite writes Hoenn as the region. Each case crosses into its region
+through the hub attendant, takes that region's eight badges, its title and `FLAG_SYS_GAME_CLEAR`, and
+crosses into Hoenn (campaign region Hoenn, Hoenn's opening unplayed; the crossing banks the team, so a
+Machop with SECRET POWER is given there). **kanto:** the Route 118 red cave by SECRET POWER from the
+party menu. **johto:** the Route 114 brown cave by the indent's own prompt under a seeded A/B mash; B
+at "make your SECRET BASE here?" puts the player back outside facing away, so the mash turns back and
+goes again (measured: two NOs, then YES). Each reads the PC's three rows, places a SMALL DESK, saves
+off the PC, soft resets and continues on the saved tile with the desk drawn, the campaign region and
+the region's badges and title kept; then out by the exit to below the entrance, back in under the
+mash with the desk still there, and PACK UP back to the route with the entrance closed and the desk
+in the PC. **★ Johto's flags live in SaveBlock3** (`region.johtoFlags`, ids from 0x6000), not in
+SaveBlock1's bank. Coverage, no defect found: **76/76** (18,613 frames); a scratch build that skipped
+`InitSecretBaseAppearance`'s decoration redraw failed 74/76 (Continue restores the saved map view, so
+only re-entry shows it).

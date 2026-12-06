@@ -618,3 +618,4 @@ ChampionApprenticeAndScott	lua/ChampionApprenticeAndScott.lua	fresh	0	required
 TrickHouseHubPassEndRoom	lua/TrickHouseHubPassEndRoom.lua	fresh	0	required
 TrickHouseCampaignGates	lua/TrickHouseCampaignGates.lua	fresh	0	required
 TrickHousePuzzle2SaveExits	lua/TrickHousePuzzle2SaveExits.lua	fresh	0	required
+SecretBaseCampaigns	lua/SecretBaseCampaigns.lua	fresh	0	required

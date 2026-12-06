@@ -424,7 +424,7 @@ void ItemUseOutOfBattle_SkyCharm(u8 taskId)
         case MAP_TYPE_CITY:
         case MAP_TYPE_ROUTE:
         case MAP_TYPE_OCEAN_ROUTE:
-            if (!TestPlayerAvatarFlags(PLAYER_AVATAR_FLAG_ON_FOOT) || PlayerHasFollowerNPC())
+            if (!TestPlayerAvatarFlags(PLAYER_AVATAR_FLAG_ON_FOOT) || PlayerHasFollowerNPC() || GetSafariZoneFlag())
                 DisplayDadsAdviceCannotUseItemMessage(taskId, tUsingRegisteredKeyItem);
             else
                 DisplayCannotUseItemMessage(taskId, tUsingRegisteredKeyItem, sText_SkyCharmNoBadge);
@@ -575,7 +575,7 @@ static bool32 CanFish(void)
 
     if (!TestPlayerAvatarFlags(PLAYER_AVATAR_FLAG_SURFING))
     {
-        if (IsPlayerFacingSurfableFishableWater())
+        if (IsPlayerFacingFishableWater())
             return TRUE;
     }
     else
@@ -1878,6 +1878,14 @@ static bool32 IsValidLocationForVsSeeker(void)
         { MAP_GROUP(MAP_SOOTOPOLIS_CITY_GYM_1F),   MAP_NUM(MAP_SOOTOPOLIS_CITY_GYM_1F) },
         { MAP_GROUP(MAP_SOOTOPOLIS_CITY_GYM_B1F),  MAP_NUM(MAP_SOOTOPOLIS_CITY_GYM_B1F) },
     };
+
+    // FireRed keeps the seeker off these route-typed Kanto maps.
+    if (mapGroup == MAP_GROUP(MAP_VIRIDIAN_FOREST)
+     && (mapNum == MAP_NUM(MAP_VIRIDIAN_FOREST)
+      || mapNum == MAP_NUM(MAP_MT_EMBER_EXTERIOR)
+      || mapNum == MAP_NUM(MAP_THREE_ISLAND_BERRY_FOREST)
+      || mapNum == MAP_NUM(MAP_SIX_ISLAND_PATTERN_BUSH)))
+        return FALSE;
 
     if (IsMapTypeOutdoors(mapType))
         return TRUE;

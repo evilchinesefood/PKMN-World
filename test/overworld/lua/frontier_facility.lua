@@ -11,6 +11,8 @@
 --
 -- onTurn's fifth argument is the driver's battle-loop frame counter, so a case that wants to press
 -- something of its own can pick a frame steerBattle only idles on.
+-- c.partyMenu(F, S, tag, partyKey), when set, replaces the driver's press in the in-battle party
+-- menu; partyKey is lib.lua's forcedSwitchKeys for the challenge.
 
 return function(suiteName, CASES, opts)
 local S = require("symbols")
@@ -227,6 +229,10 @@ local function runCase(c, base)
   F.L(string.format("  %s: followerSlot=%d follower gfx=%s", tag, F.r8(F.sb2() + S.SaveBlock2.followerSlot),
     follower0 and string.format("%04X", follower0.gfx) or "none"))
   local bp0 = F.r16(F.sb2() + BP)
+  -- faintLead: the lead walks in at 0 HP, as after a lost wild battle (setup, not under test). The
+  -- attendant's SavePlayerParty keeps it fainted, and a lost challenge's LoadPlayerParty and
+  -- HealPlayerParty hand the full-HP party back, so the snapshot above stays the oracle.
+  if c.faintLead then F.w16(S.gParties + S.Pokemon.hp, 0) end
   if not F.check(tag .. ": walked to the attendant", F.route(fac.walk, tag), where()) then return end
   F.face("Up"); F.press("A", 2); F.idle(30)
   -- Open Level is the level menu's second row; its streaks follow the Lv. 50 ones (u16 [mode][level]).
@@ -271,7 +277,9 @@ local function runCase(c, base)
     elseif inPartyMenu() and not inB then
       pickMons(2)
     elseif inPartyMenu() then
-      F.press(partyKey(), 2); F.idle(20)
+      -- c.partyMenu(F, S, tag, partyKey) drives the in-battle party menu itself when a case wants
+      -- its own input there (a mash, a refused pick); it is handed the shared key function.
+      if c.partyMenu then c.partyMenu(F, S, tag, partyKey) else F.press(partyKey(), 2); F.idle(20) end
     elseif inBattle() then
       if not inB then
         inB, battles = true, battles + 1
@@ -297,7 +305,9 @@ local function runCase(c, base)
         end
       end
       if c.onTurn then c.onTurn(F, S, tag, battles, f) end
-      steerBattle(f, c.judge, c.lose)
+      -- c.hold (set and cleared by a case mid-battle) holds every battler at full HP like judge,
+      -- without making the run an Arena-judge run or a won one at the end.
+      steerBattle(f, c.judge or c.hold, c.lose and not c.hold)
       if c.judge then
         local j = judgeAt()
         if j == "judge" and not judging then
@@ -447,8 +457,11 @@ local function runCase(c, base)
     -- (EventScript_LostChallenge in the Tower and Pike lobbies both do exactly that), so
     -- "streak == 0" only held while the loss happened to come first. It passed in pass 17 on a
     -- battle-1 loss and failed in pass 18 on a battle-2 one, on the same case.
-    F.check(tag .. ": the win streak holds only the battles the lost run won", streak == wins,
-      string.format("streak=%d wins=%d battles=%d", streak, wins, battles))
+    -- The Dome counts tournaments, not battles (IncrementDomeStreaks runs once per title won, and
+    -- streakAfter = 1 says so), so a tournament lost in any round leaves it where it started.
+    local won = fac.streakAfter == fac.battles and wins or 0
+    F.check(tag .. ": the win streak holds only what the lost run won", streak == won,
+      string.format("streak=%d expected=%d wins=%d battles=%d", streak, won, wins, battles))
     F.check(tag .. ": a lost challenge pays no Battle Points", bp == bp0,
       string.format("%d -> %d", bp0, bp))
   elseif c.mode == "retire" then

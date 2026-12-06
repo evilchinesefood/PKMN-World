@@ -435,6 +435,8 @@ end
 -- lands the player at (1,6). Stepping east onto (2,6) sets VAR_MAP_SCENE_ROUTE16 to 1.
 local function scenarioStepAtUnlock()
   reposition(HOUSE_A)
+  -- The gate arms the road only for a player who owns a bike (#1143), so this player got the Bicycle.
+  flag(0xA40 + 0x271, true) -- FLAG_GOT_BICYCLE
   local cyclingScene = F.sb3() + S.SaveBlock3.regionVars + 2 * 0x37 -- VAR_KANTO_SLICE(0x37)
   local armed, stepped, atSave = false, false, nil
   local r = warpWatch("step at unlock", ROUTE18_GATE, { frames = 500, beforeGo = function()

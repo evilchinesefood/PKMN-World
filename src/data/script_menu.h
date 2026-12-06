@@ -1209,8 +1209,12 @@ static const struct MenuAction MultichoiceList_Elevator5Floors[] =
 
 static const struct MenuAction MultichoiceList_PrizeMons[] =
 {
-    {COMPOUND_STRING("ABRA")}, {COMPOUND_STRING("CLEFAIRY")}, {COMPOUND_STRING("WOBBUFFET")},
-    {COMPOUND_STRING("DRATINI")}, {COMPOUND_STRING("PORYGON")}, {gText_Exit},
+    {COMPOUND_STRING("ABRA{CLEAR_TO 0x40}120 COINS")},
+    {COMPOUND_STRING("CLEFAIRY{CLEAR_TO 0x40}500 COINS")},
+    {COMPOUND_STRING("WOBBUFFET{CLEAR_TO 0x40}2,800 COINS")},
+    {COMPOUND_STRING("DRATINI{CLEAR_TO 0x40}5,500 COINS")},
+    {COMPOUND_STRING("PORYGON{CLEAR_TO 0x40}6,500 COINS")},
+    {gText_Exit},
 };
 
 // SUNDAY first, as in pokemonHnS: the weekday siblings' scripts branch on these row numbers.

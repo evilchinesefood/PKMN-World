@@ -184,6 +184,8 @@ Route110_TrickHouseEnd_EventScript_TrickMasterExit::
 	waitmovement 0
 	removeobject LOCALID_TRICK_MASTER_END
 	addvar VAR_TRICK_HOUSE_LEVEL, 1
+	@ The HUB PASS leaves this room without the corridor, which is what sets state 5.
+	setvar VAR_TRICK_HOUSE_ENTRANCE_STATE, 5
 	return
 
 Route110_TrickHouseEnd_EventScript_BagFull::

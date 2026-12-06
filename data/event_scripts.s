@@ -2056,11 +2056,18 @@ EventScript_SetExitingCyclingRoad::
 	releaseall
 	end
 
+@ VAR_TEMP_1 is the gate's bike mark (EventScript_CyclingRoadGateCheckBike). A player with no bike only
+@ reaches these tiles from the road side, after a Sky Charm landing. Arming the road for them made Routes
+@ 16 and 18 force on a bike the Bag does not hold.
 EventScript_SetEnteringCyclingRoad::
 	lockall
-	setvar VAR_MAP_SCENE_ROUTE16, 1
+	call_if_eq VAR_TEMP_1, 1, EventScript_ArmCyclingRoad
 	releaseall
 	end
+
+EventScript_ArmCyclingRoad:
+	setvar VAR_MAP_SCENE_ROUTE16, 1
+	return
 
 @ The Cycling Road gates wave through any player carrying a bike. The Bag is shared, so a Mach or
 @ Acro Bike from Hoenn or Johto rides Kanto's road as well as the Bicycle does.

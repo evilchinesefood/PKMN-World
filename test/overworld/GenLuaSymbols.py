@@ -187,6 +187,9 @@ WANT = [
     # IsEnoughForCostInVar0x8005 and SubtractMoneyFromVar0x8005.
     "gSpecialVar_0x8005",
     "sUsmState", "sFirstTextPrinter", "sRegionMap", "sFlyMap",
+    # PartySurfWaterEdges.lua: the party menu prints its Surf refusals raw, so the suite names the
+    # one on screen by the string the live text printer is walking.
+    "gText_CantSurfHere", "gText_AlreadySurfing", "gText_CurrentIsTooFast", "gText_EnjoyCycling",
     # StoryMapIslandTitles.lua reads the Story destination map's regional map titles.
     "sTitles",
     # The place-name table GetMapName/GetMapNameGeneric copy out of. The save window's location
@@ -337,6 +340,12 @@ WANT = [
     "JohtoPokemonLeague_HallOfFame_EventScript_SetFirstGameClearFlags",
     "gSaveAttemptStatus", "gSaveCounter",
     "gReadWriteSector", "gDamagedSaveSectors", "gLastWrittenSector",
+    # SaveWriteFailStress.lua points the flash driver's ProgramFlashSector at a stub above the IWRAM
+    # .bss end so chosen sectors fail, then follows the save-failed screen by CB2.
+    "ProgramFlashSector", "ProgramFlashByte", "__bss_end", "gGameContinueCallback",
+    "CB2_SaveFailedScreen", "CB2_WipeSave", "CB2_FadeAndReturnToTitleScreen", "CB2_GameplayCannotBeContinued",
+    # SpecialSectorDamage.lua reads the open Frontier Pass's cursor area and hasBattleRecord bit.
+    "sPassData",
     "sGlobalScriptContextStatus",
     "sSecondaryTilesetAnimCallback", "sSecondaryTilesetAnimCounter",
     "sCondMsg43", "EventScript_Follower",
@@ -345,6 +354,8 @@ WANT = [
     "Task_BagMenu_HandleInput", "Task_ItemContext_MultipleRows", "Task_ContinueTaskAfterMessagePrints",
     # BagActionMenuReach.lua reads the open action menu's rows and tells the one-column menu apart.
     "gBagMenu", "Task_ItemContext_SingleRow",
+    # BagRegisterSlotPrompt.lua reads the key item wheel's D-pad slot prompt while it waits.
+    "Task_RegisterUsingDpad", "gText_PressAnyDpadKey",
     # PokenavExitStress.lua leaves shadow sprites out of its count: they follow wandering NPCs.
     "UpdateShadowFieldEffect",
     "HandleErrorMessage",
@@ -441,6 +452,8 @@ WANT = [
     # FishingAcrossRegions.lua reads the rod task's step (data[0]) to reel in on the bite.
     "Task_Fishing",
     "sDexNavSearchDataPtr", "gChainFishingDexNavStreak", "EnterSafariMode",
+    # JohtoHeadbuttTreeStress.lua's notable case leaves the Johto Safari Zone's Safari mode as it found it.
+    "ExitSafariMode",
     "gScanlineEffectRegBuffers", "sBugContestStartTime", "sBugContestTimerActive",
     # PC storage screen state (src/swsh_storage_system.c): the cursor, the Pokemon or item in hand.
     "sStorage", "sCursorArea", "sCursorPosition", "sIsMonBeingMoved", "sMovingItemId",
@@ -475,6 +488,8 @@ WANT = [
     # player and the Burned Tower beast release. RidingMusicOption.lua reads the map music id.
     "sRoamerArrivalCueSpecies", "SpriteCB_TrainerIcons", "InitJohtoBeastRoamers",
     "gMPlay_PokemonCry", "sCurrentMapMusic",
+    # LinkDesksNoPartner.lua: the link state a Pokemon Center exit must leave closed.
+    "gWirelessCommType", "gReceivedRemoteLinkPlayers", "gLinkStatus", "sLinkOpen",
     # RegionDexCountScreens.lua reads the dex counts the Trainer Card, the save window and the
     # Continue screen print. Both specials write their answer into 0x8005 / 0x8006, so the suite
     # reads the same numbers those screens do without decoding drawn glyphs.

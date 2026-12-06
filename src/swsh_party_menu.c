@@ -5539,16 +5539,26 @@ bool32 SetUpFieldMove_Surf(void)
     return FALSE;
 }
 
+// FireRed's refusals, for the Kanto maps that came from it: the current around Seafoam and the
+// Sevii Islands, and Cycling Road (pokefirered's DisplayCantUseSurfMessage).
 static void DisplayCantUseSurfMessage(void)
 {
+    s16 x, y;
+
     if (TestPlayerAvatarFlags(PLAYER_AVATAR_FLAG_SURFING))
     {
         DisplayPartyMenuMessage(gText_AlreadySurfing, TRUE);
+        return;
     }
+    GetXYCoordsOneStepInFrontOfPlayer(&x, &y);
+    if (MetatileBehavior_IsFastWater(MapGridGetMetatileBehaviorAt(x, y)))
+        DisplayPartyMenuMessage(gText_CurrentIsTooFast, TRUE);
+    else if (gSaveBlock1Ptr->location.mapGroup == MAP_GROUP(MAP_ROUTE17)
+          && (gSaveBlock1Ptr->location.mapNum == MAP_NUM(MAP_ROUTE17)
+           || gSaveBlock1Ptr->location.mapNum == MAP_NUM(MAP_ROUTE18)))
+        DisplayPartyMenuMessage(gText_EnjoyCycling, TRUE);
     else
-    {
         DisplayPartyMenuMessage(gText_CantSurfHere, TRUE);
-    }
 }
 
 bool32 SetUpFieldMove_Fly(void)

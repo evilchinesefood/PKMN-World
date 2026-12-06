@@ -791,6 +791,13 @@ static enum AcroTransition AcroBikeHandleInput_Slope(enum Direction *direction_p
     u8 playerObjEventId = gPlayerAvatar.objectEventId;
     if (MetatileBehavior_IsCyclingRoadPullDownTile(playerObjEventId[gObjectEvents].currentMetatileBehavior) == TRUE)
     {
+        // B with no direction stays in place, as Route 17's sign says. FRLG's bike reaches its B check
+        // by turning out of the slope state; this state keeps runningState MOVING and never turns.
+        if (*direction_p == DIR_NONE && JOY_HELD(B_BUTTON))
+        {
+            gPlayerAvatar.acroBikeState = ACRO_STATE_NORMAL;
+            return AcroBikeHandleInputNormal(direction_p, newKeys, heldKeys);
+        }
         if (*direction_p != direction && gPlayerAvatar.runningState != MOVING)
         {
             gPlayerAvatar.acroBikeState = ACRO_STATE_TURNING;

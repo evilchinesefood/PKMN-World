@@ -19,6 +19,11 @@
 #define MSG_WIN_TOP 12
 #define CLOCK_WIN_TOP (MSG_WIN_TOP - 4)
 
+#define TEXT_WIN_WIDTH   28
+#define TEXT_WIN_HEIGHT  6
+#define CLOCK_WIN_WIDTH  2
+#define CLOCK_WIN_HEIGHT 2
+
 extern const u8 gText_SaveFailedCheckingBackup[];
 extern const u8 gText_BackupMemoryDamaged[];
 extern const u8 gText_CheckCompleted[];
@@ -100,8 +105,8 @@ static const struct WindowTemplate sWindowTemplate_Text[] =
         .bg = 0,
         .tilemapLeft = 1,
         .tilemapTop = 13,
-        .width = 28,
-        .height = 6,
+        .width = TEXT_WIN_WIDTH,
+        .height = TEXT_WIN_HEIGHT,
         .paletteNum = 15,
         .baseBlock = 1,
     }
@@ -113,8 +118,8 @@ static const struct WindowTemplate sWindowTemplate_Clock[] =
         .bg = 0,
         .tilemapLeft = 14,
         .tilemapTop = 9,
-        .width = 2,
-        .height = 2,
+        .width = CLOCK_WIN_WIDTH,
+        .height = CLOCK_WIN_HEIGHT,
         .paletteNum = 15,
         .baseBlock = 169,
     }
@@ -175,8 +180,8 @@ static void VBlankCB(void)
 struct SaveFailedBuffers
 {
     ALIGNED(4) u8 tilemapBuffer[BG_SCREEN_SIZE];
-    ALIGNED(4) u8 window1TileData[0x200];
-    ALIGNED(4) u8 window2TileData[0x200];
+    ALIGNED(4) u8 window1TileData[TEXT_WIN_WIDTH * TEXT_WIN_HEIGHT * TILE_SIZE_4BPP];
+    ALIGNED(4) u8 window2TileData[CLOCK_WIN_WIDTH * CLOCK_WIN_HEIGHT * TILE_SIZE_4BPP];
 };
 
 static EWRAM_DATA struct SaveFailedBuffers *sSaveFailedBuffers = NULL;

@@ -615,3 +615,9 @@ ChampionMidChallengePause	lua/ChampionMidChallengePause.lua	fresh	0	required
 ChampionMidChallengeResetNoSave	lua/ChampionMidChallengeResetNoSave.lua	fresh	0	required
 PyramidMiddleFloorRestAndLateLoss	lua/PyramidMiddleFloorRestAndLateLoss.lua	fresh	0	manual
 ChampionApprenticeAndScott	lua/ChampionApprenticeAndScott.lua	fresh	0	required
+CeruleanCaveGuardGate	lua/CeruleanCaveGuardGate.lua	fresh	0	required
+CeruleanCaveGuardSurfSkyCharm	lua/CeruleanCaveGuardSurfSkyCharm.lua	fresh	0	required
+CeruleanCaveLaddersItems	lua/CeruleanCaveLaddersItems.lua	fresh	0	required
+MewtwoEncounterOutcomes	lua/MewtwoEncounterOutcomes.lua	fresh	0	required
+SeagallopTicketDestinations	lua/SeagallopTicketDestinations.lua	fresh	0	required
+KantoFlyMapInput	lua/KantoFlyMapInput.lua	fresh	0	required

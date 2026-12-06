@@ -5,7 +5,9 @@
 // offset before using the current layout. Sector checksums alone cannot detect
 // an incompatible layout when a sector's checked size stays the same.
 // v15 initializes ribbon titles in existing v14 box headers on load.
-#define SAVE_FORMAT_VERSION 15
+// v16 gives the met location a ninth bit in the box header, which older builds
+// would ignore, so they must refuse a v16 save. Stored Pokémon are unchanged.
+#define SAVE_FORMAT_VERSION 16
 #define SAVE_FORMAT_LAYOUT_MIN 14
 
 // Define TRUE/FALSE as cpp integer constants so that #if guards in config headers

@@ -28,7 +28,7 @@ FLASH_SIZE = SECTOR_SIZE * 32                            # 131072
 ID_SB2, ID_SB1_START, ID_SB1_END = 0, 1, 4
 ID_PK_START, ID_PK_END = 5, 13
 
-SAVE_FORMAT_VERSION = 15
+SAVE_FORMAT_VERSION = 16
 SAVE_FORMAT_LAYOUT_MIN = 14
 
 # --- probed values ------------------------------------------------------------

@@ -204,7 +204,7 @@ TEST("Ribbon titles migrate v14 party, PC, fusion and daycare records")
     gSaveBlock2Ptr->saveVersion = 14;
     ASSUME(TrySavingData(SAVE_NORMAL) == SAVE_STATUS_OK);
     EXPECT_EQ(LoadGameSave(SAVE_NORMAL), SAVE_STATUS_OK);
-    EXPECT_EQ(gSaveBlock2Ptr->saveVersion, 15);
+    EXPECT_EQ(gSaveBlock2Ptr->saveVersion, SAVE_FORMAT_VERSION); // v14 loads through every later step
     EXPECT(VerifyRegionSaveChecksum());
     for (u32 i = 0; i < ARRAY_COUNT(records); i++)
     {

@@ -265,7 +265,9 @@ struct BoxPokemon
     u8 isBadEgg:1;
     u8 hasSpecies:1;
     u8 isEgg:1;
-    u8 blockBoxRS:1; // Unused, but Pokémon Box Ruby & Sapphire will refuse to deposit a Pokémon with this flag set.
+    // Ninth bit of the met location (see SwapMetLocationSpecials). This was blockBoxRS, which no
+    // build ever set, so it is clear in every Pokémon stored before save format 16.
+    u8 metLocationHigh:1;
     u8 daysSinceFormChange:3; // 7 days.
     u8 assignedTitleBit3:1;
     u8 otName[PLAYER_NAME_LENGTH];

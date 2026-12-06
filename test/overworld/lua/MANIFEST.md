@@ -166,7 +166,7 @@ is clean; keep it that way.
 | [`KenyaMail.lua`](#kenyamaillua) | fresh new game | Randy's Kenya gift carries RetroMail; Route 31 sleeper removes her; TM41 bag-full is first. |
 | [`FamilyOptions.lua`](#familyoptionslua) | fresh new game | Four choices on every rate control and Text Speed, staged writes, reopen, real save/Continue, and global regional travel. |
 | [`FamilyOptionsFieldStress.lua`](#familyoptionsfieldstresslua) | fresh new game | Options from the main menu (before New Game and Continue) and from the Start menu with a follower, a Repel, rain and Surf, restoring the field each time. |
-| [`RepelExpiryEdges.lua`](#repelexpiryedgeslua) | fresh new game | A Repel or Max Repel running out on a warp step, a ledge hop, the Surf mount and dismount, and the step into a trainer's sight; the prompt answered with one left and with none. |
+| [`RepelExpiryEdges.lua`](#repelexpiryedgeslua) | fresh new game | A Repel or Max Repel running out on a warp step, a ledge hop, the Surf mount and dismount, and the step into a trainer's sight; the prompt answered with one left and with none. Rows `RepelExpiryEdgesSuper` (the same with a Super Repel, and No to the prompt and the spray menu) and `RepelForcedMoves` (ice, spin tiles, a slide, the muddy slope, a current, a ledge chain, an escalator). |
 | [`InstantTextStress.lua`](#instanttextstresslua) | fresh new game | Instant text mashed through nurses in all three regions, building PCs, the Pokedex, Trainer Card, PokeNav, Name Raters, Move Relearners, a Day Care, TV, a catch with nickname, Cut, Rock Smash, Strength and Flash, Safari Zone time's up and Bug-Catching Contest judging. |
 | [`OptionFrameScreenTour.lua`](#optionframescreentourlua) | fresh new game | Each of the 20 window frame types chosen on the real Options screen and then carried through 17 UI screens, shot after the palette settles and checked against every other frame type's palette; one case per third of the table plus an Instant text run. |
 | [`OptionsScreenMashStress.lua`](#optionsscreenmashstresslua) | fresh new game | The Options screen played adversarially: the 16-row scrolling list walked past both ends, seeded button and chord mashes, open/close races during the fade, and a real save of every row read back across a soft reset, with every stored field range-checked. |
@@ -2132,6 +2132,30 @@ Every case checks:
 Measured **60/60** at 07:01 and 23:01; no defect found. Calling `UpdateRepelCounter` before
 `TryStartWarpEventScript` fails it: the prompt then eats the warp, and the player stays on the
 entrance. About 22,000 frames.
+
+**`RepelExpiryEdgesSuper`** (stress pass 19, lane `headbutt2`) plays the four cases with one Super
+Repel left. The prompt reads "Use a Super Repel?", and Yes sets 200 steps. Two more cases on the
+hub's 2F, where there are no wild Pokemon, answer no:
+- One Super Repel left: NO on the Yes/No box (Down, then A).
+- A Repel and a Super Repel: B on the spray menu ("Use another?").
+In both, the count stays 0, the Bag keeps the sprays, and three more steps bring no prompt.
+Measured **80/80**, about 23,000 frames.
+
+**`RepelForcedMoves`** sets the count to 1 and plays a forced move by real input, logging every
+tile entered:
+- Shoal Cave's ice room, up the ice and back down;
+- a Rocket Hideout B2F spin tile;
+- Sootopolis Gym 1F's slide;
+- Route 119's muddy slope, down it and pushed back up it;
+- Route 134's westward current while surfing;
+- three Jagged Pass ledges in a row, with the count at 2;
+- the hub's up escalator.
+
+`TryStartStepBasedScript` skips `UpdateRepelCounter` while a forced move runs. That is
+pokefirered's guard (`src/field_control_avatar.c`), and it applies in every region. So the prompt
+never shows on a forced tile or mid-move. Every forced move runs its course, and the first ordinary
+step afterwards shows the prompt on its own tile. The step that ends a slide does not count.
+Measured **90/90** with no defect found, about 21,000 frames.
 
 ### `ArtisanCaveDeparture.lua`
 

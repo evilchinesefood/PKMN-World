@@ -623,3 +623,5 @@ PartySurfWaterEdges	lua/PartySurfWaterEdges.lua	fresh	0	required
 PartySurfFastWaterShores	lua/PartySurfWaterEdges.lua	fresh	0	required
 PartySurfFastWaterShoresSevii	lua/PartySurfWaterEdges.lua	fresh	0	required
 PartySurfWaterEdgesDexNav	lua/PartySurfWaterEdges.lua	fresh	0	required
+RepelExpiryEdgesSuper	lua/RepelExpiryEdges.lua	fresh	0	required
+RepelForcedMoves	lua/RepelExpiryEdges.lua	fresh	0	required

@@ -423,7 +423,9 @@ void CB2_DoHallOfFameScreenDontSaveData(void)
     {
         u8 taskId = CreateTask(Task_Hof_InitMonData, 0);
         gTasks[taskId].tDontSaveData = TRUE;
-        AllocateHoFTeams();
+        // Nothing is saved here. A failed save that led here still owns gHoFSaveBuffer, and
+        // FreeAllHoFMem releases it when the induction ends.
+        sHofMonPtr = AllocZeroed(sizeof(*sHofMonPtr));
     }
 }
 
@@ -528,7 +530,9 @@ static void Task_Hof_TrySaveData(u8 taskId)
         UnsetBgTilemapBuffer(3);
         FreeAllWindowBuffers();
 
-        FreeAllHoFMem();
+        // The save-failed screen retries the save from gHoFSaveBuffer, so it stays allocated.
+        TRY_FREE_AND_SET_NULL(sHofGfxPtr);
+        TRY_FREE_AND_SET_NULL(sHofMonPtr);
 
         DestroyTask(taskId);
     }

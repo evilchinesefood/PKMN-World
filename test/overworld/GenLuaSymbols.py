@@ -340,6 +340,12 @@ WANT = [
     "JohtoPokemonLeague_HallOfFame_EventScript_SetFirstGameClearFlags",
     "gSaveAttemptStatus", "gSaveCounter",
     "gReadWriteSector", "gDamagedSaveSectors", "gLastWrittenSector",
+    # SaveWriteFailStress.lua points the flash driver's ProgramFlashSector at a stub above the IWRAM
+    # .bss end so chosen sectors fail, then follows the save-failed screen by CB2.
+    "ProgramFlashSector", "ProgramFlashByte", "__bss_end", "gGameContinueCallback",
+    "CB2_SaveFailedScreen", "CB2_WipeSave", "CB2_FadeAndReturnToTitleScreen", "CB2_GameplayCannotBeContinued",
+    # SpecialSectorDamage.lua reads the open Frontier Pass's cursor area and hasBattleRecord bit.
+    "sPassData",
     "sGlobalScriptContextStatus",
     "sSecondaryTilesetAnimCallback", "sSecondaryTilesetAnimCounter",
     "sCondMsg43", "EventScript_Follower",

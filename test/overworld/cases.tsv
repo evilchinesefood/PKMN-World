@@ -205,6 +205,12 @@ HubPassLeagueRooms	lua/HubPassLeagueRooms.lua	fresh	0	required
 FrontierSavePowerCut	lua/FrontierSavePowerCut.lua	fresh	0	required
 SaveWritePowerCut	lua/SaveWritePowerCut.lua	fresh	0	required
 SaveGateStress	lua/SaveGateStress.lua	fresh	0	required
+BadSectorBootStress	lua/BadSectorBootStress.lua	fresh	0	required
+SaveWriteFailStress	lua/SaveWriteFailStress.lua	fresh	0	required
+SaveWriteFailHofKanto	lua/SaveWriteFailHofKanto.lua	fresh	0	required
+SaveWriteFailHofHoenn	lua/SaveWriteFailHofHoenn.lua	fresh	0	required
+SaveWriteFailFrontier	lua/SaveWriteFailFrontier.lua	fresh	0	required
+SpecialSectorDamage	lua/SpecialSectorDamage.lua	fresh	0	required
 HubWardrobeSprite	lua/HubWardrobeSprite.lua	fresh	0	required
 SummaryDexNumberNoDex	lua/SummaryDexNumberNoDex.lua	fresh	0	required
 PokedexAreaAfterBattle	lua/PokedexAreaAfterBattle.lua	fresh	0	required

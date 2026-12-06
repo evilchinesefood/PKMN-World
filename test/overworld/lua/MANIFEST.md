@@ -10648,7 +10648,8 @@ Issue: the Sky Charm's refusal inside a Safari Zone said "won't respond without 
 that commands the skies" while that badge was held, in all three zones. `CanUseOverworldFlight`
 refuses a live Safari game, but `ItemUseOutOfBattle_SkyCharm` chose its message without that case,
 so it fell to the missing-badge line. The refusal now uses the region's advice line, the same one
-the Escape Rope shows there.
+the Escape Rope shows there. Measured **245/248** on master (the three Sky Charm checks) and
+**248/248** with the fix.
 
 Setup only builds the party (a Mew with Teleport, Fly, Dig and Splash), the bag, the badges, the
 visited towns, the last heal location and the wallet, and warps to the entrances and to outside

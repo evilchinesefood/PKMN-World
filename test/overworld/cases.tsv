@@ -600,3 +600,7 @@ RubyPathFrlgBoulderRocksFollower	lua/RubyPathFrlgBoulderRocksFollower.lua	fresh	
 WeekdaySiblingFamilyOrder	lua/WeekdaySiblingFamilyOrder.lua	fresh	0	required
 DailyGiverClockNeighbours	lua/DailyGiverClockNeighbours.lua	fresh	0	required
 BerryTreeClockJumps	lua/BerryTreeClockJumps.lua	fresh	0	required
+BerryForestPouchGone	lua/BerryForestPouchGone.lua	fresh	0	required
+TownMapSafariFerryUnderwater	lua/TownMapSafariFerryUnderwater.lua	fresh	0	required
+MatchCallRacesBattlesAndDoors	lua/MatchCallRacesBattlesAndDoors.lua	fresh	0	required
+MatchCallOnIceAndBike	lua/MatchCallOnIceAndBike.lua	fresh	0	required

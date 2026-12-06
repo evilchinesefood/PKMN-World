@@ -371,6 +371,10 @@ is clean; keep it that way.
 | [`RubyPathFrlgBoulderRocksPersist.lua`](#rubypathfrlgboulderrockslua) | fresh new game | A smash and a push, then a save, soft reset and Continue, then a map reload: the rocks stay smashed, the boulder comes back on its template tile. |
 | [`RubyPathFrlgBoulderRocksMash.lua`](#rubypathfrlgboulderrockslua) | fresh new game | A seeded mash of every button through a smash and through a push. |
 | [`RubyPathFrlgBoulderRocksFollower.lua`](#rubypathfrlgboulderrockslua) | fresh new game | A field move the follower performs, and where EventScript_FollowerSwap leaves the player. |
+| [`BerryForestPouchGone.lua`](#berryforestpouchgonelua) | fresh new game | LOSTELLE's Berry Forest rescue played twice, with the Berries pocket full and with room: no box she prints may name the BERRY POUCH, a container the FRLG port dropped and no save can hold. |
+| [`TownMapSafariFerryUnderwater.lua`](#townmapsafariferryunderwaterlua) | fresh new game | The TOWN MAP screen opened afloat on the S.S. AQUA, in the Magnet Train station, underwater off Route 124, in the Battle Frontier and inside all three Safari Zones: the right region's map, the player's own section under the cursor, both ends of the cursor range, a mash, and the field and heap back. |
+| [`MatchCallRacesBattlesAndDoors.lua`](#matchcallracesbattlesanddoorslua) | fresh new game | A random Match Call raced against the two things that can take the same step: 300 steps of Route 110 tall grass with no Repel, every wild battle fled on the spot, and 200 steps on and off the Mossdeep Pokemon Center door. |
+| [`MatchCallOnIceAndBike.lua`](#matchcalloniceandbikelua) | fresh new game | A random Match Call on terrain the player does not fully steer: 220 sliding tiles of Ice Path B2F, where no call may ring because every ice tile in the game is on a cave floor, and 220 steps of Route 110 on the MACH BIKE, where they must. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -10082,3 +10086,158 @@ year blanks all three, with control back and the field walkable. A day back leav
 PLANTED with their berry intact.
 
 Measured **68/68** on `B6107741`. No bug: every one of these matches upstream pokeemerald.
+
+### `BerryForestPouchGone.lua`
+
+There is no BERRY POUCH in this game. FRLG kept Berries in a separate key item with its own screen
+(`src/berry_pouch.c` in pokefirered); this port dropped it. Nothing in the tree gives
+`ITEM_BERRY_POUCH`, its `fieldUseFunc` is `ItemUseOutOfBattle_CannotUse`, and Berries live in the
+BAG's BERRIES POCKET like Emerald's — which is what the game's own berry-tree scripts call it
+(`data/scripts/berry_tree.inc`: "The BAG's BERRIES POCKET is full."). Two ported FRLG scripts were
+left naming the dropped pouch at the player, and one of them is live: rescue LOSTELLE in the Berry
+Forest with no room for her IAPAPA BERRY and she says "Your BERRY POUCH is full." Same class as
+#1131, the Viridian old man's TEACHY TV. (The other, `CeruleanCity_House4`'s Wonder News man, is
+dead code — `WonderNews_GetRewardInfo` returns `NEWS_REWARD_NONE` unconditionally, so his script
+can only ever reach the "no news" line and never a `giveitem`.) No suite had read what LOSTELLE
+says, and no suite covered the BERRY POUCH.
+
+The suite plays her rescue twice on one fresh save, by real input both times. Each pass walks the
+197-step forest path from warp 0 to the tile below her and fights the HYPNO her script starts with
+a pure-A driver (a Lv100 Mewtwo whose move 1 is Psychic). Pass A fills all 46 Berries slots with
+distinct Berries other than IAPAPA, so the script's own `giveitem ITEM_IAPAPA_BERRY` fails and
+takes the no-room arm. Pass B clears the rescued and hide flags and empties the pocket, walks the
+same path and mashes every button through the scene: the Berry must actually arrive, which proves
+pass A read the full-pocket arm and that the fix does not touch the give path.
+
+**Oracle:** every field message the scene prints, decoded out of `gStringVar4`; plus the Berries
+pocket read where `AddBagItem` keeps it, control back, a walkable field, and no crash screen.
+
+**Trap.** The forest path is not the one the blockdata alone gives. Eleven cuttable trees and three
+item balls stand on cells the layout calls open, and a straight run east along y=23 walks into the
+tree at (38,23). `pw-s18/scratch/comms2/path.py` floods the map with ValidateReachability's own
+rules *and* the object-event tiles, which is where the 197-step route comes from.
+
+**Trap.** Page with B, not A, and give the battle a frame budget rather than an iteration count: a
+first draft spent its whole 900-iteration budget inside the HYPNO fight and never reached the line
+under test.
+
+**Discrimination:** unfixed **20/21** on ROM `E2F34F707F155077C877334FF83B9121` — box 4 read "Your
+BERRY POUCH is full." while box 9 of the same scene read "TOSH put away the Iapapa Berry in the
+BERRIES POCKET". Fixed **21/21** on ROM `1F755C970CB571CEA552F3EE2694831C`. Issue #1137. Knob:
+`PW_BFP_SEED` (default 52846).
+
+### `TownMapSafariFerryUnderwater.lua`
+
+The TOWN MAP key item's screen (`src/field_region_map.c`) opened from the places a player cannot
+simply walk out of: afloat on the S.S. AQUA, inside the Magnet Train's Goldenrod station,
+underwater off Route 124, in the Battle Frontier, and inside all three Safari Zones — Hoenn's,
+Kanto's FRLG zone (`MAPSEC_KANTO_SAFARI_ZONE`) and Johto's HGSS zone (`MAPSEC_SAFARI_ZONE_GATE`).
+`TownMapScreenStress` plays this screen in the Hub, Hoenn, Johto, Kanto and the Sevii Islands and
+`RegionMapAnywhereStress` plays the Story, Fly and PokeNav maps from odd places, but nothing had
+opened this screen in a step-limited zone, on a vessel or below the sea.
+
+With the TOWN MAP registered to Select, each stop opens the screen with real input and checks the
+map drawn is the region map that place's region uses, that the cursor opens on the map section the
+player's own map declares, that the cursor still reaches all four corners, that the screen survives
+a 300-frame mash of every key that does not close it, and that B gives back a settled field on the
+same map with the malloc arena byte-for-byte as it was.
+
+**Oracle:** the live `sRegionMap` struct — `regionMapType`, the section id and the name string the
+screen has drawn — not a screenshot. The screenshots are kept for the eye: each title window reads
+HOENN, JOHTO or KANTO correctly and no stop drew a stray or clipped tile.
+
+**Not a defect.** Underwater is deliberately not its own cell: `CorrectSpecialMapSecId` folds every
+`MAPSEC_UNDERWATER_*` onto the surface route above it, so Route 124's underwater map must and does
+report ROUTE 124. A first draft asserted `MAPSEC_UNDERWATER_124` and failed on correct behaviour.
+
+**Trap.** Do not close a stop with `F.ensureFree()`. It proves control with a Left/Right step, so
+it reports "stuck" in the S.S. AQUA's corridor and on the walled tile a debug warp lands on
+underwater (see README section 5); four of the five failures in the first run were that, not the
+game. The suite reads `sLockFieldControls` and the map instead.
+
+Measured **85/85**; no defect found. Knob: `PW_TMSFU_SEED` (default 90413).
+
+### `MatchCallRacesBattlesAndDoors.lua`
+
+A random Match Call rolls on the player's own tenth step, so the step it lands on can be the step
+that also starts a wild battle or fires a warp. Both races are real and neither had been played:
+`PhoneMatchCallRegions` and `MatchCallSafariZonesRefuse` both top `VAR_REPEL_STEP_COUNT` up and
+pace a row the layout shows is clear of warps, precisely so nothing interrupts the pacing. This
+suite removes both guards and keeps walking. Only the ten-RTC-minute clock gate is stood down
+(`sMatchCallState.minutes` held above the local time); the 30%/60% roll, `MapAllowsMatchCall` and
+the trainer selection run untouched, and a Lightning Rod Rhyhorn lead doubles the roll.
+
+**A — Route 110 tall grass, no Repel.** 300 steps along a row with eleven tall-grass cells.
+Encounters and calls compete for the same step. Every battle is fled on the spot and the walk
+resumes; a call that rings must still play out and hand control back. Measured 19 rings against 2
+wild battles, every ring answered and control back each time.
+
+**B — the Mossdeep Pokemon Center doorstep.** 200 steps on and off the door, 199 map loads, clock
+gate open the whole way, and no call rang — which is the finding, not a gap.
+`ProcessPlayerFieldInput` runs `TryStartWarpEventScript` before `TryStartStepCountScript`
+(`src/field_control_avatar.c:724` and `:728`), so a step that lands on a warp tile returns on the
+warp and never reaches the roll; the step counter is not advanced either, so no roll is lost. The
+other half of the walk is inside the Center, where `MAP_TYPE_INDOOR` fails
+`Overworld_MapTypeAllowsTeleportAndFly`. The ring-on-the-warp-frame race is not reachable from the
+field at all, and the suite asserts that ordering rather than assuming it.
+
+**Oracle:** `StartMatchCall`'s own `ExecuteMatchCall` task live in `gTasks` for a ring — not "the
+field controls are locked", which a battle and a warp both read as. Plus no crash screen, control
+back, a walkable field, and money and the five registrations unchanged across each segment.
+
+**Trap.** Flee with no directional press. Pin `gActionSelectionCursor` to RUN (3) and
+`gMoveSelectionCursor` to 0 and press only A: a stray Right/Down drifts the battle menu and
+strands CB2 in a submenu (README section 8), which is how the first draft hung in a Route 110
+encounter.
+
+**Trap.** On the doorstep `not F.ow()` means a map load, not a battle — the fade out, the load and
+the fade in all run under `CB2_LoadMap`. A second draft counted 99 of them as wild battles.
+
+**Trap.** The step budget can run out on the frame the player steps onto the door, so the last
+recorded position is a warp tile with a load already in flight. `settleOffWarp` walks one tile
+clear before the verdict is read; without it the segment's control and walkable checks both fail
+on correct behaviour.
+
+Measured **16/16** on ROM `1F755C970CB571CEA552F3EE2694831C`; no defect found. It fits the sweep's
+default frame budget. Knobs: `PW_MCRACE_SEED` (default 31771), `PW_MCRACE_GRASS_STEPS` (300),
+`PW_MCRACE_DOOR_STEPS` (200).
+
+### `MatchCallOnIceAndBike.lua`
+
+`TryStartMatchCall` sits outside the forced-movement guard in `TryStartStepCountScript`
+(`src/field_control_avatar.c` — the `if (!(gPlayerAvatar.flags & PLAYER_AVATAR_FLAG_FORCED_MOVE) &&
+!MetatileBehavior_IsForcedMovementTile(...))` block closes before it), so on paper a random trainer
+call can start on a tile the player neither chose nor can stop on. It can also start while the
+player is on a bike, a different avatar state machine. Neither had been played: every Match Call
+suite before this one paced a plain walkable row on foot.
+
+**Ice — no call can ring, and that is the finding.** Ice Path B2F (94,9), 220 slid tiles, the clock
+gate open throughout, zero rings. Every ice tile in this game is on a cave floor, and the Ice Path
+is `MAP_TYPE_UNDERGROUND`, which `Overworld_MapTypeAllowsTeleportAndFly` refuses — it passes only
+ROUTE, TOWN, OCEAN_ROUTE and CITY — so `MapAllowsMatchCall` turns the roll down on every one of
+those tiles. The forced-move path is dead for Match Call because the one terrain that uses it is
+dead for Match Call. The suite asserts both halves: the map really is a refused type, and nothing
+rang. A first draft asserted the opposite and failed on correct behaviour.
+
+**Bike — calls ring and the ride survives them.** Route 110's warp-free row on the MACH BIKE, used
+out of the Bag by real input (the item submenu's first entry is USE, so no Select registration is
+needed). 13 rings in 220 steps, every one answered, control back each time, and the avatar still
+carries `PLAYER_AVATAR_FLAG_MACH_BIKE` afterwards — a call that silently dismounted the player
+would be a visible change of state.
+
+Wild battles are held off in both segments (`VAR_REPEL_STEP_COUNT` topped up); the
+call-versus-battle race belongs to `MatchCallRacesBattlesAndDoors`.
+
+**Oracle:** `ExecuteMatchCall` live in `gTasks` for a ring, `gMapHeader.mapType` for the refusal,
+and `gPlayerAvatar.flags` for the mount. Mid-slide is read from
+`PLAYER_AVATAR_FLAG_FORCED_MOVE`, with a position drift under no input as the second reading.
+
+**Trap.** Do not warp into Ice Path B3F and pace freely: a slide ends on a ladder and the segment
+is over four tiles in. `pace` takes a rehome callback that warps back and keeps sliding.
+
+**Trap.** Pick the row direction once and keep it until a wall or an end turns it round. Choosing
+afresh every step rocks the bike between two tiles: an earlier run rang ten of its thirteen calls
+from the same tile.
+
+Measured **15/15** on ROM `1F755C970CB571CEA552F3EE2694831C`; no defect found. Knobs:
+`PW_MCIB_ICE_STEPS` (default 220), `PW_MCIB_BIKE_STEPS` (220).

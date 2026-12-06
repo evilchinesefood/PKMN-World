@@ -123,7 +123,8 @@ end
 
 -- Breadth-first search over (x, y, elevation, surfing) on the game's movement rules: collision bits,
 -- the elevation mismatch test, ledges (jump two tiles), Surf on from elevation 3 onto water and off
--- onto elevation 3 ground. Warp tiles and cracked floors are entered only as the goal. Returns a list of moves.
+-- onto elevation 3 ground. Warp tiles (doors even with their collision bit) and cracked floors are
+-- entered only as the goal. Returns a list of moves.
 local function plan(gx, gy, goalFn)
   local x0, y0 = F.pos()
   local warps, objs = warpTiles(), objTiles()
@@ -154,7 +155,8 @@ local function plan(gx, gy, goalFn)
           if lt and lt.col == 0 and not objs[lx .. "," .. ly] then
             n = { x = lx, y = ly, e = (lt.elev == 15) and c.e or lt.elev, s = false }; kind = "jump"
           end
-        elseif t.col == 0 and ((not warps[tk] and not AVOID[t.behavior]) or (nx == gx and ny == gy)) then
+        elseif (t.col == 0 or (warps[tk] and nx == gx and ny == gy))
+          and ((not warps[tk] and not AVOID[t.behavior]) or (nx == gx and ny == gy)) then
           if c.s then
             if t.surfable and (t.elev == 1 or t.elev == 0 or t.elev == 15) then
               n = { x = nx, y = ny, e = 1, s = true }; kind = "walk"

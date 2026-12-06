@@ -10755,3 +10755,14 @@ Shelly's defeat and the Castform gift leave it (state 1), the HUB PASS out of 2F
 wants the player shown and walkable. Indoor rooms refuse the Sky Charm and Teleport by map type, as
 Fly in vanilla. Coverage, no defect found: **34/34** (14,944 frames); a scratch build without the
 three ON_TRANSITION resets (Route 111, Slateport, Route 119) failed 26/34.
+### `TrickHouseGates3to7.lua`
+
+Stress pass 19, lane `trickhouse2`. The Trick House's badge gates for puzzles 3 to 7 for a Kanto and a
+Johto campaign player (`TrickHouseCampaignGates` covers 2 and 8). Each case crosses into its region by
+the hub attendant, takes its eight badges, title and `FLAG_SYS_GAME_CLEAR`, and crosses into Hoenn.
+For each finished level 2 to 6 the player holds Hoenn's badges 1 to L+1 with the challenge complete
+(entrance state 5): walked in from Route 110 the Trick Master must wait by the scroll still devising
+(state 3, and he says so); with Hoenn badge L+2 added, out and back in, he must be hiding (state 0).
+**★ Johto's flags live in SaveBlock3**, so badges and titles are set with `setflag`/`clearflag`
+scripts. Coverage, no defect found: **96/96** (26,023 frames); a scratch build whose puzzle 4 gate read
+a flag every player holds failed 90/96.

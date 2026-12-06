@@ -604,3 +604,8 @@ BerryForestPouchGone	lua/BerryForestPouchGone.lua	fresh	0	required
 TownMapSafariFerryUnderwater	lua/TownMapSafariFerryUnderwater.lua	fresh	0	required
 MatchCallRacesBattlesAndDoors	lua/MatchCallRacesBattlesAndDoors.lua	fresh	0	required
 MatchCallOnIceAndBike	lua/MatchCallOnIceAndBike.lua	fresh	0	required
+FastWaterSurfRefusal	lua/FastWaterSurfRefusal.lua	fresh	0	required
+SurfWaterfallDiveMash	lua/SurfWaterfallDiveMash.lua	fresh	0	required
+FieldMoveBadgeMatrix	lua/FieldMoveBadgeMatrix.lua	fresh	0	required
+FieldMoveBadgeMatrixKanto	lua/FieldMoveBadgeMatrixKanto.lua	fresh	0	required
+FieldMoveBadgeMatrixJohto	lua/FieldMoveBadgeMatrixJohto.lua	fresh	0	required

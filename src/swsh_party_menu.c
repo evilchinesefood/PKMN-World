@@ -5323,11 +5323,23 @@ static void CursorCb_FieldMove(u8 taskId)
     }
     else
     {
-        // All field moves before WATERFALL are HMs.
         if (!IsFieldMoveUnlocked(fieldMove))
         {
-            DisplayPartyMenuMessage(gText_CantUseUntilNewBadge, TRUE);
-            gTasks[taskId].func = Task_ReturnToChooseMonAfterText;
+            // All field moves before WATERFALL are HMs, and only those wait on a badge (or on
+            // their tool item). Rock Climb and Defog are switched off at build time by
+            // OW_ROCK_CLIMB_FIELD_MOVE and OW_DEFOG_FIELD_MOVE, so no badge will ever unlock
+            // them and promising one is a lie: they get the row's own refusal instead.
+            if (fieldMove <= FIELD_MOVE_WATERFALL)
+            {
+                DisplayPartyMenuMessage(gText_CantUseUntilNewBadge, TRUE);
+                gTasks[taskId].func = Task_ReturnToChooseMonAfterText;
+            }
+            else
+            {
+                StringExpandPlaceholders(gStringVar4, sActionStringTable[FieldMove_GetPartyMsgID(fieldMove)]);
+                DisplayPartyMenuMessage(gStringVar4, TRUE);
+                gTasks[taskId].func = Task_CancelAfterAorBPress;
+            }
         }
         else if (SetUpFieldMove(fieldMove) == TRUE)
         {

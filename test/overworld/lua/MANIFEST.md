@@ -348,6 +348,7 @@ is clean; keep it that way.
 | [`ViridianTeachyTvGone.lua`](#viridianteachytvgonelua) | fresh new game | Viridian City's tutorial old man, talked to with no badge, with the BOULDERBADGE, and at the state a finished catching tutorial leaves: no box he prints may name the TEACHY TV, an item the FRLG port dropped and no save can hold. |
 | [`MatchCallSafariZonesRefuse.lua`](#matchcallsafarizonesrefuselua) | fresh new game | A random Match Call paced for in all three Safari Zones and, as the control, in Mossdeep City: Hoenn's zone, Kanto's FRLG zone and Johto's HGSS zone must all refuse the call that Mossdeep must ring. |
 | [`BerryForestPouchGone.lua`](#berryforestpouchgonelua) | fresh new game | LOSTELLE's Berry Forest rescue played twice, with the Berries pocket full and with room: no box she prints may name the BERRY POUCH, a container the FRLG port dropped and no save can hold. |
+| [`TownMapSafariFerryUnderwater.lua`](#townmapsafariferryunderwaterlua) | fresh new game | The TOWN MAP screen opened afloat on the S.S. AQUA, in the Magnet Train station, underwater off Route 124, in the Battle Frontier and inside all three Safari Zones: the right region's map, the player's own section under the cursor, both ends of the cursor range, a mash, and the field and heap back. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -9349,3 +9350,34 @@ under test.
 **Discrimination:** unfixed **20/21** on ROM `E2F34F707F155077C877334FF83B9121` — box 4 read "Your
 BERRY POUCH is full." while box 9 of the same scene read "TOSH put away the Iapapa Berry in the
 BERRIES POCKET". Fixed **21/21** on ROM `PENDING`. Knob: `PW_BFP_SEED` (default 52846).
+
+### `TownMapSafariFerryUnderwater.lua`
+
+The TOWN MAP key item's screen (`src/field_region_map.c`) opened from the places a player cannot
+simply walk out of: afloat on the S.S. AQUA, inside the Magnet Train's Goldenrod station,
+underwater off Route 124, in the Battle Frontier, and inside all three Safari Zones — Hoenn's,
+Kanto's FRLG zone (`MAPSEC_KANTO_SAFARI_ZONE`) and Johto's HGSS zone (`MAPSEC_SAFARI_ZONE_GATE`).
+`TownMapScreenStress` plays this screen in the Hub, Hoenn, Johto, Kanto and the Sevii Islands and
+`RegionMapAnywhereStress` plays the Story, Fly and PokeNav maps from odd places, but nothing had
+opened this screen in a step-limited zone, on a vessel or below the sea.
+
+With the TOWN MAP registered to Select, each stop opens the screen with real input and checks the
+map drawn is the region map that place's region uses, that the cursor opens on the map section the
+player's own map declares, that the cursor still reaches all four corners, that the screen survives
+a 300-frame mash of every key that does not close it, and that B gives back a settled field on the
+same map with the malloc arena byte-for-byte as it was.
+
+**Oracle:** the live `sRegionMap` struct — `regionMapType`, the section id and the name string the
+screen has drawn — not a screenshot. The screenshots are kept for the eye: each title window reads
+HOENN, JOHTO or KANTO correctly and no stop drew a stray or clipped tile.
+
+**Not a defect.** Underwater is deliberately not its own cell: `CorrectSpecialMapSecId` folds every
+`MAPSEC_UNDERWATER_*` onto the surface route above it, so Route 124's underwater map must and does
+report ROUTE 124. A first draft asserted `MAPSEC_UNDERWATER_124` and failed on correct behaviour.
+
+**Trap.** Do not close a stop with `F.ensureFree()`. It proves control with a Left/Right step, so
+it reports "stuck" in the S.S. AQUA's corridor and on the walled tile a debug warp lands on
+underwater (see README section 5); four of the five failures in the first run were that, not the
+game. The suite reads `sLockFieldControls` and the map instead.
+
+Measured **85/85**; no defect found. Knob: `PW_TMSFU_SEED` (default 90413).

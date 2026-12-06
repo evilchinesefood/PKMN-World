@@ -616,3 +616,4 @@ ChampionMidChallengeResetNoSave	lua/ChampionMidChallengeResetNoSave.lua	fresh	0	
 PyramidMiddleFloorRestAndLateLoss	lua/PyramidMiddleFloorRestAndLateLoss.lua	fresh	0	manual
 ChampionApprenticeAndScott	lua/ChampionApprenticeAndScott.lua	fresh	0	required
 BugContestDexNavBattle	lua/BugContestDexNavBattle.lua	fresh	0	required
+BugContestBoxesFullText	lua/BugContestBoxesFullText.lua	fresh	0	required

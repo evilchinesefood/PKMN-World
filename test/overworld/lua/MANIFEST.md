@@ -308,6 +308,7 @@ is clean; keep it that way.
 | [`BugContestTimeLastBall.lua`](#bugcontesttimelastballlua) | fresh new game | The contest's 8-minute limit running out during a battle: with the last ball thrown the contest ends once ("The contest is over!"), with a ball left "Time's up!" comes on the first step, never both. |
 | [`BugContestEndReasonText.lua`](#bugcontestendreasontextlua) | fresh new game | What the Bug-Catching Contest announces when it ends early: retiring through the attendant, and a fifth real catch filling the party, must not say "Time's up!" with minutes left on the 8-minute clock. |
 | [`BugContestDexNavBattle.lua`](#bugcontestdexnavbattlelua) | fresh new game | A DexNav battle inside the Bug-Catching Contest ends by the contest's rules: catching with the last ball and a catch that fills the party end the contest, a loss forfeits it, and each time the team is back at the gate. |
+| [`BugContestBoxesFullText.lua`](#bugcontestboxesfulltextlua) | fresh new game | The National Park attendant's refusal with every PC box full, with one Pokemon and with six: it must say the PC boxes are full and must not ask for room in the party. |
 | [`HofPcMixedRegions.lua`](#hofpcmixedregionslua) | fresh new game | The Hall of Fame PC viewer at a Johto PC (the Emerald viewer's Johto branch) and the Viridian PC, paging three records inducted in Hoenn, Johto and Kanto (two, three and six members, one an Egg): member and record steps, both ends, A off the oldest and B mid-way back to the PC menu. |
 | [`PokedexEmptyListEnds.lua`](#pokedexemptylistendslua) | fresh new game | REGION DEX with nothing seen from the region's dex is an empty list: the D-pad, A, LIST TOP and LIST BOTTOM must keep the cursor on row 0; with one row both ends land on it and open it. |
 | [`DayCareMailPc.lua`](#daycaremailpclua) | fresh new game | Route 117 (and, through `DayCareMailRoute34.lua` and `DayCareMailRoute5.lua`, the other two Day Cares): a Mail holder handed over and taken back keeps its letter byte for byte. `DayCareRefusalPc.lua`: Route 117's refusals while the PC holds Pokemon, a boxed Pokemon taken through the storage picker. |
@@ -10647,3 +10648,17 @@ can't carry any more" after the fifth catch, "forfeited the contest" after the l
 catches leave the player free in the contest, and each contest ends at the gate with contest mode
 off, `VAR_BUG_CONTEST_STATE` 0, the team of three back and no contest ball. Measured **32/32** with
 the fix, **18/26** without it; about 55,000 frames.
+
+### `BugContestBoxesFullText.lua`
+
+Stress pass 19, lane `johtoside`. `Gate_NationalPark_EventScript_AttendantStart` refuses entry when
+`CheckFreePokemonStorageSpace` finds no box slot, because `TransferBugContestMon` always sends the kept
+Pokemon to the PC. The refusal reused Crystal's "Both your party and your PC BOX are full ... make room
+in your party or your PC BOX", which pokemonHnS defines but never prints, so a player with one Pokemon
+was told the party was full and that room in the party would help. **Fix:** the line names the PC
+boxes only.
+
+Setup fills the boxes with the debug menu's Fill PC Boxes Fast and gives the party through the debug
+menu; the conversation is real input, with one Pokemon and then with six. **Oracle:** the player stays
+at the gate with contest mode off, and the refusal names the PC boxes and does not mention the party.
+Measured **11/11** with the fix, **9/11** without it; about 4,000 frames.

@@ -380,6 +380,8 @@ is clean; keep it that way.
 | [`FieldMoveBadgeMatrix.lua`](#fieldmovebadgematrixlua) | fresh new game | Every HM field move picked from the party menu in Hoenn, at the exact badge its own region's text names and one badge short, with the other two regions fully badged, and with ROCK CLIMB and DEFOG, which no badge can unlock. |
 | [`FieldMoveBadgeMatrixKanto.lua`](#fieldmovebadgematrixlua) | fresh new game | The same matrix in Kanto, against FireRed's badge order. |
 | [`FieldMoveBadgeMatrixJohto.lua`](#fieldmovebadgematrixlua) | fresh new game | The same matrix in Johto, against pokemonHnS's badge order. |
+| [`CoinDeskBuyEdges.lua`](#coindeskbuyedgeslua) | fresh new game | The Celadon and Mauville coin desks with no COIN CASE and with one found in Johto: money 0, one short of each row, exact prices, 9,950 coins held (49 fit, for 980) and a full case, B and EXIT, and seeded mashes across many talks, each with the money, the coins and the clerk's exact last line. |
+| [`PrizeCounterEdges.lua`](#prizecounteredgeslua) | fresh new game | Mauville's doll and TM counters, Celadon's item counter with 999 held and Goldenrod's Pokemon counter with full storage, plus every row of the Mauville and Goldenrod lists quoting the coins its purchase takes. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -10627,3 +10629,50 @@ a man who was standing right there. Worse than the one failure: the matching "he
 second visit" check then **passed for the same empty reason**, so a vacuous presence oracle was
 paired with a vacuous absence oracle. Both reads are taken from (1,6) after the walk now, and both
 log `objectList()` so an empty window is distinguishable from an empty tile.
+
+### `CoinDeskBuyEdges.lua`
+
+Stress pass 19, lane `coins`. The two coin desks that sell for money, played with real menu input.
+`CeladonCoinCaseRegions` and `EconomyStress` cover a few of their edges and never read a line the
+clerk says; this suite reads every last line from `gStringVar4` and compares it whole. The COIN
+CASE is found in the Goldenrod Underground with real input, so both desks see a case from another
+region; only the wallet and the coin balance are seeded. Celadon is asked with no case (her own
+refusal after the row is picked, and her "No?" for B) and Mauville is asked with none (refused
+before the list opens). With the case, each desk is asked at money 0, 999 for 50 coins, exactly
+1,000, 9,999 for 500, exactly 10,000, 99,999 for 5,000, then with 9,950 coins held: 50 and 500
+coins must each fill the case for 980, 979 must be refused and exactly 980 must fill it to the
+last coin; 9,999 held is a full case even with money 0; B and EXIT decline. Three seeded mashes per
+desk (`PW_COIN_DESK_SEED`, default 19) run 6 to 10 talks in a row and require, in every talk, 20
+per coin gained, a case at most 9,999 and a last line that matches what happened to the coins.
+`PW_COIN_DESK_SPEED=<0..3>` sets the text speed (default Instant); `PW_COIN_DESK_ONLY=<text>`
+runs matching cases. About 22,000 frames.
+
+**Measured:** 216/216 on master `6d0560b0c8` (ROM `a60810c0`) at seeds 19, 7 and 5, and at text
+speeds Slow, Mid and Instant; no defect found. With `BuyGameCornerCoins` charging the whole block
+again (`cost = gSpecialVar_0x8004 * GAME_CORNER_COIN_PRICE`) it scores **204/216**: both desks
+charge 1,000 or 10,000 for 49 coins, refuse 980 for the fill, and the mashes catch the overcharge.
+
+### `PrizeCounterEdges.lua`
+
+Stress pass 19, lane `coins` (issue #1140). Prize counters at the edges no suite played. Mauville's
+doll counter: no COIN CASE (the welcome and nothing else), 999 coins (refused, back to the list),
+exactly 1,000, three dolls in one talk, NO at the confirmation, B on the list, a full doll shelf
+in `gDecorationInventories` ("no room left for another TREECKO DOLL", coins kept) and a seeded mash
+with room for three (`PW_PRIZE_SEED`, default 23) that may spend only 1,000 per doll. Mauville's
+TM counter: 1,499 and 1,500 for TM32 and a TM pocket filled with other TMs ("The BAG is full",
+coins kept). Celadon's item counter with 999 Smoke Balls held: a full Items pocket refuses and keeps
+the coins, and a free slot takes a 1,000th for exactly 800 in a second stack. Goldenrod's Pokemon
+counter: ABRA at exactly 120 into the party, a full party with every box full (refused in the
+Weather Institute line, coins kept) and one free box slot (ABRA to box 14 for every coin).
+
+**Every row quotes its price.** The Mauville doll and TM rows and Goldenrod's five Pokemon rows are
+each bought at 9,999 coins, and the coins taken must equal the price the row's own text quotes.
+The rows are read from `sMultichoiceLists`, found by their first words rather than an enum value.
+Goldenrod's `MultichoiceList_PrizeMons` was written to replace a `MULTI_YESNO` alias (e8458b5b2f)
+with names only, so the menu showed ABRA, CLEFAIRY, WOBBUFFET, DRATINI and PORYGON and no cost;
+pokemonHnS quotes each one (`gText_Abra`, `"ABRA{CLEAR_TO 0x40}120 COINS"`). `PW_PRIZE_ONLY=<text>`
+runs matching cases. About 13,000 frames.
+
+**Measured:** master **61/66** (each Goldenrod row quotes no price; ROM `a60810c0`); fixed **66/66**.
+The Goldenrod confirmation plays SE_SHOP and redraws the coins box before `givemon` even when the
+boxes are full and nothing is taken; pokemonHnS orders it the same way, so that is left alone.

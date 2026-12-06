@@ -371,7 +371,7 @@ BattleFrontier_BattleTowerLobby_Text_BattleNetSealedLink:
 	.string "This counter's link hardware was\n"
 	.string "requisitioned by the BATTLE NET.\p"
 	.string "It powers the simulation floor at the\n"
-	.string "REGION HUB now.\p"
+	.string "WORLD TRANSIT HUB now.\p"
 	.string "Ask the terminal there for a match.$"
 
 BattleFrontier_BattleTowerLobby_EventScript_AskEnterLinkMultisChallenge::

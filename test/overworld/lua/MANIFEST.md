@@ -10668,4 +10668,10 @@ follower out beside them, the link closed (`gWirelessCommType`, `gReceivedRemote
 `gLinkStatus`, `sLinkOpen` all zero and unchanged) and party, Bag and money intact. Only Hoenn
 centers are in `UsedPokemonCenterWarp`'s list; with no link ever opened that list changes nothing.
 
+Discrimination. On the ROM before the fixes, LinkDesksQuestionnaire scores 59/65 (no thank-you and no
+clerk turn at all three marts, since `FREE_MYSTERY_GIFT` left the questionnaire's saved phrase aliased
+to the live one, #1158) and LinkDesksSealed 37/38 (the Tower attendant says REGION HUB, #1160). With
+only the #1158 fix the questionnaire scores 64/65: the Pewter clerk, local id 3, still does not turn
+(#1159). With every fix: 65/65, 38/38, LinkDesksMainMenu 13/13 and LinkDesksCenterExit 34/34.
+
 Knob: `PW_SEED=<n>`.

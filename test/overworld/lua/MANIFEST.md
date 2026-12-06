@@ -394,6 +394,8 @@ is clean; keep it that way.
 | [`FieldMoveBadgeMatrixFacingKanto.lua`](#fieldmovebadgematrixlua) | fresh new game | The same facing matrix for a Kanto campaign. |
 | [`FieldMoveBadgeMatrixFacingJohto.lua`](#fieldmovebadgematrixlua) | fresh new game | The same facing matrix for a Johto campaign. |
 | [`FieldMoveBadgeMatrixMash.lua`](#fieldmovebadgematrixlua) | fresh new game | Seeded mashes of every button from the YES of each facing use (Cut per region, Surf, Waterfall, Dive, a whirlpool, a Headbutt battle) to control. |
+| [`EggHatchAcroBikeRails.lua`](#egghatchacrobikerailslua) | fresh new game | An Egg hatching on the Acro Bike: Route 119's rails (mid rail, last tile, vertical, isolated stone), a moving bunny hop and a wheelie along a rail, a wheelie ledge hop, the Hoenn Safari Zone South rail and the North bumpy slope; position, bike state and riding on after the scene. |
+| [`EggSummaryEntryPoints.lua`](#eggsummaryentrypointslua) | fresh new game | The SwSh summary on an Egg from the party menu, a PC box, the Route 117 Day Care box picker, the Route 34 party picker and the boxes R opens from it: the Info page only, Up/Down through Eggs on Info and past them elsewhere, seeded mashes, where B lands, and the Day Care never taking an Egg. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -10928,3 +10930,47 @@ open the menu mid-slope. Entering by Route 18's gate with the Bicycle, the suite
 holding Up, lets the slope pull, then holds B. **Oracle:** the bike stops within three tiles and stays
 put for 120 frames, Start opens the menu on that tile, and with B released the slope pulls again.
 **Discrimination:** unfixed 9/11 (y 143 -> 153 -> 159 under B, then nothing left to pull), fixed 11/11.
+
+### `EggHatchAcroBikeRails.lua`
+
+An Egg hatching under the Acro Bike. The hatch is a step-count script, so it starts on the tile the bike lands
+on. Each case arms the hatch (the Egg's cycles at 0, the Day Care step counter one short), mounts the Acro Bike
+with SELECT and takes the step by real input: a ride to the middle of Route 119's first rail (16,18) and onto
+its last tile (17,18), a ride down the vertical rail to (5,8), a moving bunny hop along the rail paged with A
+taps, the same hop paged with B and B held again as the field comes back (a held B does not pop a wheelie,
+since `AcroBikeHandleInputNormal` reads a new press, as pokeemerald's does; a fresh press hops on), a wheelie
+ridden along the rail, a sideways hop onto the isolated stone (17,17), a wheelie hop off the ledge at (9,19)
+that hatches on landing at (9,20), a seeded mash through the scene with the Egg leading, the Hoenn Safari Zone
+South rail and its last tile (neither hatch step is a Safari step), and the Safari Zone North bumpy slope hopped
+down to (22,22), onto its last bump and off it (Instant text, a mash). Every case asserts the step that started
+it, one Togepi with a valid checksum, the other party slot byte for byte, no crash screen, control back, the
+player on the landing tile in the Acro Bike graphics, the bike state the tile needs (a normal ride on a rail, a
+kept wheelie on the bumps) and that it rides on as the tile allows: along a rail but never off its side, off a
+stone only by a sideways hop, down the bumps only by hopping. Setup is debug-side (party, Egg cycles, step
+counter, warps, EnterSafariMode, the bike in the Bag); the mount, the step and the scene are real input.
+**217/217** on `stress19/eggs2` (game code equal to master `6d0560b0c8`, ROM 5319B49D). **Discrimination:** a
+build whose `AcroBikeHandleInputBunnyHop` leaves a moving hop `NOT_MOVING` (so a hop is not a step) scores
+186/217. `PW_ABH_ONLY=<text>` runs matching cases, `PW_ABH_SEED=<n>` reseeds the mashes.
+
+### `EggSummaryEntryPoints.lua`
+
+The SwSh summary screen opened on an Egg from every place that reaches one, by real input after a debug-side
+setup (party of Lapras, a Togepi Egg, a Pichu Egg and Marill, with copies of Egg, Lapras, Egg in box 1). From
+the party menu, the PC's Move Pokemon box, the Route 34 Day Care's party picker (an Egg's only action there is
+SUMMARY) and the boxes that R opens from that picker (`SWSH_PARTY_MENU_PC_ACCESS`), the suite opens the Egg's
+summary; on the Route 117 Day Care's box picker (`chooseboxmon SELECT_PC_MON_DAYCARE`) an Egg is greyed and A on
+it opens nothing, so the Egg's summary is reached with Up from boxed Lapras's. On each, Left, Right, L, R, A and
+START keep the Egg on its Info page; Up and Down on Info reach the other Egg and the Pokemon (the party list
+wraps, a box list does not, as in pokeemerald's `AdvanceStorageMonIndex`); Up and Down on a Skills page never
+land on an Egg; a seeded mash of every button but B, START and SELECT (a dev build's SELECT opens the sprite
+visualizer) fails if an Egg is ever shown off the Info page. B then lands on the party menu or picker at the
+member last shown, in the box, or back in the box picker where A on the Egg still opens nothing. The Day Care
+passes cancel with nothing taken, then deposit: Lapras from the box at Route 117, Marill from the party at
+Route 34, and Marill again after the detour through the boxes reopens the Day Care picker. The member shown,
+its page and the summary's own index fields come from the summary's heap struct, found by its copy of the
+Pokemon (the party pass checks the index fields against what it shows, so a moved field fails). Every path
+asserts no crash screen, Eggs byte for byte and the rest by personality, species and checksum (A on a moves page
+may reorder moves) unless it deposits, and control back. About 34,000 frames. **169/169** on `stress19/eggs2`
+(game code equal to master `6d0560b0c8`). **Discrimination:** a build whose `ChangePage` turns an Egg's pages
+scores 35/52 (every path fails at its first Left). `PW_ESE_ONLY=<party|pc|daycare|daycare34>` runs one path,
+`PW_ESE_SEED=<n>` reseeds the mashes.

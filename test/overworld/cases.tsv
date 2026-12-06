@@ -631,3 +631,5 @@ FishingRodEdgeStress	lua/FishingRodEdgeStress.lua	fresh	0	required
 RepelExpiryEdges	lua/RepelExpiryEdges.lua	fresh	0	required
 CyclingRoadNoBikeWalker	lua/CyclingRoadNoBikeWalker.lua	fresh	0	required
 CyclingRoadSlopeBrake	lua/CyclingRoadSlopeBrake.lua	fresh	0	required
+EggHatchAcroBikeRails	lua/EggHatchAcroBikeRails.lua	fresh	0	required
+EggSummaryEntryPoints	lua/EggSummaryEntryPoints.lua	fresh	0	required

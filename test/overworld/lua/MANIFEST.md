@@ -349,6 +349,7 @@ is clean; keep it that way.
 | [`MatchCallSafariZonesRefuse.lua`](#matchcallsafarizonesrefuselua) | fresh new game | A random Match Call paced for in all three Safari Zones and, as the control, in Mossdeep City: Hoenn's zone, Kanto's FRLG zone and Johto's HGSS zone must all refuse the call that Mossdeep must ring. |
 | [`BerryForestPouchGone.lua`](#berryforestpouchgonelua) | fresh new game | LOSTELLE's Berry Forest rescue played twice, with the Berries pocket full and with room: no box she prints may name the BERRY POUCH, a container the FRLG port dropped and no save can hold. |
 | [`TownMapSafariFerryUnderwater.lua`](#townmapsafariferryunderwaterlua) | fresh new game | The TOWN MAP screen opened afloat on the S.S. AQUA, in the Magnet Train station, underwater off Route 124, in the Battle Frontier and inside all three Safari Zones: the right region's map, the player's own section under the cursor, both ends of the cursor range, a mash, and the field and heap back. |
+| [`MatchCallRacesBattlesAndDoors.lua`](#matchcallracesbattlesanddoorslua) | fresh new game | A random Match Call raced against the two things that can take the same step: 300 steps of Route 110 tall grass with no Repel, every wild battle fled on the spot, and 200 steps on and off the Mossdeep Pokemon Center door. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -9382,3 +9383,48 @@ underwater (see README section 5); four of the five failures in the first run we
 game. The suite reads `sLockFieldControls` and the map instead.
 
 Measured **85/85**; no defect found. Knob: `PW_TMSFU_SEED` (default 90413).
+
+### `MatchCallRacesBattlesAndDoors.lua`
+
+A random Match Call rolls on the player's own tenth step, so the step it lands on can be the step
+that also starts a wild battle or fires a warp. Both races are real and neither had been played:
+`PhoneMatchCallRegions` and `MatchCallSafariZonesRefuse` both top `VAR_REPEL_STEP_COUNT` up and
+pace a row the layout shows is clear of warps, precisely so nothing interrupts the pacing. This
+suite removes both guards and keeps walking. Only the ten-RTC-minute clock gate is stood down
+(`sMatchCallState.minutes` held above the local time); the 30%/60% roll, `MapAllowsMatchCall` and
+the trainer selection run untouched, and a Lightning Rod Rhyhorn lead doubles the roll.
+
+**A — Route 110 tall grass, no Repel.** 300 steps along a row with eleven tall-grass cells.
+Encounters and calls compete for the same step. Every battle is fled on the spot and the walk
+resumes; a call that rings must still play out and hand control back. Measured 19 rings against 2
+wild battles, every ring answered and control back each time.
+
+**B — the Mossdeep Pokemon Center doorstep.** 200 steps on and off the door, 199 map loads, clock
+gate open the whole way, and no call rang — which is the finding, not a gap.
+`ProcessPlayerFieldInput` runs `TryStartWarpEventScript` before `TryStartStepCountScript`
+(`src/field_control_avatar.c:724` and `:728`), so a step that lands on a warp tile returns on the
+warp and never reaches the roll; the step counter is not advanced either, so no roll is lost. The
+other half of the walk is inside the Center, where `MAP_TYPE_INDOOR` fails
+`Overworld_MapTypeAllowsTeleportAndFly`. The ring-on-the-warp-frame race is not reachable from the
+field at all, and the suite asserts that ordering rather than assuming it.
+
+**Oracle:** `StartMatchCall`'s own `ExecuteMatchCall` task live in `gTasks` for a ring — not "the
+field controls are locked", which a battle and a warp both read as. Plus no crash screen, control
+back, a walkable field, and money and the five registrations unchanged across each segment.
+
+**Trap.** Flee with no directional press. Pin `gActionSelectionCursor` to RUN (3) and
+`gMoveSelectionCursor` to 0 and press only A: a stray Right/Down drifts the battle menu and
+strands CB2 in a submenu (README section 8), which is how the first draft hung in a Route 110
+encounter.
+
+**Trap.** On the doorstep `not F.ow()` means a map load, not a battle — the fade out, the load and
+the fade in all run under `CB2_LoadMap`. A second draft counted 99 of them as wild battles.
+
+**Trap.** The step budget can run out on the frame the player steps onto the door, so the last
+recorded position is a warp tile with a load already in flight. `settleOffWarp` walks one tile
+clear before the verdict is read; without it the segment's control and walkable checks both fail
+on correct behaviour.
+
+Measured **16/16** on ROM `1F755C970CB571CEA552F3EE2694831C`; no defect found. It fits the sweep's
+default frame budget. Knobs: `PW_MCRACE_SEED` (default 31771), `PW_MCRACE_GRASS_STEPS` (300),
+`PW_MCRACE_DOOR_STEPS` (200).

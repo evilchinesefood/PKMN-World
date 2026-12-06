@@ -361,6 +361,8 @@ is clean; keep it that way.
 | [`GoldenrodPrizeMonNicknameKeyboard.lua`](#goldenrodprizemonnicknamekeyboardlua) | fresh new game | Goldenrod's Pokemon prize clerk across the nickname keyboard with her coins box live: a party prize whose name is typed to the twelve-character cap, so substruct 0's `nickname11` and `nickname12` are written and the checksum repaired over them; the slot `getpartysize - 1` names, with five members already aboard; a refused nickname as the control; and a full-party prize that goes to the PC without a keyboard, all against the live window table. |
 | [`SaveWindowHubLocation.lua`](#savewindowhublocationlua) | fresh new game | The place the save window names when the player saves in the World Transit hub, on both floors and after a Continue, with Slateport City as the named control. |
 | [`ContinueSealedSceneEscape.lua`](#continuesealedsceneescapelua) | fresh new game | A Start-menu save, the player's own soft reset and Continue inside eight rooms whose only way out is a script, a trainer or one warp tile, each compared with a fresh entry to the same room. |
+| [`ViridianTeachyTvGone.lua`](#viridianteachytvgonelua) | fresh new game | Viridian City's tutorial old man, talked to with no badge, with the BOULDERBADGE, and at the state a finished catching tutorial leaves: no box he prints may name the TEACHY TV, an item the FRLG port dropped and no save can hold. |
+| [`MatchCallSafariZonesRefuse.lua`](#matchcallsafarizonesrefuselua) | fresh new game | A random Match Call paced for in all three Safari Zones and, as the control, in Mossdeep City: Hoenn's zone, Kanto's FRLG zone and Johto's HGSS zone must all refuse the call that Mossdeep must ring. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -9841,3 +9843,76 @@ Measured 16/19 on `E2F34F70` before the fix, Monica green throughout and Tuscany
 (`tuscany: a wrong day hands over nothing -- count=1 flag=true`: she hands the Silk Scarf over and
 sets `FLAG_GOT_SILK_SCARF` having been asked nothing), and 21/21 after, where Tuscany's two
 `is selectable` checks reach the list and run instead of being skipped.
+
+### `ViridianTeachyTvGone.lua`
+
+The TEACHY TV is not in this game, and Viridian City's tutorial old man still asks about it. FRLG
+ends his catching demonstration with `giveitem ITEM_TEACHY_TV`, and the port dropped the gift:
+nothing in the tree gives the item, no mart sells it, and its `fieldUseFunc` is
+`ItemUseOutOfBattle_CannotUse`. `reference/FrlgPortSymbols.json` still records the item as one the
+upstream `ViridianCity_Frlg` script used. The FAME CHECKER got the same treatment in
+`CeruleanCity_Frlg` and its gift lines were rewritten to stop naming the device; the old man's were
+not. `ViridianCity_EventScript_TutorialOldMan` tests `FLAG_KANTO_BADGE_1` **before** every
+scene-state branch, so from the BOULDERBADGE onwards every talk opened
+`AskIfTeachyTVHelpful`: "Incidentally, is my old TEACHY TV helping you?", with a YES/NO whose NO arm
+scolded the player for being "too busy ... for TEACHY TV". He stands on the Route 2 road out of
+Viridian, so every Kanto campaign walks past him after Pewter.
+
+No suite had read what this NPC says, and no suite covers the TEACHY TV or the FAME CHECKER at all.
+
+Three real talks on one fresh save. **A**: lying across the road with no badge
+(`VAR_MAP_SCENE_VIRIDIAN_CITY_OLD_MAN` 0), where he must only refuse to let the player past.
+**B**: the same tile with `FLAG_KANTO_BADGE_1` set, which is the whole difference. **C**: scene
+state 2, what the finished tutorial leaves (its coord triggers beside him need Oak's parcel
+delivered), with the city reloaded through the school so `ON_TRANSITION` moves him off the road,
+talked to under a seeded mash of every button (`PW_TTV_SEED`, default 7261).
+
+**Oracle:** every field message the flow prints, read out of `gStringVar4` — `ShowFieldMessage`
+expands the script's string into it, so what the box prints is readable without decoding glyphs out
+of VRAM — decoded against `charmap.txt` and logged. None may name the TEACHY TV. Also
+`sMenu.maxCursorPos`, zeroed first because `sMenu` is a static that keeps the last menu's fields:
+no YES/NO may be offered about a device the save cannot hold. And the Key Items pocket must hold
+neither `ITEM_TEACHY_TV` nor `ITEM_FAME_CHECKER`.
+
+**Discrimination:** unfixed **17/19** on ROM `E2F34F707F155077C877334FF83B9121`, both failures
+naming the defect (`sMenu.maxCursorPos=1`, and the decoded box "Incidentally, is my old TEACHY TV /
+helping you?"); fixed **19/19** on `3DD0364289588E69C33050DCD3672F9C`, where box 2 reads
+"Incidentally, are you filling your POKéDEX?" instead. Segment A passes on **both**, so the line is
+the badge branch and nothing else.
+
+**Trap.** Page with B, not A. Each of these scripts releases the player at its end, and an A press
+while he still faces the old man re-opens the same script, so an A-spam driver re-prints the first
+box of the scene forever instead of reaching the next one. B pages a box just as well, starts
+nothing, and answers a YES/NO as NO — which is the arm the second TEACHY TV line is on.
+
+### `MatchCallSafariZonesRefuse.lua`
+
+`MapAllowsMatchCall` (`src/match_call.c`) kept random Match Calls out of the Safari Zone by testing
+one map section, `MAPSEC_SAFARI_ZONE`, which is Hoenn's. This game has three zones — Hoenn's,
+Kanto's FRLG zone (`MAPSEC_KANTO_SAFARI_ZONE`) and Johto's HGSS zone (`MAPSEC_SAFARI_ZONE_GATE`) —
+all `MAP_TYPE_ROUTE`, so `Overworld_MapTypeAllowsTeleportAndFly` passes them and only Hoenn's was
+named in the refusal. The Bug-Catching Contest was closed off the other way round, inside
+`Overworld_MapTypeAllowsTeleportAndFly` itself, so the two ported zones were the only step-limited
+minigames a Hoenn trainer could still phone into. No suite had rung a call in any Safari Zone;
+`PhoneMatchCallRegions` paces cities.
+
+The trigger is the real one, `TryStartMatchCall` on the player's own tenth step, with the state the
+Rustboro PokeNav scene and five registrations leave. Only the clock gate is stood down:
+`sMatchCallState.minutes` is held above the local time so `UpdateMatchCallMinutesCounter` answers
+yes on every tenth step instead of once per ten RTC minutes, which is what a player walking for ten
+minutes gets. The 30%/60% roll, the map test and the trainer selection run untouched, and a
+Lightning Rod Rhyhorn lead doubles the roll. `VAR_REPEL_STEP_COUNT` is topped up so grass
+encounters do not interrupt. Each zone is paced 400 steps along a row the layout's blockdata shows
+is clear of warps, reached by stepping off the arrival row first. Mossdeep City is the control and
+the no-regression half: a call must ring where the shipped game allows one.
+
+**Oracle:** whether `StartMatchCall`'s own `ExecuteMatchCall` task is live — *not* whether the field
+controls are locked, which a first draft used and which scored a ring on the frame it entered the
+Kanto zone having walked no steps at all. Plus control back, a walkable field, and money and
+registrations unchanged across each zone.
+
+**Discrimination:** unfixed **34/36** on ROM `E2F34F707F155077C877334FF83B9121` — Mossdeep rang
+after 20 steps, Hoenn's zone was silent for 400, and Kanto's rang after 6 and Johto's after 28, the
+two failures; fixed **36/36** on `3DD0364289588E69C33050DCD3672F9C`, Mossdeep still ringing after
+20 steps and all three zones silent for 400. Knobs: `PW_SAFARI_CALL_SEED` (default 2618),
+`PW_SAFARI_CALL_STEPS` (default 400).

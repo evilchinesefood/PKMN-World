@@ -1068,7 +1068,14 @@ static bool32 CheckMatchCallChance(void)
 
 static bool32 MapAllowsMatchCall(void)
 {
-    if (!Overworld_MapTypeAllowsTeleportAndFly(gMapHeader.mapType) || gMapHeader.regionMapSectionId == MAPSEC_SAFARI_ZONE)
+    // Every Safari Zone, not just Hoenn's. Kanto's FRLG zone and Johto's HGSS zone are
+    // MAP_TYPE_ROUTE with map sections of their own, so the single MAPSEC_SAFARI_ZONE test
+    // Emerald shipped let a trainer phone into two step-limited minigames it was written to
+    // keep calls out of.
+    if (!Overworld_MapTypeAllowsTeleportAndFly(gMapHeader.mapType)
+     || gMapHeader.regionMapSectionId == MAPSEC_SAFARI_ZONE
+     || gMapHeader.regionMapSectionId == MAPSEC_KANTO_SAFARI_ZONE
+     || gMapHeader.regionMapSectionId == MAPSEC_SAFARI_ZONE_GATE)
         return FALSE;
 
     if (gMapHeader.regionMapSectionId == MAPSEC_SOOTOPOLIS_CITY

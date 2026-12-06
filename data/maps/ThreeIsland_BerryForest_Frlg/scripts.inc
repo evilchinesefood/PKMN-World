@@ -107,8 +107,12 @@ ThreeIsland_BerryForest_Text_LetsGoHome::
 	.string "Okay!\n"
 	.string "Let's go home!$"
 
+@ FRLG held Berries in the BERRY POUCH key item; this port dropped it (nothing gives
+@ ITEM_BERRY_POUCH and its fieldUseFunc is ItemUseOutOfBattle_CannotUse) and keeps them in the
+@ BAG's BERRIES POCKET, which is what the rest of the tree calls it -- including the line this
+@ same scene prints when the Berry does fit.
 ThreeIsland_BerryForest_Text_BerryPouchIsFull::
-	.string "Your BERRY POUCH is full.\n"
+	.string "The BAG's BERRIES POCKET is full.\n"
 	.string "I guess you don't want this.$"
 
 ThreeIsland_BerryForest_Text_WelcomeToBerryForest::

@@ -9349,7 +9349,8 @@ under test.
 
 **Discrimination:** unfixed **20/21** on ROM `E2F34F707F155077C877334FF83B9121` — box 4 read "Your
 BERRY POUCH is full." while box 9 of the same scene read "TOSH put away the Iapapa Berry in the
-BERRIES POCKET". Fixed **21/21** on ROM `PENDING`. Knob: `PW_BFP_SEED` (default 52846).
+BERRIES POCKET". Fixed **21/21** on ROM `1F755C970CB571CEA552F3EE2694831C`. Issue #1137. Knob:
+`PW_BFP_SEED` (default 52846).
 
 ### `TownMapSafariFerryUnderwater.lua`
 

@@ -383,6 +383,9 @@ is clean; keep it that way.
 | [`CoinDeskBuyEdges.lua`](#coindeskbuyedgeslua) | fresh new game | The Celadon and Mauville coin desks with no COIN CASE and with one found in Johto: money 0, one short of each row, exact prices, 9,950 coins held (49 fit, for 980) and a full case, B and EXIT, and seeded mashes across many talks, each with the money, the coins and the clerk's exact last line. |
 | [`PrizeCounterEdges.lua`](#prizecounteredgeslua) | fresh new game | Mauville's doll and TM counters, Celadon's item counter with 999 held and Goldenrod's Pokemon counter with full storage, plus every row of the Mauville and Goldenrod lists quoting the coins its purchase takes. |
 | [`RouletteAndSlotsEdges.lua`](#rouletteandslotsedgeslua) | fresh new game | The Mauville and Goldenrod roulette tables at 0 to 3 coins, near and at 9,999, declined, and soft reset mid-spin, plus Mauville's slot machine at 0, 1, 2, 9,998 and 9,999 coins and through a mash and Celadon's at 0, 1 and 9,999, each banking the count the game showed. |
+| [`EggGiftOfferEdges.lua`](#egggiftofferedgeslua) | fresh new game | The four Egg gifts (Lavaridge, Elm's aide, the Odd Egg, the Water Labyrinth) with six in the party and under a mash, refused and asked again, asked twice, with an empty party, on another region's campaign, across a save and soft reset, and (the aide) with the Items pocket full. |
+| [`EggHatchStepEdges.lua`](#egghatchstepedgeslua) | fresh new game | The hatch step against a warp tile, a ledge, a trainer's sight line, the hub's stairs trigger, a Surf mount and dismount, each Safari Zone and its last step, a Frontier lobby, a save and soft reset, a typed nickname, NICKNAMES off and a mash. |
+| [`DayCareAcrossRegions.lua`](#daycareacrossregionslua) | fresh new game | A Johto deposit withdrawn in Hoenn after a hub trip, at $999,999 and with a full party, with level-up moves past four known moves; Route 5 and Four Island holding Pokemon at once, paid at $0 and the exact fee. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -10704,3 +10707,69 @@ held, so those cases check the field lock and a walk instead of the script conte
 **Measured:** 86/86 at seed 29; no defect found. With `Task_GivePayout` stopping at `MAX_COINS + 50` instead of
 `MAX_COINS` it scores **82/86**: table 2's counts reach 10,004 and 10,031 and Goldenrod banks
 10,017.
+
+### `EggGiftOfferEdges.lua`
+
+The four Egg gifts through each giver's own script: the Lavaridge Wynaut Egg, Elm's aide's Togepi Egg in
+the Violet City Pokemon Center, the Route 34 Day Care son's Odd Egg and the Five Island Water Labyrinth
+gentleman's Togepi Egg. `CapacityArrivals` plays three of them with every box full and `JohtoTradeOddEgg`
+plays the Odd Egg answers; this suite plays what they do not. Each giver is talked to with six in the party
+(A to every line at Mid text, then a seeded mash at Instant), refused and asked again (NO at Lavaridge;
+NO, NO and YES to the aide, who asks again after every NO; a lead one point short of full friendship at the
+Water Labyrinth; B and "Quit editing?" out of the Odd Egg question), taken, and asked a second time. Then
+with an empty party (the state a hub crossing leaves when it boxes another campaign's team), with five on a
+save whose campaign is another region's, across a save and soft reset (an Egg taken after the save and reset
+away must take its flag with it; one taken and saved must come back with it), and under a seeded mash with
+five. The aide also gives his Egg while the Items pocket is full: the EXP. SHARE waits, he stays, and the next
+talk gives the EXP. SHARE and no second Egg. The Odd Egg is refused once more with every PC box full. Every
+scenario asserts the giver's line, the flag, that exactly the expected party slot changed and no box slot,
+that the Egg is an Egg of the right species with the player as its trainer, no crash screen, control back
+and a walkable field. Setup is debug-side only (party from `createmon`, the giver's flags, the region and a
+coordinate warp); facing the giver every press is real input. **258/258** on master `6d0560b0c8` (ROM
+A60810C0). **Discrimination:** a build without `setflag FLAG_RECEIVED_LAVARIDGE_EGG` scores 52/60 on
+`PW_EGG_ONLY=wynaut` (the flag checks, the second talk's line and the mash's Egg-and-flag agreement fail).
+`PW_EGG_ONLY=<text>` runs matching givers, `PW_EGG_SEED=<n>` reseeds the mashes.
+
+### `EggHatchStepEdges.lua`
+
+Where and how an Egg hatches. The hatch is a step-count script: a trainer's sight, a coordinate trigger and a
+warp tile run before it on the same step and the Safari Zone's step limit after it. Each case arms the hatch
+(the Egg's cycles at 0, the Day Care step counter one short) and takes the step by real input. The step onto
+the Route 45 Dark Cave mouth warps and the Egg hatches on the first step inside; the jump off a Route 45 ledge
+hatches on landing; the step into Hiker Erik's sight starts his battle and the Egg hatches on the first step
+after it; the hub's stairs trigger turns a new player back and the Egg hatches on the next step, on the hub
+floor; on Route 40 the Surf mount is not a step, the first Surf step hatches and the player keeps surfing,
+and a second Egg armed one tile out waits through the dismount and hatches on the first step on land. In the
+Hoenn, Kanto and Johto Safari Zones (entered with EnterSafariMode and the gate's flags) the hatch step is not
+a Safari step, and a hatch on the last step leaves the time-up to the next step, which still ends the game
+(declined with B). Also a Battle Tower lobby, a save and soft reset one step before the hatch, YES to the
+nickname with "Aa" typed (the keyboard drops to lower case after the first capital), NICKNAMES off with
+nothing pressed during the scene, and a seeded mash of every button at Instant and Mid text with the Egg
+second and first. Every case asserts the step that started it, one Togepi with a valid checksum, every other
+party slot byte for byte (the friendship walk counter is reset so the step cannot raise friendship), no crash
+screen, control back and a walkable field. The party is a level 100 Lapras (Surf, Ice Beam) and the Egg; a
+level 100 lead never levels into a move prompt in Erik's battle. **207/207** on master `6d0560b0c8` (ROM
+A60810C0). **Discrimination:** a build that runs the step-count scripts before the coordinate and warp
+events scores 200/207 (the warp tile and stairs trigger cases hatch on the wrong step). Not played: an Acro
+Bike rail. `PW_HATCH_ONLY=<text>` runs matching cases, `PW_HATCH_SEED=<n>` reseeds the mashes.
+
+### `DayCareAcrossRegions.lua`
+
+The Day Cares across the World Transit hub, at the wallet's edges and two at once. Route 117, Four Island
+and Route 34 share `SaveBlock1.daycare`; Route 5's single slot is `SaveBlock3.route5DayCareMon`.
+`DayCareRegionsStress`, `DaycareFullWithdraw` and `MoneySinkEdges` play each Day Care inside its own
+region; this suite plays what they do not. **hub:** after a real gate crossing to Johto, a level 9 Rattata
+with four moves (PP Ups 1, 2 and 3 on moves two to four, every move's PP partly spent) goes in at Route 34
+through the lady's party menu. The Hub Pass takes the player out of Johto and the hub gate into Hoenn, and
+real steps in the Route 117 Day Care grow it to 13. With $999,999 and six in the party the lady refuses with
+the money unchanged; with room she quotes and charges $500 (100 plus 100 a level), and the Rattata comes
+back at 13 knowing QUICK ATTACK, FOCUS ENERGY, BITE and LASER FOCUS: the kept moves with their spent PP and
+their PP Ups (2 and 3), the new ones with full PP and none, the Day Care empty. **two:** a Pidgey at Route 5
+and a Rattata at Four Island at once; every real step in the Four Island Day Care counts once in each.
+Four Island refuses $0 and the exact fee leaves $0; Route 5 takes its exact fee; each comes back with its
+Exp. plus the steps walked. Every scenario counts each Pokemon by personality across the party, the PC and
+both Day Cares. Setup is debug-side (party, PP, PP Ups, money, flags, warps onto a counter tile); every talk,
+answer, picker choice, Hub Pass use, gate menu and step is real input. **36/36** on master `6d0560b0c8` (ROM
+A60810C0). **Discrimination:** a build whose `DeleteFirstMoveAndGiveMoveToMon` does not shift the PP Ups
+scores 35/36. An Egg offered with a full party is not replayed here (`DayCareRegionsStress` plays it in all
+three two-slot Day Cares). `PW_DCX_ONLY=<hub|two>` runs one scenario.

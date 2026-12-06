@@ -618,3 +618,6 @@ ChampionApprenticeAndScott	lua/ChampionApprenticeAndScott.lua	fresh	0	required
 CoinDeskBuyEdges	lua/CoinDeskBuyEdges.lua	fresh	0	required
 PrizeCounterEdges	lua/PrizeCounterEdges.lua	fresh	0	required
 RouletteAndSlotsEdges	lua/RouletteAndSlotsEdges.lua	fresh	0	required
+EggGiftOfferEdges	lua/EggGiftOfferEdges.lua	fresh	0	required
+EggHatchStepEdges	lua/EggHatchStepEdges.lua	fresh	0	required
+DayCareAcrossRegions	lua/DayCareAcrossRegions.lua	fresh	0	required

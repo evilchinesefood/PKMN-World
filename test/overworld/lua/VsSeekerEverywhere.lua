@@ -67,7 +67,7 @@ end
 local function flag(id, on) return bitIn(F.sb1() + S.SaveBlock1.flags, id, on) end
 local function kantoBeaten(id, on) return bitIn(F.sb3() + S.SaveBlock3.kantoTrainerFlags, id - KANTO_TRAINER_ID_OFFSET, on) end
 local function counter() return F.r16(F.sb1() + S.SaveBlock1.trainerRematchStepCounter) end
-local function charge() return counter() & 0xFF end
+local function charge() return F.seekerCharge() end
 local function offer(id)
   if id < MAX_REMATCH_ENTRIES then return F.r8(F.sb1() + S.SaveBlock1.trainerRematches + id) end
   return F.r8(S.sKantoRematches + id - MAX_REMATCH_ENTRIES)

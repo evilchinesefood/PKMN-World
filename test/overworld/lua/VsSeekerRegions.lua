@@ -1,9 +1,10 @@
 -- The Kanto VS Seeker used outside Kanto and in Kanto places FireRed refuses it.
 --
--- The seeker is a Kanto mechanic: Johto and Hoenn keep Match Call, and both share the low byte
--- of trainerRematchStepCounter. Used through SELECT on a Johto or Hoenn route (with trainers on
--- screen, charged and uncharged) it must only say there is nobody in range and give control
--- back, leaving the shared step byte, the charging flag and every rematch offer untouched; the
+-- The seeker is a Kanto mechanic: Johto and Hoenn keep Match Call, which counts its steps in the
+-- low byte of trainerRematchStepCounter while the seeker's charge has the high byte. Used through
+-- SELECT on a Johto or Hoenn route (with trainers on screen, charged and uncharged) it must only say
+-- there is nobody in range and give control back, leaving the step counter, the charging flag and
+-- every rematch offer untouched; the
 -- route's trainers must not turn to face the player. Indoors in Kanto it must give OAK's "not
 -- the time" line. A seeded mash (PW_SEED) runs over each use.
 --
@@ -154,7 +155,7 @@ local function refuses(tag, g, n, x, y, mash, charge)
   if not mash then
     F.check(tag .. ": says nobody is in range", lines:find("no Trainers within range") ~= nil, lines)
   end
-  F.check(tag .. ": shared step byte untouched", counter() == c0, string.format("0x%04X -> 0x%04X", c0, counter()))
+  F.check(tag .. ": step counter untouched", counter() == c0, string.format("0x%04X -> 0x%04X", c0, counter()))
   F.check(tag .. ": rematch offers untouched", rematchBytes() == r0, "")
   F.check(tag .. ": flags untouched", flagBytes() == f0, "")
   F.check(tag .. ": no trainer turned", facings() == face0, face0 .. " -> " .. facings())
@@ -167,18 +168,18 @@ F.run(function()
   addItem(ITEM_VS_SEEKER, 1)
   F.check("setup: the seeker is in the bag", F.itemCount(ITEM_VS_SEEKER) == 1, tostring(F.itemCount(ITEM_VS_SEEKER)))
 
-  -- Johto Route 30 and Hoenn Route 102 with trainers on screen: uncharged, charged (low byte 100)
-  -- and at Match Call's full count (255), plain and mashed.
+  -- Johto Route 30 and Hoenn Route 102 with trainers on screen: uncharged, charged (high byte 100)
+  -- and at Match Call's full count (low byte 255), plain and mashed.
   refuses("johto Route 30", 75, 3, 25, 27, false, 0x0000)
-  refuses("johto Route 30 charged", 75, 3, 24, 26, false, 0x0064)
+  refuses("johto Route 30 charged", 75, 3, 24, 26, false, 0x6400)
   refuses("johto Route 30 mash", 75, 3, 25, 27, true, 0x00FF)
-  refuses("hoenn Route 102", 0, 17, 28, 13, false, 0x0064)
+  refuses("hoenn Route 102", 0, 17, 28, 13, false, 0x6400)
   refuses("hoenn Route 102 full count", 0, 17, 29, 13, false, 0x00FF)
   refuses("hoenn Route 102 mash", 0, 17, 28, 13, true, 0x0010)
 
   -- Indoors in Kanto: OAK's line, nothing used.
   if F.check("kanto Pewter Gym: warp", warp(40, 2, 6, 12), where()) then
-    setCounter(0x0064)
+    setCounter(0x6400)
     local c0 = counter()
     local ctl, lines = use("kanto Pewter Gym", false)
     F.L("  kanto Pewter Gym text: " .. lines)

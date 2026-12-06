@@ -70,6 +70,12 @@ local BATTLE_TYPE_TRAINER = 1 << 3
 local function cb(addr) return F.cb2() == (addr & ~1) end
 local function inBattle() return cb(S.BattleMainCB2) end
 local function inPartyMenu() return cb(S.CB2_UpdatePartyMenu) or cb(S.CB2_InitPartyMenu) end
+-- The battle is asking the player for an ACTION (FIGHT/BAG over POKEMON/RUN), not for a move.
+local function actionReady()
+  local fn = F.r32(S.gBattlerControllerFuncs) & ~1
+  for _, p in ipairs(S.ActionInputFunctions) do if fn == (p & ~1) then return true end end
+  return false
+end
 local function where() local x, y = F.pos(); return string.format("%d/%d (%d,%d)", F.grp(), F.mapn(), x, y) end
 local function money() return F.r32(F.sb1() + S.SaveBlock1.money) ~ F.r32(F.sb2() + S.SaveBlock2.encryptionKey) end
 local function setMoney(v) F.w32(F.sb1() + S.SaveBlock1.money, v ~ F.r32(F.sb2() + S.SaveBlock2.encryptionKey)) end
@@ -205,6 +211,7 @@ F.run(function()
   -- Walk to a tile beside a non-trainer object and bump it. A trainer that spots the player is
   -- fought and WON, because only a wild loss reaches the script line under test.
   local wildSeen, trainerBattles, steps, bumps = false, 0, 0, 0
+  local lastX, lastY, stillFor = nil, nil, 0
   local wildBattles, outcome, foeLevel = 0, nil, nil
   local switchKey = F.forcedSwitchKeys()
   local function nonTrainerSpots()
@@ -229,10 +236,18 @@ F.run(function()
   -- gBattleMons, which is torn down with the battle, so nothing persists into the party or the save:
   -- the post-loss checks read the party and the save, and they are what the suite is actually about.
   local FOE_HP = 9999
+  -- ★ 12000 frames, not 60000. A battle that has not resolved in 12000 frames is not going to,
+  -- and the long cap turned one stuck battle into the whole suite's budget: a Kanto champion got
+  -- three wild battles out of PW_MAX_FRAMES=300000 before the run was cut off, which is far too
+  -- few for a hunt that depends on which Pokemon the floor happens to send. A short cap buys
+  -- roughly twenty attempts instead of three.
+  local BATTLE_FRAMES = 12000
   local function loseWildBattle(n)
     local oc = nil
-    for f = 1, 60000 do
-      if f % 20 == 0 and F.reportCrash(string.format("lose%d_%d", n, f)) then break end
+    local stuck = true
+    local partyFrames = 0
+    for f = 1, BATTLE_FRAMES do
+      if f % 20 == 0 and F.reportCrash(string.format("lose%d_%d", n, f)) then stuck = false; break end
       if inBattle() then
         if not foeLevel then
           local e = F.r8(S.gBattleMons + S.BattlePokemon.size + S.BattlePokemon.level)
@@ -242,9 +257,15 @@ F.run(function()
         if seen ~= 0 then oc = seen end
         for b = 1, 3, 2 do
           local a = S.gBattleMons + b * S.BattlePokemon.size
-          if F.r16(a + S.BattlePokemon.maxHP) > 0 then
-            F.w16(a + S.BattlePokemon.maxHP, FOE_HP)
-            F.w16(a + S.BattlePokemon.hp, FOE_HP)
+          -- ★ Write only when the value actually moved. Rewriting the foe's HP on EVERY frame
+          -- restarts the health-bar animation every frame, and the battle wedges in
+          -- Controller_WaitForString (gBattleCommunication[0] == 6) with the player alive on 1 HP
+          -- and the foe on 9999/9999 -- a stalemate neither side can end. A Kanto champion got
+          -- three wild battles out of PW_MAX_FRAMES=400000 that way, all of them stuck.
+          local mx = F.r16(a + S.BattlePokemon.maxHP)
+          if mx > 0 then
+            if mx ~= FOE_HP then F.w16(a + S.BattlePokemon.maxHP, FOE_HP) end
+            if F.r16(a + S.BattlePokemon.hp) ~= FOE_HP then F.w16(a + S.BattlePokemon.hp, FOE_HP) end
           end
         end
         for b = 0, 2, 2 do
@@ -253,6 +274,16 @@ F.run(function()
         end
         if f % 20 ~= 0 then
           F.idle(1)
+        elseif actionReady() then
+          -- ★ Home the cursor on FIGHT before the A press. The action menu is FIGHT/BAG over
+          -- POKEMON/RUN, and mashing A at whatever the cursor happens to sit on picks RUN often
+          -- enough to break the suite: a Kanto champion's hunt spent its whole 600-step budget
+          -- without ever losing -- three wild battles, one ending outcome=4, B_OUTCOME_RAN.
+          -- Running away ends the BATTLE without ending the CHALLENGE, so the fee this suite
+          -- exists to watch is never charged either way and every check after it fails for a
+          -- reason that has nothing to do with the fee.
+          F.press("Up", 2); F.idle(4); F.press("Left", 2); F.idle(4)
+          F.press("A", 2)
         else
           if (F.r32(S.gBattlerControllerFuncs) & ~1) == (S.HandleInputChooseMove & ~1) then
             local slot = (f // 20) % 4
@@ -263,10 +294,42 @@ F.run(function()
           F.press("A", 2)
         end
       elseif inPartyMenu() then
-        if f % 20 == 0 then F.press(switchKey(), 2) else F.idle(1) end
+        -- ★ Back out of a party menu that cannot resolve. `F.forcedSwitchKeys()` walks the party
+        -- for the first live non-egg Pokemon, which is right for a FORCED switch but wrong for
+        -- the POKEMON menu opened off the action menu: there the first live Pokemon is often the
+        -- one already on the field, the game answers "<mon> is already in battle!", and the
+        -- helper picks it again forever. A Kanto champion sat in that loop at (27,19) for all 600
+        -- hunt steps with two of three fainted and the third active. After 600 frames in the
+        -- menu, press B and go back to fighting.
+        partyFrames = partyFrames + 1
+        if partyFrames > 600 then
+          if f % 20 == 0 then F.press("B", 2) else F.idle(1) end
+        elseif f % 20 == 0 then F.press(switchKey(), 2) else F.idle(1) end
       else
+        -- One last read: gBattleOutcome survives the battle's teardown, and sampling only while
+        -- inBattle() can miss an outcome set on the frame the screen changes hands -- which is
+        -- what "outcome=nil" in the hunt log means.
+        local seen = F.r8(S.gBattleOutcome)
+        if oc == nil and seen ~= 0 then oc = seen end
+        stuck = false
         break
       end
+    end
+    if stuck then
+      -- Say what the battle was doing when the cap ran out, rather than reporting a bare
+      -- "outcome=nil" that reads like an escape and is actually a battle that never moved.
+      local hp = {}
+      for b = 0, 3 do
+        local a = S.gBattleMons + b * S.BattlePokemon.size
+        hp[#hp + 1] = string.format("%d:%d/%d", b, F.r16(a + S.BattlePokemon.hp),
+          F.r16(a + S.BattlePokemon.maxHP))
+      end
+      F.L(string.format("  wild battle %d did not resolve in %d frames: cb2=%08X ctrl0=%08X " ..
+        "action=%s move=%s comm=%d hp=%s", n, BATTLE_FRAMES, F.cb2(),
+        F.r32(S.gBattlerControllerFuncs), tostring(actionReady()),
+        tostring((F.r32(S.gBattlerControllerFuncs) & ~1) == (S.HandleInputChooseMove & ~1)),
+        F.r8(S.gBattleCommunication), table.concat(hp, " ")))
+      F.shot("stuck_wild_" .. n)
     end
     return oc
   end
@@ -307,6 +370,31 @@ F.run(function()
       end
       C.awaitControl(F, S, "after_trainer", 4000)
       end
+    end
+    -- ★ Break the pin, and break it past BOTH routers. The hunt wedges itself twice over: it
+    -- finds a non-trainer object, faces it, presses A and steps into its tile, which is blocked;
+    -- and when the spots are taken away it asks `P.firstStep` for a route to the exit, which
+    -- keeps handing back the same direction into the same wall. Because that direction is
+    -- non-nil, the cycling fallback underneath it never runs. A Kanto champion stood on (27,19)
+    -- from step 50 to step 325 -- on the floor, in control, PW_MAX_FRAMES=500000 exhausted --
+    -- first while bumping, then again while "walking". So once the player has not moved for four
+    -- steps, skip every router and step a raw direction that changes each step.
+    -- Say where the hunt is, and stop it wandering off the floor.
+    if s % 25 == 0 then F.L(string.format("  hunting at step %d: %s", s, where())) end
+    if F.mapn() ~= FLOOR and not inBattle() then
+      F.L(string.format("  the hunt left the Pyramid floor at step %d: %s", s, where()))
+      break
+    end
+    local px0, py0 = F.pos()
+    if px0 == lastX and py0 == lastY then stillFor = stillFor + 1 else stillFor = 0 end
+    lastX, lastY = px0, py0
+    if stillFor >= 4 then
+      local dir = ({ "Up", "Right", "Down", "Left" })[(stillFor + s) % 4 + 1]
+      if stillFor % 8 == 0 then
+        F.L(string.format("  unstuck: %d steps without moving at %s; raw %s", stillFor, where(), dir))
+      end
+      F.step(dir)
+      goto nextStep
     end
     local spots = nonTrainerSpots()
     if #spots == 0 then
@@ -349,12 +437,16 @@ F.run(function()
         end
       end
     end
+    -- Waiting out a cutscene costs up to ~1500 frames a step, so it must never run off the floor:
+    -- in the Pyramid LOBBY an A press takes a whole new challenge. The map guard above ends the
+    -- hunt before that can happen.
     if not floorControl() and not inBattle() then
       for _ = 1, 150 do
-        if inBattle() or floorControl() then break end
+        if inBattle() or floorControl() or F.mapn() ~= FLOOR then break end
         F.press("A", 2); F.idle(8)
       end
     end
+    ::nextStep::
   end
   F.L(string.format("  %d steps, %d bumps, %d trainer battles won, %d wild battles fought",
     steps, bumps, trainerBattles, wildBattles))

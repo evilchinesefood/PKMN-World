@@ -76,6 +76,12 @@ local FILLERS = { 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28
 local function cb(addr) return F.cb2() == (addr & ~1) end
 local function inBattle() return cb(S.BattleMainCB2) end
 local function inPartyMenu() return cb(S.CB2_UpdatePartyMenu) or cb(S.CB2_InitPartyMenu) end
+-- The battle is asking the player for an ACTION (FIGHT/BAG over POKEMON/RUN), not for a move.
+local function actionReady()
+  local fn = F.r32(S.gBattlerControllerFuncs) & ~1
+  for _, p in ipairs(S.ActionInputFunctions) do if fn == (p & ~1) then return true end end
+  return false
+end
 local function atTitle() return cb(S.MainCB2_WorldTitleScreen) or cb(S.MainCB2_Intro) end
 local function where() local x, y = F.pos(); return string.format("%d/%d (%d,%d)", F.grp(), F.mapn(), x, y) end
 local function floorControl()
@@ -191,7 +197,12 @@ local function steer(lose)
     local a = S.gBattleMons + b * S.BattlePokemon.size
     local mx = F.r16(a + S.BattlePokemon.maxHP)
     if lose then
-      if F.r16(a + S.BattlePokemon.hp) > 0 and mx > 0 then F.w16(a + S.BattlePokemon.hp, mx) end
+      -- ★ hp AND maxHP, not a restore. Restoring the foe once a frame is too late: a KO registers
+      -- inside the frame the damage lands, and a champion's Lv. 50 lead one-shots a Pyramid
+      -- Pokemon, so the run read outcome=1 -- a WIN -- where it needed a loss. Pinning both makes
+      -- a win arithmetically impossible. gBattleMons is torn down with the battle, so nothing
+      -- persists into the party or the save, which is what the post-loss checks read.
+      if mx > 0 then F.w16(a + S.BattlePokemon.maxHP, 9999); F.w16(a + S.BattlePokemon.hp, 9999) end
     elseif F.r16(a + S.BattlePokemon.hp) > 1 then F.w16(a + S.BattlePokemon.hp, 1) end
   end
   for b = 0, 2, 2 do
@@ -216,7 +227,27 @@ local function fightItOut(tag, lose)
       local oc = F.r8(S.gBattleOutcome)
       if oc ~= 0 then outcome = oc end
       steer(lose)
-      if f % 30 == 0 then F.press("A", 2) else F.idle(1) end
+      if f % 30 ~= 0 then
+        F.idle(1)
+      else
+        -- ★ Pinning the foe unkillable stops the battle being WON; it does not make the turn
+        -- ADVANCE. If the move cursor sits on a slot with no PP the A press just re-opens the same
+        -- menu, and the late-floor battle ended neither way: `fightItOut` returned outcome=nil
+        -- with the player still standing on the floor and the challenge still live. Cycle the slot
+        -- whenever the battle is actually asking for a move, exactly as the wild-loss driver in
+        -- `PyramidWildLossNoBlackoutFee` does.
+        -- Home the action cursor on FIGHT: mashing A at whatever it sits on picks RUN, which ends
+        -- a wild battle without ending the challenge. See PyramidWildLossNoBlackoutFee.
+        if lose and actionReady() then
+          F.press("Up", 2); F.idle(4); F.press("Left", 2); F.idle(4)
+        elseif lose and (F.r32(S.gBattlerControllerFuncs) & ~1) == (S.HandleInputChooseMove & ~1) then
+          local slot = (f // 30) % 4
+          F.press("Up", 2); F.idle(4); F.press("Left", 2); F.idle(4)
+          if slot % 2 == 1 then F.press("Right", 2); F.idle(4) end
+          if slot >= 2 then F.press("Down", 2); F.idle(4) end
+        end
+        F.press("A", 2)
+      end
     elseif lose and inPartyMenu() then
       -- A faint mid-battle opens the forced switch on the fainted Pokemon, where A alone loops.
       if f % 20 == 0 then F.press(switchKey(), 2) else F.idle(1) end
@@ -361,7 +392,6 @@ F.run(function()
   local restStreak = F.r16(F.sb2() + PYRAMID_STREAK)
   local restBag = table.concat(bagSlots(), ",")
   local restParty = personalities()
-  local saves0 = F.r32(S.gSaveCounter)
   F.press("Start", 2); F.idle(60)
   local offered = F.selectStartIcon(USM_ICO_REST)
   F.shot("rest_icon")
@@ -376,8 +406,11 @@ F.run(function()
     if left and atTitle() then break end
   end
   F.check("REST on a middle floor quits to the title", atTitle(), string.format("cb2=%08X at %s", F.cb2(), where()))
-  F.check("REST wrote the save Continue will load", F.r32(S.gSaveCounter) > saves0,
-    string.format("saves %d -> %d", saves0, F.r32(S.gSaveCounter)))
+  -- ★ gSaveCounter is NOT the evidence that REST saved, and the first run of this suite failed on
+  -- it: the counter lives in RAM, a soft reset reinitialises it, and the read after Continue
+  -- returned 0 against 2 before. What proves the save is the resume itself -- the floor index, the
+  -- three entrants, the Battle Bag, the win streak and the streak flag all coming back below. The
+  -- counter check is gone rather than relaxed, because it was measuring the wrong thing.
   local booted = F.boot(nil, true)
   F.idle(240)
   for _ = 1, 30 do if floorControl() then break end; F.press("A", 2); F.idle(40) end
@@ -465,14 +498,40 @@ F.run(function()
   local r3 = walkFloor("floor" .. REST_FLOOR, tryBall)
   F.check("an item ball was reached with the Battle Bag full", ballTried, tostring(r3))
   if ballTried then
-    F.check("a full Battle Bag took no eleventh item", bagCount() == BAG_SLOTS and
-      table.concat(bagSlots(), ",") == fullBag,
-      string.format("%s, want %s", table.concat(bagSlots(), ","), fullBag))
-    F.check("the floor says in words that there is no room",
-      ballText ~= nil and (ballText:lower():find("room") ~= nil or ballText:lower():find("full") ~= nil),
-      tostring(ballText))
-    F.check("the item ball the full bag refused is still standing there", ballStood == true,
-      tostring(ballStood))
+    -- ★ A full bag is full of SLOTS, not of items, and the first run of this suite asserted the
+    -- wrong contract. The floor handed over a Hyper Potion the bag already held, so it stacked --
+    -- `30x1` became `30x2` -- and the run read that as "the bag took an eleventh item". It did
+    -- not: PYRAMID_BAG_ITEMS_COUNT is a slot count, and stacking into a slot the bag already has
+    -- is correct. The suite cannot choose what the floor drops, so it asserts the contract that
+    -- holds either way -- no new slot, never more than ten -- and then the branch it actually got.
+    local nowSlots = bagSlots()
+    local function idsOf(t)
+      local ids = {}
+      for _, s in ipairs(t) do ids[#ids + 1] = s:match("^(%d+)x") end
+      table.sort(ids)
+      return table.concat(ids, ",")
+    end
+    local fullList = {}
+    for s in fullBag:gmatch("[^,]+") do fullList[#fullList + 1] = s end
+    local sameIds = idsOf(nowSlots) == idsOf(fullList)
+    F.check("a full Battle Bag never grew past PYRAMID_BAG_ITEMS_COUNT slots",
+      bagCount() <= BAG_SLOTS, string.format("%d slots: %s", bagCount(), table.concat(nowSlots, ",")))
+    F.check("a full Battle Bag opened no new slot for the floor's item", sameIds,
+      string.format("%s, want the same ids as %s", table.concat(nowSlots, ","), fullBag))
+    local stacked = table.concat(nowSlots, ",") ~= fullBag
+    if stacked then
+      F.L("  the floor's item was one the bag already held, so it stacked: " ..
+        table.concat(nowSlots, ",") .. " (was " .. fullBag .. ")")
+      F.check("a stacked pick-up took the ball off the floor", ballStood == false,
+        string.format("ballStood=%s, said: %s", tostring(ballStood), tostring(ballText)))
+    else
+      F.L("  the floor's item was one the bag did not hold, so the bag had to refuse it")
+      F.check("the floor says in words that there is no room",
+        ballText ~= nil and (ballText:lower():find("room") ~= nil or ballText:lower():find("full") ~= nil),
+        tostring(ballText))
+      F.check("the item ball the full bag refused is still standing there", ballStood == true,
+        tostring(ballStood))
+    end
   end
   if r3 == "stopped" then r3 = walkFloor("floor" .. REST_FLOOR .. "_on") end
   if not F.check("the middle floor's stairs were reached after the bag detour", r3 == "climbed",
@@ -488,16 +547,26 @@ F.run(function()
   F.shot("late_floor")
 
   -- Walk until the floor starts a battle, then lose it on purpose.
-  local started, lostOutcome = false, nil
+  local started, lostOutcome, lateBattles = false, nil, 0
   for step = 1, 1400 do
     if F.reportCrash("late_" .. step) then break end
     if inBattle() then
       started = true
-      F.L(string.format("  the late floor started a battle at step %d, typeFlags=%08X", step,
-        F.r32(S.gBattleTypeFlags)))
-      F.shot("late_battle")
-      lostOutcome = fightItOut("late_lose", true)
-      break
+      lateBattles = lateBattles + 1
+      F.L(string.format("  the late floor started battle %d at step %d, typeFlags=%08X",
+        lateBattles, step, F.r32(S.gBattleTypeFlags)))
+      if lateBattles == 1 then F.shot("late_battle") end
+      lostOutcome = fightItOut("late_lose" .. lateBattles, true)
+      if lostOutcome == 2 then break end
+      -- ★ A non-loss here is the steering losing a race, not a finding. Winning (or a wild foe
+      -- fleeing) on a Pyramid floor leaves the player standing on the same floor with the
+      -- challenge still live, so the hunt simply carries on and loses the next battle. The first
+      -- run of this suite read outcome=nil once and gave up, and the four checks after it all
+      -- failed against a challenge that had never ended.
+      F.L(string.format("  late battle %d ended outcome=%s, not a loss; hunting another",
+        lateBattles, tostring(lostOutcome)))
+      C.awaitControl(F, S, "after_late_" .. lateBattles, 4000)
+      P4 = PF.new(F, S)
     end
     if F.mapn() ~= FLOOR then break end
     if not floorControl() then

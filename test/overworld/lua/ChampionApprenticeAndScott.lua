@@ -79,9 +79,16 @@ end
 local function anyNonZero(t) for _, v in ipairs(t) do if v ~= 0 then return true end end return false end
 
 -- Is an object event live on the tile (x,y)? objdump() already subtracts the 7-tile border.
+-- An object event only lives while it is inside the spawn window around the camera, so read this
+-- from a tile next to the one being asked about, never from across the map.
 local function objectAt(x, y)
   for _, o in ipairs(F.objdump()) do if o.x == x and o.y == y then return o.i end end
   return nil
+end
+local function objectList()
+  local t = {}
+  for _, o in ipairs(F.objdump()) do t[#t + 1] = string.format("%d@(%d,%d)", o.i, o.x, o.y) end
+  return table.concat(t, " ")
 end
 
 -- Page a conversation, collecting gStringVar4 as each page changes, and stop as soon as the script
@@ -122,10 +129,7 @@ local function caseApprentice()
   C.awaitControl(F, S, "tower_lobby", 4000)
 
   local mode0, species0, bp0, money0 = apprenticeLvlMode(), apprenticeSpecies(), F.bp(), F.money()
-  local standing = objectAt(1, 5)
   F.shot("apprentice_before")
-  F.check("the Apprentice is in the lobby with no flag seeded for him", standing ~= nil,
-    "localId=" .. tostring(standing) .. " at " .. where())
   F.check("he has no level mode yet", mode0 == 0, "lvlMode=" .. mode0)
   F.check("he has no party species yet", not anyNonZero(species0),
     "speciesIds=" .. table.concat(species0, ","))
@@ -136,6 +140,14 @@ local function caseApprentice()
   if not F.route({ { 12, 7 }, { 1, 7 }, { 1, 6 } }, "to_apprentice") then
     F.check("walked up to the Apprentice", false, where()); return
   end
+  -- ★ Look for him from (1,6) and NOT from the warp tile. Object events only live while they are
+  -- inside the spawn window around the camera, and (1,5) is eleven tiles from the warp at (12,9),
+  -- so the first version of this check read nil for a man who was standing right there -- and,
+  -- worse, the matching "he is gone" check after the second visit then passed for the same empty
+  -- reason rather than because he had left. Both reads are taken from the same tile now.
+  local standing = objectAt(1, 5)
+  F.check("the Apprentice is in the lobby with no flag seeded for him", standing ~= nil,
+    "localId=" .. tostring(standing) .. " at " .. where() .. " objects=" .. objectList())
   F.face("Up")
   F.tap("A")
   -- Yes to teaching (VAR_RESULT 1 is the reject branch, so row 0), then Lv 50 (row 0 is
@@ -166,10 +178,15 @@ local function caseApprentice()
     F.check("walked back into the Battle Tower lobby", false, where()); return
   end
   C.awaitControl(F, S, "tower_lobby_again", 4000)
+  -- Walk back to the very tile he was read from, so "gone" means gone and not merely out of the
+  -- object spawn window.
+  if not F.route({ { 12, 7 }, { 1, 7 }, { 1, 6 } }, "to_apprentice_again") then
+    F.check("walked back to the Apprentice's corner", false, where()); return
+  end
   F.shot("apprentice_after_second_entry")
   local back = objectAt(1, 5)
   F.check("he is gone from the lobby on the next visit", back == nil,
-    "object at (1,5)=" .. tostring(back) .. " at " .. where())
+    "object at (1,5)=" .. tostring(back) .. " at " .. where() .. " objects=" .. objectList())
   F.check("his level mode survived the second entry", apprenticeLvlMode() == APPRENTICE_LVL_MODE_50,
     "lvlMode=" .. apprenticeLvlMode())
   F.check("the lobby is walkable after all of it", F.ensureFree(), where())

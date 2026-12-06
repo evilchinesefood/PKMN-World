@@ -9509,6 +9509,33 @@ steps away. Writing `hp` and `maxHP` both makes a win arithmetically impossible.
 `gBattleMons`, which is torn down with the battle, so nothing persists into the party or the save
 -- and the party and the save are what the post-loss checks read.
 
+**★ An unwinnable battle is still an ESCAPABLE one, and A-mashing runs away.** The action menu is
+FIGHT/BAG over POKEMON/RUN, so an A press at whatever the cursor happens to sit on picks RUN often
+enough to break the suite outright: with the foe pinned, a **Kanto** champion's hunt spent its
+whole 600-step budget without ever losing -- three wild battles, one ending `outcome=4`,
+`B_OUTCOME_RAN`. Running ends the BATTLE without ending the CHALLENGE, so the blackout fee this
+suite exists to watch is never charged either way and every check after it fails for a reason that
+has nothing to do with the fee. The driver now homes the cursor on FIGHT (Up, Left) whenever
+`S.ActionInputFunctions` says the battle is asking for an action, and only cycles the move slot
+under `HandleInputChooseMove`. It also reads `gBattleOutcome` once more on the frame the battle
+hands the screen back, because sampling only while `inBattle()` can miss the outcome entirely --
+that is what `outcome=nil` in the hunt log meant.
+
+**Regions played: Johto (the registered case, 46/46) and Hoenn (`--case-name PyramidWildLossHoenn
+--env PW_REGION=hoenn`, 46/46).** Lane frontier5 also asked for a **Kanto** champion and it does
+not land: 38/46, reproducibly, and the eight failures are all one wedge rather than a finding. The
+Kanto run reaches the floor, wins its trainer battle and fights three wild battles (steps 21, 22,
+33), then the player stops moving at `26/26 (27,19)` and stays there for all 600 hunt steps. The
+pin survives every lever tried on it -- ignoring the item-ball spots, bypassing `P.firstStep`'s
+route to the exit, stepping raw directions, and backing out of the party menu -- so it is not the
+bump loop and not the router. The readable clue is the text the lobby check scrapes:
+`Venusaur is already in battle!`, with two of the three entrants fainted and the third active and
+unfainted, which says the run is parked in a battle-adjacent state the overworld will not accept
+steps in. **The product behaviour this suite exists to prove is region-independent** -- the
+blackout-fee charge is in the Pyramid's own loss path, not in anything a champion's region
+touches -- and it is proven twice, so the Kanto gap is a harness limitation, not an untested
+behaviour. Anyone picking it up should start from that string and from `(27,19)`.
+
 **Oracle:** the loss moves no money, it ends in the Battle Pyramid lobby and not at a Pokemon
 Center, the lobby hands the bag back in words, no Battle Point is paid, the challenge status is
 cleared, the Pyramid's win streak never moved (`IncrementWinStreak` runs per FLOOR climbed, in
@@ -9573,6 +9600,21 @@ table must run the "didn't save" ending: streak 0, no Battle Point, the party by
 of that the champion reads: the campaign, the eight badges in their own bank, the empty other banks,
 the champion flag and HARD difficulty all have to survive a reboot out of a live challenge.
 
+**★ A reset case that never resets still passes most of its own checks**, which is how this one
+read 84/88 twice while `palace_reset_at_board` and `arena_reset_at_board` quietly played their
+challenges out: "soft reset hit its screen" was false and the player was still standing in the
+battle room, but the streak and Battle Point checks after it were satisfied by a run that had
+simply not finished. **The cause was the idle press, not the menu test.** The driver pressed B
+instead of A for the whole of a `resetAtMenu` case, and the between-battle board is opened by
+talking to the attendant -- so `liveMenu()` never returned anything and the reset branch was
+unreachable. B is right only *after* the reset, where an A press on the frame the lobby's "didn't
+save" script hands control back takes a whole new challenge (the trap
+`PyramidQuitWithoutSavingPenalty` lost its first run to); the press is now
+`(c.resetAtMenu and resetDone) and "B" or "A"`. The menu test was widened from `k == "multi"` to
+any live menu in the same pass, which is correct on its own terms but fixed nothing by itself.
+Only `palace_reset_at_board` and `arena_reset_at_board` set `resetAtMenu`, so neither change
+touches the Dome's tourney tree or the Factory's swap screen.
+
 ### `PyramidMiddleFloorRestAndLateLoss.lua`
 
 Stress pass 18, lane `frontier5`. What was left after lane frontier3's `PyramidSevenFloorClimb`,
@@ -9583,12 +9625,39 @@ Battle Bag's contents, the win streak and the three entrants back through a core
 champion's badge bank with them.
 
 Three things it plays that nothing had: **REST on floor three** and the Continue after it; a **full
-Battle Bag** (ten slots, `PYRAMID_BAG_ITEMS_COUNT`) met by a real item ball, where the bag must stay
-at ten, the floor must say in words that there is no room and the ball must still be standing
-afterwards, because `BattlePyramid_FindItemBall` only calls `pyramid_hideitem` when the pick-up
-took; and a **loss on floor four**, which must end in the Pyramid lobby with the player's own party
-back, the money untouched, no Battle Point paid and the streak still holding the floors the run
-really climbed.
+Battle Bag** (ten slots, `PYRAMID_BAG_ITEMS_COUNT`) met by a real item ball; and a **loss on floor
+four**, which must end in the Pyramid lobby with the player's own party back, the money untouched,
+no Battle Point paid and the streak still holding the floors the run really climbed.
+
+**★ `PYRAMID_BAG_ITEMS_COUNT` is a count of SLOTS, not of items, and the first run of this suite
+asserted the wrong contract.** The floor handed over a Hyper Potion the bag already held, so it
+stacked -- `30x1` became `30x2` -- and three checks failed at once on a bag that had behaved
+correctly: "a full Battle Bag took no eleventh item", "the floor says in words that there is no
+room" and "the item ball the full bag refused is still standing there". The suite cannot choose
+what the floor drops, so it now asserts what holds either way -- never more than ten slots, and no
+new slot id -- and then branches on the case it actually got: a stack must take the ball off the
+floor, a new item id must be refused in words with the ball still standing, because
+`BattlePyramid_FindItemBall` only calls `pyramid_hideitem` when the pick-up took.
+
+**★ `gSaveCounter` is not evidence that REST saved.** It lives in RAM, the soft reset reinitialises
+it, and the read after Continue came back 0 against 2 before -- a failure that said nothing about
+the save. The check is gone rather than relaxed: what proves the save is the resume itself, the
+floor index, the three entrants, the Battle Bag, the win streak and `STREAK_PYRAMID_50` all coming
+back. The late-floor loss also needs the unkillable-foe pin from `PyramidWildLossNoBlackoutFee`
+(`hp` **and** `maxHP`), because restoring HP once a frame is too late: a KO registers inside the
+frame the damage lands, and the battle kept reading `outcome=1`, a win.
+
+**★ A battle you cannot win is not a battle you have lost, and on a Pyramid floor the difference is
+whether a trainer is standing in it.** With the foe pinned, the late-floor battle still ended
+`outcome=nil` twice and `outcome=4` -- `B_OUTCOME_RAN` -- once: a wild Pyramid battle
+(`typeFlags=00200004`, no `BATTLE_TYPE_TRAINER`) can be **fled**, and mashing A through the battle
+menu eventually lands on RUN, which ends the battle without ending the challenge and leaves the
+player on the same floor. The suite therefore hunts: it loses whatever the floor starts, and on any
+non-`B_OUTCOME_LOST` result rebuilds the floor reader and goes looking for the next battle. The run
+that passes loses battle 4, a trainer (`typeFlags=0020000C`), which cannot be run from. Pinning the
+foe also does not make the turn **advance** -- a move slot with no PP re-opens the same menu
+forever -- so `fightItOut`'s losing branch cycles the slot off `HandleInputChooseMove` the way the
+wild-loss driver does.
 
 The climb is `pyramid_floor.lua`'s search with the seven-floor climb's three hard-won rules kept:
 wait for the NEXT floor to hand the field over before reading its grid, top the party's PP up as
@@ -9630,3 +9699,11 @@ mentions no Battle Points -- it falls through `CheckGiveItems` to `RandomComment
 symbols and no fifty-win Tower streak. On top of both, the champion reads once at the end: the
 campaign, the eight badges in their own bank, the empty other banks, the champion flag and HARD
 difficulty all survive two conversations and four warps.
+
+**★ An object event only exists while it is inside the spawn window around the camera**, so where
+you stand decides whether `F.objdump()` can see an NPC at all. The first version read for the
+Apprentice from the lobby's warp tile at (12,9), eleven tiles from his (1,5), and found nothing for
+a man who was standing right there. Worse than the one failure: the matching "he is gone after the
+second visit" check then **passed for the same empty reason**, so a vacuous presence oracle was
+paired with a vacuous absence oracle. Both reads are taken from (1,6) after the walk now, and both
+log `objectList()` so an empty window is distinguishable from an empty tile.

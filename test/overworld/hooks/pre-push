@@ -35,7 +35,7 @@ run "Overworld-Pokemon placements"   test/overworld/ValidateOwMonPlacements.py
 run "Map object-event consistency"   test/overworld/ValidateMapEvents.py
 run "Map metatile bounds"            test/overworld/ValidateMetatileBounds.py
 run "Cleared-obstacle table"         tools/mapjson/GenObstacleTable.py --check
-run "Sky Charm seam table"           test/overworld/GenFlightSeams.py --check
+run "Sky Charm seam, pocket tables"  test/overworld/GenFlightSeams.py --check
 run "Save-format constants"          test/overworld/SavePatch.py --check
 run "Animated doors registered"      test/overworld/ValidateDoorAnims.py --max 0
 run "Tileset palette array bounds"   test/overworld/ValidateTilesetPalettes.py

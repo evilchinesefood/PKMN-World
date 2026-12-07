@@ -322,6 +322,7 @@ is clean; keep it that way.
 | [`BugContestEndReasonText.lua`](#bugcontestendreasontextlua) | fresh new game | What the Bug-Catching Contest announces when it ends early: retiring through the attendant, and a fifth real catch filling the party, must not say "Time's up!" with minutes left on the 8-minute clock. |
 | [`BugContestDexNavBattle.lua`](#bugcontestdexnavbattlelua) | fresh new game | A DexNav battle inside the Bug-Catching Contest ends by the contest's rules: catching with the last ball and a catch that fills the party end the contest, a loss forfeits it, and each time the team is back at the gate. |
 | [`BugContestBoxesFullText.lua`](#bugcontestboxesfulltextlua) | fresh new game | The National Park attendant's refusal with every PC box full, with one Pokemon and with six: it must say the PC boxes are full and must not ask for room in the party. |
+| [`BugContestKeepsChosenFollower.lua`](#bugcontestkeepschosenfollowerlua) | fresh new game | A Pokemon chosen with Follow walks behind the player again once the Bug-Catching Contest gives the team back, after every ending (retire at either attendant, the clock, the last ball, a whiteout) and after a save and Continue. |
 | [`HofPcMixedRegions.lua`](#hofpcmixedregionslua) | fresh new game | The Hall of Fame PC viewer at a Johto PC (the Emerald viewer's Johto branch) and the Viridian PC, paging three records inducted in Hoenn, Johto and Kanto (two, three and six members, one an Egg): member and record steps, both ends, A off the oldest and B mid-way back to the PC menu. |
 | [`PokedexEmptyListEnds.lua`](#pokedexemptylistendslua) | fresh new game | REGION DEX with nothing seen from the region's dex is an empty list: the D-pad, A, LIST TOP and LIST BOTTOM must keep the cursor on row 0; with one row both ends land on it and open it. |
 | [`DayCareMailPc.lua`](#daycaremailpclua) | fresh new game | Route 117 (and, through `DayCareMailRoute34.lua` and `DayCareMailRoute5.lua`, the other two Day Cares): a Mail holder handed over and taken back keeps its letter byte for byte. `DayCareRefusalPc.lua`: Route 117's refusals while the PC holds Pokemon, a boxed Pokemon taken through the storage picker. |
@@ -12086,3 +12087,18 @@ through the cave entrance, a walked warp that stores the avatar state for the ne
 it saves on the rail, soft resets and continues: same tile, Acro Bike, a sideways hop and a wheelie.
 Coverage, no defect found: **74/74** (about 10,400 frames); a scratch build whose Bicycle mounted the
 Mach Bike failed 34/74.
+### `BugContestKeepsChosenFollower.lua`
+
+Stress pass 20, lane `follower`, #1166. The contest parks the team and gives it back, so a Pokemon chosen
+with the party menu's Follow must follow again after the contest. Setup gives Wobbuffet, Rattata and
+Spearow, the Johto eighth badge (the level 100 lead obeys) and a warp to the gate; Follow on Spearow, the
+attendant, the grass, the battles, the saves and every message are real input. Nine scenarios: the south
+attendant entered facing west and facing north and retired at the south exit, the east attendant both
+ways and retired with the attendant inside, the 8-minute clock, the last ball (the count set to one, the
+foe held at 1 HP asleep, the catch judged and sent to the PC), a whiteout by Self-Destruct, a save at the
+gate then a soft reset in the contest (whose Start menu must have no SAVE) and Continue, and a retire then
+a save and Continue. Each checks that Spearow follows at the gate before, the lead follows in the
+contest, the contest ended the named way, and Spearow follows after the team is back.
+`PW_BCFOLLOW_ONLY=<text>` runs the scenarios whose name contains it. Measured **82/82** fixed (about
+112,000 frames) and **73/82** on master, where `remove5mons` cleared the choice and each ending (and the
+saved slot) gave the follow to the lead.

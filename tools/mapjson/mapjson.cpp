@@ -691,6 +691,10 @@ string generate_map_constants_text(string groups_filepath, Json groups_data, vec
             map_count++; //DEBUG
         }
 
+        if (map_count > 127)
+            FATAL_ERROR("Map group '%s' holds %d maps; a group may hold at most 127 because "
+                        "WarpData.mapNum is s8 (include/global.h).\n", groupName.c_str(), map_count);
+
         int map_id_num = 0;
         for (string map_id : map_ids) {
             text << "    " << map_id << string(max_length - map_id.length(), ' ')
@@ -704,6 +708,10 @@ string generate_map_constants_text(string groups_filepath, Json groups_data, vec
     }
 
     text << "};\n\n";
+
+    if (group_num > 127)
+        FATAL_ERROR("There are %d map groups; at most 127 are allowed because "
+                    "WarpData.mapGroup is s8 (include/global.h).\n", group_num);
 
     text << "//Constants for unused maps\n";
     int map_id_num = 0;

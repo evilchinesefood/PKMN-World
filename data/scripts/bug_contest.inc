@@ -35,6 +35,7 @@ BugContest_EventScript_RetirePrompt::
 	msgbox BugContest_Text_WouldYouLikeToEnd, MSGBOX_YESNO
 	goto_if_eq VAR_RESULT, YES, BugContest_EventScript_ContestIsOver
 	releaseall
+	initusm
 	end
 
 BugContest_EventScript_TimesUp::

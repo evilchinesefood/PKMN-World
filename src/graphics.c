@@ -1904,6 +1904,7 @@ const u32 gPokenavLeftHeaderMainMenu_Gfx[] = INCGFX_U32("graphics/pokenav/left_h
 const u32 gPokenavLeftHeaderHoennMap_Gfx[] = INCGFX_U32("graphics/pokenav/left_headers/hoenn_map.png", ".4bpp.smol");
 const u32 gPokenavLeftHeaderJohtoMap_Gfx[] = INCGFX_U32("graphics/pokenav/left_headers/johto_map.png", ".4bpp.smol");
 const u32 gPokenavLeftHeaderKantoMap_Gfx[] = INCGFX_U32("graphics/pokenav/left_headers/kanto_map.png", ".4bpp.smol");
+const u32 gPokenavLeftHeaderOrangeIslandsMap_Gfx[] = INCGFX_U32("graphics/pokenav/left_headers/orange_islands_map.png", ".4bpp.smol");
 const u32 gPokenavLeftHeaderRibbons_Gfx[] = INCGFX_U32("graphics/pokenav/left_headers/ribbons.png", ".4bpp.smol");
 const u32 gPokenavLeftHeaderSearch_Gfx[] = INCGFX_U32("graphics/pokenav/left_headers/search.png", ".4bpp.smol");
 const u32 gPokenavLeftHeaderTough_Gfx[] = INCGFX_U32("graphics/pokenav/left_headers/tough.png", ".4bpp.smol");

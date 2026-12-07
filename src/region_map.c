@@ -347,6 +347,7 @@ const struct RegionMapInfo gRegionMapInfos[] =
         .regionMapPalette = sRegionMapBg_Pal,
         .regionMapGfx = sRegionMapBg_GfxLZ,
         .regionMapTilemap = sRegionMapBg_TilemapLZ,
+        .title = gText_Hoenn,
     },
     [REGION_MAP_KANTO]    =
     {
@@ -357,6 +358,7 @@ const struct RegionMapInfo gRegionMapInfos[] =
         .regionMapPalette = sRegionMapKanto_Pal,
         .regionMapGfx = sRegionMapKanto_Gfx,
         .regionMapTilemap = sRegionMapKanto_Tilemap,
+        .title = gText_Kanto,
     },
     [REGION_MAP_SEVII123] =
     {
@@ -367,6 +369,7 @@ const struct RegionMapInfo gRegionMapInfos[] =
         .regionMapPalette = sRegionMapSevii123_Pal,
         .regionMapGfx = sRegionMapSevii123_Gfx,
         .regionMapTilemap = sRegionMapSevii123_Tilemap,
+        .title = COMPOUND_STRING("ORANGE IS. 1-3"),
     },
     [REGION_MAP_SEVII45]  =
     {
@@ -377,6 +380,7 @@ const struct RegionMapInfo gRegionMapInfos[] =
         .regionMapPalette = sRegionMapSevii45_Pal,
         .regionMapGfx = sRegionMapSevii45_Gfx,
         .regionMapTilemap = sRegionMapSevii45_Tilemap,
+        .title = COMPOUND_STRING("ORANGE IS. 4-5"),
     },
     [REGION_MAP_SEVII67]  =
     {
@@ -387,6 +391,7 @@ const struct RegionMapInfo gRegionMapInfos[] =
         .regionMapPalette = sRegionMapSevii67_Pal,
         .regionMapGfx = sRegionMapSevii67_Gfx,
         .regionMapTilemap = sRegionMapSevii67_Tilemap,
+        .title = COMPOUND_STRING("ORANGE IS. 6-7"),
     },
     [REGION_MAP_JOHTO]    =
     {
@@ -397,6 +402,7 @@ const struct RegionMapInfo gRegionMapInfos[] =
         .regionMapPalette = sRegionMapJohto_Pal,
         .regionMapGfx = sRegionMapJohto_Gfx,
         .regionMapTilemap = sRegionMapJohto_Tilemap,
+        .title = gText_Johto,
     },
 };
 

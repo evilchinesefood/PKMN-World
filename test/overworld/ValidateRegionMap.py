@@ -22,8 +22,8 @@ EXCEPTIONS = {('region_map_layout.h', 'MAPSEC_MT_CHIMNEY'): ((6, 2, 1, 1), (6, 1
  ('region_map_layout.h', 'MAPSEC_ROUTE_106'): ((0, 13, 2, 1), (0, 13, 3, 1)),
  ('region_map_layout_kanto.h', 'MAPSEC_ROUTE_10'): ((18, 3, 1, 3), (18, 4, 1, 2)),
  ('region_map_layout_kanto.h', 'MAPSEC_ROUTE_4'): ((8, 3, 6, 1), (9, 3, 5, 1)),
- ('region_map_layout_sevii123.h', 'MAPSEC_BOND_BRIDGE'): ((13, 12, 4, 1), (14, 12, 4, 1)),
- ('region_map_layout_sevii45.h', 'MAPSEC_FIVE_ISLE_MEADOW'): ((17, 10, 1, 3), (17, 11, 1, 2))}
+ ('region_map_layout_sevii123.h', 'MAPSEC_BOND_BRIDGE'): ((13, 10, 4, 1), (14, 10, 4, 1)),
+ ('region_map_layout_sevii45.h', 'MAPSEC_FIVE_ISLE_MEADOW'): ((17, 8, 1, 3), (17, 9, 1, 2))}
 
 
 def footprints(path):

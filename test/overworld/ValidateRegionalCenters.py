@@ -21,6 +21,8 @@ def validate():
         (ROOT / "data/layouts/layouts.json").read_text())["layouts"]}
     heals = {data["id"]: data for data in json.loads(
         (ROOT / "src/data/heal_locations.json").read_text())["heal_locations"]}
+    section_names = {data["id"]: data.get("name") for data in json.loads(
+        (ROOT / "src/data/region_map/region_map_sections.json").read_text())["map_sections"]}
     exclusions = {
         "MAP_REGION_HUB": "Neutral transit. The regional recovery point remains authoritative.",
         "MAP_BATTLE_FRONTIER_POKEMON_CENTER_1F": "Neutral battle facility, not a campaign checkpoint.",
@@ -63,6 +65,10 @@ def validate():
         expected_region = {"emerald": "REGION_HOENN", "frlg": "REGION_KANTO", "johto": "REGION_JOHTO"}[version]
         assert region == expected_region, f"{map_id}: wrong campaign ownership"
         assert len(label) <= 24, f"{map_id}: name does not fit preview"
+        # A League Center names its League: both Indigo Plateau Centers share one place name.
+        if rule not in ("HOENN_LEAGUE", "KANTO_LEAGUE", "JOHTO_LEAGUE"):
+            section = section_names[data["region_map_section"]]
+            assert label == section, f"{map_id}: preview says {label!r}, the region map says {section!r}"
         counts[region] = counts.get(region, 0) + 1
         rules.add(rule)
     print(f"Regional Centers: {len(rows)} arrival/exit/recovery entries passed; {counts}; {len(rules)} access rules")

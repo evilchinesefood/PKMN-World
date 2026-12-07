@@ -10,9 +10,7 @@
 #include "overworld.h"
 #include "palette.h"
 #include "region_map.h"
-#include "regions.h"
 #include "sound.h"
-#include "strings.h"
 #include "text.h"
 #include "text_window.h"
 #include "window.h"
@@ -56,8 +54,13 @@ static void PrintTitleWindowText(void);
 static void PrintFlyHint(void);
 static bool32 CanFlyToSelection(void);
 
-// Windows 0/1 use tiles 1..38; their shared nine-tile frame uses 39..47.
-#define FIELD_MAP_FRAME_TILE 0x27
+// The title box is 7 tiles, or 10 for a title that needs them (the island pages'). Its right edge
+// stays put; 10 tiles on the Johto page would cover Ice Path and Dragon's Den.
+#define TITLE_TILES 7
+#define WIDE_TITLE_TILES 10
+
+// Window 0 uses tiles 1..24 and window 1 up to 25..44; their shared nine-tile frame uses 45..53.
+#define FIELD_MAP_FRAME_TILE 0x2D
 #define FIELD_MAP_HINT_TILE (FIELD_MAP_FRAME_TILE + 9)
 
 static const struct BgTemplate sFieldRegionMapBgTemplates[] = {
@@ -95,7 +98,7 @@ static const struct WindowTemplate sFieldRegionMapWindowTemplates[] =
         .bg = 0,
         .tilemapLeft = 22,
         .tilemapTop = 1,
-        .width = 7,
+        .width = TITLE_TILES,
         .height = 2,
         .paletteNum = 15,
         .baseBlock = 25
@@ -124,6 +127,15 @@ void FieldInitRegionMap(MainCallback callback)
 
 static void MCB2_InitRegionMapRegisters(void)
 {
+    const u8 *title = gRegionMapInfos[GetRegionMapType(gMapHeader.regionMapSectionId)].title;
+    struct WindowTemplate windows[ARRAY_COUNT(sFieldRegionMapWindowTemplates)];
+
+    memcpy(windows, sFieldRegionMapWindowTemplates, sizeof(windows));
+    if (GetStringWidth(FONT_NORMAL, title, 0) > TITLE_TILES * 8)
+    {
+        windows[WIN_TITLE].tilemapLeft -= WIDE_TITLE_TILES - TITLE_TILES;
+        windows[WIN_TITLE].width = WIDE_TITLE_TILES;
+    }
     SetGpuReg(REG_OFFSET_DISPCNT, 0);
     SetGpuReg(REG_OFFSET_BG0HOFS, 0);
     SetGpuReg(REG_OFFSET_BG0VOFS, 0);
@@ -137,7 +149,7 @@ static void MCB2_InitRegionMapRegisters(void)
     FreeAllSpritePalettes();
     ResetBgsAndClearDma3BusyFlags(0);
     InitBgsFromTemplates(1, sFieldRegionMapBgTemplates, ARRAY_COUNT(sFieldRegionMapBgTemplates));
-    InitWindows(sFieldRegionMapWindowTemplates);
+    InitWindows(windows);
     DeactivateAllTextPrinters();
     LoadUserWindowBorderGfx(0, FIELD_MAP_FRAME_TILE, BG_PLTT_ID(13));
     ClearScheduledBgCopiesToVram();
@@ -254,23 +266,11 @@ static void PrintRegionMapSecName(void)
 
 static void PrintTitleWindowText(void)
 {
-    const u8 *region;
-    switch (GetCurrentRegion())
-    {
-    case REGION_KANTO:
-        region = gText_Kanto;
-        break;
-    case REGION_JOHTO:
-        region = gText_Johto;
-        break;
-    default:
-        region = gText_Hoenn;
-        break;
-    }
-    u32 regionOffset = GetStringCenterAlignXOffset(FONT_NORMAL, region, 0x38);
+    const u8 *title = gRegionMapInfos[sFieldRegionMapHandler->regionMap.mapType].title;
+    u32 x = GetStringCenterAlignXOffset(FONT_NORMAL, title, GetWindowAttribute(WIN_TITLE, WINDOW_WIDTH) * 8);
 
     FillWindowPixelBuffer(WIN_TITLE, PIXEL_FILL(1));
-    AddTextPrinterParameterized(WIN_TITLE, FONT_NORMAL, region, regionOffset, 1, TEXT_SKIP_DRAW, NULL);
+    AddTextPrinterParameterized(WIN_TITLE, FONT_NORMAL, title, x, 1, TEXT_SKIP_DRAW, NULL);
     CopyWindowToVram(WIN_TITLE, COPYWIN_FULL);
 }
 

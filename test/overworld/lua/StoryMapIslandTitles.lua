@@ -3,8 +3,9 @@
 -- Celio's quest state is written the way his scripts leave it (scene 4, then 5, then 5 with
 -- Icefall Cave's back room done), which makes the optional Kanto objective pin Kindle Road, Four
 -- Island and Ruin Valley; the Story screen, its pages and the map are opened with real input.
--- Oracle: the title string the map prints for that pin's regional map (sTitles indexed by the
--- island map's enum RegionMapType), checked while that map is on screen, plus a screenshot of it.
+-- Oracle: the title string the map prints for that pin's regional map (gRegionMapInfos' title,
+-- indexed by the island map's enum RegionMapType; the TOWN MAP prints the same title), checked
+-- while that map is on screen, plus a screenshot of it. Case is StoryMapTitleCaps.lua's to check.
 local here = (debug.getinfo(1, "S").source:sub(2)):match("^(.*[/\\])") or ""
 package.path = here .. "?.lua;" .. package.path
 local S = require("symbols")
@@ -29,7 +30,9 @@ local function str(addr)
   end
   return table.concat(t)
 end
-local function title(mapType) return str(F.r32(S.sTitles + mapType * 4)) end
+local function title(mapType)
+  return str(F.r32(S.gRegionMapInfos + mapType * S.RegionMapInfo.stride + S.RegionMapInfo.title))
+end
 
 local function openPinnedOptional(tag)
   F.press("Start", 2); F.idle(40)
@@ -60,7 +63,8 @@ F.run(function()
     F.check(c[1] .. ": Story map opens", openPinnedOptional(c[1]))
     local t = title(c[5])
     F.check(c[1] .. ": the title names the Orange Islands " .. c[4],
-      not F.ow() and t:find("Orange") ~= nil and t:find(c[4], 1, true) ~= nil and t:find("Sevii") == nil, "title=" .. t)
+      not F.ow() and t:upper():find("ORANGE", 1, true) ~= nil and t:find(c[4], 1, true) ~= nil
+        and t:upper():find("SEVII", 1, true) == nil, "title=" .. t)
     F.check(c[1] .. ": back to the field", close())
   end
   F.finish()

@@ -740,3 +740,9 @@ DexNavInfoPanelRows	lua/DexNavInfoPanelRows.lua	fresh	0	required
 TutorTextNamesTheMove	lua/TutorTextNamesTheMove.lua	fresh	0	required
 ClassAndSpeciesNamesInText	lua/ClassAndSpeciesNamesInText.lua	fresh	0	required
 ScottBerryPocketText	lua/ScottBerryPocketText.lua	fresh	0	required
+TravelCenterName	lua/TravelCenterName.lua	fresh	0	required
+RegionMapCancelIconGone	lua/RegionMapCancelIconGone.lua	fresh	0	required
+RegionMapIslandPlacesClear	lua/RegionMapIslandPlacesClear.lua	fresh	0	required
+RegionMapPageTitles	lua/RegionMapPageTitles.lua	fresh	0	required
+StoryMapTitleCaps	lua/StoryMapTitleCaps.lua	fresh	0	required
+StoryMapHintButtons	lua/StoryMapHintButtons.lua	fresh	0	required

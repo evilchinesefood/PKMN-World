@@ -62,6 +62,12 @@ REVIEWED = {
     "gText_DadsAdvice": "item refusals: DisplayDadsAdviceCannotUseItemMessage picks OAK (pokefirered), ELM "
                         "(pokemonHnS) or DAD by region (PR #695); the other caller is the Battle Pyramid bag",
     "gText_Dad": "the TV's MOM/DAD might like this program; every region's player has both, pokemonHnS keeps it",
+    "gText_Hoenn": "the HOENN map page's own title in gRegionMapInfos, printed over that page by the TOWN MAP "
+                   "and the Story map (#1223); the {REGION} placeholder picks by region",
+    "gText_Johto": "the JOHTO map page's own title in gRegionMapInfos, printed over that page by the TOWN MAP "
+                   "and the Story map (#1223); the {REGION} placeholder and the diploma pick by region",
+    "gText_Kanto": "the KANTO map page's own title in gRegionMapInfos, printed over that page by the TOWN MAP "
+                   "and the Story map (#1223); the {REGION} placeholder and the diploma pick by region",
     "gText_ExpandedPlaceholder_Aqua": "the {AQUA} placeholder of Emerald's scripts",
     "gText_ExpandedPlaceholder_Magma": "the {MAGMA} placeholder of Emerald's scripts",
     "gText_ExpandedPlaceholder_Brendan": "the Hoenn rival's Match Call name; {RIVAL} picks by region in "

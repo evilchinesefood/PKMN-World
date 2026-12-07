@@ -26,6 +26,7 @@ Hoenn, and the hub, then saves, reboots, and Continues. Its companion host check
 | `lib.lua` | Shared boot, input, navigation, assertion, screenshot, and verdict helpers. |
 | `symbols.lua` | Generated build addresses, ABI offsets, and ROM identity. Never committed. |
 | `mgba_shim.lua` | mGBA compatibility entry point. Loads the selected suite and immutable symbols. |
+| `glyphtext.lua` | Draws a string the way `src/text.c` prints it, from the ROM's font and keypad icons, and compares a window on the screen with it pixel for pixel. |
 
 ## Run a focused suite or sweep
 
@@ -464,6 +465,12 @@ is clean; keep it that way.
 | [`DexStatsRegionalNumber.lua`](#dexstatsregionalnumberlua) | fresh new game | The Pokedex STATS page prints an entry's number with the INFO page's digits: three for a regional number in REGION DEX, four in NATIONAL mode, in Kanto, Johto and Hoenn. |
 | [`DexStatsEvoMoveLevel.lua`](#dexstatsevomovelevellua) | fresh new game | The Pokedex STATS page prints EVO, not 0, in the LVL slot of a move learned on evolving, and a level-up move keeps its number, in REGION DEX and NATIONAL mode in Kanto, Johto and Hoenn. |
 | [`DexNavInfoPanelRows.lua`](#dexnavinfopanelrowslua) | fresh new game | The DexNav screen's info panel reads SPECIES, TYPE, HIDDEN ABILITY and CURRENT CHAIN with no SEARCH LEVEL row (search levels are off), and ends on the background, for a caught, seen, unseen, empty, water and hidden slot in Hoenn, Kanto and Johto. |
+| [`TravelCenterName.lua`](#travelcenternamelua) | fresh new game | The World Transit Hub's regional travel preview names a remembered Center (Mt. Silver's) the way the region map names its place, "MT. SILVER". |
+| [`RegionMapCancelIconGone.lua`](#regionmapcancelicongonelua) | fresh new game | FireRed's CANCEL button is gone from the Kanto map and the three Orange Islands maps (#1191): its cell is sea on the TOWN MAP, the Fly map, the PokeNav map zoomed out and in, the Story destination map and the Pokedex area page, opened by real input from Pallet Town, One, Four and Six Island. |
+| [`RegionMapIslandPlacesClear.lua`](#regionmapislandplacesclearlua) | fresh new game | Every place on the Orange Islands 1-3 and 4-5 map pages is clear of the TOWN MAP, Fly map, PokeNav and Story map boxes (#1182), selected under its own name where it is drawn; Fly, the player icon, the Story pins and the Pokedex area map stay on their places. |
+| [`RegionMapPageTitles.lua`](#regionmappagetitleslua) | fresh new game | The TOWN MAP and the PokeNav name the island map pages ORANGE IS. (#1223): the TOWN MAP title box grows to 10 tiles on the island pages only and covers no place, cursor or player icon; the PokeNav header shows the ORANGE IS. plate. |
+| [`StoryMapTitleCaps.lua`](#storymaptitlecapslua) | fresh new game | The Story destination map titles its pages in capitals (#1223): HOENN, KANTO, JOHTO, ORANGE IS. 1-3, 4-5, 6-7 and WHERE / WHO, each ending before the place name. |
+| [`StoryMapHintButtons.lua`](#storymaphintbuttonslua) | fresh new game | The Story destination map's hint lines draw the A and B button pictures in place of "A:" and "B:" (#1223), on the map and on both details views. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -3682,8 +3689,8 @@ the Story destination map still titled their three regional maps "Sevii 1-3", "S
 "Sevii 6-7". The suite writes Celio's quest state the way his scripts leave it (scene 4, scene 5,
 and scene 5 with Icefall Cave's back room done), so the optional Kanto objective pins Kindle Road,
 Four Island and Ruin Valley, and opens Story, its optional page and the map with real input.
-**Oracle:** with the map on screen, the title for that island map (`sTitles` indexed by its
-`enum RegionMapType`) names the Orange Islands and the island range, and never "Sevii"; each map is
+**Oracle:** with the map on screen, the title for that island map (`gRegionMapInfos`' title, indexed by
+its `enum RegionMapType`, the one the TOWN MAP prints) names the Orange Islands and the island range, and never "Sevii"; each map is
 screenshot. **Discrimination:** unfixed 6/9 (`title=Sevii 1-3`, `Sevii 4-5`, `Sevii 6-7`), fixed 9/9.
 ### `FrontierIneligibleText.lua`
 
@@ -12850,3 +12857,95 @@ the put-away line of the same gift does. Seven silver symbols set and the Berrie
 removed, he is talked to again, the Lansat Berry fits and the game's own obtain message names the
 pocket ("put away the Lansat Berry in the BERRIES POCKET"). Master `9341f10df6` scores **7/8**
 ("Your BERRY POCKET seems to be stuffed."); **8/8** with BERRIES POCKET.
+
+### `TravelCenterName.lua`
+
+Stress pass 21, lane `mapscreens` (#1189). Fresh game in the Hub with one Johto badge (Johto's opening is
+complete, so its attendant offers regional travel), a debug party of one, the remembered Johto Center set to
+Mt. Silver's (47) and the Silver guard flag set so the preview offers it. Talking to the Johto attendant,
+choosing to keep the current party and paging the preview are real input; the suite reads the preview from
+`gStringVar4` and shoots each page, then cancels. **Oracle:** the line reads "Resume at MT. SILVER" then
+"POKeMON CENTER.", the name every map screen and the map name popup use. **Discrimination:** 5/6 on the frozen
+master ROM (`shown=MT SILVER`), 6/6 with the fix. `ValidateRegionalCenters.py` checks every other Center
+label against its map's region map section the same way (the three League Centers name their League).
+
+### `RegionMapCancelIconGone.lua`
+
+Stress pass 21, lane `mapscreens2` (#1191, owner's choice B). pokefirered draws a CANCEL button in the corner of
+its region map and A on it closes the map (`src/region_map.c` in pokefirered); this game draws its maps with the
+Emerald screens, which have no such control, so the button the Kanto and island art kept at cell (22,15) did
+nothing. The fix paints it out of the eight tilemaps that held it (`graphics/pokenav/region_map/map_kanto.bin`,
+the three `map_sevii_*.bin`, and their Pokedex area copies in `graphics/pokedex/`), with the sea tile around it.
+Fresh game; a debug Mew with Fly, every dex flag, badges, the PokeNav and a TOWN MAP registered to Select. The
+player stands in Pallet Town, One Island, Four Island and Six Island in turn and opens, with real input, the TOWN
+MAP, the Fly map, the PokeNav map zoomed out and then zoomed in on (22,12), three cells above it, the Story destination map (pinned by
+the Kanto main objective, or by Celio's quest state as `StoryMapIslandTitles.lua` sets it) and Tentacool's
+Pokedex area page. **Oracle:** every pixel of the button's box (map pixels x 173..186, y 117..130, through each
+screen's own scale and scroll; the area page draws the map 8 px lower) equals the pixel two cells to its right on
+the same screen row. The sea art is horizontal stripes, so that holds only where the box is sea. Box pixels under
+a screen's own name or info box are left out. The cursor is also shot on (22,15) on the TOWN MAP, the Fly map and
+the PokeNav map. `RegionMapIslandPlacesClear.lua` runs the same driver for #1182 (`PW_RMIP_ROW`).
+**Discrimination:** 71/96 on the frozen master ROM (all 24 box checks and the summary fail), 96/96 with the fix.
+
+### `RegionMapIslandPlacesClear.lua`
+
+Stress pass 21, lane `mapscreens2` (#1182, owner's choice C). The Orange Islands 1-3 and 4-5 pages drew their
+lowest places under the screens' boxes: Memorial Pillar under the TOWN MAP and Fly map name box and the PokeNav
+info box, Three Isle Port under the PokeNav info box. The fix draws both pages two rows higher: the art
+(`graphics/pokenav/region_map/map_sevii_123.bin`, `map_sevii_45.bin` and their Pokedex area copies), the layout
+tables (`src/data/region_map/region_map_layout_sevii123.h`, `_sevii45.h`) and the 21 section entries of those
+pages in `region_map_sections.json` (which place the player icon, the Fly icons and the Pokedex area markers).
+Heal locations are keyed by section, so Fly is unchanged. A thin wrapper over `RegionMapCancelIconGone.lua`
+(`PW_RMIP_ROW`), same setup. The player stands on One Island and on Four Island in turn. **Oracle,** with real
+input on each page: on the TOWN MAP, the Fly map and the PokeNav map zoomed out, the cursor visits all 420 cells;
+each place of the page is selected on its own cells, under its own name (`gRegionMapEntries`), with the cursor
+drawn on the cell and the place's art under it (a pixel of the cell's middle is not sea), and no cell of it lies
+under the screen's boxes (rectangles measured on the frozen ROM's screenshots); no other place is found. Every
+section entry of the page, and of the caves and paths drawn inside a place, lies on that place. The TOWN MAP
+opens on the player's town with the player icon on it, and each Fly icon stands on its town. Fly from town to
+town lands on each town's heal location, and the TOWN MAP opened there starts on that town. The Story map is
+opened for each objective pinned on the page (Celio's and Lostelle's quest states): the pin stands on a drawn
+cell of its place, clear of the title and hint bars, every place is drawn clear of those bars, and the player
+icon stands on the player's town. Tentacool's Pokedex area page draws the page where the TOWN MAP does: no pixel
+the TOWN MAP draws as land is sea there (the page is drawn 8 px lower). The cursor is shot on the page's lowest
+place on each screen, and zoomed in on the PokeNav. **Discrimination:** 337/341 on the frozen master ROM
+(Memorial Pillar under the TOWN MAP, Fly map and PokeNav boxes, Three Isle Port under the PokeNav info box),
+341/341 with the fix.
+
+### `RegionMapPageTitles.lua`
+
+Stress pass 21, lane `mapscreens3` (#1223, owner's choice 1, "Islands' own name"). The TOWN MAP and the PokeNav
+titled the three island map pages KANTO, the region the islands belong to, while the Story map named them. A thin
+wrapper over `RegionMapCancelIconGone.lua` (`PW_RMIP_ROW`), same setup. The player stands in Littleroot, Pallet,
+New Bark, One Island, Four Island and Six Island in turn and opens, with real input, the TOWN MAP, the Fly map
+(shot only: it has no title on any page) and the PokeNav map zoomed out and in. **Oracle:** the TOWN MAP's title
+window (`gWindows[1]`) is 10 tiles wide on the island pages and 7 on the others, its right edge at column 28, and
+the screen shows exactly the page's title centred in it, drawn from the ROM's font by `glyphtext.lua`. On an
+island page the frame is drawn in its left tile, the cursor visits every cell, and no place cell, no cursor drawn
+on one and not the player icon touches the box; on the Johto page the cursor on Ice Path and Dragon's Den clears
+the 7-tile box. The PokeNav header's first plate shows the white letters of the page's plate (ORANGE IS., KANTO
+MAP, JOHTO MAP, HOENN MAP), matched against masks of the four plates found anywhere near the header, in both
+views. **Discrimination:** 79/91 on the branch base (4436e7ecb4): the island pages' window width, title and both
+headers fail. 91/91 with the fix.
+
+### `StoryMapTitleCaps.lua`
+
+Stress pass 21, lane `mapscreens3` (#1223, owner's choice 2a, "ALL CAPS"). The Story destination map titled its
+pages Hoenn, Kanto, Johto and Orange Is. 1-3, 4-5, 6-7, and an objective with no pin Where / who, while the TOWN
+MAP and the PokeNav print capitals. Same driver. Story is opened with real input on a fresh game before any intro
+(Kanto not started: no pin, the details at once), on the Hoenn and Kanto main objectives, on Johto's League gate
+(all eight badges and league state 1, which pins Indigo Plateau) and on the Kanto optional objectives that pin
+Kindle Road, Four Island and Ruin Valley. **Oracle:** the title bar shows exactly the page's title at x 4 and the
+pinned section's name at x 96 (`sRegionMap` name codes), drawn from the ROM's font, on the map and on the details
+A opens; the title ends before x 96. Where the cursor or the player icon is drawn over the bar (the Route 119 cursor
+reaches its last three rows), its box is left out and named. **Discrimination:** 42/55 on the branch base: all
+13 title checks fail. 55/55 with the fix.
+
+### `StoryMapHintButtons.lua`
+
+Stress pass 21, lane `mapscreens3` (#1223, owner's choice 3, "Button pictures"). The Story destination map named
+its buttons "A:" and "B:" while the PokeNav draws the button pictures. Same driver and pages as
+`StoryMapTitleCaps.lua`. **Oracle:** the hint line shows exactly "(A) location details   (B) Story" on the map,
+"(A) map   (B) Story" on the details A opens and "(B) Story" on the details of an objective with no pin, the
+pictures blitted from `sKeypadIconTiles` and the words from the font; the map's line, the widest, ends inside the
+window. **Discrimination:** 36/49 on the branch base: all 13 hint checks fail. 49/49 with the fix.

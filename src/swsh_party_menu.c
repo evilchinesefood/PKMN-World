@@ -1520,9 +1520,10 @@ static void UpdatePartyMoveWindows(u8 slot)
     enum Move moves[MAX_MON_MOVES];
     u8 pps[MAX_MON_MOVES];
     u8 ppBonuses = GetMonData(mon, MON_DATA_PP_BONUSES);
+    bool32 isEgg = GetMonData(mon, MON_DATA_IS_EGG);
     for (m = 0; m < MAX_MON_MOVES; m++)
     {
-        moves[m] = GetMonData(mon, MON_DATA_MOVE1 + m);
+        moves[m] = isEgg ? MOVE_NONE : GetMonData(mon, MON_DATA_MOVE1 + m);
         pps[m]   = GetMonData(mon, MON_DATA_PP1 + m);
     }
 

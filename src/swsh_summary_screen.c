@@ -4230,7 +4230,11 @@ static void PrintInfoPageText(void)
 {
     if (sMonSummaryScreen->summary.isEgg)
     {
+        u8 windowId = AddWindowFromTemplateList(sPageInfoTemplate, PSS_DATA_WINDOW_INFO_SPECIES);
+
         PrintMonDexNumberSpecies();
+        PrintTextOnWindow(windowId, gText_FiveMarks, 0, 37, 0, 0);
+        PrintTextOnWindow(windowId, gText_FiveMarks, 0, 53, 0, 0);
         PrintEggState();
     }
     else

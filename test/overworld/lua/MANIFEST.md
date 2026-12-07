@@ -461,6 +461,7 @@ is clean; keep it that way.
 | [`AlphChamberWallsRewardRooms.lua`](#alphchamberwallsrewardroomslua) | fresh new game | The Ho-Oh, Omanyte and Aerodactyl chamber sensors with the wrong and the right lead, their item rooms with a full Items pocket, the Words room and its hole, and the open door after Continue. |
 | [`AlphChamberExits.lua`](#alphchamberexitslua) | fresh new game | Leaving the Ruins of Alph chambers and B1F by Escape Rope and Dig, the Sky Charm refused indoors, and the HUB PASS from a chamber. |
 | [`EscapeWarpAcrossRegions.lua`](#escapewarpacrossregionslua) | fresh new game | An escape warp left in Kanto by a World Transit crossing: Marine Cave reached by Dive after resuming Hoenn at a Center, then the Escape Rope, Dig, a save and Continue, and the weather running out in the cave; and in Johto, Teleport, a whiteout and the Hall of Fame before the first cave door replaces the warp. |
+| [`NamesInTextFit.lua`](#namesintextfitlua) | fresh new game | Field lines that print the player's name, the rival's name or a nickname, with the name at its widest ("MMMMMMM", a twelve-M nickname), fit the SwSh message box in Kanto, Johto and Hoenn: no line inks past 208 px and no line waiting on the arrow from the bottom row past 200 px, measured from the text printer at every glyph. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -12747,3 +12748,25 @@ was the shown follower for all 2198 (south) or 2246 (east) frames from the team 
 and **38/46** on the frozen master ROM (the same four, plus the choice lost after the contest, #1166).
 Passes **46/46** with the fix (about 38,500 frames), where the gate removes a follower that is no party
 Pokemon right after `remove5mons`.
+
+### `NamesInTextFit.lua`
+
+Stress pass 21, lane `textbox`. Field text with a name inside it, played with every name at its widest:
+the player is "MMMMMMM" (every naming-screen glyph is 6 px), the lead Pokemon (copied to a party of three
+for the Day Care) carries a twelve-M nickname, and text speed is Mid, so the field text printer prints
+one glyph per tick and the suite reads its `currentX`/`currentY` every frame. A line ends where the pen
+returns to the left edge; it waits on the arrow when its last consumed byte is `\p` or `\l`. **Oracle:** no
+line inks past 208 px (the 26-tile SwSh box), no waiting bottom-row line past 200 px (the 8 px arrow
+corner), each named target line is seen at the width `ValidateTextWidth.py` predicts, every prompt is
+shot, and control returns. The scenes are the lines that host check measures closest to the edge with
+these names. Kanto: Daisy's grooming in Pallet Town ("looks dreamily content", 200 px) and Oak's
+advice when the registered Bicycle is used indoors. Johto: Mom's savings at 999,999 with the female
+player, the Route 34 Day Care leave and take back (182 and 197 px), and Elm's advice. Hoenn: Birch's
+Pokedex talk with the female player ({RIVAL} is BRENDAN, 208 and 200 px), Dad's advice (192 px), Brendan
+at the Lavaridge Pokemon Center (207 and 205 px) and Scott in the Lilycove motel (205 px). Flags, vars,
+warps, the party and the registered Bicycle are setup; every line prints from its own script after a
+real talk, door or menu choice. `--case-name NamesInTextFit_kanto` (or `_johto`, `_hoenn`) runs one
+region. Passes **67/67** on the frozen master ROM in about 35,400 frames. **Discrimination:** a ROM copy
+with Daisy's line, Birch's line and the shared "there's a time and place" advice widened by a few pixels
+(spaces and narrow glyphs swapped for M, same byte count) scores **60/67**, and its shots show "researc"
+and "fo" cut under the arrow.

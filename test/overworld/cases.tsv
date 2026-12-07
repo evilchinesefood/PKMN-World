@@ -734,3 +734,4 @@ FollowerChoiceFrontierLobby	lua/FollowerChoiceFrontierLobby.lua	fresh	0	required
 BagPanelReviveIcon	lua/BagPanelReviveIcon.lua	fresh	0	required
 FollowerChoiceOddMovement	lua/FollowerChoiceOddMovement.lua	fresh	0	required
 BugContestGateHeldFollower	lua/BugContestGateHeldFollower.lua	fresh	0	required
+NamesInTextFit	lua/NamesInTextFit.lua	fresh	0	required

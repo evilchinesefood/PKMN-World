@@ -281,6 +281,8 @@ WANT = [
     "NewBarkTown_PlayersHouse_2F_EventScript_TurnOffPlayerPC",
     # v1.5 playtests. Addresses move every rebuild; suites must read these from symbols.lua.
     "gMPlayInfo_BGM", "gMPlayInfo_SE2", "gSongTable", "gWildMonHeaders",
+    # SkyCharmSealedPockets.lua hears SE_BOO, which plays on the first sound effect player.
+    "gMPlayInfo_SE1",
     # HubWardrobeSprite.lua compares the wardrobe object's OBJ tiles with its first frame.
     "gObjectEventPic_Wardrobe",
     "gTileset_PokemonCenterFrlg", "gTileset_Kanto_PokemonCenter",

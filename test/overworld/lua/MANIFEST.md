@@ -1391,10 +1391,13 @@ camera's reach). An edge cell whose crossing lands inside the far map's strip is
 `make flightseams` after a map, connection or tileset edit and commit the header; `--report` lists
 each blocked seam with its wrong-cell count. `SkyCharmTilesetSeams.lua` flies at the result. The same
 run writes `src/data/flight_pockets.h` (issue #1162): the landing cells on those maps from which a walker
-reaches no warp, by walking, ledges, Surf, Waterfall, Dive, connections and every terrain swap a map's
-scripts make, with Cut trees, boulders and Rock Smash rocks treated as gone. `--check` fails when either
-header is stale, so a map edit that opens or seals a pocket fails until `make flightseams`; `--report`
-also lists each map's refused cells. `SkyCharmSealedPockets.lua` lands at the result.
+reaches no warp, by walking, ledges, Surf, Waterfall, Dive, the connections the ROM loads and every
+terrain swap a map's scripts make, with Cut trees, boulders and Rock Smash rocks treated as gone, and
+from which some walk stands where the camera holds one of the wrong cells above, on whichever map the walk
+has reached. Harmless pockets stay landable. `--check` fails when either header is stale, so a map edit
+that opens or seals a pocket fails until `make flightseams`, and when any other landing cell (an open one,
+through warps too) has a walk that shows a wrong cell; `--report` also lists each map's refused cells.
+`SkyCharmSealedPockets.lua` lands at the result.
 
 Builds, Lua suites, battle checks, and feature-off builds run only through explicit local
 commands or [Verify on demand](../../../.github/workflows/Verify.yml). Smoke and Full can run

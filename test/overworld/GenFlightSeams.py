@@ -32,13 +32,17 @@ Not modelled: tile animations (each tileset's base art is compared) and the ligh
 glow, which only change colours, never which picture a cell shows.
 
 The strips stop fliers, not walkers, so a flier could land in a pocket no walker reaches and walk
-to a seam on foot (issue #1162). The owner chose to refuse a landing on any cell from which a
-walker can reach no exit. From every cell a flier may land on (ValidateReachability's landing
-rule) the walker search runs with every field move, every terrain swap a map's scripts can make,
-and objects (Cut trees, Strength boulders, Rock Smash rocks) out of the way. It stops at an exit:
-a warp event, the cell south of one, or a cracked-floor hole. Crossing a connection is an ordinary
-step, so a pocket that crosses into the open world is open and one that crosses into another
-pocket is not. The cells left over are written as runs along rows.
+to a seam on foot (issue #1162). The owner chose to refuse a landing only in a sealed pocket from
+which a walker can bring a wrong cell on screen. From every cell a flier may land on
+(ValidateReachability's landing rule) the walker search runs with every field move, every terrain
+swap a map's scripts can make, and objects (Cut trees, Strength boulders, Rock Smash rocks) out of
+the way. A landing is sealed when no walk reaches an exit: a warp event, the cell south of one, or
+a cracked-floor hole. Crossing a connection is an ordinary step, so a pocket that crosses into the
+open world is open and one that crosses into another pocket is not. A sealed landing is refused
+when some walk from it stands where the camera holds one of the wrong cells above, on whatever map
+the walk has reached; harmless pockets (pastures, snowfields) stay landable. The refused cells are
+written as runs along rows. The same search, through warps, must find no other landing that can
+see a wrong cell, or the generator fails.
 
 The output is COMMITTED (src/data/flight_seams.h and src/data/flight_pockets.h), like the
 cleared-obstacle table, and --check (validate-host.py and the pre-push hook) fails when a map,
@@ -46,7 +50,7 @@ connection or tileset edit changes the answer until the tables are regenerated.
 
 Usage:
     python3 test/overworld/GenFlightSeams.py            # rewrite the headers, print a summary
-    python3 test/overworld/GenFlightSeams.py --check    # exit 1 if a committed header is stale
+    python3 test/overworld/GenFlightSeams.py --check    # exit 1 if a committed header is stale or a landing leaks
     python3 test/overworld/GenFlightSeams.py --report   # one line per blocked seam and per map with pockets
 """
 import collections
@@ -224,6 +228,7 @@ def build():
     look = Look(Tilesets())
     margins = collections.defaultdict(dict)          # map -> {(edge, along): cells closed nearest that edge}
     seams = collections.defaultdict(lambda: [0, 0])  # (map, edge, neighbour) -> [wrong cells fliers see, margin]
+    wrong = collections.defaultdict(set)             # map -> cells around it drawn wrongly that no walker sees
     for mid in sorted(fliers):
         w, h, _ = size(mid)
         # InitBackupMapLayoutConnections: later connections overwrite earlier ones.
@@ -259,6 +264,7 @@ def build():
         for (x, y), (c, metatile) in around.items():
             if c["map"] == mid or look(*here, metatile) == look(*context(c["map"]), metatile) or walker_sees(x, y):
                 continue
+            wrong[mid].add((x, y))
             d = c["direction"]
             # The fliers whose camera holds (x, y): a strip along edge d, `margin` cells deep.
             if d in ("down", "up"):
@@ -311,13 +317,18 @@ def build():
                     run[1] = t
 
     # Pockets see every terrain swap a map's scripts can make, so a cell is sealed only if no
-    # version of its map lets a walker out.
+    # version of its map lets a walker out. A walker crosses only the connections the ROM loads:
+    # tools/mapjson leaves a map's out when its map.json sets connections_no_include (Saffron City).
     reach.cells = VR.Cells(world, reach.runtime_variants())
-    return rows, seams, crossings, sealed(reach, fliers)
+    for mid, m in world.maps.items():
+        if m.get("connections_no_include"):
+            reach.conn[mid] = []
+    return (rows, seams, crossings) + pockets(reach, fliers, wrong)
 
 
-def sealed(reach, fliers):
-    """The landing cells from which no walk reaches an exit (issue #1162)."""
+def pockets(reach, fliers, wrong):
+    """(refused, leaks): the landing cells in sealed pockets (no walk reaches an exit) from which a walk
+    brings a wrong cell on screen, and the landing cells outside them that can see one (issue #1162)."""
     hole = reach.rules.v["MB_CRACKED_FLOOR_HOLE"]
     exits = set()
     for mid, m in reach.world.maps.items():
@@ -326,12 +337,15 @@ def sealed(reach, fliers):
         w, h = reach.cells.size(mid)
         exits.update((mid, x, y) for y in range(h) for x in range(w)
                      if any(o[2] == hole for o in reach.cells.options(mid, x, y)))
-    # Walk forward from every landing, stopping at exits, then back from the exits.
+    # The player cells whose camera holds a wrong cell.
+    views = {(mid, x + dx, y + dy) for mid, cells in wrong.items() for x, y in cells
+             for dx in range(-VIEW_X, VIEW_X + 1) for dy in range(-VIEW_Y, VIEW_Y + 1)}
+    # Walk forward from every landing, through warps too, then back from the exits and from the views.
     starts = [s for mid in sorted(fliers) for s in reach.landing_cells(mid)]
     nexts, seen, stack = {}, set(starts), list(starts)
     while stack:
         s = stack.pop()
-        nexts[s] = () if s[:3] in exits else list(reach.moves(s))
+        nexts[s] = list(reach.moves(s))
         for n in nexts[s]:
             if n not in seen:
                 seen.add(n)
@@ -340,14 +354,20 @@ def sealed(reach, fliers):
     for s, ns in nexts.items():
         for n in ns:
             back[n].append(s)
-    stack = [s for s in nexts if s[:3] in exits]
-    free = set(stack)
-    while stack:
-        for s in back[stack.pop()]:
-            if s not in free:
-                free.add(s)
-                stack.append(s)
-    return {s[:3] for s in starts if s not in free}
+
+    def reaching(cells):
+        stack = [s for s in nexts if s[:3] in cells]
+        found = set(stack)
+        while stack:
+            for s in back[stack.pop()]:
+                if s not in found:
+                    found.add(s)
+                    stack.append(s)
+        return found
+
+    free, seeing = reaching(exits), reaching(views)
+    return ({s[:3] for s in starts if s in seeing and s not in free},
+            {s[:3] for s in starts if s in seeing and s in free})
 
 
 def render(rows, seams):
@@ -392,8 +412,9 @@ def render_pockets(cells):
     return """// AUTO-GENERATED by test/overworld/GenFlightSeams.py from data/maps, data/layouts and the map scripts
 // -- do not edit by hand. Regenerate with `make flightseams`; `make validate` fails if this is stale.
 //
-// Where a Sky Charm flier may not land: cells from which a walker can reach no warp (issue #1162).
-// Each row is a run of cells on one map row, from `first` to `last`, sorted by map number and row for
+// Where a Sky Charm flier may not land: cells from which a walker can reach no warp but can walk until
+// a neighbour's cells drawn with the wrong tilesets are on screen (issue #1162). Each row is a run of
+// cells on one map row, from `first` to `last`, sorted by map number and row for
 // IsFlightPocketAt's binary search. %d rows refuse %d cells on %d maps.
 static const struct FlightPocket sFlightPockets[] =
 {
@@ -403,7 +424,7 @@ static const struct FlightPocket sFlightPockets[] =
 
 
 def main():
-    rows, seams, crossings, pockets = build()
+    rows, seams, crossings, pockets, leaks = build()
     tables = ((OUT, render(rows, seams)), (POCKETS, render_pockets(pockets)))
     summary = "%d rows, %d seams blocked, %d crossing cells closed; %d pocket cells on %d maps" % (
         len(rows), len(seams), len(crossings), len(pockets), len({c[0] for c in pockets}))
@@ -416,6 +437,12 @@ def main():
             print("%-34s %4d landing cells refused" % (mid, n))
         print(summary)
         return 0
+    if leaks:
+        print("FAIL: %d landing cells outside the pocket table have a walk that shows a wrong cell:" % len(leaks))
+        for mid, x, y in sorted(leaks)[:20]:
+            print("  %s (%d,%d)" % (mid, x, y))
+        print("  The pocket table refuses only sealed pockets (issue #1162); these can reach an exit too.")
+        return 1
     if "--check" in sys.argv:
         stale = []
         for path, text in tables:

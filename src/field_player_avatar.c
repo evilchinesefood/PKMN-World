@@ -1031,7 +1031,8 @@ bool32 CanUseOverworldFlight(void)
     return IsFieldMoveUnlocked(FIELD_MOVE_FLY);
 }
 
-// A run of cells on one row of a map, first to last, from which a walker can reach no warp.
+// A run of cells on one row of a map, first to last, from which a walker can reach no warp but can
+// walk until a neighbour drawn with the wrong tilesets is on screen.
 struct FlightPocket
 {
     u16 map;

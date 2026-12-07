@@ -875,7 +875,7 @@ static const struct MenuAction MultichoiceList_BerryPlot[] =
 
 static const struct MenuAction sMultichoiceList_BikeShop[] = {
     {COMPOUND_STRING("BICYCLE{CLEAR_TO 73}{FONT_SMALL}¥1,000,000")},
-    {COMPOUND_STRING("No Thanks")}
+    {gText_Exit}
 };
 
 static const struct MenuAction sMultichoiceList_Eeveelutions[] = {
@@ -962,15 +962,13 @@ static const struct MenuAction sMultichoiceList_SeagallopVermilion[] = {
     {gText_Exit}
 };
 
-const u8 sText_NoThanks[] = _("No Thanks");
-
 static const struct MenuAction sMultichoiceList_GameCornerPokemonPrizes[] = {
     {COMPOUND_STRING("ABRA{CLEAR_TO 85}{FONT_SMALL} 180 COINS")},
     {COMPOUND_STRING("CLEFAIRY{CLEAR_TO 85}{FONT_SMALL} 500 COINS")},
     {COMPOUND_STRING("DRATINI{CLEAR_TO 75}{FONT_SMALL} 2,800 COINS")},
     {COMPOUND_STRING("SCYTHER{CLEAR_TO 75}{FONT_SMALL} 5,500 COINS")},
     {COMPOUND_STRING("PORYGON{CLEAR_TO 75}{FONT_SMALL} 9,999 COINS")},
-    {sText_NoThanks}
+    {gText_Exit}
 };
 
 static const struct MenuAction sMultichoiceList_GameCornerTMPrizes[] = {
@@ -979,7 +977,7 @@ static const struct MenuAction sMultichoiceList_GameCornerTMPrizes[] = {
     {COMPOUND_STRING("TM24{CLEAR_TO 72}{FONT_SMALL}4,000 COINS")},
     {COMPOUND_STRING("TM30{CLEAR_TO 72}{FONT_SMALL}4,500 COINS")},
     {COMPOUND_STRING("TM35{CLEAR_TO 72}{FONT_SMALL}4,000 COINS")},
-    {sText_NoThanks}
+    {gText_Exit}
 };
 
 static const struct MenuAction sMultichoiceList_GameCornerBattleItemPrizes[] = {
@@ -988,7 +986,7 @@ static const struct MenuAction sMultichoiceList_GameCornerBattleItemPrizes[] = {
     {COMPOUND_STRING("CHARCOAL{CLEAR_TO 80}{FONT_SMALL}1,000 COINS")},
     {COMPOUND_STRING("MYSTIC WATER{CLEAR_TO 80}{FONT_SMALL}1,000 COINS")},
     {COMPOUND_STRING("YELLOW FLUTE{CLEAR_TO 80}{FONT_SMALL}1,600 COINS")},
-    {sText_NoThanks}
+    {gText_Exit}
 };
 
 static const struct MenuAction sMultichoiceList_DeptStoreElevator[] = {

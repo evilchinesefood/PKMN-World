@@ -475,6 +475,9 @@ WANT = [
     "ShowStartMenu", "BattleSetup_StartWildBattle", "ChangePokemonNickname",
     # The BW action box art under the four labels; the label pixels are the window's differences.
     "sBWBattleUI_ActionBox",
+    # MoveCursorClearsText.lua: the four move boxes' art (text pixels are the window's differences),
+    # BG0's x scroll, which places the move windows on screen, and the move cursor's callback.
+    "sBWBattleUI_MoveBoxGraphics", "gBattle_BG0_X", "SpriteCB_BattleUICursor",
     # VoltorbFlipStress.lua: the live board, its coin counter, the board's tasks and the table menu.
     "sVoltorbFlipState", "sVflip", "Task_VoltorbFlipFadeIn", "Task_VoltorbFlipWaitForKeyPress",
     "Task_VoltorbFlipHandleQuitInput", "Task_VoltorbFlipFadeOut", "Task_HandleScrollingMultichoiceInput",

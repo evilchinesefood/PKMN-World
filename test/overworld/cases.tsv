@@ -735,3 +735,5 @@ BagPanelReviveIcon	lua/BagPanelReviveIcon.lua	fresh	0	required
 FollowerChoiceOddMovement	lua/FollowerChoiceOddMovement.lua	fresh	0	required
 BugContestGateHeldFollower	lua/BugContestGateHeldFollower.lua	fresh	0	required
 BattleHudStress	lua/BattleHudStress.lua	fresh	0	required
+MoveCursorClearsText	lua/MoveCursorClearsText.lua	fresh	0	required
+MoveCursorClearsTextDouble	lua/MoveCursorClearsText.lua	fresh	0	required

@@ -342,7 +342,7 @@ is clean; keep it that way.
 | [`BagPanelReviveIcon.lua`](#bagpanelreviveiconlua) | fresh new game | The SwSh Bag's party column takes a fainted Pokemon's FNT icon down as soon as a Revive, Max Revive, Revival Herb or Sacred Ash brings it round, as the classic party menu does, with an Antidote as the status control. |
 | [`FollowerChoiceOddMovement.lua`](#followerchoiceoddmovementlua) | fresh new game | A Pokemon chosen with Follow goes into its ball and comes back out beside the player, on a walkable tile, through the Mach Bike, a ledge, the Celadon elevator, the Route 16 Cycling Road gate and road, Surf, Dive, a Sky Charm flight and the Hub Pass, and is the Surf and flight mount. |
 | [`BugContestGateHeldFollower.lua`](#bugcontestgateheldfollowerlua) | fresh new game | A Pokemon chosen with Follow that the National Park gate attendant keeps for the Bug-Catching Contest does not walk on behind the player in the gate (sampled every frame to the park door, both attendants, both facings); the lead, when it is the follower, keeps walking; the choice comes back after the contest. |
-| [`BattleHudStress.lua`](#battlehudstresslua) | fresh new game | Names and numbers in the battle HUD: the ability pop-up's possessive against the battle text for a name with and without a final s, and the arrow column of the post-battle level-up summary with a one-digit and a two-digit start level, and a long-named move box keeping its layout as its PP drops from 10 to 9. |
+| [`BattleHudStress.lua`](#battlehudstresslua) | fresh new game | Names and numbers in the battle HUD and trainer text: the ability pop-up's possessive against the battle text for a name with and without a final s, and the arrow column of the post-battle level-up summary with a one-digit and a two-digit start level, a long-named move box keeping its layout as its PP drops from 10 to 9, and the Johto twins and couples refusing a lone Pokémon in their own voice instead of Route 104's Gina. |
 | [`HofPcMixedRegions.lua`](#hofpcmixedregionslua) | fresh new game | The Hall of Fame PC viewer at a Johto PC (the Emerald viewer's Johto branch) and the Viridian PC, paging three records inducted in Hoenn, Johto and Kanto (two, three and six members, one an Egg): member and record steps, both ends, A off the oldest and B mid-way back to the PC menu. |
 | [`PokedexEmptyListEnds.lua`](#pokedexemptylistendslua) | fresh new game | REGION DEX with nothing seen from the region's dex is an empty list: the D-pad, A, LIST TOP and LIST BOTTOM must keep the cursor on row 0; with one row both ends land on it and open it. |
 | [`DayCareMailPc.lua`](#daycaremailpclua) | fresh new game | Route 117 (and, through `DayCareMailRoute34.lua` and `DayCareMailRoute5.lua`, the other two Day Cares): a Mail holder handed over and taken back keeps its letter byte for byte. `DayCareRefusalPc.lua`: Route 117's refusals while the PC holds Pokemon, a boxed Pokemon taken through the storage picker. |
@@ -12751,7 +12751,7 @@ Pokemon right after `remove5mons`.
 
 ### `BattleHudStress.lua`
 
-Stress pass 21, lane battlehud (UI consistency). Three parts, run in order in one case.
+Stress pass 21, lane battlehud (UI consistency). Four parts, run in order in one case.
 
 **Pop-up.** The ability pop-up prints `<nickname>` and a possessive into `gStringVar1`
 (`BattleUI_BufferBattlerTextForAbilityPopUp`, `src/bw_battle_ui.c`) while it slides in. A Weezing lead
@@ -12780,6 +12780,15 @@ The suite reads the left 72 pixels of the bottom-right move window (name, hint a
 right-aligned from x 79) both times: they must match row for row. Measured **10/13** on the frozen
 master ROM with the other two parts: with "9/10" the box falls back to one row, so rows 4 to 21 change.
 
-Setup writes the party, every region's badges and the shared Exp toggle and starts the wild battles by
-script. The intro, FIGHT, the move, RUN and the battle text are real input. The case runs in about
-fifteen seconds of emulated time.
+**Pairs.** A double-battle pair whose player has one Pokémon never walks up (`CheckTrainer`); talking to
+it runs the pair's not-enough-Pokémon text. Route 104's Gina and Mia use `Route104_Text_GinaNotEnoughMons`,
+which opens with "GINA:" as every Gina and Mia line does in pokeemerald. The Johto pairs from pokemonHnS
+(Ann and Anne, Thom and Kae, Duff and Eda, Amy and May, Meg and Peg, Lea and Pia) reuse that label, whose
+pokemonHnS copy has no speaker. With one Weezing, the suite warps beside Ann and Anne on Route 37, Duff
+and Eda on Route 47 and Gina and Mia on Route 104, steps up, presses A and reads `gStringVar4`: the two
+Johto lines must not contain "GINA", and Gina's must still start with it. Measured **2/4** for this part on
+the frozen master ROM: both Johto pairs say "GINA: Oh? Only one POKéMON?".
+
+Setup writes the party, every region's badges and the shared Exp toggle, starts the wild battles by
+script and warps to each pair. The intro, FIGHT, the move, RUN, the battle text, the step and the talk
+are real input.

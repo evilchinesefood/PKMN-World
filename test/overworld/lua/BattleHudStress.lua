@@ -1,6 +1,6 @@
 -- Names and numbers in the battle HUD, played on the real ROM (stress pass 21, lane battlehud).
 --
--- Three parts, run in order in one case (about fifteen seconds in all):
+-- Four parts, run in order in one case:
 --   1. Pop-up        The ability pop-up's possessive against the battle text around it. A Weezing
 --                    lead with Neutralizing Gas, then a Gyarados lead with Intimidate, each sent out
 --                    against a wild Gyarados (Intimidate). Every pop-up must read "<name>'s", the
@@ -15,15 +15,22 @@
 --                    Tantrum (10 PP), whose name and "10/10" need the box's two-row layout, and
 --                    uses it on a wild Skarmory it cannot affect. With "9/10" the name, hint and
 --                    the left of the box must be drawn exactly as they were with "10/10".
+--   4. Pairs         A double-battle pair refusing a player with one Pokemon. The Johto pairs (Ann
+--                    and Anne on Route 37, Duff and Eda on Route 47) must not speak as GINA, Route
+--                    104's twin, whose line they share; Gina herself still opens with "GINA:".
 --
--- Setup writes the party, the badges, the shared Exp toggle and starts the wild battle by script;
--- The levels part also sets the wild Snorlax's HP to 1 before the first command, so the knock-out
--- and the Exp come from one real Quick Attack. Everything after that is real input: A through the
--- intro, FIGHT and the move by A, RUN by Down, Right and A, B through the battle text.
+-- PW_HUD_ONLY=<popup|levels|movebox|pairs> runs one part.
+--
+-- Setup writes the party, the badges, the shared Exp toggle, starts the wild battles by script and
+-- warps beside each pair. The levels part also sets the wild Snorlax's HP to 1 before the first
+-- command, so the knock-out and the Exp come from one real Quick Attack. Everything after that is real input: A through the
+-- intro, FIGHT and the move by A, RUN by Down, Right and A, B through the battle text, a step up and
+-- A to talk to each pair.
 local here = (debug.getinfo(1, "S").source:sub(2)):match("^(.*[/\\])") or ""
 package.path = here .. "?.lua;" .. package.path
 local S = require("symbols")
 local F = require("lib").new(S, os.getenv("PW_CASE_NAME") or "BattleHudStress")
+local ONLY = os.getenv("PW_HUD_ONLY") -- popup, levels, movebox or pairs: run one part
 local BP = S.BattlePokemon
 
 local SPECIES = { WEEZING = 110, GYARADOS = 130, MAGIKARP = 129, SNORLAX = 143, SKARMORY = 227 }
@@ -39,6 +46,7 @@ local B_WIN_MOVE_NAME_1 = 3 -- include/constants/battle.h; slot 4 (bottom right)
 -- src/bw_battle_ui.c BattleUI_DisplayNormalMoveBox: PP is right-aligned to x 104, so "10/10" starts
 -- no further left than x 79 and everything left of x 72 is name, hint and box art.
 local MOVE_BOX_LEFT_WIDTH = 72
+local REGION_JOHTO, REGION_HOENN = 2, 3
 local FLAG_QOL_SHARED_EXP = 0x21
 local B_WIN_LEVEL_UP_SUMMARY = 26
 -- src/battle_main.c: rows 13 pixels apart, start level and arrow at x 72, new level at x 96.
@@ -316,6 +324,69 @@ local function partMoveBox()
     "rows that changed: " .. (#changed == 0 and "none" or table.concat(changed, ",")))
 end
 
+local function hasControl()
+  return F.ow() and F.r8(S.sLockFieldControls) == 0 and F.r8(S.sGlobalScriptContextStatus) ~= 0
+end
+local function d3(n) return (n // 100) % 10, (n // 10) % 10, n % 10 end
+-- Debug-menu warp to a map's first warp, with the destination overwritten to (x, y).
+local function warpToCoords(g, m, x, y, tag)
+  for _ = 1, 4 do
+    F.dbg(); F.sel(0); F.sel(1); F.idle(20)
+    F.spin(d3(g)); F.spin(d3(m))
+    F.press("A", 2)
+    for _ = 1, 400 do
+      F.w8(S.sWarpDestination + 2, 0xFF)
+      F.w16(S.sWarpDestination + 4, x)
+      F.w16(S.sWarpDestination + 6, y)
+      F.idle(1)
+      local px, py = F.pos()
+      if F.ow() and F.grp() == g and F.mapn() == m and px == x and py == y then
+        F.idle(120)
+        for i = 1, 900 do
+          if hasControl() then break end
+          if i % 20 == 0 then F.press("B", 2) else F.idle(1) end
+        end
+        return true
+      end
+    end
+    F.bOut(5)
+  end
+  F.shot(tag .. "_warpfail")
+  return false
+end
+
+-- Step up to a pair, talk to it and return its not-enough-Pokemon line.
+local function pairLine(tag, g, m, x, y, region)
+  if not warpToCoords(g, m, x, y, tag) then return nil end
+  F.w8(F.sb2() + S.SaveBlock2.currentRegion, region); F.w32(S.gCurrentRegion, region)
+  F.shot(tag .. "_arrive")
+  F.step("Up")
+  F.L(string.format("  %s: at %d/%d (%d,%d)", tag, F.grp(), F.mapn(), F.pos()))
+  local line
+  for i = 1, 600 do
+    if F.reportCrash(tag) then break end
+    local t = decode(S.gStringVar4, 200)
+    if not line and t:find("Only one") then line = t; F.idle(30); F.shot(tag .. "_line") end
+    if F.cb2() == (S.BattleMainCB2 & ~1) then break end
+    if line and hasControl() then break end
+    -- A pair never walks up to a lone Pokemon (CheckTrainer), so face them and talk.
+    if i % 60 == 30 then F.press("A", 2) else F.idle(1) end
+  end
+  F.L(string.format("  %s: %s", tag, tostring(line)))
+  return line
+end
+
+local function partPairs()
+  createMon(SPECIES.WEEZING, 50, 0, HARMLESS)
+  F.check("pairs party built", F.r8(S.gPartiesCount) == 1, "count=" .. F.r8(S.gPartiesCount))
+  local ann = pairLine("route37_ann", 83, 3, 13, 31, REGION_JOHTO)
+  local duff = pairLine("route47_duff", 89, 1, 57, 17, REGION_JOHTO)
+  local gina = pairLine("route104_gina", 0, 19, 27, 17, REGION_HOENN)
+  F.check("Ann and Anne refuse one Pokemon without speaking as GINA", ann ~= nil and not ann:find("GINA"), tostring(ann))
+  F.check("Duff and Eda refuse one Pokemon without speaking as GINA", duff ~= nil and not duff:find("GINA"), tostring(duff))
+  F.check("Gina still opens her line with GINA", gina ~= nil and gina:sub(1, 4) == "GINA", tostring(gina))
+end
+
 F.run(function()
   if not F.boot(100) then F.check("boot", false); F.finish(); return end
   setInstantText()
@@ -323,11 +394,9 @@ F.run(function()
   for id = 0x94F, 0x956 do flag(id) end
   for id = 0xA4B, 0xA52 do flag(id) end
   F.w8(S.gSaveblock3 + S.SaveBlock3.johtoFlags + 127, 0xFF)
-  clearParty()
-  partPopup()
-  clearParty()
-  partLevels()
-  clearParty()
-  partMoveBox()
+  for _, part in ipairs({ { "popup", partPopup }, { "levels", partLevels }, { "movebox", partMoveBox },
+                          { "pairs", partPairs } }) do
+    if not ONLY or ONLY == part[1] then clearParty(); part[2]() end
+  end
   F.finish()
 end)

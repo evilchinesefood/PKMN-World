@@ -17,6 +17,14 @@ periods or accents inside it, and a capitalised "<NAME> POCKET" whose name is no
 (Scott's BERRY POCKET: the Bag and the line his own gift prints say BERRIES POCKET). Letter case is house style (Emerald and FireRed shout every noun),
 and punctuation at either end of a phrase is the sentence's own, so neither fails.
 
+Three names the owner settled in text (issues #1213, #1214, #1215) fail the same way:
+  hub    the hub is WORLD TRANSIT, with "hub" as a plain lowercase word after it where a sentence
+         needs the noun, never WORLD TRANSIT HUB or WORLD TRANSIT TERMINAL. The key item stays HUB PASS.
+  bike   the item is Bike, so text names it BIKE. BICYCLE (or Bicycle) as a name fails; the lowercase
+         word is prose ("A folding bicycle") and passes.
+  badge  every badge name is two words, CASCADE BADGE like Hoenn's STONE BADGE. A word that runs a
+         name into BADGE (CASCADEBADGE, ZEPHYRBADGE) fails.
+
 Player text is read exactly as ValidateItemNameText.py reads it. Debug menus are not player text.
 
   python3 test/overworld/ValidateNameText.py            fail on a spelling the tables never show
@@ -111,6 +119,44 @@ def pocket_hits():
     return hits
 
 
+OWNER_RULES = (
+    ("hub", "WORLD TRANSIT", re.compile(r"\bWORLD\s+TRANSIT\s+(HUB|Hub|TERMINAL|Terminal|terminal)\b", re.I)),
+    ("bike", "BIKE", re.compile(r"\b(BICYCLES?|Bicycles?)\b")),
+    ("badge", "<NAME> BADGE", re.compile(r"\b[A-Za-z]+(?:BADGE|Badge|badge)S?\b")),
+)
+
+
+def messages():
+    """(path, [(offset, lineno)], text): a script message's .string lines joined into one text, so a
+    name the source splits over two lines (WORLD\\n / TRANSIT TERMINAL) is read as the player reads it."""
+    out = []
+    for path, lineno, text in items.player_strings():
+        last = out[-1] if out else None
+        if last and path.startswith("data/") and last[0] == path and last[1][-1][1] == lineno - 1 \
+                and not last[2].endswith("$"):
+            last[1].append((len(last[2]), lineno))
+            out[-1] = (path, last[1], last[2] + text)
+        else:
+            out.append((path, [(0, lineno)], text))
+    return out
+
+
+def owner_rule_hits():
+    """A hub, bike or badge name written the way the owner ruled out -> sites."""
+    hits = defaultdict(list)
+    for path, starts, text in messages():
+        if path in NOT_PLAYER_TEXT:
+            continue
+        flat = re.sub(r"\\[nlp]", "  ", text)   # same length, so offsets still point into text
+        for kind, name, pattern in OWNER_RULES:
+            for m in pattern.finditer(flat):
+                if kind == "hub" and m.group(1) == "hub":
+                    continue
+                lineno = [n for off, n in starts if off <= m.start()][-1]
+                hits[(kind, name, " ".join(m.group(0).split()))].append((path, lineno))
+    return hits
+
+
 def load_allowlist():
     if not ALLOWLIST.exists():
         return {}
@@ -124,6 +170,7 @@ def main():
     opts = ap.parse_args()
     hits = collect()
     hits.update(pocket_hits())
+    hits.update(owner_rule_hits())
     allow = load_allowlist()
     if opts.report:
         for (kind, name, phrase), sites in sorted(hits.items()):
@@ -137,7 +184,8 @@ def main():
             continue
         bad.append((key, sites))
     for (kind, name, phrase), sites in bad:
-        print(f"the {kind} table names this {name!r}, {len(sites)} place(s) spell it {phrase!r}")
+        rule = "owner's rule" if kind in ("hub", "bike", "badge") else "table"
+        print(f"the {kind} {rule} names this {name!r}, {len(sites)} place(s) spell it {phrase!r}")
         for path, lineno in sites:
             print(f"    {path}:{lineno}")
     stale = sorted(k for k in allow if k not in used)
@@ -147,7 +195,8 @@ def main():
         print(f"FAIL: {len(bad)} names are spelled in text in a way their table never shows. Spell them "
               f"the way the table does, or add a row to {ALLOWLIST.relative_to(ROOT)} saying why not.")
         return 1
-    print(f"PASS: every move, ability, trainer class, species and pocket name in text matches its table "
+    print(f"PASS: every move, ability, trainer class, species and pocket name in text matches its table, "
+          f"and the hub, the Bike and every badge are named as the owner ruled "
           f"({len(allow)} allowlisted, {len(stale)} stale)")
     return 0
 

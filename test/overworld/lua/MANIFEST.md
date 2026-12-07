@@ -430,6 +430,7 @@ is clean; keep it that way.
 | [`LinkDesksSealed.lua`](#linkdesksnopartnerlua) | fresh new game | The sealed link desks of `LinkDesksNoPartner.lua`, as its own row. |
 | [`LinkDesksMainMenu.lua`](#linkdesksnopartnerlua) | fresh new game | The main menu with the Mystery Gift and Mystery Event unlocks, as its own row. |
 | [`LinkDesksCenterExit.lua`](#linkdesksnopartnerlua) | fresh new game | Leaving a Hoenn, a Kanto and a Johto Pokemon Center after a cancelled terminal visit, as its own row. |
+| [`EscapeWarpAcrossRegions.lua`](#escapewarpacrossregionslua) | fresh new game | An escape warp left in Kanto by a World Transit crossing: Marine Cave reached by Dive after resuming Hoenn at a Center, then the Escape Rope, Dig, a save and Continue, and the weather running out in the cave; and in Johto, Teleport, a whiteout and the Hall of Fame before the first cave door replaces the warp. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -12086,3 +12087,33 @@ through the cave entrance, a walked warp that stores the avatar state for the ne
 it saves on the rail, soft resets and continues: same tile, Acro Bike, a sideways hop and a wheelie.
 Coverage, no defect found: **74/74** (about 10,400 frames); a scratch build whose Bicycle mounted the
 Mach Bike failed 34/74.
+### `EscapeWarpAcrossRegions.lua`
+
+Stress pass 20, lane `escaperegion`. The escape warp (`SaveBlock1.escapeWarp`) changes only when the
+player walks through a door from outdoors (`UpdateEscapeWarp`) or a map script sets it, and no gate
+arrival touches it, so after a World Transit crossing it names the last door walked into in the region
+the player left. The lead: Marine Cave has no `setescapewarp`, as in pokeemerald, so a rope there
+might carry the player back across regions. A table of every map that allows escaping, grouped by the
+warps between non-outdoor maps, shows that every other escape map is entered through an outdoor door
+or sets its own warp (Seafloor Cavern, the Sealed Chamber, Cave of Origin, Tin Tower, Pattern Bush,
+Berry Forest), no Center, start-town house or harbour an arrival, Teleport or whiteout uses joins one
+indoors, Ilex Forest's Route 34 seam is closed to the Sky Charm, and the event islands refuse escaping.
+**Marine half:** the player walks into the Mossdeep Center and the Vermilion Mart, resumes Hoenn at
+Mossdeep, walks out, and dives into Marine Cave at Route 127's spot with real Dive and emerge
+prompts. `Underwater_Route127`'s ON_RESUME (`AbnormalWeather_Underwater_SetupEscapeWarp`, as in
+pokeemerald) names Route 127 (58,10), so the Escape Rope and Dig land there with Hoenn the saved
+region, the party, PC, money and whiteout point untouched and the Fly map opening on Route 127; a
+save and Continue on the landing and inside the cave restore all of it. Then the weather runs out
+while the player is in the cave (`VAR_SHOULD_END_ABNORMAL_WEATHER`, as the 999th step sets it) and
+the rope lands under a seeded mash (`PW_ESCAPE_SEED`, default 20127) on the spot Route 127's ON_FRAME
+cleanup clears: no crash, control back, the weather vars cleared, walkable. **Return half:** with the
+warp still naming Vermilion the player crosses to Johto; Teleport (New Bark), a lost wild battle
+(New Bark house) and the Johto Hall of Fame (New Bark) each land in Johto and leave the warp alone,
+and Union Cave's door replaces it, so the rope lands on Route 33. The debug menu's battle is not used
+for the whiteout: it swaps in its own one-Pokemon party. The default runs both halves;
+`PW_CASE_NAME` `EscapeWarpAcrossRegions_Marine` or `_Return` runs one. Coverage, no defect found:
+**73/73** (37,413 frames; the marine half 46/46, the return half 27/27). A scratch build without the
+`call` in `Underwater_Route127`'s ON_RESUME scores the marine half 35/39: the rope and Dig land in
+Vermilion City with Hoenn still the saved region, and the Fly map is not Route 127's. A scratch build
+whose `UpdateEscapeWarp` never records a warp scores the return half 24/27: no warp at the Vermilion
+Mart or Union Cave, and the rope lands at map 0/0.

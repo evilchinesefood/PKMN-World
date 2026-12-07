@@ -12217,7 +12217,7 @@ waits for input), Spearow's party-column icon (`sStatusIconSpriteIds`, added to 
 must be hidden once its HP is above 0 and it has no status. pokeemerald's party menu redraws the ailment
 before the HP message (`SetPartyMonAilmentGfx` in `ItemUseCB_Medicine` and `UseSacredAsh`). The faint,
 the poison and the bag contents are setup; the menus and the target are real input. Before the fix the
-four revive cases fail (FNT stays up for all 400 frames): **23/27**.
+four revive cases fail (FNT stays up for all 400 frames): **23/27** (#1176). With the fix: **27/27**.
 
 ### `FollowerChoiceOddMovement.lua`
 

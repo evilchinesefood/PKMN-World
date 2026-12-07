@@ -504,6 +504,26 @@ void ScrCmd_remove5mons_Compat(struct ScriptContext *ctx)
     gSpecialVar_Result = MON_GIVEN_TO_PARTY;
 }
 
+// Whether the follower on screen is no party Pokemon, as a chosen follower is once remove5mons has
+// left only the lead. The gate script then removes it. Refreshing the follower here would ask
+// GetFollowerSlot, which drops the choice before EnterBugContestMode marks the contest party.
+void Script_IsFollowerOutOfParty(struct ScriptContext *ctx)
+{
+    struct ObjectEvent *follower = GetFollowerObject();
+    u32 i;
+    (void)ctx;
+
+    gSpecialVar_Result = FALSE;
+    if (follower == NULL || follower->invisible)
+        return;
+    for (i = 0; i < gPlayerPartyCount; i++)
+    {
+        if (GetOverworldGraphicsIdForMon(&gPlayerParty[i]) == follower->graphicsId)
+            return;
+    }
+    gSpecialVar_Result = TRUE;
+}
+
 // === Mahogany area (region merge) ===
 
 // HnS `setwildbattleshiny <species>, <level>, <item>` -> sets up the next scripted wild battle

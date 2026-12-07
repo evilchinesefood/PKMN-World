@@ -461,6 +461,7 @@ is clean; keep it that way.
 | [`AlphChamberWallsRewardRooms.lua`](#alphchamberwallsrewardroomslua) | fresh new game | The Ho-Oh, Omanyte and Aerodactyl chamber sensors with the wrong and the right lead, their item rooms with a full Items pocket, the Words room and its hole, and the open door after Continue. |
 | [`AlphChamberExits.lua`](#alphchamberexitslua) | fresh new game | Leaving the Ruins of Alph chambers and B1F by Escape Rope and Dig, the Sky Charm refused indoors, and the HUB PASS from a chamber. |
 | [`EscapeWarpAcrossRegions.lua`](#escapewarpacrossregionslua) | fresh new game | An escape warp left in Kanto by a World Transit crossing: Marine Cave reached by Dive after resuming Hoenn at a Center, then the Escape Rope, Dig, a save and Continue, and the weather running out in the cave; and in Johto, Teleport, a whiteout and the Hall of Fame before the first cave door replaces the warp. |
+| [`TravelCenterName.lua`](#travelcenternamelua) | fresh new game | The World Transit Hub's regional travel preview names a remembered Center (Mt. Silver's) the way the region map names its place, "MT. SILVER". |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -12747,3 +12748,14 @@ was the shown follower for all 2198 (south) or 2246 (east) frames from the team 
 and **38/46** on the frozen master ROM (the same four, plus the choice lost after the contest, #1166).
 Passes **46/46** with the fix (about 38,500 frames), where the gate removes a follower that is no party
 Pokemon right after `remove5mons`.
+
+### `TravelCenterName.lua`
+
+Stress pass 21, lane `mapscreens` (#1189). Fresh game in the Hub with one Johto badge (Johto's opening is
+complete, so its attendant offers regional travel), a debug party of one, the remembered Johto Center set to
+Mt. Silver's (47) and the Silver guard flag set so the preview offers it. Talking to the Johto attendant,
+choosing to keep the current party and paging the preview are real input; the suite reads the preview from
+`gStringVar4` and shoots each page, then cancels. **Oracle:** the line reads "Resume at MT. SILVER" then
+"POKeMON CENTER.", the name every map screen and the map name popup use. **Discrimination:** 5/6 on the frozen
+master ROM (`shown=MT SILVER`), 6/6 with the fix. `ValidateRegionalCenters.py` checks every other Center
+label against its map's region map section the same way (the three League Centers name their League).

@@ -8,9 +8,14 @@
 -- Oracles, for a pinned objective: the map opened is that region's map (Kanto and the Orange
 -- Islands for Kanto, Johto for Johto, Hoenn for Hoenn); the marker is created, visible, and stands
 -- on a cell of the pinned section; the map title names that section; no player icon is drawn (the
--- player stands in World Transit). For an objective with no pin: no marker, and the details are
--- shown at once. For both: B returns to the same Story region and page, and control returns to the
--- field. Each map and details view is screenshot.
+-- player stands in World Transit); the whole marker is drawn, read off the screen against its OAM
+-- frame and palette, and on the top map row its arms on the title bar must be seen (each pixel
+-- differs from the frame with the marker hidden, or touches a marker pixel of another colour that
+-- does, as the dark outline around a white arm). A then opens the details, and in no frame from
+-- the press on may the marker be drawn above them (it stands above the title bar, so it must
+-- leave with the map). For an objective with no pin: no marker, and the details are shown at once.
+-- For both: B returns to the same Story region and page, and control returns to the field. Each
+-- map and details view is screenshot.
 -- Then the player icon: the player stands in a town of Kanto, the Orange Islands, Johto and Hoenn,
 -- and four probe objectives' maps are opened from each. The icon must sit on the player's own town
 -- on the player's own map only.
@@ -36,6 +41,8 @@ local MAP_TYPES = { [1] = { [1] = true, [2] = true, [3] = true, [4] = true }, [2
 -- struct StoryDestinationMap (src/story_destination_map.c): the RegionMap (0x884 bytes), then
 -- objective, returnCallback, info, pinned.
 local VIEW_INFO, VIEW_PINNED = 0x88C, 0x88D
+local OAM, OBJ_TILES, OBJ_PLTT, TITLE_BAR_H = 0x07000000, 0x06010000, 0x05000200, 16
+local DISPCNT, BG0CNT = 0x04000000, 0x04000008
 
 local CHARS = {}
 for i = 0, 25 do CHARS[0xBB + i] = string.char(65 + i); CHARS[0xD5 + i] = string.char(97 + i) end
@@ -130,7 +137,78 @@ local function closeStory()
   return F.dismiss(20)
 end
 
-local stats = { maps = 0, pins = 0, bad = 0 }
+-- What the screen shows of the marker: its entry in hardware OAM (found by its 16x16 corner and its
+-- palette), every opaque pixel of that frame decoded from OBJ VRAM and palette RAM, and the same
+-- pixel of the frame on screen. Returns the opaque and drawn counts, overall and on the title bar.
+-- A marker that reaches the title bar is also shot hidden, and a marker pixel is seen when it
+-- differs from that frame. A pixel on the bar counts as seen when it is, or when it touches a seen
+-- marker pixel of another colour: a white arm on the white bar is seen by its dark outline.
+local function oamEntry(cursor)
+  local x0, y0, pal = F.rs16(cursor + SPR_X) - 8, F.rs16(cursor + SPR_Y) - 8, F.r16(cursor + 4) >> 12
+  for i = 0, 127 do
+    local a0, a1, a2 = F.r16(OAM + i * 8), F.r16(OAM + i * 8 + 2), F.r16(OAM + i * 8 + 4)
+    if (a0 & 0x300) ~= 0x200 and (a0 & 0xFF) == (y0 & 0xFF) and (a1 & 0x1FF) == (x0 & 0x1FF) and (a2 >> 12) == pal then
+      return a2, x0, y0, pal
+    end
+  end
+end
+local function markerPixels(cursor)
+  local entry, x0, y0, pal = oamEntry(cursor)
+  if not entry then return nil end
+  local function grab()
+    local img, t = client.screenshotImage(), {}
+    for k = 0, 255 do t[k] = img:getPixel(x0 + k % 16, y0 + k // 16) end
+    return t
+  end
+  local shown, hidden = grab(), nil
+  if y0 < TITLE_BAR_H then
+    local flags = F.r8(cursor + SPR_FLAGS)
+    F.w8(cursor + SPR_FLAGS, flags | 4); F.idle(3)
+    hidden = grab()
+    F.w8(cursor + SPR_FLAGS, flags); F.idle(3)
+  end
+  local n = { opaque = 0, drawn = 0, barOpaque = 0, barDrawn = 0, barSeen = 0, prio = (entry >> 10) & 3 }
+  local colour, seen, bar = {}, {}, {}
+  for k = 0, 255 do
+    local px, py = k % 16, k // 16
+    local tile = (entry & 0x3FF) + (py // 8) * 2 + px // 8
+    local byte = F.r8(OBJ_TILES + tile * 32 + (py % 8) * 4 + (px % 8) // 2)
+    local idx = px % 2 == 0 and (byte & 0xF) or (byte >> 4)
+    if idx ~= 0 then
+      local c, p = F.r16(OBJ_PLTT + pal * 32 + idx * 2), shown[k]
+      local same = (c & 31) == ((p >> 19) & 31) and ((c >> 5) & 31) == ((p >> 11) & 31) and ((c >> 10) & 31) == ((p >> 3) & 31)
+      colour[k], seen[k] = c, hidden ~= nil and p ~= hidden[k]
+      n.opaque, n.drawn = n.opaque + 1, n.drawn + (same and 1 or 0)
+      if y0 + py < TITLE_BAR_H then
+        n.barOpaque, n.barDrawn = n.barOpaque + 1, n.barDrawn + (same and 1 or 0)
+        bar[#bar + 1] = k
+      end
+    end
+  end
+  for _, k in ipairs(bar) do
+    local ok = seen[k]
+    for dy = -1, 1 do
+      for dx = -1, 1 do
+        local x, y = k % 16 + dx, k // 16 + dy
+        local j = y * 16 + x
+        if x >= 0 and x < 16 and y >= 0 and y < 16 and seen[j] and colour[j] ~= colour[k] then ok = true end
+      end
+    end
+    n.barSeen = n.barSeen + (ok and 1 or 0)
+  end
+  return n
+end
+
+-- With the map hidden for the details, is the marker drawn above them? Read off the hardware: BG2
+-- off, BG0 and the OBJ layer on, and the marker's OAM entry live at a priority that wins over BG0.
+local function markerOverDetails()
+  local dispcnt, rm = F.r16(DISPCNT), F.r32(S.sRegionMap)
+  if (dispcnt & 0x1500) ~= 0x1100 or rm == 0 or F.r32(rm + RM_CURSOR) == 0 then return false end
+  local entry = oamEntry(F.r32(rm + RM_CURSOR))
+  return entry ~= nil and ((entry >> 10) & 3) <= (F.r16(BG0CNT) & 3)
+end
+
+local stats = { maps = 0, pins = 0, bad = 0, bar = 0, details = 0, over = 0 }
 local function readMap(tag, stage, objective, iconHere)
   local kind, pin = F.r16(objective + OBJ_KIND), F.r16(objective + OBJ_MAPSEC)
   local rm = F.r32(S.sRegionMap)
@@ -166,6 +244,21 @@ local function readMap(tag, stage, objective, iconHere)
   if cursor ~= 0 then
     want("the marker is visible and in use", (sflags & 1) == 1 and (sflags & 4) == 0, string.format("flags=%02X", sflags))
     want("the marker stands on its cell", sx == cx * 8 + 4 and sy == cy * 8 + 4, string.format("sprite=(%d,%d) cell=(%d,%d)", sx, sy, cx, cy))
+    -- The frame can change on an animation step between the OAM read and the screen, so read again.
+    local px
+    for _ = 1, 3 do
+      px = markerPixels(cursor)
+      if px and px.drawn == px.opaque and px.barSeen == px.barOpaque then break end
+      F.idle(1)
+    end
+    if px and px.barOpaque > 0 then
+      stats.bar = stats.bar + 1
+      F.L(string.format("  BAR %s oam prio=%d %d/%d bar pixels drawn, %d seen DISPCNT=%04X BG0CNT=%04X BG2CNT=%04X WININ=%04X WINOUT=%04X BLDCNT=%04X",
+        stage.id, px.prio, px.barDrawn, px.barOpaque, px.barSeen, F.r16(0x04000000), F.r16(0x04000008), F.r16(0x0400000C), F.r16(0x04000048), F.r16(0x0400004A), F.r16(0x04000050)))
+    end
+    want("the whole marker is drawn and seen", px and px.opaque > 0 and px.drawn == px.opaque and px.barSeen == px.barOpaque,
+      px and string.format("%d/%d pixels drawn; on the title bar %d/%d drawn, %d seen", px.drawn, px.opaque,
+        px.barDrawn, px.barOpaque, px.barSeen) or "no OAM entry")
   end
   if iconHere == nil then
     want("no player icon from World Transit", player == 0, string.format("player=%08X", player))
@@ -198,7 +291,21 @@ local function readStage(stage, iconHere, where)
   if not F.check(tag .. ": the map opens", settle(onMap, 300)) then closeStory(); return end
   stats.maps = stats.maps + 1
   if not readMap(tag, stage, objective, iconHere) then stats.bad = stats.bad + 1 end
-  if F.r16(objective + OBJ_KIND) == 0 then F.press("A", 2); F.idle(30); F.shot(tag .. "_details") end
+  if F.r16(objective + OBJ_KIND) == 0 then
+    -- A opens the details, every frame read: the marker must leave with the map.
+    local over = 0
+    for i = 1, 32 do
+      joypad.set(i <= 2 and { A = true } or {})
+      emu.frameadvance()
+      if markerOverDetails() then over = over + 1 end
+    end
+    stats.details = stats.details + 1
+    if over > 0 then
+      stats.over = stats.over + 1
+      F.check(tag .. ": no marker over the details", false, over .. " frames with the marker drawn over them")
+    end
+    F.shot(tag .. "_details")
+  end
   F.press("B", 2)
   local back = settle(inStory, 300)
   local region, pg, detail = F.r8(S.sStoryRegion), F.r8(S.sStoryPage), F.r8(S.sStoryDetail)
@@ -244,6 +351,10 @@ F.run(function()
     end
     F.check(string.format("%d maps opened from World Transit, %d pinned, every pin on its region's map and section",
       stats.maps, stats.pins), stats.bad == 0, "bad=" .. stats.bad)
+    -- Kanto and the Orange Islands pin nothing on the top map row; Johto and Hoenn do.
+    if region ~= 1 then
+      F.check(string.format("%d markers on the top map row reach into the title bar", stats.bar), stats.bar > 0)
+    end
   end
   if not only or only == "player" then
     stats.maps, stats.bad = 0, 0
@@ -251,5 +362,7 @@ F.run(function()
     F.check(string.format("%d maps opened from four towns, the player icon only on the player's own map", stats.maps),
       stats.bad == 0 and stats.maps == #PLACES * #PLACES, "bad=" .. stats.bad)
   end
+  F.check(string.format("%d details views opened from a pinned map, the marker drawn over none of them in any frame",
+    stats.details), stats.details > 0 and stats.over == 0, "over=" .. stats.over)
   F.finish()
 end)

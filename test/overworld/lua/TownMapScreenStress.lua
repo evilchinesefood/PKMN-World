@@ -6,6 +6,8 @@
 -- At each stop the suite opens the map with real input (the registered key item, or the Bag's
 -- Key Items pocket), then:
 --   * checks the region map drawn is the one that region uses;
+--   * reads the cursor off the screen against its OAM frame and palette: drawn whole, and every
+--     pixel of its white bracket touching its dark outline (#1177);
 --   * sweeps the cursor over every one of the 28x15 cells and reads the map section the screen
 --     reports, so a cell that names a location from another region is caught wherever it hides;
 --   * checks the cursor stops at all four corners;
@@ -29,7 +31,7 @@ local MAPCURSOR_Y_MIN, MAPCURSOR_Y_MAX = 2, 16
 -- enum RegionMapType
 local RM_HOENN, RM_KANTO, RM_SEVII123, RM_JOHTO = 0, 1, 2, 5
 -- struct RegionMap offsets (include/region_map.h)
-local RM_SEC_ID, RM_SEC_NAME = 0x00, 0x04
+local RM_SEC_ID, RM_SEC_NAME, RM_CURSOR_SPRITE = 0x00, 0x04, 0x1C
 local RM_CURSOR_X, RM_CURSOR_Y, RM_MAP_TYPE = 0x54, 0x56, 0x84
 -- MAPSEC id blocks (include/constants/region_map_sections.h)
 local KANTO_FIRST, KANTO_LAST = 88, 191      -- MAPSEC_PALLET_TOWN .. below MAPSEC_SPECIAL_AREA
@@ -38,6 +40,7 @@ local MAPSEC_NONE = 267       -- MAPSEC_WORLD_TRANSIT was appended ahead of it
 -- WIN_TITLE is window 1 on BG0 (charBaseIndex 0) at baseBlock 25, 7x2 tiles.
 local TITLE_TILE, TITLE_TILES = 25, 14
 local VRAM_BG0 = 0x06000000
+local OAM, OBJ_TILES, OBJ_PLTT = 0x07000000, 0x06010000, 0x05000200
 
 local STOPS = {
   { tag = "hub",        warp = nil,                      mapType = RM_HOENN,    region = "hoenn" },
@@ -111,6 +114,53 @@ local function secName()
       or "."
   end
   return (table.concat(out):gsub("%s+$", ""))
+end
+
+-- The cursor as drawn (#1177): its hardware OAM entry (found by the sprite's 16x16 corner and
+-- palette), every opaque pixel of that frame decoded from OBJ VRAM and palette RAM, and the same
+-- pixel on screen. Counts the opaque pixels, those drawn in their own colour, the white bracket
+-- pixels, and the white pixels that touch a dark one (every channel under half) in the frame.
+local function cursorAsDrawn()
+  local s = F.r32(rmap() + RM_CURSOR_SPRITE)
+  local x0, y0, pal = F.rs16(s + 0x20) - 8, F.rs16(s + 0x22) - 8, F.r16(s + 4) >> 12
+  local entry
+  for i = 0, 127 do
+    local a0, a1, a2 = F.r16(OAM + i * 8), F.r16(OAM + i * 8 + 2), F.r16(OAM + i * 8 + 4)
+    if (a0 & 0x300) ~= 0x200 and (a0 & 0xFF) == (y0 & 0xFF) and (a1 & 0x1FF) == (x0 & 0x1FF) and (a2 >> 12) == pal then
+      entry = a2
+      break
+    end
+  end
+  if not entry then return nil end
+  local img, colour = client.screenshotImage(), {}
+  local n = { opaque = 0, drawn = 0, white = 0, outlined = 0 }
+  for k = 0, 255 do
+    local px, py = k % 16, k // 16
+    local tile = (entry & 0x3FF) + (py // 8) * 2 + px // 8
+    local byte = F.r8(OBJ_TILES + tile * 32 + (py % 8) * 4 + (px % 8) // 2)
+    local idx = px % 2 == 0 and (byte & 0xF) or (byte >> 4)
+    if idx ~= 0 then
+      local c, p = F.r16(OBJ_PLTT + pal * 32 + idx * 2), img:getPixel(x0 + px, y0 + py)
+      colour[k] = c
+      n.opaque = n.opaque + 1
+      if (c & 31) == ((p >> 19) & 31) and ((c >> 5) & 31) == ((p >> 11) & 31) and ((c >> 10) & 31) == ((p >> 3) & 31) then
+        n.drawn = n.drawn + 1
+      end
+    end
+  end
+  local function dark(c) return c and (c & 31) < 16 and ((c >> 5) & 31) < 16 and ((c >> 10) & 31) < 16 end
+  for k, c in pairs(colour) do
+    if c & 0x7FFF == 0x7FFF then
+      n.white = n.white + 1
+      local touches = false
+      for j = 0, 8 do
+        local x, y = k % 16 + j % 3 - 1, k // 16 + j // 3 - 1
+        if x >= 0 and x < 16 and y >= 0 and y < 16 and dark(colour[y * 16 + x]) then touches = true end
+      end
+      n.outlined = n.outlined + (touches and 1 or 0)
+    end
+  end
+  return n
 end
 
 -- Fingerprint of the title window's drawn tiles. Two stops whose headers read the same word
@@ -222,6 +272,17 @@ local function playStop(stop)
   F.check(string.format("%s: the map drawn is region map type %d", tag, stop.mapType),
     F.r8(p + RM_MAP_TYPE) == stop.mapType, string.format("got %d", F.r8(p + RM_MAP_TYPE)))
   F.shot(tag .. "_open")
+  -- The frame can change on an animation step between the OAM read and the screen, so read again.
+  local drawn
+  for _ = 1, 3 do
+    drawn = cursorAsDrawn()
+    if drawn and drawn.drawn == drawn.opaque then break end
+    F.idle(1)
+  end
+  F.check(tag .. ": the cursor is drawn whole, its white bracket outlined in a dark colour",
+    drawn and drawn.white > 0 and drawn.drawn == drawn.opaque and drawn.outlined == drawn.white,
+    drawn and string.format("%d/%d pixels drawn, %d of %d white pixels touch a dark one", drawn.drawn,
+      drawn.opaque, drawn.outlined, drawn.white) or "no OAM entry")
   titles[tag] = titleHash()
   F.L(string.format("  %s: title hash %08X, cursor on %s", tag, titles[tag], secName()))
 

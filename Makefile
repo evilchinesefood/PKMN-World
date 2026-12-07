@@ -460,8 +460,9 @@ validate:
 obstacles:
 	python3 tools/mapjson/GenObstacleTable.py
 
-# Regenerate the committed Sky Charm seam table (src/data/flight_seams.h) from data/maps/,
-# data/layouts/ and the tilesets (issue #1150). `make validate` fails if it drifts.
+# Regenerate the committed Sky Charm seam and pocket tables (src/data/flight_seams.h, issue #1150;
+# src/data/flight_pockets.h, issue #1162) from data/maps/, data/layouts/, the map scripts and the
+# tilesets. `make validate` fails if either drifts.
 flightseams:
 	python3 test/overworld/GenFlightSeams.py
 

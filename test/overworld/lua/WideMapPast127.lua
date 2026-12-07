@@ -1,13 +1,17 @@
 -- Eleven maps are wider or taller than 127 cells (Olivine Lighthouse, Routes 17, 23, 27, 111, 119 and 123,
--- Kindle Road, Tanoby Ruins, the Desert Underpass, Goldenrod Train Station). The script warp setters in
--- src/overworld.c take s8 cells (SetWarpDestination, SetEscapeWarp, SetDynamicWarpWithCoords and the
--- rest), so a warp to a cell past 127 would put the player somewhere else. This suite plays every path
--- that stands or arrives past cell 127 and checks where the player ends up.
+-- Kindle Road, Tanoby Ruins, the Desert Underpass, Goldenrod Train Station). The warp setters in
+-- src/overworld.c (SetWarpDestination, SetEscapeWarp, SetDynamicWarpWithCoords and the rest) must carry
+-- a cell past 127 whole (#1178). This suite plays every path that stands or arrives past cell 127 and
+-- checks where the player ends up. Every spot is reached with the game's own `warp` script command, so
+-- each one also checks that the command lands on a cell past 127.
 --
---   route23_gate: walk from Route 23 (8,152) into the Route 22 north gate at (8,153). The gate's escape
---     warp is the one s8 write past 127 any player reaches: it stores y 153 as -103 (pokefirered does
---     the same). The Town Map must show the same cursor as with y 153, and the Escape Rope, Teleport
---     and Dig must refuse inside the gate.
+--   route23_gate: out of the Route 22 north gate's north door onto Route 23 (8,153), a step north, and
+--     back in. The escape warp stored on the way in must be Route 23 (8,153), the one write past 127 any
+--     player reaches (s8 setters stored y 153 as -103). The Town Map opens there, and the Escape Rope,
+--     Teleport and Dig refuse inside the gate.
+--   gate_onward: from the gate on to Route 22, the escape warp is unchanged, the Escape Rope and Dig
+--     refuse and Teleport lands at Viridian City's heal point; back into the gate from Route 23, a
+--     whiteout wakes the player in Viridian's Pokemon Center.
 --   underpass: in from Route 114's Fossil Maniac's house, then at (130,10) and (131,9) in the Desert
 --     Underpass, the Escape Rope and Dig must land on Route 114 (29,6).
 --   lighthouse: at (150,10) in Olivine Lighthouse the Escape Rope and Teleport refuse.
@@ -17,9 +21,10 @@
 --     come back on the same map and cell with the same escape warp, heal point, party and money.
 --     (Tanoby Ruins past 127 is open sea and Goldenrod Train Station past 127 is walled-off scenery.)
 --   gate_exit: a save and Continue in the gate, then the gate's north door must put the player on
---     Route 23's door at (8,153), and a step north must work.
--- A debug script warp puts the player on each spot (setup, the pending warp written as the s16 cell);
--- every escape, save, Continue and door is real input. PW_CASE=<name> runs one case.
+--     Route 23's door at (8,153), a step north must work, the Escape Rope and Dig refuse there and
+--     Teleport lands at Viridian City's heal point.
+-- A debug script warp puts the player on each spot; every escape, save, Continue, door and battle is
+-- real input (the battle is lost by writing its outcome). PW_CASE=<name> runs one case.
 --
 -- Run via test/overworld/mgba-run.sh test/overworld/lua/WideMapPast127.lua <rom>
 
@@ -39,6 +44,10 @@ local ITEM_ESCAPE_ROPE = 120
 local ONLY = os.getenv("PW_CASE")
 
 local ROUTE23 = { g = 37, m = 42 }
+local ROUTE22 = { g = 37, m = 41 }
+local VIRIDIAN = { g = 37, m = 1 }
+local VIRIDIAN_CENTER = { g = 39, m = 4 }
+local HEAL_LOCATION_VIRIDIAN_CITY = 24
 local GATE22N = { g = 61, m = 0 }
 local ROUTE114 = { g = 0, m = 29 }
 local FOSSIL_HOUSE = { g = 20, m = 0 }
@@ -77,7 +86,7 @@ local function healWarp() return warpData(S.SaveBlock1.lastHealLocation) end
 local SCRIPT_BUF = S.gStringVar4 + 960
 local function le16(t, v) t[#t + 1] = v & 0xFF; t[#t + 1] = (v >> 8) & 0xFF end
 local function le32(t, v) le16(t, v & 0xFFFF); le16(t, (v >> 16) & 0xFFFF) end
-local function runScript(bytes, started)
+local function runScript(bytes)
   for i, b in ipairs(bytes) do F.w8(SCRIPT_BUF + i - 1, b) end
   F.w8(S.sGlobalScriptContext, 0)
   F.w8(S.sGlobalScriptContext + 1, 1)
@@ -86,7 +95,6 @@ local function runScript(bytes, started)
   F.w8(S.sGlobalScriptContextStatus, CONTEXT_RUNNING)
   for i = 1, 300 do
     F.idle(1)
-    if i == 2 and started then started() end
     if hasControl() then break end
   end
 end
@@ -105,21 +113,17 @@ local function flag(id)
   runScript(b); F.idle(10)
 end
 
--- Setup only: a script warp; a cell past 127 is written to the pending warp as the s16 it is.
+-- Setup: the `warp` script command to a cell.
 local function warp(t, x, y, tag)
   local b = { 0x39, t.g, t.m, 0xFF }; le16(b, x); le16(b, y); b[#b + 1] = 0x27; b[#b + 1] = 0x02
-  runScript(b, (x > 127 or y > 127) and function()
-    if F.rs8(S.sWarpDestination) == t.g and F.rs8(S.sWarpDestination + 1) == t.m then
-      F.w16(S.sWarpDestination + 4, x); F.w16(S.sWarpDestination + 6, y)
-    end
-  end or nil)
+  runScript(b)
+  local what = string.format("%s: the warp command lands on %d/%d (%d,%d)", tag, t.g, t.m, x, y)
   for _ = 1, 600 do
     F.idle(4)
-    if at(t, x, y) and hasControl() then F.idle(40); return true end
+    if at(t, x, y) and hasControl() then F.idle(40); return F.check(what, true) end
   end
-  F.L("  warp " .. tag .. " missed: " .. where())
   F.shot(tag .. "_warp_missed")
-  return false
+  return F.check(what, false, where())
 end
 local function through(dir, dest, tag)
   for _ = 1, 6 do
@@ -228,6 +232,52 @@ local function stays(tag, t, x, y)
   F.check(tag .. ": no crash screen", not F.crashScreen())
 end
 
+local function respawn(id)
+  local b = { 0x9F }; le16(b, id); b[#b + 1] = 0x02
+  runScript(b); F.idle(10)
+end
+-- Into the gate the way a player comes from Route 23: out of its north door onto (8,153), a step
+-- north, then back in through the door. Every cell on the way comes from map warp events.
+local GATE_ESCAPE = "37/42 w-1 (8,153)"
+local function enterGate(tag)
+  return warp(GATE22N, 7, 2, tag .. "_gate") and through("Up", ROUTE23, tag .. "_out") and at(ROUTE23, 8, 153)
+    and F.step("Up") and at(ROUTE23, 8, 152) and through("Down", GATE22N, tag .. "_in")
+end
+-- A wild battle (setwildbattle + dowildbattle) lost on purpose: the subject is the respawn after it.
+local SPECIES_PIDGEY, B_OUTCOME_LOST = 16, 2
+local function whiteOut(tag)
+  awaitControl(300)
+  local b = { 0xB6 }; le16(b, SPECIES_PIDGEY); b[#b + 1] = 5
+  le16(b, 0); le16(b, 0); b[#b + 1] = 0; le16(b, 0)
+  b[#b + 1] = 0xB7; b[#b + 1] = 0x02
+  runScript(b)
+  local left = false
+  for _ = 1, 800 do F.idle(8); if not F.ow() then left = true; break end end
+  if not left then F.shot(tag .. "_nobattle"); return false end
+  for _ = 1, 400 do if F.battlers() > 0 then break end F.idle(4) end
+  for t = 1, 4000 do
+    F.w8(S.gBattleOutcome, B_OUTCOME_LOST)
+    for i = 0, 5 do
+      local p = S.gParties + i * S.Pokemon.size
+      if F.r16(p + S.Pokemon.maxHP) ~= 0 then F.w16(p + S.Pokemon.hp, 0) end
+    end
+    for i = 0, math.min(F.battlers(), 4) - 1 do
+      F.w16(S.gBattleMons + i * S.BattlePokemon.size + S.BattlePokemon.hp, 0)
+    end
+    F.press("A", t % 3 == 0 and 2 or 1); F.idle(1)
+    if t % 60 == 0 and F.reportCrash(tag) then return false end
+    if F.ow() then return awaitControl(4000) end
+  end
+  return false
+end
+-- Outdoors past the gate: the Escape Rope and Dig refuse, Teleport lands at Viridian City's heal point.
+local function outdoorEscapes(tag, t)
+  local px, py = F.pos()
+  escapeRope(tag .. "_rope"); stays(tag .. " rope", t, px, py)
+  fieldMove(ROW_DIG, tag .. "_dig"); stays(tag .. " dig", t, px, py)
+  F.check(tag .. " teleport: the party menu returned to the field", fieldMove(ROW_TELEPORT, tag .. "_teleport", true), where())
+  landing(tag .. " teleport", VIRIDIAN, 26, 27)
+end
 
 -- ---- save, soft reset, Continue ------------------------------------------------------------------
 local USM_ICO_SAVE, SENTINEL = 7, 0xFFFF
@@ -337,30 +387,43 @@ F.run(function()
 
   if want("route23_gate") then
     F.w8(F.sb2() + S.SaveBlock2.currentRegion, KANTO)
-    local ok = warp(ROUTE23, 8, 152, "route23") and through("Down", GATE22N, "gate")
+    local ok = enterGate("route23")
     F.check("route23_gate: walked from Route 23 (8,152) into the gate", ok, where())
     if ok then
-      local e = escapeWarp()
-      F.L("  route23_gate: escape=" .. fmtWarp(e))
-      F.check("route23_gate: the escape warp names Route 23's gate door column",
-        e.g == ROUTE23.g and e.m == ROUTE23.m and e.x == 8 and (e.y == 153 or e.y == 153 - 256), fmtWarp(e))
+      local e = fmtWarp(escapeWarp())
+      F.L("  route23_gate: escape=" .. e)
+      F.check("route23_gate: the escape warp is Route 23's gate door (8,153)", e == GATE_ESCAPE, e)
       local px, py = F.pos()
-      local a = townMap("gate_stored")
-      local base = F.sb1() + S.SaveBlock1.lastHealLocation + 8
-      local storedY = F.rs16(base + 6)
-      F.w16(base + 6, 153)   -- control only: the value an s16 setter would have stored
-      local b = townMap("gate_control")
-      F.w16(base + 6, storedY & 0xFFFF)
+      local a = townMap("gate")
       local fa = a and string.format("sec=%d cursor=(%d,%d)", a.sec, a.x, a.y) or "no map"
-      local fb = b and string.format("sec=%d cursor=(%d,%d)", b.sec, b.x, b.y) or "no map"
-      F.L("  route23_gate town map: stored y=" .. storedY .. " " .. fa .. "; with y=153 " .. fb)
-      F.check("route23_gate: the Town Map opens in the gate", a ~= nil and b ~= nil, fa .. " / " .. fb)
-      F.check("route23_gate: the Town Map cursor is the same as with the correct escape y",
-        a and b and a.sec == b.sec and a.x == b.x and a.y == b.y, fa .. " / " .. fb)
+      F.L("  route23_gate town map: " .. fa)
+      F.check("route23_gate: the Town Map opens in the gate", a ~= nil, fa)
       F.check("route23_gate: control returns after the Town Map", awaitControl(300) and at(GATE22N, px, py), where())
       escapeRope("gate_rope"); stays("route23_gate rope", GATE22N, px, py)
       fieldMove(ROW_TELEPORT, "gate_teleport"); stays("route23_gate teleport", GATE22N, px, py)
       fieldMove(ROW_DIG, "gate_dig"); stays("route23_gate dig", GATE22N, px, py)
+    end
+  end
+
+  if want("gate_onward") then
+    F.w8(F.sb2() + S.SaveBlock2.currentRegion, KANTO)
+    respawn(HEAL_LOCATION_VIRIDIAN_CITY)
+    local ok = enterGate("go") and F.route({ { 7, 9 } }, "go_walk") and through("Down", ROUTE22, "go_route22")
+    F.check("gate_onward: walked from Route 23 through the gate onto Route 22", ok, where())
+    if ok then
+      local e = fmtWarp(escapeWarp())
+      F.check("gate_onward: the escape warp is still Route 23 (8,153)", e == GATE_ESCAPE, e)
+      outdoorEscapes("gate_onward", ROUTE22)
+    end
+    ok = enterGate("gw")
+    F.check("gate_onward: back into the gate from Route 23", ok, where())
+    if ok then
+      F.check("gate_onward whiteout: the lost battle returns to the field", whiteOut("gw_whiteout"), where())
+      F.L("  gate_onward whiteout: woke at " .. where() .. " escape=" .. fmtWarp(escapeWarp()))
+      F.shot("gw_whiteout_landed")
+      F.check("gate_onward whiteout: wakes in Viridian City's Pokemon Center", mapIs(VIRIDIAN_CENTER), where())
+      F.check("gate_onward whiteout: no crash screen", not F.crashScreen())
+      F.check("gate_onward whiteout: the player can walk", walkable("gw_whiteout"))
     end
   end
 
@@ -385,8 +448,6 @@ F.run(function()
     if warp(LIGHTHOUSE, 150, 10, "lighthouse") then
       escapeRope("lighthouse_rope"); stays("lighthouse rope", LIGHTHOUSE, 150, 10)
       fieldMove(ROW_TELEPORT, "lighthouse_teleport"); stays("lighthouse teleport", LIGHTHOUSE, 150, 10)
-    else
-      F.check("lighthouse: reached (150,10)", false, where())
     end
   end
 
@@ -403,8 +464,6 @@ F.run(function()
       F.check("route27 teleport: lands in Goldenrod City", mapIs(GOLDENROD) and mapIs(h), where())
       F.check("route27 teleport: no crash screen", not F.crashScreen())
       F.check("route27 teleport: the landing is walkable ground", walkable("route27_teleport"))
-    else
-      F.check("route27: reached (131,10)", false, where())
     end
   end
   if want("savecontinue") then
@@ -413,14 +472,13 @@ F.run(function()
       F.w8(F.sb2() + S.SaveBlock2.currentRegion, r)
       if warp(t, x, y, "sc_" .. tag) and F.check(tag .. ": standing on ground past 127", walkable("sc_" .. tag), where()) then
         saveContinue("sc_" .. tag)
-      else
-        F.check(tag .. ": reached " .. string.format("(%d,%d)", x, y), false, where())
       end
     end
   end
 
   if want("gate_exit") then
     F.w8(F.sb2() + S.SaveBlock2.currentRegion, KANTO)
+    respawn(HEAL_LOCATION_VIRIDIAN_CITY)
     local ok = warp(ROUTE23, 8, 152, "gx_route23") and through("Down", GATE22N, "gx_gate")
     F.check("gate_exit: walked from Route 23 into the gate", ok, where())
     if ok then
@@ -430,6 +488,7 @@ F.run(function()
       F.check("gate_exit: arrives on Route 23's door at (8,153)", at(ROUTE23, 8, 153), where())
       F.check("gate_exit: a step north from the door works", F.step("Up") and at(ROUTE23, 8, 152), where())
       F.check("gate_exit: no crash screen", not F.crashScreen())
+      outdoorEscapes("gate_exit", ROUTE23)
     end
   end
   F.finish()

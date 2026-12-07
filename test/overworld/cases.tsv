@@ -684,6 +684,7 @@ BugContestDexNavBattle	lua/BugContestDexNavBattle.lua	fresh	0	required
 SafariDexNavBattle	lua/SafariDexNavBattle.lua	fresh	0	required
 SafariContestSweetScent	lua/SafariContestSweetScent.lua	fresh	0	required
 SafariOweBattle	lua/SafariOweBattle.lua	fresh	0	required
+SafariRockSmashRod	lua/SafariRockSmashRod.lua	fresh	0	required
 BugContestBoxesFullText	lua/BugContestBoxesFullText.lua	fresh	0	required
 CeruleanCaveGuardGate	lua/CeruleanCaveGuardGate.lua	fresh	0	required
 CeruleanCaveGuardSurfSkyCharm	lua/CeruleanCaveGuardSurfSkyCharm.lua	fresh	0	required

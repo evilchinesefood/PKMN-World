@@ -324,6 +324,7 @@ is clean; keep it that way.
 | [`SafariDexNavBattle.lua`](#safaridexnavbattlelua) | fresh new game | A DexNav battle inside the Kanto, Johto and Hoenn Safari Zones is a Safari battle: RUN, Safari Ball catches into the party and the PC, a flight, the clock's last step onto the shaking grass, the last ball and full boxes, each time with the game, the party and the Bag's Poke Balls as they should be. |
 | [`SafariContestSweetScent.lua`](#safaricontestsweetscentlua) | fresh new game | SWEET SCENT from the field party menu inside the Kanto, Johto and Hoenn Safari Zones starts a Safari battle that RUN leaves with every ball and step, and inside the Bug-Catching Contest starts a contest battle whose last-ball catch ends the contest in judging and returns the team at the gate. |
 | [`SafariOweBattle.lua`](#safariowebattlelua) | fresh new game | A visible wild Pokemon walked into inside the Kanto, Johto and Hoenn Safari Zones starts a Safari battle (RUN keeps every ball and step, Safari Balls not the Bag's, the last ball's out-of-balls prompt, A with one step left), Hoenn's loaded Pokeblock feeder steers its nature, and inside the Bug-Catching Contest it starts a contest battle whose last-ball catch ends the contest; none is left standing at the entrance or the gate. |
+| [`SafariRockSmashRod.lua`](#safarirocksmashrodlua) | fresh new game | ROCK SMASH on the rocks of the Hoenn Safari Zone North and Northeast and the Super Rod in each zone's water spend no step or ball, and their battles are Safari battles that end the game properly on the last ball (the out-of-balls prompt, NO) and on the last step (RUN, then "Time's up!"). |
 | [`BugContestBoxesFullText.lua`](#bugcontestboxesfulltextlua) | fresh new game | The National Park attendant's refusal with every PC box full, with one Pokemon and with six: it must say the PC boxes are full and must not ask for room in the party. |
 | [`HofPcMixedRegions.lua`](#hofpcmixedregionslua) | fresh new game | The Hall of Fame PC viewer at a Johto PC (the Emerald viewer's Johto branch) and the Viridian PC, paging three records inducted in Hoenn, Johto and Kanto (two, three and six members, one an Egg): member and record steps, both ends, A off the oldest and B mid-way back to the PC menu. |
 | [`PokedexEmptyListEnds.lua`](#pokedexemptylistendslua) | fresh new game | REGION DEX with nothing seen from the region's dex is an empty list: the D-pad, A, LIST TOP and LIST BOTTOM must keep the cursor on row 0; with one row both ends land on it and open it. |
@@ -11934,6 +11935,23 @@ with no visible wild Pokemon there. `PW_SOB_ONLY=<zone_scenario>` and `PW_SOB_SE
 it. Measured on master `a74d36491d`: **107/108**, the feeder case failing (1 of 10 liked, grass
 battles on the same walk 2 of 2). With the #1170 fix (`StartWildBattleWithOWE` picks the nature with
 `PickWildMonNature`): **106/106**, 8 of 10 liked; about 93,000 frames.
+
+### `SafariRockSmashRod.lua`
+
+Stress pass 20, lane `safaridexnav2`. ROCK SMASH's battle starts from `EventScript_RockSmash`
+(`special RockSmashWildEncounter`, then `waitstate`) and the rod's from `Task_Fishing`; both reach
+`BattleSetup_StartWildBattle` and so `DoSafariBattle`. Each zone is entered through its counter; a
+Rattata with ROCK SMASH leads. **Oracle**: the Super Rod, registered on SELECT and cast from the shore
+of each of the three zones until a bite, spends no step or ball; A and YES on each breakable rock of
+the Hoenn Safari Zone North (six) and Northeast (five) removes it and spends no step or ball, round
+after round until one hides a Pokemon. This ROM keeps a smashed rock gone for good
+(`RecordClearedObstacleFromScript`), so each round clears the cleared-obstacle bits before its warps
+respawn the rocks. With one ball left (set in RAM) the battle is a Safari battle, the throw brings
+the out-of-balls prompt and NO ends the game at the entrance; with one step left the battle is a
+Safari battle, RUN leaves the game going on that step and the next step brings "Time's up!". After
+each ending the party and the Bag's Poke Balls are intact and the field walks. `PW_SRR_ONLY=<text>`
+narrows it. Measured on the branch: **92/92**, about 88,000 frames; on master `a74d36491d` the rod
+and smash cases pass the same way (the #1170 fix touches neither).
 
 ### `BugContestBoxesFullText.lua`
 

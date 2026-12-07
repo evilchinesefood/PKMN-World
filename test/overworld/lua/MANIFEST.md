@@ -334,6 +334,11 @@ is clean; keep it that way.
 | [`FollowerChoicePartyFlows.lua`](#followerchoicepartyflowslua) | fresh new game | A Pokemon chosen with Follow keeps the follow through an in-game trade, a Day Care deposit and withdrawal, an Egg hatching beside it, Kenya handed over, two regional recalls that reorder the party, and soft resets after saves. |
 | [`FollowerChoiceReleaseFaint.lua`](#followerchoicereleasefaintlua) | fresh new game | A Pokemon chosen with Follow keeps the follow through a PC release ahead of it (and a soft reset before the next save), and through fainting, a save and Continue while fainted, and a Revive. |
 | [`FollowerChoiceTentPick.lua`](#followerchoicetentpicklua) | fresh new game | A Pokemon chosen with Follow and left out of the Verdanturf pick or the Slateport rentals walks again after the tent (REST and Continue mid-challenge, then the prize, a save and Continue), and walks into the Hoenn Safari Zone. |
+| [`FollowerChoiceTentLobby.lua`](#followerchoicetentlobbylua) | fresh new game | In each Battle Tent lobby a shown follower is a Pokemon of the party on every frame from the save prompt to the door, and the chosen follower walks again after B at the challenge menu, B out of the pick, NO at the save, a soft reset in battle, a REST carried to the prize and a loss. Fallarbor and Slateport run it through their own files. |
+| [`FollowerChoiceTentLobbyFallarbor.lua`](#followerchoicetentlobbylua) | fresh new game | The Fallarbor tent of `FollowerChoiceTentLobby.lua`. |
+| [`FollowerChoiceTentLobbySlateport.lua`](#followerchoicetentlobbylua) | fresh new game | The Slateport tent of `FollowerChoiceTentLobby.lua`. |
+| [`FollowerChoiceFrontierLobby.lua`](#followerchoicefrontierlobbylua) | fresh new game | In all seven Battle Frontier lobbies a chosen follower left out of the pick is not shown on the walk to the door, and walks again when the pick is cancelled back to the field and after a soft reset cuts the challenge short. |
+| [`BagPanelReviveIcon.lua`](#bagpanelreviveiconlua) | fresh new game | The SwSh Bag's party column takes a fainted Pokemon's FNT icon down as soon as a Revive, Max Revive, Revival Herb or Sacred Ash brings it round, as the classic party menu does, with an Antidote as the status control. |
 | [`FollowerChoiceOddMovement.lua`](#followerchoiceoddmovementlua) | fresh new game | A Pokemon chosen with Follow goes into its ball and comes back out beside the player, on a walkable tile, through the Mach Bike, a ledge, the Celadon elevator, the Route 16 Cycling Road gate and road, Surf, Dive, a Sky Charm flight and the Hub Pass, and is the Surf and flight mount. |
 | [`BugContestGateHeldFollower.lua`](#bugcontestgateheldfollowerlua) | fresh new game | A Pokemon chosen with Follow that the National Park gate attendant keeps for the Bug-Catching Contest does not walk on behind the player in the gate (sampled every frame to the park door, both attendants, both facings); the lead, when it is the follower, keeps walking; the choice comes back after the contest. |
 | [`HofPcMixedRegions.lua`](#hofpcmixedregionslua) | fresh new game | The Hall of Fame PC viewer at a Johto PC (the Emerald viewer's Johto branch) and the Viridian PC, paging three records inducted in Hoenn, Johto and Kanto (two, three and six members, one an Egg): member and record steps, both ends, A off the oldest and B mid-way back to the PC menu. |
@@ -12572,6 +12577,51 @@ into the Safari Zone with Pikachu behind (the Start menu has no SAVE there, as i
 are held at 1 HP; the battles' move choices and every menu are real input. `PW_TENT_ONLY=verdanturf`,
 `slateport` or `safari` runs one case. Passes **31/31** (about 51,000 frames). Mutation:
 `IsPartyStandingIn` returning FALSE (the choice dropped while a tent team stands in) scores **27/31**.
+
+### `FollowerChoiceTentLobby.lua`
+
+Stress pass 20, lane `tentfollower` (#1175). Party Charizard, Blastoise, Venusaur and Pikachu at level 30,
+Pikachu chosen with Follow. This file plays Verdanturf; `FollowerChoiceTentLobbyFallarbor.lua` and
+`FollowerChoiceTentLobbySlateport.lua` run it for the other two tents (their own rows). Each plays: B at the challenge menu, B and YES out of the
+pick (the pick tents), NO at the save, then three entries: a soft reset in the first battle (Continue
+lands on the unfinished challenge), a REST after the first battle carried to the prize (the resumed walk
+is sampled too), and a loss. Every lobby frame from the save prompt to the warp, a shown follower must be
+in the party at that moment; after each way out Pikachu must walk behind the player. Verdanturf and
+Fallarbor reduce the party to the picked three in the lobby; Slateport keeps the real party until the
+rental screen past the door, so Pikachu walking there is right. Foes or our side are held at 1 HP; Follow,
+the menus, the pick, the rentals, move choices, REST, saves, the soft reset and Continue are real input.
+`PW_TENT_MODES` (any of `softreset rest lose`) limits the entries; `PW_TENT_LEAD=<species>` swaps the lead
+for a probe. At the follower2 base the Verdanturf and Fallarbor rows score **45/48** each: Pikachu walks
+behind the player to the door for 235 and 325 frames after `frontier_setpartyorder` left it out (#1175).
+With the fix: Verdanturf **48/48** (about 112,000 frames), Fallarbor **48/48** (about 67,000), Slateport
+**40/40** (about 69,000; it passes at the base too, as Slateport has no pick in the lobby). Mutation:
+`IsPartyStandingIn` returning FALSE drops the Slateport row to **38/40** (the choice is lost to the
+rentals, so Charizard walks after the REST and after the loss).
+
+### `FollowerChoiceFrontierLobby.lua`
+
+Stress pass 20, lane `tentfollower` (#1175, the Frontier side). Party Charizard, Blastoise, Venusaur and
+Pikachu at level 50, Pikachu chosen with Follow. In each lobby (Tower singles, Dome, Palace, Pyramid,
+Arena, Factory, Pike): B and YES out of the pick (not the Factory, which rents), Pikachu must walk; then
+the Lv. 50 challenge is taken with the first three, and every lobby frame from the save prompt to the
+warp a shown follower must be in the party at that moment; in the next map the game is soft reset, and
+after Continue the challenge must be over and Pikachu must walk again. Follow, the attendants, the
+menus, the pick, the save, the soft reset and Continue are real input. `PW_FRONTIER_ONLY=<facility>`
+runs one lobby. Passes **108/108** at the follower2 base and with the fix (about 45 s): each lobby
+removes the follower before its pick, and the party menu hands it back hidden for the walk. Mutation:
+the fix reverted and the Arena lobby's `callnative RemoveFollowingPokemon` dropped scores **107/108**
+(Pikachu walks to the Arena door).
+
+### `BagPanelReviveIcon.lua`
+
+Stress pass 20, lane `tentfollower` (a loose end from `follower2`). Party Pikachu and Spearow at level 20.
+A Revive, a Max Revive, a Revival Herb and a Sacred Ash are each used from the Start menu's Bag on a
+fainted Spearow, and an Antidote on a poisoned one. For 400 frames after the A press (the HP message
+waits for input), Spearow's party-column icon (`sStatusIconSpriteIds`, added to `GenLuaSymbols.py`)
+must be hidden once its HP is above 0 and it has no status. pokeemerald's party menu redraws the ailment
+before the HP message (`SetPartyMonAilmentGfx` in `ItemUseCB_Medicine` and `UseSacredAsh`). The faint,
+the poison and the bag contents are setup; the menus and the target are real input. Before the fix the
+four revive cases fail (FNT stays up for all 400 frames): **23/27** (#1176). With the fix: **27/27**.
 
 ### `FollowerChoiceOddMovement.lua`
 

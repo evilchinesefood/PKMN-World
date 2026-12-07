@@ -194,8 +194,8 @@ WANT = [
     # PartySurfWaterEdges.lua: the party menu prints its Surf refusals raw, so the suite names the
     # one on screen by the string the live text printer is walking.
     "gText_CantSurfHere", "gText_AlreadySurfing", "gText_CurrentIsTooFast", "gText_EnjoyCycling",
-    # StoryMapIslandTitles.lua reads the Story destination map's regional map titles.
-    "sTitles",
+    # StoryMapIslandTitles.lua reads the map pages' titles, which the Story destination map prints.
+    "gRegionMapInfos",
     # glyphtext.lua renders a window's expected text from the ROM's fonts and keypad icons.
     "gFontNormalLatinGlyphs", "gFontNormalLatinGlyphWidths", "gFontSmallLatinGlyphs", "gFontSmallLatinGlyphWidths",
     "sKeypadIconTiles",
@@ -670,6 +670,9 @@ OFFSETS_LUA = """  -- struct offsets (ABI-fixed; verify with an offsetof probe i
                                                             --   off-map section never reaches the TOWN
                                                             --   MAP's name window and only the save
                                                             --   window shows its name.
+  RegionMapInfo = { stride = 32, title = 28 },             -- struct RegionMapInfo
+                                                            --   (include/region_map.h): six pointers,
+                                                            --   a u16, then the page's title.
   MapEvents    = { objectEventCount = 0x00, warpCount = 0x01, coordEventCount = 0x02,
                    bgEventCount = 0x03, objectEvents = 0x04, warps = 0x08, coordEvents = 0x0C,
                    bgEvents = 0x10 },

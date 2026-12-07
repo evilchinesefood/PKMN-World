@@ -3672,8 +3672,8 @@ the Story destination map still titled their three regional maps "Sevii 1-3", "S
 "Sevii 6-7". The suite writes Celio's quest state the way his scripts leave it (scene 4, scene 5,
 and scene 5 with Icefall Cave's back room done), so the optional Kanto objective pins Kindle Road,
 Four Island and Ruin Valley, and opens Story, its optional page and the map with real input.
-**Oracle:** with the map on screen, the title for that island map (`sTitles` indexed by its
-`enum RegionMapType`) names the Orange Islands and the island range, and never "Sevii"; each map is
+**Oracle:** with the map on screen, the title for that island map (`gRegionMapInfos`' title, indexed by
+its `enum RegionMapType`, the one the TOWN MAP prints) names the Orange Islands and the island range, and never "Sevii"; each map is
 screenshot. **Discrimination:** unfixed 6/9 (`title=Sevii 1-3`, `Sevii 4-5`, `Sevii 6-7`), fixed 9/9.
 ### `FrontierIneligibleText.lua`
 
@@ -12834,7 +12834,9 @@ MAP and the PokeNav print capitals. Same driver. Story is opened with real input
 (all eight badges and league state 1, which pins Indigo Plateau) and on the Kanto optional objectives that pin
 Kindle Road, Four Island and Ruin Valley. **Oracle:** the title bar shows exactly the page's title at x 4 and the
 pinned section's name at x 96 (`sRegionMap` name codes), drawn from the ROM's font, on the map and on the details
-A opens; the title ends before x 96. **Discrimination:** 42/55 on the branch base: all 13 title checks fail.
+A opens; the title ends before x 96. Where the cursor or the player icon is drawn over the bar (the Route 119 cursor
+reaches its last three rows), its box is left out and named. **Discrimination:** 42/55 on the branch base: all
+13 title checks fail. 55/55 with the fix.
 
 ### `StoryMapHintButtons.lua`
 

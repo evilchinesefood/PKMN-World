@@ -41,7 +41,7 @@ static const u8 sColors[] = {1, 2, 3};
 static const u8 sMapControls[] = _("A: location details   B: Story");
 static const u8 sInfoControls[] = _("A: map   B: Story");
 static const u8 sBackControls[] = _("B: Story");
-static const u8 sLocation[] = _("Where / who");
+static const u8 sLocation[] = _("WHERE / WHO");
 static const u8 sAccess[] = _("Follow the Story prerequisites.\nA marker does not open a route.");
 static const u8 *const sExplanations[] = {
     [STORY_DESTINATION_PIN] = COMPOUND_STRING("No regional marker is available."),
@@ -50,14 +50,6 @@ static const u8 *const sExplanations[] = {
     [STORY_DESTINATION_MULTIPLE] = COMPOUND_STRING("Several places can advance\nthis objective."),
     [STORY_DESTINATION_WAITING] = COMPOUND_STRING("Complete the prerequisite\nbefore returning here."),
     [STORY_DESTINATION_DYNAMIC] = COMPOUND_STRING("The destination is not known\nwell enough to mark it."),
-};
-static const u8 *const sTitles[] = {
-    [REGION_MAP_HOENN] = COMPOUND_STRING("Hoenn"),
-    [REGION_MAP_KANTO] = COMPOUND_STRING("Kanto"),
-    [REGION_MAP_SEVII123] = COMPOUND_STRING("Orange Is. 1-3"),
-    [REGION_MAP_SEVII45] = COMPOUND_STRING("Orange Is. 4-5"),
-    [REGION_MAP_SEVII67] = COMPOUND_STRING("Orange Is. 6-7"),
-    [REGION_MAP_JOHTO] = COMPOUND_STRING("Johto"),
 };
 
 static void Print(u8 window, u8 y, const u8 *text)
@@ -73,7 +65,7 @@ static void Draw(void)
     FillWindowPixelBuffer(WIN_CONTROLS, PIXEL_FILL(1));
     PutWindowTilemap(WIN_TITLE);
     PutWindowTilemap(WIN_CONTROLS);
-    Print(WIN_TITLE, 0, view->pinned ? sTitles[view->map.mapType] : sLocation);
+    Print(WIN_TITLE, 0, view->pinned ? gRegionMapInfos[view->map.mapType].title : sLocation);
     if (view->pinned)
         AddTextPrinterParameterized3(WIN_TITLE, FONT_SMALL, 96, 0, sColors, TEXT_SKIP_DRAW, view->map.mapSecName);
     if (view->info)

@@ -464,6 +464,7 @@ is clean; keep it that way.
 | [`SummaryTitleLongNickname.lua`](#summarytitlelongnicknamelua) | fresh new game | The summary title bar with twelve-letter nicknames of the widest letters, at level 5 and 100 and under a status badge: the name stays clear of "Lv." and the badge, is drawn in full, and a short name keeps the summary's font. |
 | [`SummaryMemoMountainNames.lua`](#summarymemomountainnameslua) | fresh new game | The summary memo page names each mountain a Pokemon was met on the same way: MT. MORTAR, MT. SILVER, MT. MOON and MT. CHIMNEY. |
 | [`PartyMenuPictureSwapFrames.lua`](#partymenupictureswapframeslua) | fresh new game | Moving the party menu cursor through six species: no frame shows the last Pokemon's picture in the next one's colours, read from OAM, OBJ VRAM and palette RAM. |
+| [`ForgetMoveWording.lua`](#forgetmovewordinglua) | fresh new game | Forgetting a move for a new one in battle, on evolution, from the Bag (Rare Candy and TM), in the summary's Move Relearner and at a field tutor: every screen prints the battle engine's "One...two...and...ta-da!" with the same pauses and sound, then "<name> forgot <move>...". |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -12786,3 +12787,22 @@ entry (the one 64x64 sprite drawn normally at priority 1), a hash of its tiles i
 palette in palette RAM. A frame whose palette changed while the tile number and tiles did not fails; each
 step must also end on new tiles and a new palette. Measured **6/7** on master (`9341f10df6`, a stale frame on
 all ten moves) and **7/7** with the fix.
+### `ForgetMoveWording.lua`
+
+Forgetting a move read two ways (#1196): battle level-up and evolution print `STRINGID_123POOF` and
+`STRINGID_PKMNFORGOTMOVE` ("One...two...and...ta-da!", "X forgot MOVE..."), while the Bag, the party menu,
+the Move Relearner and the field tutors printed Emerald's `gText_12PoofForgotMove` ("1, 2, and... ... ...
+Poof!", "X forgot how to use MOVE."). The owner chose the battle wording everywhere. Six cases, each set up
+with `createmon` and played by real input up to the forget-move screen, where the first move is picked:
+`battle` (a wild Rattata against a Bulbasaur one level from two new moves), `evo` (a Rare Candy from the
+Bag evolves Ivysaur, whose evolution move needs room), `bagcandy` (a Rare Candy from the Bag, the widest
+nickname and Stomping Tantrum, one of the widest move names), `bagtm` (TM06 from the TM pocket, the species
+name), `relearner` (Start on the summary's moves page) and `tutor` (the Verdanturf Fury Cutter tutor,
+through the storage chooser). A wrapper on `emu.frameadvance` decodes `gStringVar4` and
+`gDisplayedStringBattle` whenever they change. Oracles per case: the first paragraph reads
+"One...two...and...ta-da!", its raw bytes (`PAUSE` and `PLAY_SE` included) equal the battle case's own
+first paragraph, the next line reads "<name> forgot <move>..." (a later forget in the same flow keeps the
+wording), the first move was replaced, the party decodes and control returns; the battle must be won.
+Screenshots: both lines on every path. `PW_FMW_ONLY=<case>` runs one case (the raw comparison needs the
+battle case in the same run). Measured **40/53** on master (`9341f10df6`, every field path fails its wording
+checks; battle and evolution already pass).

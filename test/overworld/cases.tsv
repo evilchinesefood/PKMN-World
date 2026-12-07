@@ -737,3 +737,4 @@ BugContestGateHeldFollower	lua/BugContestGateHeldFollower.lua	fresh	0	required
 SummaryTitleLongNickname	lua/SummaryTitleLongNickname.lua	fresh	0	required
 SummaryMemoMountainNames	lua/SummaryMemoMountainNames.lua	fresh	0	required
 PartyMenuPictureSwapFrames	lua/PartyMenuPictureSwapFrames.lua	fresh	0	required
+ForgetMoveWording	lua/ForgetMoveWording.lua	fresh	0	required

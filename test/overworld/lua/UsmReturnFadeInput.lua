@@ -14,6 +14,7 @@
 -- after the fade must open the Bag.
 --
 -- Run via test/overworld/mgba-run.sh test/overworld/lua/UsmReturnFadeInput.lua <rom>
+--         [--env PW_USM_FADE_EVERY=1]
 
 local here = (debug.getinfo(1, "S").source:sub(2)):match("^(.*[/\\])") or ""
 package.path = here .. "?.lua;" .. package.path
@@ -24,6 +25,12 @@ local SYS = 0x948
 local FLAG_SYS_POKEMON_GET, FLAG_SYS_POKEDEX_GET = SYS, SYS + 1
 local USM_ICO_BAG = 2
 local OFFSETS = { 0, 2, 4, 6, 8, 10, 12, 14, 16, 20, 24, 40, 120 }
+-- PW_USM_FADE_EVERY=1 (pass it with --env) presses on every frame from 0 to 40, then at 120.
+if os.getenv("PW_USM_FADE_EVERY") == "1" then
+  OFFSETS = {}
+  for k = 0, 40 do OFFSETS[#OFFSETS + 1] = k end
+  OFFSETS[#OFFSETS + 1] = 120
+end
 
 local function flag(id, on)
   local a, m = F.sb1() + S.SaveBlock1.flags + (id // 8), 1 << (id % 8)

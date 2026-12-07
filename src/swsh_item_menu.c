@@ -1491,7 +1491,7 @@ static const struct WindowTemplate sDefaultBagWindows[] =
         .width = 11,
         .height = 2,
         .paletteNum = 1,
-        .baseBlock = 475,
+        .baseBlock = 699, // after WIN_APP_JAM_INFO (683 + 4 * 4), clear of the context menus at 475
     },
     [WIN_BERRY_FLAVORS] = {
         .bg = 1,

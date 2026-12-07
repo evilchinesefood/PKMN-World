@@ -342,6 +342,7 @@ is clean; keep it that way.
 | [`BagPanelReviveIcon.lua`](#bagpanelreviveiconlua) | fresh new game | The SwSh Bag's party column takes a fainted Pokemon's FNT icon down as soon as a Revive, Max Revive, Revival Herb or Sacred Ash brings it round, as the classic party menu does, with an Antidote as the status control. |
 | [`FollowerChoiceOddMovement.lua`](#followerchoiceoddmovementlua) | fresh new game | A Pokemon chosen with Follow goes into its ball and comes back out beside the player, on a walkable tile, through the Mach Bike, a ledge, the Celadon elevator, the Route 16 Cycling Road gate and road, Surf, Dive, a Sky Charm flight and the Hub Pass, and is the Surf and flight mount. |
 | [`BugContestGateHeldFollower.lua`](#bugcontestgateheldfollowerlua) | fresh new game | A Pokemon chosen with Follow that the National Park gate attendant keeps for the Bug-Catching Contest does not walk on behind the player in the gate (sampled every frame to the park door, both attendants, both facings); the lead, when it is the follower, keeps walking; the choice comes back after the contest. |
+| [`BattleBagMedicineTargets.lua`](#battlebagmedicinetargetslua) | fresh new game | Full Restore, Revive and Ether used from the battle Bag land on the Pokemon and the move picked in the Bag's party column: a wild single (lead, fainted bench member, second move, plus an Ether refused on a full move) and a wild double where the right-hand battler and a bench Pokemon are not in party order. |
 | [`HofPcMixedRegions.lua`](#hofpcmixedregionslua) | fresh new game | The Hall of Fame PC viewer at a Johto PC (the Emerald viewer's Johto branch) and the Viridian PC, paging three records inducted in Hoenn, Johto and Kanto (two, three and six members, one an Egg): member and record steps, both ends, A off the oldest and B mid-way back to the PC menu. |
 | [`PokedexEmptyListEnds.lua`](#pokedexemptylistendslua) | fresh new game | REGION DEX with nothing seen from the region's dex is an empty list: the D-pad, A, LIST TOP and LIST BOTTOM must keep the cursor on row 0; with one row both ends land on it and open it. |
 | [`DayCareMailPc.lua`](#daycaremailpclua) | fresh new game | Route 117 (and, through `DayCareMailRoute34.lua` and `DayCareMailRoute5.lua`, the other two Day Cares): a Mail holder handed over and taken back keeps its letter byte for byte. `DayCareRefusalPc.lua`: Route 117's refusals while the PC holds Pokemon, a boxed Pokemon taken through the storage picker. |
@@ -12747,3 +12748,19 @@ was the shown follower for all 2198 (south) or 2246 (east) frames from the team 
 and **38/46** on the frozen master ROM (the same four, plus the choice lost after the contest, #1166).
 Passes **46/46** with the fix (about 38,500 frames), where the gate removes a follower that is no party
 Pokemon right after `remove5mons`.
+
+### `BattleBagMedicineTargets.lua`
+
+Stress pass 21, lane `bagmart` (coverage; pass 20 left `BagMenu_BattleApplyItem` unplayed). Party
+Pikachu (Tail Whip, Growl), Spearow, Mewtwo and Magikarp against wild Magikarp. Single: a Full Restore
+on the hurt, paralysed lead heals HP and status in the party and in `gBattleMons`; a Revive on the
+fainted Spearow (second column entry) brings it back at half HP and leaves the lead alone; after a Growl,
+an Ether on the second move restores that move's PP and not the first's; an Ether on the full first move
+is refused in the Bag ("It won't have any effect.") and kept. Double (Pikachu and Mewtwo out, Spearow
+fainted between them): Pikachu's Full Restore on the second entry heals Mewtwo, Mewtwo's Revive on the
+third entry revives Spearow, and Pikachu stays hurt. Each use takes one item and its battle text names
+the target. The party, HP, status and items are setup; the action menu, the Bag, the target, the move and
+every message are real input. Passes **43/43** on the frozen master ROM (about 9,000 frames after the
+savestate). Mutations: `itemMoveIndex` forced to 0 and `BagMenu_PartyIdFromSlot` returning the column
+slot instead of the battle order together score **31/43** (the Ether move checks and every double check
+fail).

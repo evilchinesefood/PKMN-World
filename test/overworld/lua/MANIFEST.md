@@ -277,7 +277,7 @@ is clean; keep it that way.
 | [`OldSaveNewWalls.lua`](#oldsavenewwallslua) | eight saves from the parent ROM (loaded by the suite) | A save made before #870 on a cell that is a wall on this ROM (the Goldenrod Game Corner's Voltorb Flip table, TwoIsland, both Safari Zones, Johto Route 23), resumed by Continue: the player stands on an open tile and walks out along a path the live map grid allows. |
 | [`DunsparceTunnelVein.lua`](#dunsparcetunnelveinlua) | fresh new game | The gold vein in the dug-out Dunsparce Tunnel read from both open sides before and after the Nugget behind its boulder is found, after a revisit and after a save, soft reset and Continue; without the National Pokedex the vein's cell is solid rock. |
 | [`RelearnerCategorySwitch.lua`](#relearnercategoryswitchlua) | fresh new game | Select switching categories in the summary's Move Relearner: the cycle skips an empty TM category, a switch from the bottom row, teaching a TM and a Tutor move then switching, B on and after the Select frame, the forget-move screen, and a seeded mash at Instant text. |
-| [`TownMapScreenStress.lua`](#townmapscreenstresslua) | fresh new game | The TOWN MAP key item's screen in the Hub, Hoenn, Johto, Kanto and the Sevii Islands: the right region map, every one of the 28x15 cells swept for a map section from another region, all four corners, the title window per region, a button mash and the heap. |
+| [`TownMapScreenStress.lua`](#townmapscreenstresslua) | fresh new game | The TOWN MAP key item's screen in the Hub, Hoenn, Johto, Kanto and the Sevii Islands: the right region map, every one of the 28x15 cells swept for a map section from another region, all four corners, the title window per region, the cursor drawn whole with its dark outline, a button mash and the heap. |
 | [`PokeRiderFlyFrees.lua`](#pokeriderflyfreeslua-manual) | fresh new game, ROM built with `OW_FLAG_POKE_RIDER` on | Manual. R-to-Fly from the TOWN MAP and the PokeNav map: each fades out and frees its screen (handler and `gPokenavResources` back to NULL), lands in the chosen town, and leaves the heap as the field had it. |
 | [`PokenavCityZoomKey.lua`](#pokenavcityzoomkeylua) | fresh new game | The zoomed PokeNav map's city panel in Hoenn, Johto, Kanto and Sevii: the animated city-map key may only be on screen when a city picture is actually drawn behind it. |
 | [`PokenavMapHubZoom.lua`](#pokenavmaphubzoomlua) | fresh new game | The PokeNav map opened in the World Transit hub, where the section is off every region map: the map is frozen and unzoomable, no player icon, the help bar offers no zoom, and B, the heap and the sprite count come back; Slateport is the zoomable control. |
@@ -6955,6 +6955,11 @@ close the screen, closes with B, and checks the field comes back settled with th
 a second round mashes A and B through both fades. **Discrimination:** on `2bf503afeb` the Johto
 sweep reports `(6,5) id=208 TRAINER HILL`, a Hoenn landmark on the Johto map, and the suite scores
 **61/62**; with the layout cell cleared it is **62/62**.
+Issue #1177 adds the cursor as drawn at each stop: its hardware OAM frame is decoded from OBJ VRAM
+and palette RAM and compared with the screen pixel for pixel, and every pixel of its white bracket
+must touch a dark one (every channel under half) in the same frame, the outline the region-map
+cursor wears on every map screen. Master (`8c9578e3d3`) draws a white-only bracket: 64/64 pixels
+drawn, 0 of 64 outlined, **62/67**. With the outline: 140/140 drawn, 64 of 64 outlined, **67/67**.
 
 ### `PokenavCityZoomKey.lua`
 
@@ -12474,11 +12479,15 @@ pin moved to Violet City and the icon drawn on every map fails the region and ic
 (545/565). Coverage: **547/547**.
 Issue #1177 adds a check of what is drawn. Each marker's hardware OAM frame is decoded from OBJ VRAM and
 palette RAM and compared with the screen pixel for pixel. A marker on the top map row reaches four rows
-into the title bar, and each of its pixels there must also differ from the frame with the marker
-hidden. Master fails all 8 top-row objectives (Lake of Rage twice, Route 114, Route 119 three times,
-Route 120, Fortree City): 20 white arm pixels on the white bar, 0 seen, **547/556**. A scratch build
-that raises the marker to OAM priority 0 scores the same 547/556, with all 352 screenshots
-pixel-identical to master. The marker's only colour and the bar's fill are both white.
+into the title bar and is shot once more with itself hidden: each of its pixels on the bar must be
+seen, that is differ from the hidden frame or touch a marker pixel of another colour that does (a
+white arm on the white bar is seen by its dark outline). Master fails all 8 top-row objectives (Lake
+of Rage twice, Route 114, Route 119 three times, Route 120, Fortree City): 20 white arm pixels on the
+white bar, 0 seen, **547/556**. Raising the marker to OAM priority 0 alone scores the same, since the
+marker's only colour and the bar's fill are both white. The outline alone, without the priority,
+also scores 547/556: 122/140 pixels drawn, the 18 dark outline pixels on the bar hidden under it.
+With both, each top-row marker draws 38 or 50 bar pixels (by animation frame), all drawn and seen:
+**548/548**.
 
 ### `StoryRowFollowsTravel.lua`
 

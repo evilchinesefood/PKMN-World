@@ -10,7 +10,8 @@
 -- on a cell of the pinned section; the map title names that section; no player icon is drawn (the
 -- player stands in World Transit); the whole marker is drawn, read off the screen against its OAM
 -- frame and palette, and on the top map row its arms on the title bar must be seen (each pixel
--- differs from the frame with the marker hidden). For an objective with no pin: no marker, and the details are
+-- differs from the frame with the marker hidden, or touches a marker pixel of another colour that
+-- does, as the dark outline around a white arm). For an objective with no pin: no marker, and the details are
 -- shown at once. For both: B returns to the same Story region and page, and control returns to the
 -- field. Each map and details view is screenshot.
 -- Then the player icon: the player stands in a town of Kanto, the Orange Islands, Johto and Hoenn,
@@ -136,8 +137,9 @@ end
 -- What the screen shows of the marker: its entry in hardware OAM (found by its 16x16 corner and its
 -- palette), every opaque pixel of that frame decoded from OBJ VRAM and palette RAM, and the same
 -- pixel of the frame on screen. Returns the opaque and drawn counts, overall and on the title bar.
--- A pixel on the title bar is also tested for being seen: the marker is hidden for a few frames and
--- the pixel must differ from the frame without it. A white arm drawn on the white bar is not seen.
+-- A marker that reaches the title bar is also shot hidden, and a marker pixel is seen when it
+-- differs from that frame. A pixel on the bar counts as seen when it is, or when it touches a seen
+-- marker pixel of another colour: a white arm on the white bar is seen by its dark outline.
 local function markerPixels(cursor)
   local x0, y0, pal = F.rs16(cursor + SPR_X) - 8, F.rs16(cursor + SPR_Y) - 8, F.r16(cursor + 4) >> 12
   local entry
@@ -149,30 +151,46 @@ local function markerPixels(cursor)
     end
   end
   if not entry then return nil end
-  local img, hidden = client.screenshotImage(), nil
+  local function grab()
+    local img, t = client.screenshotImage(), {}
+    for k = 0, 255 do t[k] = img:getPixel(x0 + k % 16, y0 + k // 16) end
+    return t
+  end
+  local shown, hidden = grab(), nil
   if y0 < TITLE_BAR_H then
     local flags = F.r8(cursor + SPR_FLAGS)
     F.w8(cursor + SPR_FLAGS, flags | 4); F.idle(3)
-    hidden = client.screenshotImage()
+    hidden = grab()
     F.w8(cursor + SPR_FLAGS, flags); F.idle(3)
   end
   local n = { opaque = 0, drawn = 0, barOpaque = 0, barDrawn = 0, barSeen = 0, prio = (entry >> 10) & 3 }
-  for py = 0, 15 do
-    for px = 0, 15 do
-      local tile = (entry & 0x3FF) + (py // 8) * 2 + px // 8
-      local byte = F.r8(OBJ_TILES + tile * 32 + (py % 8) * 4 + (px % 8) // 2)
-      local idx = px % 2 == 0 and (byte & 0xF) or (byte >> 4)
-      if idx ~= 0 then
-        local c, p = F.r16(OBJ_PLTT + pal * 32 + idx * 2), img:getPixel(x0 + px, y0 + py)
-        local same = (c & 31) == ((p >> 19) & 31) and ((c >> 5) & 31) == ((p >> 11) & 31) and ((c >> 10) & 31) == ((p >> 3) & 31)
-        local bar = y0 + py < TITLE_BAR_H
-        n.opaque, n.drawn = n.opaque + 1, n.drawn + (same and 1 or 0)
-        if bar then
-          n.barOpaque, n.barDrawn = n.barOpaque + 1, n.barDrawn + (same and 1 or 0)
-          n.barSeen = n.barSeen + (p ~= hidden:getPixel(x0 + px, y0 + py) and 1 or 0)
-        end
+  local colour, seen, bar = {}, {}, {}
+  for k = 0, 255 do
+    local px, py = k % 16, k // 16
+    local tile = (entry & 0x3FF) + (py // 8) * 2 + px // 8
+    local byte = F.r8(OBJ_TILES + tile * 32 + (py % 8) * 4 + (px % 8) // 2)
+    local idx = px % 2 == 0 and (byte & 0xF) or (byte >> 4)
+    if idx ~= 0 then
+      local c, p = F.r16(OBJ_PLTT + pal * 32 + idx * 2), shown[k]
+      local same = (c & 31) == ((p >> 19) & 31) and ((c >> 5) & 31) == ((p >> 11) & 31) and ((c >> 10) & 31) == ((p >> 3) & 31)
+      colour[k], seen[k] = c, hidden ~= nil and p ~= hidden[k]
+      n.opaque, n.drawn = n.opaque + 1, n.drawn + (same and 1 or 0)
+      if y0 + py < TITLE_BAR_H then
+        n.barOpaque, n.barDrawn = n.barOpaque + 1, n.barDrawn + (same and 1 or 0)
+        bar[#bar + 1] = k
       end
     end
+  end
+  for _, k in ipairs(bar) do
+    local ok = seen[k]
+    for dy = -1, 1 do
+      for dx = -1, 1 do
+        local x, y = k % 16 + dx, k // 16 + dy
+        local j = y * 16 + x
+        if x >= 0 and x < 16 and y >= 0 and y < 16 and seen[j] and colour[j] ~= colour[k] then ok = true end
+      end
+    end
+    n.barSeen = n.barSeen + (ok and 1 or 0)
   end
   return n
 end
@@ -222,8 +240,8 @@ local function readMap(tag, stage, objective, iconHere)
     end
     if px and px.barOpaque > 0 then
       stats.bar = stats.bar + 1
-      F.L(string.format("  BAR %s oam prio=%d DISPCNT=%04X BG0CNT=%04X BG2CNT=%04X WININ=%04X WINOUT=%04X BLDCNT=%04X",
-        stage.id, px.prio, F.r16(0x04000000), F.r16(0x04000008), F.r16(0x0400000C), F.r16(0x04000048), F.r16(0x0400004A), F.r16(0x04000050)))
+      F.L(string.format("  BAR %s oam prio=%d %d/%d bar pixels drawn, %d seen DISPCNT=%04X BG0CNT=%04X BG2CNT=%04X WININ=%04X WINOUT=%04X BLDCNT=%04X",
+        stage.id, px.prio, px.barDrawn, px.barOpaque, px.barSeen, F.r16(0x04000000), F.r16(0x04000008), F.r16(0x0400000C), F.r16(0x04000048), F.r16(0x0400004A), F.r16(0x04000050)))
     end
     want("the whole marker is drawn and seen", px and px.opaque > 0 and px.drawn == px.opaque and px.barSeen == px.barOpaque,
       px and string.format("%d/%d pixels drawn; on the title bar %d/%d drawn, %d seen", px.drawn, px.opaque,

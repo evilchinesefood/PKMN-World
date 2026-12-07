@@ -326,6 +326,7 @@ is clean; keep it that way.
 | [`SafariOweBattle.lua`](#safariowebattlelua) | fresh new game | A visible wild Pokemon walked into inside the Kanto, Johto and Hoenn Safari Zones starts a Safari battle (RUN keeps every ball and step, Safari Balls not the Bag's, the last ball's out-of-balls prompt, A with one step left), Hoenn's loaded Pokeblock feeder steers its nature, and inside the Bug-Catching Contest it starts a contest battle whose last-ball catch ends the contest; none is left standing at the entrance or the gate. |
 | [`SafariRockSmashRod.lua`](#safarirocksmashrodlua) | fresh new game | ROCK SMASH on the rocks of the Hoenn Safari Zone North and Northeast and the Super Rod in each zone's water spend no step or ball, and their battles are Safari battles that end the game properly on the last ball (the out-of-balls prompt, NO) and on the last step (RUN, then "Time's up!"). |
 | [`SafariDexNavChain.lua`](#safaridexnavchainlua) | fresh new game | Inside the Kanto, Johto and Hoenn Safari Zones the DexNav chain starts at 0, a DexNav Safari battle's catch adds one and a flight or RUN sets it to 0, the next search starts at once after each battle, and the search window shows the chain and the caught mark with the search level at 0. |
+| [`DexNavCyclingDive.lua`](#dexnavcyclingdivelua) | fresh new game | DexNav on Route 17 (the Cycling Road) on the Acro Bike held by B and on foot after a Sky Charm landing, and under the sea on Routes 124 and 126: each DexNav battle is an ordinary wild battle, a win makes the chain 1 and a RUN makes it 0, the player is back where each battle started as they were, R searches again at once and its window shows the chain, and the bike slides once let go. |
 | [`BugContestBoxesFullText.lua`](#bugcontestboxesfulltextlua) | fresh new game | The National Park attendant's refusal with every PC box full, with one Pokemon and with six: it must say the PC boxes are full and must not ask for room in the party. |
 | [`HofPcMixedRegions.lua`](#hofpcmixedregionslua) | fresh new game | The Hall of Fame PC viewer at a Johto PC (the Emerald viewer's Johto branch) and the Viridian PC, paging three records inducted in Hoenn, Johto and Kanto (two, three and six members, one an Egg): member and record steps, both ends, A off the oldest and B mid-way back to the PC menu. |
 | [`PokedexEmptyListEnds.lua`](#pokedexemptylistendslua) | fresh new game | REGION DEX with nothing seen from the region's dex is an empty list: the D-pad, A, LIST TOP and LIST BOTTOM must keep the cursor on row 0; with one row both ends land on it and open it. |
@@ -11952,7 +11953,9 @@ the out-of-balls prompt and NO ends the game at the entrance; with one step left
 Safari battle, RUN leaves the game going on that step and the next step brings "Time's up!". After
 each ending the party and the Bag's Poke Balls are intact and the field walks. `PW_SRR_ONLY=<text>`
 narrows it. Measured on the branch: **92/92**, about 88,000 frames; on master `a74d36491d` the rod
-and smash cases pass the same way (the #1170 fix touches neither).
+and smash cases pass the same way (the #1170 fix touches neither). A mutant with the Safari branch
+dropped from `BattleSetup_StartWildBattle` scores **57/72**: every rod and smash battle is an ordinary
+wild battle and the last ball is never thrown.
 
 ### `SafariDexNavChain.lua`
 
@@ -11969,7 +11972,33 @@ search's level is 0 (`USE_DEXNAV_SEARCH_LEVELS` is FALSE); with the chain at 2, 
 to 0, and the game goes on with no search left. The DexNav screen itself is not in the Safari start
 menu (`sUsmContextItems`, as the vanilla `BuildSafariZoneStartMenu`), so the search window is where the
 chain shows. `PW_SDC_ONLY=<zone>` narrows it. Measured on the branch (with the #1165 fix): **68/68**;
-about 68,000 frames. On master every DexNav battle there is an ordinary wild battle (#1165).
+about 68,000 frames. On master every DexNav battle there is an ordinary wild battle (#1165): the
+frozen master ROM (`e1e28513`) scores **11/14**, the first DexNav battle in each zone failing.
+
+### `DexNavCyclingDive.lua`
+
+Stress pass 20, lane `safaridexnav2`. `DexNavPickTile` picks a tile in a 12 by 12 window from seven
+tiles up and left of the player to four down and right, never within two tiles of a walker or seven
+of a bike; a land species needs encounter grass, a water species any surfable or underwater tile, and
+a water Pokemon moves up to twice when the player comes next to it (a move that finds no tile gets
+away, which sets the chain to 0). A search that finds nothing nearby keeps the chain. Route 17's
+grass is Cycling Road pull-down grass: the Acro Bike slides south unless B is held. Places, each
+reached the way a player reaches it: **foot**, a Sky Charm walker who takes off on Route 16, flies
+over the wall and lands on Route 17 (the road not armed); **bike**, the Route 16 gate arms the road and
+the forced Acro Bike rides onto Route 17, B held between moves; **dive124** and **dive126**, DIVE from
+the deep water. The walker goes first, since once the gate arms the road every arrival on Route 16 is
+put on the bike. Setup gives the Bicycle or the Sky Charm, binds Doduo or Clamperl, sets badges and
+Kanto's beaten trainers, and holds a Repel. **Oracle**, per place: R searches and the player walks
+onto the Pokemon; the DexNav battle is an ordinary wild battle; SURF wins it and the chain is 1; the
+player is back where the battle started (the bike still held by B) on the bike with the road armed,
+on foot, or under the sea, with no search left; R searches again until one starts (up to 40 presses)
+and the first search window ("{NO} n" in `gStringVar4`) shows the chain of 1; RUN gets away, the chain
+is 0, and the player is where that battle started. Then the walker walks on, and the bike, let go
+east of the road's pond (Cycling Road water stops a slide, as in pokefirered's `sBehaviorSurfable`),
+slides south. `PW_DCD_ONLY=<place>` runs one place. Measured on the branch: **51/51**, about 27,000
+frames; the frozen master ROM also scores 51/51 (the #1165 fix is about Safari Zones only). A mutant
+with `IncrementDexNavChain` dropped from `FreeResetData_ReturnToOvOrDoEvolutions` scores **43/51**:
+in each place the chain stays 0 after the win and the next window shows 0.
 
 ### `BugContestBoxesFullText.lua`
 

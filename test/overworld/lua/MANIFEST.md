@@ -462,6 +462,7 @@ is clean; keep it that way.
 | [`AlphChamberExits.lua`](#alphchamberexitslua) | fresh new game | Leaving the Ruins of Alph chambers and B1F by Escape Rope and Dig, the Sky Charm refused indoors, and the HUB PASS from a chamber. |
 | [`EscapeWarpAcrossRegions.lua`](#escapewarpacrossregionslua) | fresh new game | An escape warp left in Kanto by a World Transit crossing: Marine Cave reached by Dive after resuming Hoenn at a Center, then the Escape Rope, Dig, a save and Continue, and the weather running out in the cave; and in Johto, Teleport, a whiteout and the Hall of Fame before the first cave door replaces the warp. |
 | [`SummaryTitleLongNickname.lua`](#summarytitlelongnicknamelua) | fresh new game | The summary title bar with twelve-letter nicknames of the widest letters, at level 5 and 100 and under a status badge: the name stays clear of "Lv." and the badge, is drawn in full, and a short name keeps the summary's font. |
+| [`SummaryMemoMountainNames.lua`](#summarymemomountainnameslua) | fresh new game | The summary memo page names each mountain a Pokemon was met on the same way: MT. MORTAR, MT. SILVER, MT. MOON and MT. CHIMNEY. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -12762,3 +12763,12 @@ an 11- or 12-letter name's ink still reaches column 40; and "Kanga" ends at colu
 font. `FONT_SHORT_NARROWER` narrows letters only, so a name of twelve symbols ("?", "…") stays as wide
 as it is on the PC panel, which uses the same fit; that residual is not asserted. Measured **15/20** on
 master (`9341f10df6`, every long name overlaps) and **20/20** with the fix.
+### `SummaryMemoMountainNames.lua`
+
+Every mountain's map section is named "MT. <NAME>" except Mt. Mortar's, which pokemonHnS shipped as "MT MORTAR"
+while the game's own NPC text and Crystal spell it "MT.MORTAR" (#1185). The memo page prints the section name
+for a Pokemon met there, as do the region map, the Fly map and the map name pop-up. Setup builds four
+Kangaskhan with `createmon` and writes each one's met location into substruct 3 (Mt. Mortar, the nine-bit
+Mt. Silver, Mt. Moon, Mt. Chimney); the summary is opened from the Start menu's party by real input, turned to
+the memo page with Right and scrolled with Down, and the encounter line is read from `gStringVar3`
+(`BufferMonEncounter`). Measured **7/8** on master (`Location: MT MORTAR`) and **8/8** with the fix.

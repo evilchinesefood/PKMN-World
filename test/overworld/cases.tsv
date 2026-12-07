@@ -735,3 +735,4 @@ BagPanelReviveIcon	lua/BagPanelReviveIcon.lua	fresh	0	required
 FollowerChoiceOddMovement	lua/FollowerChoiceOddMovement.lua	fresh	0	required
 BugContestGateHeldFollower	lua/BugContestGateHeldFollower.lua	fresh	0	required
 SummaryTitleLongNickname	lua/SummaryTitleLongNickname.lua	fresh	0	required
+SummaryMemoMountainNames	lua/SummaryMemoMountainNames.lua	fresh	0	required

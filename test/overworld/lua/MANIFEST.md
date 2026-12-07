@@ -11932,7 +11932,8 @@ Park Ball catches a visible wild Pokemon (left at 1 HP and asleep in RAM), the c
 the last Park Ball's catch brings "The contest is over!", judging runs and the team is back at the gate
 with no visible wild Pokemon there. `PW_SOB_ONLY=<zone_scenario>` and `PW_SOB_SEED` narrow and reseed
 it. Measured on master `a74d36491d`: **107/108**, the feeder case failing (1 of 10 liked, grass
-battles on the same walk 2 of 2); about 90,000 frames.
+battles on the same walk 2 of 2). With the #1170 fix (`StartWildBattleWithOWE` picks the nature with
+`PickWildMonNature`): **106/106**, 8 of 10 liked; about 93,000 frames.
 
 ### `BugContestBoxesFullText.lua`
 

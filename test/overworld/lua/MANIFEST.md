@@ -12842,7 +12842,7 @@ received TM27 from the little girl." line; with the TM pocket full the giver say
 obtained line prints and TM09 never arrives; and the item's description header (the Bag's lines
 reflowed by `ReformatItemDescription`, read from `gStringVar1` while the put-away line is up) has no
 doubled space and no space beside a line break. `--case-name ObtainItemLinesRegions_kanto` (or
-`_johto`, `_hoenn`) runs one region (Kanto also runs the Safari counter). Passes **215/215** with
-#1205 fixed in about 36,500 frames. **211/215** without the #1205 change: the four TM and HM
+`_johto`, `_hoenn`) runs one region (Kanto also runs the Safari counter). Passes **214/214** with
+#1205 fixed in about 36,500 frames. **210/214** without the #1205 change: the four TM and HM
 gift lines read "Obtained the TM05!" with no move (#1205). The `textbox` lane's 176-check version
 was **169/173** on the master ROM (#1204, #1206).

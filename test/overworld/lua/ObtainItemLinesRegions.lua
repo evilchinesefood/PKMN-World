@@ -355,11 +355,10 @@ end
 local function tmGiftMsg(tag)
   F.check(tag .. ": reach the map", warpXY(57, 1, 7, 7), where())
   F.check(tag .. ": beside the giver", approach(1), where())
-  local texts, songs, header = scene(tag, pressA)
+  local texts = scene(tag, pressA)
   local tm = find(texts, "received (TM27)")
   F.check(tag .. ": a received line", tm ~= nil, table.concat(texts, " | "))
   if tm then putAway(tag, texts, tm, "tms") end
-  singleSpaced(tag, header)
 end
 
 -- A Berry tree: Yes to "pick the <berries>?", then "picked the <n> <berries>." and the put-away

@@ -169,7 +169,7 @@ MahoganyTown_Gym_Text_PryceImpressed:
     .string "You are worthy of this BADGE!$"
 
 MahoganyTown_Gym_Text_ReceivedBadge:
-    .string "{PLAYER} received GLACIERBADGE.$"
+    .string "{PLAYER} received GLACIER BADGE.$"
 
 MahoganyTown_Gym_Text_GlacierBadgeSpeech:
     .string "That BADGE makes POKéMON up to L80\n"

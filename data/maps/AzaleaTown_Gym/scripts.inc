@@ -720,11 +720,11 @@ AzaleaTown_Gym_Text_BugsyBeaten:
 	.string "BADGE.$"
 
 AzaleaTown_Gym_Text_ReceivedHiveBadge:
-	.string "{PLAYER} received HIVEBADGE.$"
+	.string "{PLAYER} received HIVE BADGE.$"
 
 AzaleaTown_Gym_Text_HiveBadgeSpeech:
 	.string "Do you know the benefits\n"
-	.string "of HIVEBADGE?\p"
+	.string "of HIVE BADGE?\p"
 	.string "If you have it, POKéMON up\n"
 	.string "to L30 will obey you,\l"
 	.string "even traded ones.\p"

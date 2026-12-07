@@ -146,7 +146,7 @@ GoldenrodCity_FlowerShop_Text_Owner2:
 .string "on ROUTE 36.\p"
 .string "They say it dances when you water\n"
 .string "it…\p"
-.string "Oh, that's a PLAINBADGE from\n"
+.string "Oh, that's a PLAIN BADGE from\n"
 .string "The GOLDENROD GYM!\p"
 .string "Did you defeat WHITNEY?!\p"
 .string "Well, then there's nothing to worry\n"

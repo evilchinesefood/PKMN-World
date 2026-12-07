@@ -95,13 +95,13 @@ VioletGym_Text_Falkner_WinLoss:
 	.string "POKéMON…\p"
 	.string "All right. Take this.\p"
 	.string "It's the official POKéMON LEAGUE\n"
-	.string "ZEPHYRBADGE.$"
+	.string "ZEPHYR BADGE.$"
 
 VioletGym_Text_ReceivedZephyrBadge:
-	.string "{PLAYER} received ZEPHYRBADGE.$"
+	.string "{PLAYER} received ZEPHYR BADGE.$"
 
 VioletGym_Text_Falkner_BadgeExplain:
-	.string "ZEPHYRBADGE makes POKéMON up to\n"
+	.string "ZEPHYR BADGE makes POKéMON up to\n"
 	.string "L20 obey, even traded ones.\p"
 	.string "It also enables POKéMON to use\n"
 	.string "FLASH, if they can learn it,\l"

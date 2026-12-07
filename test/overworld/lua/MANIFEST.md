@@ -345,6 +345,7 @@ is clean; keep it that way.
 | [`BattleHudStress.lua`](#battlehudstresslua) | fresh new game | Names and numbers in the battle HUD and trainer text: the ability pop-up's possessive against the battle text for a name with and without a final s, and the arrow column of the post-battle level-up summary with a one-digit and a two-digit start level, a long-named move box keeping its layout as its PP drops from 10 to 9, and the Johto twins and couples refusing a lone Pokémon in their own voice instead of Route 104's Gina. |
 | [`MoveCursorClearsText.lua`](#movecursorclearstextlua) | fresh new game | The BW move menu's pulsing cursor against four two-row move names (#1218): every frame of a full pulse on each box, after a real Disable, at 0 PP, after the refusal text, with move info open and in a double battle's target choice, no cursor pixel may cover a name, hint or PP pixel and no text may cross a box's side edges. Two rows: `MoveCursorClearsText` (single) and `MoveCursorClearsTextDouble`. |
 | [`MoveCursorClearsTextDouble.lua`](#movecursorclearstextlua) | fresh new game | Part of `MoveCursorClearsText.lua`: the double battle, every move box and the target choice for each target. |
+| [`CatchSwapPcLine.lua`](#catchswappclinelua) | fresh new game | A catch with a full party, Yes to "add it to your party?": the line for the Pokemon sent to the PC names SOMEONE'S, LANETTE'S or BILL'S PC as every other PC line does, in each region before and after its owner is known, and the box it really went to. |
 | [`HofPcMixedRegions.lua`](#hofpcmixedregionslua) | fresh new game | The Hall of Fame PC viewer at a Johto PC (the Emerald viewer's Johto branch) and the Viridian PC, paging three records inducted in Hoenn, Johto and Kanto (two, three and six members, one an Egg): member and record steps, both ends, A off the oldest and B mid-way back to the PC menu. |
 | [`PokedexEmptyListEnds.lua`](#pokedexemptylistendslua) | fresh new game | REGION DEX with nothing seen from the region's dex is an empty list: the D-pad, A, LIST TOP and LIST BOTTOM must keep the cursor on row 0; with one row both ends land on it and open it. |
 | [`DayCareMailPc.lua`](#daycaremailpclua) | fresh new game | Route 117 (and, through `DayCareMailRoute34.lua` and `DayCareMailRoute5.lua`, the other two Day Cares): a Mail holder handed over and taken back keeps its letter byte for byte. `DayCareRefusalPc.lua`: Route 117's refusals while the PC holds Pokemon, a boxed Pokemon taken through the storage picker. |
@@ -12826,3 +12827,19 @@ the fix: **60/60** and **31/31**, text x 12 to 99, no covered pixel in 720 and 4
 Setup writes the party, every region's badges, the foe's moveset and the 0 PP, and starts the wild battles by
 script. FIGHT, the D-pad, A on a move, the refusal and battle text, L, B and RUN are real input. `PW_DUMP=1`
 logs each box's buffer, art and the difference map once.
+
+### `CatchSwapPcLine.lua`
+
+A wild catch with six in the party and Yes to "Add Pidgey to your party?" (stress pass 21, lane
+battlehud2): the second Bulbasaur is picked and sent to the PC, and the battle prints "<name> was sent to
+<owner> PC. It was placed in BOX "<box>."". The owner follows the region (`GetPcCreator`): Hoenn before
+and after `FLAG_SYS_PC_LANETTE`, Kanto before and after `FLAG_GOT_SS_TICKET`, Johto before and after
+`FLAG_SYS_PC_BILL`, each played in Littleroot, Pallet or New Bark Town. The line must name SOMEONE'S,
+LANETTE'S or BILL'S PC with the period inside the quotes, word for word as the line a declined catch prints
+(`CaptureLines.lua`), and the box must be the one the Bulbasaur is in. The swap line borrowed vanilla's
+unused "someone's", "LANETTE's" and "BILL's" and put the period after the quote. Measured **25/31** on the
+branch before the fix (every line check fails), **31/31** after.
+
+Setup gives six Bulbasaur through the debug menu, warps, sets the flag, adds a Master Ball and starts the
+battle by script. The throw, the nickname prompt and naming screen, "add to party?", the party pick and
+"send to the PC?" are real input.

@@ -12200,3 +12200,5 @@ are setup; Follow, the walks, every message and the retires are real input. `PW_
 with `--env`) runs the matching scenarios. Measured **42/46** at the follower branch, where the kept Spearow
 was the shown follower for all 2198 (south) or 2246 (east) frames from the team being taken to the warp,
 and **38/46** on the frozen master ROM (the same four, plus the choice lost after the contest, #1166).
+Passes **46/46** with the fix (about 38,500 frames), where the gate removes a follower that is no party
+Pokemon right after `remove5mons`.

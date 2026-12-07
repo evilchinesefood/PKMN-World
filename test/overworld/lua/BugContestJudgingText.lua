@@ -3,7 +3,9 @@
 -- JudgeBugContestMon places the kept Pokemon first, second or third and the script reads three
 -- lines: third place, second place, then the winner. Each placement has its own three lines, and
 -- the player's name must sit in the line for the place it got, with no place announced twice.
--- The line before the placings must read "Are you ready for this?".
+-- The line before the placings must read "Are you ready for this?". Each rival's class must be
+-- spelled the way the trainer class table spells it, as the battle screen prints it: the oracle is
+-- a real buffertrainerclassname, not a copy of the name (the lines said BUGCATCHER, #1208).
 --
 -- Setup: a debug team, the region, and a Weedle (level 18, HP IV 0, so 42 max HP: second or third
 -- place by the judge's roll) created inside the contest as the catch. Entry through the real
@@ -28,6 +30,8 @@ local VAR_BUG_CONTEST_STATE = 0xA080 + 0x0E
 local CONTEXT_RUNNING = 0
 local PARTY_SIZE = 6
 local SPECIES_WEEDLE = 13
+-- Any trainer of the class: RICK is a BUG CATCHER (Route 102).
+local TRAINER_RICK = 615
 
 local function count() return F.r8(S.gPartiesCount) end
 local function where() local x, y = F.pos(); return string.format("%d/%d (%d,%d)", F.grp(), F.mapn(), x, y) end
@@ -146,7 +150,12 @@ local function readPlacings(delay)
         lines[#lines + 1] = t
         if not place then place = F.r16(S.gSpecialVar_Result) end
         F.shot("placing_" .. tostring(place) .. "_" .. #lines)
-        if #lines == 3 then return place, lines end
+        if #lines == 3 then
+          -- The winner's name is on the line's second page.
+          F.idle(120); F.press("A", 2); F.idle(90); F.press("A", 2); F.idle(150)
+          F.shot("placing_" .. tostring(place) .. "_winner")
+          return place, lines
+        end
       end
     end
     F.press("A", 2); F.idle(16)
@@ -154,8 +163,25 @@ local function readPlacings(delay)
   return place, lines
 end
 
+-- The trainer class table's name for a trainer's class, through a real buffertrainerclassname.
+local function className(trainer)
+  F.w8(S.gStringVar1, 0xFF)
+  local b = { 0xDD, 0 }; le16(b, trainer); b[#b + 1] = 0x02
+  runScript(b)
+  F.idle(30)
+  local t = {}
+  for i = 0, 15 do
+    local c = F.r8(S.gStringVar1 + i)
+    if c == 0xFF then break end
+    t[#t + 1] = CH[c] or "#"
+  end
+  return table.concat(t)
+end
+
 F.run(function()
   if not F.boot(100) then F.check("boot to the hub", false); F.finish(); return end
+  local bugCatcher = className(TRAINER_RICK)
+  F.check("setup: the class table names the Bug Catcher class", bugCatcher:find("CATCHER", 1, true) ~= nil, bugCatcher)
   setJohto()
   sb1Flag(FLAG_SYS_POKEMON_GET, true)
   F.check("setup: debug Set Party ran", debugAction({ 2, 9 }, "set_party") and count() >= 1, "count=" .. count())
@@ -179,9 +205,9 @@ F.run(function()
   client.savestate(ss)
   local seen = {}
   local WANT = {
-    [1] = { "^Placing third is the COOLTRAINER BELINDA", "^Placing second is the BUGCATCHER SHAUN", "Winner is%.%.%. " .. me },
-    [2] = { "^Placing third is the COOLTRAINER BELINDA", "^Placing second is " .. me, "Winner is%.%.%. BUGCATCHER SHAUN" },
-    [3] = { "^Placing third is " .. me, "^Placing second is the COOLTRAINER BELINDA", "Winner is%.%.%. BUGCATCHER SHAUN" },
+    [1] = { "^Placing third is the COOLTRAINER BELINDA", "^Placing second is the " .. bugCatcher .. " SHAUN", "Winner is%.%.%. " .. me },
+    [2] = { "^Placing third is the COOLTRAINER BELINDA", "^Placing second is " .. me, "Winner is%.%.%. " .. bugCatcher .. " SHAUN" },
+    [3] = { "^Placing third is " .. me, "^Placing second is the COOLTRAINER BELINDA", "Winner is%.%.%. " .. bugCatcher .. " SHAUN" },
   }
   local lastPlace
   for delay = 0, 40 do

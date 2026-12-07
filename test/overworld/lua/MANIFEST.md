@@ -12776,4 +12776,5 @@ evolution move's slot must read three glyphs whose middle one is the LVL label's
 level 12 move must read two digits (the control that the split counts glyphs and that a real level keeps its
 number). The page's own egg and level-up move counts are checked against the learnsets
 (`level_up_learnsets/gen_9.h`), so a changed learnset fails loudly. Measured **79/91** on the frozen master
-ROM (the evolution slot reads one glyph, "0", in all six modes).
+ROM (the evolution slot reads one glyph, "0", in all six modes) and **91/91** with the fix, where
+`PrintStatsScreen_Moves_Top` prints EVO for a level of 0.

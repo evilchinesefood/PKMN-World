@@ -10,8 +10,12 @@
 --   * name the move on a TM found on the ground or hidden;
 --   * show the item's description header (src/overworld.c reflows the Bag's lines into it) with
 --     single spaces only.
--- An NPC's TM gift is logged for the sheet; its "Obtained the TMxx!" line names no move in any of
--- the three source games.
+--   * name the move on a TM or HM an NPC gives through the shared obtain script (#1205, the owner
+--     chose "Obtained the TM05 Roar!"): the Route 32 and Route 104 TM gifts, the Rustboro HM01
+--     gift and the Celadon Game Corner's TM13 prize (a `giveitem VAR_TEMP_1` among item prizes).
+-- With every TM pocket slot taken, the Route 104 giver says the BAG is full and prints no obtained
+-- line. Kanto's gym-style `giveitem_msg` gift (the Route 12 gate's TM27) keeps its own "received"
+-- line; it is logged, with its put-away line checked.
 --
 -- --case-name ObtainItemLinesRegions_kanto (or _johto, _hoenn) runs one region.
 local here = (debug.getinfo(1, "S").source:sub(2)):match("^(.*[/\\])") or ""
@@ -28,6 +32,9 @@ local SONG_NAMES = { [367] = "MUS_LEVEL_UP", [370] = "MUS_OBTAIN_ITEM", [372] = 
                      [387] = "MUS_OBTAIN_BERRY", [530] = "MUS_RG_OBTAIN_KEY_ITEM" }
 -- The Bag's pocket names (swsh_item_menu.c), compared in capitals.
 local BAG = { items = "ITEMS", balls = "POKE BALLS", tms = "TMS & HMS", berries = "BERRIES", keys = "KEY ITEMS" }
+
+local ITEM_COIN_CASE, ITEM_TM01, ITEM_TM09, ITEM_TM65 = 718, 582, 590, 646
+local POCKET_TM_HM = 2
 
 local function where() local x, y = F.pos(); return string.format("%d/%d (%d,%d)", F.grp(), F.mapn(), x, y) end
 local function hasControl()
@@ -61,6 +68,18 @@ local function warpXY(g, n, x, y)
     if F.grp() == g and F.mapn() == n and px == x and py == y and hasControl() then F.idle(30); return true end
   end
   return false
+end
+local function additem(id, n) local b = { 0x44 }; le16(b, id); le16(b, n); b[#b + 1] = 0x02; runScript(b) end
+local function addcoins(n) local b = { 0xB4 }; le16(b, n); b[#b + 1] = 0x02; runScript(b) end
+local function key16() return F.r32(F.sb2() + S.SaveBlock2.encryptionKey) & 0xFFFF end
+local function pocketPtr(p) return F.r32(S.gBagPockets + p * S.BagPocket.stride) end
+local function setSlot(p, slot, id, n) local a = pocketPtr(p) + slot * 4; F.w16(a, id); F.w16(a + 2, n ~ key16()) end
+local function qty(p, id)
+  local a, n = pocketPtr(p), 0
+  for slot = 0, F.pocketCap(p) - 1 do
+    if F.r16(a + slot * 4) == id then n = n + (F.r16(a + slot * 4 + 2) ~ key16()) end
+  end
+  return n
 end
 local function giveParty()
   F.dbg(); F.idle(40); F.sel(2); F.idle(40)
@@ -297,19 +316,50 @@ local function found(tag, spot, pocket, song)
   singleSpaced(tag, header)
 end
 
--- An NPC gift: "Obtained the <item>!" then the put-away line.
+-- An NPC gift: "Obtained the <item>!" ("Obtained the <TM> <move>!" for a TM or HM, read exactly as
+-- `want`) then the put-away line.
 -- `at` with a facing is the spot to talk from; without one the giver is walked up to.
-local function gift(tag, map, at, localId, pocket, song)
+local function gift(tag, map, at, localId, pocket, song, want)
   F.check(tag .. ": reach the map", warpXY(map[1], map[2], at[1], at[2]), where())
   if at[3] then F.face(at[3]); F.idle(20) else F.check(tag .. ": beside the giver", approach(localId), where()) end
   F.idle(10)
   local texts, songs, header = scene(tag, pressA)
   local item = find(texts, "Obtained the (.-)!")
+  if song == MUS_OBTAIN_TMHM then item = find(texts, "Obtained the ([TH]M%d+)") end
   F.check(tag .. ": an obtained line", item ~= nil, table.concat(texts, " | "))
+  if want then
+    F.check(string.format("%s: the obtained line reads \"%s\"", tag, want), has(texts, want), table.concat(texts, " | "))
+  end
   if item then putAway(tag, texts, item, pocket) end
   fanfare(tag, songs, song)
   singleSpaced(tag, header)
   return item
+end
+
+-- The Route 104 TM gift with every TM pocket slot holding another TM: the giver says the BAG is
+-- full, no obtained line prints and TM09 never arrives. The pocket is emptied after.
+local function tmPocketFull(tag)
+  for slot = 0, F.pocketCap(POCKET_TM_HM) - 1 do
+    setSlot(POCKET_TM_HM, slot, ITEM_TM01 + slot == ITEM_TM09 and ITEM_TM65 or ITEM_TM01 + slot, 1)
+  end
+  F.check(tag .. ": reach the map", warpXY(0, 19, 5, 28), where())
+  F.check(tag .. ": beside the giver", approach(32), where())
+  local texts = scene(tag, pressA)
+  F.check(tag .. ": the giver says the BAG is full", find(texts, "(BAG is full)") ~= nil, table.concat(texts, " | "))
+  F.check(tag .. ": no obtained line", find(texts, "(Obtained)") == nil, table.concat(texts, " | "))
+  F.check(tag .. ": TM09 did not arrive", qty(POCKET_TM_HM, ITEM_TM09) == 0, "tm09=" .. qty(POCKET_TM_HM, ITEM_TM09))
+  for slot = 0, F.pocketCap(POCKET_TM_HM) - 1 do setSlot(POCKET_TM_HM, slot, 0, 0) end
+end
+
+-- Kanto's gym-style gift (`giveitem_msg`, the Route 12 gate girl's TM27) prints its own line.
+local function tmGiftMsg(tag)
+  F.check(tag .. ": reach the map", warpXY(57, 1, 7, 7), where())
+  F.check(tag .. ": beside the giver", approach(1), where())
+  local texts, songs, header = scene(tag, pressA)
+  local tm = find(texts, "received (TM27)")
+  F.check(tag .. ": a received line", tm ~= nil, table.concat(texts, " | "))
+  if tm then putAway(tag, texts, tm, "tms") end
+  singleSpaced(tag, header)
 end
 
 -- A Berry tree: Yes to "pick the <berries>?", then "picked the <n> <berries>." and the put-away
@@ -343,6 +393,10 @@ local REGIONS = {
     found("k_tm_ball", { 37, 43, 11, 5, "Up" }, "tms", MUS_OBTAIN_TMHM)           -- Route 24 TM45
     found("k_hidden", { 35, 0, 3, 23, "Up" }, "items", MUS_OBTAIN_ITEM)           -- Viridian Forest Potion
     gift("k_gift", { 37, 19 }, { 6, 30 }, 1, "items", MUS_OBTAIN_ITEM)            -- Route 1 Mart clerk
+    additem(ITEM_COIN_CASE, 1); addcoins(4000)                                   -- setup: the prize's price
+    gift("k_prize_tm", { 44, 15 }, { 6, 4, "Up" }, 4, "tms", MUS_OBTAIN_TMHM,     -- Celadon prize room TM13
+         "Obtained the TM13 Ice Beam!")
+    tmGiftMsg("k_tm_msg")                                                        -- Route 12 gate TM27
     berry("k_berry", { 37, 21, 66, 11, "Up" })                                    -- Route 3 Persim tree
   end,
   johto = function()
@@ -350,7 +404,7 @@ local REGIONS = {
     found("j_tm_ball", { 87, 0, 42, 50, "Right" }, "tms", MUS_OBTAIN_TMHM)        -- Olivine TM Shock Wave
     found("j_hidden", { 82, 4, 21, 25, "Up" }, "items", MUS_OBTAIN_ITEM)          -- Union Cave B2F Green Shard
     gift("j_gift", { 75, 1 }, { 18, 21 }, 2, "items", MUS_OBTAIN_ITEM)            -- Cherrygrove Mystic Water
-    gift("j_tm_gift", { 75, 5 }, { 22, 15 }, 2, "tms", MUS_OBTAIN_TMHM)           -- Route 32 TM Roar
+    gift("j_tm_gift", { 75, 5 }, { 22, 15 }, 2, "tms", MUS_OBTAIN_TMHM, "Obtained the TM05 Roar!") -- Route 32
     berry("j_berry", { 75, 2, 15, 12, "Up" })                                     -- Route 29 Cheri tree
   end,
   hoenn = function()
@@ -359,7 +413,9 @@ local REGIONS = {
     found("h_hidden", { 0, 19, 3, 10, "Up" }, "balls", MUS_OBTAIN_ITEM)           -- Route 104 Poke Ball
     found("h_hidden_tm", { 0, 28, 22, 6, "Up" }, "tms", MUS_OBTAIN_TMHM)          -- Route 113 TM Double Team
     gift("h_gift", { 0, 19 }, { 36, 8, "Right" }, 16, "berries", MUS_OBTAIN_ITEM)         -- Route 104 Chesto Berry
-    gift("h_tm_gift", { 0, 19 }, { 5, 28 }, 32, "tms", MUS_OBTAIN_TMHM)           -- Route 104 TM Bullet Seed
+    tmPocketFull("h_tm_full")                                                    -- Route 104, TM pocket full
+    gift("h_tm_gift", { 0, 19 }, { 5, 28 }, 32, "tms", MUS_OBTAIN_TMHM, "Obtained the TM09 Bullet Seed!")
+    gift("h_hm_gift", { 11, 11 }, { 7, 7 }, 1, "tms", MUS_OBTAIN_TMHM, "Obtained the HM01 Cut!") -- Rustboro
     berry("h_berry", { 0, 17, 24, 3, "Up" })                                      -- Route 102 Oran tree
   end,
 }

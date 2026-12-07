@@ -502,9 +502,6 @@ void ScrCmd_remove5mons_Compat(struct ScriptContext *ctx)
     {
         CompactPartySlots();
         CalculatePlayerPartyCount();
-        // Same hazard DepositPartyToPC (region_switch.c) documents: a follower chosen from
-        // slots 2-6 would keep pointing into a now-emptied/reshuffled slot for the contest.
-        gSaveBlock2Ptr->followerSlot = 0;
     }
 
     gSpecialVar_Result = MON_GIVEN_TO_PARTY;

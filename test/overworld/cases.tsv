@@ -741,3 +741,4 @@ ForgetMoveWording	lua/ForgetMoveWording.lua	fresh	0	required
 EggSummaryInfoRows	lua/EggSummaryInfoRows.lua	fresh	0	required
 SymbolNicknameFit	lua/SymbolNicknameFit.lua	fresh	0	required
 SummaryTitleLevelStatus	lua/SummaryTitleLevelStatus.lua	fresh	0	required
+BattlePartyEggMoves	lua/BattlePartyEggMoves.lua	fresh	0	required

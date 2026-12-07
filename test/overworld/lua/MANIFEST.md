@@ -468,6 +468,7 @@ is clean; keep it that way.
 | [`EggSummaryInfoRows.lua`](#eggsummaryinforowslua) | fresh new game | An Egg's and a bad Egg's summary from the field party menu and an Egg's from the party menu inside a wild battle: "?????" beside Trainer and Nature, pixel for pixel the Name row's. |
 | [`SymbolNicknameFit.lua`](#symbolnicknamefitlua) | fresh new game | Twelve-character nicknames of symbols ("?") and of symbols mixed with "1" on the summary title (with and without a badge) and the PC info panel: the name fits before "Lv." or the badge, is drawn in full, and the PC's gender mark follows its last letter. |
 | [`SummaryTitleLevelStatus.lua`](#summarytitlelevelstatuslua) | fresh new game | The summary title with every status badge (PSN, PAR, SLP, FRZ, BRN, FRB, Pokerus, fainted), both gender marks, an Egg, the longest nickname and Lv.100, in the field and in battle: the badge and the level show together, the level unchanged by the badge, the nickname clear of both. |
+| [`BattlePartyEggMoves.lua`](#battlepartyeggmoveslua) | fresh new game | The battle party menu on an Egg in a wild single, a wild double and a trainer single: its four move slots empty and no type icon (Lapras and Kangaskhan as controls), A, A opening its summary, and nobody switched in. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -12862,3 +12863,17 @@ twelve-letter one spans 40 px or more and the reference keeps the summary's font
 shows female or male (none for the Egg); the Egg's title starts where the nicknames start and its steps end
 before the gender mark. **118/152** on master (`9341f10df6`, the level is missing under every badge) and
 **163/163** with the layout (9,791 frames).
+
+### `BattlePartyEggMoves.lua`
+
+In battle the party menu shows the highlighted Pokemon's moves (name, type icon, PP) and its Ability on the right.
+For an Egg the Ability box stayed blank but the move slots listed the moves it will hatch with (#1228). Setup:
+Lapras (Surf, Ice Beam), a Togepi Egg from `giveegg` and Kangaskhan with four moves. By real input in a wild
+single, a wild double and a trainer single (`trainerbattle_no_intro_no_reveal`, Sawyer): POKEMON, the cursor on
+Lapras, Kangaskhan and the Egg. Each move slot is read from its BG1 window buffer: on the Egg all four must hold
+exactly the pixels of Lapras's unused third slot, and no type icon sprite may show in the move column; Lapras
+(two moves, two icons) and Kangaskhan (four) are the controls. A, A on the Egg must open its summary (the menu
+leads with Summary), B returns to the action menu with Lapras still out. The wild battles are left by RUN, the
+trainer battle by RUN's give-up Yes/No; control returns each time with the party's three members in place.
+**50/56** on master (`9341f10df6`, slots 1 and 2 hold Growl and Pound with two icons, in all three battles) and
+**56/56** with the fix.

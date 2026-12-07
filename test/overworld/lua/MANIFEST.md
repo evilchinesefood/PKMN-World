@@ -323,6 +323,10 @@ is clean; keep it that way.
 | [`BugContestDexNavBattle.lua`](#bugcontestdexnavbattlelua) | fresh new game | A DexNav battle inside the Bug-Catching Contest ends by the contest's rules: catching with the last ball and a catch that fills the party end the contest, a loss forfeits it, and each time the team is back at the gate. |
 | [`SafariDexNavBattle.lua`](#safaridexnavbattlelua) | fresh new game | A DexNav battle inside the Kanto, Johto and Hoenn Safari Zones is a Safari battle: RUN, Safari Ball catches into the party and the PC, a flight, the clock's last step onto the shaking grass, the last ball and full boxes, each time with the game, the party and the Bag's Poke Balls as they should be. |
 | [`SafariContestSweetScent.lua`](#safaricontestsweetscentlua) | fresh new game | SWEET SCENT from the field party menu inside the Kanto, Johto and Hoenn Safari Zones starts a Safari battle that RUN leaves with every ball and step, and inside the Bug-Catching Contest starts a contest battle whose last-ball catch ends the contest in judging and returns the team at the gate. |
+| [`SafariOweBattle.lua`](#safariowebattlelua) | fresh new game | A visible wild Pokemon walked into inside the Kanto, Johto and Hoenn Safari Zones starts a Safari battle (RUN keeps every ball and step, Safari Balls not the Bag's, the last ball's out-of-balls prompt, A with one step left), Hoenn's loaded Pokeblock feeder steers its nature, and inside the Bug-Catching Contest it starts a contest battle whose last-ball catch ends the contest; none is left standing at the entrance or the gate. |
+| [`SafariRockSmashRod.lua`](#safarirocksmashrodlua) | fresh new game | ROCK SMASH on the rocks of the Hoenn Safari Zone North and Northeast and the Super Rod in each zone's water spend no step or ball, and their battles are Safari battles that end the game properly on the last ball (the out-of-balls prompt, NO) and on the last step (RUN, then "Time's up!"). |
+| [`SafariDexNavChain.lua`](#safaridexnavchainlua) | fresh new game | Inside the Kanto, Johto and Hoenn Safari Zones the DexNav chain starts at 0, a DexNav Safari battle's catch adds one and a flight or RUN sets it to 0, the next search starts at once after each battle, and the search window shows the chain and the caught mark with the search level at 0. |
+| [`DexNavCyclingDive.lua`](#dexnavcyclingdivelua) | fresh new game | DexNav on Route 17 (the Cycling Road) on the Acro Bike held by B and on foot after a Sky Charm landing, and under the sea on Routes 124 and 126: each DexNav battle is an ordinary wild battle, a win makes the chain 1 and a RUN makes it 0, the player is back where each battle started as they were, R searches again at once and its window shows the chain, and the bike slides once let go. |
 | [`BugContestBoxesFullText.lua`](#bugcontestboxesfulltextlua) | fresh new game | The National Park attendant's refusal with every PC box full, with one Pokemon and with six: it must say the PC boxes are full and must not ask for room in the party. |
 | [`BugContestKeepsChosenFollower.lua`](#bugcontestkeepschosenfollowerlua) | fresh new game | A Pokemon chosen with Follow walks behind the player again once the Bug-Catching Contest gives the team back, after every ending (retire at either attendant, the clock, the last ball, a whiteout) and after a save and Continue. |
 | [`FollowerShedinjaTwin.lua`](#followershedinjatwinlua) | fresh new game | A Pokemon chosen with Follow that evolves into Ninjask keeps the follow after a Switch with its Shedinja, a PC deposit of the lead, and a save and Continue. |
@@ -11923,6 +11927,92 @@ Park Ball left (set in RAM) catches a foe left at 1 HP and asleep, "The contest 
 catch is chosen at judging and the team of two is back at the gate with contest mode off. Measured
 **26/26** on master and with the Safari DexNav fix; **21/26** on a mutant whose
 `BattleSetup_StartWildBattle` drops the Safari and contest branches; about 32,000 frames.
+
+### `SafariOweBattle.lua`
+
+Stress pass 20, lane `safaridexnav2`. Visible wild Pokemon start their battle from
+`InteractWithOverworldWildEncounter`, whose `tryoverworldwildencounter` reaches
+`BattleSetup_StartWildBattle` and so `DoSafariBattle` and `DoBugContestBattle`. Each zone is entered
+through its counter and the contest through the National Park gate; the player walks at the nearest
+visible wild Pokemon by real input (a grass battle on the way is run from and not counted), with a
+Rattata leading so no Synchronize lead picks natures. **Oracle**, per zone: the battle is a Safari
+battle; RUN keeps all 30 balls and spends no step, the Pokemon that met the player is gone and the
+field walks, with a seeded mash of every button through the encounter script; Safari Balls catch one
+and the Bag's Poke Balls and the party stay; with one ball left (set in RAM) the throw brings the
+out-of-balls prompt and NO ends the game at the entrance; with one step left (set in RAM) A on a
+visible wild Pokemon next to the player starts the battle without a step, the battle leaves that step
+and the next step brings "Time's up!". RETIRE and every ending leave no visible wild Pokemon at the
+entrance. In the Hoenn Safari Zone South a spicy-only block goes into the (24,30) feeder from the case
+and ten visible wild Pokemon are met within five tiles of it: more than half must take a nature that
+likes the block (pokeemerald `PickWildMonNature`: four in five; by chance one in six). In the contest a
+Park Ball catches a visible wild Pokemon (left at 1 HP and asleep in RAM), the catch joins the party,
+the last Park Ball's catch brings "The contest is over!", judging runs and the team is back at the gate
+with no visible wild Pokemon there. `PW_SOB_ONLY=<zone_scenario>` and `PW_SOB_SEED` narrow and reseed
+it. Measured on master `a74d36491d`: **107/108**, the feeder case failing (1 of 10 liked, grass
+battles on the same walk 2 of 2). With the #1170 fix (`StartWildBattleWithOWE` picks the nature with
+`PickWildMonNature`): **106/106**, 8 of 10 liked; about 93,000 frames.
+
+### `SafariRockSmashRod.lua`
+
+Stress pass 20, lane `safaridexnav2`. ROCK SMASH's battle starts from `EventScript_RockSmash`
+(`special RockSmashWildEncounter`, then `waitstate`) and the rod's from `Task_Fishing`; both reach
+`BattleSetup_StartWildBattle` and so `DoSafariBattle`. Each zone is entered through its counter; a
+Rattata with ROCK SMASH leads. **Oracle**: the Super Rod, registered on SELECT and cast from the shore
+of each of the three zones until a bite, spends no step or ball; A and YES on each breakable rock of
+the Hoenn Safari Zone North (six) and Northeast (five) removes it and spends no step or ball, round
+after round until one hides a Pokemon. This ROM keeps a smashed rock gone for good
+(`RecordClearedObstacleFromScript`), so each round clears the cleared-obstacle bits before its warps
+respawn the rocks. With one ball left (set in RAM) the battle is a Safari battle, the throw brings
+the out-of-balls prompt and NO ends the game at the entrance; with one step left the battle is a
+Safari battle, RUN leaves the game going on that step and the next step brings "Time's up!". After
+each ending the party and the Bag's Poke Balls are intact and the field walks. `PW_SRR_ONLY=<text>`
+narrows it. Measured on the branch: **92/92**, about 88,000 frames; on master `a74d36491d` the rod
+and smash cases pass the same way (the #1170 fix touches neither). A mutant with the Safari branch
+dropped from `BattleSetup_StartWildBattle` scores **57/72**: every rod and smash battle is an ordinary
+wild battle and the last ball is never thrown.
+
+### `SafariDexNavChain.lua`
+
+Stress pass 20, lane `safaridexnav2`, on top of the #1165 fix (a DexNav battle in a Safari Zone is a
+Safari battle). `FreeResetData_ReturnToOvOrDoEvolutions` adds one to `dexNavChain` when a DexNav
+battle is won or caught and sets it to 0 otherwise; a Safari battle cannot be won. Each zone is
+entered through its counter; R searches for the bound species and the player walks onto the shaking
+grass; Safari Balls are thrown from the action menu until two catches come in a row (the balls are
+topped up to 30 in RAM before each battle). **Oracle**, per zone: the chain is 0 on arrival; after
+every battle it is one more after a catch and 0 after a flight; every search after a battle starts
+within two R presses with no step taken; the search window's last print (`gStringVar4`, "{NO} n")
+shows the chain, its caught-mark sprite is there exactly once the species has been caught, and the
+search's level is 0 (`USE_DEXNAV_SEARCH_LEVELS` is FALSE); with the chain at 2, RUN gets away, sets it
+to 0, and the game goes on with no search left. The DexNav screen itself is not in the Safari start
+menu (`sUsmContextItems`, as the vanilla `BuildSafariZoneStartMenu`), so the search window is where the
+chain shows. `PW_SDC_ONLY=<zone>` narrows it. Measured on the branch (with the #1165 fix): **68/68**;
+about 68,000 frames. On master every DexNav battle there is an ordinary wild battle (#1165): the
+frozen master ROM (`e1e28513`) scores **11/14**, the first DexNav battle in each zone failing.
+
+### `DexNavCyclingDive.lua`
+
+Stress pass 20, lane `safaridexnav2`. `DexNavPickTile` picks a tile in a 12 by 12 window from seven
+tiles up and left of the player to four down and right, never within two tiles of a walker or seven
+of a bike; a land species needs encounter grass, a water species any surfable or underwater tile, and
+a water Pokemon moves up to twice when the player comes next to it (a move that finds no tile gets
+away, which sets the chain to 0). A search that finds nothing nearby keeps the chain. Route 17's
+grass is Cycling Road pull-down grass: the Acro Bike slides south unless B is held. Places, each
+reached the way a player reaches it: **foot**, a Sky Charm walker who takes off on Route 16, flies
+over the wall and lands on Route 17 (the road not armed); **bike**, the Route 16 gate arms the road and
+the forced Acro Bike rides onto Route 17, B held between moves; **dive124** and **dive126**, DIVE from
+the deep water. The walker goes first, since once the gate arms the road every arrival on Route 16 is
+put on the bike. Setup gives the Bicycle or the Sky Charm, binds Doduo or Clamperl, sets badges and
+Kanto's beaten trainers, and holds a Repel. **Oracle**, per place: R searches and the player walks
+onto the Pokemon; the DexNav battle is an ordinary wild battle; SURF wins it and the chain is 1; the
+player is back where the battle started (the bike still held by B) on the bike with the road armed,
+on foot, or under the sea, with no search left; R searches again until one starts (up to 40 presses)
+and the first search window ("{NO} n" in `gStringVar4`) shows the chain of 1; RUN gets away, the chain
+is 0, and the player is where that battle started. Then the walker walks on, and the bike, let go
+east of the road's pond (Cycling Road water stops a slide, as in pokefirered's `sBehaviorSurfable`),
+slides south. `PW_DCD_ONLY=<place>` runs one place. Measured on the branch: **51/51**, about 27,000
+frames; the frozen master ROM also scores 51/51 (the #1165 fix is about Safari Zones only). A mutant
+with `IncrementDexNavChain` dropped from `FreeResetData_ReturnToOvOrDoEvolutions` scores **43/51**:
+in each place the chain stays 0 after the win and the next window shows 0.
 
 ### `BugContestBoxesFullText.lua`
 

@@ -404,7 +404,7 @@ void StartWildBattleWithOWE(struct ScriptContext *ctx)
         unownLetter = speciesId - SPECIES_UNOWN_B + 2;
 
     ZeroEnemyPartyMons();
-    personality = GetMonPersonality(speciesId, gender, NATURE_RANDOM, unownLetter);
+    personality = GetMonPersonality(speciesId, gender, PickWildMonNature(speciesId), unownLetter);
     CreateMonWithIVs(&gParties[B_TRAINER_OPPONENT_A][0], speciesId, level, personality, OTID_STRUCT_PLAYER_ID, USE_RANDOM_IVS);
     GiveMonInitialMoveset(&gParties[B_TRAINER_OPPONENT_A][0]);
     SetMonData(&gParties[B_TRAINER_OPPONENT_A][0], MON_DATA_IS_SHINY, &shiny);

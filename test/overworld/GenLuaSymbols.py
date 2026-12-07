@@ -196,6 +196,9 @@ WANT = [
     "gText_CantSurfHere", "gText_AlreadySurfing", "gText_CurrentIsTooFast", "gText_EnjoyCycling",
     # StoryMapIslandTitles.lua reads the Story destination map's regional map titles.
     "sTitles",
+    # glyphtext.lua renders a window's expected text from the ROM's fonts and keypad icons.
+    "gFontNormalLatinGlyphs", "gFontNormalLatinGlyphWidths", "gFontSmallLatinGlyphs", "gFontSmallLatinGlyphWidths",
+    "sKeypadIconTiles",
     # The place-name table GetMapName/GetMapNameGeneric copy out of. The save window's location
     # line is GetMapNameGeneric(gMapHeader.regionMapSectionId) into gStringVar4, and all five of
     # its lines reuse that one buffer inside a single frame, so the drawn string is gone before a

@@ -186,11 +186,12 @@ local function openStory(page)
   if not F.selectStartIcon(USM_ICO_QUESTS) then return false end
   F.press("A", 2)
   if not settle(function() return cb2Is(S.CB2_Story) end, 300) then return false end
-  for _ = 1, (0 - F.r8(S.sStoryRegion)) % 3 do F.press("Down", 2); F.idle(40) end
+  for _ = 1, ((page.region or 0) - F.r8(S.sStoryRegion)) % 3 do F.press("Down", 2); F.idle(40) end
   F.press("A", 2); F.idle(40)
   for _ = 1, page.story == "optional" and 3 or 1 do F.press("Right", 2); F.idle(40) end
   F.press("A", 2)
-  return settle(function() return cb2Is(S.CB2_StoryDestinationMap) and rmap() ~= nil end, 300)
+  -- With no pin the map is never built, so only the hub page goes without sRegionMap.
+  return settle(function() return cb2Is(S.CB2_StoryDestinationMap) and (page.hub or rmap() ~= nil) end, 300)
 end
 local function areaPage()
   local p = F.r32(S.sPokedexAreaScreen)
@@ -726,12 +727,322 @@ local function islandPage(pg)
   F.check(pg.tag .. ": back from the Pokedex", backToField(pg.tag .. "_dex_close"))
 end
 
+-- ---- Map page titles, rows RegionMapPageTitles, StoryMapTitleCaps and StoryMapHintButtons --------
+-- The owner's choices from the map title sheet: the island pages are titled with the islands' own
+-- name on the TOWN MAP (in a box grown from 7 to 10 tiles on those pages only) and in the PokeNav
+-- header (a new ORANGE IS. plate); the Story map's titles are in capitals; its hint line draws the
+-- A and B button pictures instead of "A:" and "B:".
+local G = require("glyphtext").new(F, S)
+local TITLE_PAGES = {
+  { tag = "hoenn",    town = { 0, 9 },   type = 0, title = "HOENN", plate = "HOENN MAP", region = 2 },
+  { tag = "kanto",    town = { 37, 0 },  type = 1, title = "KANTO", plate = "KANTO MAP", region = 0 },
+  -- With all eight badges Johto's objective has no pin until the League's gate opens (league state 1).
+  { tag = "johto",    town = { 75, 0 },  type = 5, title = "JOHTO", plate = "JOHTO MAP", region = 1,
+    storyVar = { 0xA080 + 0x3B, 1 } },
+  { tag = "orange13", town = { 37, 12 }, type = 2, title = "ORANGE IS. 1-3", plate = "ORANGE IS.", wide = true,
+    region = 0, story = "optional", celio = 4, icefall = 0 },
+  { tag = "orange45", town = { 37, 15 }, type = 3, title = "ORANGE IS. 4-5", plate = "ORANGE IS.", wide = true,
+    region = 0, story = "optional", celio = 5, icefall = 0 },
+  { tag = "orange67", town = { 37, 18 }, type = 4, title = "ORANGE IS. 6-7", plate = "ORANGE IS.", wide = true,
+    region = 0, story = "optional", celio = 5, icefall = 1 },
+}
+local SPR_CCV_X, SPR_CCV_Y = 0x28, 0x29
+local WIN_TOWN_TITLE = 1                            -- src/field_region_map.c
+local WIN_STORY_TITLE, WIN_STORY_CONTROLS = 0, 2    -- src/story_destination_map.c
+local VIEW_INFO, VIEW_PINNED = 0x88C, 0x88D         -- struct StoryDestinationMap after its RegionMap
+
+local function window(id)
+  local w = S.gWindows + id * S.Window.stride
+  return { left = F.r8(w + S.Window.tilemapLeft), top = F.r8(w + S.Window.tilemapTop),
+           width = F.r8(w + S.Window.width), height = F.r8(w + S.Window.height) }
+end
+-- A sprite's drawn box on the screen, from its position, offset and OAM shape and size.
+local OBJ_DIMS = { [0] = { { 8, 8 }, { 16, 16 }, { 32, 32 }, { 64, 64 } },
+                   { { 16, 8 }, { 32, 8 }, { 32, 16 }, { 64, 32 } },
+                   { { 8, 16 }, { 8, 32 }, { 16, 32 }, { 32, 64 } } }
+local function spriteBox(spr)
+  if spr == 0 then return nil end
+  local d = OBJ_DIMS[F.r16(spr) >> 14][(F.r16(spr + 2) >> 14) + 1]
+  local x = F.rs16(spr + SPR_X) + F.rs16(spr + SPR_X2) + F.rs8(spr + SPR_CCV_X)
+  local y = F.rs16(spr + SPR_Y) + F.rs16(spr + SPR_Y2) + F.rs8(spr + SPR_CCV_Y)
+  return { x, y, x + d[1] - 1, y + d[2] - 1 }
+end
+local function overlaps(a, b) return a[1] <= b[3] and a[3] >= b[1] and a[2] <= b[4] and a[4] >= b[2] end
+local function boxText(b) return string.format("(%d,%d)-(%d,%d)", b[1], b[2], b[3], b[4]) end
+
+-- The TOWN MAP's title box: the window is 10 tiles on the island pages and 7 on the regions', its
+-- right edge where it always was; the screen shows exactly the page's title, centred in it. On an
+-- island page the frame's left column is drawn and the column left of it is the sea.
+local function townTitle(pg)
+  local w, tiles = window(WIN_TOWN_TITLE), pg.wide and 10 or 7
+  local t = pg.tag .. " town"
+  F.check(string.format("%s: the title box is %d tiles wide, ending at column 28", t, tiles),
+    w.width == tiles and w.left + w.width == 29 and w.top == 1 and w.height == 2,
+    string.format("window at column %d row %d, %dx%d tiles", w.left, w.top, w.width, w.height))
+  local img = client.screenshotImage()
+  local px = w.width * 8
+  local x = math.max(0, (px - G.width("normal", pg.title)) // 2)
+  local ok, why = G.matches(img, w.left * 8, w.top * 8, px, w.height * 8, { { font = "normal", x = x, y = 1, text = pg.title } })
+  F.check(t .. ": the title box reads " .. pg.title, ok, why)
+  local box = { (w.left - 1) * 8, 0, (w.left + w.width + 1) * 8 - 1, (w.top + w.height + 1) * 8 - 1 }
+  if pg.wide then
+    -- Along the window's rows, from the tile column left of the frame (the 6-7 page's Outcast
+    -- Island is drawn in the column before that), the first pixel that is not sea lies in the
+    -- frame's left tile.
+    readSea(img)
+    local lo, hi = 240, -1
+    for sy = 8, 23 do
+      local x = box[1] - 8
+      while x < 240 and isSea(img, x, sy) do x = x + 1 end
+      lo, hi = math.min(lo, x), math.max(hi, x)
+    end
+    F.check(string.format("%s: the box's frame is drawn in its left tile, x %d..%d", t, box[1], box[1] + 7),
+      lo >= box[1] and hi <= box[1] + 7, string.format("the sea ends at x %d..%d on the window's rows", lo, hi))
+  end
+  return box
+end
+
+-- Every place on the page, the cursor drawn on each of its cells and the player icon are clear of
+-- the title box. The cursor visits every cell with real input (sweep).
+local function townClear(pg, box)
+  local t = pg.tag .. " town"
+  local icon = spriteBox(F.r32(rmap() + RM_PLAYER_SPRITE))
+  F.check(t .. ": the player icon is clear of the title box", icon ~= nil and not overlaps(icon, box),
+    icon and ("icon " .. boxText(icon) .. ", box " .. boxText(box)) or "no icon")
+  local cells = sweep()
+  if not F.check(t .. ": the cursor reaches every cell", cells ~= nil) then return end
+  -- The cursor's drawn box relative to its position, read from its sprite once.
+  local spr = F.r32(rmap() + RM_CURSOR_SPRITE)
+  local sx0, sy0 = spritePos(spr)
+  local b0 = spriteBox(spr)
+  local n, under, nearest = 0, nil, nil
+  for y = 2, 16 do
+    for x = 1, 28 do
+      local c = cells[y * 32 + x]
+      if c.sec ~= MAPSEC_NONE then
+        n = n + 1
+        local cell = { 8 * x, 8 * y, 8 * x + 7, 8 * y + 7 }
+        local cur = { c.sx + b0[1] - sx0, c.sy + b0[2] - sy0, c.sx + b0[3] - sx0, c.sy + b0[4] - sy0 }
+        local gap = math.max(box[1] - cur[3], cur[2] - box[4])
+        if not nearest or gap < nearest.gap then nearest = { gap = gap, x = x, y = y, box = cur } end
+        if overlaps(cell, box) or overlaps(cur, box) then
+          under = under or string.format("%s at (%d,%d), cursor %s", entryName(c.sec), x, y, boxText(cur))
+        end
+      end
+    end
+  end
+  F.L(string.format("  TITLEBOX %s: box %s, %d place cells, nearest (%d,%d) cursor %s, %d px clear", t, boxText(box), n,
+    nearest and nearest.x or -1, nearest and nearest.y or -1, nearest and boxText(nearest.box) or "-", nearest and nearest.gap - 1 or -1))
+  F.check(t .. ": every place and the cursor on it are clear of the title box", n > 0 and under == nil,
+    under or string.format("%d place cells", n))
+end
+
+-- The PokeNav header's first plate: the white letter body (colour 1) of the page's name, 52 x 9
+-- pixels from the plate's text origin (graphics/pokenav/left_headers/*_map.png, x 4..55, y 7..15).
+local PLATES = {
+  ["KANTO MAP"] = {
+    "#...#..###..#...#.#####..###.....#...#..###..####...",
+    "#...#.#...#.##..#...#...#...#....##.##.#...#.#...#..",
+    "#..#..#...#.##..#...#...#...#....##.##.#...#.#...#..",
+    "#.#...#...#.#.#.#...#...#...#....#.#.#.#...#.#...#..",
+    "##....#...#.#.#.#...#...#...#....#.#.#.#...#.#...#..",
+    "#.#...#####.#..##...#...#...#....#...#.#####.####...",
+    "#..#..#...#.#..##...#...#...#....#...#.#...#.#......",
+    "#...#.#...#.#...#...#...#...#....#...#.#...#.#......",
+    "#...#.#...#.#...#...#....###.....#...#.#...#.#......",
+  },
+  ["JOHTO MAP"] = {
+    "....#..###..#...#.#####..###.....#...#..###..####...",
+    "....#.#...#.#...#...#...#...#....##.##.#...#.#...#..",
+    "....#.#...#.#...#...#...#...#....##.##.#...#.#...#..",
+    "....#.#...#.#...#...#...#...#....#.#.#.#...#.#...#..",
+    "....#.#...#.#####...#...#...#....#.#.#.#...#.#...#..",
+    "....#.#...#.#...#...#...#...#....#...#.#####.####...",
+    "#...#.#...#.#...#...#...#...#....#...#.#...#.#......",
+    "#...#.#...#.#...#...#...#...#....#...#.#...#.#......",
+    ".###...###..#...#...#....###.....#...#.#...#.#......",
+  },
+  ["HOENN MAP"] = {
+    "#...#..###..#####.#...#.#...#....#...#..###..####...",
+    "#...#.#...#.#.....##..#.##..#....##.##.#...#.#...#..",
+    "#...#.#...#.#.....##..#.##..#....##.##.#...#.#...#..",
+    "#...#.#...#.#.....#.#.#.#.#.#....#.#.#.#...#.#...#..",
+    "#####.#...#.####..#.#.#.#.#.#....#.#.#.#...#.#...#..",
+    "#...#.#...#.#.....#..##.#..##....#...#.#####.####...",
+    "#...#.#...#.#.....#..##.#..##....#...#.#...#.#......",
+    "#...#.#...#.#.....#...#.#...#....#...#.#...#.#......",
+    "#...#..###..#####.#...#.#...#....#...#.#...#.#......",
+  },
+  ["ORANGE IS."] = {
+    ".###..####...###..#...#..###..#####...#####..###....",
+    "#...#.#...#.#...#.##..#.#...#.#.........#...#...#...",
+    "#...#.#...#.#...#.##..#.#.....#.........#...#.......",
+    "#...#.#...#.#...#.#.#.#.#.....#.........#...#.......",
+    "#...#.#...#.#...#.#.#.#.#.....####......#....###....",
+    "#...#.####..#####.#..##.#..##.#.........#.......#...",
+    "#...#.#.#...#...#.#..##.#...#.#.........#.......#...",
+    "#...#.#..#..#...#.#...#.#...#.#.........#...#...#...",
+    ".###..#...#.#...#.#...#..###..#####...#####..###..#.",
+  },
+}
+-- The header slides in from the right and stops with its text origin in this box of screen pixels.
+local PLATE_SEARCH = { x0 = 100, x1 = 150, y0 = 0, y1 = 16 }
+local function plateAt(img, mask, ox, oy)
+  local white = img:getPixel(ox + mask.first[1], oy + mask.first[2]) & 0xFFFFFF
+  for r = 1, 9 do
+    local row = mask[r]
+    for c = 1, #row do
+      local isWhite = (img:getPixel(ox + c - 1, oy + r - 1) & 0xFFFFFF) == white
+      if isWhite ~= (row:sub(c, c) == "#") then return false end
+    end
+  end
+  return true
+end
+local function findPlate(img, name)
+  local mask = PLATES[name]
+  if not mask.first then
+    for r = 1, 9 do
+      local c = mask[r]:find("#", 1, true)
+      if c then mask.first = { c - 1, r - 1 }; break end
+    end
+  end
+  for oy = PLATE_SEARCH.y0, PLATE_SEARCH.y1 do
+    for ox = PLATE_SEARCH.x0, PLATE_SEARCH.x1 do
+      if plateAt(img, mask, ox, oy) then return ox, oy end
+    end
+  end
+end
+local function navPlate(pg, view)
+  local img = client.screenshotImage()
+  local ox, oy = findPlate(img, pg.plate)
+  local seen
+  for name in pairs(PLATES) do
+    if name ~= pg.plate and findPlate(img, name) then seen = name end
+  end
+  F.L(string.format("  PLATE %s %s: %s at %s, other plate %s", pg.tag, view, pg.plate, ox and (ox .. "," .. oy) or "none", seen or "none"))
+  F.check(string.format("%s nav: the %s header reads %s", pg.tag, view, pg.plate), ox ~= nil and seen == nil,
+    seen and ("it reads " .. seen) or (ox and string.format("letters at (%d,%d)", ox, oy)) or "the letters are not on the screen")
+end
+
+local function townPage(pg)
+  if F.check(pg.tag .. " town: TOWN MAP opens", openTown()) then
+    F.check(pg.tag .. " town: TOWN MAP shows the page", F.r8(rmap() + RM_MAP_TYPE) == pg.type)
+    F.shot(pg.tag .. "_town")
+    local box = townTitle(pg)
+    if pg.wide then
+      townClear(pg, box)
+    elseif pg.tag == "johto" then
+      -- The reason the box stays 7 tiles: 10 would cover Ice Path and Dragon's Den.
+      for _, c in ipairs({ { 18, 3, "Ice Path" }, { 19, 3, "Dragon's Den" } }) do
+        if F.check(string.format("johto town: the cursor reaches %s (%d,%d)", c[3], c[1], c[2]), cursorTo(c[1], c[2])) then
+          local cur = spriteBox(F.r32(rmap() + RM_CURSOR_SPRITE))
+          F.check("johto town: the cursor on " .. c[3] .. " is clear of the title box", cur ~= nil and not overlaps(cur, box),
+            cur and ("cursor " .. boxText(cur) .. ", box " .. boxText(box)) or "no cursor")
+          F.shot(string.format("johto_town_%d_%d", c[1], c[2]))
+        end
+      end
+    end
+  end
+  F.check(pg.tag .. ": back from the TOWN MAP", backToField(pg.tag .. "_town_close"))
+end
+
+local function navPage(pg)
+  if F.check(pg.tag .. " nav: PokeNav map opens zoomed out", openNav()) then
+    F.check(pg.tag .. " nav: PokeNav map shows the page", F.r8(rmap() + RM_MAP_TYPE) == pg.type)
+    F.shot(pg.tag .. "_nav")
+    navPlate(pg, "full view")
+    if F.check(pg.tag .. " nav: PokeNav map zooms in", zoomNav()) then
+      F.shot(pg.tag .. "_zoom")
+      navPlate(pg, "zoom view")
+    end
+  end
+  F.check(pg.tag .. ": back from the PokeNav", backToField(pg.tag .. "_nav_close"))
+end
+
+local function titlePage(pg)
+  local w = pg.town
+  local function d(n) return n // 100, (n // 10) % 10, n % 10 end
+  local gh, gt, go = d(w[1]); local mh, mt, mo = d(w[2])
+  if not F.check(pg.tag .. ": warped there", F.warpTo(gh, gt, go, mh, mt, mo, 0, 0, 0, w[1], w[2], pg.tag)) then return end
+  backToField(pg.tag .. "_arrive")
+  townPage(pg)
+  -- Evidence only: the Fly map draws no title box on any page.
+  if openFly() then F.shot(pg.tag .. "_fly") end
+  backToField(pg.tag .. "_fly_close")
+  navPage(pg)
+end
+
+-- The Story destination map: its title bar shows the page's title (as the TOWN MAP names the page)
+-- and the pinned section's name at x 96; with no pin it shows the details at once under WHERE / WHO.
+-- Its hint line names each button with the button's picture.
+local STORY_ROW = ROW == "StoryMapTitleCaps" or ROW == "StoryMapHintButtons"
+local STORY_HUB = { tag = "hub", title = "WHERE / WHO", region = 0, hub = true }
+local HINT_MAP, HINT_INFO, HINT_BACK = "{A} location details   {B} Story", "{A} map   {B} Story", "{B} Story"
+local function nameCodes()
+  local t, a = {}, rmap() + RM_NAME
+  for i = 0, 19 do
+    local b = F.r8(a + i)
+    if b == 0xFF then break end
+    t[#t + 1] = b
+  end
+  return t
+end
+local function storyWindow(id, tag, what, items, widest)
+  local w = window(id)
+  local ok, why = G.matches(client.screenshotImage(), w.left * 8, w.top * 8, w.width * 8, w.height * 8, items)
+  F.check(string.format("%s: the %s reads %s", tag, what, items[1].text), ok, why)
+  if widest then
+    local right = items[1].x + G.width("small", items[1].text) - 1
+    F.check(string.format("%s: the %s ends at x %d, before %d", tag, what, right, widest), right < widest)
+  end
+end
+local function storyTitle(tag, pg, pinned)
+  local items = { { font = "small", x = 4, y = 0, text = pg.title } }
+  if pinned then items[2] = { font = "small", x = 96, y = 0, codes = nameCodes() } end
+  storyWindow(WIN_STORY_TITLE, tag, "title", items, pinned and 96 or nil)
+end
+local function storyHint(tag, text, widest)
+  storyWindow(WIN_STORY_CONTROLS, tag, "hint line", { { font = "small", x = 4, y = 0, text = text } }, widest)
+end
+local function storyPage(pg)
+  local tag = pg.tag .. " story"
+  if pg.storyVar then
+    local id, value = pg.storyVar[1], pg.storyVar[2]
+    local was = F.r16(F.sb3() + S.SaveBlock3.regionVars + (id - 0xA000) * 2)
+    var(id, value)
+    storyPage({ tag = pg.tag, title = pg.title, type = pg.type, region = pg.region })
+    var(id, was)
+    return
+  end
+  if not F.check(tag .. ": Story map opens", openStory(pg)) then backToField(tag .. "_noopen"); return end
+  local view = F.r32(S.sStoryDestinationMap)
+  local pinned = F.r8(view + VIEW_PINNED) == 1
+  F.check(tag .. (pg.hub and ": no pin, the details are shown" or ": the pin is on the page"),
+    pg.hub and not pinned and F.r8(view + VIEW_INFO) == 1 or (not pg.hub and pinned and F.r8(rmap() + RM_MAP_TYPE) == pg.type),
+    string.format("pinned %s info %d", tostring(pinned), F.r8(view + VIEW_INFO)))
+  F.shot(pg.tag .. "_story")
+  if ROW == "StoryMapTitleCaps" then storyTitle(tag, pg, pinned) end
+  if ROW == "StoryMapHintButtons" then storyHint(tag, pinned and HINT_MAP or HINT_BACK, pinned and 224 - 4 or nil) end
+  if pinned then
+    F.press("A", 2)
+    settle(function() return F.r8(view + VIEW_INFO) == 1 end, 120)
+    F.check(tag .. ": A shows the details", F.r8(view + VIEW_INFO) == 1)
+    F.shot(pg.tag .. "_story_details")
+    if ROW == "StoryMapTitleCaps" then storyTitle(tag .. " details", pg, true) end
+    if ROW == "StoryMapHintButtons" then storyHint(tag .. " details", HINT_INFO) end
+  end
+  F.check(tag .. ": back to the field", backToField(pg.tag .. "_story_close"))
+end
+
 F.run(function()
   if not F.check("boots to the hub", F.boot(100)) then F.finish(); return end
   setFlag(FLAG_OPENED_START_MENU); setFlag(SYSTEM_FLAGS); setFlag(FLAG_SYS_POKEDEX_GET); setFlag(FLAG_SYS_POKENAV_GET)
-  F.w8(F.sb2() + S.SaveBlock2.introDoneBits, F.r8(F.sb2() + S.SaveBlock2.introDoneBits) | 7)
   local opt = F.sb2() + S.SaveBlock2.optionsU16
   F.w16(opt, (F.r16(opt) & ~7) | 3)
+  -- Before any intro or badge, no region has started: Story's Kanto objective has no pin (World
+  -- Transit).
+  if STORY_ROW then backToField("hub_ready"); storyPage(STORY_HUB) end
+  F.w8(F.sb2() + S.SaveBlock2.introDoneBits, F.r8(F.sb2() + S.SaveBlock2.introDoneBits) | 7)
   for i = 0, 7 do setFlag(SYSTEM_FLAGS + 0x7 + i); setFlag(FLAG_KANTO_BASE + 0x0B + i); setFlag(FLAG_JOHTO_BASE + 0x3F8 + i) end
   for i = 0x0F, 0x1E do setFlag(SYSTEM_FLAGS + i) end
   for i = 0, 0x13 do setFlag(0xD40 + i) end
@@ -758,6 +1069,22 @@ F.run(function()
   end
   backToField("register")
 
+  if STORY_ROW then
+    for _, pg in ipairs(TITLE_PAGES) do
+      storyPage(pg)
+      if F.reportCrash(pg.tag) then break end
+    end
+    F.finish()
+    return
+  end
+  if ROW == "RegionMapPageTitles" then
+    for _, pg in ipairs(TITLE_PAGES) do
+      titlePage(pg)
+      if F.reportCrash(pg.tag) then break end
+    end
+    F.finish()
+    return
+  end
   if ROW == "RegionMapIslandPlacesClear" then
     var(VAR_FOUR_ISLAND, 1) -- past the rival's first scene on Four Island
     for _, pg in ipairs(ISLANDS) do

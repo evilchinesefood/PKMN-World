@@ -212,6 +212,7 @@ is clean; keep it that way.
 | [`HofCreditsMash.lua`](#hofcreditsmashlua) | fresh new game | The Hall of Fame in all three regions mashed to the title (no credits roll by design), Continue lands on each region's respawn with control, and soft resets during the Hoenn ceremony's save. |
 | [`FrontEndSoftReset.lua`](#frontendsoftresetlua) | fresh boot | A+B+Start+Select on the copyright screen, intro, title, main menu, new-game speech, gender choice, naming screen, field and between CONTINUE and the field; every Continue lands on the saved tile. |
 | [`MapPopupStress.lua`](#mappopupstresslua) | fresh new game | Gen 8 map-name pop-ups thrashed across seams in all three regions, a door warp mid pop-up and pop-ups over rain, thunder and ash; the window registers return to the field's. |
+| [`MapPopupBattleDexNavStart.lua`](#mappopupbattledexnavstartlua) | fresh new game | The map-name pop-up in each region meets a wild battle, a DexNav search and the Start menu; it is gone under each, leaves no banner tiles and the field's window registers come back. |
 | [`FrostyGrassFieldEffect.lua`](#frostygrassfieldeffectlua) | fresh new game | The grass rustle, the overworld wild encounter grass hop and DexNav's shaking grass on Mt. Silver's frosty grass take the frosted palette by day and under the night tint; Route 101 keeps the green one. Cut on that grass throws frosted clippings and leaves snow, and Cut on Route 101 and Route 30 changes nothing outside its reach. |
 | [`CutGrassKantoJohto.lua`](#cutgrasskantojohtolua) | fresh new game | CUT from the party screen clears tall grass, long grass and wheat in Kanto (Viridian Forest, Route 13) and Johto (Routes 29, 33 and 39, National Park) to stubble on the ground under it, changes nothing outside its reach, and the grass grows back when the map reloads; Route 101 is the control. |
 | [`CutGrassStubble.lua`](#cutgrassstubblelua) | fresh new game | CUT leaves stubble (the ground with short stalks of its own grass) in Hoenn, Kanto and Johto, including Fortree's long grass roots, the wheat and Mt. Silver's frosty grass; no step on stubble starts a wild battle while steps on the grass beside it do; the stubble survives a battle and a save and Continue on the same map (also with the cut on the saved view's last row, where Continue must cut the roots below again), crosses a map seam while on screen, and the grass grows back after leaving and returning. |
@@ -471,6 +472,10 @@ is clean; keep it that way.
 | [`RegionMapPageTitles.lua`](#regionmappagetitleslua) | fresh new game | The TOWN MAP and the PokeNav name the island map pages ORANGE IS. (#1223): the TOWN MAP title box grows to 10 tiles on the island pages only and covers no place, cursor or player icon; the PokeNav header shows the ORANGE IS. plate. |
 | [`StoryMapTitleCaps.lua`](#storymaptitlecapslua) | fresh new game | The Story destination map titles its pages in capitals (#1223): HOENN, KANTO, JOHTO, ORANGE IS. 1-3, 4-5, 6-7 and WHERE / WHO, each ending before the place name. |
 | [`StoryMapHintButtons.lua`](#storymaphintbuttonslua) | fresh new game | The Story destination map's hint lines draw the A and B button pictures in place of "A:" and "B:" (#1223), on the map and on both details views. |
+| [`NamesInTextFit.lua`](#namesintextfitlua) | fresh new game | Field lines that print the player's name, the rival's name or a nickname, with the name at its widest ("MMMMMMM", a twelve-M nickname), fit the SwSh message box in Kanto, Johto and Hoenn: no line inks past 208 px and no line waiting on the arrow from the bottom row past 200 px, measured from the text printer at every glyph. |
+| [`CenterChanseyAcrossCounter.lua`](#centerchanseyacrosscounterlua) | fresh new game | The Chansey beside the nurse answers A across the counter (cry and "CHANSEY: Chaan! Sii!") in all 16 Hoenn Pokemon Centers, with Viridian, Cherrygrove and the Hub as controls. |
+| [`TextBoxKindsRegions.lua`](#textboxkindsregionslua) | fresh new game | The same field box kinds in Viridian, Cherrygrove and Oldale: the nurse's Yes/No, the Chansey's cry line, the PC list, an NPC line, the Mart greeting and list, a town sign (stepped into, read with A, walked away from), a ball on the ground, three National Park signs, and in Kanto a route sign, the Pokemon Center sign, the widest and the longest sign and the two scripted sign lines; every page in the 26x4 message box, every sign in the rounded box an NPC line uses (#1203), each choice box on its first entry, at its region's rectangle and clear of the message box. |
+| [`ObtainItemLinesRegions.lua`](#obtainitemlinesregionslua) | fresh new game | Getting an item in each region: a ball, a TM ball, a hidden item, an NPC gift and a Berry tree in Kanto, Johto and Hoenn, two TM gifts and the Kanto Safari counter; each plays its kind's fanfare and ends on the shared put-away line, with the item named as in the line before and the Bag's pocket name, under a single-spaced description header. A TM or HM gift, the Celadon prize TM included, reads "Obtained the TM05 Roar!"; a full TM pocket refuses the gift. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -4550,6 +4555,27 @@ WINOUT `0x0101`, WIN0H `0x00FF` and BG0HOFS 0 as the map loader set them, and ea
 must start a pop-up (watched from the warp itself, because `F.warpTo` idles past it). Measured
 **52/52** at the runner's default 07:00 in-game and at 22:00 in-game (`--rtc 1704164400`; the
 game clock runs five hours behind the RTC); no defect found.
+### `MapPopupBattleDexNavStart.lua`
+
+Stress pass 21, lane `textbox2`: what the `textbox` lane left unplayed. In each region a map-name
+pop-up is up when (1) a wild battle starts, (2) R starts a DexNav search and (3) Start opens the
+menu. For (1) and (2) the player is warped from the town straight onto the nearest grass of the
+route past the seam (Oldale to Route 103, New Bark to Route 29; Kanto uses Route 1's grass by the
+Pallet Town sign, as Route 10 has none near Lavender), so the pop-up starts on arrival with the
+player in the grass; a Lure doubles the odds and the arrival repeats until an encounter begins
+while the pop-up is up, then the battle is run from with real input (DOWN, RIGHT, A once "What will
+<mon> do?" prints). For (3) the player crosses the seam and presses Start once the banner is fully
+on screen. The menu's clock row was stripped from this game, so "the clock" is that blank corner.
+**Oracle:** the pop-up task is gone once the battle screen, the HUD or the menu is up; under the
+HUD, BG0 outside the HUD's rows equals the field's tilemap from before the pop-up (no banner tiles)
+and BG0 is not scrolled; the HUD frame is drawn; and once the field has control again the pop-up
+task is gone, WINOUT is `0x0101`, WIN0H `0x00FF` and BG0HOFS 0, and BG0 is the field's again. No
+defect found: **92/92** in about 20,400 frames (the count grows by one check per extra arrival a
+DexNav retry needs). **87/92** with the DexNav search's `HideMapNamePopUpWindow` call removed (the
+pop-up stays live under the HUD and the banner's rows 15 to 18 are left behind in Johto and Kanto).
+Removing the field's own call in `DoCB1_Overworld` changes nothing here: the battle resets the
+tasks and the Start menu hides the pop-up itself. `--case-name MapPopupBattleDexNavStart_hoenn` (or
+`_johto`, `_kanto`) runs one region.
 ### `BattleBgMoveAnims.lua`
 
 Coverage for #634's backgrounds under move animations, weather and terrain. Real battles across the
@@ -12949,3 +12975,98 @@ its buttons "A:" and "B:" while the PokeNav draws the button pictures. Same driv
 "(A) map   (B) Story" on the details A opens and "(B) Story" on the details of an objective with no pin, the
 pictures blitted from `sKeypadIconTiles` and the words from the font; the map's line, the widest, ends inside the
 window. **Discrimination:** 36/49 on the branch base: all 13 hint checks fail. 49/49 with the fix.
+
+### `NamesInTextFit.lua`
+
+Stress pass 21, lane `textbox`. Field text with a name inside it, played with every name at its widest:
+the player is "MMMMMMM" (every naming-screen glyph is 6 px), the lead Pokemon (copied to a party of three
+for the Day Care) carries a twelve-M nickname, and text speed is Mid, so the field text printer prints
+one glyph per tick and the suite reads its `currentX`/`currentY` every frame. A line ends where the pen
+returns to the left edge; it waits on the arrow when its last consumed byte is `\p` or `\l`. **Oracle:** no
+line inks past 208 px (the 26-tile SwSh box), no waiting bottom-row line past 200 px (the 8 px arrow
+corner), each named target line is seen at the width `ValidateTextWidth.py` predicts, every prompt is
+shot, and control returns. The scenes are the lines that host check measures closest to the edge with
+these names. Kanto: Daisy's grooming in Pallet Town ("looks dreamily content", 200 px) and Oak's
+advice when the registered Bicycle is used indoors. Johto: Mom's savings at 999,999 with the female
+player, the Route 34 Day Care leave and take back (182 and 197 px), and Elm's advice. Hoenn: Birch's
+Pokedex talk with the female player ({RIVAL} is BRENDAN, 208 and 200 px), Dad's advice (192 px), Brendan
+at the Lavaridge Pokemon Center (207 and 205 px) and Scott in the Lilycove motel (205 px). Flags, vars,
+warps, the party and the registered Bicycle are setup; every line prints from its own script after a
+real talk, door or menu choice. `--case-name NamesInTextFit_kanto` (or `_johto`, `_hoenn`) runs one
+region. Passes **67/67** on the frozen master ROM in about 35,400 frames. **Discrimination:** a ROM copy
+with Daisy's line, Birch's line and the shared "there's a time and place" advice widened by a few pixels
+(spaces and narrow glyphs swapped for M, same byte count) scores **60/67**, and its shots show "researc"
+and "fo" cut under the arrow.
+
+### `CenterChanseyAcrossCounter.lua`
+
+Stress pass 21, lane `textbox` (#1195). The Chansey attendant (`EventScript_PkmnCenterChansey`) stands
+behind the counter at (8,2), so the player talks to it from (8,4) across the counter cell (8,3), which
+works only when that cell's metatile carries `MB_COUNTER`. The FRLG and Johto center counters carry it on
+every cell; the Emerald counter carried it only in front of the nurse. The suite warps to (8,4) in each
+of the 16 Hoenn centers (Oldale, Dewford, Lavaridge, Fallarbor, Verdanturf, Pacifidlog, Petalburg,
+Slateport, Mauville, Rustboro, Fortree, Lilycove, Mossdeep, Sootopolis, Ever Grande and the Battle
+Frontier), then Viridian, Cherrygrove and the Hub (14,12) as controls; the turn and A are real input.
+**Oracle:** the box opens with "CHANSEY: Chaan! Sii!" in `gStringVar4`, a sound effect player starts
+(the cry), and control comes back. Each center is shot. Measured **44/76** on the master ROM (every Hoenn
+center: no box, no cry; the three controls pass).
+
+### `TextBoxKindsRegions.lua`
+
+Stress pass 21, lane `textbox`. One of each field box kind in each region, played with real input after
+a warp: the nurse's Yes/No (answered Yes), the Pokemon Center Chansey's cry line, the PC's list (left
+with B), an NPC line, the Poke Mart greeting and its Buy/Sell/Quit list (left with B), the town sign,
+a ball on the ground (the fanfare and pocket line), in Viridian City, Cherrygrove City (Route 29's ball)
+and Oldale Town (Route 102's ball), plus the National Park's square sign, notice and trainer tips sign
+in Johto. Every page and every wait is shot, and every live window's rectangle is logged. **Oracle:**
+every box opens and hands control back, every page sits in the 26x4 SwSh message box at (2,15), and each
+choice box starts on its first entry, sits at the rectangle its region uses (the PC list at (1,1) 10x6
+and the shop list at (2,1) 4x6 everywhere; the Kanto nurse's pokefirered `multichoice` Yes/No at
+(20,9) 4x4, the Johto and Hoenn nurse's `yesnobox` at (21,9) 5x4) and ends above the message box's
+frame, so it never covers the question. `--case-name TextBoxKindsRegions_kanto` (or `_johto`,
+`_hoenn`) runs one region; `--env PW_TEXT_SPEED=0..3` and `--env PW_FRAME=0..19` replay the scenes at
+another text speed or window frame (played at Instant with frame 8 and at Slow with frame 20).
+
+Lane `textbox2` (#1203, the owner chose one box for every sign) adds the frame check and more signs.
+At every stop of a sign scene with a box up, the cells drawn around the message window (rows 14 and
+19, columns 0, 1, 28 and 29 of BG0: screen map entry, tile pixels and palette, read from VRAM) must
+equal those of the region's NPC line. The town sign is read stepped into and again with A, then with
+A and walked away from (Down while it prints): a Kanto sign closes with no button, as in pokefirered
+(Johto and Hoenn signs stay open, as in their source games; logged, not asserted). The ball after the
+sign, the three National Park signs and, in Kanto, Route 1's sign, the Viridian Pokemon Center sign
+(a metatile, no sign event), Saffron's first Trainer Tips (188 px, the widest line of any Kanto
+signpost; 3 page stops), the Celadon store's floor guide (6 pages, 5 stops) and the store
+receptionist after it are checked the same way; a multi-page sign must wait at each stop with the
+bouncing arrow (the 8x16 corner of window 0 changes within 20 frames). Last, the two scripts that
+asked for the sign frame with `signmsg`: the Pallet sign lady's copy of the Trainer Tips sign and the
+Pewter aide's Running Shoes help, each started by stepping on its trigger. Passes **198/198** in
+about 34,500 frames; **188/198** on the base ROM, where every Kanto sign, the two scripted lines and
+two National Park signs open the FRLG signpost frame. Frames to each scene's first stop are the same
+on both ROMs.
+
+### `ObtainItemLinesRegions.lua`
+
+Stress pass 21, lanes `textbox` (#1204, #1206) and `textbox2` (#1205). Getting an item, played with
+real input after a warp: a ball on the ground, a TM ball and a hidden item in each region (Viridian
+City, Route 24 TM45, Viridian Forest; Route 29, Olivine TM34, Union Cave B2F; Route 102, Route 115
+TM01, Route 104 and Route 113's hidden TM32), an NPC gift (the Route 1 Mart clerk's Potion,
+Cherrygrove's Mystic Water, Route 104's Chesto Berry), the TM and HM gifts (Route 32 TM05, Route 104
+TM09, Rustboro's HM01, the Celadon prize room's TM13 bought with coins given by setup), the Route 12
+gate girl's TM27 (`giveitem_msg`), Route 104's TM09 again with every TM pocket slot filled by setup,
+a Berry tree (Route 3, Route 29, Route 102, answered Yes) and, last, the Fuchsia Safari Zone counter
+(Yes, then 30 Safari Balls). Every text in `gStringVar4` is logged with every song that starts on a
+music player. **Oracle:** each scene plays its kind's fanfare (`MUS_OBTAIN_ITEM` for items and the
+Safari Balls, `MUS_OBTAIN_TMHM` for TMs, `MUS_OBTAIN_BERRY` for a tree); ends on "<player> put away the
+<item> in the <pocket> POCKET." ("in the BAG's BERRIES POCKET" for a tree), naming the item exactly as
+the found, obtained or picked line did, plural for two or more; names the pocket the Bag shows
+(`sPocketNamesStringsTable` in `swsh_item_menu.c`, in capitals); a TM on the ground or hidden names
+its move; a TM or HM gift through `giveitem` names its move too ("Obtained the TM05 Roar!", "Obtained
+the HM01 Cut!", "Obtained the TM13 Ice Beam!", #1205); the Route 12 gift keeps its own "<player>
+received TM27 from the little girl." line; with the TM pocket full the giver says the BAG is full, no
+obtained line prints and TM09 never arrives; and the item's description header (the Bag's lines
+reflowed by `ReformatItemDescription`, read from `gStringVar1` while the put-away line is up) has no
+doubled space and no space beside a line break. `--case-name ObtainItemLinesRegions_kanto` (or
+`_johto`, `_hoenn`) runs one region (Kanto also runs the Safari counter). Passes **214/214** with
+#1205 fixed in about 36,500 frames. **210/214** without the #1205 change: the four TM and HM
+gift lines read "Obtained the TM05!" with no move (#1205). The `textbox` lane's 176-check version
+was **169/173** on the master ROM (#1204, #1206).

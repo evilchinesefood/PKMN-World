@@ -315,6 +315,7 @@ BattleBgSpecialScenes	lua/BattleBgSpecialScenes.lua	fresh	0	required
 HofCreditsMash	lua/HofCreditsMash.lua	fresh	0	required
 FrontEndSoftReset	lua/FrontEndSoftReset.lua	fresh	0	required
 MapPopupStress	lua/MapPopupStress.lua	fresh	0	required
+MapPopupBattleDexNavStart	lua/MapPopupBattleDexNavStart.lua	fresh	0	required
 BattleBgMoveAnims	lua/BattleBgMoveAnims.lua	fresh	0	required
 OverworldFogBattle	lua/OverworldFogBattle.lua	fresh	0	required
 SafariActionMenu	lua/SafariActionMenu.lua	fresh	0	required
@@ -746,3 +747,7 @@ RegionMapIslandPlacesClear	lua/RegionMapIslandPlacesClear.lua	fresh	0	required
 RegionMapPageTitles	lua/RegionMapPageTitles.lua	fresh	0	required
 StoryMapTitleCaps	lua/StoryMapTitleCaps.lua	fresh	0	required
 StoryMapHintButtons	lua/StoryMapHintButtons.lua	fresh	0	required
+NamesInTextFit	lua/NamesInTextFit.lua	fresh	0	required
+CenterChanseyAcrossCounter	lua/CenterChanseyAcrossCounter.lua	fresh	0	required
+TextBoxKindsRegions	lua/TextBoxKindsRegions.lua	fresh	0	required
+ObtainItemLinesRegions	lua/ObtainItemLinesRegions.lua	fresh	0	required

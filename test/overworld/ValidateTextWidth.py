@@ -507,8 +507,21 @@ def c_array_constants(rel, arrays):
     return {c for name in arrays for c in re.findall(r"\b[A-Z]+_\w+", re.search(rf"{name}\[\]\s*=\s*\{{([^}}]*)\}}", body).group(1))}
 
 
+def tmhm_constants(prefix):
+    """Every TM and HM as ITEM_TMnn / ITEM_HMnn, or the MOVE_ it teaches (include/constants/tms_hms.h)."""
+    body = read("include/constants/tms_hms.h")
+    tms = re.findall(r"F\((\w+)\)", body.split("#define FOREACH_HM")[0])
+    hms = re.findall(r"F\((\w+)\)", body.split("#define FOREACH_HM")[1].split("#define")[0])
+    if prefix == "MOVE_":
+        return {f"MOVE_{m}" for m in tms + hms}
+    return {f"ITEM_TM{i:02d}" for i in range(1, len(tms) + 1)} | {f"ITEM_HM{i:02d}" for i in range(1, len(hms) + 1)}
+
+
 # Buffers filled where the script cannot see: by a macro's caller or by C. Each names its source.
 HINTS = {
+    # EventScript_ObtainedTMHMMessage: the TM or HM, and the move BufferTMHMMoveName names.
+    "gText_ObtainedTheTMHM": {"STR_VAR_1": ("item", lambda: tmhm_constants("ITEM_")),
+                              "STR_VAR_2": ("move", lambda: tmhm_constants("MOVE_"))},
     "gText_GiverSeesKeyItem": {"STR_VAR_2": ("item", lambda: macro_args("givekeyitem", 0))},
     "BugContest_Text_PrizeSentToPC": {"STR_VAR_2": ("item", lambda: c_array_constants(
         "src/bug_contest.c", ("sFirstPlaceRewards", "sSecondPlaceRewards", "sThirdPlaceRewards")))},

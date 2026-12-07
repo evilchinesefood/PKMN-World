@@ -6646,6 +6646,7 @@ static void BagMenu_UseSacredAsh(u8 taskId)
     RemoveBagItem(item, 1);
     tPartyTemp = 0;
     data[7] = revivedMask;
+    BagMenu_UpdateStatusIcons();
     Task_BagMenu_SacredAshMessages(taskId);
 }
 
@@ -6660,7 +6661,6 @@ static void Task_BagMenu_SacredAshMessages(u8 taskId)
 
     if (slot >= PARTY_SIZE)
     {
-        BagMenu_UpdateStatusIcons();
         CloseItemMessage(taskId);
         return;
     }
@@ -6726,8 +6726,8 @@ static void BagMenu_UseMedicine(u8 taskId)
         RemoveBagItem(item, tItemCount);
     }
 
-    if (GetMonData(mon, MON_DATA_STATUS) != oldStatus)
-        BagMenu_UpdateStatusIcons();
+    // The icon shows FNT as well as a status, and a Revive changes only the HP.
+    BagMenu_UpdateStatusIcons();
 
     GetMonNickname(mon, gStringVar1);
     if (canHeal)

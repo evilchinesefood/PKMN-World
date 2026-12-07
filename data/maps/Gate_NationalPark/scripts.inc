@@ -25,6 +25,7 @@ Gate_NationalPark_EventScript_AttendantStart::
 	special SavePlayerParty
 	remove5mons
 	goto_if_eq VAR_RESULT, MON_CANT_GIVE, Gate_NationalPark_EventScript_AttendantFaint
+	call Gate_NationalPark_EventScript_PutAwayKeptFollower
 	playfanfare MUS_OBTAIN_ITEM
 	message Route35NationalParkGate_Text_MonLeftWithHelper
 	waitfanfare
@@ -73,6 +74,16 @@ Gate_NationalPark_EventScript_AttendantEnterTop::
 Gate_NationalPark_EventScript_AttendantEnterBot::
 	applymovement OBJ_EVENT_ID_PLAYER, Gate_NationalPark_Movement_Player_EnterParkBot
 	waitmovement 0
+	return
+
+@ The attendant keeps every Pokemon but the lead. A chosen follower he keeps is removed instead of
+@ walking on to the park door, as the Frontier lobbies remove the follower before their teams stand
+@ in; in the park the lead follows. The lead, when it follows, walks on (pokemonHnS). Not hidefollower:
+@ its Poke Ball graphic asks GetFirstLiveMon, which drops the choice before EnterBugContestMode.
+Gate_NationalPark_EventScript_PutAwayKeptFollower::
+	callnative Script_IsFollowerOutOfParty
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_NopReturn
+	callnative RemoveFollowingPokemon
 	return
 
 
@@ -148,6 +159,7 @@ Gate_NationalPark_EventScript_BAttendantStart::
 	special SavePlayerParty
 	remove5mons
 	goto_if_eq VAR_RESULT, MON_CANT_GIVE, Gate_NationalPark_EventScript_AttendantFaint
+	call Gate_NationalPark_EventScript_PutAwayKeptFollower
 	playfanfare MUS_OBTAIN_ITEM
 	message Route35NationalParkGate_Text_MonLeftWithHelper
 	waitfanfare

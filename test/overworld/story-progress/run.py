@@ -60,5 +60,11 @@ with tempfile.TemporaryDirectory(prefix="pw-story-") as scratch:
                  if not re.search(r'[.!?]$', action.split(chr(92) + 'n')[0])]
     if fragments:
         raise SystemExit('Overview action line is not a whole instruction:\n  ' + '\n  '.join(fragments))
+    # Story spells Pokémon, Pokédex and Poké Ball with the é every other screen and sign uses.
+    plain = [f'{match[1]}: {field!r}' for source in sources for match in objective.finditer(source.read_text())
+             for field in (''.join(re.findall(r'"((?:[^"\\]|\\.)*)"', match[k])) for k in range(2, 7))
+             if 'Poke' in field]
+    if plain:
+        raise SystemExit('Story text writes Poke without its é:\n  ' + '\n  '.join(plain))
     print(result.splitlines()[-1])
     print(f'All {len(authored)} authored objectives exercised against production C')

@@ -29,7 +29,11 @@ WANT = [
     "CB2_PyramidBag",
     "CB2_Credits", "CB2_InitCopyrightScreenAfterBootup",
     "CB2_Story", "sStoryRegion", "sStoryPage", "sStoryDetail", "sStoryProgress",
+    # StoryMapPins.lua: the Story destination map on screen, and its view (map, objective, pinned).
+    "CB2_StoryDestinationMap", "sStoryDestinationMap",
     "sUsmMemory",
+    # BagPanelReviveIcon.lua: the SwSh Bag's party-column status icon sprite per slot.
+    "sStatusIconSpriteIds",
     # VictoryCatchStress.lua reads the one-battle special flag (B_FLAG_VICTORY_CATCH).
     "sSpecialFlags",
     # FortreeGymRotatingGates.lua: the rotating gate puzzle keeps its rotations in VAR_TEMP_0, but

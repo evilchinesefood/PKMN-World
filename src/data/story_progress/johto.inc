@@ -5,31 +5,31 @@ STORY_OBJECTIVE(sJohtoElm,
     "A new journey",
     "You have arrived in Johto.",
     "Talk to Prof. Elm.",
-    "New Bark Town\nPokemon Lab",
+    "New Bark Town\nPokémon Lab",
     "Elm is looking for you.");
 
 STORY_OBJECTIVE(sJohtoStarter,
     "johto.starter", STORY_PIN(NEW_BARK_TOWN),
     "Elm's errand",
-    "Elm offered you a Pokemon.",
-    "Choose a partner Pokemon.",
-    "New Bark Town\nPokemon Lab",
-    "Check the three Poke Balls.");
+    "Elm offered you a Pokémon.",
+    "Choose a partner Pokémon.",
+    "New Bark Town\nPokémon Lab",
+    "Check the three Poké Balls.");
 
 STORY_OBJECTIVE(sJohtoMrPokemon,
     "johto.mr-pokemon", STORY_PIN(ROUTE_30),
     "Elm's errand",
-    "You chose a partner Pokemon.",
-    "Visit Mr. Pokemon.",
-    "Route 30\nMr. Pokemon's house",
+    "You chose a partner Pokémon.",
+    "Visit Mr. Pokémon.",
+    "Route 30\nMr. Pokémon's house",
     "Travel north from Cherrygrove.");
 
 STORY_OBJECTIVE(sJohtoReturnElm,
     "johto.return-elm", STORY_PIN(NEW_BARK_TOWN),
     "Return to Elm",
-    "You visited Mr. Pokemon.",
+    "You visited Mr. Pokémon.",
     "Return to Prof. Elm.",
-    "New Bark Town\nPokemon Lab",
+    "New Bark Town\nPokémon Lab",
     "Bring back his discovery.");
 
 STORY_OBJECTIVE(sJohtoFirstBalls,
@@ -37,8 +37,8 @@ STORY_OBJECTIVE(sJohtoFirstBalls,
     "Starting the adventure",
     "Elm has examined the Egg.",
     "Speak to Elm's aide.",
-    "New Bark Town\nPokemon Lab exit",
-    "Make room for his Poke Balls.");
+    "New Bark Town\nPokémon Lab exit",
+    "Make room for his Poké Balls.");
 
 STORY_OBJECTIVE(sJohtoSprout,
     "johto.sprout", STORY_PIN(SPROUT_TOWER),
@@ -61,7 +61,7 @@ STORY_OBJECTIVE(sJohtoEgg,
     "Elm's delivery",
     "You earned the Zephyr Badge.",
     "Meet Elm's aide.",
-    "Violet City Pokemon Center",
+    "Violet City Pokémon Center",
     "Keep a party slot for the Egg.");
 
 STORY_OBJECTIVE(sJohtoKurt,
@@ -140,17 +140,17 @@ STORY_OBJECTIVE(sJohtoBottle,
     "johto.squirtbottle", STORY_PIN(GOLDENROD_CITY),
     "The tree on Route 36",
     "You earned the Plain Badge.",
-    "Ask for the SquirtBottle.",
+    "Ask for the Squirtbottle.",
     "Goldenrod City\nFlower Shop, northeast of Gym",
     "Make room for the bottle.");
 
 STORY_OBJECTIVE(sJohtoSudo,
     "johto.sudowoodo", STORY_PIN(ROUTE_36),
     "The tree on Route 36",
-    "You received the SquirtBottle.",
+    "You received the Squirtbottle.",
     "Use the bottle on the tree.",
     "Route 36\nThe tree blocking the road",
-    "Face the Pokemon to clear it.");
+    "Face the Pokémon to clear it.");
 
 STORY_OBJECTIVE(sJohtoBurned,
     "johto.burned-tower", STORY_PIN(BURNED_TOWER),
@@ -203,7 +203,7 @@ STORY_OBJECTIVE(sJohtoLighthouse,
 STORY_OBJECTIVE(sJohtoMedicine,
     "johto.medicine", STORY_PIN(CIANWOOD_CITY),
     "Medicine for the lighthouse",
-    "Jasmine needs medicine for\nthe Lighthouse Pokemon.",
+    "Jasmine needs medicine for\nthe Lighthouse Pokémon.",
     "Get medicine from the shop.",
     "Cianwood City\nPharmacy",
     "Use Surf; make room and retry.");
@@ -211,7 +211,7 @@ STORY_OBJECTIVE(sJohtoMedicine,
 STORY_OBJECTIVE(sJohtoDeliver,
     "johto.deliver-medicine", STORY_PIN(OLIVINE_LIGHTHOUSE),
     "Medicine for the lighthouse",
-    "You have the requested\nSecret Potion.",
+    "You have the requested\nSecretPotion.",
     "Bring the medicine to Jasmine.",
     "Olivine City\nLighthouse, top floor",
     "Give it to her to help Amphy.");
@@ -260,7 +260,7 @@ STORY_OBJECTIVE(sJohtoGenerator,
     "johto.generator", STORY_PIN(MAHOGANY_TOWN),
     "Stop the radio signal",
     "You reached the generator\nwith Lance.",
-    "Deal with the three Pokemon.\nThey are on your side of\nthe room.",
+    "Deal with the three Pokémon.\nThey are on your side of\nthe room.",
     "Rocket Hideout, B2F\nGenerator room",
     "Do not flee the encounters.");
 
@@ -357,7 +357,7 @@ STORY_OBJECTIVE(sJohtoElmGift,
     "Elm's invitation",
     "Elm asked you to visit.",
     "Speak to Prof. Elm.",
-    "New Bark Town\nPokemon Lab",
+    "New Bark Town\nPokémon Lab",
     "Make room for his gift.");
 
 STORY_OBJECTIVE(sJohtoKimono,
@@ -386,7 +386,7 @@ STORY_OBJECTIVE(sJohtoTin,
 
 STORY_OBJECTIVE(sJohtoLeague,
     "johto.league", STORY_PIN(ROUTE_27),
-    "The Pokemon League",
+    "The Pokémon League",
     "You earned all eight badges.",
     "Cross Tohjo Falls.\nTake Victory Road to the\nLeague.",
     "East of New Bark Town\nRoutes 27 and 26",
@@ -394,10 +394,10 @@ STORY_OBJECTIVE(sJohtoLeague,
 
 STORY_OBJECTIVE(sJohtoLeagueNext,
     "johto.league-next", STORY_PIN(JOHTO_INDIGO_PLATEAU),
-    "The Pokemon League",
+    "The Pokémon League",
     "Your League challenge is\nunder way.",
     "Continue to the next room.",
-    "Johto Pokemon League\nBeyond your last opponent",
+    "Johto Pokémon League\nBeyond your last opponent",
     "Heal before the next battle.");
 
 STORY_OBJECTIVE(sJohtoHall,
@@ -405,7 +405,7 @@ STORY_OBJECTIVE(sJohtoHall,
     "League victory",
     "You defeated the Champion.",
     "Follow Lance onward.",
-    "Johto Pokemon League\nHall of Fame",
+    "Johto Pokémon League\nHall of Fame",
     "Complete your registration.");
 
 STORY_OBJECTIVE(sJohtoTicket,
@@ -413,7 +413,7 @@ STORY_OBJECTIVE(sJohtoTicket,
     "After becoming Champion",
     "You are Johto's Champion.",
     "Visit Prof. Elm for a ticket.",
-    "New Bark Town\nPokemon Lab",
+    "New Bark Town\nPokémon Lab",
     "Step into town for his call;\nmake room for his gift.");
 
 STORY_OBJECTIVE(sJohtoPostgame,
@@ -446,20 +446,20 @@ STORY_OBJECTIVE(sJohtoCelebiRetry,
     "You investigated the shrine.",
     "Look for Celebi again.",
     "Ilex Forest\nNear the shrine",
-    "It can return after you become\nJohto's Champion.");
+    "It returns now that you are\nJohto's Champion.");
 
 STORY_OBJECTIVE(sJohtoLeagueCheck, "johto.league-check", STORY_NO_PIN(MULTIPLE),
     "Preparing for the League",
     "You earned all eight badges.",
     "Check in with Elm.\nVisit Ecruteak's Dance\nTheater.",
-    "New Bark Town Pokemon Lab\nEcruteak City Dance Theater",
+    "New Bark Town Pokémon Lab\nEcruteak City Dance Theater",
     "The League gate needs the\ntheater's story completed.");
 
 STORY_OBJECTIVE(sJohtoLeagueEntry, "johto.league-entry", STORY_PIN(JOHTO_INDIGO_PLATEAU),
-    "The Pokemon League",
+    "The Pokémon League",
     "You reached Indigo Plateau.",
     "Challenge the Elite Four.\nPrepare your team first.",
-    "Johto Indigo Plateau\nPokemon League entrance",
+    "Johto Indigo Plateau\nPokémon League entrance",
     "Heal your team before entry.");
 
 STORY_OBJECTIVE(sJohtoCelebiLater, "johto.celebi-later", STORY_NO_PIN(WAITING),
@@ -473,7 +473,7 @@ STORY_OBJECTIVE(sJohtoVioletGift, "johto.violet-gift", STORY_PIN(VIOLET_CITY),
     "Elm's delivery",
     "You received the Togepi Egg.",
     "Speak to Elm's aide again.",
-    "Violet City Pokemon Center",
+    "Violet City Pokémon Center",
     "Make room for his Exp. Share.");
 
 STORY_OBJECTIVE(sJohtoHideoutPasswords, "johto.hideout-passwords", STORY_PIN(MAHOGANY_TOWN),

@@ -18,7 +18,7 @@ STORY_OBJECTIVE(sHoennRescueBirch, "hoenn.rescue_birch", STORY_PIN(ROUTE_101),
     "You met your new rival.",
     "Help Birch on Route 101.",
     "Route 101\nBag beside Professor Birch",
-    "Choose a Pokemon to help.");
+    "Choose a Pokémon to help.");
 
 STORY_OBJECTIVE(sHoennStarterLab, "hoenn.starter_lab", STORY_PIN(LITTLEROOT_TOWN),
     "Your first partner",
@@ -43,7 +43,7 @@ STORY_OBJECTIVE(sHoennPokedex, "hoenn.pokedex", STORY_PIN(LITTLEROOT_TOWN),
 
 STORY_OBJECTIVE(sHoennPetalburg, "hoenn.petalburg", STORY_PIN(PETALBURG_CITY),
     "Visit your father",
-    "Birch gave you the Pokedex.",
+    "Birch gave you the Pokédex.",
     "Meet Norman in his Gym.",
     "Petalburg City Gym",
     "Your father wants to see you.");
@@ -107,7 +107,7 @@ STORY_OBJECTIVE(sHoennDevonDock, "hoenn.devon_dock", STORY_PIN(SLATEPORT_CITY),
 STORY_OBJECTIVE(sHoennDevonStern, "hoenn.devon_stern", STORY_PIN(SLATEPORT_CITY),
     "Goods for Captain Stern",
     "Dock directed you to Stern.",
-    "Give Stern the Devon goods.",
+    "Give Stern the Devon Parts.",
     "Slateport City\nOceanic Museum, 2F",
     "Stern's delivery is pending.");
 
@@ -326,12 +326,12 @@ STORY_OBJECTIVE(sHoennVictoryRoad, "hoenn.victory_road", STORY_PIN(EVER_GRANDE_C
     "You earned eight Hoenn badges.",
     "Cross Victory Road.",
     "Ever Grande City\nVictory Road",
-    "Reach the Pokemon League.");
+    "Reach the Pokémon League.");
 
 STORY_OBJECTIVE(sHoennLeague, "hoenn.league", STORY_PIN(EVER_GRANDE_CITY),
-    "The Pokemon League",
+    "The Pokémon League",
     "You crossed Victory Road.",
-    "Challenge the Pokemon League.",
+    "Challenge the Pokémon League.",
     "Ever Grande City\nElite Four and Champion",
     "Become Hoenn Champion.");
 
@@ -353,7 +353,7 @@ STORY_OBJECTIVE(sHoennNewMauvilleReward, "hoenn.new_mauville_reward", STORY_PIN(
     "Report to Wattson",
     "The generator is off.",
     "Return to Wattson in town.",
-    "Mauville City\nWattson outside the Gym",
+    "Mauville City\nWattson near the Bike Shop",
     "Collect your promised reward.");
 
 static const struct StoryObjective *ResolveHoenn(void)

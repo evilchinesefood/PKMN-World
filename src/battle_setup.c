@@ -683,10 +683,15 @@ void BattleSetup_StartScriptedWildBattle(void)
 {
     if (RefuseScriptedWildBattleIfPartyless())
         return;
+    // DexNav's battle reaches a Safari Zone and the contest through dowildbattle. It plays by the
+    // mode's rules, as BattleSetup_StartWildBattle's grass battles do: a Safari battle, and a
+    // contest battle that ends the contest on a loss, the last ball or a full party.
+    if (GetSafariZoneFlag())
+    {
+        DoSafariBattle();
+        return;
+    }
     LockPlayerFieldControls();
-    // DexNav's battle reaches the contest through dowildbattle: it ends by the contest's rules, as
-    // BattleSetup_StartWildBattle's grass battles do (a loss forfeits, the last ball or a full
-    // party ends the contest).
     gMain.savedCallback = GetBugContestFlag() ? CB2_EndBugContestBattle : CB2_EndScriptedWildBattle;
     gBattleTypeFlags = 0;
     CreateBattleStartTask(GetWildBattleTransition(), 0);

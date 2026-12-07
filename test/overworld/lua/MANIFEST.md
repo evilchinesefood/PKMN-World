@@ -433,6 +433,8 @@ is clean; keep it that way.
 | [`AlphPuzzleResetContinue.lua`](#alphpuzzleresetcontinuelua) | fresh new game | Ruins of Alph puzzles left half done, soft reset with a tile in hand, reset during the floor drop, mashed through the drop, and saved and continued before the puzzle, on B1F after the drop and below the opened hole. |
 | [`AlphOverworldUnownLetter.lua`](#alphoverworldunownletterlua) | fresh new game | A wandering Unown on Ruins of Alph B1F keeps its letter in battle and in the Pokedex. |
 | [`AlphLabTextsSigns.lua`](#alphlabtextssignslua) | fresh new game | The Ruins of Alph lab lines at each regenerator stage and the ruins' signs read their own text with no repeated word. |
+| [`AlphChamberWallsRewardRooms.lua`](#alphchamberwallsrewardroomslua) | fresh new game | The Ho-Oh, Omanyte and Aerodactyl chamber sensors with the wrong and the right lead, their item rooms with a full Items pocket, the Words room and its hole, and the open door after Continue. |
+| [`AlphChamberExits.lua`](#alphchamberexitslua) | fresh new game | Leaving the Ruins of Alph chambers and B1F by Escape Rope and Dig, the Sky Charm refused indoors, and the HUB PASS from a chamber. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -12132,3 +12134,29 @@ Unown text on B1F's wall. Each line must say what its script says and must not r
 a line break. Text speed is set to instant so each screenshot holds a whole page. Scientist2 said
 "drawn on / on the walls" (as pokemonHnS does; Crystal reads "drawn on the walls"); the line now
 reads as Crystal's (#1168). **Discrimination:** master 32/34, fixed 34/34.
+
+### `AlphChamberWallsRewardRooms.lua`
+
+The Ruins of Alph chamber walls and the item rooms behind them (`AlphSlidingPuzzles` covers Kabuto).
+The party (Lapras, then Ho-Oh, Omanyte and Aerodactyl from the debug menu) and the lead swap are
+setup; the sensor reads, door walks, pickups, save and Continue are real input. For Ho-Oh, Omanyte
+and Aerodactyl the sensor must refuse a Lapras lead and keep the door shut, react to its own lead,
+set its flag and open the door, then say "The way is open." on the next read; the door must lead
+into the item room. Ho-Oh's room is played with the Items pocket full: the Max Revive ball must
+refuse ("Obtained" then "the BAG is full", as pokeemerald's script prints it) and keep its flag
+clear, then go into the bag once a slot is free; the Charcoal ball must refuse while the pocket is
+full again. The Words room door must lead in, and its hole must drop the player to B1F (the room's
+arrival tile is one-way, as in pokemonHnS). Saved before the Omanyte door, Continue must keep the
+door open and leading in. Measured **39/39**; no defect found. With the Omanyte door call removed
+from the chamber's `ON_LOAD` it scores **37/39** (the door after Continue).
+
+### `AlphChamberExits.lua`
+
+Leaving the Ruins of Alph chambers and B1F, each entered on foot through its own outside door. The
+Escape Rope from the Bag in the Kabuto chamber, Dig from the party menu in the Aerodactyl chamber
+and the Escape Rope again on B1F must each land on the cell below the door the player came in by,
+on a walkable tile. In the Ho-Oh chamber the Sky Charm (on Select) must refuse with "The SKY CHARM
+only responds under the open sky." and leave the player in control where they stood, and the HUB
+PASS (on Select, YES) must reach the World Transit hub with control and a step. The items, the Dig
+user and the Select registration are setup. Measured **24/24**; no defect found. With the chambers'
+`allow_escaping` set false it scores **20/24** (the rope and Dig leave nothing).

@@ -328,6 +328,7 @@ is clean; keep it that way.
 | [`FollowerChoicePartyFlows.lua`](#followerchoicepartyflowslua) | fresh new game | A Pokemon chosen with Follow keeps the follow through an in-game trade, a Day Care deposit and withdrawal, an Egg hatching beside it, Kenya handed over, two regional recalls that reorder the party, and soft resets after saves. |
 | [`FollowerChoiceReleaseFaint.lua`](#followerchoicereleasefaintlua) | fresh new game | A Pokemon chosen with Follow keeps the follow through a PC release ahead of it (and a soft reset before the next save), and through fainting, a save and Continue while fainted, and a Revive. |
 | [`FollowerChoiceTentPick.lua`](#followerchoicetentpicklua) | fresh new game | A Pokemon chosen with Follow and left out of the Verdanturf pick or the Slateport rentals walks again after the tent (REST and Continue mid-challenge, then the prize, a save and Continue), and walks into the Hoenn Safari Zone. |
+| [`FollowerChoiceTentLobby.lua`](#followerchoicetentlobbylua) | fresh new game | In each Battle Tent lobby a shown follower is a Pokemon of the party on every frame from the save prompt to the door, and the chosen follower walks again after B at the challenge menu, B out of the pick, NO at the save, a soft reset in battle, a REST carried to the prize and a loss. Three rows, one per tent. |
 | [`FollowerChoiceOddMovement.lua`](#followerchoiceoddmovementlua) | fresh new game | A Pokemon chosen with Follow goes into its ball and comes back out beside the player, on a walkable tile, through the Mach Bike, a ledge, the Celadon elevator, the Route 16 Cycling Road gate and road, Surf, Dive, a Sky Charm flight and the Hub Pass, and is the Surf and flight mount. |
 | [`BugContestGateHeldFollower.lua`](#bugcontestgateheldfollowerlua) | fresh new game | A Pokemon chosen with Follow that the National Park gate attendant keeps for the Bug-Catching Contest does not walk on behind the player in the gate (sampled every frame to the park door, both attendants, both facings); the lead, when it is the follower, keeps walking; the choice comes back after the contest. |
 | [`HofPcMixedRegions.lua`](#hofpcmixedregionslua) | fresh new game | The Hall of Fame PC viewer at a Johto PC (the Emerald viewer's Johto branch) and the Viridian PC, paging three records inducted in Hoenn, Johto and Kanto (two, three and six members, one an Egg): member and record steps, both ends, A off the oldest and B mid-way back to the PC menu. |
@@ -12170,6 +12171,24 @@ into the Safari Zone with Pikachu behind (the Start menu has no SAVE there, as i
 are held at 1 HP; the battles' move choices and every menu are real input. `PW_TENT_ONLY=verdanturf`,
 `slateport` or `safari` runs one case. Passes **31/31** (about 51,000 frames). Mutation:
 `IsPartyStandingIn` returning FALSE (the choice dropped while a tent team stands in) scores **27/31**.
+
+### `FollowerChoiceTentLobby.lua`
+
+Stress pass 20, lane `tentfollower` (#1175). Party Charizard, Blastoise, Venusaur and Pikachu at level 30,
+Pikachu chosen with Follow. Rows `FollowerChoiceTentLobby` (Verdanturf), `FollowerChoiceTentLobbyFallarbor`
+and `FollowerChoiceTentLobbySlateport` each play one tent: B at the challenge menu, B and YES out of the
+pick (the pick tents), NO at the save, then three entries: a soft reset in the first battle (Continue
+lands on the unfinished challenge), a REST after the first battle carried to the prize (the resumed walk
+is sampled too), and a loss. Every lobby frame from the save prompt to the warp, a shown follower must be
+in the party at that moment; after each way out Pikachu must walk behind the player. Verdanturf and
+Fallarbor reduce the party to the picked three in the lobby; Slateport keeps the real party until the
+rental screen past the door, so Pikachu walking there is right. Foes or our side are held at 1 HP; Follow,
+the menus, the pick, the rentals, move choices, REST, saves, the soft reset and Continue are real input.
+`PW_TENT_MODES` (any of `softreset rest lose`) limits the entries; `PW_TENT_LEAD=<species>` swaps the lead
+for a probe. At the follower2 base the Verdanturf and Fallarbor rows score **45/48** each: Pikachu walks
+behind the player to the door for 235 and 325 frames after `frontier_setpartyorder` left it out (#1175).
+With the fix: Verdanturf **48/48** (about 112,000 frames), Fallarbor **48/48** (about 67,000), Slateport
+**40/40** (about 69,000; it passes at the base too, as Slateport has no pick in the lobby).
 
 ### `FollowerChoiceOddMovement.lua`
 

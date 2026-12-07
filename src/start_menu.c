@@ -75,6 +75,7 @@ enum
     MENU_ACTION_DEXNAV,
     MENU_ACTION_QUEST_MENU, // Retired with the quest engine. The slot stays so MENU_ACTION_STORY keeps its value.
     MENU_ACTION_STORY,
+    MENU_ACTION_RETIRE_BUG_CONTEST,
 };
 
 // Save status
@@ -113,6 +114,7 @@ static bool8 StartMenuSaveCallback(void);
 static bool8 StartMenuOptionCallback(void);
 static bool8 StartMenuExitCallback(void);
 static bool8 StartMenuSafariZoneRetireCallback(void);
+static bool8 StartMenuBugContestRetireCallback(void);
 static bool8 StartMenuLinkModePlayerNameCallback(void);
 static bool8 StartMenuBattlePyramidRetireCallback(void);
 static bool8 StartMenuBattlePyramidBagCallback(void);
@@ -217,6 +219,7 @@ static const struct MenuAction sStartMenuItems[] =
     [MENU_ACTION_DEBUG]           = {sText_MenuDebug,   {.u8_void = StartMenuDebugCallback}},
     [MENU_ACTION_DEXNAV]          = {gText_MenuDexNav,  {.u8_void = StartMenuDexNavCallback}},
     [MENU_ACTION_STORY]           = {sText_MenuStory,   {.u8_void = StartMenuStoryCallback}},
+    [MENU_ACTION_RETIRE_BUG_CONTEST] = {gText_MenuRetire, {.u8_void = StartMenuBugContestRetireCallback}},
 };
 
 static const struct BgTemplate sBgTemplates_LinkBattleSave[] =
@@ -397,7 +400,7 @@ static void BuildSafariZoneStartMenu(void)
     AddStartMenuAction(MENU_ACTION_EXIT);
 }
 
-// Same as the normal menu, minus Save. Contest entry writes the held party into
+// The normal menu without Save, plus Retire before Exit. Contest entry writes the held party into
 // SaveBlock1.playerParty, then zeros slots 2-6; a later SavePlayerParty would
 // overwrite that backup with the 1-mon contest party.
 static void BuildBugContestStartMenu(void)
@@ -419,6 +422,7 @@ static void BuildBugContestStartMenu(void)
     AddStartMenuAction(MENU_ACTION_PLAYER);
     AddStartMenuAction(MENU_ACTION_STORY);
     AddStartMenuAction(MENU_ACTION_OPTION);
+    AddStartMenuAction(MENU_ACTION_RETIRE_BUG_CONTEST);
     AddStartMenuAction(MENU_ACTION_EXIT);
 }
 
@@ -732,6 +736,7 @@ static bool8 HandleStartMenuInput(void)
             && gMenuCallback != StartMenuExitCallback
             && gMenuCallback != StartMenuDebugCallback
             && gMenuCallback != StartMenuSafariZoneRetireCallback
+            && gMenuCallback != StartMenuBugContestRetireCallback
             && gMenuCallback != StartMenuBattlePyramidRetireCallback)
         {
            FadeScreen(FADE_TO_BLACK, 0);
@@ -896,6 +901,15 @@ static bool8 StartMenuSafariZoneRetireCallback(void)
     RemoveExtraStartMenuWindows();
     HideStartMenu();
     SafariZoneRetirePrompt();
+
+    return TRUE;
+}
+
+static bool8 StartMenuBugContestRetireCallback(void)
+{
+    RemoveExtraStartMenuWindows();
+    HideStartMenu();
+    BugContestRetirePrompt();
 
     return TRUE;
 }

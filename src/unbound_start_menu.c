@@ -340,7 +340,7 @@ static bool32 UsmMenuCB_Save(u32 state);
 static bool32 UsmMenuCB_Options(u32 state);
 static bool32 UsmMenuCB_Exit(u32 state);
 static bool32 UsmMenuCB_Retire(u32 state);
-static bool32 UsmMenuCB_RetireSafariZone(u32 state);
+static bool32 UsmMenuCB_DeferRetirePrompt(Usm_DeferredCB prompt);
 static bool32 UsmMenuCB_TrainerLinkMode(u32 state);
 static bool32 UsmMenuCB_RetireBattlePyramid(u32 state);
 static bool32 UsmMenuCB_BagBattlePyramid(u32 state);
@@ -555,20 +555,22 @@ static bool32 UsmMenuCB_Options(u32 state)
 static bool32 UsmMenuCB_Retire(u32 state)
 {
     if (GetSafariZoneFlag())
-        return UsmMenuCB_RetireSafariZone(state);
+        return UsmMenuCB_DeferRetirePrompt(SafariZoneRetirePrompt);
+    else if (GetBugContestFlag())
+        return UsmMenuCB_DeferRetirePrompt(BugContestRetirePrompt);
     else if (Usm_IsPlayerInBattlePyramid())
         return UsmMenuCB_RetireBattlePyramid(state);
     else
         return FALSE;
 }
 
-static bool32 UsmMenuCB_RetireSafariZone(u32 state)
+static bool32 UsmMenuCB_DeferRetirePrompt(Usm_DeferredCB prompt)
 {
     // Wait out a fade-in instead of exiting: returning TRUE with nothing deferred closes the menu
     // without unlocking the field controls that Usm_InitStartMenu locked.
     if (gPaletteFade.active)
         return FALSE;
-    Usm_DeferCallback(SafariZoneRetirePrompt);
+    Usm_DeferCallback(prompt);
     return TRUE;
 }
 
@@ -1028,7 +1030,7 @@ static const u16 sUsmContextItems[] = {
     [USM_CONTEXT_SAFARI]             = USM_ITEM(RETIRE) | USM_ITEM(POKEDEX) | USM_ITEM(PARTY) | USM_ITEM(BAG) | USM_ITEM(TRAINER)
                                      | USM_ITEM(QUESTS) | USM_ITEM(OPTIONS),
     [USM_CONTEXT_BUG_CONTEST]        = USM_ITEM(POKEDEX) | USM_ITEM(DEXNAV) | USM_ITEM(PARTY) | USM_ITEM(BAG) | USM_ITEM(POKENAV)
-                                     | USM_ITEM(TRAINER) | USM_ITEM(QUESTS) | USM_ITEM(OPTIONS),
+                                     | USM_ITEM(TRAINER) | USM_ITEM(QUESTS) | USM_ITEM(OPTIONS) | USM_ITEM(RETIRE),
     [USM_CONTEXT_BATTLE_PIKE]        = USM_ITEM(POKEDEX) | USM_ITEM(PARTY) | USM_ITEM(TRAINER) | USM_ITEM(QUESTS) | USM_ITEM(OPTIONS),
     [USM_CONTEXT_BATTLE_PYRAMID]     = USM_ITEM(PARTY) | USM_ITEM(BAG) | USM_ITEM(TRAINER) | USM_ITEM(QUESTS) | USM_ITEM(REST)
                                      | USM_ITEM(RETIRE) | USM_ITEM(OPTIONS),

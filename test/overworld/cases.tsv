@@ -705,3 +705,4 @@ FollowerChoicePartyFlows	lua/FollowerChoicePartyFlows.lua	fresh	0	required
 FollowerChoiceReleaseFaint	lua/FollowerChoiceReleaseFaint.lua	fresh	0	required
 FollowerChoiceTentPick	lua/FollowerChoiceTentPick.lua	fresh	0	required
 FollowerChoiceOddMovement	lua/FollowerChoiceOddMovement.lua	fresh	0	required
+BugContestGateHeldFollower	lua/BugContestGateHeldFollower.lua	fresh	0	required

@@ -329,6 +329,7 @@ is clean; keep it that way.
 | [`FollowerChoiceReleaseFaint.lua`](#followerchoicereleasefaintlua) | fresh new game | A Pokemon chosen with Follow keeps the follow through a PC release ahead of it (and a soft reset before the next save), and through fainting, a save and Continue while fainted, and a Revive. |
 | [`FollowerChoiceTentPick.lua`](#followerchoicetentpicklua) | fresh new game | A Pokemon chosen with Follow and left out of the Verdanturf pick or the Slateport rentals walks again after the tent (REST and Continue mid-challenge, then the prize, a save and Continue), and walks into the Hoenn Safari Zone. |
 | [`FollowerChoiceOddMovement.lua`](#followerchoiceoddmovementlua) | fresh new game | A Pokemon chosen with Follow goes into its ball and comes back out beside the player, on a walkable tile, through the Mach Bike, a ledge, the Celadon elevator, the Route 16 Cycling Road gate and road, Surf, Dive, a Sky Charm flight and the Hub Pass, and is the Surf and flight mount. |
+| [`BugContestGateHeldFollower.lua`](#bugcontestgateheldfollowerlua) | fresh new game | A Pokemon chosen with Follow that the National Park gate attendant keeps for the Bug-Catching Contest does not walk on behind the player in the gate (sampled every frame to the park door, both attendants, both facings); the lead, when it is the follower, keeps walking; the choice comes back after the contest. |
 | [`HofPcMixedRegions.lua`](#hofpcmixedregionslua) | fresh new game | The Hall of Fame PC viewer at a Johto PC (the Emerald viewer's Johto branch) and the Viridian PC, paging three records inducted in Hoenn, Johto and Kanto (two, three and six members, one an Egg): member and record steps, both ends, A off the oldest and B mid-way back to the PC menu. |
 | [`PokedexEmptyListEnds.lua`](#pokedexemptylistendslua) | fresh new game | REGION DEX with nothing seen from the region's dex is an empty list: the D-pad, A, LIST TOP and LIST BOTTOM must keep the cursor on row 0; with one row both ends land on it and open it. |
 | [`DayCareMailPc.lua`](#daycaremailpclua) | fresh new game | Route 117 (and, through `DayCareMailRoute34.lua` and `DayCareMailRoute5.lua`, the other two Day Cares): a Mail holder handed over and taken back keeps its letter byte for byte. `DayCareRefusalPc.lua`: Route 117's refusals while the PC holds Pokemon, a boxed Pokemon taken through the storage picker. |
@@ -12185,3 +12186,17 @@ mount), with an on-foot control. Party building, items, a badge and the warps to
 Follow and every movement are real input. `PW_ODD_ONLY=<scene>` (pass it with `--env`) runs one scene.
 Passes **59/59** at the follower branch and on the frozen master ROM. Mutation: `GetMountGraphicsId`
 without the follower-first pick scores **56/59**.
+
+### `BugContestGateHeldFollower.lua`
+
+Stress pass 20, lane `follower2` (#1174). Party Wobbuffet, Rattata and Spearow at level 20. The National
+Park gate's attendant keeps every Pokemon but the lead (`remove5mons`) and walks the player to the park
+door; every frame from talking to him until the park loads is sampled, and once the party is down to the
+lead no frame may show a follower that is not the lead. `lead` (no choice) is the control: the lead keeps
+walking to the door, as in the source game. `south_west`, `south_north`, `east_east` and `east_north` choose
+Spearow with Follow and enter from each attendant and facing; in the park the lead follows, and after a
+retire Spearow follows again with the saved slot unchanged. Party building, Johto and the daily contest flag
+are setup; Follow, the walks, every message and the retires are real input. `PW_BCGATE_ONLY=<text>` (pass it
+with `--env`) runs the matching scenarios. Measured **42/46** at the follower branch, where the kept Spearow
+was the shown follower for all 2198 (south) or 2246 (east) frames from the team being taken to the warp,
+and **38/46** on the frozen master ROM (the same four, plus the choice lost after the contest, #1166).

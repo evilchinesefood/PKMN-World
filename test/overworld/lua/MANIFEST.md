@@ -323,6 +323,7 @@ is clean; keep it that way.
 | [`BugContestDexNavBattle.lua`](#bugcontestdexnavbattlelua) | fresh new game | A DexNav battle inside the Bug-Catching Contest ends by the contest's rules: catching with the last ball and a catch that fills the party end the contest, a loss forfeits it, and each time the team is back at the gate. |
 | [`SafariDexNavBattle.lua`](#safaridexnavbattlelua) | fresh new game | A DexNav battle inside the Kanto, Johto and Hoenn Safari Zones is a Safari battle: RUN, Safari Ball catches into the party and the PC, a flight, the clock's last step onto the shaking grass, the last ball and full boxes, each time with the game, the party and the Bag's Poke Balls as they should be. |
 | [`SafariContestSweetScent.lua`](#safaricontestsweetscentlua) | fresh new game | SWEET SCENT from the field party menu inside the Kanto, Johto and Hoenn Safari Zones starts a Safari battle that RUN leaves with every ball and step, and inside the Bug-Catching Contest starts a contest battle whose last-ball catch ends the contest in judging and returns the team at the gate. |
+| [`SafariOweBattle.lua`](#safariowebattlelua) | fresh new game | A visible wild Pokemon walked into inside the Kanto, Johto and Hoenn Safari Zones starts a Safari battle (RUN keeps every ball and step, Safari Balls not the Bag's, the last ball's out-of-balls prompt, A with one step left), Hoenn's loaded Pokeblock feeder steers its nature, and inside the Bug-Catching Contest it starts a contest battle whose last-ball catch ends the contest; none is left standing at the entrance or the gate. |
 | [`BugContestBoxesFullText.lua`](#bugcontestboxesfulltextlua) | fresh new game | The National Park attendant's refusal with every PC box full, with one Pokemon and with six: it must say the PC boxes are full and must not ask for room in the party. |
 | [`HofPcMixedRegions.lua`](#hofpcmixedregionslua) | fresh new game | The Hall of Fame PC viewer at a Johto PC (the Emerald viewer's Johto branch) and the Viridian PC, paging three records inducted in Hoenn, Johto and Kanto (two, three and six members, one an Egg): member and record steps, both ends, A off the oldest and B mid-way back to the PC menu. |
 | [`PokedexEmptyListEnds.lua`](#pokedexemptylistendslua) | fresh new game | REGION DEX with nothing seen from the region's dex is an empty list: the D-pad, A, LIST TOP and LIST BOTTOM must keep the cursor on row 0; with one row both ends land on it and open it. |
@@ -11909,6 +11910,29 @@ Park Ball left (set in RAM) catches a foe left at 1 HP and asleep, "The contest 
 catch is chosen at judging and the team of two is back at the gate with contest mode off. Measured
 **26/26** on master and with the Safari DexNav fix; **21/26** on a mutant whose
 `BattleSetup_StartWildBattle` drops the Safari and contest branches; about 32,000 frames.
+
+### `SafariOweBattle.lua`
+
+Stress pass 20, lane `safaridexnav2`. Visible wild Pokemon start their battle from
+`InteractWithOverworldWildEncounter`, whose `tryoverworldwildencounter` reaches
+`BattleSetup_StartWildBattle` and so `DoSafariBattle` and `DoBugContestBattle`. Each zone is entered
+through its counter and the contest through the National Park gate; the player walks at the nearest
+visible wild Pokemon by real input (a grass battle on the way is run from and not counted), with a
+Rattata leading so no Synchronize lead picks natures. **Oracle**, per zone: the battle is a Safari
+battle; RUN keeps all 30 balls and spends no step, the Pokemon that met the player is gone and the
+field walks, with a seeded mash of every button through the encounter script; Safari Balls catch one
+and the Bag's Poke Balls and the party stay; with one ball left (set in RAM) the throw brings the
+out-of-balls prompt and NO ends the game at the entrance; with one step left (set in RAM) A on a
+visible wild Pokemon next to the player starts the battle without a step, the battle leaves that step
+and the next step brings "Time's up!". RETIRE and every ending leave no visible wild Pokemon at the
+entrance. In the Hoenn Safari Zone South a spicy-only block goes into the (24,30) feeder from the case
+and ten visible wild Pokemon are met within five tiles of it: more than half must take a nature that
+likes the block (pokeemerald `PickWildMonNature`: four in five; by chance one in six). In the contest a
+Park Ball catches a visible wild Pokemon (left at 1 HP and asleep in RAM), the catch joins the party,
+the last Park Ball's catch brings "The contest is over!", judging runs and the team is back at the gate
+with no visible wild Pokemon there. `PW_SOB_ONLY=<zone_scenario>` and `PW_SOB_SEED` narrow and reseed
+it. Measured on master `a74d36491d`: **107/108**, the feeder case failing (1 of 10 liked, grass
+battles on the same walk 2 of 2); about 90,000 frames.
 
 ### `BugContestBoxesFullText.lua`
 

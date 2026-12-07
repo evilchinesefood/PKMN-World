@@ -345,6 +345,7 @@ is clean; keep it that way.
 | [`BugContestStartMenuRetire.lua`](#bugconteststartmenuretirelua) | fresh new game | The Start menu's Retire in the Bug-Catching Contest: last on the graphical menu and before Exit on the classic one, it asks "Would you like to end the contest?"; YES ends the contest as the attendant's YES does (same lines, prize, team and follower, never "Time's up!", even on the last second); NO opens the Start menu again, as the Safari Zones' NO does, and leaves the clock running. |
 | [`SaveCardLabelCase.lua`](#savecardlabelcaselua) | fresh new game | The save window (from the graphical and the classic Start menu) and the Trainer Card front label their rows "Player", "Badges", "Pokédex", "Time" and "Name:", "Money", "Pokédex", "Time", as the Continue panel does: each label string, drawn in mixed case, and every value in its column with a seven-W name, 999:59, eight badges, the largest money and the full Pokedex. |
 | [`OptionsNicknamesOffOn.lua`](#optionsnicknamesoffonlua) | fresh new game | Options' Nicknames row reads Off | On like Auto Run, with the stored value (0 = On) lit; real Left/Right toggles and B stores it, a catch asks for a nickname only with On, and two saves made on the frozen master ROM (On and Off) continue with their setting, its word lit on its new side, and the same catch behaviour. |
+| [`PyramidRetireNoKeepsMenu.lua`](#pyramidretirenokeepsmenulua) | fresh new game | Retire on the Battle Pyramid's graphical Start menu, answered NO with A and with B, gives the Start menu back on the field (no party screen, the player held) and B closes it with the challenge still on. |
 | [`HofPcMixedRegions.lua`](#hofpcmixedregionslua) | fresh new game | The Hall of Fame PC viewer at a Johto PC (the Emerald viewer's Johto branch) and the Viridian PC, paging three records inducted in Hoenn, Johto and Kanto (two, three and six members, one an Egg): member and record steps, both ends, A off the oldest and B mid-way back to the PC menu. |
 | [`PokedexEmptyListEnds.lua`](#pokedexemptylistendslua) | fresh new game | REGION DEX with nothing seen from the region's dex is an empty list: the D-pad, A, LIST TOP and LIST BOTTOM must keep the cursor on row 0; with one row both ends land on it and open it. |
 | [`DayCareMailPc.lua`](#daycaremailpclua) | fresh new game | Route 117 (and, through `DayCareMailRoute34.lua` and `DayCareMailRoute5.lua`, the other two Day Cares): a Mail holder handed over and taken back keeps its letter byte for byte. `DayCareRefusalPc.lua`: Route 117's refusals while the PC holds Pokemon, a boxed Pokemon taken through the storage picker. |
@@ -12870,3 +12871,15 @@ ROM (md5 `bc5b1fc29162be16972790d259f6c81f`) with Nicknames set in Options by re
 Start menu, are continued: each still stores its value, Options opens on it with its word lit, closing keeps it,
 and a catch asks for a nickname only with On. About 16,200 frames. Measured on the frozen master ROM: 44/51,
 failing only the seven Off | On reads.
+
+### `PyramidRetireNoKeepsMenu.lua`
+
+Stress pass 21, lane `menus3` (#1230). Six Pokémon given through the debug menu, then the real Lv. 50 Pyramid
+challenge at the lobby attendant with real input, to control on floor 1. Retire is picked from the graphical
+Start menu twice; the question ("Are you sure you want to quit your PYRAMID quest?", box on NO) is known to be
+up once it has printed, the YES/NO window exists and `sMenu` drives it (`sYesNoWindowId`, added to
+GenLuaSymbols: the save dialog's box has no task). NO is answered once with A and once with B. 150 frames
+later the field must still be up with no party screen, the Start menu must be open and the player held; B
+must close it, and the challenge must go on, on the floor with three Pokémon. The reopened menu's selected
+icon is logged. About 17,700 frames. Measured **14/19** before the fix (the Pyramid code is master's): A on NO
+opened the party screen, B on NO closed the reopened menu.

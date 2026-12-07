@@ -198,6 +198,9 @@ WANT = [
     # Retire label, the sign box's Start flag, and the RNG held fixed while the judge rolls.
     "sCurrentStartMenuActions", "sNumStartMenuActions", "sStartMenuCursorPos", "sStartMenuItems",
     "gText_MenuRetire", "gMsgBoxIsCancelable", "gRngValue",
+    # PyramidRetireNoKeepsMenu.lua: the save dialog's YES/NO box has no task, so the suite knows it
+    # is up when sMenu runs the YES/NO window.
+    "sYesNoWindowId",
     # SaveCardLabelCase.lua: the labels the save window and the Trainer Card front print.
     "gText_SavingPlayer", "gText_SavingBadges", "gText_SavingPokedex", "gText_SavingTime",
     "gText_TrainerCardName", "gText_TrainerCardMoney", "gText_TrainerCardPokedex", "gText_TrainerCardTime",

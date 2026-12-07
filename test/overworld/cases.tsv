@@ -741,3 +741,4 @@ OptionsScrollArrows	lua/OptionsScrollArrows.lua	fresh	0	required
 BugContestStartMenuRetire	lua/BugContestStartMenuRetire.lua	fresh	0	required
 SaveCardLabelCase	lua/SaveCardLabelCase.lua	fresh	0	required
 OptionsNicknamesOffOn	lua/OptionsNicknamesOffOn.lua	fresh	0	required
+PyramidRetireNoKeepsMenu	lua/PyramidRetireNoKeepsMenu.lua	fresh	0	required

@@ -12823,7 +12823,7 @@ on the ground or hidden names its move; and the item's description header (the B
 `ReformatItemDescription`, read from `gStringVar1` while the put-away line is up) has no doubled space
 and no space beside a line break. The TM gifts' "Obtained the TMxx!" names no move, as in all
 three source games, and is not asserted (#1205, left for the owner). `--case-name ObtainItemLinesRegions_kanto` (or `_johto`,
-`_hoenn`) runs one region (Kanto also runs the Safari counter). **156/159** on the master ROM before the
-header check: the Route 1 clerk plays `MUS_LEVEL_UP` and says "put the POTION away in the BAG's ITEMS
-POCKET.", and the Safari counter plays `MUS_LEVEL_UP` (#1204). **175/176** with #1204 fixed: the Route 32
-TM05 header reads "flee  to end the battle." (#1206).
+`_hoenn`) runs one region (Kanto also runs the Safari counter). Passes **176/176** with #1204 and #1206
+fixed in about 28,500 frames. **169/173** on the master ROM: the Route 1 clerk plays `MUS_LEVEL_UP` and
+says "put the POTION away in the BAG's ITEMS POCKET.", the Safari counter plays `MUS_LEVEL_UP` (#1204),
+and the Route 32 TM05 header reads "flee  to end the battle." (#1206); **175/176** with only #1204 fixed.

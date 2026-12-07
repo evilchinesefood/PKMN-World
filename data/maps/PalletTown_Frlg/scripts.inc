@@ -458,9 +458,7 @@ PalletTown_EventScript_SignLadyShowSign::
 	setvar SIGN_LADY_READY, FALSE
 	special SetWalkingIntoSignVars
 	special DisableMsgBoxWalkaway
-	signmsg
 	msgbox PalletTown_Text_PressStartToOpenMenuCopy
-	normalmsg
 	return
 
 PalletTown_EventScript_SignLadyStartShowSign::

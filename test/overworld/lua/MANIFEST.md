@@ -12472,6 +12472,13 @@ other map; control returns to the field. Every map and details view is screensho
 (`kanto`, `johto`, `hoenn`, `player`) runs one part. No defect found in the pins. Mutant: Misty's
 pin moved to Violet City and the icon drawn on every map fails the region and icon oracles
 (545/565). Coverage: **547/547**.
+Issue #1177 adds a check of what is drawn. Each marker's hardware OAM frame is decoded from OBJ VRAM and
+palette RAM and compared with the screen pixel for pixel. A marker on the top map row reaches four rows
+into the title bar, and each of its pixels there must also differ from the frame with the marker
+hidden. Master fails all 8 top-row objectives (Lake of Rage twice, Route 114, Route 119 three times,
+Route 120, Fortree City): 20 white arm pixels on the white bar, 0 seen, **547/556**. A scratch build
+that raises the marker to OAM priority 0 scores the same 547/556, with all 352 screenshots
+pixel-identical to master. The marker's only colour and the bar's fill are both white.
 
 ### `StoryRowFollowsTravel.lua`
 

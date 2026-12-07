@@ -14,6 +14,7 @@ CHECKS = (
     ("ValidateGen13.py",),
     ("ValidateRegionalCenters.py",),
     ("story-progress/run.py",),
+    ("story-progress/stages.py", "--check"),
     ("ValidateScripts.py",),
     ("ValidateOwMonPlacements.py",),
     ("ValidateMapEvents.py",),

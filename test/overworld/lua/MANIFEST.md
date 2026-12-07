@@ -12086,3 +12086,16 @@ through the cave entrance, a walked warp that stores the avatar state for the ne
 it saves on the rail, soft resets and continues: same tile, Acro Bike, a sideways hop and a wheelie.
 Coverage, no defect found: **74/74** (about 10,400 frames); a scratch build whose Bicycle mounted the
 Mach Bike failed 34/74.
+### `StoryTrackerScreens.lua`
+
+Stress pass 20, lane `tracker`. Every Story objective read on the real screen: all 164, main and
+optional. `test/overworld/story-progress/stages.py` instruments a scratch copy of the host test and
+writes `stages.lua`, the flags, vars, items and intro bits of the first case that reaches each
+objective (`stages.py --check` in host validation fails when it is stale). From a fresh hub save the
+suite sets each stage with the game's own `setflag`/`setvar`/`additem` script commands, opens Story
+from the Start menu, picks the region with Down and turns every detail page with Right. **Oracles:**
+the ROM resolves the stage to that objective; no drawn text pixel touches the body window's last
+pixel row or right edge, or the footer's right edge (rows 2 and down, below its rounded corners);
+the field is walkable after each visit. 530 pages are screenshot. The item and Pokémon spellings it
+showed (#1164) are failed on the host by `ValidateItemNameText.py`, which now reads Story objective
+text, and by `story-progress/run.py`. Coverage: **331/331**.

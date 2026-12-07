@@ -6674,8 +6674,11 @@ gates lie past y 127, out of reach of a script warp, so the player walks there f
 gatehouse door; at the two water gates the arrival warp sets the player down in the lane). Castform:
 with six in the party and all 420 box slots full, Shelly is beaten on the real move menu, CASTFORM
 appears beside the scientist and stays through a refused offer, and is handed over once one slot is
-freed. Contest: the mats are absent on the plain park, present through a contest's judging and gone
-after it. Beacon: the lens tiles and the city's night glow are dark while AMPHY is sick, a declined
+freed. Both trainer fights (Bill and Shelly) must end in a win, led by a level 100 MEWTWO that knows
+only Swift and holds the region's eighth badge: met at level 100 it would otherwise nap or loaf on
+most turns, Shelly's Dark Pokemon are immune to Psychic, and Swift never misses, so each fight is
+won in one turn per foe with no luck. Contest: the mats are absent on the plain park, present
+through a contest's judging and gone after it. Beacon: the lens tiles and the city's night glow are dark while AMPHY is sick, a declined
 offer changes nothing, the cure lights the lens before control returns, and it stays lit over a save
 and Continue and a later visit. Union Cave: on seven consecutive days Bill's clue must agree with
 whether LAPRAS is on B2F, exactly one day has the cry, and after the catch he hears only water.
@@ -6684,7 +6687,7 @@ must mark exactly the cells it ran over, pointing its way, with every other cell
 untouched, across two saves and Continues, and all are gone once it is herded home. Sprout Tower 3F
 and Johto Route 23: the painting, each statue from every open side and the signs read as written.
 
-Measured **374/374**. `PW_SIGNS_ONLY=<section>` runs one of `hoenn`, `feeders`, `kanto`, `johto`,
+Measured **378/378**. `PW_SIGNS_ONLY=<section>` runs one of `hoenn`, `feeders`, `kanto`, `johto`,
 `harvest`, `salon`, `shoal`, `silph`, `route23`, `castform`, `contest`, `beacon`, `union`, `ilex`,
 `sprout`, `johto23`; `PW_SIGNS_ROUNDS` sets the regrowth rounds (default 4).
 

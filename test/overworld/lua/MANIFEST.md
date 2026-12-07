@@ -464,6 +464,7 @@ is clean; keep it that way.
 | [`PyramidPeakStartMenuFloor.lua`](#pyramidpeakstartmenufloorlua) | fresh new game | The graphical Start menu's Battle Pyramid box names Floor 1 and Floor 7 on a floor and the Peak on the summit, reached by the real stairs script, as the classic menu does. |
 | [`UsmLabelNames.lua`](#usmlabelnameslua) | fresh new game | Every graphical Start menu label that has a classic menu name (Pokédex, Bag, PokéNav, DexNav, Save, Options), selected with real input, is spelled byte for byte as the classic menu spells it. |
 | [`UsmReturnFadeInput.lua`](#usmreturnfadeinputlua) | fresh new game | A pressed on the graphical Start menu at a sweep of frames while it fades back in after the Bag: no screen takes over from a half-lit field, a press during the fade leaves the menu open and working, and a press after it opens the Bag. |
+| [`OptionsScrollArrows.lua`](#optionsscrollarrowslua) | fresh new game | The Options list scrolls 16 rows through a 7-row window: on the first page the down scroll arrow is drawn below the list and on the last page the up arrow above it, read from the screen over a full bob cycle. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -12782,3 +12783,14 @@ press after the fade must open it at once. The classic menu creates its input ta
 `WaitForWeatherFadeIn` (pokeemerald `src/field_screen_effect.c`, `Task_WaitForFadeShowStartMenu`).
 Measured **22/23** on the frozen master ROM: presses 6 to 20 frames in cut to the Bag from a field at
 brightness 4.1 to 18.1 (of 31), showing the banner wiped and the icons over the map for three frames.
+
+### `OptionsScrollArrows.lua`
+
+Stress pass 21, lane `menus`. Options is opened from the Start menu with real input. Two small boxes on
+the plain window fill, where the list's down arrow (centred on 216,136) and up arrow (216,24) sit, are
+read from the screen on every frame of a 64-frame bob cycle, counting pixels that differ from the window
+fill. On the first page the down box must be marked and the up box clear; after 15 real Down presses onto
+Cancel the up box must be marked and the down box clear. The visible OAM entries in the arrows' column and
+`REG_WININ`/`REG_WINOUT` are logged. Measured **6/8** on the frozen master ROM: the arrow sprites sat in
+OAM at (208,128) and (208,16), but WININ 0x000B and WINOUT 0x002B enable no OBJ layer, so neither arrow
+reached the screen.

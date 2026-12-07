@@ -322,6 +322,7 @@ is clean; keep it that way.
 | [`BugContestEndReasonText.lua`](#bugcontestendreasontextlua) | fresh new game | What the Bug-Catching Contest announces when it ends early: retiring through the attendant, and a fifth real catch filling the party, must not say "Time's up!" with minutes left on the 8-minute clock. |
 | [`BugContestDexNavBattle.lua`](#bugcontestdexnavbattlelua) | fresh new game | A DexNav battle inside the Bug-Catching Contest ends by the contest's rules: catching with the last ball and a catch that fills the party end the contest, a loss forfeits it, and each time the team is back at the gate. |
 | [`SafariDexNavBattle.lua`](#safaridexnavbattlelua) | fresh new game | A DexNav battle inside the Kanto, Johto and Hoenn Safari Zones is a Safari battle: RUN, Safari Ball catches into the party and the PC, a flight, the clock's last step onto the shaking grass, the last ball and full boxes, each time with the game, the party and the Bag's Poke Balls as they should be. |
+| [`SafariContestSweetScent.lua`](#safaricontestsweetscentlua) | fresh new game | SWEET SCENT from the field party menu inside the Kanto, Johto and Hoenn Safari Zones starts a Safari battle that RUN leaves with every ball and step, and inside the Bug-Catching Contest starts a contest battle whose last-ball catch ends the contest in judging and returns the team at the gate. |
 | [`BugContestBoxesFullText.lua`](#bugcontestboxesfulltextlua) | fresh new game | The National Park attendant's refusal with every PC box full, with one Pokemon and with six: it must say the PC boxes are full and must not ask for room in the party. |
 | [`HofPcMixedRegions.lua`](#hofpcmixedregionslua) | fresh new game | The Hall of Fame PC viewer at a Johto PC (the Emerald viewer's Johto branch) and the Viridian PC, paging three records inducted in Hoenn, Johto and Kanto (two, three and six members, one an Egg): member and record steps, both ends, A off the oldest and B mid-way back to the PC menu. |
 | [`PokedexEmptyListEnds.lua`](#pokedexemptylistendslua) | fresh new game | REGION DEX with nothing seen from the region's dex is an empty list: the D-pad, A, LIST TOP and LIST BOTTOM must keep the cursor on row 0; with one row both ends land on it and open it. |
@@ -11894,6 +11895,20 @@ full!" refuses the ball; each exit leaves the player at the entrance with no Saf
 search, the party's members and the Bag's Poke Balls unchanged and a walkable field. Measured
 **180/180** with the fix, **71/86** without it (every DexNav battle fails the Safari check); about
 101,000 frames.
+
+### `SafariContestSweetScent.lua`
+
+Stress pass 20, lane `safaridexnav`. Sweet Scent starts its battle from the party menu rather than a
+grass step; `SweetScentWildEncounter` reaches `BattleSetup_StartWildBattle`, which routes to
+`DoSafariBattle` and `DoBugContestBattle`. No bug: the suite holds that routing in place. Each Safari
+Zone is entered through its counter and the contest through the National Park gate (the lead, an
+Oddish with SWEET SCENT, is the contest party); SWEET SCENT is picked off the field party menu on a
+grass cell. **Oracle:** `BATTLE_TYPE_SAFARI` in the three zones, and RUN keeps all 30 balls and every
+step; RETIRE ends each game at the entrance. In the contest the battle is no Safari battle, the one
+Park Ball left (set in RAM) catches a foe left at 1 HP and asleep, "The contest is over!" follows, the
+catch is chosen at judging and the team of two is back at the gate with contest mode off. Measured
+**26/26** on master and with the Safari DexNav fix; **21/26** on a mutant whose
+`BattleSetup_StartWildBattle` drops the Safari and contest branches; about 32,000 frames.
 
 ### `BugContestBoxesFullText.lua`
 

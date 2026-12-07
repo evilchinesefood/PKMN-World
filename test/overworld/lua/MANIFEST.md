@@ -430,6 +430,7 @@ is clean; keep it that way.
 | [`LinkDesksSealed.lua`](#linkdesksnopartnerlua) | fresh new game | The sealed link desks of `LinkDesksNoPartner.lua`, as its own row. |
 | [`LinkDesksMainMenu.lua`](#linkdesksnopartnerlua) | fresh new game | The main menu with the Mystery Gift and Mystery Event unlocks, as its own row. |
 | [`LinkDesksCenterExit.lua`](#linkdesksnopartnerlua) | fresh new game | Leaving a Hoenn, a Kanto and a Johto Pokemon Center after a cancelled terminal visit, as its own row. |
+| [`WideMapPast127.lua`](#widemappast127lua) | fresh new game | Cells past 127 on the maps wider or taller than 127: Dig, the Escape Rope and Teleport in and around them, the Route 22 north gate entered from Route 23 at y 153 with the Town Map, save and Continue on eight wide maps, and the gate's door back out to (8,153). |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -12086,3 +12087,22 @@ through the cave entrance, a walked warp that stores the avatar state for the ne
 it saves on the rail, soft resets and continues: same tile, Acro Bike, a sideways hop and a wheelie.
 Coverage, no defect found: **74/74** (about 10,400 frames); a scratch build whose Bicycle mounted the
 Mach Bike failed 34/74.
+### `WideMapPast127.lua`
+
+Stress pass 20, lane `warpcoords`. Eleven maps are wider or taller than 127 cells, and the warp
+setters in `src/overworld.c` take s8 cells (`SetWarpDestination`, `SetEscapeWarp`,
+`SetDynamicWarpWithCoords`, `SetFixedDiveWarp`, `SetFixedHoleWarp`, `SetContinueGameWarp`). The suite
+plays every path that stands or arrives past cell 127. The only s8 write past 127 a player reaches is
+the escape warp recorded on walking from Route 23 (8,152) into the Route 22 north gate: y 153 is stored
+as -103, as in pokefirered. Nothing reads it visibly: the Escape Rope, Teleport and Dig refuse in the
+gate, the Town Map cursor there is the same as with y 153 written in (a control), and the next door
+entered from outdoors replaces it. Also: an Escape Rope and Dig from (130,10) and (131,9) in the Desert
+Underpass land on Route 114 (29,6); the rope and Teleport refuse at (150,10) in Olivine Lighthouse;
+the rope and Dig refuse and Teleport lands in Goldenrod from Route 27 (131,10); a Start-menu save,
+soft reset and Continue on ground past 127 on Route 27, the lighthouse, Routes 23, 17, 111 and 119,
+Kindle Road and the Desert Underpass come back on the same cell with the same escape warp, heal point,
+party and money; a save and Continue in the gate, then its north door puts the player on Route 23 at
+(8,153) and a step north works. Tanoby Ruins past 127 is open sea and Goldenrod Train Station past 127
+is walled-off scenery, so neither has a cell to stand on. `PW_CASE=<name>` runs one case. Coverage,
+no defect found: **107/107**; a scratch build that skips `UpdateEscapeWarp` failed 104/107 and one that
+reads warp cells as s8 in `SetPlayerCoordsFromWarp` failed 105/107.

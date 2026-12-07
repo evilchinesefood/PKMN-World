@@ -324,6 +324,7 @@ is clean; keep it that way.
 | [`BugContestBoxesFullText.lua`](#bugcontestboxesfulltextlua) | fresh new game | The National Park attendant's refusal with every PC box full, with one Pokemon and with six: it must say the PC boxes are full and must not ask for room in the party. |
 | [`BugContestKeepsChosenFollower.lua`](#bugcontestkeepschosenfollowerlua) | fresh new game | A Pokemon chosen with Follow walks behind the player again once the Bug-Catching Contest gives the team back, after every ending (retire at either attendant, the clock, the last ball, a whiteout) and after a save and Continue. |
 | [`FollowerShedinjaTwin.lua`](#followershedinjatwinlua) | fresh new game | A Pokemon chosen with Follow that evolves into Ninjask keeps the follow after a Switch with its Shedinja, a PC deposit of the lead, and a save and Continue. |
+| [`NamedMonReturnKeepsFollower.lua`](#namedmonreturnkeepsfollowerlua) | fresh new game | Handing Kirk's SHUCKIE back keeps the follow on a chosen Pokemon that stays, behind SHUCKIE or ahead of it and after a save and Continue; with SHUCKIE itself chosen the lead follows. |
 | [`HofPcMixedRegions.lua`](#hofpcmixedregionslua) | fresh new game | The Hall of Fame PC viewer at a Johto PC (the Emerald viewer's Johto branch) and the Viridian PC, paging three records inducted in Hoenn, Johto and Kanto (two, three and six members, one an Egg): member and record steps, both ends, A off the oldest and B mid-way back to the PC menu. |
 | [`PokedexEmptyListEnds.lua`](#pokedexemptylistendslua) | fresh new game | REGION DEX with nothing seen from the region's dex is an empty list: the D-pad, A, LIST TOP and LIST BOTTOM must keep the cursor on row 0; with one row both ends land on it and open it. |
 | [`DayCareMailPc.lua`](#daycaremailpclua) | fresh new game | Route 117 (and, through `DayCareMailRoute34.lua` and `DayCareMailRoute5.lua`, the other two Day Cares): a Mail holder handed over and taken back keeps its letter byte for byte. `DayCareRefusalPc.lua`: Route 117's refusals while the PC holds Pokemon, a boxed Pokemon taken through the storage picker. |
@@ -12115,3 +12116,15 @@ read. Checks that the Ninjask follows after the evolution, after it trades place
 back, after the lead is deposited, and after a save and Continue. Measured **15/15** fixed (about
 26,000 frames) and **12/15** on master, where the Shedinja took the follow after the Switch, the deposit
 and Continue.
+
+### `NamedMonReturnKeepsFollower.lua`
+
+Stress pass 20, lane `follower`, #1171. `removenamedmon` takes a loaned Pokemon back and compacts the
+party; the chosen follower is tracked by identity, so only the returned Pokemon itself may lose the
+follow. Setup gives Wobbuffet, Rattata and Spearow, the first Johto badge (Kirk asks for SHUCKIE back
+once the player has it) and a warp into Kirk's house, and puts Kirk back to lending between cases;
+Follow, the Switch, Kirk's offer, the loan, the return and the save are real input. Three cases:
+Spearow chosen with SHUCKIE behind it, checked right after the return, on the next map load and after a
+save and Continue; SHUCKIE switched ahead of the chosen Spearow; and SHUCKIE itself chosen, after which
+the lead follows. Measured **22/27** on master (about 31,500 frames), where the return set the follower
+slot to 0 and Wobbuffet followed in the first two cases.

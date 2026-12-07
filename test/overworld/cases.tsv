@@ -700,3 +700,4 @@ TrickHouseGates3to7	lua/TrickHouseGates3to7.lua	fresh	0	required
 BicycleRidesAsAcro	lua/BicycleRidesAsAcro.lua	fresh	0	required
 BugContestKeepsChosenFollower	lua/BugContestKeepsChosenFollower.lua	fresh	0	required
 FollowerShedinjaTwin	lua/FollowerShedinjaTwin.lua	fresh	0	required
+NamedMonReturnKeepsFollower	lua/NamedMonReturnKeepsFollower.lua	fresh	0	required

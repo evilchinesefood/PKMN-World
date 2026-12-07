@@ -45,6 +45,7 @@ struct RegionMapInfo
     const u32 *regionMapGfx;
     const u16 *regionMapPalette;
     u16 dexMapPaletteSize;
+    const u8 *title; // the page's name, on the TOWN MAP
 };
 
 struct RegionMap {

@@ -12823,7 +12823,7 @@ on one and not the player icon touches the box; on the Johto page the cursor on 
 the 7-tile box. The PokeNav header's first plate shows the white letters of the page's plate (ORANGE IS., KANTO
 MAP, JOHTO MAP, HOENN MAP), matched against masks of the four plates found anywhere near the header, in both
 views. **Discrimination:** 79/91 on the branch base (4436e7ecb4): the island pages' window width, title and both
-headers fail.
+headers fail. 91/91 with the fix.
 
 ### `StoryMapTitleCaps.lua`
 

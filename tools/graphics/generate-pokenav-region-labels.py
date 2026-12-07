@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
-"""Draw the Johto and Kanto PokeNav map labels from the Hoenn ones.
+"""Draw the Johto, Kanto and Orange Islands PokeNav map labels from the Hoenn ones.
 
 The PokeNav menu option (graphics/pokenav/options/hoenn_map.png) and the region map's left header
 (graphics/pokenav/left_headers/hoenn_map.png) spell HOENN MAP in a 5x9 outlined font: body pixels
 in colour 1, a colour 2 shadow to the right, below and below-right. This rewrites the five letters
 of HOENN as JOHTO or KANTO and keeps " MAP". Glyphs come from the labels themselves (T from
 MATCH CALL); the art has no J or K, so those two bodies are drawn here in the same style.
+
+The island map pages' header reads ORANGE IS. instead of the whole HOENN MAP. Its letters come from
+the other header plates (R, I and S from RIBBONS, G from TOUGH); only the period is drawn here.
 
 Run from the repository root: python3 tools/graphics/generate-pokenav-region-labels.py
 """
@@ -18,6 +21,8 @@ BODY, SHADOW, ROWS, CELL = 1, 2, 9, 6
 DRAWN = {
     'J': ['....1', '....1', '....1', '....1', '....1', '....1', '1...1', '1...1', '.111.'],
     'K': ['1...1', '1...1', '1..1.', '1.1..', '11...', '1.1..', '1..1.', '1...1', '1...1'],
+    '.': ['.', '.', '.', '.', '.', '.', '.', '.', '1'],
+    ' ': ['.', '.', '.', '.', '.', '.', '.', '.', '.'],
 }
 
 
@@ -45,19 +50,21 @@ def glyph(img, x, y):
 
 
 def draw_word(img, word, x, y, background):
+    """Each glyph advances its width plus one: CELL for a letter, 2 for the period and the space."""
     px = img.load()
     for r in range(ROWS + 1):
-        for i in range(CELL * len(word)):
+        for i in range(sum(len(rows[0]) + 1 for rows in word)):
             px[x + i, y + r] = background
-    for n, rows in enumerate(word):
+    for rows in word:
         for r, line in enumerate(rows):
             for i, c in enumerate(line):
                 if c != '1':
                     continue
-                px[x + n * CELL + i, y + r] = BODY
+                px[x + i, y + r] = BODY
                 for dx, dy in ((1, 0), (0, 1), (1, 1)):
-                    if px[x + n * CELL + i + dx, y + r + dy] != BODY:
-                        px[x + n * CELL + i + dx, y + r + dy] = SHADOW
+                    if px[x + i + dx, y + r + dy] != BODY:
+                        px[x + i + dx, y + r + dy] = SHADOW
+        x += len(rows[0]) + 1
 
 
 def font(img, x, y, word):
@@ -83,6 +90,13 @@ def main():
         hdr = like_hdr.copy()
         draw_word(hdr, word, 4, 7, background=8)
         save4(hdr, NAV / f'left_headers/{name.lower()}_map.png')
+
+    plate = lambda name: Image.open(NAV / f'left_headers/{name}.png')
+    letters.update(font(plate('ribbons'), 22, 7, 'RIBBONS'))
+    letters['G'] = glyph(plate('tough'), 2, 20)  # TOUGH's second subsprite
+    hdr = like_hdr.copy()
+    draw_word(hdr, [letters[c] for c in 'ORANGE IS.'], 4, 7, background=8)
+    save4(hdr, NAV / 'left_headers/orange_islands_map.png')
 
 
 if __name__ == '__main__':

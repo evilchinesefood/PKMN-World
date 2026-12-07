@@ -12,7 +12,7 @@
 #include "gpu_regs.h"
 #include "menu.h"
 #include "dma3.h"
-#include "regions.h"
+#include "region_map.h"
 
 struct Pokenav_MainMenu
 {
@@ -171,12 +171,15 @@ static const struct CompressedSpriteSheet sMenuLeftHeaderSpriteSheets[] =
     }
 };
 
-// The map menus' header names the region the map shows (region_map.c picks it from the current map).
+// The map menus' header names the map page shown (region_map.c picks it from the current map).
 static const u32 *const sRegionMapLeftHeaderGfx[] =
 {
-    [REGION_KANTO] = gPokenavLeftHeaderKantoMap_Gfx,
-    [REGION_JOHTO] = gPokenavLeftHeaderJohtoMap_Gfx,
-    [REGION_HOENN] = gPokenavLeftHeaderHoennMap_Gfx,
+    [REGION_MAP_HOENN] = gPokenavLeftHeaderHoennMap_Gfx,
+    [REGION_MAP_KANTO] = gPokenavLeftHeaderKantoMap_Gfx,
+    [REGION_MAP_SEVII123] = gPokenavLeftHeaderOrangeIslandsMap_Gfx,
+    [REGION_MAP_SEVII45] = gPokenavLeftHeaderOrangeIslandsMap_Gfx,
+    [REGION_MAP_SEVII67] = gPokenavLeftHeaderOrangeIslandsMap_Gfx,
+    [REGION_MAP_JOHTO] = gPokenavLeftHeaderJohtoMap_Gfx,
 };
 
 static const struct CompressedSpriteSheetNoSize sPokenavSubMenuLeftHeaderSpriteSheets[] =
@@ -682,7 +685,7 @@ static void LoadLeftHeaderGfxForMenu(u32 menuGfxId)
     menu = GetSubstructPtr(POKENAV_SUBSTRUCT_MAIN_MENU);
     data = sMenuLeftHeaderSpriteSheets[menuGfxId].data;
     if (menuGfxId == POKENAV_GFX_MAP_MENU_ZOOMED_OUT || menuGfxId == POKENAV_GFX_MAP_MENU_ZOOMED_IN)
-        data = sRegionMapLeftHeaderGfx[GetCurrentRegion()];
+        data = sRegionMapLeftHeaderGfx[GetRegionMapType(gMapHeader.regionMapSectionId)];
     tag = sMenuLeftHeaderSpriteSheets[menuGfxId].tag;
     size = GetDecompressedDataSize(data);
     LoadPalette(&gPokenavLeftHeader_Pal[tag * 16], OBJ_PLTT_ID(IndexOfSpritePaletteTag(1)), PLTT_SIZE_4BPP);

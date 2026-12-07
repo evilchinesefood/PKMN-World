@@ -321,6 +321,7 @@ is clean; keep it that way.
 | [`BugContestTimeLastBall.lua`](#bugcontesttimelastballlua) | fresh new game | The contest's 8-minute limit running out during a battle: with the last ball thrown the contest ends once ("The contest is over!"), with a ball left "Time's up!" comes on the first step, never both. |
 | [`BugContestEndReasonText.lua`](#bugcontestendreasontextlua) | fresh new game | What the Bug-Catching Contest announces when it ends early: retiring through the attendant, and a fifth real catch filling the party, must not say "Time's up!" with minutes left on the 8-minute clock. |
 | [`BugContestDexNavBattle.lua`](#bugcontestdexnavbattlelua) | fresh new game | A DexNav battle inside the Bug-Catching Contest ends by the contest's rules: catching with the last ball and a catch that fills the party end the contest, a loss forfeits it, and each time the team is back at the gate. |
+| [`SafariDexNavBattle.lua`](#safaridexnavbattlelua) | fresh new game | A DexNav battle inside the Kanto, Johto and Hoenn Safari Zones is a Safari battle: RUN, Safari Ball catches into the party and the PC, a flight, the clock's last step onto the shaking grass, the last ball and full boxes, each time with the game, the party and the Bag's Poke Balls as they should be. |
 | [`BugContestBoxesFullText.lua`](#bugcontestboxesfulltextlua) | fresh new game | The National Park attendant's refusal with every PC box full, with one Pokemon and with six: it must say the PC boxes are full and must not ask for room in the party. |
 | [`HofPcMixedRegions.lua`](#hofpcmixedregionslua) | fresh new game | The Hall of Fame PC viewer at a Johto PC (the Emerald viewer's Johto branch) and the Viridian PC, paging three records inducted in Hoenn, Johto and Kanto (two, three and six members, one an Egg): member and record steps, both ends, A off the oldest and B mid-way back to the PC menu. |
 | [`PokedexEmptyListEnds.lua`](#pokedexemptylistendslua) | fresh new game | REGION DEX with nothing seen from the region's dex is an empty list: the D-pad, A, LIST TOP and LIST BOTTOM must keep the cursor on row 0; with one row both ends land on it and open it. |
@@ -11870,6 +11871,29 @@ can't carry any more" after the fifth catch, "forfeited the contest" after the l
 catches leave the player free in the contest, and each contest ends at the gate with contest mode
 off, `VAR_BUG_CONTEST_STATE` 0, the team of three back and no contest ball. Measured **32/32** with
 the fix, **18/26** without it; about 55,000 frames.
+
+### `SafariDexNavBattle.lua`
+
+Stress pass 20, lane `safaridexnav`. DexNav's battle starts from `EventScript_StartDexNavBattle` through
+`dowildbattle`, so it took `BattleSetup_StartScriptedWildBattle`, which set no battle type and
+`CB2_EndScriptedWildBattle` inside a Safari Zone too, where `BattleSetup_StartWildBattle` sends grass
+battles to `DoSafariBattle`. In all three zones the DexNav battle was an ordinary wild battle (flags
+`0x4`): the lead fought, the Bag's own Poke Balls could be thrown and no Safari Ball was spent. **Fix:**
+the scripted single battle runs `DoSafariBattle` while Safari mode is on.
+
+Each zone is entered through its real counter three times. R starts the search with
+`VAR_DEXNAV_SPECIES` set, and a Repel against a level-100 lead byte keeps grass battles away on the
+walk. Scenarios: RUN; Safari Balls until a catch; GO NEAR or ROCK until the Pokemon flees; the clock
+set to one step before the step onto the shaking grass, then NO; the last ball (set in RAM) thrown,
+then NO; and a full party with one free box slot (the debug menu's Fill PC Boxes Fast), a catch into
+it and a second DexNav battle whose ball is refused, then RETIRE. **Oracle:** `BATTLE_TYPE_SAFARI` at
+the first action prompt; RUN and a flight keep every ball; a catch spends Safari Balls, joins the
+party or the PC and leaves the Bag's ten Poke Balls; "Time's up!" comes instead of the battle and ends
+the search; "You've run out of SAFARI BALLS" and the continue offer follow the last ball; "The Box is
+full!" refuses the ball; each exit leaves the player at the entrance with no Safari game, no DexNav
+search, the party's members and the Bag's Poke Balls unchanged and a walkable field. Measured
+**180/180** with the fix, **71/86** without it (every DexNav battle fails the Safari check); about
+101,000 frames.
 
 ### `BugContestBoxesFullText.lua`
 

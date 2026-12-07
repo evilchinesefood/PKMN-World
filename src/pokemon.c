@@ -728,6 +728,10 @@ static const u32 sCompressedStatuses[] =
 // 3) repurpose IDs from other items that aren't being used, like ITEM_GOLD_TEETH or ITEM_SS_TICKET until ITEMS_COUNT equals 1023, the max value that will fit in 10 bits.
 
 STATIC_ASSERT(RIBBON_TITLE_COUNT < (1 << 4), AssignedTitleMustFitBoxHeader);
+// SwapMetLocationSpecials keeps the stored codes 0xFD-0xFF of older saves, so the special met
+// locations are exactly 0x1FD-0x1FF and every map section must stay below them.
+STATIC_ASSERT(METLOC_SPECIAL_EGG == 0x1FD && METLOC_IN_GAME_TRADE == 0x1FE && METLOC_FATEFUL_ENCOUNTER == 0x1FF, SpecialMetLocationsMustBeTheTopNineBitCodes);
+STATIC_ASSERT(MAPSEC_COUNT <= METLOC_SPECIAL_EGG, MapSectionsMustFitBelowTheSpecialMetLocations);
 STATIC_ASSERT(2 * (((2 * 255 + MAX_PER_STAT_IVS + 255 / 4) * MAX_LEVEL) / 100 + MAX_LEVEL + 10) < (1 << 12), DynamaxHPDoesNotFitBoxHeader);
 
 UNUSED static const struct BoxPokemon sBoxPokemonConstantsFit =
@@ -756,7 +760,6 @@ UNUSED static const struct BoxPokemon sBoxPokemonConstantsFit =
         .spDefenseEV = MAX_PER_STAT_EVS,
     },
     .secure.substructs[3].type3 = {
-        .metLocation = min(MAPSEC_COUNT, min(METLOC_SPECIAL_EGG, min(METLOC_IN_GAME_TRADE, METLOC_FATEFUL_ENCOUNTER))),
         .metLevel = MAX_LEVEL,
         .metGame = NUM_VERSIONS, // NOTE: NUM_VERSIONS is inclusive!
         .dynamaxLevel = MAX_DYNAMAX_LEVEL,
@@ -1010,8 +1013,6 @@ void CreateBoxMon(struct BoxPokemon *boxMon, enum Species species, u8 level, u32
     SetBoxMonData(boxMon, MON_DATA_EXP, &gExperienceTables[gSpeciesInfo[species].growthRate][level]);
     SetBoxMonData(boxMon, MON_DATA_FRIENDSHIP, &gSpeciesInfo[species].friendship);
     value = GetCurrentRegionMapSectionId();
-    if (value >= METLOC_SPECIAL_EGG) // The final three bytes are reserved for special encounters.
-        value = MAPSEC_SPECIAL_AREA;
     SetBoxMonData(boxMon, MON_DATA_MET_LOCATION, &value);
     SetBoxMonData(boxMon, MON_DATA_MET_LEVEL, &level);
     SetBoxMonData(boxMon, MON_DATA_MET_GAME, &gGameVersion);
@@ -2053,6 +2054,17 @@ static ALWAYS_INLINE bool32 IsEggOrBadEgg(struct BoxPokemon *boxMon)
     return GetSubstruct3(boxMon)->isEgg || IsBadEgg(boxMon);
 }
 
+// A met location is stored in nine bits: the substruct byte and metLocationHigh. Saves from
+// before the ninth bit hold the special encounters as 0xFD-0xFF, so a value whose low byte is
+// 0xFD-0xFF swaps its ninth bit between the stored and the returned form. The map sections
+// 0xFD-0xFF are stored as 0x1FD-0x1FF, and every other value is stored as itself.
+static u32 SwapMetLocationSpecials(u32 metLocation)
+{
+    if ((metLocation & 0xFF) >= 0xFD)
+        return metLocation ^ 0x100;
+    return metLocation;
+}
+
 /* GameFreak called GetBoxMonData with either 2 or 3 arguments, for type
  * safety we have a GetBoxMonData macro (in include/pokemon.h) which
  * dispatches to either GetBoxMonData2 or GetBoxMonData3 based on the
@@ -2229,7 +2241,7 @@ u32 GetBoxMonData3(struct BoxPokemon *boxMon, s32 field, u8 *data)
             retVal = (GetSubstruct3(boxMon)->pokerus & 0x0F);
             break;
         case MON_DATA_MET_LOCATION:
-            retVal = GetSubstruct3(boxMon)->metLocation;
+            retVal = SwapMetLocationSpecials(GetSubstruct3(boxMon)->metLocation | (boxMon->metLocationHigh << 8));
             break;
         case MON_DATA_MET_LEVEL:
             retVal = GetSubstruct3(boxMon)->metLevel;
@@ -2765,8 +2777,14 @@ void SetBoxMonData(struct BoxPokemon *boxMon, s32 field, const void *dataArg)
             GetSubstruct3(boxMon)->pokerus = (GetSubstruct3(boxMon)->pokerus & 0xF0) | *data;
             break;
         case MON_DATA_MET_LOCATION:
-            SET8(GetSubstruct3(boxMon)->metLocation);
+        {
+            u32 metLocation;
+            SET16(metLocation);
+            metLocation = SwapMetLocationSpecials(metLocation);
+            GetSubstruct3(boxMon)->metLocation = metLocation;
+            boxMon->metLocationHigh = metLocation >> 8;
             break;
+        }
         case MON_DATA_MET_LEVEL:
             SET8(GetSubstruct3(boxMon)->metLevel);
             break;
@@ -5053,10 +5071,11 @@ s32 CalculateFriendshipBonuses(struct Pokemon *mon, s32 modifier, enum HoldEffec
     if (GetMonData(mon, MON_DATA_POKEBALL) == BALL_LUXURY)
         bonus += ITEM_FRIENDSHIP_LUXURY_BONUS;
 
-    // MAPSEC_SPECIAL_AREA stands in for every section a u8 met location cannot hold (CreateBoxMon),
-    // so it names no one place, least of all the link rooms and Hub 2F whose own section it is.
+    // Before save format 16, MAPSEC_SPECIAL_AREA stood in for every section a u8 met location could
+    // not hold, so a Pokémon stored with it names no one place, least of all the link rooms whose
+    // own section it is.
     u32 metLocation = GetMonData(mon, MON_DATA_MET_LOCATION);
-    if (metLocation < METLOC_SPECIAL_EGG && metLocation != MAPSEC_SPECIAL_AREA && metLocation == GetCurrentRegionMapSectionId())
+    if (metLocation != MAPSEC_SPECIAL_AREA && metLocation == GetCurrentRegionMapSectionId())
         bonus += ITEM_FRIENDSHIP_MAPSEC_BONUS;
 
     return bonus;

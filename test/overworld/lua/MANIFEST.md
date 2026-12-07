@@ -183,7 +183,8 @@ is clean; keep it that way.
 | [`TextWidthTour.lua`](#textwidthtourlua) | fresh new game | One fixed-input pass over 211 screenshots of the screens that centre or size text with `GetStringWidth`, for pixel-diffing two builds; the BW battle action labels (normal, Hoenn Safari, Kanto Safari) are centred in their buttons. |
 | [`AlphSlidingPuzzleMash.lua`](#alphslidingpuzzlemashlua) | fresh new game | Seeded mashes on all four Ruins of Alph sliding puzzles keep every board invariant; B beats A on one frame; a final placement with A and L leaves the cursor upright and the board solved. |
 | [`RevisedHintLines.lua`](#revisedhintlineslua) | fresh new game | The six rewritten NPC and sign lines (Elm, both Goldenrod bike clerks, the 2F youngster, the Radio Tower quiz, the Pallet notice, the Six Island old man) through their real triggers, with the bike gift's refuse, bag-full and accept branches. |
-| [`HatchMetLocation.lua`](#hatchmetlocationlua) | fresh new game | Eggs hatched in Ecruteak and in four Johto sections at or past 0xFD record the right met location, summary memo and Protein friendship bonus; no bonus for a special area, even in the Hub 2F; gifts there read SPECIAL AREA; an OT that is a prefix of a seven-letter player name is an outsider (EXP, obedience, memo). |
+| [`HatchMetLocation.lua`](#hatchmetlocationlua) | fresh new game | Eggs hatched, gifts given and wild Pokemon caught in Ecruteak, in Johto sections at or past 0xFD and in the hub record their own section as the met location, with the summary memo and the Protein friendship bonus to match; an OT that is a prefix of a seven-letter player name is an outsider (EXP, obedience, memo). |
+| [`MetLocationOldSave.lua`](#metlocationoldsavelua) | `fixtures/v15_metloc_special_area.srm` | A format 15 save made on the master ROM, holding Pokemon met on late Johto maps as SPECIAL AREA, continues as format 16 with every party and PC byte unchanged; they still read SPECIAL AREA, its old Egg hatches with ICE PATH, and the re-save is format 16 with the PC sectors byte for byte. |
 | [`RelearnerLongLearnset.lua`](#relearnerlonglearnsetlua) | fresh new game | Fallarbor's relearner lists all 29 of Gallade's and 24 of Zangoose's relearnable moves, scrolls to both ends, survives a mash and teaches the last one into a full moveset. |
 | [`CapacityArrivals.lua`](#capacityarrivalslua) | fresh new game | Nineteen Pokémon givers in three regions with the party and every PC box full, accepted and mashed at Instant and Mid text: nothing given or moved, control back; with one free slot the gift lands there once and takes the typed nickname. |
 | [`BattleNetShardEdges.lua`](#battlenetshardedgeslua) | fresh new game | The Battle Net BP clerk, stone vendor and Director at short, exact and full-pocket balances, and menu mashes that must conserve BP and shards. |
@@ -227,7 +228,7 @@ is clean; keep it that way.
 | [`DexNavHudFrames.lua`](#dexnavhudframeslua) | fresh new game | DexNav's search HUD on a Hoenn, Kanto and Johto route with five Options frame types and four weathers: its frame tiles (0x223..) and palette 13 hold the ROM art, the message box and selected-frame tiles and palettes 14/15 stay untouched, and a sign, a walk and the Start menu leave BG0 clean. |
 | [`HofKantoFrames.lua`](#hofkantoframeslua) | fresh new game | The Kanto Hall of Fame trainer panel with all 20 Options frame types (three under a mash): the frame tiles and palette 14 in VRAM are that frame's ROM art, the panel uses them with its text on palette 15; then the Viridian PC's Hall of Fame viewer. |
 | [`BagPartyStates.lua`](#bagpartystateslua) | fresh new game | The SwSh Bag's party slot art with a held item, a fainted Pokemon, an Egg, poison, paralysis and sleep at three and six members, through Potion > Use and Give target walks: every slot's BG2 pixels and palettes read back exact. |
-| [`DexNavFogGrass.lua`](#dexnavfoggrasslua) | fresh new game | DexNav's shaking grass under clear weather, horizontal fog and diagonal fog, by day and by night: the drawn 16x16 target cell's mean colour stays within 20 of the same cell with the sprite hidden (#739). |
+| [`DexNavFogGrass.lua`](#dexnavfoggrasslua) | fresh new game | DexNav's shaking grass under clear weather, horizontal fog and diagonal fog, by day and by night: the drawn 16x16 target cell's mean colour stays within 20 of the fogged grass around it, averaged over one fog period (#739). |
 | [`LiveSignsStress.lua`](#livesignsstresslua) | fresh new game | The state-dependent signs and markers of PRs #873 to #968 in play: the three Safari trail boards, all 11 Hoenn Pokeblock feeders plus one seen and crossed from the neighbouring area and run down to its last step, harvest marks, the Goldenrod salon notice, the Shoal Cave expert, every Silph Co. warp pad label, the Kanto Route 23 badge plaques and guards, the gift Castform with no room, the National Park contest mats, the Olivine beacon, the Union Cave Friday clue, the Ilex Forest Farfetch'd prints, and the Sprout Tower and Johto Route 23 signs. |
 | [`PikeFortuneEye.lua`](#pikefortuneeyelua) | fresh new game | The Battle Pike fortune teller's gold eye over five whole challenges: it lies before the arch she names and nowhere else, the room behind that arch is of the kind her fortune describes, a decline draws none, and the Pike Queen's warning draws none. |
 | [`PikeFortuneEyeEntrants.lua`](#pikefortuneeyelua) | fresh new game | The same gold eye checks over two more challenges, with chosen entrants and a chosen follower that must walk behind the player again afterwards. |
@@ -300,12 +301,13 @@ is clean; keep it that way.
 | [`CableCarRides.lua`](#cablecarrideslua) | fresh new game | The Mt. Chimney cable car: NO, both directions plain and mashed, a ride at Instant text, the walk out, the follower, the station exits, and a soft reset mid-scene after a save in the station. |
 | [`BugContestJudgingText.lua`](#bugcontestjudgingtextlua) | fresh new game | The contest judge's lines as they print: "Are you ready for this?", and each placing named once, with the player's catch placed second and third by branching the judge's roll. |
 | [`BugContestOutOfBalls.lua`](#bugcontestoutofballslua) | fresh new game | Throwing the last contest ball ends the contest once the battle is over: judging after a catch, the forfeit after a miss, the team back at the gate. |
-| [`VsSeekerRegions.lua`](#vsseekerregionslua) | fresh new game | The VS Seeker on Johto and Hoenn routes refuses without touching the shared step counter, rematch offers, flags or trainers, charged, uncharged and mashed; indoors in Kanto it gives OAK's line. |
+| [`VsSeekerRegions.lua`](#vsseekerregionslua) | fresh new game | The VS Seeker on Johto and Hoenn routes refuses without touching the step counter, rematch offers, flags or trainers, charged, uncharged and mashed; indoors in Kanto it gives OAK's line. |
 | [`HoennHofResetSweep.lua`](#hoennhofresetsweeplua-manual) | fresh new game | Manual. Soft resets and power cuts swept across the whole Hall of Fame sequence: a real champion win, the post-battle scene, the walk in, every frame offset of the induction's own save (each slot sector and both Hall of Fame sectors), the record displays, the warp home, two inductions back to back, the PC's HALL OF FAME viewer, and the same write swept in Kanto and Johto. |
 | [`BirchRatingNoMythicals.lua`](#birchratingnomythicalslua) | fresh new game | Prof. Birch's Match Call rating of a complete Hoenn Pokedex says it is complete when he is called from Hoenn, Johto and Kanto alike. |
 | [`OakRatingKantoComplete.lua`](#oakratingkantocompletelua) | fresh new game | Prof. Oak rates a complete Kanto Pokedex, with or without Mew, as entirely complete, and one species short as not. |
 | [`RegionTransitChaos.lua`](#regiontransitchaoslua) | fresh new game | Soft resets and power cuts inside FLY in all three regions, the Magnet Train, the S.S. Aqua and the hub attendants, with a full party, a full Items pocket and the wallet at an edge, continue with nothing lost and the crossing still works. |
 | [`OldSavePass14.lua`](#oldsavepass14lua) | `fixtures/v15_p14_hoenn_feebas.srm`, `fixtures/v15_p14_johto_fly.srm`, `fixtures/v15_p14_kanto_dex.srm` (loaded by the suite) | Saves made on the ROM before stress pass 14 continue where they were saved, and pass 14's Prism Scale, Johto REGION DEX, Sky Charm keeper and Kanto PokeNav zoom fixes reach them. |
+| [`SkyCharmTilesetSeams.lua`](#skycharmtilesetseamslua) | `fixtures/v15_p19_route5_pocket.srm` (loaded by the suite) | Sky Charm flight stops short of the seams whose far side the near map's tilesets draw wrongly (#1150), at the stops `src/data/flight_seams.h` gives, including a corner and a step into a neighbour's strip; three good seams still fly across; a save landed inside a strip on the older ROM walks, lifts off and flies out. |
 | [`DayCareRegionsStress.lua`](#daycareregionsstresslua) | fresh new game | Day Care and breeding at Route 117, Four Island, Route 34 and Route 5 with real input: deposits through each picker, the man's verdict and Egg spot, Egg moves, a Flame Body hatch met in the right place, full-party and 0-money refusals, levels and a move learned in care; a boxed Ditto with another trainer's Charmander, and a pair with no shared Egg group. |
 | [`NameRaterRegions.lua`](#nameraterregionslua) | fresh new game | The Slateport, Goldenrod and Lavender Name Raters: NO, backing out of the picker, an Egg, another trainer's Pokemon, NO to a new name, an unchanged and an emptied name, a twelve-letter name typed on the keyboard, a second visit, and (Slateport) a Pokemon in a PC box. |
 | [`DecorShopStress.lua`](#decorshopstresslua) | fresh new game | Lilycove 5F's doll clerk and Fortree's desk clerk one dollar short, at the exact price and with that decoration category's PC space full. |
@@ -412,7 +414,7 @@ is clean; keep it that way.
 | [`FieldMoveBadgeMatrixMash.lua`](#fieldmovebadgematrixlua) | fresh new game | Seeded mashes of every button from the YES of each facing use (Cut per region, Surf, Waterfall, Dive, a whirlpool, a Headbutt battle) to control. |
 | [`EggHatchAcroBikeRails.lua`](#egghatchacrobikerailslua) | fresh new game | An Egg hatching on the Acro Bike: Route 119's rails (mid rail, last tile, vertical, isolated stone), a moving bunny hop and a wheelie along a rail, a wheelie ledge hop, the Hoenn Safari Zone South rail and the North bumpy slope; position, bike state and riding on after the scene. |
 | [`EggSummaryEntryPoints.lua`](#eggsummaryentrypointslua) | fresh new game | The SwSh summary on an Egg from the party menu, a PC box, the Route 117 Day Care box picker, the Route 34 party picker and the boxes R opens from it: the Info page only, Up/Down through Eggs on Info and past them elsewhere, seeded mashes, where B lands, and the Day Care never taking an Egg. |
-| [`RematchOffersRegionTravel.lua`](#rematchoffersregiontravellua) | fresh new game | A Hoenn Match Call rematch request and a champion leader request carried through real hub crossings to Kanto and Johto, a VS Seeker use and battles there, a Johto save and Continue: both requests survive untouched and are fought on return, and the Kanto offers clear on the first map load. |
+| [`RematchOffersRegionTravel.lua`](#rematchoffersregiontravellua) | fresh new game | A Hoenn Match Call rematch request and a champion leader request carried through real hub crossings to Kanto and Johto, a VS Seeker use and battles there, a Johto save and Continue: both requests survive untouched and are fought on return, the Kanto offers clear on the first map load, and the seeker's charge and Hoenn's step count never move each other. |
 | [`VsSeekerEverywhere.lua`](#vsseekereverywherelua) | fresh new game | The VS Seeker on every kind of map in the three regions: 0, 99 and 100 charge steps, nobody or only beaten or only unbeaten trainers on screen, towns, caves, Safari Zones, the four route-typed maps FireRed refuses, surfing, the bicycle and the cycling road, the hub, underwater and Frontier maps, with mashes. |
 | [`FrontierCampaignWaterPrompts.lua`](#frontiercampaignwaterpromptslua) | fresh new game | A Kanto and then a Johto campaign travel to the Battle Frontier through the hub attendant and the reception gate with real input, press A at the Frontier East shore and, surfing below the Frontier East falls, at the waterfall, against their own badge, the other banks, no badge, the tool item, and with and without a capable Pokemon. |
 | [`SafariLeaveWithoutGate.lua`](#safarileavewithoutgatelua) | fresh new game | A live Safari game left without the gate in all three zones: the Escape Rope, Dig, the Sky Charm, the HUB PASS and a poisoned walk refuse with true words, and Teleport, Fly and a soft reset then Continue end the game, give a normal wild battle outside and leave the counter offering entry again. |
@@ -1347,6 +1349,16 @@ unpicked use that `REVIEWED` or a `SCOPED` file does not explain; each entry say
 in every region that shows it, checked against pokeemerald, pokefirered and pokemonHnS. An entry that
 stops matching fails as stale. It found the item refusal's "DAD's advice" (#695) and the Kanto diploma's
 "HOENN" (`DiplomaRegionName.lua`). Run it without `--check` for the full report.
+
+[`GenFlightSeams.py`](../GenFlightSeams.py) `--check` fails when the committed
+`src/data/flight_seams.h` no longer matches the maps, connections and tilesets (issue #1150). The
+engine draws a connected map's edge cells with the current map's tilesets; the generator rebuilds
+those cells for every map a Sky Charm flier can be on, compares each cell's 16x16 picture under the
+near and its own tilesets by day and by night, drops the cells a walker's camera already shows, and
+writes, per edge, how many cells nearest it a flier may not enter (5 rows or 7 columns at most, the
+camera's reach). An edge cell whose crossing lands inside the far map's strip is closed too. Run
+`make flightseams` after a map, connection or tileset edit and commit the header; `--report` lists
+each blocked seam with its wrong-cell count. `SkyCharmTilesetSeams.lua` flies at the result.
 
 Builds, Lua suites, battle checks, and feature-off builds run only through explicit local
 commands or [Verify on demand](../../../.github/workflows/Verify.yml). Smoke and Full can run
@@ -5056,11 +5068,12 @@ scores **39/53**, every failure a line still carrying the old wording.
 
 ### `HatchMetLocation.lua`
 
-Where a Pokemon was met, as hatching, gifts and OT names record it. Met location is a u8, but
-Johto's map sections run past 255 and three of them sit on the special met codes: Route 46 is 0xFD
-(`METLOC_SPECIAL_EGG`), Ice Path 0xFE (`METLOC_IN_GAME_TRADE`) and Dragon's Den 0xFF
-(`METLOC_FATEFUL_ENCOUNTER`). `CreateBoxMon` stores `MAPSEC_SPECIAL_AREA` for any section from 0xFD
-up, and the hatch takes its met location from that call. Five hatch cases (Ecruteak, Route 46, Ice
+Where a Pokemon was met, as hatching, gifts, wild catches and OT names record it. Until save format
+16 the met location was a u8, but Johto's map sections run past 255 and three of them sat on the
+special met codes: Route 46 is 0xFD (`METLOC_SPECIAL_EGG`), Ice Path 0xFE (`METLOC_IN_GAME_TRADE`)
+and Dragon's Den 0xFF (`METLOC_FATEFUL_ENCOUNTER`). `CreateBoxMon` stored `MAPSEC_SPECIAL_AREA` for
+any section from 0xFD up, and the hatch took its met location from that call (the pass 20 paragraph
+below has the current behaviour). Five hatch cases (Ecruteak, Route 46, Ice
 Path, Dragon's Den, Mt. Silver) give a Togepi Egg with the `giveegg` command, leave it no cycles and
 the Day Care step counter one short, take one real step on the map and drive the scene with B. The
 Togepi must record the section (or `MAPSEC_SPECIAL_AREA`), met level 0 and 120 friendship; its SwSh
@@ -5087,6 +5100,45 @@ Stress pass 15 (lane `hubregion`) adds a hatch on the hub's 1F crest, which must
 integration ROM `7020c5be` the 1F hatch recorded 0x57 (FERRY, `MAPSEC_DYNAMIC`), #1091; with the
 fix the suite scores **75/75**.
 
+Stress pass 20 (lane `metloc`, #1120) widens the met location to nine bits: the substruct 3 byte
+plus bit 3 of the box header's flags byte (+19), the old `blockBoxRS` bit that no build ever set.
+`METLOC_SPECIAL_EGG`, `METLOC_IN_GAME_TRADE` and `METLOC_FATEFUL_ENCOUNTER` are now 0x1FD to 0x1FF,
+above every map section, and keep the stored form 0xFD to 0xFF that older saves hold;
+`SwapMetLocationSpecials` (`src/pokemon.c`) swaps the ninth bit of any value whose low byte is 0xFD
+to 0xFF, so Route 46, Ice Path and Dragon's Den are stored as 0x1FD to 0x1FF and every other
+section as itself. `CreateBoxMon` no longer substitutes `MAPSEC_SPECIAL_AREA`. The suite now
+decodes the nine bits, and every hatch, gift and Protein case expects the section itself: Route 46,
+Ice Path, Dragon's Den, Mt. Silver (0x103) and the hub 1F crest (`MAPSEC_WORLD_TRANSIT`, 0x10A, whose
+memo reads WORLD TRANSIT), each with the bonus earned where it was met. The Ice Path Togepi gets no
+bonus in the hub 2F. Each hatch also checks that the Egg holds `METLOC_SPECIAL_EGG` stored as 0xFD
+with the ninth bit clear. Two wild-catch cases were added: the player paces in Route 46 grass (8
+steps north of warp 0) and on Dark Cave South's floor (section 256) with a Lapras, throws a Master
+Ball from the last-ball shortcut, names the catch and reads the memo. Measured **90/90** in 57,196
+frames on the metloc ROM and **65/90** on master `F4F28CA3`: all 25 failures are the late Johto and
+hub sections recording 0xC0 with a SPECIAL AREA memo, and the Protein bonus missing where it was met.
+
+### `MetLocationOldSave.lua`
+
+Stress pass 20, lane `metloc` (#1120). Save format 16 gives the met location a ninth bit in the box
+header, so what it must not do is change a Pokemon already stored. The fixture was made on master
+201bcc3061 (ROM `F4F28CA3`) with that tree's own runner: a new game; Lapras given in Ecruteak; a wild
+Geodude caught on Route 46 with a Master Ball from a real battle; a Togepi Egg from `giveegg`; three
+`createmon` Rattata on Route 46; a wild Teddiursa caught in Dark Cave with the party full and sent to
+BOX 1; saved from the Start wheel in Ecruteak. That ROM stored the Geodude, the Rattata and the
+Teddiursa as `MAPSEC_SPECIAL_AREA` (0xC0) and the Egg as 0xFD, and logged each record's
+personality, species, stored met location and met level and an FNV-1a digest of the party
+(`5E004022`) and of all 14 boxes (`6309F8DD`); the suite pins them.
+**Oracle:** the save continues in Ecruteak with six in the party and the version moved from 15 to
+`SAVE_FORMAT_VERSION`; both digests and every record (personality, species, stored met code,
+checksum) are what master saved; the Geodude and the Teddiursa still read `MAPSEC_SPECIAL_AREA` and
+the Geodude's memo still says SPECIAL AREA; the Egg still reads `METLOC_SPECIAL_EGG`. The old Egg,
+left no cycles, hatches on a real step on the Ice Path and records ICE PATH at met level 0 with a
+matching memo. A save from the Start wheel writes format 16 into the other slot, with the nine PC
+sectors' data byte for byte as the fixture held them, and a reset continues it with the hatchling
+stored as 0x1FE. Measured **34/34** in 7,197 frames on the metloc ROM and **29/34** on master
+`F4F28CA3`, where the version stays 15 and the hatchling records SPECIAL AREA. The re-saved file,
+given to master, is refused as too new (`gSaveVersionRefusal` 2, NEW GAME and OPTIONS only).
+
 ### `RelearnerLongLearnset.lua`
 
 The Move Relearner must list the whole level-up learnset of the longest learnsets.
@@ -5111,11 +5163,14 @@ so a six-badge player could land at the League door and walk in. Once that playe
 and Liza hand over Calm Mind and offer only rematches, so the Mind Badge, the Space Center scene,
 Steven's Dive and the rest of Hoenn's story are gone for good. With Hoenn badges 1 to 6 and the Sky
 Charm registered, the suite takes off in Mossdeep, flies south through Route 127 into Route 128 and
-east into Ever Grande below the waterfall, lands at (18,6) in front of the League, walks in and talks
-to the left guard from (9,3); then it adds badges 7 and 8 and talks again. **Oracle:** the six-badge
-talk leaves `FLAG_ENTERED_ELITE_FOUR` clear and both guards on (9,2)/(10,2); the eight-badge talk sets
-the flag and moves them aside. **Discrimination:** unfixed 14/16 (admitted at six badges, guards on
-(8,2)/(11,2), so the eight-badge talk finds no guard in front), fixed 16/16.
+east along row 20, where #1150's flight-seam strip stops it at (118,20) because Route 128's tilesets draw
+Ever Grande's cells there wrongly; it flies up to row 4, crosses into Ever Grande, lands at (18,6) in
+front of the League, walks in and talks to the left guard from (9,3); then it adds badges 7 and 8 and
+talks again. **Oracle:** the six-badge talk leaves `FLAG_ENTERED_ELITE_FOUR` clear and both guards on
+(9,2)/(10,2); the eight-badge talk sets the flag and moves them aside. **Discrimination:** unfixed 14/16
+(admitted at six badges, guards on (8,2)/(11,2), so the eight-badge talk finds no guard in front), fixed
+16/16. With the row 20 stop it has 17 checks: 16/17 on the ROM before #1150's table (row 20 crossed), 17/17
+with it.
 
 ### `CapacityArrivals.lua`
 
@@ -5244,16 +5299,57 @@ doors or warps. A flier entered it, and so did a walker stepping off the sealed 
 beside each seam; every way out on foot ends in a pocket or a wall, and Route 6's seam is offset 0 one way
 and 12 the other, so going north and back moved the player 12 tiles west. A player may no longer cross
 into the stand-in, or from Route 26 North into Route 28 while the guard stands, flying or on foot
-(`IsConnectionClosedAt` in `src/field_player_avatar.c`). With Johto badges 1-5 and the Sky Charm
-registered, the suite flies west from Route 26 North, lands below the gate and flies south into Route 26
-(an open seam). From Mt. Silver Outside it flies east over Route 28 into Route 26 North, the way home for a
-save that flew in before. With Kanto's third badge it flies at the stand-in from Routes 5, 6, 7 and 8,
-lands in the Route 5, 7 and 8 pockets and walks at the seam. Last it runs the Hall of Fame's own
-first-clear subroutine and flies into Route 28, Mt. Silver and its Center. **Oracle:** each closed flight
-stops on the edge row or column it took off toward, in the same column on Route 6; each pocket walk ends
-on its route; the Route 26 seam, the flight home and the champion's flight cross. **Discrimination:**
-unfixed 24/33 (each of the five closed flights and the three pocket walks entered Route 28 or the
-stand-in; Route 6 came back at (0,0)), fixed 33/33.
+(`IsConnectionClosedAt` in `src/field_player_avatar.c`). Since #1150 both seams also sit behind the
+generated flight-seam strips (see `SkyCharmTilesetSeams.lua`): Route 26 North and Route 28 colour the
+same rock with different primary tilesets, so a flier stops seven columns short of that seam from either
+side whatever the guard, and three or four tiles short of the stand-in. With Johto badges 1-5 and the Sky
+Charm registered, the suite flies west from Route 26 North, lands below the gate and flies south into
+Route 26 (an open seam). From Mt. Silver Outside, a save that flew in before, it flies east over Route 28,
+stops at (59,29), lands at the Reception Gate's west door and walks in. With Kanto's third badge it flies
+at the stand-in from Routes 5, 6, 7 and 8, lands in the Route 7 and 8 pockets at row 6 and walks to the
+seam; Route 5's pocket at row 39 is inside its strip now, and `SkyCharmTilesetSeams.lua` continues a save
+landed there. Last it runs the Hall of Fame's own first-clear subroutine, gives the champion's other three
+badges and the theater state, walks through the Reception Gate past the guard's tile onto Route 28, and
+flies on into Mt. Silver and its Center. **Oracle:** each closed flight stops where the strip begins, in
+the same column on Route 6; each pocket walk ends on its route at the seam; the Route 26 seam, the Mt.
+Silver crossing and the champion's walk cross. **Discrimination:** before #1150's table, 23/37 (every
+flight reached the edge row or column, the Mt. Silver save flew into Route 26 North, the champion flew
+into Route 28); with it 37/37. When the seams were first closed this suite scored 24/33 without that
+fix. The guard's closure is now unreachable by flight while the table blocks the whole seam; it stays for
+walkers and for any future art that draws the seam correctly.
+
+### `SkyCharmTilesetSeams.lua`
+
+Issue #1150. The engine draws a connected map's edge cells with the current map's tilesets, so where two
+maps use different tilesets a Sky Charm flier, which passes the trees and cliffs that hold walkers back,
+saw the neighbour as building fronts, black voids or patchwork. The owner chose to stop flight short of
+those seams rather than repaint them. `test/overworld/GenFlightSeams.py` writes `src/data/flight_seams.h`:
+per map edge, runs of positions and how many cells nearest the edge a flier may not enter, at most 5 rows
+or 7 columns (the camera's reach), fewer where fewer wrong cells reach the screen. 82 rows on 59 edges
+block 39 seams; 375 edge cells are closed because their crossing lands inside the far map's strip.
+`CheckForPlayerAvatarFlyingCollision` refuses a step that goes into a strip, and lets a flier already
+inside one (a save landed there before the table) take any step that leaves it shallower.
+
+Setup gives Hoenn's Feather, Kanto's Thunder and Johto's Storm badges, a Mew and the Sky Charm on Select,
+and warps by the debug menu to a walker's tile; the takeoff, every flight step, the landing and the walks
+use real input. **Blocked:** the eight seams the issue lists (Route 34 into Ilex Forest, Route 22 into
+Route 23, Routes 5 to 8 into Saffron's stand-in, Route 111 into Route 112, Route 38 into Ecruteak City)
+and Violet City into Route 31 (a crossing into Route 31's strip) each stop at the table's cell, still in
+flight on the same map, and a second press is refused. Ecruteak City stops at (58,37) going east and then
+at (58,55) going south, and both directions stay refused in that corner. Each stop is shot; the shots show
+no wrongly drawn cells. **Open:** Route 101 into Oldale Town, Route 1 into Pallet Town and Route 30 into
+Cherrygrove City still fly to the edge and across. **Old save:** `fixtures/v15_p19_route5_pocket.srm` was
+made on the ROM before the table (md5 F4F28CA37C9AFDF48C022A3820E53AE1): the Sky Charm flown into Route
+5's pocket at (24,39), landed, saved from the Start wheel. It continues on foot there with its party and
+the Sky Charm on Select, walking south stays on Route 5 and the pocket walks; the Sky Charm lifts off, west,
+east and south are refused, four steps north reach (24,35), flight cannot drop back in, and it lands at
+(25,32) and walks. **Discrimination:** master 49/75 (every blocked flight reached the edge or crossed,
+the old save moved along the strip and back into it), fixed 75/75. `PW_SEAM_CASE=<text>` runs matching
+cases.
+
+Not covered: a player who lands in a sealed pocket outside every strip can still walk into one on foot
+and see the wrong cells. `GenFlightSeams.py`'s data shows eight maps with such pockets (Ecruteak City's
+row 39 west of (8,39), Lilycove City, Routes 7, 8, 33, 36, 38 and 128); the table governs flight only.
 
 ### `EscapeRopeExits.lua`
 
@@ -5845,10 +5941,18 @@ and it shared general_1 with the tall grass rustle, which loads it unfogged. On 
 clear weather, horizontal fog and diagonal fog at 12:30, 18:30 (horizontal only) and 22:30, R starts a
 search (retried until the grass shakes on screen clear of the HUD and the player), the suite reads the
 target cell's mean colour from the framebuffer (`client.screenshotImage`), moves the sprite off screen
-for three frames and reads the same cell again, which then shows the grass metatile under the weather.
-Each channel must agree within 20 (8-bit units). Clear weather is the control (worst 4). Against the
-parent ROM the five fog cases fail: horizontal fog by day 27, evening 34, night 112 (the pale square),
-diagonal fog by day 104 and night 42 (an unfogged dark tile); with the fix the worst is 12.
+for three frames and reads the fogged grass around it. Horizontal fog lays streaks 16 pixels tall that
+repeat every 64, so on Route 101 one row of fogged grass reads 35 per channel lighter than another
+(175 to 210 in red by day), while the shaking grass has one palette and can only match the fog's
+average. The reference is therefore that average: the cells of the target's own grass metatile on four
+consecutive tile rows (one fog period, clear of the HUD at either end), away from any object's sprite,
+averaged per row and then over the rows, so it does not depend on which tile the search picks. Each
+channel must agree within 20 (8-bit units). Clear weather is the control (worst 4). Against the parent
+ROM the five fog cases failed the old same-cell reference: horizontal fog by day 27, evening 34, night
+112 (the pale square), diagonal fog by day 104 and night 42 (an unfogged dark tile). With the fix the
+worst is 5; the same-cell reference failed by 22 whenever the target sat on the densest streak. A RAM
+poke that redraws the grass the pre-#739 way (pale blend, or no fog at all) fails all five fog cases
+by 36 to 134.
 `PW_DFG_ONLY=<text>` picks cases.
 **Out of room (#1035):** three more cases stage a full pool for the length of one R press (free
 slots are marked used, then handed back) and run the real search. `no_sprites_fog_horizontal` and
@@ -5856,8 +5960,9 @@ slots are marked used, then handed back) and run the real search. `no_sprites_fo
 found, and the fog palette (tag 0x1018) the grass took first must be gone and the free palette count
 unchanged, three times over; with the slots back the grass shakes, wears 0x1018 and frees it when the
 search ends. Unfixed the tag stayed loaded (free palettes 9 to 8). `no_palettes_fog_horizontal`: the
-Repel is switched off until a wild Pokemon walks the route, every free palette slot is taken, and the
-search must draw its grass with the ordinary grass palette (0x1005) and its HUD icon with a loaded
+Repel is switched off until a wild Pokemon walks the route (a random grass battle on the way is run
+from; pressing B alone never ended it and ran the suite out of frames), every free palette slot is
+taken, and the search must draw its grass with the ordinary grass palette (0x1005) and its HUD icon with a loaded
 icon palette. Unfixed the grass evicted the wild Pokemon for 0x1018 and the icon found no slot. The
 HUD icon still takes a slot from a wild Pokemon when the pool is full; that is the generic allocator
 and not the grass. Whole suite **74/90** on `stress12/land` `b0d2b7761d`, **90/90** fixed.
@@ -6578,8 +6683,11 @@ gates lie past y 127, out of reach of a script warp, so the player walks there f
 gatehouse door; at the two water gates the arrival warp sets the player down in the lane). Castform:
 with six in the party and all 420 box slots full, Shelly is beaten on the real move menu, CASTFORM
 appears beside the scientist and stays through a refused offer, and is handed over once one slot is
-freed. Contest: the mats are absent on the plain park, present through a contest's judging and gone
-after it. Beacon: the lens tiles and the city's night glow are dark while AMPHY is sick, a declined
+freed. Both trainer fights (Bill and Shelly) must end in a win, led by a level 100 MEWTWO that knows
+only Swift and holds the region's eighth badge: met at level 100 it would otherwise nap or loaf on
+most turns, Shelly's Dark Pokemon are immune to Psychic, and Swift never misses, so each fight is
+won in one turn per foe with no luck. Contest: the mats are absent on the plain park, present
+through a contest's judging and gone after it. Beacon: the lens tiles and the city's night glow are dark while AMPHY is sick, a declined
 offer changes nothing, the cure lights the lens before control returns, and it stays lit over a save
 and Continue and a later visit. Union Cave: on seven consecutive days Bill's clue must agree with
 whether LAPRAS is on B2F, exactly one day has the cry, and after the catch he hears only water.
@@ -6588,7 +6696,7 @@ must mark exactly the cells it ran over, pointing its way, with every other cell
 untouched, across two saves and Continues, and all are gone once it is herded home. Sprout Tower 3F
 and Johto Route 23: the painting, each statue from every open side and the signs read as written.
 
-Measured **374/374**. `PW_SIGNS_ONLY=<section>` runs one of `hoenn`, `feeders`, `kanto`, `johto`,
+Measured **378/378**. `PW_SIGNS_ONLY=<section>` runs one of `hoenn`, `feeders`, `kanto`, `johto`,
 `harvest`, `salon`, `shoal`, `silph`, `route23`, `castform`, `contest`, `beacon`, `union`, `ilex`,
 `sprout`, `johto23`; `PW_SIGNS_ROUNDS` sets the regrowth rounds (default 4).
 
@@ -7453,14 +7561,14 @@ unable to start. **26/26** with the fix.
 
 ### `VsSeekerRegions.lua`
 
-Stress pass 15 (travel). The VS Seeker is a Kanto mechanic; Johto and Hoenn keep Match Call and
-share the low byte of `trainerRematchStepCounter`. Used through SELECT on Johto Route 30 and Hoenn
-Route 102 with trainers on screen, uncharged, charged and at Match Call's full count, plain and
-with a seeded mash, it must say there are no Trainers within range and give control back, leaving
-the shared step byte, the rematch offers, the flags and every object's movement type untouched
-(an active seeker rewrites trainers' movement types; wandering NPCs move on their own, so only
-fixed-facing objects have their facing compared). Indoors in Kanto (Pewter Gym) it gives OAK's
-"not the time" line and keeps the charge.
+Stress pass 15 (travel). The VS Seeker is a Kanto mechanic; Johto and Hoenn keep Match Call, which
+counts its steps in the low byte of `trainerRematchStepCounter` (the seeker's charge has the high
+byte since #1146). Used through SELECT on Johto Route 30 and Hoenn Route 102 with trainers on screen,
+uncharged, charged and at Match Call's full count, plain and with a seeded mash, it must say there
+are no Trainers within range and give control back, leaving the step counter, the rematch offers,
+the flags and every object's movement type untouched (an active seeker rewrites trainers' movement
+types; wandering NPCs move on their own, so only fixed-facing objects have their facing compared).
+Indoors in Kanto (Pewter Gym) it gives OAK's "not the time" line and keeps the charge.
 
 `IsValidLocationForVsSeeker` follows expansion's list, which allows Viridian Forest, Mt. Ember's
 exterior, Berry Forest and Pattern Bush where FireRed refused; none of them has a rematch table
@@ -7658,8 +7766,9 @@ selects while the real Start > SAVE window is up with its YES/NO live, and prove
 Slateport City as a named control plus the window's own location-line pixels (from the window's tile
 buffer): hub 1F and hub 2F must draw the same line, the hub and Slateport must draw different ones.
 The last case saves for real, soft resets, Continues and requires the line back pixel-identical. One
-assertion is deliberately fix-shaped: `MAPSEC_SPECIAL_AREA` is also the stand-in for every met
-location a u8 cannot hold (`include/gametypes.h`, `CreateBoxMon`, #1120), so renaming it alone would
+assertion is deliberately fix-shaped: `MAPSEC_SPECIAL_AREA` was also the stand-in for every met
+location a u8 could not hold (`include/gametypes.h`, `CreateBoxMon`, #1120), and Pokemon stored
+before save format 16 still carry it, so renaming it alone would
 make a Pokemon met on a late Johto map claim World Transit, and the suite requires the sentinel to
 keep a name of its own. Needs `gRegionMapEntries` and `RegionMapLoc` from `GenLuaSymbols.py`.
 
@@ -9276,7 +9385,8 @@ alone would step off the tile and back on to it and land the run back in the gat
 
 The met location is read out of the Pokemon rather than off the screen: the four 12-byte substructs
 start at +32, are XORed with `personality ^ otId` and ordered by `personality % 24`, and
-`metLocation` is byte 1 of substruct 3. A hatchling's met level is 0, and the case requires that
+`metLocation` is byte 1 of substruct 3, with its ninth bit in bit 3 of the box header's flags byte
+(+19) since save format 16. A hatchling's met level is 0, and the case requires that
 before it trusts the met location, which is the control that the decode landed on the met bytes and
 not on plausible garbage. `GetMonData` decrypts a box in place for the length of the call, so the
 read is resampled until the met level reads 0.
@@ -9290,10 +9400,15 @@ are over that line (Route 46, Ice Path, Dragon's Den, Dark Cave, SS Aqua, Safari
 Silver, Routes 26 to 28, Tohjo Falls, Johto Victory Road, Johto Indigo Plateau), so a Pokemon met in
 any of them says SPECIAL AREA on its summary. The row pins that where it can be seen: if the field
 is ever widened or the sections renumbered, this is the check that will ask to be rewritten.
-Refs #1120, which records the thirteen and the runtime proof; no fix is proposed there, because
-every one of them reaches data already written into saves.
+Refs #1120, which records the thirteen and the runtime proof.
 
 Found no defect: **64/64** in 12,942 frames, about 17 seconds.
+
+Stress pass 20 (lane `metloc`) widened the field as #1120 asked: a met location is nine bits and
+the special codes moved above every section (see [`HatchMetLocation.lua`](#hatchmetlocationlua)).
+The last check now requires the Ice Path hatchling to record 254 and decodes the nine bits, swapping
+the ninth bit back for a low byte of 0xFD to 0xFF. **64/64** in 12,942 frames on the metloc ROM;
+**63/64** on master `F4F28CA3`, where the Ice Path hatchling records 192.
 
 ### `FrontierEscapeAttempts.lua`
 
@@ -9366,6 +9481,16 @@ the two-tile move it is. Strength is set again before every push because leaving
 `FLAG_SYS_USE_STRENGTH`. A walking wild Pokemon that parks in a one-tile corridor is waited out and
 then fought, which is what a player would do. `--env PW_VRS_SEED=<n>`, `--env PW_VRS_ONLY=<scenario>`.
 Measured **62/62** on `bb98186946`; seeds 7 and 23 also passed. No defect found.
+
+Issues 20 (#1120): a battle started by a wild Pokemon on the floor leaves the script context
+WAITING with the controls free, because `CB2_EndWildBattle` never resumes the encounter script.
+The suite waited for SHUTDOWN, so every such battle spent a whole settle budget (36,000 frames)
+pressing A. It now counts WAITING with the controls released as control. A mashed push that a
+random battle cut short is pushed again before the walk to the next stand tile, which is often the
+tile the boulder still holds; the walker used to fight every wild Pokemon on the floor looking for
+a route there. Measured 62/62 on the integrated ROM (`c0a9232bf3`) in 176,336 frames, which had
+run past the 300,000-frame budget, and 62/62 on master `201bcc3061` in 185,125 frames (265,458
+before).
 
 ### `GymLeaderLossRecovery.lua`
 
@@ -11233,30 +11358,35 @@ Stress pass 19, lane `rematch`. Every crossing is real: the Hub Pass from the Se
 hub attendants' remembered-team, arrival and confirm menus. Setup gives five Hoenn badges, the
 Hoenn championship, three Kanto badges and the first Johto badge, Calvin beaten and registered,
 Roxanne beaten, the Route 3 trainers beaten, and the VS Seeker and Hub Pass (an injected
-`giveitem`). Petalburg walks the shared step byte (`trainerRematchStepCounter`'s low byte) to 255
-and crossings into Route 102 roll until Calvin asks; Roxanne's champion request is posted as
+`giveitem`). Petalburg walks the Match Call step count (`trainerRematchStepCounter`'s low byte) to
+255 and crossings into Route 102 roll until Calvin asks; Roxanne's champion request is posted as
 `UpdateGymLeaderRematch` leaves it. Then the hub (steps), Kanto by the attendant (Vermilion steps),
-Route 3: Kanto steps charge the seeker, a mashed use (`PW_SEED`, default 1919) makes Ben, Colton
+Route 3: 100 Kanto steps charge the seeker, a mashed use (`PW_SEED`, default 1919) makes Ben, Colton
 and Janice offer, Ben's rematch is fought, and 60 more steps leave a part charge with two offers
 pending. Then the hub, Johto by the attendant, 30 steps on Route 30, a first battle with Youngster
 Mikey, a Start-menu save, a soft reset and Continue. Then Hoenn by the attendant: Petalburg walks the
-byte full again, Route 102 is entered (where Calvin is still asking), Calvin fields `CALVIN_2` and
-Roxanne `ROXANNE_1`. Last, Kanto again and one more seeker use.
+count full again and the walk into Route 102 (where Calvin is still asking) runs the roll, Calvin
+fields `CALVIN_2` and Roxanne `ROXANNE_1`. Last, Kanto again: the seeker is used one step short of
+the charge it left Kanto with, and again on the next step.
 
 **Oracle:** after every leg, Calvin's and Roxanne's requests are exactly as posted and no other
 Hoenn entry (`trainerRematches[0..77]`) moves; the Kanto offers and the charging window are gone
 after the first map load out of Kanto (FireRed's `MapResetTrainerRematches`) and come back on no
 later map, Continue included; Ben, Mikey, Calvin and Roxanne field the right parties and pay; the
-shared byte survives the save; control returns and no crash screen shows.
+step counter survives the save; control returns and no crash screen shows. The two step counts keep
+apart (#1146): the seeker's Kanto steps and its use leave Hoenn's Match Call count where the hub left
+it, the roll on Route 102 restarts that count, and back in Kanto the seeker asks for exactly 1 step
+one step short of the charge it left with and finds Colton and Janice on the next step.
 
-**Open, #1146 (needs the owner's decision):** the seeker leaves Kanto with 62 steps of charge and
-comes back with 7, because Hoenn's roll on Route 102 clears the byte the two counters share; the
-last seeker use says "The battery isn't charged". The suite logs the charge and asserts it only with
-`PW_SEEKER_CHARGE_KEPT=1` (52/53 on master). **Discrimination:** with `ClearAllTrainerRematchStates`
-clearing the whole array again (the old Match Call breakage) 3/4, Calvin's roll wiped on the same
-map load; with `MapResetTrainerRematches` skipped outside Kanto 49/52, Colton's and Janice's offers
-and the charging flag carried to the hub, Route 30 and through the Johto save. Master 52/52 in
-46,649 frames.
+**Discrimination (#1146):** master `201bcc3061` 51/54: Hoenn's count goes from 14 to 62 under the
+seeker (both shared the low byte), and back in Kanto the seeker asks for 56 and then 55 steps because
+the roll cleared its charge with the count. With the fix but the roll clearing both bytes 52/54 (the
+seeker asks for 63 and 62); with the fix but a seeker use also zeroing the Match Call byte 53/54
+(Hoenn's count 11 to 0). Fixed 54/54 in 48,630 frames.
+**Discrimination (pass 19):** with `ClearAllTrainerRematchStates` clearing the whole array again (the
+old Match Call breakage) 3/4, Calvin's roll wiped on the same map load; with
+`MapResetTrainerRematches` skipped outside Kanto 49/52, Colton's and Janice's offers and the charging
+flag carried to the hub, Route 30 and through the Johto save.
 
 ### `VsSeekerEverywhere.lua`
 
@@ -11943,3 +12073,16 @@ For each finished level 2 to 6 the player holds Hoenn's badges 1 to L+1 with the
 **★ Johto's flags live in SaveBlock3**, so badges and titles are set with `setflag`/`clearflag`
 scripts. Coverage, no defect found: **96/96** (26,023 frames); a scratch build whose puzzle 4 gate read
 a flag every player holds failed 90/96.
+### `BicycleRidesAsAcro.lua`
+
+Issue #1145, decided by the owner: Kanto's Bicycle keeps riding as Hoenn's Acro Bike. The suite
+mounts the Acro Bike and the Mach Bike with SELECT on Route 119 and records each one's avatar state
+and player graphics, then mounts the Bicycle the same way. It must match the Acro Bike (avatar 0x04,
+Acro graphics) and not the Mach Bike, ride onto the first rail and along it, hop sideways onto the
+isolated stone (17,17) and back, and wheelie and bunny hop with B. In each region (Route 2 into
+Diglett's Cave, Route 32 into Union Cave, Route 106 into Granite Cave) it mounts, wheelies and rides
+through the cave entrance, a walked warp that stores the avatar state for the next map
+(`StoreInitialPlayerAvatarState`). In the cave it must still be the Acro Bike and still wheelie. Last
+it saves on the rail, soft resets and continues: same tile, Acro Bike, a sideways hop and a wheelie.
+Coverage, no defect found: **74/74** (about 10,400 frames); a scratch build whose Bicycle mounted the
+Mach Bike failed 34/74.

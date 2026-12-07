@@ -10,7 +10,9 @@
 --
 -- Setup writes badges 1-6, gives the Sky Charm and registers it on Select, and warps to Mossdeep.
 -- The takeoff, the flight through Route 127, Route 128 and over the waterfall, the landing, the
--- League door and both talks to the guard use real input.
+-- League door and both talks to the guard use real input. Route 128's rows 5 to 20 stop a flier
+-- short of Ever Grande, whose cells Route 128's tilesets draw wrongly there (#1150), so the flight
+-- crosses at row 4.
 --
 -- Run via test/overworld/mgba-run.sh test/overworld/lua/SkyCharmLeagueGate.lua
 
@@ -163,11 +165,16 @@ F.run(function()
   F.check("took_off_in_mossdeep", flying(), where())
   local south = flyUntil("Down", function() local _, y = F.pos(); return on(ROUTE128) and y >= 20 end, 200, "south")
   F.check("flew_south_to_route_128", south, where())
-  local east = flyUntil("Right", function() return on(EVER_GRANDE) end, 120, "east")
-  F.check("flew_into_ever_grande_below_the_waterfall", east, where())
-  flyUntil("Right", function() local x = F.pos(); return x >= 18 end, 30, "to_x18")
-  flyUntil("Up", function() local _, y = F.pos(); return y <= 6 end, 80, "north")
+  flyUntil("Right", function() return on(EVER_GRANDE) end, 120, "east")
   local x, y = F.pos()
+  F.check("row_20_stops_one_column_short_of_ever_grande", on(ROUTE128) and x == 118 and y == 20 and flying(), where())
+  flyUntil("Left", function() local px = F.pos(); return px <= 116 end, 4, "off_the_strip")
+  flyUntil("Up", function() local _, py = F.pos(); return py <= 4 end, 20, "to_row_4")
+  local east = flyUntil("Right", function() return on(EVER_GRANDE) end, 10, "east_row_4")
+  F.check("flew_into_ever_grande_at_row_4", east and flying(), where())
+  flyUntil("Right", function() local x = F.pos(); return x >= 18 end, 30, "to_x18")
+  flyUntil("Up", function() local _, py = F.pos(); return py <= 6 end, 80, "north")
+  x, y = F.pos()
   F.check("over_the_league_door_approach", flying() and on(EVER_GRANDE) and x == 18 and y == 6, where())
   skyCharm("landing")
   x, y = F.pos()

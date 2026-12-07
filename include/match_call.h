@@ -23,7 +23,9 @@ void RedrawMatchCallTextBoxBorder(void);
 
 bool32 GetActiveTrainerRematches(u32 matchCallId);
 void SetActiveTrainerRematches(u32 matchCallId, u32 value);
-u32 GetTrainerRematchStepCounter(void);
-void SetTrainerRematchStepCounter(u32 value);
+u32 GetMatchCallSteps(void);
+void SetMatchCallSteps(u32 steps);
+u32 GetVsSeekerCharge(void);
+void SetVsSeekerCharge(u32 steps);
 
 #endif //GUARD_MATCH_CALL_H

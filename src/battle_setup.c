@@ -43,6 +43,7 @@
 #include "field_screen_effect.h"
 #include "data.h"
 #include "vs_seeker.h"
+#include "match_call.h"
 #include "regions.h"
 #include "item.h"
 #include "script.h"
@@ -2298,13 +2299,8 @@ static bool32 HasEnoughBadgesForRematch(void)
 
 #define STEP_COUNTER_MAX 255
 
-// trainerRematchStepCounter dual encoding (region-gated): Hoenn/Johto Match Call ticks
-// only the LOW byte (0..255) here; the Kanto VS Seeker owns the HIGH byte (recharge,
-// 0..VSSEEKER_RECHARGE_STEPS) and reuses the low byte as its in-bag charge steps
-// (0..VSSEEKER_RECHARGE_STEPS) in UpdateVsSeekerStepCounter(). The two tickers never
-// advance on the same step because each is gated to its region - crossing regions
-// simply pauses the other side's counter. The seeker reads a low byte past
-// VSSEEKER_RECHARGE_STEPS as fully charged (vs_seeker.c), so neither side clears it.
+// Counts Match Call steps everywhere but Kanto with the VS Seeker in the bag. The seeker's charge
+// has the counter's other byte (GetVsSeekerCharge), so neither count moves the other.
 void IncrementRematchStepCounter(void)
 {
 #if FREE_MATCH_CALL == FALSE
@@ -2317,16 +2313,16 @@ void IncrementRematchStepCounter(void)
     if (IsVsSeekerEnabled() && GetCurrentRegion() == REGION_KANTO)
         return;
 
-    steps = gSaveBlock1Ptr->trainerRematchStepCounter & 0xFF;
+    steps = GetMatchCallSteps();
     if (steps < STEP_COUNTER_MAX)
-        gSaveBlock1Ptr->trainerRematchStepCounter = (gSaveBlock1Ptr->trainerRematchStepCounter & 0xFF00) | (steps + 1);
+        SetMatchCallSteps(steps + 1);
 #endif //FREE_MATCH_CALL
 }
 
 #if FREE_MATCH_CALL == FALSE
 static bool32 IsRematchStepCounterMaxed(void)
 {
-    if (HasEnoughBadgesForRematch() && (gSaveBlock1Ptr->trainerRematchStepCounter & 0xFF) >= STEP_COUNTER_MAX)
+    if (HasEnoughBadgesForRematch() && GetMatchCallSteps() >= STEP_COUNTER_MAX)
         return TRUE;
     else
         return FALSE;
@@ -2335,7 +2331,7 @@ static bool32 IsRematchStepCounterMaxed(void)
 void TryUpdateRandomTrainerRematches(u16 mapGroup, u16 mapNum)
 {
     if (IsRematchStepCounterMaxed() && UpdateRandomTrainerRematches(gRematchTable, mapGroup, mapNum) == TRUE)
-        gSaveBlock1Ptr->trainerRematchStepCounter &= 0xFF00; // preserve the seeker's recharge byte
+        SetMatchCallSteps(0);
 }
 #endif //FREE_MATCH_CALL
 

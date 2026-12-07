@@ -346,6 +346,7 @@ TextWidthTour	lua/TextWidthTour.lua	fresh	0	required
 AlphSlidingPuzzleMash	lua/AlphSlidingPuzzleMash.lua	fresh	0	required
 RevisedHintLines	lua/RevisedHintLines.lua	fresh	0	required
 HatchMetLocation	lua/HatchMetLocation.lua	fresh	0	required
+MetLocationOldSave	lua/MetLocationOldSave.lua	lua/fixtures/v15_metloc_special_area.srm	0	required
 RelearnerLongLearnset	lua/RelearnerLongLearnset.lua	fresh	0	required
 SkyCharmLeagueGate	lua/SkyCharmLeagueGate.lua	fresh	0	required
 CapacityArrivals	lua/CapacityArrivals.lua	fresh	0	required
@@ -355,6 +356,7 @@ SkyCharmBlackthornSetup	lua/SkyCharmBlackthornSetup.lua	fresh	0	required
 MessageBoxFit	lua/MessageBoxFit.lua	fresh	0	required
 IndigoVictoryRoadExits	lua/IndigoVictoryRoadExits.lua	fresh	0	required
 SkyCharmSeams	lua/SkyCharmSeams.lua	fresh	0	required
+SkyCharmTilesetSeams	lua/SkyCharmTilesetSeams.lua	fresh	0	required
 EscapeRopeExits	lua/EscapeRopeExits.lua	fresh	0	required
 OneIslandWhiteout	lua/OneIslandWhiteout.lua	fresh	0	required
 JohtoTradeOddEgg	lua/JohtoTradeOddEgg.lua	fresh	0	required
@@ -695,3 +697,4 @@ MirageTowerLeaveReset	lua/MirageTowerLeaveReset.lua	fresh	0	required
 CableCarSaveEachSide	lua/CableCarSaveEachSide.lua	fresh	0	required
 HubPassStoryRooms	lua/HubPassStoryRooms.lua	fresh	0	required
 TrickHouseGates3to7	lua/TrickHouseGates3to7.lua	fresh	0	required
+BicycleRidesAsAcro	lua/BicycleRidesAsAcro.lua	fresh	0	required

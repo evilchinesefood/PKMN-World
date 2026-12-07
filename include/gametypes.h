@@ -51,21 +51,18 @@
 // are based on Map Sections and will also be widened.
 // Region merge (Johto+Kanto+Hoenn): MAPSEC count exceeds 256, so this is widened
 // to u16 (regionMapSectionId / landmarks must hold values >= 256). Name kept for
-// minimal churn. Met Locations stay u8 (decoupled below) since metLocation storage
-// in BoxPokemon is a raw u8. Unrepresentable map sections use MAPSEC_SPECIAL_AREA.
+// minimal churn.
 typedef u16 mapsec_u8_t;
 typedef u16 mapsec_u16_t;
 typedef s16 mapsec_s16_t;
 typedef s32 mapsec_s32_t;
 
 // Met Locations for caught Pokemon use the same values as Map Sections,
-// except that 0xFD, 0xFE, and 0xFF have special meanings.
+// except that METLOC_SPECIAL_EGG, METLOC_IN_GAME_TRADE and
+// METLOC_FATEFUL_ENCOUNTER have special meanings.
 //
-// Because this value appears inside every Pokemon's data, widening it will
-// consume a lot more space within flash memory. The space usage will be
-// greater than you expect due to how Pokemon substructs are laid out; you
-// would have to rearrange the substructs' contents in order to minimize
-// how much more space a wider Met Location would consume.
-typedef u8 metloc_u8_t; // Region merge: kept u8 (decoupled from mapsec) — see note above.
+// Region merge: a met location is nine bits, the substruct byte plus a bit in
+// the box header, so it holds every map section. Name kept for minimal churn.
+typedef u16 metloc_u8_t;
 
 #endif //GUARD_GAMETYPES_H

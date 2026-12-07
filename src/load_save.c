@@ -444,6 +444,10 @@ void CopyPartyAndObjectsFromSave(void)
 {
     if (gSaveBlock2Ptr->saveVersion == 14)
         MigrateV14RibbonTitles();
+    // v16's met location bit was never set before, so every v15 Pokémon already reads back as it
+    // was stored. Only the version moves, which makes older builds refuse the save from now on.
+    if (gSaveBlock2Ptr->saveVersion == 15)
+        gSaveBlock2Ptr->saveVersion = 16;
     LoadPlayerParty();
     LoadObjectEvents();
 }

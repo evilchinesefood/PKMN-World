@@ -128,14 +128,17 @@ TEST("A traded Pokemon with a shorter original trainer name is still an outsider
     memcpy(gSaveBlock2Ptr->playerName, savedName, sizeof(savedName));
 }
 
-TEST("Met locations on caught and hatched Pokemon never collide with special encounter codes")
+TEST("Met locations on caught and hatched Pokemon name their own section, apart from the special encounter codes")
 {
     u16 map = 0, expected = 0;
     PARAMETRIZE { map = MAP_ROUTE45; expected = MAPSEC_ROUTE_45; }
-    PARAMETRIZE { map = MAP_ROUTE46; expected = MAPSEC_SPECIAL_AREA; }
-    PARAMETRIZE { map = MAP_ICE_PATH_1F; expected = MAPSEC_SPECIAL_AREA; }
-    PARAMETRIZE { map = MAP_DRAGONS_DEN_CAVERN; expected = MAPSEC_SPECIAL_AREA; }
-    PARAMETRIZE { map = MAP_MT_SILVER_OUTSIDE; expected = MAPSEC_SPECIAL_AREA; }
+    PARAMETRIZE { map = MAP_ROUTE46; expected = MAPSEC_ROUTE_46; }
+    PARAMETRIZE { map = MAP_ICE_PATH_1F; expected = MAPSEC_ICE_PATH; }
+    PARAMETRIZE { map = MAP_DRAGONS_DEN_CAVERN; expected = MAPSEC_DRAGONS_DEN; }
+    PARAMETRIZE { map = MAP_DARK_CAVE_SOUTH_SIDE; expected = MAPSEC_DARK_CAVE; }
+    PARAMETRIZE { map = MAP_MT_SILVER_OUTSIDE; expected = MAPSEC_MT_SILVER; }
+    PARAMETRIZE { map = MAP_JOHTO_INDIGO_PLATEAU; expected = MAPSEC_JOHTO_INDIGO_PLATEAU; }
+    PARAMETRIZE { map = MAP_REGION_HUB; expected = MAPSEC_WORLD_TRANSIT; }
     struct Pokemon *mon = &gParties[B_TRAINER_PLAYER][0];
     bool8 isEgg = TRUE;
 
@@ -145,8 +148,10 @@ TEST("Met locations on caught and hatched Pokemon never collide with special enc
     CreateMon(mon, SPECIES_TOGEPI, EGG_HATCH_LEVEL, 0, OTID_STRUCT_PLAYER_ID);
     EXPECT_EQ(GetMonData(mon, MON_DATA_MET_LOCATION), expected);
 
-    u8 eggLocation = METLOC_SPECIAL_EGG;
+    metloc_u8_t eggLocation = METLOC_SPECIAL_EGG;
     SetMonData(mon, MON_DATA_MET_LOCATION, &eggLocation);
+    EXPECT_EQ(GetMonData(mon, MON_DATA_MET_LOCATION), METLOC_SPECIAL_EGG);
+    EXPECT_NE(GetMonData(mon, MON_DATA_MET_LOCATION), expected);
     SetMonData(mon, MON_DATA_IS_EGG, &isEgg);
     gSpecialVar_0x8004 = 0;
     ScriptHatchMon();
@@ -154,10 +159,32 @@ TEST("Met locations on caught and hatched Pokemon never collide with special enc
     gSaveBlock1Ptr->location = savedLocation;
 }
 
+TEST("Every map section and special met location reads back as it was set")
+{
+    struct Pokemon mon;
+    u32 i;
+    const metloc_u8_t specials[] = { METLOC_SPECIAL_EGG, METLOC_IN_GAME_TRADE, METLOC_FATEFUL_ENCOUNTER };
+
+    CreateMon(&mon, SPECIES_EEVEE, 5, 0, OTID_STRUCT_PLAYER_ID);
+    for (i = 0; i <= MAPSEC_NONE; i++)
+    {
+        metloc_u8_t metLocation = i;
+        SetMonData(&mon, MON_DATA_MET_LOCATION, &metLocation);
+        EXPECT_EQ(GetMonData(&mon, MON_DATA_MET_LOCATION), i);
+    }
+    for (i = 0; i < ARRAY_COUNT(specials); i++)
+    {
+        SetMonData(&mon, MON_DATA_MET_LOCATION, &specials[i]);
+        EXPECT_EQ(GetMonData(&mon, MON_DATA_MET_LOCATION), specials[i]);
+    }
+    EXPECT_EQ(GetMonData(&mon, MON_DATA_SPECIES), SPECIES_EEVEE);
+    EXPECT_EQ(GetMonData(&mon, MON_DATA_SANITY_IS_BAD_EGG), FALSE);
+}
+
 TEST("In-game trades receive no met-location friendship bonus in Ice Path")
 {
     struct Pokemon mon;
-    u8 metLocation = METLOC_IN_GAME_TRADE;
+    metloc_u8_t metLocation = METLOC_IN_GAME_TRADE;
     struct WarpData savedLocation = gSaveBlock1Ptr->location;
     gSaveBlock1Ptr->location.mapGroup = MAP_GROUP(MAP_ICE_PATH_1F);
     gSaveBlock1Ptr->location.mapNum = MAP_NUM(MAP_ICE_PATH_1F);
@@ -176,19 +203,23 @@ TEST("Met-location friendship bonus applies where the Pokemon was met, never for
     CreateMon(&mon, SPECIES_EEVEE, 5, 0, OTID_STRUCT_PLAYER_ID);
     EXPECT_EQ(CalculateFriendshipBonuses(&mon, 1, HOLD_EFFECT_NONE), 2);
 
+    // Mt. Silver's section is past 255 and is recorded as itself, so the bonus is paid there and
+    // not in the hub, whose own section is also past 255.
     gSaveBlock1Ptr->location.mapGroup = MAP_GROUP(MAP_MT_SILVER_OUTSIDE);
     gSaveBlock1Ptr->location.mapNum = MAP_NUM(MAP_MT_SILVER_OUTSIDE);
     CreateMon(&mon, SPECIES_EEVEE, 5, 0, OTID_STRUCT_PLAYER_ID);
-    EXPECT_EQ(GetMonData(&mon, MON_DATA_MET_LOCATION), MAPSEC_SPECIAL_AREA);
-    // The hub has a section of its own, past the u8, so the stand-in a met location stores can
-    // never equal it and the bonus cannot be paid there.
+    EXPECT_EQ(GetMonData(&mon, MON_DATA_MET_LOCATION), MAPSEC_MT_SILVER);
+    EXPECT_EQ(CalculateFriendshipBonuses(&mon, 1, HOLD_EFFECT_NONE), 2);
     gSaveBlock1Ptr->location.mapGroup = MAP_GROUP(MAP_REGION_HUB_2F);
     gSaveBlock1Ptr->location.mapNum = MAP_NUM(MAP_REGION_HUB_2F);
     EXPECT_EQ(GetCurrentRegionMapSectionId(), MAPSEC_WORLD_TRANSIT);
     EXPECT_EQ(CalculateFriendshipBonuses(&mon, 1, HOLD_EFFECT_NONE), 1);
 
+    // Saves from before format 16 store MAPSEC_SPECIAL_AREA for every section past the old u8.
     // Standing on a map that really is the special area is the case the explicit guard in
     // CalculateFriendshipBonuses exists for: the stand-in matches, and still pays nothing.
+    metloc_u8_t specialArea = MAPSEC_SPECIAL_AREA;
+    SetMonData(&mon, MON_DATA_MET_LOCATION, &specialArea);
     gSaveBlock1Ptr->location.mapGroup = MAP_GROUP(MAP_UNION_ROOM_FRLG);
     gSaveBlock1Ptr->location.mapNum = MAP_NUM(MAP_UNION_ROOM_FRLG);
     EXPECT_EQ(GetCurrentRegionMapSectionId(), MAPSEC_SPECIAL_AREA);

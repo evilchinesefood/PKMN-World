@@ -220,6 +220,9 @@ function M.new(S, name, opts)
   -- money / BP (money is XORed with the SaveBlock2 encryption key)
   self.money = function() return r32(sb1() + S.SaveBlock1.money) ~ r32(sb2() + S.SaveBlock2.encryptionKey) end
   self.bp = function() return r16(sb2() + S.SaveBlock2.bp) end
+  -- trainerRematchStepCounter: low byte Match Call steps (0..255), high byte VS Seeker charge (0..100).
+  self.matchCallSteps = function() return r16(sb1() + S.SaveBlock1.trainerRematchStepCounter) & 0xFF end
+  self.seekerCharge = function() return r16(sb1() + S.SaveBlock1.trainerRematchStepCounter) >> 8 end
 
   -- crash screens, READ rather than inferred.
   --

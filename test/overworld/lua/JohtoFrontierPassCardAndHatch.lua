@@ -47,7 +47,7 @@ local FRONTIER = 26
 local MAP_RECEPTION, MAP_OUTSIDE_WEST = 50, 4
 local ARTISAN_CAVE = { 24, 100, 10, 16 }   -- MAP_ARTISAN_CAVE_1F, the tile inside its Frontier door
 local ICE_PATH = { 94, 7, 6, 8 }           -- MAP_ICE_PATH_1F, a floor tile inside its Route 44 door
-local MAPSEC_SPECIAL_AREA, MAPSEC_ARTISAN_CAVE, MAPSEC_ICE_PATH = 192, 198, 254
+local MAPSEC_ARTISAN_CAVE, MAPSEC_ICE_PATH = 198, 254
 local CHERRYGROVE = { 77, 0, 7, 6 }        -- the first Pokemon Center a Johto player uses
 local CONTEXT_RUNNING, CONTEXT_SHUTDOWN = 0, 2
 
@@ -381,7 +381,9 @@ end
 -- personality ^ otId and are ordered by personality % 24 (the classic Gen 3 layout, which this
 -- build keeps: struct Pokemon is still 100 bytes). metLocation is byte 1 of substruct 3 and
 -- metLevel the seven bits above it, and a hatched Pokemon's met level is 0, which is the control
--- that the decode landed on the right bytes rather than on plausible garbage.
+-- that the decode landed on the right bytes rather than on plausible garbage. Since save format 16
+-- the met location's ninth bit is bit 3 of the box header's flags byte (+19), and a stored value
+-- whose low byte is 0xFD-0xFF swaps that bit (0xFD-0xFF alone are the special encounters).
 local SUBSTRUCT_ORDER = {
   [0] = { 0, 1, 2, 3 }, { 0, 1, 3, 2 }, { 0, 2, 1, 3 }, { 0, 3, 1, 2 }, { 0, 2, 3, 1 }, { 0, 3, 2, 1 },
   { 1, 0, 2, 3 }, { 1, 0, 3, 2 }, { 2, 0, 1, 3 }, { 3, 0, 1, 2 }, { 2, 0, 3, 1 }, { 3, 0, 2, 1 },
@@ -406,7 +408,9 @@ local function metData(slot)
     if ((w >> 16) & 0x7F) == 0 then break end
     F.idle(3)
   end
-  return (w >> 8) & 0xFF, (w >> 16) & 0x7F
+  local mon = S.gParties + slot * S.Pokemon.size
+  local stored = ((w >> 8) & 0xFF) | (((F.r8(mon + 19) >> 3) & 1) << 8)
+  return ((stored & 0xFF) >= 0xFD) and (stored ~ 0x100) or stored, (w >> 16) & 0x7F
 end
 
 -- Warp somewhere, hatch an Egg there with real input, and report the met location it recorded.
@@ -526,16 +530,11 @@ F.run(function()
   F.check("Artisan Cave records its own section as the met location",
     hatchAt("artisan", ARTISAN_CAVE, "Artisan Cave") == MAPSEC_ARTISAN_CAVE)
 
-  -- The same hatch on a late Johto map. Map sections run past 255 in this merge, but a met location
-  -- is a raw u8 in BoxPokemon and 0xFD upwards are the special encounters, so CreateBoxMon stores
-  -- MAPSEC_SPECIAL_AREA for any section it cannot hold (include/gametypes.h, src/pokemon.c). The
-  -- Ice Path is section 254, one of thirteen late Johto sections over the line, so its hatchlings
-  -- say SPECIAL AREA. This row pins that cost where it can be seen: it is a documented storage
-  -- decision today, and it is the only thing a met location can say there, but if the field is ever
-  -- widened or the sections renumbered this check is what will ask for the row to be rewritten.
-  -- Refs #1120 lists the thirteen sections and the cost of each way out of it.
-  F.check("a Johto section the u8 met location cannot hold falls back to SPECIAL AREA",
-    hatchAt("icepath", ICE_PATH, "the Ice Path") == MAPSEC_SPECIAL_AREA)
+  -- The same hatch on a late Johto map. The Ice Path is section 254, one of thirteen late Johto
+  -- sections a u8 met location could not hold; before save format 16 CreateBoxMon stored
+  -- MAPSEC_SPECIAL_AREA for them (#1120). The met location is nine bits now and names the place.
+  F.check("the Ice Path records its own section as the met location",
+    hatchAt("icepath", ICE_PATH, "the Ice Path") == MAPSEC_ICE_PATH)
 
   F.check("no crash screen", not F.crashScreen())
   F.L("frames " .. emu.framecount())

@@ -1295,19 +1295,69 @@ static bool32 IsConnectionClosedAt(s16 x, s16 y)
     }
 }
 
-// Guardrail 1: only the map border and a closed seam stop flight - stepping where
-// there is no connection is blocked exactly as on foot (GetCollisionAtCoords uses
-// the same GetMapBorderIdAt test); everything else (walls, ledges, water, elevation,
-// object events) is passed over.
+// A run of cells along one edge of a map, first to last, where a flier may not come within
+// margin cells of that edge: closer, its camera would show the neighbour's cells drawn with
+// this map's tilesets, which draw them wrongly.
+struct FlightSeam
+{
+    u16 map;
+    u16 first;
+    u16 last;
+    u8 edge;
+    u8 margin;
+};
+
+#include "data/flight_seams.h" // generated sFlightSeams[]; see test/overworld/GenFlightSeams.py
+
+// How far (x, y) lies inside the current map's closed strips, summed over its edges. Zero is open.
+static u32 GetFlightSeamDepth(s16 x, s16 y)
+{
+    const struct MapLayout *layout = gMapHeader.mapLayout;
+    u16 here = (gSaveBlock1Ptr->location.mapGroup << 8) | gSaveBlock1Ptr->location.mapNum;
+    u32 i, depth = 0;
+
+    x -= MAP_OFFSET;
+    y -= MAP_OFFSET;
+    for (i = 0; i < ARRAY_COUNT(sFlightSeams); i++)
+    {
+        const struct FlightSeam *seam = &sFlightSeams[i];
+        s32 along = (seam->edge == CONNECTION_SOUTH || seam->edge == CONNECTION_NORTH) ? x : y;
+        s32 distance;
+
+        if (seam->map != here || along < seam->first || along > seam->last)
+            continue;
+        if (seam->edge == CONNECTION_SOUTH)
+            distance = layout->height - 1 - y;
+        else if (seam->edge == CONNECTION_NORTH)
+            distance = y;
+        else if (seam->edge == CONNECTION_WEST)
+            distance = x;
+        else
+            distance = layout->width - 1 - x;
+        if (distance < seam->margin)
+            depth += seam->margin - distance;
+    }
+    return depth;
+}
+
+// Guardrail 1: only the map border, a closed seam and the strips before a wrongly drawn
+// neighbour stop flight - stepping where there is no connection is blocked exactly as on
+// foot (GetCollisionAtCoords uses the same GetMapBorderIdAt test); everything else (walls,
+// ledges, water, elevation, object events) is passed over. A flier already inside a strip
+// (landed there before the table existed) may still leave by any step that takes it shallower.
 static enum Collision CheckForPlayerAvatarFlyingCollision(enum Direction direction)
 {
     struct ObjectEvent *playerObjEvent = &gObjectEvents[gPlayerAvatar.objectEventId];
     s16 x = playerObjEvent->currentCoords.x;
     s16 y = playerObjEvent->currentCoords.y;
+    u32 depth;
 
     MoveCoords(direction, &x, &y);
     if (GetMapBorderIdAt(x, y) == CONNECTION_INVALID || !CanCameraMoveInDirection(direction)
      || IsConnectionClosedAt(x, y))
+        return COLLISION_IMPASSABLE;
+    depth = GetFlightSeamDepth(x, y);
+    if (depth != 0 && depth >= GetFlightSeamDepth(playerObjEvent->currentCoords.x, playerObjEvent->currentCoords.y))
         return COLLISION_IMPASSABLE;
     return COLLISION_NONE;
 }

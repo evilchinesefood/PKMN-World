@@ -212,8 +212,6 @@ local function obj(localId)
   end
 end
 local function inBattle() return F.cb2() == (S.BattleMainCB2 & ~1) end
--- Page with A through a trainer's challenge, win on the move menu with the foe at 1 HP, and return
--- once the field is free again. Returns whether a battle was fought.
 -- Put the highest-level party member in front.
 local function leadStrongest()
   local best, lv = 0, 0
@@ -231,7 +229,19 @@ end
 -- A Repel under a level 100 lead keeps wild Pokemon, roaming ones included, off a long walk.
 local VAR_REPEL_STEP_COUNT = 0x4021
 local function repel() C.setVar(VAR_REPEL_STEP_COUNT, 30000) end
+-- Every MEWTWO here knows only Swift: it never misses, no foe the suite fights is immune to it, and a
+-- level 100 lead moves first, so each turn it lands on the foe held at 1 HP before the foe acts.
+local MOVE_SWIFT = 129
+-- A fight's lead must also obey. A Pokemon met at level 100 naps or loafs on most turns until the
+-- active region's eighth badge is held, so without it the fight is won only when luck allows.
+local FLAG_BADGE08_GET, FLAG_JOHTO_BADGE_8 = 0x956, 0x63FF
+local function fightLead(badge)
+  C.giveMon(150, 100, { MOVE_SWIFT }); leadStrongest()
+  C.setFlag(badge)
+end
 local partyKey = F.forcedSwitchKeys()
+-- Page with A through a trainer's challenge, win on the move menu with the foe at 1 HP, and return
+-- once the field is free again. Returns whether the battle was fought and won.
 local function fight(tag, limit)
   local fought, calm = false, 0
   local opt = F.sb2() + S.SaveBlock2.optionsU16 + 1
@@ -257,7 +267,7 @@ local function fight(tag, limit)
     end
     if f % 600 == 0 and F.reportCrash(tag) then break end
   end
-  return fought
+  return fought and not inBattle() and F.outcome() == 1
 end
 local SENTINEL = 0xFFFF
 local function saveGame()
@@ -913,11 +923,11 @@ local function billSays(tag, shot)
 end
 function SECTIONS.union()
   setRegion(REGION_JOHTO)
-  C.giveMon(150, 100, { 94 })
+  fightLead(FLAG_JOHTO_BADGE_8)
   C.setTime(12, 0)
   standBy(82, 2, 27, 30, "right")
   F.press("A", 2)
-  F.check("union: Bill battles on the first talk", fight("union_bill"), C.where())
+  F.check("union: Bill battles on the first talk and is beaten", fight("union_bill"), C.where())
   C.settle("B", 40)
   local fridays = 0
   for day = 1, 7 do
@@ -1014,7 +1024,7 @@ end
 function SECTIONS.route23()
   setRegion(REGION_KANTO)
   C.setTime(12, 0)
-    C.giveMon(150, 100, { 94 }); leadStrongest()
+  C.giveMon(150, 100, { MOVE_SWIFT }); leadStrongest()
   C.setFlag(FLAG_KANTO_BADGE_1)
   C.setVar(VAR_MAP_SCENE_ROUTE23, 1)   -- the Route 22 guard has seen the BOULDERBADGE
   for _, g in ipairs(GATES) do
@@ -1174,9 +1184,8 @@ end
 
 function SECTIONS.castform()
   setRegion(REGION_HOENN)
-  C.giveMon(150, 100, { 94 })
+  fightLead(FLAG_BADGE08_GET)
   while F.r8(S.gPartiesCount) < 6 do C.giveMon(263, 5, { 33 }) end
-  leadStrongest()   -- MEWTWO leads
   F.dbg(); F.idle(60)
   for i, row in ipairs({ 1, 1, 0 }) do
     for _ = 1, row do F.press("Down", 3); F.idle(16) end
@@ -1191,7 +1200,7 @@ function SECTIONS.castform()
   F.check("castform: hidden while Team Aqua holds the floor", not vis and var(VAR_WEATHER_INSTITUTE_STATE) == 0, "state=" .. var(VAR_WEATHER_INSTITUTE_STATE))
   F.shot("castform_aqua")
   F.face("Left"); F.press("A", 2)
-  F.check("castform: Shelly battles", fight("castform_shelly", 60000), C.where())
+  F.check("castform: Shelly battles and is beaten", fight("castform_shelly"), C.where())
   C.settle("B", 60)
   local o
   vis, o = castform()

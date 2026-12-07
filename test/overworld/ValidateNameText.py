@@ -1,18 +1,20 @@
 #!/usr/bin/env python3
-"""Text that names a move, ability, trainer class or Pokemon spells it the way its table does.
+"""Text that names a move, ability, trainer class, Pokemon or Bag pocket spells it the way its table does.
 
 The tables are what the battle screen, the summary, the learn messages and every buffer print:
   move     src/data/moves_info.h          .name
   ability  src/data/abilities.h           .name
   class    src/battle_main.c              gTrainerClasses
   species  src/data/pokemon/species_info  .speciesName
+  pocket   src/strings.c                  gPocketNamesStringsTable (the put-away message's pocket)
 
 The expansion renamed the Gen 3 run-together names (SOFTBOILED is Soft-Boiled, THUNDERPUNCH is
 Thunder Punch), and some text kept the old spelling or carried a slip from its source game
 (BIRDKEEPER for BIRD KEEPER, MR MIME for Mr. Mime). A player meets both spellings in one scene:
 the Battle Frontier tutor's list row said SOFTBOILED and the confirm box under it says
 Soft-Boiled. This fails text that spells a name with the same letters and other spaces, hyphens,
-periods or accents inside it. Letter case is house style (Emerald and FireRed shout every noun),
+periods or accents inside it, and a capitalised "<NAME> POCKET" whose name is not a pocket the Bag has
+(Scott's BERRY POCKET: the Bag and the line his own gift prints say BERRIES POCKET). Letter case is house style (Emerald and FireRed shout every noun),
 and punctuation at either end of a phrase is the sentence's own, so neither fails.
 
 Player text is read exactly as ValidateItemNameText.py reads it. Debug menus are not player text.
@@ -90,6 +92,25 @@ def collect():
     return hits
 
 
+def pocket_hits():
+    """Capitalised pocket names in "<NAME> POCKET" that the pocket table does not have -> sites."""
+    body = (ROOT / "src/strings.c").read_text(encoding="utf-8")
+    table = re.search(r"gPocketNamesStringsTable\[\]\s*=\s*\{(.*?)\};", body, re.S).group(1)
+    pockets = set(re.findall(r'COMPOUND_STRING\("([^"]*)"\)', table))
+    hits = defaultdict(list)
+    for path, lineno, text in items.player_strings():
+        if path in NOT_PLAYER_TEXT:
+            continue
+        flat = re.sub(r"\\[nlp]", " ", text)
+        for m in re.finditer(r"((?:\S+\s+){0,2}\S+)\s+(?:POCKET|pocket)S?\b", flat):
+            words = m.group(1).split()
+            if not re.match(r"^[A-Z][A-Zé&]*$", words[-1]):
+                continue   # "the appropriate POCKET", "{STR_VAR_3} POCKET"
+            if not any(" ".join(words[-k:]) in pockets for k in (1, 2) if len(words) >= k):
+                hits[("pocket", "/".join(sorted(pockets)), words[-1] + " POCKET")].append((path, lineno))
+    return hits
+
+
 def load_allowlist():
     if not ALLOWLIST.exists():
         return {}
@@ -102,6 +123,7 @@ def main():
     ap.add_argument("--report", action="store_true")
     opts = ap.parse_args()
     hits = collect()
+    hits.update(pocket_hits())
     allow = load_allowlist()
     if opts.report:
         for (kind, name, phrase), sites in sorted(hits.items()):
@@ -125,7 +147,7 @@ def main():
         print(f"FAIL: {len(bad)} names are spelled in text in a way their table never shows. Spell them "
               f"the way the table does, or add a row to {ALLOWLIST.relative_to(ROOT)} saying why not.")
         return 1
-    print(f"PASS: every move, ability, trainer class and species name in text matches its table "
+    print(f"PASS: every move, ability, trainer class, species and pocket name in text matches its table "
           f"({len(allow)} allowlisted, {len(stale)} stale)")
     return 0
 

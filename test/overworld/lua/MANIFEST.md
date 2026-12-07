@@ -1340,7 +1340,9 @@ the gender signs are never failed; debug menus are not player text. `--report` l
 and [`name_text_allowlist.tsv`](../reference/name_text_allowlist.tsv) excuses a pair with a reason
 (today the two easy chat ability words, whose screen pass 21 did not play). On master `9341f10df6`
 it fails seven spellings in ten lines; `TutorTextNamesTheMove.lua`, `ClassAndSpeciesNamesInText.lua`
-and `BugContestJudgingText.lua` show each one on the real screen.
+and `BugContestJudgingText.lua` show each one on the real screen. It also reads Bag pocket names
+against `gPocketNamesStringsTable` (`src/strings.c`): a capitalised "NAME POCKET" must name a pocket
+the Bag has, so Scott's BERRY POCKET fails (#1219, shown by `ScottBerryPocketText.lua`).
 
 [`ValidateMapEvents.py`](../ValidateMapEvents.py)'s `CROSS-REGION-STATE` check lists every flag or var
 id that scripts of two regions touch with at least one of them writing it: the pattern behind the
@@ -12792,3 +12794,11 @@ her offer, which names "my Mr. Mime" through the buffer) and with
 `FLAG_BLACKTHORN_NPC_TRADE_COMPLETED` set. Master `9341f10df6` scores **18/20** (BIRDKEEPER, MR
 MIME); **20/20** with BIRD KEEPER and MR. MIME.
 
+### `ScottBerryPocketText.lua`
+
+Stress pass 21, lane `wording` (#1219). Scott's full-pocket line must name the Bag pocket the way
+the put-away line of the same gift does. Seven silver symbols set and the Berries pocket filled with
+46 other Berries, Scott is talked to by real input and his "pocket is full" line is read; the 46 are
+removed, he is talked to again, the Lansat Berry fits and the game's own obtain message names the
+pocket ("put away the Lansat Berry in the BERRIES POCKET"). Master `9341f10df6` scores **7/8**
+("Your BERRY POCKET seems to be stuffed."); **8/8** with BERRIES POCKET.

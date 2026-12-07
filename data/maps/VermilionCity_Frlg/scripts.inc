@@ -81,7 +81,7 @@ VermilionCity_EventScript_FerryHubOrSevii::
 
 VermilionCity_Text_FerryToHub:
 	.string "The ferry can take you to the WORLD\n"
-	.string "TRANSIT TERMINAL. Set sail?$"
+	.string "TRANSIT hub. Set sail?$"
 
 @ Issue #68: this label used to BE the return leg — a plain `warp MAP_OLIVINE_CITY_PORT_INSIDE`
 @ booked out here on the planks, because MAP_VERMILION_CITY_PORT_INSIDE was arrival-only and the

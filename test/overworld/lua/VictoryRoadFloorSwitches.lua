@@ -25,8 +25,8 @@
 --   hoennb1f  one push on Hoenn Victory Road B1F, then out and back: the boulder returns to its
 --             own tile and the player is not standing inside it.
 --   johtob1f  the same on Johto Victory Road B1F.
---   mash      a seeded mash of every button but the soft-reset chord during a Strength push and
---             the switch scene on Kanto 1F.
+--   mash      a seeded mash of every button but the soft-reset chord over each of Kanto 2F's first
+--             six pushes and its switch scene. A push the mash does not land is pushed again.
 --
 -- Run via test/overworld/mgba-run.sh test/overworld/lua/VictoryRoadFloorSwitches.lua <rom>
 local here = (debug.getinfo(1, "S").source:sub(2)):match("^(.*[/\\])") or ""
@@ -35,7 +35,7 @@ local S = require("symbols")
 local F = require("lib").new(S, os.getenv("PW_CASE_NAME") or "VictoryRoadFloorSwitches")
 
 local HUB_GROUP = 100
-local CONTEXT_SHUTDOWN = 2
+local CONTEXT_WAITING, CONTEXT_SHUTDOWN = 1, 2
 local FLAG_SYS_USE_STRENGTH = 0x971
 local REGION_VARS_START = 0xA000
 local VAR_KANTO_BASE = 0xA000
@@ -62,10 +62,16 @@ end
 
 local function at() local x, y = F.pos(); return string.format("%d/%d (%d,%d)", F.grp(), F.mapn(), x, y) end
 local function locked() return F.r8(S.sLockFieldControls) ~= 0 end
-local function hasControl()
-  return F.ow() and not locked() and F.r8(S.sGlobalScriptContextStatus) == CONTEXT_SHUTDOWN
+-- A battle started by a wild Pokemon on the floor never hands back to its script: the script stops
+-- at waitstate and CB2_EndWildBattle returns to the field without resuming it, so the context
+-- stays WAITING with the controls released until the next script runs. The player is free then,
+-- and waiting for SHUTDOWN instead spent the whole settle budget pressing A after every such battle.
+local function scriptIdle()
+  local status = F.r8(S.sGlobalScriptContextStatus)
+  return status == CONTEXT_SHUTDOWN or (status == CONTEXT_WAITING and not locked())
 end
-local function scriptDone() return F.ow() and F.r8(S.sGlobalScriptContextStatus) == CONTEXT_SHUTDOWN end
+local function hasControl() return F.ow() and not locked() and scriptIdle() end
+local function scriptDone() return F.ow() and scriptIdle() end
 
 local function rvAddr(id) return F.sb3() + S.SaveBlock3.regionVars + 2 * (id - REGION_VARS_START) end
 local function rv(id) return F.r16(rvAddr(id)) end
@@ -685,6 +691,8 @@ cases.mash = function()
   sysFlag(FLAG_SYS_USE_STRENGTH, true)
   for i, step in ipairs(PLAN_2F_S1) do
     if not walkTo(step[1], step[2], "mash_w" .. i) then break end
+    local d = DELTA[step[3]]
+    local bx, by = step[1] + d[1], step[2] + d[2]
     -- hold the push direction, then mash every button over it
     for _ = 1, 10 do joypad.set({ [step[3]] = true }); emu.frameadvance() end
     mash(140)
@@ -701,6 +709,20 @@ cases.mash = function()
     if not back then
       F.check("mash: control returns during the pushes", false, string.format("push %d at %s", i, at()))
       return
+    end
+    -- A wild battle that starts under the mash can end the push before the boulder moves, and the
+    -- next stand tile is often the tile the boulder still holds, which no wait or wild battle
+    -- frees. A player pushes again, so the push is landed the plain way before walking on.
+    local id = objectAt(bx, by)
+    if id and (id < 249 or id > 252) then
+      F.L(string.format("  mash: push %d did not land under the mash, pushing again", i))
+      if not walkTo(step[1], step[2], "mash_again" .. i) then break end
+      local ok, why = pushStep(step[3])
+      if not ok then
+        F.check(string.format("mash: push %d moves the boulder after the mash", i), false,
+          string.format("%s at %s", why, at()))
+        return
+      end
     end
   end
   F.check("mash: no crash screen through the mashed pushes", not F.crashScreen(), at())

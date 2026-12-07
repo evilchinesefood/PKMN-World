@@ -9470,6 +9470,16 @@ the two-tile move it is. Strength is set again before every push because leaving
 then fought, which is what a player would do. `--env PW_VRS_SEED=<n>`, `--env PW_VRS_ONLY=<scenario>`.
 Measured **62/62** on `bb98186946`; seeds 7 and 23 also passed. No defect found.
 
+Issues 20 (#1120): a battle started by a wild Pokemon on the floor leaves the script context
+WAITING with the controls free, because `CB2_EndWildBattle` never resumes the encounter script.
+The suite waited for SHUTDOWN, so every such battle spent a whole settle budget (36,000 frames)
+pressing A. It now counts WAITING with the controls released as control. A mashed push that a
+random battle cut short is pushed again before the walk to the next stand tile, which is often the
+tile the boulder still holds; the walker used to fight every wild Pokemon on the floor looking for
+a route there. Measured 62/62 on the integrated ROM (`c0a9232bf3`) in 176,336 frames, which had
+run past the 300,000-frame budget, and 62/62 on master `201bcc3061` in 185,125 frames (265,458
+before).
+
 ### `GymLeaderLossRecovery.lua`
 
 Stress pass 16, lane `puzzles2`: losing to a gym leader, in all three regions. A loss is the one

@@ -12845,4 +12845,4 @@ its buttons "A:" and "B:" while the PokeNav draws the button pictures. Same driv
 `StoryMapTitleCaps.lua`. **Oracle:** the hint line shows exactly "(A) location details   (B) Story" on the map,
 "(A) map   (B) Story" on the details A opens and "(B) Story" on the details of an objective with no pin, the
 pictures blitted from `sKeypadIconTiles` and the words from the font; the map's line, the widest, ends inside the
-window. **Discrimination:** 36/49 on the branch base: all 13 hint checks fail.
+window. **Discrimination:** 36/49 on the branch base: all 13 hint checks fail. 49/49 with the fix.

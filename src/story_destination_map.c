@@ -38,9 +38,9 @@ static const struct WindowTemplate sWindows[] = {
     DUMMY_WIN_TEMPLATE,
 };
 static const u8 sColors[] = {1, 2, 3};
-static const u8 sMapControls[] = _("A: location details   B: Story");
-static const u8 sInfoControls[] = _("A: map   B: Story");
-static const u8 sBackControls[] = _("B: Story");
+static const u8 sMapControls[] = _("{A_BUTTON} location details   {B_BUTTON} Story");
+static const u8 sInfoControls[] = _("{A_BUTTON} map   {B_BUTTON} Story");
+static const u8 sBackControls[] = _("{B_BUTTON} Story");
 static const u8 sLocation[] = _("WHERE / WHO");
 static const u8 sAccess[] = _("Follow the Story prerequisites.\nA marker does not open a route.");
 static const u8 *const sExplanations[] = {

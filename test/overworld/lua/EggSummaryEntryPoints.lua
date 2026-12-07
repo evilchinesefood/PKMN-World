@@ -211,10 +211,10 @@ end
 local function shownPid() return SUM_BASE and F.r32(SUM_BASE + 0x10) or 0 end
 local function shownSpecies() return SUM_BASE and F.r16(SUM_BASE + 0x10 + MON) or 0 end
 local function shownIsEgg() return SUM_BASE and (F.r8(SUM_BASE + 0x10 + MON + 4) & 1) == 1 end
--- After the PokeSummary (0x5C bytes) come ten 0x800-byte tilemap buffers (bg3, six pages, three
+-- After the PokeSummary (0x60 bytes since the met location became two bytes, #1120) come ten 0x800-byte tilemap buffers (bg3, six pages, three
 -- effects), then mode, isBoxMon, curMonIndex, maxMonIndex and currPageIndex. The party section
 -- checks curMonIndex and maxMonIndex against what it shows, so a moved field fails loudly.
-local SUM_TAIL = 0x10 + MON + 0x5C + 10 * 0x800
+local SUM_TAIL = 0x10 + MON + 0x60 + 10 * 0x800
 local function curIndex() return SUM_BASE and F.r8(SUM_BASE + SUM_TAIL + 2) or -1 end
 local function maxIndex() return SUM_BASE and F.r8(SUM_BASE + SUM_TAIL + 3) or -1 end
 local function page() return SUM_BASE and F.r8(SUM_BASE + SUM_TAIL + 4) or -1 end

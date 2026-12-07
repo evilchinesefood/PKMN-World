@@ -171,7 +171,7 @@ gPikachuIntro_Text_Page1::
 
 gPikachuIntro_Text_Page2::
 	.string "They're joined by the\n"
-	.string "WORLD TRANSIT HUB.\n"
+	.string "WORLD TRANSIT hub.\n"
 	.string "\n"
 	.string "Choose where your story\n"
 	.string "begins - and travel between\n"

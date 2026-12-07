@@ -182,11 +182,11 @@ VermilionCity_PokemonFanClub_Text_ReceivedBikeVoucherFromChairman::
 VermilionCity_PokemonFanClub_Text_ExplainBikeVoucher::
 	.string "Take that BIKE VOUCHER to the\n"
 	.string "BIKE SHOP in CERULEAN CITY.\p"
-	.string "Exchange that for a BICYCLE\n"
+	.string "Exchange that for a BIKE\n"
 	.string "free of charge!\p"
 	.string "Don't worry, my favorite FEAROW\n"
 	.string "will FLY me anywhere I need to go.\p"
-	.string "So, I have no need for a BICYCLE.\p"
+	.string "So, I have no need for a BIKE.\p"
 	.string "I hope you like cycling!$"
 
 VermilionCity_PokemonFanClub_Text_ComeBackToHearStory::

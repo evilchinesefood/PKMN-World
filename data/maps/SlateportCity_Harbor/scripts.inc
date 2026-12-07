@@ -183,7 +183,7 @@ SlateportCity_Harbor_EventScript_HubDeclined::
 
 SlateportCity_Harbor_Text_FerryToHub:
 	.string "The S.S. TIDAL can ferry you to the\n"
-	.string "WORLD TRANSIT TERMINAL. Board?$"
+	.string "WORLD TRANSIT hub. Board?$"
 
 SlateportCity_Harbor_EventScript_AskForTicket::
 	msgbox SlateportCity_Harbor_Text_MayISeeYourTicket, MSGBOX_DEFAULT

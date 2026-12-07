@@ -723,7 +723,7 @@ CinnabarIsland_Gym_Text_BlaineIntro::
 CinnabarIsland_Gym_Text_BlaineDefeat::
 	.string "I have burned down to nothing!\n"
 	.string "Not even ashes remain!\p"
-	.string "You have earned the VOLCANOBADGE.$"
+	.string "You have earned the VOLCANO BADGE.$"
 
 CinnabarIsland_Gym_Text_FireBlastIsUltimateFireMove::
 	.string "FIRE BLAST is the ultimate fire\n"
@@ -732,7 +732,7 @@ CinnabarIsland_Gym_Text_FireBlastIsUltimateFireMove::
 
 CinnabarIsland_Gym_Text_ExplainVolcanoBadge::
 	.string "Hah!\p"
-	.string "The VOLCANOBADGE makes POKéMON\n"
+	.string "The VOLCANO BADGE makes POKéMON\n"
 	.string "up to Lv. 80 obey you.\p"
 	.string "Here, you can have this, too!$"
 

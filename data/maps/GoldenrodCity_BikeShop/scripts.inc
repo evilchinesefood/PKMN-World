@@ -51,14 +51,14 @@ GoldenrodCity_BikeShop_Text_Clerk2:
 
 GoldenrodCity_BikeShop_Text_ClerkIntro:
     .string "…sigh… I moved here, but I can't\n"
-    .string "sell my BICYCLES. Why is that?\p"
-    .string "Could you ride a BICYCLE and\n"
+    .string "sell my BIKES. Why is that?\p"
+    .string "Could you ride a BIKE and\n"
     .string "advertise for me?$"
 
 GoldenrodCity_BikeShop_Text_ClerkAgreed:
     .string "Really? Great!\p"
     .string "Give me your name and phone number,\n"
-    .string "and I'll loan you a BICYCLE.$"
+    .string "and I'll loan you a BIKE.$"
 
 GoldenrodCity_BikeShop_Text_Mainshop:
 	.string "Business has been hard to come\n"
@@ -71,4 +71,4 @@ GoldenrodCity_BikeShop_Text_Refused:
     .string "people…$"
 
 GoldenrodCity_BikeShop_Text_Bicycle:
-    .string "It's a shiny new BICYCLE!$"
+    .string "It's a shiny new BIKE!$"

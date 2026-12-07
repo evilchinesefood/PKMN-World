@@ -737,3 +737,6 @@ BugContestGateHeldFollower	lua/BugContestGateHeldFollower.lua	fresh	0	required
 DexStatsRegionalNumber	lua/DexStatsRegionalNumber.lua	fresh	0	required
 DexStatsEvoMoveLevel	lua/DexStatsEvoMoveLevel.lua	fresh	0	required
 DexNavInfoPanelRows	lua/DexNavInfoPanelRows.lua	fresh	0	required
+TutorTextNamesTheMove	lua/TutorTextNamesTheMove.lua	fresh	0	required
+ClassAndSpeciesNamesInText	lua/ClassAndSpeciesNamesInText.lua	fresh	0	required
+ScottBerryPocketText	lua/ScottBerryPocketText.lua	fresh	0	required

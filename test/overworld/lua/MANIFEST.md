@@ -1333,6 +1333,20 @@ and TINYMUSHROOM are a house style, listed by `--report` and never failed.
 reason, and a row whose pair is gone is reported as stale rather than failed, the same way
 `ScanInputChords.py` handles a fixed site.
 
+[`ValidateNameText.py`](../ValidateNameText.py) (stress pass 21, lane `wording`) does the same for
+the four other name tables: moves (`src/data/moves_info.h`), abilities (`src/data/abilities.h`),
+trainer classes (`gTrainerClasses` in `src/battle_main.c`) and species (`.speciesName`). It reads
+player text the way `ValidateItemNameText.py` does and fails a phrase with the same letters as a
+table name and other spaces, hyphens, periods or accents inside it (SOFTBOILED for Soft-Boiled,
+BIRDKEEPER for BIRD KEEPER, MR MIME for Mr. Mime). Letter case, punctuation at a phrase's ends and
+the gender signs are never failed; debug menus are not player text. `--report` lists every hit,
+and [`name_text_allowlist.tsv`](../reference/name_text_allowlist.tsv) excuses a pair with a reason
+(today the two easy chat ability words, whose screen pass 21 did not play). On master `9341f10df6`
+it fails seven spellings in ten lines; `TutorTextNamesTheMove.lua`, `ClassAndSpeciesNamesInText.lua`
+and `BugContestJudgingText.lua` show each one on the real screen. It also reads Bag pocket names
+against `gPocketNamesStringsTable` (`src/strings.c`): a capitalised "NAME POCKET" must name a pocket
+the Bag has, so Scott's BERRY POCKET fails (#1219, shown by `ScottBerryPocketText.lua`).
+
 [`ValidateMapEvents.py`](../ValidateMapEvents.py)'s `CROSS-REGION-STATE` check lists every flag or var
 id that scripts of two regions touch with at least one of them writing it: the pattern behind the
 shared starter var (#577), Goldenrod clearing Rydel's bike flag (#602), the PokeGear setting Hoenn's
@@ -7637,6 +7651,11 @@ Discrimination: **16/18** on `6b56e26b4d` (ROM MD5 `7cf4cbf3fc83080be353547cbdbb
 chosen the winners! Are ready for this?" and, with the player second, "Placing second is the
 COOLTRAINER BELINDA" before "Placing second is" the player. **18/18** with the fix.
 
+Stress pass 21 (lane `wording`, #1208): Shaun's class in the placing lines must be spelled the way
+the trainer class table spells it, read with a real `buffertrainerclassname` (any Bug Catcher,
+RICK), and the winner's page is shot. Master `9341f10df6` scores **17/19** (both winner lines say
+BUGCATCHER SHAUN); **19/19** with the text fixed.
+
 ### `BugContestOutOfBalls.lua`
 
 Stress pass 15 (travel), #1084. The gate attendant's rules say "If you run out of SAFARI BALLS,
@@ -12795,3 +12814,39 @@ the frozen master ROM (every slot fails the tilemap and text checks), **190/226*
 rows up but kept the old bottom edge tiles (a black line under the panel), and **226/226** with the fix, where
 the build draws `gui_tilemap_no_search_level.bin` and skips the search-level print while
 `USE_DEXNAV_SEARCH_LEVELS` is FALSE.
+
+### `TutorTextNamesTheMove.lua`
+
+Stress pass 21, lane `wording` (#1207). A move tutor's lines and list rows must name the move the
+way `src/data/moves_info.h` does; the oracle is a real `buffermovename`, and every line of a scene
+that names the move must spell it that way (case aside) and none run together. Scenes, all real
+input: the Lounge 7 left tutor's list row 0, read out of `sScrollableMultichoice_ListMenuItem`, and
+the price box after picking it (NO, then B); the right tutor's row 8 the same way; the Mossdeep
+Dynamic Punch tutor (YES, the storage chooser, a one-move Mew learns it, his closing line); the
+Celadon Soft-Boiled tutor (YES, the party chooser); and Cerulean's girl with her Slowbro, talked to
+until her random command is the Sonic Boom one (before the S.S. Ticket she stands at the south
+exit, (27,31)). The party, region and Battle Points are setup. Master `9341f10df6` scores **28/40**
+(SOFTBOILED, THUNDERPUNCH, DYNAMICPUNCH twice, SOFTBOILED twice, SONICBOOM); **40/40** with the
+text spelled SOFT-BOILED, THUNDER PUNCH, DYNAMIC PUNCH and SONIC BOOM.
+
+### `ClassAndSpeciesNamesInText.lua`
+
+Stress pass 21, lane `wording` (#1208). A trainer's intro and a trader's lines must name the class
+and the Pokemon the way the game's tables do, compared with a real `buffertrainerclassname` and
+`bufferspeciesname`. Route 125: BIRD KEEPER PRESLEY spots the player on his island, his intro and
+the battle's lines naming him are read (the battle joins class and name with NBSP, read as a space),
+and a level 100 Jolteon wins with Thunderbolt (super effective on Tropius and Xatu, 100% accurate;
+the eight Hoenn badges are set so it obeys); the outcome must be a win and the field walkable.
+Blackthorn City: Emy, who wanders, is talked to from the tile below her before the trade (NO to
+her offer, which names "my Mr. Mime" through the buffer) and with
+`FLAG_BLACKTHORN_NPC_TRADE_COMPLETED` set. Master `9341f10df6` scores **18/20** (BIRDKEEPER, MR
+MIME); **20/20** with BIRD KEEPER and MR. MIME.
+
+### `ScottBerryPocketText.lua`
+
+Stress pass 21, lane `wording` (#1219). Scott's full-pocket line must name the Bag pocket the way
+the put-away line of the same gift does. Seven silver symbols set and the Berries pocket filled with
+46 other Berries, Scott is talked to by real input and his "pocket is full" line is read; the 46 are
+removed, he is talked to again, the Lansat Berry fits and the game's own obtain message names the
+pocket ("put away the Lansat Berry in the BERRIES POCKET"). Master `9341f10df6` scores **7/8**
+("Your BERRY POCKET seems to be stuffed."); **8/8** with BERRIES POCKET.

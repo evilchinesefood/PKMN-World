@@ -318,10 +318,10 @@ OlivineCity_Gym_Text_JasmineBetterTrainer:
 	.string "I confer upon you this BADGE.$"
 
 OlivineCity_Gym_Text_ReceivedMineralBadge:
-	.string "{PLAYER} received MINERALBADGE.$"
+	.string "{PLAYER} received MINERAL BADGE.$"
 
 OlivineCity_Gym_Text_JasmineBadgeSpeech:
-	.string "MINERALBADGE makes POKéMON up to\n"
+	.string "MINERAL BADGE makes POKéMON up to\n"
 	.string "L70 obey, even traded ones.\p"
 	.string "…Um… Please take this too…$"
 

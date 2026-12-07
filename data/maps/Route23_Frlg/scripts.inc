@@ -161,28 +161,28 @@ Route23_EventScript_EarthBadgePlaque::
 
 Route23_Text_CascadeBadgePlaque::
 	.string "A stone plaque bears the mark\n"
-	.string "of the CASCADEBADGE.$"
+	.string "of the CASCADE BADGE.$"
 
 Route23_Text_ThunderBadgePlaque::
 	.string "A stone plaque bears the mark\n"
-	.string "of the THUNDERBADGE.$"
+	.string "of the THUNDER BADGE.$"
 
 Route23_Text_RainbowBadgePlaque::
 	.string "A stone plaque bears the mark\n"
-	.string "of the RAINBOWBADGE.$"
+	.string "of the RAINBOW BADGE.$"
 
 Route23_Text_SoulBadgePlaque::
 	.string "A stone plaque bears the mark\n"
-	.string "of the SOULBADGE.$"
+	.string "of the SOUL BADGE.$"
 
 Route23_Text_MarshBadgePlaque::
 	.string "A stone plaque bears the mark\n"
-	.string "of the MARSHBADGE.$"
+	.string "of the MARSH BADGE.$"
 
 Route23_Text_VolcanoBadgePlaque::
 	.string "A stone plaque bears the mark\n"
-	.string "of the VOLCANOBADGE.$"
+	.string "of the VOLCANO BADGE.$"
 
 Route23_Text_EarthBadgePlaque::
 	.string "A stone plaque bears the mark\n"
-	.string "of the EARTHBADGE.$"
+	.string "of the EARTH BADGE.$"

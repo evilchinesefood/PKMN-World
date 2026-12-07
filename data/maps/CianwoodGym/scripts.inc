@@ -158,10 +158,10 @@ CianwoodGym_Text_ChuckIntro3:
 	.string "Come on. We shall do battle!$"
 
 CianwoodGym_Text_GetStormBadge:
-	.string "{PLAYER} received STORMBADGE.$"
+	.string "{PLAYER} received STORM BADGE.$"
 
 CianwoodGym_Text_ChuckBadgeSpeech:
-	.string "STORMBADGE makes all POKéMON up to\n"
+	.string "STORM BADGE makes all POKéMON up to\n"
 	.string "L60 obey, even traded ones.\p"
 	.string "It also lets your POKéMON use FLY\n"
 	.string "when you're not in a battle.\p"

@@ -458,7 +458,7 @@ CeruleanCity_Text_PeopleHereWereRobbed::
 
 CeruleanCity_Text_SlowbroUseSonicboom::
 	.string "Okay! SLOWBRO!\n"
-	.string "Use SONICBOOM!$"
+	.string "Use SONIC BOOM!$"
 
 CeruleanCity_Text_SlowbroPayAttention::
 	.string "Come on, SLOWBRO, pay attention!$"

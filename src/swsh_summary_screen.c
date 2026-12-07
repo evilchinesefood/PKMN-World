@@ -3942,7 +3942,7 @@ static void PrintNotEggInfo(void)
 
     // print nickname, narrowed to end before the status badge (x 69) and "Lv." (x 74)
     GetMonNickname(mon, gStringVar1);
-    PrintTextOnWindowToFitPx_WithFont(PSS_LABEL_WINDOW_PORTRAIT_INFO, gStringVar1, 6, 1, 0, 1, PSS_DEFAULT_FONT, 62);
+    PrintTextOnWindowWithFont(PSS_LABEL_WINDOW_PORTRAIT_INFO, gStringVar1, 6, 1, 0, 1, GetNicknameFontIdToFit(gStringVar1, PSS_DEFAULT_FONT, 62));
 
     // See CreateGenderSprite function, not using gender symbols (text)
     // PrintGenderSymbol(mon, summary->species2);

@@ -10,8 +10,7 @@
 --   level shown: no ink in columns 69..73, the gap before "Lv.", and "Lv." still drawn;
 --   status shown: no ink at or right of column 69, where the badge starts;
 --   every nickname still drawn in full (ink reaches column 40), and a short one left unchanged.
--- FONT_SHORT_NARROWER narrows letters only: a name of twelve symbols ("?", "…") stays as wide in
--- the title as it is on the PC panel, which uses the same fit. That residual is not asserted.
+-- A name of symbols, which FONT_SHORT_NARROWER does not narrow, is SymbolNicknameFit's case.
 --
 -- Run via test/overworld/mgba-run.sh test/overworld/lua/SummaryTitleLongNickname.lua <rom>
 

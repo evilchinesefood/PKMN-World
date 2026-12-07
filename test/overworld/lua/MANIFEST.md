@@ -12767,8 +12767,8 @@ box header, the 11th and 12th in substruct 0) and status; the summary is opened 
 and scrolled with Down by real input. For each the suite reads the title window's pixel buffer: with the
 level shown, no ink in columns 69 to 73 and "Lv." still drawn; with a status, no ink at or past column 69;
 an 11- or 12-letter name's ink still reaches column 40; and "Kanga" ends at column 30, the summary's own
-font. `FONT_SHORT_NARROWER` narrows letters only, so a name of twelve symbols ("?", "…") stays as wide
-as it is on the PC panel, which uses the same fit; that residual is not asserted. Measured **15/20** on
+font. A name of symbols, which `FONT_SHORT_NARROWER` does not narrow, is `SymbolNicknameFit.lua`'s case.
+Measured **15/20** on
 master (`9341f10df6`, every long name overlaps) and **20/20** with the fix.
 ### `SummaryMemoMountainNames.lua`
 

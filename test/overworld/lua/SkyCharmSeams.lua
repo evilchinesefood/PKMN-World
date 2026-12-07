@@ -19,6 +19,8 @@
 -- save landed there. The Sky Charm refuses to land in the pockets of Routes 7 and 8 at row 6
 -- (issue #1162, SkyCharmSealedPockets.lua); a player who landed there before still walks to the
 -- seam, so the debug menu puts one on foot in each pocket and the walk must stay on the route.
+-- Saffron City's west yard, a sealed pocket on the city side of Route 7's seam, sees no seam (the
+-- ROM loads no connections for Saffron): the Sky Charm lands there and the yard walks.
 --
 -- Setup writes badges, gives the Sky Charm on Select and warps; every takeoff, flight, landing and
 -- step uses real input. Two controls: a player already on Mt. Silver (a save that flew in before)
@@ -37,7 +39,7 @@ local ROUTE26, ROUTE26_NORTH, ROUTE28 = { 98, 0 }, { 98, 1 }, { 97, 10 }
 local RECEPTION_GATE = { 98, 10 }
 local MT_SILVER, MT_SILVER_CENTER = { 97, 0 }, { 97, 9 }
 local ROUTE5, ROUTE6, ROUTE7, ROUTE8 = { 37, 23 }, { 37, 24 }, { 37, 25 }, { 37, 26 }
-local STAND_IN = { 37, 11 }
+local STAND_IN, SAFFRON = { 37, 11 }, { 37, 10 }
 local ITEM_SKY_CHARM = 891
 local FLAG_JOHTO_BADGE_1 = 0x63F8
 local FLAG_KANTO_BADGE_3 = 0xA40 + 0x0D
@@ -261,6 +263,31 @@ local function saffron()
     F.check("saffron: walking east out of Route 7's pocket stays on Route 7",
       g == ROUTE7[1] and m == ROUTE7[2] and select(1, F.pos()) == 23, where())
     F.check("saffron: walkable in Route 7's pocket", F.step("Left") and F.step("Right"), where())
+  end
+
+  -- Saffron City's west yard is sealed too, beside Route 7's seam, but the ROM loads no connections
+  -- for Saffron (its map.json sets connections_no_include): a walker there stays in Saffron, whose
+  -- edges draw its own border, so the yard is harmless and the Sky Charm lands in it.
+  if not F.check("saffron: on foot in Saffron City", warpToCoords(SAFFRON, 15, 20, "saffron_yard_start"), where()) then return end
+  settle()
+  F.w16(F.sb1() + S.SaveBlock1.vars + (0x4021 - 0x4000) * 2, 250) -- Repel: the yard is tall grass
+  skyCharm("saffron_takeoff")
+  goUntil("Left", function() return select(1, F.pos()) <= 2 end, 20, "saffron_yard")
+  F.check("saffron: flew over Saffron's west yard at (2,20)",
+    on(SAFFRON) and select(1, F.pos()) == 2 and select(2, F.pos()) == 20 and flying(), where())
+  skyCharm("saffron_yard_land")
+  if not F.check("saffron: the Sky Charm lands in Saffron's west yard at (2,20)",
+    on(SAFFRON) and select(1, F.pos()) == 2 and select(2, F.pos()) == 20 and not flying(), where()) then
+    return
+  end
+  -- Each edge of the pocket: west against the seam, north, east, then down the west edge to the
+  -- strip below the gatehouse and along it.
+  for _, leg in ipairs({ { "Left", 0, 20 }, { "Up", 0, 19 }, { "Right", 4, 19 }, { "Down", 4, 24 }, { "Left", 0, 24 },
+                         { "Down", 0, 34 }, { "Right", 5, 34 } }) do
+    pressOn(leg[1], "saffron_yard_" .. leg[1])
+    F.shot("saffron_yard_edge_" .. leg[2] .. "_" .. leg[3])
+    F.check(string.format("saffron: the yard walks to (%d,%d) and stays in Saffron", leg[2], leg[3]),
+      on(SAFFRON) and select(1, F.pos()) == leg[2] and select(2, F.pos()) == leg[3], where())
   end
 end
 

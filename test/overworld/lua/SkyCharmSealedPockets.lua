@@ -1,13 +1,16 @@
--- A Sky Charm flier may not land on a cell from which a walker can reach no warp or connection
--- (issue #1162). Such a cell sits in a pocket: a ring of trees, a roof, a fenced yard, scenery
--- outside a map's walls. A player landed there could only stand still, or walk to a map seam that
--- no walker ever sees and find the neighbour drawn with the wrong tilesets. The generated table
--- src/data/flight_pockets.h (test/overworld/GenFlightSeams.py) lists every such cell, and the
+-- A Sky Charm flier may not land in a sealed pocket (a ring of trees, a roof, a fenced yard, scenery
+-- outside a map's walls, from which no walk reaches a warp) when a walk from the landing brings a
+-- neighbour drawn with the wrong tilesets on screen, a seam no walker ever sees (issue #1162).
+-- Harmless pockets, from which no walk sees such a seam, stay landable. The generated table
+-- src/data/flight_pockets.h (test/overworld/GenFlightSeams.py) lists every refused cell, and the
 -- landing check refuses it with the Sky Charm's usual message and sound.
 --
---   pockets: on each of the eight maps the issue lists, fly from the nearest open cell to a pocket
---     cell, press Select: the landing is refused ("You can't land here!" with SE_BOO), the player
---     is still flying over the pocket. Fly back: the open cell lands and walks.
+--   pockets: on each of the eight maps the issue lists, fly from the nearest open cell to a refused
+--     pocket cell, press Select: the landing is refused ("You can't land here!" with SE_BOO), the
+--     player is still flying over the pocket. Fly back: the open cell lands and walks.
+--   harmless: Route 38's pasture, Mt. Silver's snowfield, Bellchime Trail's forest floor outside
+--     its fence, the walk around Lilycove's Contest Hall and a Fuchsia City pen land; the player
+--     then walks to each edge of the pocket (shot at every one), and stays on the map.
 --   bag: the same refusal from the Bag's Use, then the Bag's Use lands on the open cell (the
 --     second caller, ItemUseOnFieldCB_SkyCharm, rechecks the landing on the field).
 --   route5: Route 5's pocket at (24,39) stays out of reach; flight down column 24 stops at (24,35).
@@ -27,6 +30,7 @@ local here = (debug.getinfo(1, "S").source:sub(2)):match("^(.*[/\\])") or ""
 package.path = here .. "?.lua;" .. package.path
 local S = require("symbols")
 local F = require("lib").new(S, "SkyCharmSealedPockets")
+local W = require("livewalk").new(S, F)
 
 local HUB = 100
 local OUT = os.getenv("PW_OUT") or "./"
@@ -237,14 +241,14 @@ end
 -- {tag, group, num, pocket cell, nearest open cell}
 local POCKETS = {
   { "ecruteak", 85, 0, 8, 39, 8, 37 },
-  { "lilycove", 0, 5, 17, 6, 17, 8 },
+  { "lilycove", 0, 5, 77, 3, 72, 15 },
   { "route7", 37, 25, 20, 6, 18, 6 },
   { "route8", 37, 26, 3, 6, 8, 6 },
-  { "route33", 80, 1, 5, 14, 8, 18 },
+  { "route33", 80, 1, 37, 24, 31, 24 },
   -- Route 36's south edge has no neighbour below x 28, so the cell is reached flying west: facing
   -- south there, the camera's own edge check would refuse the landing on any ROM.
   { "route36", 83, 2, 27, 29, 28, 27 },
-  { "route38", 85, 1, 1, 34, 1, 33 },
+  { "route38", 85, 1, 32, 6, 32, 8 },
   { "route128", 0, 43, 82, 10, 82, 15 },
 }
 
@@ -262,6 +266,44 @@ local function pocket(c)
   pressSelect(tag .. "_open")
   F.check(tag .. string.format(": lands on the open cell (%d,%d)", nx, ny), at(g, m, nx, ny) and not flying(), where())
   F.check(tag .. ": walkable after the landing", walkable(), where())
+end
+
+-- ------------------------------------------------------------------- harmless pockets
+-- Sealed, but no walk from them shows a wrongly drawn seam: the landing works, and the player walks
+-- to each edge of the pocket with the camera on it (the shots show what a walker sees there).
+-- {tag, group, num, walker tile, landing cell, edge cells in walking order}
+local HARMLESS = {
+  { "route38_pasture", 85, 1, { 21, 13 }, { 21, 11 }, { { 18, 11 }, { 24, 11 }, { 21, 10 } } },
+  { "mt_silver_snowfield", 97, 7, { 10, 40 }, { 10, 10 }, { { 0, 10 }, { 10, 0 }, { 54, 10 }, { 10, 63 } } },
+  { "bellchime_forest_floor", 85, 3, { 30, 8 }, { 30, 2 }, { { 30, 0 }, { 67, 0 }, { 0, 2 }, { 0, 68 } } },
+  { "lilycove_contest_hall", 0, 5, { 17, 8 }, { 17, 6 }, { { 6, 6 }, { 14, 0 }, { 17, 6 } } },
+  { "fuchsia_pen", 37, 7, { 15, 6 }, { 15, 8 }, { { 13, 9 }, { 17, 8 } } },
+}
+
+local function harmless(c)
+  local tag, g, m, from, to, edges = c[1], c[2], c[3], c[4], c[5], c[6]
+  if not start(tag, g, m, from[1], from[2]) then return end
+  flyTo("y", to[2]); flyTo("x", to[1])
+  if not F.check(tag .. string.format(": flew over the pocket (%d,%d)", to[1], to[2]), at(g, m, to[1], to[2]) and flying(), where()) then
+    return
+  end
+  local said = pressSelect(tag .. "_landed")
+  if not F.check(tag .. string.format(": lands in the pocket at (%d,%d), no refusal", to[1], to[2]),
+    at(g, m, to[1], to[2]) and not flying() and not said:find(REFUSAL, 1, true), where() .. " '" .. said .. "'") then
+    return
+  end
+  for _, e in ipairs(edges) do
+    repel()
+    local ok = false
+    for _ = 1, 5 do -- a wandering Pokemon may stand on the edge cell for a while
+      ok = W.go(e[1], e[2], tag)
+      if ok then break end
+      F.idle(120)
+    end
+    F.shot(string.format("%s_edge_%d_%d", tag, e[1], e[2]))
+    F.check(tag .. string.format(": walks to the pocket's edge (%d,%d) on the same map", e[1], e[2]),
+      ok and at(g, m, e[1], e[2]) and not flying(), where())
+  end
 end
 
 -- ------------------------------------------------------------------- the Bag's Use
@@ -417,6 +459,7 @@ F.run(function()
   local cases = {}
   for _, c in ipairs(OPEN) do cases[#cases + 1] = { c[1], function() open(c) end } end
   for _, c in ipairs(POCKETS) do cases[#cases + 1] = { c[1], function() pocket(c) end } end
+  for _, c in ipairs(HARMLESS) do cases[#cases + 1] = { c[1], function() harmless(c) end } end
   cases[#cases + 1] = { "bag", bag }
   cases[#cases + 1] = { "route5", route5 }
   cases[#cases + 1] = { "old_save", oldSave }

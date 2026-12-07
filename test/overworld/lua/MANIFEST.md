@@ -308,7 +308,7 @@ is clean; keep it that way.
 | [`RegionTransitChaos.lua`](#regiontransitchaoslua) | fresh new game | Soft resets and power cuts inside FLY in all three regions, the Magnet Train, the S.S. Aqua and the hub attendants, with a full party, a full Items pocket and the wallet at an edge, continue with nothing lost and the crossing still works. |
 | [`OldSavePass14.lua`](#oldsavepass14lua) | `fixtures/v15_p14_hoenn_feebas.srm`, `fixtures/v15_p14_johto_fly.srm`, `fixtures/v15_p14_kanto_dex.srm` (loaded by the suite) | Saves made on the ROM before stress pass 14 continue where they were saved, and pass 14's Prism Scale, Johto REGION DEX, Sky Charm keeper and Kanto PokeNav zoom fixes reach them. |
 | [`SkyCharmTilesetSeams.lua`](#skycharmtilesetseamslua) | `fixtures/v15_p19_route5_pocket.srm` (loaded by the suite) | Sky Charm flight stops short of the seams whose far side the near map's tilesets draw wrongly (#1150), at the stops `src/data/flight_seams.h` gives, including a corner and a step into a neighbour's strip; three good seams still fly across; a save landed inside a strip on the older ROM walks, lifts off and flies out. |
-| [`SkyCharmSealedPockets.lua`](#skycharmsealedpocketslua) | `fixtures/v15_p21_ecruteak_pocket.srm` (loaded by the suite) | A Sky Charm landing on a cell from which a walker can reach no warp or connection is refused with the usual message and sound (#1162): a pocket on each of the eight maps the issue lists, from Select and from the Bag, while the nearest open cell lands; Route 5's pocket stays out of reach; ten ordinary landings across the three regions, among them a Surf-only island and a ledge behind a Cut tree, still land; a save standing in Ecruteak City's pocket on the older ROM lifts off and flies out. |
+| [`SkyCharmSealedPockets.lua`](#skycharmsealedpocketslua) | `fixtures/v15_p21_ecruteak_pocket.srm` (loaded by the suite) | A Sky Charm landing in a sealed pocket from which a walk brings a wrongly drawn seam on screen is refused with the usual message and sound (#1162): a pocket on each of the eight maps the issue lists, from Select and from the Bag, while the nearest open cell lands; Route 5's pocket stays out of reach; harmless pockets (Route 38's pasture, Mt. Silver's snowfield, Bellchime Trail's forest floor, the walk round Lilycove's Contest Hall, a Fuchsia City pen) land and walk to every edge; ten ordinary landings across the three regions, among them a Surf-only island and a ledge behind a Cut tree, still land; a save standing in Ecruteak City's pocket on the older ROM lifts off and flies out. |
 | [`DayCareRegionsStress.lua`](#daycareregionsstresslua) | fresh new game | Day Care and breeding at Route 117, Four Island, Route 34 and Route 5 with real input: deposits through each picker, the man's verdict and Egg spot, Egg moves, a Flame Body hatch met in the right place, full-party and 0-money refusals, levels and a move learned in care; a boxed Ditto with another trainer's Charmander, and a pair with no shared Egg group. |
 | [`NameRaterRegions.lua`](#nameraterregionslua) | fresh new game | The Slateport, Goldenrod and Lavender Name Raters: NO, backing out of the picker, an Egg, another trainer's Pokemon, NO to a new name, an unchanged and an emptied name, a twelve-letter name typed on the keyboard, a second visit, and (Slateport) a Pokemon in a PC box. |
 | [`DecorShopStress.lua`](#decorshopstresslua) | fresh new game | Lilycove 5F's doll clerk and Fortree's desk clerk one dollar short, at the exact price and with that decoration category's PC space full. |
@@ -5344,16 +5344,21 @@ Route 26 (an open seam). From Mt. Silver Outside, a save that flew in before, it
 stops at (59,29), lands at the Reception Gate's west door and walks in. With Kanto's third badge it flies
 at the stand-in from Routes 5, 6, 7 and 8. Over the Route 7 and 8 pockets at row 6 the Sky Charm refuses
 to land (#1162, `SkyCharmSealedPockets.lua`); a save that landed there before still stands in them, so the
-debug menu puts the player on foot in each pocket and it walks to the seam. Route 5's pocket at row 39 is
-inside its strip now, and `SkyCharmTilesetSeams.lua` continues a save landed there. Last it runs the Hall of Fame's own first-clear subroutine, gives the champion's other three
+debug menu puts the player on foot in each pocket and it walks to the seam. Saffron City's west yard, a
+sealed pocket on the city side of Route 7's seam, is harmless: the ROM loads no connections for Saffron
+(its map.json sets `connections_no_include`), so its edges draw Saffron's own border and a walker there
+stays in Saffron. The Sky Charm lands there, and the pocket walks to its west, north and east edges and
+down the west edge to the strip below the gatehouse, each shot, never leaving Saffron. Route 5's pocket at
+row 39 is inside its strip now, and `SkyCharmTilesetSeams.lua` continues a save landed there. Last it runs the Hall of Fame's own first-clear subroutine, gives the champion's other three
 badges and the theater state, walks through the Reception Gate past the guard's tile onto Route 28, and
 flies on into Mt. Silver and its Center. **Oracle:** each closed flight stops where the strip begins, in
-the same column on Route 6; each pocket refuses the landing and each pocket walk ends on its route at
-the seam; the Route 26 seam, the Mt.
+the same column on Route 6; each route pocket refuses the landing and each pocket walk ends on its route
+at the seam; Saffron's yard lands and its walk stays in Saffron; the Route 26 seam, the Mt.
 Silver crossing and the champion's walk cross. **Discrimination:** before #1150's table, 23/37 (every
 flight reached the edge row or column, the Mt. Silver save flew into Route 26 North, the champion flew
-into Route 28); with it 37/37. With #1162's pocket table the suite refuses both pocket landings: master
-37/39 (both landed), fixed 39/39. When the seams were first closed this suite scored 24/33 without that
+into Route 28); with it 37/37. With #1162's pocket table the suite refuses both pocket landings and lands
+in Saffron's yard: master 47/49 (both route pockets landed), the first pocket table (every sealed pocket)
+41/42 (the yard refused), fixed 49/49. When the seams were first closed this suite scored 24/33 without that
 fix. The guard's closure is now unreachable by flight while the table blocks the whole seam; it stays for
 walkers and for any future art that draws the seam correctly.
 
@@ -5387,40 +5392,54 @@ the old save moved along the strip and back into it), fixed 75/75. `PW_SEAM_CASE
 cases.
 
 A flier may no longer land in a sealed pocket outside every strip and walk into one on foot (#1162):
-`SkyCharmSealedPockets.lua` covers the eight maps that showed it.
+`SkyCharmSealedPockets.lua` covers the eight maps that showed it, and the harmless pockets that stay landable.
 
 ### `SkyCharmSealedPockets.lua`
 
 Issue #1162. A Sky Charm flier passes the trees, fences and roofs that hold walkers back, so it could land
 in a pocket no walker reaches: a gap in a tree row, a roof, a fenced yard, scenery outside a map's walls.
-Landed there, the player could only stand still or walk to a map seam no walker ever sees and find the
-neighbour drawn with the wrong tilesets (Ecruteak City's row 39 west of (8,39) shows building fronts on
-the Route 38 side). The owner chose to refuse those landings. `test/overworld/GenFlightSeams.py` writes
-`src/data/flight_pockets.h` beside the seam table: per map row, runs of landing cells from which no walk
-reaches a warp, by any mix of walking, ledges, Surf, Waterfall, Dive, connections into another map and
-every terrain swap the map's scripts make. Cut trees, Strength boulders and Rock Smash rocks are treated
-as gone, bike rails and slopes as walkable. 4156 runs refuse 15497 cells on 138 maps.
-`CanLandOverworldFlight` refuses a cell in the table, so the Sky Charm answers "You can't land here!" with
-SE_BOO, as over water. Flight, walking and the #1150 strips are unchanged.
+Landed in some of them, the player could walk to a map seam no walker ever sees and find the neighbour
+drawn with the wrong tilesets (Ecruteak City's row 39 west of (8,39) shows building fronts on the Route 38
+side). The owner chose to refuse a landing only in those pockets; harmless ones (pastures, the Mt. Silver
+snowfield) stay landable. `test/overworld/GenFlightSeams.py` writes `src/data/flight_pockets.h` beside the
+seam table: per map row, runs of landing cells from which no walk reaches a warp (by any mix of walking,
+ledges, Surf, Waterfall, Dive, the connections the ROM loads and every terrain swap the map's scripts make;
+Cut trees, Strength boulders and Rock Smash rocks treated as gone, bike rails and slopes as walkable) and
+from which some walk stands where the camera (7 columns, 5 rows) holds a cell of the seam table's wrong set:
+a neighbour's cell drawn wrongly with the near map's tilesets that no walker sees. 521 cells on 15 maps:
+the eight the issue lists (Ecruteak City 123, Lilycove City 22, Routes 7 14, 8 12, 33 2, 36 35, 38 218,
+128 4) and Azalea Town 10, Route 32 28, Route 37 20, Route 42 8, Route 5 6, Ruins of Alph Outside 4 and
+Slateport City 15; Azalea's and Slateport's pockets see the seam after crossing into Route 33 and Route 134.
+`--check` also fails if any other landing cell has a walk that shows a wrong cell. `CanLandOverworldFlight`
+refuses a cell in the table, so the Sky Charm answers "You can't land here!" with SE_BOO, as over water.
+Flight, walking and the #1150 strips are unchanged.
 
 Setup gives Hoenn's Feather, Kanto's Thunder and Johto's Storm badges, a Mew and the Sky Charm on Select,
 and warps by the debug menu to a walker's tile; the takeoff, every flight step, the landing and the walks
 use real input. **Pockets:** on Ecruteak City, Lilycove City and Routes 7, 8, 33, 36, 38 and 128 the
-flier crosses from the nearest open cell to a pocket cell; Select is refused there with the message read
-from `gStringVar4` and SE_BOO heard starting on the first sound effect player, still in flight over the
-pocket; the open cell then lands and walks. Route 36's cell is reached flying west, since facing south
-on its edge the camera's own check refuses any landing. **Bag:** the Bag's Use over Ecruteak City's
-pocket is refused the same way and returns to the field in flight; the Bag's Use over (8,37) lands, through
-`ItemUseOnFieldCB_SkyCharm`'s recheck. **Route 5:** flight down column 24 still stops at (24,35), short
-of the pocket at (24,39). **Open:** Route 101, Petalburg City, Rustboro City, Pallet Town, Cerulean City,
-Route 8's ledge behind its Cut tree, New Bark Town, Goldenrod City, Route 30 and Cherrygrove City's island
-reached only by Surf all land and walk; over the island's water the landing is refused first, the control
-for the message and the sound. **Old save:** `fixtures/v15_p21_ecruteak_pocket.srm` was made on the ROM
-before the table (md5 8C9578E3D32EDA76CBAF0DEAC25DFA5A): the Sky Charm flown to Ecruteak City's pocket at
-(8,39), landed, saved from the Start wheel. It continues on foot there with its party and the Sky Charm on
-Select, the pocket walks, the Sky Charm lifts off, the pocket refuses a landing, and the player flies to
-(8,37), lands and walks. **Discrimination:** master 125/155 (every pocket, the Bag and the old save
-landed in the pocket with no message or sound), fixed 155/155, under 100,000 frames.
+flier crosses from the nearest open cell to a refused pocket cell (Lilycove's cliff top at (77,3), Route
+33's river rock at (37,24), Route 38's band above its fences at (32,6)); Select is refused there with the
+message read from `gStringVar4` and SE_BOO heard starting on the first sound effect player, still in
+flight over the pocket; the open cell then lands and walks. Route 36's cell is reached flying west, since
+facing south on its edge the camera's own check refuses any landing. **Harmless:** Route 38's west
+pasture, Mt. Silver's snowfield, Bellchime Trail's forest floor outside its fence, the walk round
+Lilycove's Contest Hall (the cell this suite refused before) and a Fuchsia City pen land with no message;
+the player then walks (livewalk.lua, replanning round wandering Pokemon) to each edge of the pocket,
+shot at every one, on the same map. The shots show no wrongly drawn cell: the snowfield and forest edges
+show their maps' own borders, and Bellchime's south-west corner shows Ecruteak's trees drawn right.
+**Bag:** the Bag's Use over Ecruteak City's pocket is refused the same way and returns to the field in
+flight; the Bag's Use over (8,37) lands, through `ItemUseOnFieldCB_SkyCharm`'s recheck. **Route 5:**
+flight down column 24 still stops at (24,35), short of the pocket at (24,39). **Open:** Route 101,
+Petalburg City, Rustboro City, Pallet Town, Cerulean City, Route 8's ledge behind its Cut tree, New Bark
+Town, Goldenrod City, Route 30 and Cherrygrove City's island reached only by Surf all land and walk; over
+the island's water the landing is refused first, the control for the message and the sound. **Old save:**
+`fixtures/v15_p21_ecruteak_pocket.srm` was made on the ROM before the table (md5
+8C9578E3D32EDA76CBAF0DEAC25DFA5A): the Sky Charm flown to Ecruteak City's pocket at (8,39), landed, saved
+from the Start wheel. It continues on foot there with its party and the Sky Charm on Select, the pocket
+walks, the Sky Charm lifts off, the pocket refuses a landing, and the player flies to (8,37), lands and
+walks. **Discrimination:** master 158/189 (every pocket, the Bag and the old save landed in the pocket
+with no message or sound), the first pocket table (every sealed pocket, 15497 cells) 170/175 (all five
+harmless landings refused), fixed 191/191, under 150,000 frames.
 `PW_POCKET_CASE=<text>` runs matching cases.
 
 ### `EscapeRopeExits.lua`

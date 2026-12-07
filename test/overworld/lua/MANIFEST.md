@@ -342,7 +342,7 @@ is clean; keep it that way.
 | [`BagPanelReviveIcon.lua`](#bagpanelreviveiconlua) | fresh new game | The SwSh Bag's party column takes a fainted Pokemon's FNT icon down as soon as a Revive, Max Revive, Revival Herb or Sacred Ash brings it round, as the classic party menu does, with an Antidote as the status control. |
 | [`FollowerChoiceOddMovement.lua`](#followerchoiceoddmovementlua) | fresh new game | A Pokemon chosen with Follow goes into its ball and comes back out beside the player, on a walkable tile, through the Mach Bike, a ledge, the Celadon elevator, the Route 16 Cycling Road gate and road, Surf, Dive, a Sky Charm flight and the Hub Pass, and is the Surf and flight mount. |
 | [`BugContestGateHeldFollower.lua`](#bugcontestgateheldfollowerlua) | fresh new game | A Pokemon chosen with Follow that the National Park gate attendant keeps for the Bug-Catching Contest does not walk on behind the player in the gate (sampled every frame to the park door, both attendants, both facings); the lead, when it is the follower, keeps walking; the choice comes back after the contest. |
-| [`BugContestStartMenuRetire.lua`](#bugconteststartmenuretirelua) | fresh new game | The Start menu's Retire in the Bug-Catching Contest: last on the graphical menu and before Exit on the classic one, it asks "Would you like to end the contest?"; YES ends the contest as the attendant's YES does (same lines, prize, team and follower, never "Time's up!", even on the last second), NO leaves the clock running. |
+| [`BugContestStartMenuRetire.lua`](#bugconteststartmenuretirelua) | fresh new game | The Start menu's Retire in the Bug-Catching Contest: last on the graphical menu and before Exit on the classic one, it asks "Would you like to end the contest?"; YES ends the contest as the attendant's YES does (same lines, prize, team and follower, never "Time's up!", even on the last second); NO opens the Start menu again, as the Safari Zones' NO does, and leaves the clock running. |
 | [`SaveCardLabelCase.lua`](#savecardlabelcaselua) | fresh new game | The save window (from the graphical and the classic Start menu) and the Trainer Card front label their rows "Player", "Badges", "Pokédex", "Time" and "Name:", "Money", "Pokédex", "Time", as the Continue panel does: each label string, drawn in mixed case, and every value in its column with a seven-W name, 999:59, eight badges, the largest money and the full Pokedex. |
 | [`OptionsNicknamesOffOn.lua`](#optionsnicknamesoffonlua) | fresh new game | Options' Nicknames row reads Off | On like Auto Run, with the stored value (0 = On) lit; real Left/Right toggles and B stores it, a catch asks for a nickname only with On, and two saves made on the frozen master ROM (On and Off) continue with their setting, its word lit on its new side, and the same catch behaviour. |
 | [`HofPcMixedRegions.lua`](#hofpcmixedregionslua) | fresh new game | The Hall of Fame PC viewer at a Johto PC (the Emerald viewer's Johto branch) and the Viridian PC, paging three records inducted in Hoenn, Johto and Kanto (two, three and six members, one an Egg): member and record steps, both ends, A off the oldest and B mid-way back to the PC menu. |
@@ -12825,6 +12825,15 @@ contest is over!" and never "Time's up!". About 71,000 frames. `PW_BCRETIRE_ONLY
 scenarios whose name contains it. Measured on the frozen master ROM, one scenario per run: no_catch 9/10,
 classic 9/10 (the classic list read Pokedex, Pokemon, Bag, the name, Story, Options, Exit), judged 11/12
 and last_second 8/9, each failing where Retire is looked for.
+
+Lane `menus3` matched NO to the Safari Zones' NO (`SafariZone_EventScript_RetirePrompt` ends `releaseall`,
+`initusm`), the reference the owner named on #1188. `classic` now answers NO first: the graphical Start
+menu must open again (as the classic Safari menu's NO opens it), a step back toward the open tile must not
+move the player, and B must close it; Retire is then chosen again from the classic menu and YES ends the
+contest. `last_second` checks the same on both of its NO answers; the clock keeps running, and the late NO
+gets "Time's up!" on the first step once the menu is closed. Measured on `stress21/menus2` (74fb49cd39,
+NO went straight back to the field): classic 14/16 and last_second 21/24, failing where the menu is looked
+for.
 
 ### `SaveCardLabelCase.lua`
 

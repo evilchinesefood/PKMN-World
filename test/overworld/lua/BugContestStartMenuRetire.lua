@@ -4,21 +4,25 @@
 -- walking back to an attendant at a gate. Retire now sits last on the contest's graphical Start menu
 -- and just before Exit on the classic one (which Start opens while a walked-into sign's box is up). It
 -- asks "Would you like to end the contest?" with no speaker. YES runs the attendants' own early end,
--- so it must never say "Time's up!" and must judge exactly as they do; NO gives the field back with
--- the 8-minute clock still running.
+-- so it must never say "Time's up!" and must judge exactly as they do. NO does what the Safari Zones'
+-- NO does: the graphical Start menu opens again, the player cannot walk under it, and B closes it.
+-- The 8-minute clock keeps running throughout.
 --
 -- Scenarios (`PW_BCRETIRE_ONLY=<text>` runs those whose name contains it):
 --   no_catch    - Retire is the last icon and appears once; YES with no catch must read the same lines
 --                 as the south attendant's YES from the same savestate ("The contest is over!", the
 --                 forfeit), with the team and the chosen follower back at the gate.
---   classic     - the classic Start menu lists Retire just before Exit; YES ends the contest at the gate.
+--   classic     - the classic Start menu lists Retire just before Exit. NO opens the graphical Start
+--                 menu again, as the classic Safari menu's NO does; Retire chosen again, YES ends the
+--                 contest at the gate.
 --   judged      - a real catch, then a savestate: one branch retires at the south attendant, the other
 --                 from the Start menu. From "The contest is over!" on, both must print the same lines,
 --                 give the same prize, return the same team, and the chosen follower walks again.
---   last_second - NO leaves the field free with contest mode and the clock on. The menu is opened again
---                 120 frames before the limit and Retire answered after it has passed: YES ends the
---                 contest once with "The contest is over!" and never "Time's up!"; a branch answering
---                 NO instead gets "Time's up!" on its first step.
+--   last_second - NO opens the Start menu again; once B closes it, the field is free with contest mode
+--                 and the clock on. The menu is opened again 120 frames before the limit and Retire
+--                 answered after it has passed: YES ends the contest once with "The contest is over!"
+--                 and never "Time's up!"; a branch answering NO instead gets the menu again and, once
+--                 it is closed, "Time's up!" on its first step.
 --
 -- Setup gives a three-Pokemon party through the debug menu, the Johto eighth badge (the debug lead is
 -- level 100 and would disobey without it) and warps to the gate. Follow, the attendant, the Start
@@ -311,9 +315,25 @@ local function checkQuestion(tag, shoot)
   F.check(tag .. ": the YES/NO box starts on YES", cur == 0, "cursor=" .. tostring(cur))
   return q == QUESTION
 end
+-- The rest of `path` from the player's tile: a wild battle can start anywhere on the corridor, so
+-- walk back from the segment the player stands on (or from the start, out on the grass band).
+local function pathFromHere(path)
+  local x, y = F.pos()
+  for i = #path - 1, 1, -1 do
+    local a, b = path[i], path[i + 1]
+    local onX = a[1] == b[1] and x == a[1] and y >= math.min(a[2], b[2]) and y <= math.max(a[2], b[2])
+    local onY = a[2] == b[2] and y == a[2] and x >= math.min(a[1], b[1]) and x <= math.max(a[1], b[1])
+    if onX or onY then
+      local rest = {}
+      for j = i + 1, #path do rest[#rest + 1] = path[j] end
+      return rest
+    end
+  end
+  return path
+end
 -- The south attendant's own question at the exit trigger.
 local function attendantQuestion(tag, path)
-  if path then F.route(path, tag .. "_back") end
+  if path then F.route(pathFromHere(path), tag .. "_back") end
   F.leg(13, 48)
   F.step("Down")
   local q, cur = waitQuestion(tag)
@@ -345,11 +365,39 @@ local function scNoCatch()
   afterContest(tag)
 end
 
-local function scClassic()
-  local tag = "classic"
-  if not enterWithChoice(tag) then return end
-  if not F.check(tag .. ": walked below the Relaxation Square sign",
-    F.route({ { 14, 43 }, { 17, 43 }, { 17, 46 }, { 16, 46 } }, tag .. "_to_sign"), where()) then return end
+-- The icon the graphical Start menu has selected.
+local function usmSelected()
+  local p = F.r32(S.sUsmState)
+  if not usm() then return nil end
+  local index = F.r8(p + 10) + F.r8(p + 5)
+  return F.r8(p + 11 + index)
+end
+-- NO answers as the Safari Zones' NO does (SafariZone_EventScript_RetirePrompt): the graphical
+-- Start menu opens again over a field the player cannot walk (a step toward `free`, an open tile,
+-- must not move them), and B closes it. Returns the icon the reopened menu selects, or nil.
+local function noReopensMenu(tag, cur, free)
+  local st = nil
+  for _ = 1, 300 do st = usm(); if st then break end; F.idle(2) end
+  F.idle(30)
+  F.shot(tag .. "_after_no")
+  local sel = usmSelected()
+  local x0, y0 = F.pos()
+  local walked = F.step(free or "Up")
+  local x1, y1 = F.pos()
+  F.check(tag .. ": NO opens the Start menu again, as in the Safari Zones",
+    cur == 1 and st ~= nil and usm() ~= nil and not walked and x1 == x0 and y1 == y0,
+    string.format("cursor=%d menu=%s selected=%s walked=%s", cur, tostring(st ~= nil), tostring(sel), tostring(walked)))
+  for _ = 1, 20 do
+    if not usm() and hasControl() then break end
+    F.press("B", 3); F.idle(30)
+  end
+  F.check(tag .. ": B closes the reopened Start menu", not usm() and hasControl(), where())
+  return sel
+end
+
+-- From below the Relaxation Square sign: walk into it, press Start while its box is up, check the
+-- classic menu lists Retire just before Exit, and choose Retire.
+local function chooseClassicRetire(tag)
   F.w8(S.sNumStartMenuActions, 0)
   F.press("Up", 6)
   local sign = false
@@ -380,7 +428,19 @@ local function scClassic()
   end
   F.shot(tag .. "_retire_row")
   F.press("A", 2); F.idle(4)
-  if not checkQuestion(tag, true) then return end
+  return checkQuestion(tag, true)
+end
+
+local function scClassic()
+  local tag = "classic"
+  if not enterWithChoice(tag) then return end
+  if not F.check(tag .. ": walked below the Relaxation Square sign",
+    F.route({ { 14, 43 }, { 17, 43 }, { 17, 46 }, { 16, 46 } }, tag .. "_to_sign"), where()) then return end
+  if not chooseClassicRetire(tag .. "_no") then return end
+  noReopensMenu(tag .. "_no", answer(false), "Right")   -- back the way the player came
+  F.check(tag .. ": NO keeps the contest and its clock running",
+    contestMode() and timerOn() and inContest() and elapsed() < TIME_LIMIT, where())
+  if not chooseClassicRetire(tag) then return end
   local before = text()
   answer(true)
   local lines = fromAnnouncement((pageToGate(tag, before)))
@@ -490,14 +550,11 @@ local function scLastSecond()
   if not chooseUsmRetire(tag, false) then return end
   if not checkQuestion(tag, false) then return end
   local cur = answer(false)
-  local free = false
-  for _ = 1, 300 do if hasControl() and not usm() then free = true; break end; F.idle(2) end
-  F.idle(20)
-  F.shot(tag .. "_after_no")
-  F.check(tag .. ": NO gives the field back with the contest and its clock running",
-    cur == 1 and free and contestMode() and timerOn() and inContest() and elapsed() < TIME_LIMIT,
-    string.format("cursor=%d free=%s mode=%s timer=%s elapsed=%d", cur, tostring(free), tostring(contestMode()),
-      tostring(timerOn()), elapsed()))
+  local sel = noReopensMenu(tag, cur)
+  F.L(string.format("  %s: the reopened Start menu selects icon %s (Retire is %d)", tag, tostring(sel), USM_ICO_RETIRE))
+  F.check(tag .. ": the field is back with the contest and its clock running",
+    contestMode() and timerOn() and inContest() and elapsed() < TIME_LIMIT,
+    string.format("mode=%s timer=%s elapsed=%d", tostring(contestMode()), tostring(timerOn()), elapsed()))
   F.check(tag .. ": after NO the player walks", F.step("Up") and inContest(), where())
 
   while elapsed() < TIME_LIMIT - 120 do F.idle(30) end
@@ -511,8 +568,7 @@ local function scLastSecond()
   client.savestate(ss)
 
   local before = text()
-  answer(false)
-  for _ = 1, 300 do if hasControl() then break end; F.idle(2) end
+  noReopensMenu(tag .. "_late", answer(false))
   F.step("Up")
   local nolines = fromAnnouncement((pageToGate(tag .. "_no", before)))
   F.check(tag .. ": NO past the limit gets \"Time's up!\" on the first step", nolines[1] ~= nil

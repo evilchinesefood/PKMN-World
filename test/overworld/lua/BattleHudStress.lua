@@ -43,8 +43,9 @@ local MAGIKARP_MOVES = { 150, 33, 175, 340 }
 -- Thousand Arrows, Revelation Dance, Burning Jealousy, Stomping Tantrum: four of the widest names.
 local LONG_MOVES = { 614, 649, 735, 661 }
 local B_WIN_MOVE_NAME_1 = 3 -- include/constants/battle.h; slot 4 (bottom right) is window 6
--- src/bw_battle_ui.c BattleUI_DisplayNormalMoveBox: PP is right-aligned to x 104, so "10/10" starts
--- no further left than x 79 and everything left of x 72 is name, hint and box art.
+-- src/bw_battle_ui.c BattleUI_DisplayNormalMoveBox: a two-row box's PP is right-aligned to x 100
+-- (#1218), so "10/10" starts no further left than x 75 and everything left of x 72 is name, hint
+-- and box art.
 local MOVE_BOX_LEFT_WIDTH = 72
 local REGION_JOHTO, REGION_HOENN = 2, 3
 local FLAG_QOL_SHARED_EXP = 0x21

@@ -12778,7 +12778,7 @@ when the name, the hint and the PP do not fit on one. A level 50 Weezing knows T
 Revelation Dance, Burning Jealousy and Stomping Tantrum; Stomping Tantrum (10 PP) with "10/10" needs
 two rows. The Weezing uses it on a level 5 wild Skarmory, which it cannot affect, and opens FIGHT again.
 The suite reads the left 72 pixels of the bottom-right move window (name, hint and box art; the PP is
-right-aligned from x 79) both times: they must match row for row. Measured **10/13** on the frozen
+right of x 75 since #1218) both times: they must match row for row. Measured **10/13** on the frozen
 master ROM with the other two parts: with "9/10" the box falls back to one row, so rows 4 to 21 change.
 
 **Pairs.** A double-battle pair whose player has one Pokémon never walks up (`CheckTrainer`); talking to

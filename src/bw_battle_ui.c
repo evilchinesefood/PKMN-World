@@ -1302,19 +1302,21 @@ static void BattleUI_DisplayNormalMoveBox(enum BattlerId battler, struct ChooseM
             u32 font = GetFontIdToFit(name, FONT_SMALL, 0, nameBudget);
             u32 nameWidth = GetStringWidth(font, name, 0);
             bool32 twoRows = nameWidth > nameBudget;
+            // Two rows reach the corners the cursor pulses over, so they sit 4 pixels further in.
+            u32 inset = twoRows ? 4 : 0;
             if (twoRows)
             {
-                font = GetFontIdToFit(name, FONT_SMALL, 0, 96);
+                font = GetFontIdToFit(name, FONT_SMALL, 0, 96 - 2 * inset);
                 nameWidth = GetStringWidth(font, name, 0);
             }
-            BattleUI_AddTextPrinter(windowId, font, 8, twoRows ? 0 : 4, BUI_TXTCLR_MOVE_BOX, name);
-            BattleUI_AddTextPrinter(windowId, FONT_SMALL, twoRows ? 8 : 8 + nameWidth + 2,
+            BattleUI_AddTextPrinter(windowId, font, 8 + inset, twoRows ? 0 : 4, BUI_TXTCLR_MOVE_BOX, name);
+            BattleUI_AddTextPrinter(windowId, FONT_SMALL, twoRows ? 8 + inset : 8 + nameWidth + 2,
                                    twoRows ? 10 : 4, BUI_TXTCLR_MOVE_BOX, effect);
             if (showPP)
             {
                 union TextColor clr = sBWBattleUI_TextColors[BUI_TXTCLR_MOVE_BOX];
                 clr.foreground = GetCurrentPPToMaxPPState(moveInfo->currentPP[i], moveInfo->maxPP[i]) + 1;
-                AddTextPrinterParameterized6(windowId, FONT_SMALL, ppX, twoRows ? 10 : 4,
+                AddTextPrinterParameterized6(windowId, FONT_SMALL, ppX - inset, twoRows ? 10 : 4,
                                              0, 0, clr, TEXT_SKIP_DRAW, ppText);
             }
         }

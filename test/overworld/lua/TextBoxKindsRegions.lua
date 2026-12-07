@@ -7,6 +7,11 @@
 -- page and every choice box is shot, and every live window's rectangle, the menu cursor and the
 -- window frame are logged, so the regions can be laid side by side.
 --
+-- Every sign opens the rounded box an NPC line uses (#1203): the frame drawn around the message
+-- window, read back from VRAM, matches the region's NPC line for each town sign, the National Park's
+-- three signs, and in Kanto a sign read with A, a route sign, the Pokemon Center sign, the longest
+-- sign and the six-page Celadon store sign. Walking away still closes a Kanto sign.
+--
 -- The registered row runs all three regions at Mid text speed with the first window frame.
 -- --case-name TextBoxKindsRegions_kanto (or _johto, _hoenn) runs one region; PW_TEXT_SPEED (0-3) and
 -- PW_FRAME (0-19), passed with --env, replay the scenes at another text speed or window frame.
@@ -43,6 +48,7 @@ local function runScript(bytes)
   for _ = 1, 300 do F.idle(1); if F.r8(S.sGlobalScriptContextStatus) == CONTEXT_SHUTDOWN then break end end
 end
 local function setvar(id, v) local b = { 0x16 }; le16(b, id); le16(b, v); b[#b + 1] = 0x02; runScript(b) end
+local function setflag(id, on) local b = { on and 0x29 or 0x2A }; le16(b, id); b[#b + 1] = 0x02; runScript(b) end
 -- warp G N 0xFF X Y; waitstate; end
 local function warpXY(g, n, x, y)
   local b = { 0x39, g, n, 0xFF }
@@ -194,21 +200,67 @@ local function rectStr(r) return string.format("(%d,%d %dx%d)", r.x, r.y, r.w, r
 local MSG = { x = 2, y = 15, w = 26, h = 4 }
 local MSG_FRAME_TOP = MSG.y - 1
 
+-- What the message box's frame draws: every BG0 cell around window 0 (rows 14 and 19, columns 0, 1,
+-- 28 and 29), as its screen map entry, the tile's pixels and its palette's colours. Two boxes with
+-- the same cells look the same.
+local function frameCells()
+  local cnt = F.r16(S.sGpuRegBuffer + 8)
+  local map = 0x06000000 + ((cnt >> 8) & 31) * 0x800
+  local chr = 0x06000000 + ((cnt >> 2) & 3) * 0x4000
+  local cells = {}
+  local function cell(x, y)
+    local e = F.r16(map + (y * 32 + x) * 2)
+    local sum = 0
+    for i = 0, 28, 4 do sum = (sum * 33 + F.r32(chr + (e & 0x3FF) * 32 + i)) % 0xFFFFFFFB end
+    for i = 0, 28, 4 do sum = (sum * 33 + F.r32(0x05000000 + (e >> 12) * 32 + i)) % 0xFFFFFFFB end
+    cells[#cells + 1] = string.format("%04X:%08X", e, sum)
+  end
+  for x = 0, 29 do cell(x, MSG_FRAME_TOP); cell(x, MSG.y + MSG.h) end
+  for y = MSG.y, MSG.y + MSG.h - 1 do cell(0, y); cell(1, y); cell(28, y); cell(29, y) end
+  return cells
+end
+local function cellsDiffer(a, b)
+  local n = 0
+  for i = 1, math.max(#a, #b) do if a[i] ~= b[i] then n = n + 1 end end
+  return n
+end
+-- The "more text" arrow bounces in the 8x16 corner at window 0's last column, tile rows 2 and 3.
+local function cornerPixels()
+  local w = S.gWindows
+  local data, width = F.r32(w + S.Window.tileData), F.r8(w + S.Window.width)
+  local t = {}
+  for _, ty in ipairs({ 2, 3 }) do
+    local a = data + (ty * width + width - 1) * 32
+    for i = 0, 28, 4 do t[#t + 1] = string.format("%08X", F.r32(a + i)) end
+  end
+  return table.concat(t)
+end
+
 -- Talk, sign or pickup: shoot every page and every wait and log the windows. answers[n] is the
 -- button for the n-th wait; without one a list or the shop is left with B and anything else gets A.
--- Returns the waits: kind, cursor and the choice window's rectangle.
+-- Returns the waits: kind, cursor and the choice window's rectangle; waits.cells is the frame at the
+-- first stop and waits.noArrow the pages that waited without the bouncing arrow.
 local function scene(tag, start, answers)
   F.w8(S.gStringVar4, 0xFF)
   start()
+  local t0 = emu.framecount()
   local started = false
   for _ = 1, 120 do F.idle(1); if not hasControl() then started = true; break end end
   if not started then F.shot(tag .. "_nostart") end
   F.check(tag .. ": the box opens", started, where())
   local still, lastPtr, pages, free = 0, 0, 0, 0
-  local waits, badMsg = {}, nil
+  local waits, badMsg = { noArrow = 0, stops = {} }, nil
+  local corners = {}
   local function msgOk(when)
     local r = rect(0)
     if r.x ~= MSG.x or r.y ~= MSG.y or r.w ~= MSG.w or r.h ~= MSG.h then badMsg = when .. " " .. rectStr(r) end
+    local cells = frameCells()
+    waits.stops[#waits.stops + 1] = cells
+    if not waits.cells then
+      waits.cells = cells
+      F.L(string.format("  %s first stop after %d frames, frame cells %s %s %s", tag, emu.framecount() - t0,
+        cells[1], cells[16], cells[61]))
+    end
   end
   for _ = 1, 20000 do
     if F.reportCrash(tag) or not started then break end
@@ -220,10 +272,16 @@ local function scene(tag, start, answers)
     if ptr == lastPtr then still = still + 1 else still = 0 end
     lastPtr = ptr
     local last = p and F.r8(ptr - 1) or 0
-    if p and (last == CHAR_PROMPT_CLEAR or last == CHAR_PROMPT_SCROLL) and still == 20 then
+    local prompt = p and (last == CHAR_PROMPT_CLEAR or last == CHAR_PROMPT_SCROLL)
+    if prompt and still == 1 then corners = {} end
+    if prompt and still >= 1 and still <= 20 then corners[cornerPixels()] = true end
+    if prompt and still == 20 then
       pages = pages + 1
+      local looks = 0
+      for _ in pairs(corners) do looks = looks + 1 end
+      if looks < 2 then waits.noArrow = waits.noArrow + 1 end
       F.shot(string.format("%s_%02d", tag, pages))
-      F.L(string.format("  %s page %d: %s", tag, pages, windows()))
+      F.L(string.format("  %s page %d: %s; arrow corner looks=%d", tag, pages, windows(), looks))
       msgOk("page " .. pages)
       F.press("A", 2); still = 0
     elseif still == 90 and free == 0 then
@@ -241,7 +299,33 @@ local function scene(tag, start, answers)
   for _ = 1, 200 do if hasControl() then break end F.press("B", 2); F.idle(20) end
   F.check(tag .. ": control returns", hasControl(), where())
   if started then F.check(tag .. ": every page in the 26x4 message box at (2,15)", badMsg == nil, badMsg or "") end
+  waits.pages = pages
   return waits
+end
+
+-- Every stop of this scene with a box up shows the box the region's NPC line opened: the same frame
+-- cells. A stop with no box (a cutscene's walk) leaves every frame cell on tile 0.
+local function boxUp(cells)
+  for _, c in ipairs(cells) do if tonumber(c:sub(1, 4), 16) & 0x3FF ~= 0 then return true end end
+  return false
+end
+local function sameBox(tag, s, npc, what)
+  local up, other, worst = 0, 0, 0
+  for _, cells in ipairs(s.stops) do
+    if boxUp(cells) then
+      up = up + 1
+      local n = npc.cells and cellsDiffer(cells, npc.cells) or #cells
+      if n > 0 then other = other + 1; worst = math.max(worst, n) end
+    end
+  end
+  F.check(tag .. ": " .. (what or "opens") .. " the rounded box an NPC line uses", up > 0 and other == 0,
+    string.format("%d of %d stops in another box (up to %d of %d frame cells differ)", other, up, worst,
+      npc.cells and #npc.cells or 0))
+end
+-- A sign of several pages: each page waits with the bouncing arrow in the corner.
+local function arrows(tag, s, want)
+  F.check(string.format("%s: %d pages, each waits with the arrow", tag, want), s.pages == want and s.noArrow == 0,
+    string.format("pages=%d without arrow=%d", s.pages, s.noArrow))
 end
 
 -- The first choice box of the scene: its kind, the cursor on the first entry, the rectangle the
@@ -268,6 +352,23 @@ local function near(tag, g, n, x, y, localId)
 end
 -- A FRLG signpost opens when the player turns into it, so A only when the box is not up already.
 local function pressA() if hasControl() then F.press("A", 2) end end
+local function readWithA() F.press("A", 2) end
+
+-- Facing a sign: read it with A, then press Down while its text prints. Returns whether the box
+-- opened and whether it closed again with no A or B press (the FRLG walk-away).
+local function walkAway(tag)
+  F.press("A", 2)
+  local open, closed = false, false
+  for _ = 1, 120 do F.idle(1); if not hasControl() then open = true; break end end
+  F.idle(30)
+  F.shot(tag .. "_before")
+  F.press("Down", 2)
+  for _ = 1, 180 do F.idle(1); if hasControl() then closed = true; break end end
+  F.shot(tag .. "_after")
+  F.L(string.format("  %s: open=%s closed by Down=%s at %s", tag, tostring(open), tostring(closed), where()))
+  for _ = 1, 200 do if hasControl() then break end F.press("B", 2); F.idle(20) end
+  return open, closed
+end
 
 -- ---- the regions ----------------------------------------------------------------------------------
 local REGIONS = {
@@ -288,6 +389,12 @@ local PC_LIST, SHOP_LIST = { x = 1, y = 1, w = 10, h = 6 }, { x = 2, y = 1, w = 
 REGIONS.kanto.nurseBox = { "multichoice", { x = 20, y = 9, w = 4, h = 4 } }
 REGIONS.johto.nurseBox = { "yesno", { x = 21, y = 9, w = 5, h = 4 } }
 REGIONS.hoenn.nurseBox = { "yesno", { x = 21, y = 9, w = 5, h = 4 } }
+-- More Kanto signs, each read by stepping into it: Route 1's sign, the Viridian Pokemon Center sign
+-- (a metatile, no sign event), Saffron's first Trainer Tips (188 px, the widest line of any Kanto
+-- signpost) and the Celadon store's floor guide (six pages). The last field is the page stops.
+REGIONS.kanto.signs = { { "route", 37, 19, 9, 32 }, { "pcsign", 37, 1, 24, 27 },
+                        { "longest", 37, 10, 54, 26, 3 }, { "pages", 44, 0, 9, 12, 5 } }
+REGIONS.kanto.after = 1 -- then the Celadon store's receptionist, on the floor guide's map
 
 local function region(name)
   local R = REGIONS[name]
@@ -301,17 +408,48 @@ local function region(name)
   at(t .. "_pc", R.pc[1], R.pc[2], R.pcAt[1], R.pcAt[2], "Up")
   choice(t .. "_pc", scene(t .. "_pc", pressA), "multichoice", PC_LIST)
   near(t .. "_npc", R.pc[1], R.pc[2], R.nurse[1], R.nurse[2], R.npc)
-  scene(t .. "_npc", pressA)
+  local npc = scene(t .. "_npc", pressA)
   if R.martVar then setvar(R.martVar[1], R.martVar[2]) end
   near(t .. "_mart", R.mart[1], R.mart[2], 4, 6, 1)
   choice(t .. "_mart", scene(t .. "_mart", pressA), "shop", SHOP_LIST)
   at(t .. "_sign", R.town[1], R.town[2], R.sign[1], R.sign[2], "Up")
-  scene(t .. "_sign", pressA)
+  sameBox(t .. "_sign", scene(t .. "_sign", pressA), npc)
+  sameBox(t .. "_sign_a", scene(t .. "_sign_a", readWithA), npc, "read with A, opens")
+  local open, closed = walkAway(t .. "_walkaway")
+  if name == "kanto" then
+    F.check(t .. "_walkaway: pressing Down closes a Kanto sign", open and closed, where())
+  end
   at(t .. "_ball", R.ballMap[1], R.ballMap[2], R.ball[1], R.ball[2], "Up")
-  scene(t .. "_ball", pressA)
+  sameBox(t .. "_ball", scene(t .. "_ball", pressA), npc, "the next box after the sign")
   for _, sg in ipairs(R.signs or {}) do
-    at(t .. "_" .. sg[1], sg[2], sg[3], sg[4], sg[5], "Up")
-    scene(t .. "_" .. sg[1], pressA)
+    local tag = t .. "_" .. sg[1]
+    at(tag, sg[2], sg[3], sg[4], sg[5], "Up")
+    local s = scene(tag, pressA)
+    sameBox(tag, s, npc)
+    if sg[6] then arrows(tag, s, sg[6]) end
+  end
+  if R.after then
+    F.check(t .. "_npc_after: beside object " .. R.after, approach(R.after), where())
+    sameBox(t .. "_npc_after", scene(t .. "_npc_after", pressA), npc, "the next NPC after a sign")
+  end
+  if name == "kanto" then
+    -- The two scripts that asked for the sign frame with `signmsg`: the Pallet sign lady's copy of
+    -- the Trainer Tips sign (FLAG_PALLET_LADY_NOT_BLOCKING_SIGN set, FLAG_OPENED_START_MENU clear,
+    -- stepped into at (13,2)) and the Pewter aide's Running Shoes help (FLAG_HIDE_PEWTER_CITY_
+    -- RUNNING_SHOES_GUY clear, VAR_MAP_SCENE_PEWTER_CITY 1, stepped into at (46,22)).
+    setflag(0xCD1, true); setflag(0xDC7, false)
+    F.check("k_signlady: reach Pallet Town", warpXY(37, 0, 13, 4), where())
+    -- The first Kanto arrival's welcome plays on the frame after landing; page it away first.
+    local calm = 0
+    for i = 1, 1500 do
+      if hasControl() then calm = calm + 1 else calm = 0 end
+      if calm >= 60 then break end
+      if not hasControl() and i % 20 == 0 then F.press("B", 2) else F.idle(1) end
+    end
+    sameBox("k_signlady", scene("k_signlady", function() F.step("Up"); F.step("Up") end), npc, "every line, the sign copy too, in")
+    setflag(0xAD2, false); setvar(0xA045, 1)
+    F.check("k_aide: reach Pewter City", warpXY(37, 2, 45, 22), where())
+    sameBox("k_aide", scene("k_aide", function() F.step("Right") end), npc, "every line, the Running Shoes help too, in")
   end
 end
 

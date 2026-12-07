@@ -463,7 +463,7 @@ is clean; keep it that way.
 | [`EscapeWarpAcrossRegions.lua`](#escapewarpacrossregionslua) | fresh new game | An escape warp left in Kanto by a World Transit crossing: Marine Cave reached by Dive after resuming Hoenn at a Center, then the Escape Rope, Dig, a save and Continue, and the weather running out in the cave; and in Johto, Teleport, a whiteout and the Hall of Fame before the first cave door replaces the warp. |
 | [`NamesInTextFit.lua`](#namesintextfitlua) | fresh new game | Field lines that print the player's name, the rival's name or a nickname, with the name at its widest ("MMMMMMM", a twelve-M nickname), fit the SwSh message box in Kanto, Johto and Hoenn: no line inks past 208 px and no line waiting on the arrow from the bottom row past 200 px, measured from the text printer at every glyph. |
 | [`CenterChanseyAcrossCounter.lua`](#centerchanseyacrosscounterlua) | fresh new game | The Chansey beside the nurse answers A across the counter (cry and "CHANSEY: Chaan! Sii!") in all 16 Hoenn Pokemon Centers, with Viridian, Cherrygrove and the Hub as controls. |
-| [`TextBoxKindsRegions.lua`](#textboxkindsregionslua) | fresh new game | The same field box kinds in Viridian, Cherrygrove and Oldale: the nurse's Yes/No, the Chansey's cry line, the PC list, an NPC line, the Mart greeting and list, a town sign, a ball on the ground, and three National Park signs; every page in the 26x4 message box, each choice box on its first entry, at its region's rectangle and clear of the message box. |
+| [`TextBoxKindsRegions.lua`](#textboxkindsregionslua) | fresh new game | The same field box kinds in Viridian, Cherrygrove and Oldale: the nurse's Yes/No, the Chansey's cry line, the PC list, an NPC line, the Mart greeting and list, a town sign (stepped into, read with A, walked away from), a ball on the ground, three National Park signs, and in Kanto a route sign, the Pokemon Center sign, the widest and the longest sign and the two scripted sign lines; every page in the 26x4 message box, every sign in the rounded box an NPC line uses (#1203), each choice box on its first entry, at its region's rectangle and clear of the message box. |
 | [`ObtainItemLinesRegions.lua`](#obtainitemlinesregionslua) | fresh new game | Getting an item in each region: a ball, a TM ball, a hidden item, an NPC gift and a Berry tree in Kanto, Johto and Hoenn, two TM gifts and the Kanto Safari counter; each plays its kind's fanfare and ends on the shared put-away line, with the item named as in the line before and the Bag's pocket name, under a single-spaced description header. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
@@ -12801,10 +12801,24 @@ and the shop list at (2,1) 4x6 everywhere; the Kanto nurse's pokefirered `multic
 (20,9) 4x4, the Johto and Hoenn nurse's `yesnobox` at (21,9) 5x4) and ends above the message box's
 frame, so it never covers the question. `--case-name TextBoxKindsRegions_kanto` (or `_johto`,
 `_hoenn`) runs one region; `--env PW_TEXT_SPEED=0..3` and `--env PW_FRAME=0..19` replay the scenes at
-another text speed or window frame (played at Instant with frame 8 and at Slow with frame 20). Passes
-**139/139** with #1195 fixed in about 24,600 frames; **137/138** on the master ROM, where the Oldale
-Chansey does not answer (#1195). Signs open the FRLG signpost frame in Kanto and in two National Park
-signs, and the SwSh box elsewhere (#1203, left for the owner); the suite does not assert either look.
+another text speed or window frame (played at Instant with frame 8 and at Slow with frame 20).
+
+Lane `textbox2` (#1203, the owner chose one box for every sign) adds the frame check and more signs.
+At every stop of a sign scene with a box up, the cells drawn around the message window (rows 14 and
+19, columns 0, 1, 28 and 29 of BG0: screen map entry, tile pixels and palette, read from VRAM) must
+equal those of the region's NPC line. The town sign is read stepped into and again with A, then with
+A and walked away from (Down while it prints): a Kanto sign closes with no button, as in pokefirered
+(Johto and Hoenn signs stay open, as in their source games; logged, not asserted). The ball after the
+sign, the three National Park signs and, in Kanto, Route 1's sign, the Viridian Pokemon Center sign
+(a metatile, no sign event), Saffron's first Trainer Tips (188 px, the widest line of any Kanto
+signpost; 3 page stops), the Celadon store's floor guide (6 pages, 5 stops) and the store
+receptionist after it are checked the same way; a multi-page sign must wait at each stop with the
+bouncing arrow (the 8x16 corner of window 0 changes within 20 frames). Last, the two scripts that
+asked for the sign frame with `signmsg`: the Pallet sign lady's copy of the Trainer Tips sign and the
+Pewter aide's Running Shoes help, each started by stepping on its trigger. Passes **198/198** in
+about 34,500 frames; **188/198** on the base ROM, where every Kanto sign, the two scripted lines and
+two National Park signs open the FRLG signpost frame. Frames to each scene's first stop are the same
+on both ROMs.
 
 ### `ObtainItemLinesRegions.lua`
 

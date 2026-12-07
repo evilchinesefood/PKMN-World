@@ -739,3 +739,5 @@ BagSortMenuPlacement	lua/BagSortMenuPlacement.lua	fresh	0	required
 BagBerryViewMenuTiles	lua/BagBerryViewMenuTiles.lua	fresh	0	required
 CounterMenuExit	lua/CounterMenuExit.lua	fresh	0	required
 ShopMapViewPalettes	lua/ShopMapViewPalettes.lua	fresh	0	required
+BagInfoViewMenuReturn	lua/BagInfoViewMenuReturn.lua	fresh	0	required
+BagInfoViewMenuReturnBattle	lua/BagInfoViewMenuReturnBattle.lua	fresh	0	required

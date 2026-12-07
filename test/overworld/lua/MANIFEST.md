@@ -347,6 +347,7 @@ is clean; keep it that way.
 | [`BagBerryViewMenuTiles.lua`](#bagberryviewmenutileslua) | fresh new game | In the Berries pocket's flavor view, the sort menu (Start) and the item menu (A) leave the berry's size and firmness line alone: the berry info window's tiles in VRAM match its own pixel buffer while each menu is open. |
 | [`CounterMenuExit.lua`](#countermenuexitlua) | fresh new game | Every counter menu with a price column, in Hoenn, Kanto and Johto, ends with "Exit" (its last row's pixels equal Lilycove's vending "Exit" row), and picking it closes the menu without spending money or coins. |
 | [`ShopMapViewPalettes.lua`](#shopmapviewpaletteslua) | fresh new game | A Poke Mart's buy view in Hoenn (Oldale), Kanto (Pewter) and Johto (Cherrygrove): the menu frame's palette slot is one no map tile uses, and every slot the redrawn map uses holds the colours it had in the field. |
+| [`BagInfoViewMenuReturn.lua`](#baginfoviewmenureturnlua) | fresh new game | Every Bag menu in every pocket and Select info view (TM views 1 to 3, Berry views 1 and 2, plain), closed by B, Cancel and finishing the action, in the field and (through `BagInfoViewMenuReturnBattle.lua`) in battle: the sort prompt replaces the info while the sort menu is open, no box sprite draws over a window, and the box comes back exactly as it was. |
 | [`HofPcMixedRegions.lua`](#hofpcmixedregionslua) | fresh new game | The Hall of Fame PC viewer at a Johto PC (the Emerald viewer's Johto branch) and the Viridian PC, paging three records inducted in Hoenn, Johto and Kanto (two, three and six members, one an Egg): member and record steps, both ends, A off the oldest and B mid-way back to the PC menu. |
 | [`PokedexEmptyListEnds.lua`](#pokedexemptylistendslua) | fresh new game | REGION DEX with nothing seen from the region's dex is an empty list: the D-pad, A, LIST TOP and LIST BOTTOM must keep the cursor on row 0; with one row both ends land on it and open it. |
 | [`DayCareMailPc.lua`](#daycaremailpclua) | fresh new game | Route 117 (and, through `DayCareMailRoute34.lua` and `DayCareMailRoute5.lua`, the other two Day Cares): a Mail holder handed over and taken back keeps its letter byte for byte. `DayCareRefusalPc.lua`: Route 117's refusals while the PC holds Pokemon, a boxed Pokemon taken through the storage picker. |
@@ -12812,3 +12813,26 @@ In the buy view it reads the BG1, BG2 and BG3 tilemaps from VRAM, takes the menu
 `BuyMenuDecompressBgGraphics` puts them) apart from the redrawn map's, and checks that the two share no palette slot
 and that every slot the map uses still holds its field colours. B twice leaves the shop. Fails **23/25** on the
 frozen master ROM: Cherrygrove's menu frame takes slot 12, which the Johto Mart floor uses, and the floor turns yellow.
+
+### `BagInfoViewMenuReturn.lua`
+
+Stress pass 21, lane `bagmart3`, issue #1212 and the owner's choice for the sort prompt in the info views ("hide
+the info, then restore"). Setup is the game's own debug fills for every pocket, a sort by name in the plain
+pockets, and a party of Pikachu and Magikarp made by `createmon`; the Bag, Select, every menu and every answer
+are real input. For each pocket the suite first records what the box shows in each Select view, and in the
+description view with the sort menu open: BG1's cells over the box (palette and tile pixels from VRAM) and every
+displayed sprite over it (place, size, priority, tile pixels and colours from OAM, VRAM and palette RAM). Then,
+in every view, it opens the sort menu (Start) and the item menu (A) and leaves them by B, by the Cancel entry and
+by finishing the action: a sort (by Index in TMs and Berries, by Name elsewhere), Use and No to the teach
+question (TMs), Give and B from the party column, Toss with B on the amount, No and Yes (one thrown away), and
+Register (Key Items). With the sort menu open, and at the toss amount and toss question, the box must equal the
+description view's box at the same moment. While any menu, message or yes/no box is on BG0, no box sprite at
+BG0's priority or above may meet its frame. After the list comes back BG0 holds no window over the box, the box
+equals the view's record, and the next Select shows the next view's record. Berries use the Aspear Berry (sour),
+whose flavor mark sits where the item menu opens. `BagInfoViewMenuReturnBattle.lua` (case
+`BagInfoViewMenuReturnBattle`) starts a wild Magikarp battle by script and runs the TM and Berries pockets of the
+battle Bag with the sort menu, the item menu and a berry's Use (party column, then B). Fails **664/706** and
+**349/378** on the base branch `stress21/bagmart2`: the TM battle and contest info and the flavor marks stay up
+under the sort prompt (and the flavor view hides the toss prompts), the item menu's frame has the Aspear mark
+over it, and after any menu the contest text, flavor view and berry text come back as the plain description (the
+flavor mark left over it) while Select carries on from the old view.

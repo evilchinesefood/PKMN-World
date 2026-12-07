@@ -735,3 +735,4 @@ BagPanelReviveIcon	lua/BagPanelReviveIcon.lua	fresh	0	required
 FollowerChoiceOddMovement	lua/FollowerChoiceOddMovement.lua	fresh	0	required
 BugContestGateHeldFollower	lua/BugContestGateHeldFollower.lua	fresh	0	required
 DexStatsRegionalNumber	lua/DexStatsRegionalNumber.lua	fresh	0	required
+DexStatsEvoMoveLevel	lua/DexStatsEvoMoveLevel.lua	fresh	0	required

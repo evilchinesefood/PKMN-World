@@ -462,6 +462,7 @@ is clean; keep it that way.
 | [`AlphChamberExits.lua`](#alphchamberexitslua) | fresh new game | Leaving the Ruins of Alph chambers and B1F by Escape Rope and Dig, the Sky Charm refused indoors, and the HUB PASS from a chamber. |
 | [`EscapeWarpAcrossRegions.lua`](#escapewarpacrossregionslua) | fresh new game | An escape warp left in Kanto by a World Transit crossing: Marine Cave reached by Dive after resuming Hoenn at a Center, then the Escape Rope, Dig, a save and Continue, and the weather running out in the cave; and in Johto, Teleport, a whiteout and the Hall of Fame before the first cave door replaces the warp. |
 | [`DexStatsRegionalNumber.lua`](#dexstatsregionalnumberlua) | fresh new game | The Pokedex STATS page prints an entry's number with the INFO page's digits: three for a regional number in REGION DEX, four in NATIONAL mode, in Kanto, Johto and Hoenn. |
+| [`DexStatsEvoMoveLevel.lua`](#dexstatsevomovelevellua) | fresh new game | The Pokedex STATS page prints EVO, not 0, in the LVL slot of a move learned on evolving, and a level-up move keeps its number, in REGION DEX and NATIONAL mode in Kanto, Johto and Hoenn. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -12761,3 +12762,18 @@ columns holding none, so N, o and each digit are one run. NATIONAL mode must rea
 (the control that proves the split does not merge glyphs) and REGION DEX three on both. Measured **58/61** on
 the frozen master ROM (STATS reads four digits in all three regions) and **61/61** with the fix, where
 `PrintStatsScreen_NameGender` takes `PrintMonInfo`'s digit rule.
+
+### `DexStatsEvoMoveLevel.lua`
+
+Stress pass 21, lane `dexui2` (#1202). The STATS page's move box prints a move's learn level under "LVL". A
+move learned on evolving is stored at level 0, and the page printed "LVL 0"; the owner chose EVO for that
+slot. Setup grants the Pokedex and the National Dex, writes seen and caught flags and picks the saved dex mode;
+the Pokedex, the list row, INFO, AREA and STATS are opened with real input and the move cursor is moved with
+Down, in Pallet Town (Venusaur: Petal Blizzard at 0, Razor Leaf at 12), Cherrygrove City (Meganium: Petal
+Dance at 0, Synthesis at 12) and Slateport City (Sceptile: Leaf Blade at 0, Detect at 12), each in REGION DEX
+and NATIONAL mode. The slot is read from `WIN_STATS_MOVES_TOP`'s buffer, split into one run per glyph. The
+evolution move's slot must read three glyphs whose middle one is the LVL label's V pixel for pixel; the
+level 12 move must read two digits (the control that the split counts glyphs and that a real level keeps its
+number). The page's own egg and level-up move counts are checked against the learnsets
+(`level_up_learnsets/gen_9.h`), so a changed learnset fails loudly. Measured **79/91** on the frozen master
+ROM (the evolution slot reads one glyph, "0", in all six modes).

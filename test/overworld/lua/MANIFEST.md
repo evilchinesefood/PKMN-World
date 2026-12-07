@@ -430,6 +430,7 @@ is clean; keep it that way.
 | [`LinkDesksSealed.lua`](#linkdesksnopartnerlua) | fresh new game | The sealed link desks of `LinkDesksNoPartner.lua`, as its own row. |
 | [`LinkDesksMainMenu.lua`](#linkdesksnopartnerlua) | fresh new game | The main menu with the Mystery Gift and Mystery Event unlocks, as its own row. |
 | [`LinkDesksCenterExit.lua`](#linkdesksnopartnerlua) | fresh new game | Leaving a Hoenn, a Kanto and a Johto Pokemon Center after a cancelled terminal visit, as its own row. |
+| [`AlphPuzzleResetContinue.lua`](#alphpuzzleresetcontinuelua) | fresh new game | Ruins of Alph puzzles left half done, soft reset with a tile in hand, reset during the floor drop, mashed through the drop, and saved and continued before the puzzle, on B1F after the drop and below the opened hole. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -12086,3 +12087,20 @@ through the cave entrance, a walked warp that stores the avatar state for the ne
 it saves on the rail, soft resets and continues: same tile, Acro Bike, a sideways hop and a wheelie.
 Coverage, no defect found: **74/74** (about 10,400 frames); a scratch build whose Bicycle mounted the
 Mach Bike failed 34/74.
+
+### `AlphPuzzleResetContinue.lua`
+
+The Ruins of Alph sliding puzzles around the edges `AlphSlidingPuzzles` and `AlphSlidingPuzzleMash`
+leave out, each with real input (the sign, the puzzle keys, the Start menu SAVE, A+B+Start+Select
+and Continue). The Omanyte puzzle with six tiles placed and left with B must keep the puzzle
+unsolved, the floor shut and the reward hidden, and the next visit must start the same board. Saved
+before the Aerodactyl sign, then soft reset with a tile in hand: Continue must put the player back
+before the sign with nothing solved, and the puzzle must start over and solve. A soft reset during
+the floor's camera shake (flag already set in RAM) must lose the unsaved solve. Solved again, a
+seeded mash of every button through the drop must land on B1F on the same tile with control. Saved
+on B1F with the Old Amber still on the floor, Continue must keep the solve and the item must go into
+the bag. B1F's landing tiles are plain floor, so the suite leaves by the ladder (waiting out the
+wandering Unown) and saves in the chamber one tile below the hole: after Continue the hole must be
+drawn and stepping into it must drop the player to B1F. Measured **51/51**; no defect found. With
+the Aerodactyl hole call removed from the chamber's `ON_LOAD` it scores **48/51** (the hole on entry,
+after Continue and the fall). `PW_SEED=<n>` reseeds the drop mash.

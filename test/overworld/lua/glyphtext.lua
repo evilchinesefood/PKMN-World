@@ -12,6 +12,7 @@
 -- An item may give `codes` (character codes, as read from RAM) instead of `text`.
 -- ox, oy: the window's top-left screen pixel. Every pixel of the w x h box must be the colour its
 -- expected code gives: one colour for the background, one for the ink and one for the shadow.
+-- skip(x, y), if given, leaves out the screen pixels it is true for (a sprite drawn over the window).
 local M = {}
 
 local CHARMAP = { [" "] = 0x00, ["."] = 0xAD, ["-"] = 0xAE, ["/"] = 0xBA, [":"] = 0xF0, ["'"] = 0xB4, [","] = 0xB8 }
@@ -96,16 +97,18 @@ function M.new(F, S)
 
   -- True when the screen box shows exactly the rendered items; otherwise false and the first
   -- pixel that differs.
-  function G.matches(img, ox, oy, w, h, items)
+  function G.matches(img, ox, oy, w, h, items, skip)
     local buf = G.render(w, h, items)
     local colour = {}
     for y = 0, h - 1 do
       for x = 0, w - 1 do
-        local code, c = buf[y * w + x], img:getPixel(ox + x, oy + y) & 0xFFFFFF
-        colour[code] = colour[code] or c
-        if colour[code] ~= c then
-          return false, string.format("(%d,%d) is %06X, want the %s colour %06X", ox + x, oy + y, c,
-            ({ [0] = "background", "ink", "shadow" })[code], colour[code])
+        if not (skip and skip(ox + x, oy + y)) then
+          local code, c = buf[y * w + x], img:getPixel(ox + x, oy + y) & 0xFFFFFF
+          colour[code] = colour[code] or c
+          if colour[code] ~= c then
+            return false, string.format("(%d,%d) is %06X, want the %s colour %06X", ox + x, oy + y, c,
+              ({ [0] = "background", "ink", "shadow" })[code], colour[code])
+          end
         end
       end
     end

@@ -987,9 +987,26 @@ local function nameCodes()
   end
   return t
 end
+-- With the map shown, the cursor and the player icon are drawn over the bars where a pin or the
+-- player stands on a top or bottom cell (the Hoenn page's Route 119 cursor reaches the title bar's
+-- last three rows); their pixels are left out.
 local function storyWindow(id, tag, what, items, widest)
-  local w = window(id)
-  local ok, why = G.matches(client.screenshotImage(), w.left * 8, w.top * 8, w.width * 8, w.height * 8, items)
+  local w, boxes, notes = window(id), {}, {}
+  local view = F.r32(S.sStoryDestinationMap)
+  if F.r8(view + VIEW_INFO) == 0 and rmap() then
+    for _, s in ipairs({ { RM_CURSOR_SPRITE, "cursor" }, { RM_PLAYER_SPRITE, "player icon" } }) do
+      local b = spriteBox(F.r32(rmap() + s[1]))
+      if b and overlaps(b, { w.left * 8, w.top * 8, (w.left + w.width) * 8 - 1, (w.top + w.height) * 8 - 1 }) then
+        boxes[#boxes + 1] = b; notes[#notes + 1] = s[2] .. " " .. boxText(b) .. " left out"
+      end
+    end
+  end
+  local function skip(x, y)
+    for _, b in ipairs(boxes) do if x >= b[1] and x <= b[3] and y >= b[2] and y <= b[4] then return true end end
+    return false
+  end
+  local ok, why = G.matches(client.screenshotImage(), w.left * 8, w.top * 8, w.width * 8, w.height * 8, items, skip)
+  if ok and #notes > 0 then why = table.concat(notes, ", ") end
   F.check(string.format("%s: the %s reads %s", tag, what, items[1].text), ok, why)
   if widest then
     local right = items[1].x + G.width("small", items[1].text) - 1

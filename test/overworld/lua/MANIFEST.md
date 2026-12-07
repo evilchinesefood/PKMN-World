@@ -211,6 +211,7 @@ is clean; keep it that way.
 | [`HofCreditsMash.lua`](#hofcreditsmashlua) | fresh new game | The Hall of Fame in all three regions mashed to the title (no credits roll by design), Continue lands on each region's respawn with control, and soft resets during the Hoenn ceremony's save. |
 | [`FrontEndSoftReset.lua`](#frontendsoftresetlua) | fresh boot | A+B+Start+Select on the copyright screen, intro, title, main menu, new-game speech, gender choice, naming screen, field and between CONTINUE and the field; every Continue lands on the saved tile. |
 | [`MapPopupStress.lua`](#mappopupstresslua) | fresh new game | Gen 8 map-name pop-ups thrashed across seams in all three regions, a door warp mid pop-up and pop-ups over rain, thunder and ash; the window registers return to the field's. |
+| [`MapPopupBattleDexNavStart.lua`](#mappopupbattledexnavstartlua) | fresh new game | The map-name pop-up in each region meets a wild battle, a DexNav search and the Start menu; it is gone under each, leaves no banner tiles and the field's window registers come back. |
 | [`FrostyGrassFieldEffect.lua`](#frostygrassfieldeffectlua) | fresh new game | The grass rustle, the overworld wild encounter grass hop and DexNav's shaking grass on Mt. Silver's frosty grass take the frosted palette by day and under the night tint; Route 101 keeps the green one. Cut on that grass throws frosted clippings and leaves snow, and Cut on Route 101 and Route 30 changes nothing outside its reach. |
 | [`CutGrassKantoJohto.lua`](#cutgrasskantojohtolua) | fresh new game | CUT from the party screen clears tall grass, long grass and wheat in Kanto (Viridian Forest, Route 13) and Johto (Routes 29, 33 and 39, National Park) to stubble on the ground under it, changes nothing outside its reach, and the grass grows back when the map reloads; Route 101 is the control. |
 | [`CutGrassStubble.lua`](#cutgrassstubblelua) | fresh new game | CUT leaves stubble (the ground with short stalks of its own grass) in Hoenn, Kanto and Johto, including Fortree's long grass roots, the wheat and Mt. Silver's frosty grass; no step on stubble starts a wild battle while steps on the grass beside it do; the stubble survives a battle and a save and Continue on the same map (also with the cut on the saved view's last row, where Continue must cut the roots below again), crosses a map seam while on screen, and the grass grows back after leaving and returning. |
@@ -4530,6 +4531,27 @@ WINOUT `0x0101`, WIN0H `0x00FF` and BG0HOFS 0 as the map loader set them, and ea
 must start a pop-up (watched from the warp itself, because `F.warpTo` idles past it). Measured
 **52/52** at the runner's default 07:00 in-game and at 22:00 in-game (`--rtc 1704164400`; the
 game clock runs five hours behind the RTC); no defect found.
+### `MapPopupBattleDexNavStart.lua`
+
+Stress pass 21, lane `textbox2`: what the `textbox` lane left unplayed. In each region a map-name
+pop-up is up when (1) a wild battle starts, (2) R starts a DexNav search and (3) Start opens the
+menu. For (1) and (2) the player is warped from the town straight onto the nearest grass of the
+route past the seam (Oldale to Route 103, New Bark to Route 29; Kanto uses Route 1's grass by the
+Pallet Town sign, as Route 10 has none near Lavender), so the pop-up starts on arrival with the
+player in the grass; a Lure doubles the odds and the arrival repeats until an encounter begins
+while the pop-up is up, then the battle is run from with real input (DOWN, RIGHT, A once "What will
+<mon> do?" prints). For (3) the player crosses the seam and presses Start once the banner is fully
+on screen. The menu's clock row was stripped from this game, so "the clock" is that blank corner.
+**Oracle:** the pop-up task is gone once the battle screen, the HUD or the menu is up; under the
+HUD, BG0 outside the HUD's rows equals the field's tilemap from before the pop-up (no banner tiles)
+and BG0 is not scrolled; the HUD frame is drawn; and once the field has control again the pop-up
+task is gone, WINOUT is `0x0101`, WIN0H `0x00FF` and BG0HOFS 0, and BG0 is the field's again. No
+defect found: **92/92** in about 20,400 frames (the count grows by one check per extra arrival a
+DexNav retry needs). **87/92** with the DexNav search's `HideMapNamePopUpWindow` call removed (the
+pop-up stays live under the HUD and the banner's rows 15 to 18 are left behind in Johto and Kanto).
+Removing the field's own call in `DoCB1_Overworld` changes nothing here: the battle resets the
+tasks and the Start menu hides the pop-up itself. `--case-name MapPopupBattleDexNavStart_hoenn` (or
+`_johto`, `_kanto`) runs one region.
 ### `BattleBgMoveAnims.lua`
 
 Coverage for #634's backgrounds under move animations, weather and terrain. Real battles across the

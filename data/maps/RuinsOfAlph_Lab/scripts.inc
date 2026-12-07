@@ -63,7 +63,7 @@ RuinsOfAlph_Lab_Text_Scientist1:
 
 RuinsOfAlph_Lab_Text_Scientist2:
 	.string "There are odd patterns drawn on\n"
-	.string "on the walls of the RUINS.\p"
+	.string "the walls of the RUINS.\p"
 	.string "They must be the keys for\n"
 	.string "unraveling the RUINS' mystery.$"
 

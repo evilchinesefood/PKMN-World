@@ -12130,5 +12130,5 @@ of an Old Amber (YES) and while the regenerator works; the Outside main sign, th
 sign and the Mystery Stone Panel Chamber sign; the Ho-Oh panel and a statue in the chambers; and the
 Unown text on B1F's wall. Each line must say what its script says and must not repeat a word across
 a line break. Text speed is set to instant so each screenshot holds a whole page. Scientist2 said
-"drawn on / on the walls" (as pokemonHnS does; Crystal reads "drawn on the walls") (#1168).
-**Discrimination:** master 32/34.
+"drawn on / on the walls" (as pokemonHnS does; Crystal reads "drawn on the walls"); the line now
+reads as Crystal's (#1168). **Discrimination:** master 32/34, fixed 34/34.

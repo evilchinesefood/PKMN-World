@@ -31,16 +31,26 @@ What this decides, from the data alone:
 Not modelled: tile animations (each tileset's base art is compared) and the light palettes'
 glow, which only change colours, never which picture a cell shows.
 
-The output is COMMITTED (src/data/flight_seams.h), like the cleared-obstacle table, and --check
-(validate-host.py and the pre-push hook) fails when a map, connection or tileset edit changes the
-answer until the table is regenerated.
+The strips stop fliers, not walkers, so a flier could land in a pocket no walker reaches and walk
+to a seam on foot (issue #1162). The owner chose to refuse a landing on any cell from which a
+walker can reach no exit. From every cell a flier may land on (ValidateReachability's landing
+rule) the walker search runs with every field move, every terrain swap a map's scripts can make,
+and objects (Cut trees, Strength boulders, Rock Smash rocks) out of the way. It stops at an exit:
+a warp event, the cell south of one, or a cracked-floor hole. Crossing a connection is an ordinary
+step, so a pocket that crosses into the open world is open and one that crosses into another
+pocket is not. The cells left over are written as runs along rows.
+
+The output is COMMITTED (src/data/flight_seams.h and src/data/flight_pockets.h), like the
+cleared-obstacle table, and --check (validate-host.py and the pre-push hook) fails when a map,
+connection or tileset edit changes the answer until the tables are regenerated.
 
 Usage:
-    python3 test/overworld/GenFlightSeams.py            # rewrite the header, print a summary
-    python3 test/overworld/GenFlightSeams.py --check    # exit 1 if the committed header is stale
-    python3 test/overworld/GenFlightSeams.py --report   # one line per blocked seam, for review
+    python3 test/overworld/GenFlightSeams.py            # rewrite the headers, print a summary
+    python3 test/overworld/GenFlightSeams.py --check    # exit 1 if a committed header is stale
+    python3 test/overworld/GenFlightSeams.py --report   # one line per blocked seam and per map with pockets
 """
 import collections
+import json
 import os
 import re
 import struct
@@ -52,6 +62,7 @@ from ValidateBattleScenes import ROOT, png_pixels  # noqa: E402
 from ValidateFrostyGrass import read, read_pal  # noqa: E402
 
 OUT = os.path.join(ROOT, "src", "data", "flight_seams.h")
+POCKETS = os.path.join(ROOT, "src", "data", "flight_pockets.h")
 
 VIEW_X, VIEW_Y = 7, 5        # camera reach from the player's cell; row 5 is half on screen
 MAP_OFFSET = 7               # include/fieldmap.h: rows and columns copied in from each neighbour
@@ -298,7 +309,45 @@ def build():
                     run = [t, t, m]
                 elif t is not None:
                     run[1] = t
-    return rows, seams, crossings
+
+    # Pockets see every terrain swap a map's scripts can make, so a cell is sealed only if no
+    # version of its map lets a walker out.
+    reach.cells = VR.Cells(world, reach.runtime_variants())
+    return rows, seams, crossings, sealed(reach, fliers)
+
+
+def sealed(reach, fliers):
+    """The landing cells from which no walk reaches an exit (issue #1162)."""
+    hole = reach.rules.v["MB_CRACKED_FLOOR_HOLE"]
+    exits = set()
+    for mid, m in reach.world.maps.items():
+        for wv in m.get("warp_events") or []:
+            exits.update(((mid, wv["x"], wv["y"]), (mid, wv["x"], wv["y"] + 1)))
+        w, h = reach.cells.size(mid)
+        exits.update((mid, x, y) for y in range(h) for x in range(w)
+                     if any(o[2] == hole for o in reach.cells.options(mid, x, y)))
+    # Walk forward from every landing, stopping at exits, then back from the exits.
+    starts = [s for mid in sorted(fliers) for s in reach.landing_cells(mid)]
+    nexts, seen, stack = {}, set(starts), list(starts)
+    while stack:
+        s = stack.pop()
+        nexts[s] = () if s[:3] in exits else list(reach.moves(s))
+        for n in nexts[s]:
+            if n not in seen:
+                seen.add(n)
+                stack.append(n)
+    back = collections.defaultdict(list)
+    for s, ns in nexts.items():
+        for n in ns:
+            back[n].append(s)
+    stack = [s for s in nexts if s[:3] in exits]
+    free = set(stack)
+    while stack:
+        for s in back[stack.pop()]:
+            if s not in free:
+                free.add(s)
+                stack.append(s)
+    return {s[:3] for s in starts if s not in free}
 
 
 def render(rows, seams):
@@ -319,32 +368,74 @@ static const struct FlightSeam sFlightSeams[] =
 """ % (len(rows), len(edges), len(seams), body)
 
 
+def map_numbers():
+    """Each map's MAP_ constant, group << 8 | number, in the order tools/mapjson assigns them."""
+    with open(os.path.join(ROOT, "data", "maps", "map_groups.json"), encoding="utf-8") as fh:
+        groups = json.load(fh)
+    numbers = {}
+    for g, group in enumerate(groups["group_order"]):
+        for n, name in enumerate(groups[group]):
+            with open(os.path.join(ROOT, "data", "maps", name, "map.json"), encoding="utf-8") as fh:
+                numbers[json.load(fh)["id"]] = g << 8 | n
+    return numbers
+
+
+def render_pockets(cells):
+    number = map_numbers()
+    runs = []
+    for mid, x, y in sorted(cells, key=lambda c: (number[c[0]], c[2], c[1])):
+        if runs and runs[-1][:2] == [mid, y] and runs[-1][3] == x - 1:
+            runs[-1][3] = x
+        else:
+            runs.append([mid, y, x, x])
+    body = "\n".join("    { %s, %d, %d, %d }," % tuple(r) for r in runs)
+    return """// AUTO-GENERATED by test/overworld/GenFlightSeams.py from data/maps, data/layouts and the map scripts
+// -- do not edit by hand. Regenerate with `make flightseams`; `make validate` fails if this is stale.
+//
+// Where a Sky Charm flier may not land: cells from which a walker can reach no warp (issue #1162).
+// Each row is a run of cells on one map row, from `first` to `last`, sorted by map number and row for
+// IsFlightPocketAt's binary search. %d rows refuse %d cells on %d maps.
+static const struct FlightPocket sFlightPockets[] =
+{
+%s
+};
+""" % (len(runs), len(cells), len({c[0] for c in cells}), body)
+
+
 def main():
-    rows, seams, crossings = build()
-    text = render(rows, seams)
-    summary = "%d rows, %d seams blocked, %d crossing cells closed" % (len(rows), len(seams), len(crossings))
+    rows, seams, crossings, pockets = build()
+    tables = ((OUT, render(rows, seams)), (POCKETS, render_pockets(pockets)))
+    summary = "%d rows, %d seams blocked, %d crossing cells closed; %d pocket cells on %d maps" % (
+        len(rows), len(seams), len(crossings), len(pockets), len({c[0] for c in pockets}))
     if "--report" in sys.argv:
         for (mid, d, nid), (cells, margin) in sorted(seams.items()):
             print("%-34s %-5s %-34s wrong cells %3d, stops up to %d short" % (mid, d, nid, cells, margin))
         for (mid, d, far), n in sorted(collections.Counter((m, d, f) for m, d, _, f in crossings).items()):
             print("%-34s %-5s %-34s %3d edge cells cross into closed cells" % (mid, d, far, n))
+        for mid, n in sorted(collections.Counter(c[0] for c in pockets).items()):
+            print("%-34s %4d landing cells refused" % (mid, n))
         print(summary)
         return 0
     if "--check" in sys.argv:
-        try:
-            have = open(OUT, encoding="utf-8").read()
-        except OSError:
-            have = None
-        if have != text:
-            print("FAIL: src/data/flight_seams.h is stale against the maps and tilesets.")
-            print("  Run `make flightseams` and commit the result: a map, connection or tileset edit")
-            print("  moved where Sky Charm fliers must stop short of a seam (issue #1150).")
+        stale = []
+        for path, text in tables:
+            try:
+                have = open(path, encoding="utf-8").read()
+            except OSError:
+                have = None
+            if have != text:
+                stale.append(os.path.relpath(path, ROOT))
+        if stale:
+            print("FAIL: stale against the maps, scripts and tilesets: " + ", ".join(stale))
+            print("  Run `make flightseams` and commit the result: a map, connection, script or tileset")
+            print("  edit moved where Sky Charm fliers stop short of a seam (issue #1150) or may land (#1162).")
             return 1
-        print("OK: flight seam table current: " + summary)
+        print("OK: flight seam and pocket tables current: " + summary)
         return 0
-    with open(OUT, "w", encoding="utf-8") as fh:
-        fh.write(text)
-    print("wrote src/data/flight_seams.h: " + summary)
+    for path, text in tables:
+        with open(path, "w", encoding="utf-8") as fh:
+            fh.write(text)
+    print("wrote src/data/flight_seams.h and src/data/flight_pockets.h: " + summary)
     return 0
 
 

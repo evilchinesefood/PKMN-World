@@ -1389,7 +1389,12 @@ near and its own tilesets by day and by night, drops the cells a walker's camera
 writes, per edge, how many cells nearest it a flier may not enter (5 rows or 7 columns at most, the
 camera's reach). An edge cell whose crossing lands inside the far map's strip is closed too. Run
 `make flightseams` after a map, connection or tileset edit and commit the header; `--report` lists
-each blocked seam with its wrong-cell count. `SkyCharmTilesetSeams.lua` flies at the result.
+each blocked seam with its wrong-cell count. `SkyCharmTilesetSeams.lua` flies at the result. The same
+run writes `src/data/flight_pockets.h` (issue #1162): the landing cells on those maps from which a walker
+reaches no warp, by walking, ledges, Surf, Waterfall, Dive, connections and every terrain swap a map's
+scripts make, with Cut trees, boulders and Rock Smash rocks treated as gone. `--check` fails when either
+header is stale, so a map edit that opens or seals a pocket fails until `make flightseams`; `--report`
+also lists each map's refused cells. `SkyCharmSealedPockets.lua` lands at the result.
 
 Builds, Lua suites, battle checks, and feature-off builds run only through explicit local
 commands or [Verify on demand](../../../.github/workflows/Verify.yml). Smoke and Full can run
@@ -5381,9 +5386,8 @@ east and south are refused, four steps north reach (24,35), flight cannot drop b
 the old save moved along the strip and back into it), fixed 75/75. `PW_SEAM_CASE=<text>` runs matching
 cases.
 
-Not covered: a player who lands in a sealed pocket outside every strip can still walk into one on foot
-and see the wrong cells. `GenFlightSeams.py`'s data shows eight maps with such pockets (Ecruteak City's
-row 39 west of (8,39), Lilycove City, Routes 7, 8, 33, 36, 38 and 128); the table governs flight only.
+A flier may no longer land in a sealed pocket outside every strip and walk into one on foot (#1162):
+`SkyCharmSealedPockets.lua` covers the eight maps that showed it.
 
 ### `SkyCharmSealedPockets.lua`
 

@@ -1031,6 +1031,42 @@ bool32 CanUseOverworldFlight(void)
     return IsFieldMoveUnlocked(FIELD_MOVE_FLY);
 }
 
+// A run of cells on one row of a map, first to last, from which a walker can reach no warp.
+struct FlightPocket
+{
+    u16 map;
+    u8 y;
+    u8 first;
+    u8 last;
+};
+
+#include "data/flight_pockets.h" // generated sFlightPockets[]; see test/overworld/GenFlightSeams.py
+
+// The table is sorted by map and row: find the row's first run, then scan that row's runs.
+static bool32 IsFlightPocketAt(s16 x, s16 y)
+{
+    u16 here = (gSaveBlock1Ptr->location.mapGroup << 8) | gSaveBlock1Ptr->location.mapNum;
+    u32 lo = 0, hi = ARRAY_COUNT(sFlightPockets);
+
+    x -= MAP_OFFSET;
+    y -= MAP_OFFSET;
+    while (lo < hi)
+    {
+        u32 mid = (lo + hi) / 2;
+
+        if (sFlightPockets[mid].map < here || (sFlightPockets[mid].map == here && sFlightPockets[mid].y < y))
+            lo = mid + 1;
+        else
+            hi = mid;
+    }
+    for (; lo < ARRAY_COUNT(sFlightPockets) && sFlightPockets[lo].map == here && sFlightPockets[lo].y == y; lo++)
+    {
+        if (x >= sFlightPockets[lo].first && x <= sFlightPockets[lo].last)
+            return TRUE;
+    }
+    return FALSE;
+}
+
 // Guardrail 2: land only where a normal step could stand at ground level.
 bool32 CanLandOverworldFlight(void)
 {
@@ -1053,6 +1089,9 @@ bool32 CanLandOverworldFlight(void)
     // Flight skips coord events, so a landing on a live trigger would put the player past it without
     // the step that fires it. Cinnabar's and Viridian's gym doors are locked by exactly such a tile.
     if (IsCoordScriptPendingAt(x, y, elevation))
+        return FALSE;
+    // A walker landed in a sealed pocket could only stand there or walk to a seam no walker sees.
+    if (IsFlightPocketAt(x, y))
         return FALSE;
     // Same test a normal step onto this tile would run: walls, elevation
     // mismatch, and any object event underneath.

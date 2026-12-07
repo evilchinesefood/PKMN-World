@@ -228,7 +228,7 @@ is clean; keep it that way.
 | [`DexNavHudFrames.lua`](#dexnavhudframeslua) | fresh new game | DexNav's search HUD on a Hoenn, Kanto and Johto route with five Options frame types and four weathers: its frame tiles (0x223..) and palette 13 hold the ROM art, the message box and selected-frame tiles and palettes 14/15 stay untouched, and a sign, a walk and the Start menu leave BG0 clean. |
 | [`HofKantoFrames.lua`](#hofkantoframeslua) | fresh new game | The Kanto Hall of Fame trainer panel with all 20 Options frame types (three under a mash): the frame tiles and palette 14 in VRAM are that frame's ROM art, the panel uses them with its text on palette 15; then the Viridian PC's Hall of Fame viewer. |
 | [`BagPartyStates.lua`](#bagpartystateslua) | fresh new game | The SwSh Bag's party slot art with a held item, a fainted Pokemon, an Egg, poison, paralysis and sleep at three and six members, through Potion > Use and Give target walks: every slot's BG2 pixels and palettes read back exact. |
-| [`DexNavFogGrass.lua`](#dexnavfoggrasslua) | fresh new game | DexNav's shaking grass under clear weather, horizontal fog and diagonal fog, by day and by night: the drawn 16x16 target cell's mean colour stays within 20 of the same cell with the sprite hidden (#739). |
+| [`DexNavFogGrass.lua`](#dexnavfoggrasslua) | fresh new game | DexNav's shaking grass under clear weather, horizontal fog and diagonal fog, by day and by night: the drawn 16x16 target cell's mean colour stays within 20 of the fogged grass around it, averaged over one fog period (#739). |
 | [`LiveSignsStress.lua`](#livesignsstresslua) | fresh new game | The state-dependent signs and markers of PRs #873 to #968 in play: the three Safari trail boards, all 11 Hoenn Pokeblock feeders plus one seen and crossed from the neighbouring area and run down to its last step, harvest marks, the Goldenrod salon notice, the Shoal Cave expert, every Silph Co. warp pad label, the Kanto Route 23 badge plaques and guards, the gift Castform with no room, the National Park contest mats, the Olivine beacon, the Union Cave Friday clue, the Ilex Forest Farfetch'd prints, and the Sprout Tower and Johto Route 23 signs. |
 | [`PikeFortuneEye.lua`](#pikefortuneeyelua) | fresh new game | The Battle Pike fortune teller's gold eye over five whole challenges: it lies before the arch she names and nowhere else, the room behind that arch is of the kind her fortune describes, a decline draws none, and the Pike Queen's warning draws none. |
 | [`PikeFortuneEyeEntrants.lua`](#pikefortuneeyelua) | fresh new game | The same gold eye checks over two more challenges, with chosen entrants and a chosen follower that must walk behind the player again afterwards. |
@@ -5941,10 +5941,18 @@ and it shared general_1 with the tall grass rustle, which loads it unfogged. On 
 clear weather, horizontal fog and diagonal fog at 12:30, 18:30 (horizontal only) and 22:30, R starts a
 search (retried until the grass shakes on screen clear of the HUD and the player), the suite reads the
 target cell's mean colour from the framebuffer (`client.screenshotImage`), moves the sprite off screen
-for three frames and reads the same cell again, which then shows the grass metatile under the weather.
-Each channel must agree within 20 (8-bit units). Clear weather is the control (worst 4). Against the
-parent ROM the five fog cases fail: horizontal fog by day 27, evening 34, night 112 (the pale square),
-diagonal fog by day 104 and night 42 (an unfogged dark tile); with the fix the worst is 12.
+for three frames and reads the fogged grass around it. Horizontal fog lays streaks 16 pixels tall that
+repeat every 64, so on Route 101 one row of fogged grass reads 35 per channel lighter than another
+(175 to 210 in red by day), while the shaking grass has one palette and can only match the fog's
+average. The reference is therefore that average: the cells of the target's own grass metatile on four
+consecutive tile rows (one fog period, clear of the HUD at either end), away from any object's sprite,
+averaged per row and then over the rows, so it does not depend on which tile the search picks. Each
+channel must agree within 20 (8-bit units). Clear weather is the control (worst 4). Against the parent
+ROM the five fog cases failed the old same-cell reference: horizontal fog by day 27, evening 34, night
+112 (the pale square), diagonal fog by day 104 and night 42 (an unfogged dark tile). With the fix the
+worst is 5; the same-cell reference failed by 22 whenever the target sat on the densest streak. A RAM
+poke that redraws the grass the pre-#739 way (pale blend, or no fog at all) fails all five fog cases
+by 36 to 134.
 `PW_DFG_ONLY=<text>` picks cases.
 **Out of room (#1035):** three more cases stage a full pool for the length of one R press (free
 slots are marked used, then handed back) and run the real search. `no_sprites_fog_horizontal` and
@@ -5952,8 +5960,9 @@ slots are marked used, then handed back) and run the real search. `no_sprites_fo
 found, and the fog palette (tag 0x1018) the grass took first must be gone and the free palette count
 unchanged, three times over; with the slots back the grass shakes, wears 0x1018 and frees it when the
 search ends. Unfixed the tag stayed loaded (free palettes 9 to 8). `no_palettes_fog_horizontal`: the
-Repel is switched off until a wild Pokemon walks the route, every free palette slot is taken, and the
-search must draw its grass with the ordinary grass palette (0x1005) and its HUD icon with a loaded
+Repel is switched off until a wild Pokemon walks the route (a random grass battle on the way is run
+from; pressing B alone never ended it and ran the suite out of frames), every free palette slot is
+taken, and the search must draw its grass with the ordinary grass palette (0x1005) and its HUD icon with a loaded
 icon palette. Unfixed the grass evicted the wild Pokemon for 0x1018 and the icon found no slot. The
 HUD icon still takes a slot from a wild Pokemon when the pool is full; that is the generic allocator
 and not the grass. Whole suite **74/90** on `stress12/land` `b0d2b7761d`, **90/90** fixed.

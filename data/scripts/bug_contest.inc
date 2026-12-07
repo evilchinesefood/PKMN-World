@@ -225,7 +225,7 @@ BugContest_Text_First1:
 	.string "BELINDA, who caught a wriggling\l"
 	.string "BUTTERFREE!$"
 BugContest_Text_First2:
-	.string "Placing second is the BUGCATCHER\n"
+	.string "Placing second is the BUG CATCHER\n"
 	.string "SHAUN, who caught a writhing\l"
 	.string "PINSIR!$"
 BugContest_Text_First3:
@@ -244,7 +244,7 @@ BugContest_Text_Second2:
 BugContest_Text_Second3:
 	.string "This Bug-Catching Contest Winner\n"
 	.string "is…\p"
-	.string "BUGCATCHER SHAUN, who caught a\n"
+	.string "BUG CATCHER SHAUN, who caught a\n"
 	.string "whopping PINSIR!$"
 
 
@@ -258,7 +258,7 @@ BugContest_Text_Third2:
 BugContest_Text_Third3:
 	.string "This Bug-Catching Contest Winner\n"
 	.string "is…\p"
-	.string "BUGCATCHER SHAUN, who caught a\n"
+	.string "BUG CATCHER SHAUN, who caught a\n"
 	.string "whopping PINSIR!$"
 
 BugContest_Text_TakePartInFuture:

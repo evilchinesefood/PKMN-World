@@ -466,6 +466,7 @@ is clean; keep it that way.
 | [`PartyMenuPictureSwapFrames.lua`](#partymenupictureswapframeslua) | fresh new game | Moving the party menu cursor through six species: no frame shows the last Pokemon's picture in the next one's colours, read from OAM, OBJ VRAM and palette RAM. |
 | [`ForgetMoveWording.lua`](#forgetmovewordinglua) | fresh new game | Forgetting a move for a new one in battle, on evolution, from the Bag (Rare Candy and TM), in the summary's Move Relearner and at a field tutor: every screen prints the battle engine's "One...two...and...ta-da!" with the same pauses and sound, then "<name> forgot <move>...". |
 | [`EggSummaryInfoRows.lua`](#eggsummaryinforowslua) | fresh new game | An Egg's and a bad Egg's summary from the field party menu and an Egg's from the party menu inside a wild battle: "?????" beside Trainer and Nature, pixel for pixel the Name row's. |
+| [`SymbolNicknameFit.lua`](#symbolnicknamefitlua) | fresh new game | Twelve-character nicknames of symbols ("?") and of symbols mixed with "1" on the summary title (with and without a badge) and the PC info panel: the name fits before "Lv." or the badge, is drawn in full, and the PC's gender mark follows its last letter. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -12822,3 +12823,20 @@ copy on the heap), the Info text window's 48x16 blocks beside Trainer (y 37) and
 row's block (y 5) and that block has ink, the stored party is unchanged (the battle recalculates a bad Egg's
 stats, so only the BoxPokemon part is compared), and control returns. **16/22** on master (`9341f10df6`, both
 rows empty on all three pages) and **22/22** with the fix.
+### `SymbolNicknameFit.lua`
+
+The summary title and the PC info panel narrow a long nickname with `GetFontIdToFit` (`FONT_SHORT_NARROW`,
+then `FONT_SHORT_NARROWER`), but the narrower font narrows letters only: "?", "♂", "♀", "/", "…" and the
+quotes stay 6 px, so twelve of them stayed 72 px wide (the #1181 residual). On the summary title the name ran
+under "Lv." and the badge; on the PC panel its last letters were cut off at the 64 px window's edge and the
+gender mark landed on the level. The PC also placed the gender mark by the font that fits 56 px while it
+printed the name in the font that fits 58 px, so a name 57 or 58 px wide ("Squawkabilly") had the mark drawn
+over its last letters. Setup: five Kangaskhan (female) nicknamed "????????????", "??11??11??11" (symbols
+mixed with "1", which the small font draws wider), "Squawkabilly", "????????????" poisoned and "Kanga", with
+copies in box 1, at the Violet City PC. By real input: the Start menu's party, SUMMARY, Down through the
+five; then the PC's Move Pokemon, Start for the info panel, Right through the box. Oracles from the windows'
+own pixels: on the title the nickname's ink ends before the badge or before "Lv." (the first ink after an
+8-column gap), a twelve-character name spans 40 px or more and "Kanga" keeps the summary's font (25 px); on
+the PC panel a twelve-character name spans 40 px or more and the gender mark's left edge is 1 to 3 px right
+of the name's last ink, where the panel puts it after a name drawn in full. **35/42** on master
+(`9341f10df6`) and **46/46** with `GetNicknameFontIdToFit` (8,240 frames).

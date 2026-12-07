@@ -10,8 +10,8 @@
 -- the first battle (Continue resumes, and the resumed walk is sampled too) carried to the prize, and
 -- a loss.
 --
--- One tent per run, chosen by PW_CASE_NAME: FollowerChoiceTentLobby (Verdanturf),
--- FollowerChoiceTentLobbyFallarbor, FollowerChoiceTentLobbySlateport. PW_TENT_MODES (any of
+-- One tent per run: this file plays Verdanturf; FollowerChoiceTentLobbyFallarbor.lua and
+-- FollowerChoiceTentLobbySlateport.lua set PW_TENT_CASE and run this file. PW_TENT_MODES (any of
 -- "softreset rest lose", the default) picks the entries after the three cancels.
 --
 -- Party: Charizard, Blastoise, Venusaur, Pikachu (level 30); Pikachu is chosen with Follow. Party
@@ -23,7 +23,7 @@
 local here = (debug.getinfo(1, "S").source:sub(2)):match("^(.*[/\\])") or ""
 package.path = here .. "?.lua;" .. package.path
 local S = require("symbols")
-local CASE = os.getenv("PW_CASE_NAME") or "FollowerChoiceTentLobby"
+local CASE = PW_TENT_CASE or os.getenv("PW_CASE_NAME") or "FollowerChoiceTentLobby"
 local F = require("lib").new(S, CASE)
 local rentals = require("frontier_rentals")
 

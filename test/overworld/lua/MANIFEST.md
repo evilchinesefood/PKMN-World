@@ -328,7 +328,9 @@ is clean; keep it that way.
 | [`FollowerChoicePartyFlows.lua`](#followerchoicepartyflowslua) | fresh new game | A Pokemon chosen with Follow keeps the follow through an in-game trade, a Day Care deposit and withdrawal, an Egg hatching beside it, Kenya handed over, two regional recalls that reorder the party, and soft resets after saves. |
 | [`FollowerChoiceReleaseFaint.lua`](#followerchoicereleasefaintlua) | fresh new game | A Pokemon chosen with Follow keeps the follow through a PC release ahead of it (and a soft reset before the next save), and through fainting, a save and Continue while fainted, and a Revive. |
 | [`FollowerChoiceTentPick.lua`](#followerchoicetentpicklua) | fresh new game | A Pokemon chosen with Follow and left out of the Verdanturf pick or the Slateport rentals walks again after the tent (REST and Continue mid-challenge, then the prize, a save and Continue), and walks into the Hoenn Safari Zone. |
-| [`FollowerChoiceTentLobby.lua`](#followerchoicetentlobbylua) | fresh new game | In each Battle Tent lobby a shown follower is a Pokemon of the party on every frame from the save prompt to the door, and the chosen follower walks again after B at the challenge menu, B out of the pick, NO at the save, a soft reset in battle, a REST carried to the prize and a loss. Three rows, one per tent. |
+| [`FollowerChoiceTentLobby.lua`](#followerchoicetentlobbylua) | fresh new game | In each Battle Tent lobby a shown follower is a Pokemon of the party on every frame from the save prompt to the door, and the chosen follower walks again after B at the challenge menu, B out of the pick, NO at the save, a soft reset in battle, a REST carried to the prize and a loss. Fallarbor and Slateport run it through their own files. |
+| [`FollowerChoiceTentLobbyFallarbor.lua`](#followerchoicetentlobbylua) | fresh new game | The Fallarbor tent of `FollowerChoiceTentLobby.lua`. |
+| [`FollowerChoiceTentLobbySlateport.lua`](#followerchoicetentlobbylua) | fresh new game | The Slateport tent of `FollowerChoiceTentLobby.lua`. |
 | [`FollowerChoiceFrontierLobby.lua`](#followerchoicefrontierlobbylua) | fresh new game | In all seven Battle Frontier lobbies a chosen follower left out of the pick is not shown on the walk to the door, and walks again when the pick is cancelled back to the field and after a soft reset cuts the challenge short. |
 | [`BagPanelReviveIcon.lua`](#bagpanelreviveiconlua) | fresh new game | The SwSh Bag's party column takes a fainted Pokemon's FNT icon down as soon as a Revive, Max Revive, Revival Herb or Sacred Ash brings it round, as the classic party menu does, with an Antidote as the status control. |
 | [`FollowerChoiceOddMovement.lua`](#followerchoiceoddmovementlua) | fresh new game | A Pokemon chosen with Follow goes into its ball and comes back out beside the player, on a walkable tile, through the Mach Bike, a ledge, the Celadon elevator, the Route 16 Cycling Road gate and road, Surf, Dive, a Sky Charm flight and the Hub Pass, and is the Surf and flight mount. |
@@ -12177,8 +12179,8 @@ are held at 1 HP; the battles' move choices and every menu are real input. `PW_T
 ### `FollowerChoiceTentLobby.lua`
 
 Stress pass 20, lane `tentfollower` (#1175). Party Charizard, Blastoise, Venusaur and Pikachu at level 30,
-Pikachu chosen with Follow. Rows `FollowerChoiceTentLobby` (Verdanturf), `FollowerChoiceTentLobbyFallarbor`
-and `FollowerChoiceTentLobbySlateport` each play one tent: B at the challenge menu, B and YES out of the
+Pikachu chosen with Follow. This file plays Verdanturf; `FollowerChoiceTentLobbyFallarbor.lua` and
+`FollowerChoiceTentLobbySlateport.lua` run it for the other two tents (their own rows). Each plays: B at the challenge menu, B and YES out of the
 pick (the pick tents), NO at the save, then three entries: a soft reset in the first battle (Continue
 lands on the unfinished challenge), a REST after the first battle carried to the prize (the resumed walk
 is sampled too), and a loss. Every lobby frame from the save prompt to the warp, a shown follower must be

@@ -736,3 +736,4 @@ FollowerChoiceOddMovement	lua/FollowerChoiceOddMovement.lua	fresh	0	required
 BugContestGateHeldFollower	lua/BugContestGateHeldFollower.lua	fresh	0	required
 NamesInTextFit	lua/NamesInTextFit.lua	fresh	0	required
 CenterChanseyAcrossCounter	lua/CenterChanseyAcrossCounter.lua	fresh	0	required
+TextBoxKindsRegions	lua/TextBoxKindsRegions.lua	fresh	0	required

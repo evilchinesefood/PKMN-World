@@ -463,6 +463,7 @@ is clean; keep it that way.
 | [`EscapeWarpAcrossRegions.lua`](#escapewarpacrossregionslua) | fresh new game | An escape warp left in Kanto by a World Transit crossing: Marine Cave reached by Dive after resuming Hoenn at a Center, then the Escape Rope, Dig, a save and Continue, and the weather running out in the cave; and in Johto, Teleport, a whiteout and the Hall of Fame before the first cave door replaces the warp. |
 | [`NamesInTextFit.lua`](#namesintextfitlua) | fresh new game | Field lines that print the player's name, the rival's name or a nickname, with the name at its widest ("MMMMMMM", a twelve-M nickname), fit the SwSh message box in Kanto, Johto and Hoenn: no line inks past 208 px and no line waiting on the arrow from the bottom row past 200 px, measured from the text printer at every glyph. |
 | [`CenterChanseyAcrossCounter.lua`](#centerchanseyacrosscounterlua) | fresh new game | The Chansey beside the nurse answers A across the counter (cry and "CHANSEY: Chaan! Sii!") in all 16 Hoenn Pokemon Centers, with Viridian, Cherrygrove and the Hub as controls. |
+| [`TextBoxKindsRegions.lua`](#textboxkindsregionslua) | fresh new game | The same field box kinds in Viridian, Cherrygrove and Oldale: the nurse's Yes/No, the Chansey's cry line, the PC list, an NPC line, the Mart greeting and list, a town sign, a ball on the ground, and three National Park signs; every page in the 26x4 message box, each choice box on its first entry, at its region's rectangle and clear of the message box. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -12784,3 +12785,22 @@ Frontier), then Viridian, Cherrygrove and the Hub (14,12) as controls; the turn 
 **Oracle:** the box opens with "CHANSEY: Chaan! Sii!" in `gStringVar4`, a sound effect player starts
 (the cry), and control comes back. Each center is shot. Measured **44/76** on the master ROM (every Hoenn
 center: no box, no cry; the three controls pass).
+
+### `TextBoxKindsRegions.lua`
+
+Stress pass 21, lane `textbox`. One of each field box kind in each region, played with real input after
+a warp: the nurse's Yes/No (answered Yes), the Pokemon Center Chansey's cry line, the PC's list (left
+with B), an NPC line, the Poke Mart greeting and its Buy/Sell/Quit list (left with B), the town sign,
+a ball on the ground (the fanfare and pocket line), in Viridian City, Cherrygrove City (Route 29's ball)
+and Oldale Town (Route 102's ball), plus the National Park's square sign, notice and trainer tips sign
+in Johto. Every page and every wait is shot, and every live window's rectangle is logged. **Oracle:**
+every box opens and hands control back, every page sits in the 26x4 SwSh message box at (2,15), and each
+choice box starts on its first entry, sits at the rectangle its region uses (the PC list at (1,1) 10x6
+and the shop list at (2,1) 4x6 everywhere; the Kanto nurse's pokefirered `multichoice` Yes/No at
+(20,9) 4x4, the Johto and Hoenn nurse's `yesnobox` at (21,9) 5x4) and ends above the message box's
+frame, so it never covers the question. `--case-name TextBoxKindsRegions_kanto` (or `_johto`,
+`_hoenn`) runs one region; `--env PW_TEXT_SPEED=0..3` and `--env PW_FRAME=0..19` replay the scenes at
+another text speed or window frame (played at Instant with frame 8 and at Slow with frame 20). Passes
+**139/139** with #1195 fixed in about 24,600 frames; **137/138** on the master ROM, where the Oldale
+Chansey does not answer (#1195). Signs open the FRLG signpost frame in Kanto and in two National Park
+signs, and the SwSh box elsewhere (#1203, left for the owner); the suite does not assert either look.

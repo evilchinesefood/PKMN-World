@@ -716,3 +716,6 @@ EscapeWarpAcrossRegions	lua/EscapeWarpAcrossRegions.lua	fresh	0	required
 StoryMapPins	lua/StoryMapPins.lua	fresh	0	required
 StoryRowFollowsTravel	lua/StoryRowFollowsTravel.lua	fresh	0	required
 StoryWattsonReport	lua/StoryWattsonReport.lua	fresh	0	required
+BugContestKeepsChosenFollower	lua/BugContestKeepsChosenFollower.lua	fresh	0	required
+FollowerShedinjaTwin	lua/FollowerShedinjaTwin.lua	fresh	0	required
+NamedMonReturnKeepsFollower	lua/NamedMonReturnKeepsFollower.lua	fresh	0	required

@@ -2289,6 +2289,7 @@ static bool32 IsEligibleFollowerMon(struct Pokemon *mon)
 static EWRAM_DATA struct {
     u32 personality;
     u32 otId;
+    u16 species;
     bool8 known;
 } sFollowerChoice = {0};
 
@@ -2305,7 +2306,34 @@ static void RememberFollowerChoice(u32 slot)
 
     sFollowerChoice.personality = mon->box.personality;
     sFollowerChoice.otId = mon->box.otId;
-    sFollowerChoice.known = GetMonData(mon, MON_DATA_SPECIES) != SPECIES_NONE;
+    sFollowerChoice.species = GetMonData(mon, MON_DATA_SPECIES);
+    sFollowerChoice.known = sFollowerChoice.species != SPECIES_NONE;
+}
+
+// A Shedinja is a copy of the Ninjask it split from, so two party Pokemon can match the chosen
+// identity; the species tells them apart. Without a species match, as right after an evolution,
+// the chosen slot wins.
+static u32 FindFollowerChoice(u32 chosen)
+{
+    struct Pokemon *party = gParties[B_TRAINER_PLAYER];
+    u32 i, found = 0;
+
+    if (IsFollowerChoice(&party[chosen - 1]))
+    {
+        if (GetMonData(&party[chosen - 1], MON_DATA_SPECIES) == sFollowerChoice.species)
+            return chosen;
+        found = chosen;
+    }
+    for (i = 0; i < PARTY_SIZE; i++)
+    {
+        if (i + 1 == chosen || !IsFollowerChoice(&party[i]))
+            continue;
+        if (GetMonData(&party[i], MON_DATA_SPECIES) == sFollowerChoice.species)
+            return i + 1;
+        if (found == 0)
+            found = i + 1;
+    }
+    return found;
 }
 
 // Frontier challenges and the Bug-Catching Contest stand a temporary party in for the real one,
@@ -2327,7 +2355,7 @@ void SetFollowerSlot(u32 slot)
 // The chosen follower's party index + 1, or 0 for the lead.
 u32 GetFollowerSlot(void)
 {
-    u32 i, chosen = gSaveBlock2Ptr->followerSlot;
+    u32 found, chosen = gSaveBlock2Ptr->followerSlot;
 
     if (chosen == 0 || chosen > PARTY_SIZE)
         return chosen;
@@ -2337,15 +2365,13 @@ u32 GetFollowerSlot(void)
         RememberFollowerChoice(chosen);
         return chosen;
     }
-    if (IsFollowerChoice(&gParties[B_TRAINER_PLAYER][chosen - 1]))
-        return chosen;
-    for (i = 0; i < PARTY_SIZE; i++)
+    found = FindFollowerChoice(chosen);
+    if (found != 0)
     {
-        if (IsFollowerChoice(&gParties[B_TRAINER_PLAYER][i]))
-        {
-            gSaveBlock2Ptr->followerSlot = i + 1;
-            return i + 1;
-        }
+        // Picks up a new species after an evolution.
+        gSaveBlock2Ptr->followerSlot = found;
+        RememberFollowerChoice(found);
+        return found;
     }
     if (!IsPartyStandingIn())
         SetFollowerSlot(0);

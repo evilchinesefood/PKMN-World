@@ -462,6 +462,7 @@ is clean; keep it that way.
 | [`AlphChamberExits.lua`](#alphchamberexitslua) | fresh new game | Leaving the Ruins of Alph chambers and B1F by Escape Rope and Dig, the Sky Charm refused indoors, and the HUB PASS from a chamber. |
 | [`EscapeWarpAcrossRegions.lua`](#escapewarpacrossregionslua) | fresh new game | An escape warp left in Kanto by a World Transit crossing: Marine Cave reached by Dive after resuming Hoenn at a Center, then the Escape Rope, Dig, a save and Continue, and the weather running out in the cave; and in Johto, Teleport, a whiteout and the Hall of Fame before the first cave door replaces the warp. |
 | [`NamesInTextFit.lua`](#namesintextfitlua) | fresh new game | Field lines that print the player's name, the rival's name or a nickname, with the name at its widest ("MMMMMMM", a twelve-M nickname), fit the SwSh message box in Kanto, Johto and Hoenn: no line inks past 208 px and no line waiting on the arrow from the bottom row past 200 px, measured from the text printer at every glyph. |
+| [`CenterChanseyAcrossCounter.lua`](#centerchanseyacrosscounterlua) | fresh new game | The Chansey beside the nurse answers A across the counter (cry and "CHANSEY: Chaan! Sii!") in all 16 Hoenn Pokemon Centers, with Viridian, Cherrygrove and the Hub as controls. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -12770,3 +12771,16 @@ region. Passes **67/67** on the frozen master ROM in about 35,400 frames. **Disc
 with Daisy's line, Birch's line and the shared "there's a time and place" advice widened by a few pixels
 (spaces and narrow glyphs swapped for M, same byte count) scores **60/67**, and its shots show "researc"
 and "fo" cut under the arrow.
+
+### `CenterChanseyAcrossCounter.lua`
+
+Stress pass 21, lane `textbox` (#1195). The Chansey attendant (`EventScript_PkmnCenterChansey`) stands
+behind the counter at (8,2), so the player talks to it from (8,4) across the counter cell (8,3), which
+works only when that cell's metatile carries `MB_COUNTER`. The FRLG and Johto center counters carry it on
+every cell; the Emerald counter carried it only in front of the nurse. The suite warps to (8,4) in each
+of the 16 Hoenn centers (Oldale, Dewford, Lavaridge, Fallarbor, Verdanturf, Pacifidlog, Petalburg,
+Slateport, Mauville, Rustboro, Fortree, Lilycove, Mossdeep, Sootopolis, Ever Grande and the Battle
+Frontier), then Viridian, Cherrygrove and the Hub (14,12) as controls; the turn and A are real input.
+**Oracle:** the box opens with "CHANSEY: Chaan! Sii!" in `gStringVar4`, a sound effect player starts
+(the cry), and control comes back. Each center is shot. Measured **44/76** on the master ROM (every Hoenn
+center: no box, no cry; the three controls pass).

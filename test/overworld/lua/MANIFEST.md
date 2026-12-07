@@ -461,6 +461,7 @@ is clean; keep it that way.
 | [`AlphChamberWallsRewardRooms.lua`](#alphchamberwallsrewardroomslua) | fresh new game | The Ho-Oh, Omanyte and Aerodactyl chamber sensors with the wrong and the right lead, their item rooms with a full Items pocket, the Words room and its hole, and the open door after Continue. |
 | [`AlphChamberExits.lua`](#alphchamberexitslua) | fresh new game | Leaving the Ruins of Alph chambers and B1F by Escape Rope and Dig, the Sky Charm refused indoors, and the HUB PASS from a chamber. |
 | [`EscapeWarpAcrossRegions.lua`](#escapewarpacrossregionslua) | fresh new game | An escape warp left in Kanto by a World Transit crossing: Marine Cave reached by Dive after resuming Hoenn at a Center, then the Escape Rope, Dig, a save and Continue, and the weather running out in the cave; and in Johto, Teleport, a whiteout and the Hall of Fame before the first cave door replaces the warp. |
+| [`PyramidPeakStartMenuFloor.lua`](#pyramidpeakstartmenufloorlua) | fresh new game | The graphical Start menu's Battle Pyramid box names Floor 1 and Floor 7 on a floor and the Peak on the summit, reached by the real stairs script, as the classic menu does. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -12747,3 +12748,14 @@ was the shown follower for all 2198 (south) or 2246 (east) frames from the team 
 and **38/46** on the frozen master ROM (the same four, plus the choice lost after the contest, #1166).
 Passes **46/46** with the fix (about 38,500 frames), where the gate removes a follower that is no party
 Pokemon right after `remove5mons`.
+
+### `PyramidPeakStartMenuFloor.lua`
+
+Stress pass 21, lane `menus`. A Kanto champion (`frontier_champion.lua` setup) takes the real Lv. 50
+Battle Pyramid challenge at the lobby counter. On floor one the Start menu's info box must read
+"Floor 1". The floor counter is then seeded to 6 (setup: the six floors below already climbed) and the
+box must read "Floor 7"; the floor's stairs are walked with real steps (`pyramid_floor.lua`), and
+`BattlePyramid_WarpToNextFloor` adds one and warps to the summit, which is battle number 7. There the box
+must read "Peak", as pokeemerald's `sPyramidFloorNames` does. The text is read back from `gStringVar1`,
+which `Usm_ShowPyramidText` prints from, and each box is shot. Measured **31/32** on the frozen master
+ROM (the summit read "Floor 8").

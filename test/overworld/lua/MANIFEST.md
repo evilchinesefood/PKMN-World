@@ -469,6 +469,7 @@ is clean; keep it that way.
 | [`SymbolNicknameFit.lua`](#symbolnicknamefitlua) | fresh new game | Twelve-character nicknames of symbols ("?") and of symbols mixed with "1" on the summary title (with and without a badge) and the PC info panel: the name fits before "Lv." or the badge, is drawn in full, and the PC's gender mark follows its last letter. |
 | [`SummaryTitleLevelStatus.lua`](#summarytitlelevelstatuslua) | fresh new game | The summary title with every status badge (PSN, PAR, SLP, FRZ, BRN, FRB, Pokerus, fainted), both gender marks, an Egg, the longest nickname and Lv.100, in the field and in battle: the badge and the level show together, the level unchanged by the badge, the nickname clear of both. |
 | [`BattlePartyEggMoves.lua`](#battlepartyeggmoveslua) | fresh new game | The battle party menu on an Egg in a wild single, a wild double and a trainer single: its four move slots empty and no type icon (Lapras and Kangaskhan as controls), A, A opening its summary, and nobody switched in. |
+| [`PartyTutorForgetWording.lua`](#partytutorforgetwordinglua) | fresh new game | The party menu's own forget-a-move lines, through the Pewter Museum's Seismic Toss tutor on a Mew with a twelve-letter nickname: the battle's "One...two...and...ta-da!" byte for byte, "X forgot Stomping Tantrum...", and every line clear of the continue arrow. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -12877,3 +12878,19 @@ leads with Summary), B returns to the action menu with Lapras still out. The wil
 trainer battle by RUN's give-up Yes/No; control returns each time with the party's three members in place.
 **50/56** on master (`9341f10df6`, slots 1 and 2 hold Growl and Pound with two icons, in all three battles) and
 **56/56** with the fix.
+
+### `PartyTutorForgetWording.lua`
+
+The party menu prints the forget-a-move lines from its own function (`DisplayPartyMenuForgotMoveMessage`),
+which its TM and Rare Candy callbacks share with the party-menu move tutors (every Kanto tutor and Ilex
+Forest). `ForgetMoveWording.lua`'s tutor case uses the Hoenn storage chooser instead, so this path had no
+suite after #1196. The SwSh Bag teaches TMs and uses Rare Candy in its own party column: in a run of
+`ForgetMoveWording`'s bagcandy and bagtm cases the party menu's callback held the screen on no frame. Cases
+(`PW_PTFW_ONLY=battle|kantotutor`, default both): a wild level-up forget captured as the reference, then the
+Seismic Toss tutor by real input (talk, YES, the party menu, the forget-move screen) on a Mew named
+"mmmmmmmmmmmm" that knows Stomping Tantrum. Oracles: the first paragraph decodes to
+"One...two...and...ta-da!" and equals the battle's raw bytes, the next line is "mmmmmmmmmmmm forgot Stomping
+Tantrum...", Seismic Toss replaced the first move, the party decodes, control returns, and on every frame of
+the party menu the message window's text ends left of the continue arrow's 16-pixel column (measured against
+the box's fill colour). **17/20** on master (`9341f10df6`, "1, 2, and... ... ... Poof!") and **20/20** after
+#1196 (10,011 frames).

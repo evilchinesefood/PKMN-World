@@ -35,7 +35,7 @@ local ROW_NAMES = { "Text Speed", "Battle Style", "Button Mode", "Frame", "Auto 
   "Money Loss", "Shared Exp", "Foe HP %", "Cancel" }
 local BOB_FRAMES = 40   -- the arrows bob on a 32-frame sine cycle
 -- Screen boxes on the plain window fill, inside the list window (x 16..223, y 24..135).
--- The down arrow is centred on (216,136) and the up arrow on (216,24); each box keeps clear of
+-- The down arrow is centred on (216,138) and the up arrow on (216,24); each box keeps clear of
 -- the row text (the rightmost choice ends by x 214) and of the frame and background around it.
 local DOWN_BOX = { 206, 120, 223, 135 }
 local UP_BOX = { 215, 24, 223, 35 }

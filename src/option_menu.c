@@ -572,7 +572,7 @@ static void CreateOptionMenuScrollArrows(u8 taskId)
         gTempScrollArrowTemplate.firstY = 24;
         gTempScrollArrowTemplate.secondArrowType = SCROLL_ARROW_DOWN;
         gTempScrollArrowTemplate.secondX = 216;
-        gTempScrollArrowTemplate.secondY = 136;
+        gTempScrollArrowTemplate.secondY = 138; // below the bottom row's right-hand word at every bob height
         gTempScrollArrowTemplate.fullyUpThreshold = 0;
         gTempScrollArrowTemplate.fullyDownThreshold = MENUITEM_COUNT - NUM_VISIBLE_OPTIONS;
         gTempScrollArrowTemplate.tileTag = TAG_OPTIONS_SCROLL_ARROW_GFX;

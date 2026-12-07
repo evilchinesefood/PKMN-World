@@ -343,6 +343,7 @@ is clean; keep it that way.
 | [`FollowerChoiceOddMovement.lua`](#followerchoiceoddmovementlua) | fresh new game | A Pokemon chosen with Follow goes into its ball and comes back out beside the player, on a walkable tile, through the Mach Bike, a ledge, the Celadon elevator, the Route 16 Cycling Road gate and road, Surf, Dive, a Sky Charm flight and the Hub Pass, and is the Surf and flight mount. |
 | [`BugContestGateHeldFollower.lua`](#bugcontestgateheldfollowerlua) | fresh new game | A Pokemon chosen with Follow that the National Park gate attendant keeps for the Bug-Catching Contest does not walk on behind the player in the gate (sampled every frame to the park door, both attendants, both facings); the lead, when it is the follower, keeps walking; the choice comes back after the contest. |
 | [`BattleBagMedicineTargets.lua`](#battlebagmedicinetargetslua) | fresh new game | Full Restore, Revive and Ether used from the battle Bag land on the Pokemon and the move picked in the Bag's party column: a wild single (lead, fainted bench member, second move, plus an Ether refused on a full move) and a wild double where the right-hand battler and a bench Pokemon are not in party order. |
+| [`BagSortMenuPlacement.lua`](#bagsortmenuplacementlua) | fresh new game | The Bag's sort menu (Start) in every pocket on the first row, mid-scroll and the last item: the menu opens above the description box, the prompt "Sort items how?" shows whole in the box, the selected row is never covered, and B, Cancel and a real sort by name each come back to the list with the description; one item is "nothing to sort". |
 | [`HofPcMixedRegions.lua`](#hofpcmixedregionslua) | fresh new game | The Hall of Fame PC viewer at a Johto PC (the Emerald viewer's Johto branch) and the Viridian PC, paging three records inducted in Hoenn, Johto and Kanto (two, three and six members, one an Egg): member and record steps, both ends, A off the oldest and B mid-way back to the PC menu. |
 | [`PokedexEmptyListEnds.lua`](#pokedexemptylistendslua) | fresh new game | REGION DEX with nothing seen from the region's dex is an empty list: the D-pad, A, LIST TOP and LIST BOTTOM must keep the cursor on row 0; with one row both ends land on it and open it. |
 | [`DayCareMailPc.lua`](#daycaremailpclua) | fresh new game | Route 117 (and, through `DayCareMailRoute34.lua` and `DayCareMailRoute5.lua`, the other two Day Cares): a Mail holder handed over and taken back keeps its letter byte for byte. `DayCareRefusalPc.lua`: Route 117's refusals while the PC holds Pokemon, a boxed Pokemon taken through the storage picker. |
@@ -12764,3 +12765,17 @@ every message are real input. Passes **43/43** on the frozen master ROM (about 9
 savestate). Mutations: `itemMoveIndex` forced to 0 and `BagMenu_PartyIdFromSlot` returning the column
 slot instead of the battle order together score **31/43** (the Ether move checks and every double check
 fail).
+
+### `BagSortMenuPlacement.lua`
+
+Stress pass 21, lane `bagmart2`, issue #1200 (the owner chose option A: the sort menu opens above the
+description box and the prompt shows whole in the box). Every pocket is filled by the game's own debug
+fills; the Bag, the cursor and the sort menu are real input. With the cursor on the first row, mid-scroll
+(row 3) and on the last item (row 5) of each pocket, the suite reads the screen: the sort window's
+rectangle and its BG0 cells lie wholly above the description window; the description window's own pixels
+hold one line of ink, BG1 shows those tiles, and no BG0 cell over them is drawn; no BG0 cell over the
+selected row is drawn. B (and the Cancel entry in Items and Key Items) must leave BG0 blank and restore
+the item description byte for byte; a real sort by name in Key Items (last item) and Items ends on the
+list with BG0 blank. A pocket of one item answers "There's nothing to sort!" without a menu, and a pocket
+of two opens the menu on both rows. Fails **181/225** on the frozen master ROM (the menu at rows 15 to 18
+covers the prompt in every pocket and the selected last row), the 44 failures all placement checks.

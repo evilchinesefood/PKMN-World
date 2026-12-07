@@ -735,3 +735,4 @@ BagPanelReviveIcon	lua/BagPanelReviveIcon.lua	fresh	0	required
 FollowerChoiceOddMovement	lua/FollowerChoiceOddMovement.lua	fresh	0	required
 BugContestGateHeldFollower	lua/BugContestGateHeldFollower.lua	fresh	0	required
 BattleBagMedicineTargets	lua/BattleBagMedicineTargets.lua	fresh	0	required
+BagSortMenuPlacement	lua/BagSortMenuPlacement.lua	fresh	0	required

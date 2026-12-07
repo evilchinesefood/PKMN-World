@@ -220,17 +220,22 @@ local function candyEvolve(slot, tag)
   F.press("A", 2); F.idle(60)   -- Use, then the party select
   for _ = 1, slot do F.press("Down", 2); F.idle(12) end
   F.shot(tag .. "_candy_target")
-  local evolved = false
-  for i = 1, 3000 do
+  -- The scene adds the Shedinja as it ends, after the Ninjask's move prompts.
+  local evolved, done = false, false
+  for i = 1, 9000 do
     if i % 8 == 0 and F.reportCrash(tag) then break end
     if F.r32(S.sEvoStructPtr) ~= 0 then evolved = true
-    elseif evolved and inBag() then break end
+    elseif evolved and (inBag() or F.ow()) then
+      F.L(string.format("  evolution scene ended after %d frames", i))
+      done = true
+      break
+    end
     joypad.set((i % 20 < 2) and { A = true } or {})
     emu.frameadvance()
   end
   joypad.set({})
   backToField()
-  return evolved
+  return done
 end
 
 local function follows(tag, want, what)
@@ -275,6 +280,7 @@ F.run(function()
   F.idle(60)
   F.check("continued to the hub", F.boot(100, true), where())
   follows("continued", SPECIES_NINJASK, "after a save and Continue the Ninjask follows")
+  F.L("frames used: " .. emu.framecount())
   F.check("no crash", not F.crashScreen())
   F.finish()
 end)

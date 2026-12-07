@@ -12112,5 +12112,6 @@ gives a Pidgey and a level 19 Nincada through the debug menu, one Rare Candy and
 the Nincada, the Rare Candy from the Bag, the evolution, two party-menu Switches of the twins, the PC
 deposit of the lead and the save are real input, and a warp to the hub respawns the follower before each
 read. Checks that the Ninjask follows after the evolution, after it trades places with the Shedinja and
-back, after the lead is deposited, and after a save and Continue. Measured **11/15** on master, where
-the Shedinja took the follow after the Switch, the deposit and Continue.
+back, after the lead is deposited, and after a save and Continue. Measured **15/15** fixed (about
+26,000 frames) and **12/15** on master, where the Shedinja took the follow after the Switch, the deposit
+and Continue.

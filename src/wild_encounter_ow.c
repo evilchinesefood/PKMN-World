@@ -389,14 +389,22 @@ void StartWildBattleWithOWE(struct ScriptContext *ctx)
     u32 gender = OW_FEMALE(owe) ? MON_FEMALE : MON_MALE;
     u32 level = owe->sOverworldEncounterLevel & ~OWE_NO_DESPAWN_FLAG;
     u32 personality;
+    u32 unownLetter = RANDOM_UNOWN_LETTER;
 
     assertf(level >= MIN_LEVEL && level <= MAX_LEVEL, "overworld wild encounter does not have valid level.\nlocalId: %d", localId)
     {
         level = MIN_LEVEL;
     }
 
+    // The sprite's letter is its species; the Pokedex picture (and an A in battle) read the letter
+    // from the personality, so the new personality must carry the same letter.
+    if (speciesId == SPECIES_UNOWN)
+        unownLetter = 1;
+    else if (speciesId >= SPECIES_UNOWN_B && speciesId <= SPECIES_UNOWN_QUESTION)
+        unownLetter = speciesId - SPECIES_UNOWN_B + 2;
+
     ZeroEnemyPartyMons();
-    personality = GetMonPersonality(speciesId, gender, NATURE_RANDOM, RANDOM_UNOWN_LETTER);
+    personality = GetMonPersonality(speciesId, gender, NATURE_RANDOM, unownLetter);
     CreateMonWithIVs(&gParties[B_TRAINER_OPPONENT_A][0], speciesId, level, personality, OTID_STRUCT_PLAYER_ID, USE_RANDOM_IVS);
     GiveMonInitialMoveset(&gParties[B_TRAINER_OPPONENT_A][0]);
     SetMonData(&gParties[B_TRAINER_OPPONENT_A][0], MON_DATA_IS_SHINY, &shiny);

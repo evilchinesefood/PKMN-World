@@ -353,7 +353,7 @@ STORY_OBJECTIVE(sHoennNewMauvilleReward, "hoenn.new_mauville_reward", STORY_PIN(
     "Report to Wattson",
     "The generator is off.",
     "Return to Wattson in town.",
-    "Mauville City\nWattson outside the Gym",
+    "Mauville City\nWattson near the Bike Shop",
     "Collect your promised reward.");
 
 static const struct StoryObjective *ResolveHoenn(void)

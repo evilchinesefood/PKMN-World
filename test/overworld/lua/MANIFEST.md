@@ -12351,3 +12351,50 @@ for the whiteout: it swaps in its own one-Pokemon party. The default runs both h
 Vermilion City with Hoenn still the saved region, and the Fly map is not Route 127's. A scratch build
 whose `UpdateEscapeWarp` never records a warp scores the return half 24/27: no warp at the Vermilion
 Mart or Union Cave, and the rope lands at map 0/0.
+
+### `StoryMapPins.lua`
+
+Stress pass 20, lane `tracker2`. Every Story objective's "Show destination on map" page, main and
+optional, 164 in all, opened with real input from World Transit. Each objective's state is the stage
+`story-progress/stages.lua` gives it, written through the game's own setflag/setvar/additem commands;
+Story is opened from the Start menu, the region picked with Down, the optional page reached with
+Right, and A opens the map, A toggles its details and B returns. Then the player stands in Cerulean,
+One Island, Violet and Rustboro, and four probe objectives (Cerulean, One Island, Violet, Rustboro
+pins) are opened from each. **Oracles:** a pinned objective opens its own region's map (Kanto or the
+Orange Islands for Kanto, Johto, Hoenn), its marker is created, visible and on a cell of the pinned
+section at that cell's position, and the map title is that section's name; an objective with no pin
+opens straight to its details with no marker; B returns to the same Story region and page; no player
+icon from World Transit, and from a town the icon sits on that town on that town's map and on no
+other map; control returns to the field. Every map and details view is screenshot. `PW_PIN_ONLY`
+(`kanto`, `johto`, `hoenn`, `player`) runs one part. No defect found in the pins. Mutant: Misty's
+pin moved to Violet City and the icon drawn on every map fails the region and icon oracles
+(545/565). Coverage: **547/547**.
+
+### `StoryRowFollowsTravel.lua`
+
+Stress pass 20, lane `tracker2`. Objectives left mid-way by real regional travel, and one done after
+the Champion. Johto is left at `johto.whitney-badge` (Whitney beaten, badge not yet handed over). The
+player crosses the Johto gate with the real World Transit attendant, opens Story, uses the real Hub
+Pass back to World Transit, opens Story, crosses the Hoenn gate, opens Story, and uses the Hub Pass
+again. Then Kanto's Champion flag is set with Celio waiting for the Ruby (`kanto.deliver_ruby`), and
+the Ruby is handed to Celio in the One Island Pokemon Center by real input. Oracles: Story's selected
+row on opening is the campaign whose gate was crossed last (Johto, Johto, Hoenn, Hoenn) and Johto's
+row still names Whitney's badge; after the Champion, Kanto reads "Main story complete" with the Ruby
+errand on its optional page, and once Celio has the Ruby the optional page moves on to Icefall Cave
+while the main story stays complete. Control returns after every step.
+
+No defect found. Mutant: Story's default row fixed to Kanto, and the Ruby errand kept after Celio's
+scene passes 4, fails the four row oracles and the Icefall oracle (20/25). Coverage: **25/25**.
+
+### `StoryWattsonReport.lua`
+
+Stress pass 20, lane `tracker2`, #1173. Story's "Where / who" line for reporting to Wattson after New
+Mauville, followed literally. With the generator off (stage `hoenn.new_mauville_reward`) and Wattson
+moved into town the way Norman's badge moves him, Story is opened by real input on Hoenn's optional
+page and its where line is read. The player is put at the door of the Mauville building that line
+names; Wattson must be on screen from there (objects load only near the camera, so an out-of-view
+Wattson is not loaded at all). Then the player walks row 8 until Wattson is in view, talks to him by
+real input and takes Thunderbolt, and Story must offer no Hoenn optional step.
+
+Before the fix the line said "Wattson outside the Gym": from the Gym door (8,6) Wattson, at (29,9),
+is not loaded (7/8). Coverage: **8/8**.

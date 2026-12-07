@@ -7,6 +7,7 @@
 #include "data.h"
 #include "decompress.h"
 #include "event_data.h"
+#include "event_object_movement.h"
 #include "evolution_scene.h"
 #include "evolution_graphics.h"
 #include "gpu_regs.h"
@@ -571,6 +572,9 @@ static void CreateShedinja(enum Species preEvoSpecies, enum Species postEvoSpeci
             s32 j;
             struct Pokemon *shedinja = &gParties[B_TRAINER_PLAYER][gPartiesCount[B_TRAINER_PLAYER]];
 
+            // The copy shares the follower choice's identity, so let the choice learn the evolved
+            // species first; the party may reorder before the field next looks.
+            GetFollowerSlot();
             CopyMon(&gParties[B_TRAINER_PLAYER][gPartiesCount[B_TRAINER_PLAYER]], mon, sizeof(struct Pokemon));
             SetMonData(shedinja, MON_DATA_REGIONAL_ID, &data);
             SetMonData(shedinja, MON_DATA_ASSIGNED_TITLE, &data);

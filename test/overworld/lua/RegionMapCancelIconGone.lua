@@ -321,6 +321,411 @@ local function page(pg)
   F.check(pg.tag .. ": back from the Pokedex", backToField(pg.tag .. "_dex_close"))
 end
 
+-- ---- #1182: every place on the Orange 1-3 and 4-5 pages, row RegionMapIslandPlacesClear ---------
+local MAPSEC_NONE = 267
+local SEC = {
+  ONE = 143, TWO = 144, THREE = 145, FOUR = 146, FIVE = 147,
+  KINDLE_ROAD = 150, TREASURE_BEACH = 151, CAPE_BRINK = 152, BOND_BRIDGE = 153, THREE_ISLE_PORT = 154,
+  RESORT_GORGEOUS = 155, WATER_LABYRINTH = 156, FIVE_ISLE_MEADOW = 157, MEMORIAL_PILLAR = 158,
+  NAVEL_ROCK = 170, MT_EMBER = 171, BERRY_FOREST = 172, ICEFALL_CAVE = 173, ROCKET_WAREHOUSE = 174,
+  LOST_CAVE = 177, THREE_ISLE_PATH = 181,
+}
+local FLAG_GOT_RUBY, FLAG_LEARNED_YES_NAH_CHANSEY = FLAG_KANTO_BASE + 0x2DD, FLAG_KANTO_BASE + 0x2D8
+local VAR_LOSTELLE, VAR_THREE_ISLAND, VAR_FOUR_ISLAND = 0xA000 + 0x52, 0xA000 + 0x54, 0xA000 + 0x5F
+local ITEM_METEORITE, ITEM_TRI_PASS = 743, 753
+local TAG_FLY_ICON, SPR_DATA0, KANTO = 2, 0x2E, 37
+
+-- places: every section the cursor can select on the page. inside: sections drawn inside another
+-- place, whose map entry must lie on it. flights: Fly from the arrival town to each in turn, landing
+-- on its heal location (src/data/heal_locations.json). pins: the Story state whose optional
+-- objective pins each section on the page (src/data/story_progress/kanto.inc, ResolveKantoOptional).
+local ISLANDS = {
+  { tag = "orange13", type = 2, warp = { 37, 12 }, home = SEC.ONE,
+    places = { SEC.KINDLE_ROAD, SEC.ONE, SEC.TREASURE_BEACH, SEC.CAPE_BRINK, SEC.TWO, SEC.BOND_BRIDGE, SEC.THREE, SEC.THREE_ISLE_PORT },
+    inside = { { SEC.MT_EMBER, SEC.KINDLE_ROAD }, { SEC.BERRY_FOREST, SEC.BOND_BRIDGE }, { SEC.THREE_ISLE_PATH, SEC.THREE_ISLE_PORT } },
+    flights = { { sec = SEC.TWO, map = 13, x = 21, y = 8 }, { sec = SEC.THREE, map = 14, x = 14, y = 28 }, { sec = SEC.ONE, map = 12, x = 14, y = 6 } },
+    pins = {
+      { sec = SEC.KINDLE_ROAD, celio = 4 },
+      { sec = SEC.ONE, celio = 4, flag = FLAG_GOT_RUBY },
+      { sec = SEC.TWO, celio = 1, lostelle = 2 },
+      { sec = SEC.THREE, celio = 1, lostelle = 1, three = 2, items = true },
+      { sec = SEC.BOND_BRIDGE, celio = 1, lostelle = 1, three = 4, items = true },
+    } },
+  { tag = "orange45", type = 3, warp = { 37, 15 }, home = SEC.FOUR,
+    places = { SEC.FOUR, SEC.NAVEL_ROCK, SEC.RESORT_GORGEOUS, SEC.WATER_LABYRINTH, SEC.FIVE, SEC.FIVE_ISLE_MEADOW, SEC.MEMORIAL_PILLAR },
+    inside = { { SEC.ICEFALL_CAVE, SEC.FOUR }, { SEC.ROCKET_WAREHOUSE, SEC.FIVE_ISLE_MEADOW }, { SEC.LOST_CAVE, SEC.RESORT_GORGEOUS } },
+    flights = { { sec = SEC.FIVE, map = 16, x = 18, y = 7 }, { sec = SEC.FOUR, map = 15, x = 18, y = 21 } },
+    pins = {
+      { sec = SEC.FOUR, celio = 5 },
+      { sec = SEC.FIVE_ISLE_MEADOW, celio = 5, flag = FLAG_LEARNED_YES_NAH_CHANSEY },
+    } },
+}
+
+-- Each screen's own windows over the map, in screen pixels (x0, y0, x1, y1, inclusive), measured
+-- on the frozen ROM's screenshots.
+local BOXES = {
+  town = { { "title box", 169, 1, 238, 30 }, { "name box", 129, 129, 238, 158 } },
+  fly = { { "frame", 0, 0, 239, 5 }, { "frame", 0, 0, 5, 159 }, { "frame", 234, 0, 239, 159 },
+          { "bottom frame", 0, 138, 239, 159 }, { "name box", 129, 129, 238, 158 } },
+  nav = { { "header", 128, 0, 239, 23 }, { "info box", 129, 121, 238, 143 }, { "button bar", 0, 144, 239, 159 } },
+  story = { { "title bar", 8, 0, 231, 15 }, { "hint bar", 8, 144, 231, 159 } },
+}
+local function boxAt(kind, x0, y0, x1, y1)
+  for _, b in ipairs(BOXES[kind]) do
+    if x0 <= b[4] and x1 >= b[2] and y0 <= b[5] and y1 >= b[3] then return b[1] end
+  end
+end
+local function underBox(kind, cx, cy) return boxAt(kind, 8 * cx, 8 * cy, 8 * cx + 7, 8 * cy + 7) end
+
+local CHARS = {}
+for i = 0, 25 do CHARS[0xBB + i] = string.char(65 + i); CHARS[0xD5 + i] = string.char(97 + i) end
+for i = 0, 9 do CHARS[0xA1 + i] = string.char(48 + i) end
+CHARS[0x00] = " "; CHARS[0xAE] = "-"; CHARS[0xAD] = "."; CHARS[0x1B] = "e"; CHARS[0xB4] = "'"; CHARS[0xB8] = ","
+local function gstr(addr)
+  local t = {}
+  for i = 0, 19 do
+    local b = F.r8(addr + i)
+    if b == 0xFF then break end
+    t[#t + 1] = CHARS[b] or string.format("{%02X}", b)
+  end
+  return (table.concat(t):gsub(" +$", "")) -- GetMapName pads the name with spaces
+end
+local function entry(sec) return S.gRegionMapEntries + sec * S.RegionMapLoc.stride end
+local function entryName(sec) return gstr(F.r32(entry(sec) + S.RegionMapLoc.name)) end
+
+-- The sea is one tile of single-colour rows that alternate by screen row. Cell (12,2) is open sea on
+-- both pages, on every build and every screen, so screen pixels (100,16) and (100,17) give the two.
+local SEA = {}
+local function readSea(img) SEA[0], SEA[1] = img:getPixel(100, 16) & 0xFFFFFF, img:getPixel(100, 17) & 0xFFFFFF end
+local function isSea(img, sx, sy) return (img:getPixel(sx, sy) & 0xFFFFFF) == SEA[sy % 2] end
+-- Something is drawn on a cell when a pixel of its middle 6x6, which the cursor leaves open, is not sea.
+local function drawnAt(img, cx, cy)
+  for y = 1, 6 do
+    for x = 1, 6 do if not isSea(img, 8 * cx + x, 8 * cy + y) then return true end end
+  end
+  return false
+end
+local function spritePos(spr)
+  if spr == 0 then return -1, -1 end
+  return F.rs16(spr + SPR_X), F.rs16(spr + SPR_Y)
+end
+local function onCell(x, y) return (x - 4) // 8, (y - 4) // 8 end
+local function secAt(pg, cx, cy) local c = pg.map and pg.map[cy * 32 + cx]; return c and c.sec end
+local function cellsOf(pg, sec)
+  local t = {}
+  for y = 2, 16 do for x = 1, 28 do if secAt(pg, x, y) == sec then t[#t + 1] = { x = x, y = y } end end end
+  return t
+end
+local function cellText(list)
+  local t = {}
+  for _, c in ipairs(list) do t[#t + 1] = string.format("(%d,%d)", c.x, c.y) end
+  return table.concat(t, " ")
+end
+
+-- Moves the cursor over every cell, row by row, and reads what the screen shows on each.
+local function sweep()
+  local p = rmap()
+  if not p or not cursorTo(1, 2) then return nil end
+  readSea(client.screenshotImage())
+  local cells = {}
+  local function read()
+    local x, y = cur()
+    local c = { x = x, y = y, sec = F.r16(p + RM_SEC_ID) }
+    if c.sec ~= MAPSEC_NONE then
+      c.name = gstr(p + RM_NAME)
+      c.sx, c.sy = spritePos(F.r32(p + RM_CURSOR_SPRITE))
+      c.drawn = drawnAt(client.screenshotImage(), x, y)
+    end
+    cells[y * 32 + x] = c
+  end
+  read()
+  for cy = 2, 16 do
+    if cy > 2 then
+      if not nudge("Down") then return nil end
+      read()
+    end
+    for _ = 1, 27 do
+      if not nudge(cy % 2 == 0 and "Right" or "Left") then return nil end
+      read()
+    end
+  end
+  return cells
+end
+
+-- Every place of the page is selected on its own cells, under its own name, with the cursor drawn
+-- there and the place's art under it, and no cell of it lies under one of the screen's boxes.
+local function placeChecks(pg, kind, cells)
+  local tag = pg.tag .. " " .. kind
+  if not F.check(tag .. ": the cursor reaches every cell", cells ~= nil) then return end
+  local by, want = {}, {}
+  for _, sec in ipairs(pg.places) do want[sec] = true end
+  for y = 2, 16 do
+    for x = 1, 28 do
+      local c = cells[y * 32 + x]
+      if c.sec ~= MAPSEC_NONE then by[c.sec] = by[c.sec] or {}; table.insert(by[c.sec], c) end
+    end
+  end
+  for _, sec in ipairs(pg.places) do
+    local list, name = by[sec], entryName(sec)
+    local t = tag .. ": " .. name
+    if F.check(t .. " can be selected", list ~= nil) then
+      local wrong, bare, under
+      for _, c in ipairs(list) do
+        local at = string.format("(%d,%d)", c.x, c.y)
+        if c.name ~= name or c.sx ~= 8 * c.x + 4 or c.sy ~= 8 * c.y + 4 then
+          wrong = wrong or string.format("%s shows %q with the cursor at (%d,%d)", at, c.name, c.sx, c.sy)
+        end
+        if not c.drawn then bare = bare or (at .. " is open sea") end
+        local box = underBox(kind, c.x, c.y)
+        if box then under = under or (at .. " is under the " .. box) end
+      end
+      F.L(string.format("  PLACE %s: %s", t, cellText(list)))
+      F.check(t .. " shows its name with the cursor on it", wrong == nil, wrong)
+      F.check(t .. " is drawn where it is selected", bare == nil, bare)
+      F.check(t .. " is clear of the screen's boxes", under == nil, under)
+    end
+  end
+  local extra
+  for y = 2, 16 do
+    for x = 1, 28 do
+      local c = cells[y * 32 + x]
+      if c.sec ~= MAPSEC_NONE and not want[c.sec] then extra = extra or string.format("%s at (%d,%d)", entryName(c.sec), x, y) end
+    end
+  end
+  F.check(tag .. ": no other place on the page", extra == nil, extra)
+end
+
+-- The section boxes that place the player icon, the Fly icons and the Pokedex area markers
+-- (gRegionMapEntries) lie on the cells their place is selected on.
+local function entryChecks(pg)
+  local list = {}
+  for _, sec in ipairs(pg.places) do list[#list + 1] = { sec, sec } end
+  for _, e in ipairs(pg.inside) do list[#list + 1] = e end
+  for _, e in ipairs(list) do
+    local a = entry(e[1])
+    local x, y = F.r8(a + S.RegionMapLoc.x), F.r8(a + S.RegionMapLoc.y)
+    local w, h = F.r8(a + S.RegionMapLoc.width), F.r8(a + S.RegionMapLoc.height)
+    local hit = false
+    for j = 0, h - 1 do
+      for i = 0, w - 1 do if secAt(pg, x + 1 + i, y + 2 + j) == e[2] then hit = true end end
+    end
+    F.check(string.format("%s: %s's map entry lies on %s", pg.tag, entryName(e[1]), entryName(e[2])), hit,
+      string.format("entry (%d,%d) %dx%d, cells (%d,%d)..(%d,%d)", x, y, w, h, x + 1, y + 2, x + w, y + h + 1))
+  end
+end
+
+-- Where the TOWN MAP opens: the cursor's cell and section, and the player icon's cell.
+local function openState()
+  local p = rmap()
+  local cx, cy = cur()
+  local px, py = spritePos(F.r32(p + RM_PLAYER_SPRITE))
+  return { sec = F.r16(p + RM_SEC_ID), cx = cx, cy = cy, px = px, py = py }
+end
+local function iconChecks(pg, sec, tag, st)
+  local icx, icy = onCell(st.px, st.py)
+  F.L(string.format("  ICON %s: cursor (%d,%d) sec %d, player icon at (%d,%d)", tag, st.cx, st.cy, st.sec, st.px, st.py))
+  F.check(tag .. ": the cursor opens on " .. entryName(sec), st.sec == sec and secAt(pg, st.cx, st.cy) == sec,
+    string.format("cursor (%d,%d) sec %d", st.cx, st.cy, st.sec))
+  F.check(tag .. ": the player icon stands on " .. entryName(sec),
+    st.px >= 0 and (st.px - 4) % 8 == 0 and (st.py - 4) % 8 == 0 and secAt(pg, icx, icy) == sec,
+    string.format("icon at (%d,%d), cell (%d,%d)", st.px, st.py, icx, icy))
+end
+local function townIcon(pg, sec, tag)
+  if not F.check(tag .. ": TOWN MAP opens", openTown()) then return end
+  iconChecks(pg, sec, tag, openState())
+  F.shot((tag:gsub(" ", "_")) .. "_town")
+end
+
+-- The Fly map's town icons stand on their towns.
+local function flyIcons(pg)
+  local n, bad = 0, nil
+  for i = 0, S.Sprite.count - 1 do
+    local s = S.gSprites + i * S.Sprite.stride
+    local tmpl = F.r32(s + S.Sprite.template)
+    if (F.r8(s + S.Sprite.inUse) & 1) == 1 and tmpl >= 0x08000000 and tmpl < 0x0A000000 and F.r16(tmpl) == TAG_FLY_ICON then
+      local sec = F.r16(s + SPR_DATA0)
+      local cx, cy = onCell(spritePos(s))
+      n = n + 1
+      F.L(string.format("  FLYICON %s at (%d,%d)", entryName(sec), cx, cy))
+      if secAt(pg, cx, cy) ~= sec then bad = bad or string.format("%s's icon on (%d,%d)", entryName(sec), cx, cy) end
+    end
+  end
+  F.check(pg.tag .. " fly: each town's Fly icon stands on the town", n == #pg.flights and bad == nil,
+    string.format("%d icons %s", n, bad or ""))
+end
+
+local function lowestCell(pg)
+  for y = 16, 2, -1 do
+    for x = 1, 28 do
+      local s = secAt(pg, x, y)
+      if s and s ~= MAPSEC_NONE then return x, y end
+    end
+  end
+end
+local function shootLowest(pg, tag)
+  local x, y = lowestCell(pg)
+  if x and cursorTo(x, y) then F.shot(tag .. "_lowest") end
+end
+
+local function fly(pg, f, tag)
+  local c = cellsOf(pg, f.sec)[1]
+  if not F.check(tag .. ": the Fly cursor reaches " .. entryName(f.sec), c ~= nil and cursorTo(c.x, c.y)) then return false end
+  F.press("A", 2)
+  local landed = false
+  for _ = 1, 900 do
+    F.idle(2)
+    if F.grp() == KANTO and F.mapn() == f.map and hasControl() then landed = true; break end
+    if F.reportCrash(tag) then break end
+  end
+  F.idle(30)
+  local x, y = F.pos()
+  F.check(tag .. ": Fly lands on " .. entryName(f.sec) .. " where it did", landed and x == f.x and y == f.y,
+    string.format("at %d/%d (%d,%d), want %d/%d (%d,%d)", F.grp(), F.mapn(), x, y, KANTO, f.map, f.x, f.y))
+  F.shot((tag:gsub(" ", "_")) .. "_landed")
+  return landed
+end
+
+local itemsGiven = false
+local function giveItem(item)
+  local b = { 0x44 }; le16(b, item); le16(b, 1); b[#b + 1] = 0x02
+  runScript(b)
+end
+local function pinState(p)
+  var(VAR_CELIO, p.celio); var(VAR_ICEFALL_BACK, 0); var(VAR_LOSTELLE, p.lostelle or 0); var(VAR_THREE_ISLAND, p.three or 0)
+  if p.flag then setFlag(p.flag) end
+  if p.items and not itemsGiven then giveItem(ITEM_METEORITE); giveItem(ITEM_TRI_PASS); itemsGiven = true end
+end
+
+-- A Story pin on the page stands on a drawn cell of its place, clear of the Story map's bars. On the
+-- first, every place of the page is drawn and clear of those bars, and the player icon stands on
+-- the town the player is in.
+local function storyChecks(pg, p, first)
+  local rm = rmap()
+  local img = client.screenshotImage()
+  readSea(img)
+  local cx, cy = cur()
+  local sec = F.r16(rm + RM_SEC_ID)
+  local sx, sy = spritePos(F.r32(rm + RM_CURSOR_SPRITE))
+  local t = pg.tag .. " story: the " .. entryName(p.sec) .. " pin"
+  F.L(string.format("  PIN %s: cell (%d,%d) sec %d sprite (%d,%d)", t, cx, cy, sec, sx, sy))
+  F.check(t .. " is on this page", F.r8(rm + RM_MAP_TYPE) == pg.type, "type=" .. F.r8(rm + RM_MAP_TYPE))
+  F.check(t .. " stands on its place", sec == p.sec and secAt(pg, cx, cy) == p.sec and sx == 8 * cx + 4 and sy == 8 * cy + 4,
+    string.format("cell (%d,%d) sec %d, sprite (%d,%d)", cx, cy, sec, sx, sy))
+  F.check(t .. " stands on drawn land", drawnAt(img, cx, cy), string.format("(%d,%d) is open sea", cx, cy))
+  F.check(t .. " is clear of the title and hint bars", underBox("story", cx, cy) == nil, underBox("story", cx, cy))
+  if not first then return end
+  for _, s in ipairs(pg.places) do
+    local bare, under
+    for _, c in ipairs(cellsOf(pg, s)) do
+      if not drawnAt(img, c.x, c.y) then bare = bare or string.format("(%d,%d) is open sea", c.x, c.y) end
+      local box = underBox("story", c.x, c.y)
+      if box then under = under or string.format("(%d,%d) is under the %s", c.x, c.y, box) end
+    end
+    F.check(pg.tag .. " story: " .. entryName(s) .. " is drawn and clear of the bars", bare == nil and under == nil, bare or under)
+  end
+  local px, py = spritePos(F.r32(rm + RM_PLAYER_SPRITE))
+  local icx, icy = onCell(px, py)
+  F.check(pg.tag .. " story: the player icon stands on " .. entryName(pg.home), px >= 0 and secAt(pg, icx, icy) == pg.home,
+    string.format("icon at (%d,%d), cell (%d,%d)", px, py, icx, icy))
+end
+
+-- The TOWN MAP's art as sea or not, outside the player icon, the cursor and the boxes; the Pokedex
+-- area map draws the same page 8 pixels lower, so it may show sea on no pixel the TOWN MAP draws
+-- land on (its glows and markers only ever cover sea, never uncover it).
+local function captureTown(pg, st)
+  local img = client.screenshotImage()
+  readSea(img)
+  local cx, cy = cur()
+  local cap, land = {}, 0
+  for sy = 16, 143 do
+    for sx = 0, 175 do
+      local nearIcon = math.abs(sx - st.px) <= 8 and math.abs(sy - st.py) <= 8
+      local nearCursor = math.abs(sx - (8 * cx + 4)) <= 8 and math.abs(sy - (8 * cy + 4)) <= 8
+      if not nearIcon and not nearCursor and not boxAt("town", sx, sy, sx, sy) and not isSea(img, sx, sy) then
+        cap[#cap + 1] = sy * 256 + sx; land = land + 1
+      end
+    end
+  end
+  pg.townLand = cap
+  F.L(string.format("  TOWNART %s: %d land pixels", pg.tag, land))
+end
+local function dexChecks(pg)
+  local img = client.screenshotImage()
+  readSea(img)
+  local n, first = 0, nil
+  for _, k in ipairs(pg.townLand or {}) do
+    local sx, sy = k % 256, k // 256
+    if isSea(img, sx, sy + 8) then n = n + 1; first = first or string.format("map (%d,%d)", sx, sy) end
+  end
+  F.check(pg.tag .. " dex: the Pokedex area map draws the page where the TOWN MAP does",
+    pg.townLand ~= nil and #pg.townLand > 500 and n == 0,
+    string.format("%d of %d land pixels are sea %s", n, pg.townLand and #pg.townLand or 0, first or ""))
+end
+
+local function islandPage(pg)
+  local w = pg.warp
+  local function d(n) return n // 100, (n // 10) % 10, n % 10 end
+  local gh, gt, go = d(w[1]); local mh, mt, mo = d(w[2])
+  if not F.check(pg.tag .. ": warped there", F.warpTo(gh, gt, go, mh, mt, mo, 0, 0, 0, w[1], w[2], pg.tag)) then return end
+  backToField(pg.tag .. "_arrive")
+
+  if F.check(pg.tag .. " town: TOWN MAP opens", openTown()) then
+    F.check(pg.tag .. " town: TOWN MAP shows the page", F.r8(rmap() + RM_MAP_TYPE) == pg.type)
+    local st = openState()
+    F.shot(pg.tag .. "_town")
+    pg.map = sweep()
+    placeChecks(pg, "town", pg.map)
+    if pg.map then
+      iconChecks(pg, pg.home, pg.tag .. " town", st)
+      entryChecks(pg)
+      captureTown(pg, st)
+      shootLowest(pg, pg.tag .. "_town")
+    end
+  end
+  F.check(pg.tag .. ": back from the TOWN MAP", backToField(pg.tag .. "_town_close"))
+  if not pg.map then return end
+
+  for i, f in ipairs(pg.flights) do
+    local tag = string.format("%s fly%d", pg.tag, i)
+    if not F.check(tag .. ": the Fly map opens", openFly()) then break end
+    F.check(tag .. ": the Fly map shows the page", F.r8(rmap() + RM_MAP_TYPE) == pg.type)
+    if i == 1 then
+      F.shot(pg.tag .. "_fly")
+      flyIcons(pg)
+      placeChecks(pg, "fly", sweep())
+      shootLowest(pg, pg.tag .. "_fly")
+    end
+    if not fly(pg, f, tag) then backToField(tag .. "_nofly"); break end
+    townIcon(pg, f.sec, tag)
+    F.check(tag .. ": back from the TOWN MAP", backToField(tag .. "_town_close"))
+  end
+
+  if F.check(pg.tag .. " nav: PokeNav map opens zoomed out", openNav()) then
+    F.check(pg.tag .. " nav: PokeNav map shows the page", F.r8(rmap() + RM_MAP_TYPE) == pg.type)
+    F.shot(pg.tag .. "_nav")
+    placeChecks(pg, "nav", sweep())
+    shootLowest(pg, pg.tag .. "_nav")
+    if zoomNav() then F.shot(pg.tag .. "_zoom_lowest") end
+  end
+  F.check(pg.tag .. ": back from the PokeNav", backToField(pg.tag .. "_nav_close"))
+
+  for i, p in ipairs(pg.pins) do
+    pinState(p)
+    local tag = pg.tag .. " story " .. entryName(p.sec)
+    if F.check(tag .. ": Story map opens", openStory({ story = "optional" })) then
+      F.shot(string.format("%s_story%d", pg.tag, i))
+      storyChecks(pg, p, i == 1)
+    end
+    F.check(tag .. ": back from the Story map", backToField(string.format("%s_story%d_close", pg.tag, i)))
+  end
+
+  if F.check(pg.tag .. " dex: Pokedex area page opens", openDexArea()) then
+    F.shot(pg.tag .. "_dex")
+    dexChecks(pg)
+  end
+  F.check(pg.tag .. ": back from the Pokedex", backToField(pg.tag .. "_dex_close"))
+end
+
 F.run(function()
   if not F.check("boots to the hub", F.boot(100)) then F.finish(); return end
   setFlag(FLAG_OPENED_START_MENU); setFlag(SYSTEM_FLAGS); setFlag(FLAG_SYS_POKEDEX_GET); setFlag(FLAG_SYS_POKENAV_GET)
@@ -353,6 +758,15 @@ F.run(function()
   end
   backToField("register")
 
+  if ROW == "RegionMapIslandPlacesClear" then
+    var(VAR_FOUR_ISLAND, 1) -- past the rival's first scene on Four Island
+    for _, pg in ipairs(ISLANDS) do
+      islandPage(pg)
+      if F.reportCrash(pg.tag) then break end
+    end
+    F.finish()
+    return
+  end
   for _, pg in ipairs(PAGES) do
     page(pg)
     if F.reportCrash(pg.tag) then break end

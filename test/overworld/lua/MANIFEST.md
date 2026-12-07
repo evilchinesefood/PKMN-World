@@ -463,6 +463,7 @@ is clean; keep it that way.
 | [`EscapeWarpAcrossRegions.lua`](#escapewarpacrossregionslua) | fresh new game | An escape warp left in Kanto by a World Transit crossing: Marine Cave reached by Dive after resuming Hoenn at a Center, then the Escape Rope, Dig, a save and Continue, and the weather running out in the cave; and in Johto, Teleport, a whiteout and the Hall of Fame before the first cave door replaces the warp. |
 | [`TravelCenterName.lua`](#travelcenternamelua) | fresh new game | The World Transit Hub's regional travel preview names a remembered Center (Mt. Silver's) the way the region map names its place, "MT. SILVER". |
 | [`RegionMapCancelIconGone.lua`](#regionmapcancelicongonelua) | fresh new game | FireRed's CANCEL button is gone from the Kanto map and the three Orange Islands maps (#1191): its cell is sea on the TOWN MAP, the Fly map, the PokeNav map zoomed out and in, the Story destination map and the Pokedex area page, opened by real input from Pallet Town, One, Four and Six Island. |
+| [`RegionMapIslandPlacesClear.lua`](#regionmapislandplacesclearlua) | fresh new game | Every place on the Orange Islands 1-3 and 4-5 map pages is clear of the TOWN MAP, Fly map, PokeNav and Story map boxes (#1182), selected under its own name where it is drawn; Fly, the player icon, the Story pins and the Pokedex area map stay on their places. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -12779,3 +12780,26 @@ a screen's own name or info box are left out. The cursor is also shot on (22,15)
 the PokeNav map. `RegionMapIslandPlacesClear.lua` runs the same driver for #1182 (`PW_RMIP_ROW`).
 **Discrimination:** 71/96 on the frozen master ROM (all 24 box checks and the summary fail), 96/96 with the fix.
 
+### `RegionMapIslandPlacesClear.lua`
+
+Stress pass 21, lane `mapscreens2` (#1182, owner's choice C). The Orange Islands 1-3 and 4-5 pages drew their
+lowest places under the screens' boxes: Memorial Pillar under the TOWN MAP and Fly map name box and the PokeNav
+info box, Three Isle Port under the PokeNav info box. The fix draws both pages two rows higher: the art
+(`graphics/pokenav/region_map/map_sevii_123.bin`, `map_sevii_45.bin` and their Pokedex area copies), the layout
+tables (`src/data/region_map/region_map_layout_sevii123.h`, `_sevii45.h`) and the 21 section entries of those
+pages in `region_map_sections.json` (which place the player icon, the Fly icons and the Pokedex area markers).
+Heal locations are keyed by section, so Fly is unchanged. A thin wrapper over `RegionMapCancelIconGone.lua`
+(`PW_RMIP_ROW`), same setup. The player stands on One Island and on Four Island in turn. **Oracle,** with real
+input on each page: on the TOWN MAP, the Fly map and the PokeNav map zoomed out, the cursor visits all 420 cells;
+each place of the page is selected on its own cells, under its own name (`gRegionMapEntries`), with the cursor
+drawn on the cell and the place's art under it (a pixel of the cell's middle is not sea), and no cell of it lies
+under the screen's boxes (rectangles measured on the frozen ROM's screenshots); no other place is found. Every
+section entry of the page, and of the caves and paths drawn inside a place, lies on that place. The TOWN MAP
+opens on the player's town with the player icon on it, and each Fly icon stands on its town. Fly from town to
+town lands on each town's heal location, and the TOWN MAP opened there starts on that town. The Story map is
+opened for each objective pinned on the page (Celio's and Lostelle's quest states): the pin stands on a drawn
+cell of its place, clear of the title and hint bars, every place is drawn clear of those bars, and the player
+icon stands on the player's town. Tentacool's Pokedex area page draws the page where the TOWN MAP does: no pixel
+the TOWN MAP draws as land is sea there (the page is drawn 8 px lower). The cursor is shot on the page's lowest
+place on each screen, and zoomed in on the PokeNav. **Discrimination:** 337/341 on the frozen master ROM
+(Memorial Pillar under the TOWN MAP, Fly map and PokeNav boxes, Three Isle Port under the PokeNav info box).

@@ -736,3 +736,4 @@ FollowerChoiceOddMovement	lua/FollowerChoiceOddMovement.lua	fresh	0	required
 BugContestGateHeldFollower	lua/BugContestGateHeldFollower.lua	fresh	0	required
 TravelCenterName	lua/TravelCenterName.lua	fresh	0	required
 RegionMapCancelIconGone	lua/RegionMapCancelIconGone.lua	fresh	0	required
+RegionMapIslandPlacesClear	lua/RegionMapIslandPlacesClear.lua	fresh	0	required

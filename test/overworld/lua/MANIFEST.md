@@ -27,6 +27,7 @@ Hoenn, and the hub, then saves, reboots, and Continues. Its companion host check
 | `symbols.lua` | Generated build addresses, ABI offsets, and ROM identity. Never committed. |
 | `mgba_shim.lua` | mGBA compatibility entry point. Loads the selected suite and immutable symbols. |
 | `glyphtext.lua` | Draws a string the way `src/text.c` prints it, from the ROM's font and keypad icons, and compares a window on the screen with it pixel for pixel. |
+| `pokenavlabels.lua` | The letters of the PokeNav's map labels (HOENN MAP, JOHTO MAP, KANTO MAP, ORANGE IS.), found on the screen on the main menu's map option or the map's header plate. |
 
 ## Run a focused suite or sweep
 
@@ -3402,6 +3403,15 @@ the suite opens the PokéNav from the Start menu with real input on Route 106, i
 in Pallet Town and reads the map option's sprite tile relative to the Condition option's (Hoenn
 0x000, Johto 0x1A0, Kanto 0x1C0); it screenshots the menu with its help line and the full and zoomed
 maps with their headers. Unfixed **10/12** (Johto and Kanto read 0x000), fixed **12/12**.
+
+Stress pass 21 (#1223): the map header names the map page (ORANGE IS. on the three island pages), so
+the option and its help line must too. The suite now also stands on One, Four and Six Island and
+reads the screen instead of the sprite tile: the map option shows exactly the letters of HOENN MAP,
+JOHTO MAP, KANTO MAP or ORANGE IS. (`pokenavlabels.lua`), the help line is exactly "Check the map of
+the HOENN region" (JOHTO, KANTO) or "Check the map of the ORANGE ISLANDS", the islands' name in
+their own dialogue, centred and drawn from the ROM's font (`glyphtext.lua`), and the map A opens is
+headed with the option's name. Unfixed **30/36** (on the three islands the option reads KANTO MAP and the help line names
+the KANTO region), fixed **36/36**.
 ### `LittleCupRules.lua`
 
 The Battle Net Little Cup room at the Hub 2F streak attendant, with real input. Each case builds a

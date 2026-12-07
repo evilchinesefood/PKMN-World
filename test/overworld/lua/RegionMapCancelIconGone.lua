@@ -362,10 +362,11 @@ local ISLANDS = {
     } },
 }
 
--- Each screen's own windows over the map, in screen pixels (x0, y0, x1, y1, inclusive), measured
--- on the frozen ROM's screenshots.
+-- Each screen's own windows over the map on the island pages, in screen pixels (x0, y0, x1, y1,
+-- inclusive), measured on the frozen ROM's screenshots. The TOWN MAP's title box there is 10 tiles
+-- wide since #1223 (it was 7, from x 169).
 local BOXES = {
-  town = { { "title box", 169, 1, 238, 30 }, { "name box", 129, 129, 238, 158 } },
+  town = { { "title box", 145, 1, 238, 30 }, { "name box", 129, 129, 238, 158 } },
   fly = { { "frame", 0, 0, 239, 5 }, { "frame", 0, 0, 5, 159 }, { "frame", 234, 0, 239, 159 },
           { "bottom frame", 0, 138, 239, 159 }, { "name box", 129, 129, 238, 158 } },
   nav = { { "header", 128, 0, 239, 23 }, { "info box", 129, 121, 238, 143 }, { "button bar", 0, 144, 239, 159 } },

@@ -701,3 +701,6 @@ BicycleRidesAsAcro	lua/BicycleRidesAsAcro.lua	fresh	0	required
 BugContestKeepsChosenFollower	lua/BugContestKeepsChosenFollower.lua	fresh	0	required
 FollowerShedinjaTwin	lua/FollowerShedinjaTwin.lua	fresh	0	required
 NamedMonReturnKeepsFollower	lua/NamedMonReturnKeepsFollower.lua	fresh	0	required
+FollowerChoicePartyFlows	lua/FollowerChoicePartyFlows.lua	fresh	0	required
+FollowerChoiceReleaseFaint	lua/FollowerChoiceReleaseFaint.lua	fresh	0	required
+FollowerChoiceTentPick	lua/FollowerChoiceTentPick.lua	fresh	0	required

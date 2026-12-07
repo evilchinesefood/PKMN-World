@@ -325,6 +325,9 @@ is clean; keep it that way.
 | [`BugContestKeepsChosenFollower.lua`](#bugcontestkeepschosenfollowerlua) | fresh new game | A Pokemon chosen with Follow walks behind the player again once the Bug-Catching Contest gives the team back, after every ending (retire at either attendant, the clock, the last ball, a whiteout) and after a save and Continue. |
 | [`FollowerShedinjaTwin.lua`](#followershedinjatwinlua) | fresh new game | A Pokemon chosen with Follow that evolves into Ninjask keeps the follow after a Switch with its Shedinja, a PC deposit of the lead, and a save and Continue. |
 | [`NamedMonReturnKeepsFollower.lua`](#namedmonreturnkeepsfollowerlua) | fresh new game | Handing Kirk's SHUCKIE back keeps the follow on a chosen Pokemon that stays, behind SHUCKIE or ahead of it and after a save and Continue; with SHUCKIE itself chosen the lead follows. |
+| [`FollowerChoicePartyFlows.lua`](#followerchoicepartyflowslua) | fresh new game | A Pokemon chosen with Follow keeps the follow through an in-game trade, a Day Care deposit and withdrawal, an Egg hatching beside it, Kenya handed over, two regional recalls that reorder the party, and soft resets after saves. |
+| [`FollowerChoiceReleaseFaint.lua`](#followerchoicereleasefaintlua) | fresh new game | A Pokemon chosen with Follow keeps the follow through a PC release ahead of it (and a soft reset before the next save), and through fainting, a save and Continue while fainted, and a Revive. |
+| [`FollowerChoiceTentPick.lua`](#followerchoicetentpicklua) | fresh new game | A Pokemon chosen with Follow and left out of the Verdanturf pick or the Slateport rentals walks again after the tent (REST and Continue mid-challenge, then the prize, a save and Continue), and walks into the Hoenn Safari Zone. |
 | [`HofPcMixedRegions.lua`](#hofpcmixedregionslua) | fresh new game | The Hall of Fame PC viewer at a Johto PC (the Emerald viewer's Johto branch) and the Viridian PC, paging three records inducted in Hoenn, Johto and Kanto (two, three and six members, one an Egg): member and record steps, both ends, A off the oldest and B mid-way back to the PC menu. |
 | [`PokedexEmptyListEnds.lua`](#pokedexemptylistendslua) | fresh new game | REGION DEX with nothing seen from the region's dex is an empty list: the D-pad, A, LIST TOP and LIST BOTTOM must keep the cursor on row 0; with one row both ends land on it and open it. |
 | [`DayCareMailPc.lua`](#daycaremailpclua) | fresh new game | Route 117 (and, through `DayCareMailRoute34.lua` and `DayCareMailRoute5.lua`, the other two Day Cares): a Mail holder handed over and taken back keeps its letter byte for byte. `DayCareRefusalPc.lua`: Route 117's refusals while the PC holds Pokemon, a boxed Pokemon taken through the storage picker. |
@@ -12128,3 +12131,40 @@ Spearow chosen with SHUCKIE behind it, checked right after the return, on the ne
 save and Continue; SHUCKIE switched ahead of the chosen Spearow; and SHUCKIE itself chosen, after which
 the lead follows. Measured **22/27** on master (about 31,500 frames), where the return set the follower
 slot to 0 and Wobbuffet followed in the first two cases.
+
+### `FollowerChoicePartyFlows.lua`
+
+Stress pass 20, lane `follower2`. The chosen follower is a party slot plus an in-memory identity, so every
+flow that moves, removes or replaces a party member must leave the follow on the chosen Pokemon, and a soft
+reset (which forgets the identity) must come back to it from the saved slot. Party Caterpie, Squad Squirtle,
+Spearow, an Egg, Pidgey and Abra, with Spearow chosen by Follow. In Kanto the Abra behind it is traded for
+Mr. Mime (Route 2), the Squirtle ahead of it goes to the Route 5 Day Care, the Egg beside it hatches through
+the hatch scene, and a save is cut by a soft reset; the partial Johto recall brings back a reordered team;
+Randy's Kenya is switched ahead of Spearow and handed to the Route 31 sleeper, then a save and soft reset;
+the Kanto recall brings Mr. Mime back from the PC, the Squirtle is withdrawn, and a save and Continue closes
+the run. The follower object's species and the saved slot are checked after every step and on the next map
+load. Party building, flags and warps are setup; Follow, the Switch, the trade, the Day Care, the hatch
+scene, Randy, the sleeper, the gates, the Hub Pass and the saves are real input. Passes **42/42** at the
+follower branch (about 34,000 frames); the frozen master ROM scores **35/42** (Kenya's hand-over set the
+slot to 0, #1171).
+
+### `FollowerChoiceReleaseFaint.lua`
+
+Stress pass 20, lane `follower2`. Party Caterpie, Pidgey, Spearow, Rattata and Abra, Spearow chosen. Pidgey
+(ahead of Spearow) is released from the PC (debug Access PC, Move Pokemon, Release), checked as the PC
+closes and on a map reload, then a soft reset before any save must bring Pidgey back with Spearow
+following from its saved slot; the release again, a save and Continue. Spearow's HP is then set to 0 (the
+state a knockout leaves): the lead walks and the choice stays, through a save and Continue, and a Revive
+used from the Bag makes Spearow walk again at once. Passes **22/22** (about 17,000 frames). Mutation:
+`FindFollowerChoice` returning the saved slot unchanged (no identity tracking) scores **15/22**.
+
+### `FollowerChoiceTentPick.lua`
+
+Stress pass 20, lane `follower2`. Party Charizard, Blastoise, Venusaur and Pikachu at level 30, Pikachu
+chosen. Verdanturf (pick the first three) and Slateport (three rentals) are each played to the prize, with
+REST after the first battle, the title and Continue; Pikachu must walk behind the player in the lobby after
+the challenge and after a save and Continue. Then the Route 121 gate takes the fee and the player walks
+into the Safari Zone with Pikachu behind (the Start menu has no SAVE there, as in pokeemerald). The foes
+are held at 1 HP; the battles' move choices and every menu are real input. `PW_TENT_ONLY=verdanturf`,
+`slateport` or `safari` runs one case. Passes **31/31** (about 51,000 frames). Mutation:
+`IsPartyStandingIn` returning FALSE (the choice dropped while a tent team stands in) scores **27/31**.

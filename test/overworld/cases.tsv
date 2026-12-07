@@ -740,3 +740,4 @@ RegionMapIslandPlacesClear	lua/RegionMapIslandPlacesClear.lua	fresh	0	required
 RegionMapPageTitles	lua/RegionMapPageTitles.lua	fresh	0	required
 StoryMapTitleCaps	lua/StoryMapTitleCaps.lua	fresh	0	required
 StoryMapHintButtons	lua/StoryMapHintButtons.lua	fresh	0	required
+TownMapLookCloserLine	lua/TownMapLookCloserLine.lua	fresh	0	required

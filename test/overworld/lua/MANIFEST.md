@@ -469,6 +469,7 @@ is clean; keep it that way.
 | [`RegionMapPageTitles.lua`](#regionmappagetitleslua) | fresh new game | The TOWN MAP and the PokeNav name the island map pages ORANGE IS. (#1223): the TOWN MAP title box grows to 10 tiles on the island pages only and covers no place, cursor or player icon; the PokeNav header shows the ORANGE IS. plate. |
 | [`StoryMapTitleCaps.lua`](#storymaptitlecapslua) | fresh new game | The Story destination map titles its pages in capitals (#1223): HOENN, KANTO, JOHTO, ORANGE IS. 1-3, 4-5, 6-7 and WHERE / WHO, each ending before the place name. |
 | [`StoryMapHintButtons.lua`](#storymaphintbuttonslua) | fresh new game | The Story destination map's hint lines draw the A and B button pictures in place of "A:" and "B:" (#1223), on the map and on both details views. |
+| [`TownMapLookCloserLine.lua`](#townmaplookcloserlinelua) | fresh new game | The line the TOWN MAP prints before it opens names the page it opens (#1223): "took a closer look at the HOENN region map." (KANTO, JOHTO), and "the ORANGE ISLANDS map." on the three island pages. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -12856,3 +12857,16 @@ its buttons "A:" and "B:" while the PokeNav draws the button pictures. Same driv
 "(A) map   (B) Story" on the details A opens and "(B) Story" on the details of an objective with no pin, the
 pictures blitted from `sKeypadIconTiles` and the words from the font; the map's line, the widest, ends inside the
 window. **Discrimination:** 36/49 on the branch base: all 13 hint checks fail. 49/49 with the fix.
+
+### `TownMapLookCloserLine.lua`
+
+Stress pass 21, lane `mapscreens4` (#1223, owner's choice 1, "Islands' own name"). The TOWN MAP item runs
+`EventScript_RegionMap`, which prints "<PLAYER> took a closer look at the {REGION} region map." before the map
+opens. On the Orange Islands {REGION} is KANTO, so the line named the KANTO region map and the map then opened
+titled ORANGE IS. 1-3. In Littleroot, Pallet, New Bark, One, Four and Six Island the suite uses the TOWN MAP from
+the Bag (Key Items, TOWN MAP, USE) with real input. **Oracle:** the field message box shows exactly the player's
+name and " took a closer look at the" over "HOENN region map." (KANTO, JOHTO) or, on the island pages, "ORANGE
+ISLANDS map.", the islands' name in their own dialogue, drawn from the ROM's font (`glyphtext.lua`); A then opens
+the TOWN MAP on the place's page (`sRegionMap` map type). The wall maps (`MB_REGION_MAP`) run the same script; a
+scan of the layouts finds none on the islands. **Discrimination:** 28/31 on the branch base: the three island lines
+fail. 31/31 with the fix.

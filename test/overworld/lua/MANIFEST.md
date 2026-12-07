@@ -463,6 +463,7 @@ is clean; keep it that way.
 | [`EscapeWarpAcrossRegions.lua`](#escapewarpacrossregionslua) | fresh new game | An escape warp left in Kanto by a World Transit crossing: Marine Cave reached by Dive after resuming Hoenn at a Center, then the Escape Rope, Dig, a save and Continue, and the weather running out in the cave; and in Johto, Teleport, a whiteout and the Hall of Fame before the first cave door replaces the warp. |
 | [`PyramidPeakStartMenuFloor.lua`](#pyramidpeakstartmenufloorlua) | fresh new game | The graphical Start menu's Battle Pyramid box names Floor 1 and Floor 7 on a floor and the Peak on the summit, reached by the real stairs script, as the classic menu does. |
 | [`UsmLabelNames.lua`](#usmlabelnameslua) | fresh new game | Every graphical Start menu label that has a classic menu name (Pokédex, Bag, PokéNav, DexNav, Save, Options), selected with real input, is spelled byte for byte as the classic menu spells it. |
+| [`UsmReturnFadeInput.lua`](#usmreturnfadeinputlua) | fresh new game | A pressed on the graphical Start menu at a sweep of frames while it fades back in after the Bag: no screen takes over from a half-lit field, a press during the fade leaves the menu open and working, and a press after it opens the Bag. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -12769,3 +12770,15 @@ is selected with real D-pad presses, and the label `Usm_PrintIconLabel` draws fo
 (`gText_MenuPokedex`, `gText_MenuBag`, `gText_MenuPokenav`, `gText_MenuDexNav`, `gText_MenuSave`,
 `gText_MenuOption`). Party, Trainer and Story are the graphical menu's own words and are logged only. The
 DexNav label is shot. Measured **8/9** on the frozen master ROM: the label read "Dexnav" beside "PokéNav".
+
+### `UsmReturnFadeInput.lua`
+
+Stress pass 21, lane `menus`. The Bag is opened from the graphical Start menu with real input; each round
+backs out with B, so the field reloads and the menu fades back in, and presses A once at one of 13 frame
+offsets after the menu reopens (0 to 120). Per frame the suite reads `gMain.callback2` and the mean
+brightness of `gPlttBufferFaded`'s BG colours. The field may hand over to the Bag only from a black frame;
+a press that does not open the Bag must leave the menu up and A must open the Bag once the fade is over; a
+press after the fade must open it at once. The classic menu creates its input task only after
+`WaitForWeatherFadeIn` (pokeemerald `src/field_screen_effect.c`, `Task_WaitForFadeShowStartMenu`).
+Measured **22/23** on the frozen master ROM: presses 6 to 20 frames in cut to the Bag from a field at
+brightness 4.1 to 18.1 (of 31), showing the banner wiped and the icons over the map for three frames.

@@ -736,3 +736,4 @@ FollowerChoiceOddMovement	lua/FollowerChoiceOddMovement.lua	fresh	0	required
 BugContestGateHeldFollower	lua/BugContestGateHeldFollower.lua	fresh	0	required
 PyramidPeakStartMenuFloor	lua/PyramidPeakStartMenuFloor.lua	fresh	0	required
 UsmLabelNames	lua/UsmLabelNames.lua	fresh	0	required
+UsmReturnFadeInput	lua/UsmReturnFadeInput.lua	fresh	0	required

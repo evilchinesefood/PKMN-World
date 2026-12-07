@@ -702,3 +702,4 @@ StoryTrackerScreens	lua/StoryTrackerScreens.lua	fresh	0	required
 StoryTrackerMash	lua/StoryTrackerMash.lua	fresh	0	required
 StoryMapPins	lua/StoryMapPins.lua	fresh	0	required
 StoryRowFollowsTravel	lua/StoryRowFollowsTravel.lua	fresh	0	required
+StoryWattsonReport	lua/StoryWattsonReport.lua	fresh	0	required

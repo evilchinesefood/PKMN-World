@@ -12149,3 +12149,16 @@ while the main story stays complete. Control returns after every step.
 
 No defect found. Mutant: Story's default row fixed to Kanto, and the Ruby errand kept after Celio's
 scene passes 4, fails the four row oracles and the Icefall oracle (20/25). Coverage: **25/25**.
+
+### `StoryWattsonReport.lua`
+
+Stress pass 20, lane `tracker2`, #1173. Story's "Where / who" line for reporting to Wattson after New
+Mauville, followed literally. With the generator off (stage `hoenn.new_mauville_reward`) and Wattson
+moved into town the way Norman's badge moves him, Story is opened by real input on Hoenn's optional
+page and its where line is read. The player is put at the door of the Mauville building that line
+names; Wattson must be on screen from there (objects load only near the camera, so an out-of-view
+Wattson is not loaded at all). Then the player walks row 8 until Wattson is in view, talks to him by
+real input and takes Thunderbolt, and Story must offer no Hoenn optional step.
+
+Before the fix the line said "Wattson outside the Gym": from the Gym door (8,6) Wattson, at (29,9),
+is not loaded (7/8). Coverage: **8/8**.

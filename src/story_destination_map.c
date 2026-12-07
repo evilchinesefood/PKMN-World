@@ -186,6 +186,7 @@ static void CB2_InitDestinationMap(void)
             if (view->map.playerOnMap)
                 CreateRegionMapPlayerIcon(0, 0);
             CreateRegionMapCursor(1, 1);
+            view->map.cursorSprite->oam.priority = 0;
         }
     }
     view->info = !view->pinned;

@@ -191,6 +191,9 @@ WANT = [
     # IsEnoughForCostInVar0x8005 and SubtractMoneyFromVar0x8005.
     "gSpecialVar_0x8005",
     "sUsmState", "sFirstTextPrinter", "sRegionMap", "sFlyMap",
+    # UsmLabelNames.lua: the graphical Start menu's icon labels against the classic menu's names.
+    "sUsmMenuItems", "gText_MenuPokedex", "gText_MenuBag", "gText_MenuPokenav", "gText_MenuDexNav",
+    "gText_MenuSave", "gText_MenuOption",
     # PartySurfWaterEdges.lua: the party menu prints its Surf refusals raw, so the suite names the
     # one on screen by the string the live text printer is walking.
     "gText_CantSurfHere", "gText_AlreadySurfing", "gText_CurrentIsTooFast", "gText_EnjoyCycling",
@@ -524,6 +527,7 @@ OPTIONAL = {
     "MainCB2_WorldTitleScreen",  # ALL_REGIONS title screen
     "sUsmState",  # PW_GRAPHICAL_START_MENU
     "sUsmMemory",  # PW_GRAPHICAL_START_MENU
+    "sUsmMenuItems",  # PW_GRAPHICAL_START_MENU
     "gFieldEffectObjectPicTable_SmallLight",  # absent before the street-lamp light existed
     "sDroppedRecordBytes",  # absent before Frontier recordings counted overflow
 }

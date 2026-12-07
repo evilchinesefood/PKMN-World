@@ -462,6 +462,7 @@ is clean; keep it that way.
 | [`AlphChamberExits.lua`](#alphchamberexitslua) | fresh new game | Leaving the Ruins of Alph chambers and B1F by Escape Rope and Dig, the Sky Charm refused indoors, and the HUB PASS from a chamber. |
 | [`EscapeWarpAcrossRegions.lua`](#escapewarpacrossregionslua) | fresh new game | An escape warp left in Kanto by a World Transit crossing: Marine Cave reached by Dive after resuming Hoenn at a Center, then the Escape Rope, Dig, a save and Continue, and the weather running out in the cave; and in Johto, Teleport, a whiteout and the Hall of Fame before the first cave door replaces the warp. |
 | [`PyramidPeakStartMenuFloor.lua`](#pyramidpeakstartmenufloorlua) | fresh new game | The graphical Start menu's Battle Pyramid box names Floor 1 and Floor 7 on a floor and the Peak on the summit, reached by the real stairs script, as the classic menu does. |
+| [`UsmLabelNames.lua`](#usmlabelnameslua) | fresh new game | Every graphical Start menu label that has a classic menu name (Pokédex, Bag, PokéNav, DexNav, Save, Options), selected with real input, is spelled byte for byte as the classic menu spells it. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -12759,3 +12760,12 @@ box must read "Floor 7"; the floor's stairs are walked with real steps (`pyramid
 must read "Peak", as pokeemerald's `sPyramidFloorNames` does. The text is read back from `gStringVar1`,
 which `Usm_ShowPyramidText` prints from, and each box is shot. Measured **31/32** on the frozen master
 ROM (the summit read "Floor 8").
+
+### `UsmLabelNames.lua`
+
+Stress pass 21, lane `menus`. In the hub with every icon unlocked, each icon of the graphical Start menu
+is selected with real D-pad presses, and the label `Usm_PrintIconLabel` draws for it
+(`sUsmMenuItems[icon].label`) is compared byte for byte with the classic menu's name for the same entry
+(`gText_MenuPokedex`, `gText_MenuBag`, `gText_MenuPokenav`, `gText_MenuDexNav`, `gText_MenuSave`,
+`gText_MenuOption`). Party, Trainer and Story are the graphical menu's own words and are logged only. The
+DexNav label is shot. Measured **8/9** on the frozen master ROM: the label read "Dexnav" beside "PokéNav".

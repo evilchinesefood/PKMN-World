@@ -12791,4 +12791,7 @@ hidden slot. **Oracle:** the BG1 tilemap in VRAM (no SEARCH LEVEL header tile in
 ABILITY header on row 10, CURRENT CHAIN on row 13, the bottom edge on row 16 with no pixel of the screen's
 near-black bottom line on rows 16-18, rows 17-19 the background tiles of column 19) and the info window's buffer (the hidden ability line at y 53 prints more than one glyph for a seen
 species, the chain at y 77 prints its own digits, and nothing is drawn from y 96 down). Measured **88/226** on
-the frozen master ROM (every slot fails the tilemap and text checks).
+the frozen master ROM (every slot fails the tilemap and text checks), **190/226** on a build that moved the
+rows up but kept the old bottom edge tiles (a black line under the panel), and **226/226** with the fix, where
+the build draws `gui_tilemap_no_search_level.bin` and skips the search-level print while
+`USE_DEXNAV_SEARCH_LEVELS` is FALSE.

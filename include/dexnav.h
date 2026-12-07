@@ -47,7 +47,11 @@ enum EncounterType
 #define SPECIES_INFO_Y          5
 #define TYPE_ICONS_Y            (SPECIES_INFO_Y + 24)
 #define SEARCH_LEVEL_Y          (TYPE_ICONS_Y + 24)
+#if USE_DEXNAV_SEARCH_LEVELS == TRUE
 #define HA_INFO_Y               (SEARCH_LEVEL_Y + 24)
+#else
+#define HA_INFO_Y               SEARCH_LEVEL_Y
+#endif
 #define CHAIN_BONUS_Y           (HA_INFO_Y + 24)
 
 #define MON_LEVEL_NONEXISTENT   255 // If mon not in area GetEncounterLevel returns this to exit the search

@@ -5639,8 +5639,10 @@ static void DrawLevelUpSummaryWindow(void)
         AddTextPrinterParameterized3(B_WIN_LEVEL_UP_SUMMARY, FONT_SMALL, 0, y, color, TEXT_SKIP_DRAW, text);
 
         // "25{RIGHT_ARROW}26" built by hand -- the level a slot came into the battle on, then the
-        // level it is now, so several level-ups in one fight still read as a single jump.
-        ConvertIntToDecimalStringN(numbers, gLevelUpStartLevels[i], STR_CONV_MODE_LEFT_ALIGN, 3);
+        // level it is now, so several level-ups in one fight still read as a single jump. The start
+        // level is right-aligned in two digits (a level 100 Pokemon never levels up), so " 5{RIGHT_ARROW}"
+        // and "30{RIGHT_ARROW}" put their arrows in one column; CHAR_SPACER is as wide as a digit in FONT_SMALL.
+        ConvertIntToDecimalStringN(numbers, gLevelUpStartLevels[i], STR_CONV_MODE_RIGHT_ALIGN, 2);
         StringAppend(numbers, sText_LevelArrow);
         AddTextPrinterParameterized3(B_WIN_LEVEL_UP_SUMMARY, FONT_SMALL, SUMMARY_LEVELS_X, y, color, TEXT_SKIP_DRAW, numbers);
 

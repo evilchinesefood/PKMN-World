@@ -344,6 +344,10 @@ is clean; keep it that way.
 | [`BagPanelReviveIcon.lua`](#bagpanelreviveiconlua) | fresh new game | The SwSh Bag's party column takes a fainted Pokemon's FNT icon down as soon as a Revive, Max Revive, Revival Herb or Sacred Ash brings it round, as the classic party menu does, with an Antidote as the status control. |
 | [`FollowerChoiceOddMovement.lua`](#followerchoiceoddmovementlua) | fresh new game | A Pokemon chosen with Follow goes into its ball and comes back out beside the player, on a walkable tile, through the Mach Bike, a ledge, the Celadon elevator, the Route 16 Cycling Road gate and road, Surf, Dive, a Sky Charm flight and the Hub Pass, and is the Surf and flight mount. |
 | [`BugContestGateHeldFollower.lua`](#bugcontestgateheldfollowerlua) | fresh new game | A Pokemon chosen with Follow that the National Park gate attendant keeps for the Bug-Catching Contest does not walk on behind the player in the gate (sampled every frame to the park door, both attendants, both facings); the lead, when it is the follower, keeps walking; the choice comes back after the contest. |
+| [`BattleHudStress.lua`](#battlehudstresslua) | fresh new game | Names and numbers in the battle HUD and trainer text: the ability pop-up's possessive against the battle text for a name with and without a final s, and the arrow column of the post-battle level-up summary with a one-digit and a two-digit start level, a long-named move box keeping its layout as its PP drops from 10 to 9, and the Johto twins and couples refusing a lone Pokémon in their own voice instead of Route 104's Gina. |
+| [`MoveCursorClearsText.lua`](#movecursorclearstextlua) | fresh new game | The BW move menu's pulsing cursor against four two-row move names (#1218): every frame of a full pulse on each box, after a real Disable, at 0 PP, after the refusal text, with move info open and in a double battle's target choice, no cursor pixel may cover a name, hint or PP pixel and no text may cross a box's side edges. Two rows: `MoveCursorClearsText` (single) and `MoveCursorClearsTextDouble`. |
+| [`MoveCursorClearsTextDouble.lua`](#movecursorclearstextlua) | fresh new game | Part of `MoveCursorClearsText.lua`: the double battle, every move box and the target choice for each target. |
+| [`CatchSwapPcLine.lua`](#catchswappclinelua) | fresh new game | A catch with a full party, Yes to "add it to your party?": the line for the Pokemon sent to the PC names SOMEONE'S, LANETTE'S or BILL'S PC as every other PC line does, in each region before and after its owner is known, and the box it really went to. |
 | [`HofPcMixedRegions.lua`](#hofpcmixedregionslua) | fresh new game | The Hall of Fame PC viewer at a Johto PC (the Emerald viewer's Johto branch) and the Viridian PC, paging three records inducted in Hoenn, Johto and Kanto (two, three and six members, one an Egg): member and record steps, both ends, A off the oldest and B mid-way back to the PC menu. |
 | [`PokedexEmptyListEnds.lua`](#pokedexemptylistendslua) | fresh new game | REGION DEX with nothing seen from the region's dex is an empty list: the D-pad, A, LIST TOP and LIST BOTTOM must keep the cursor on row 0; with one row both ends land on it and open it. |
 | [`DayCareMailPc.lua`](#daycaremailpclua) | fresh new game | Route 117 (and, through `DayCareMailRoute34.lua` and `DayCareMailRoute5.lua`, the other two Day Cares): a Mail holder handed over and taken back keeps its letter byte for byte. `DayCareRefusalPc.lua`: Route 117's refusals while the PC holds Pokemon, a boxed Pokemon taken through the storage picker. |
@@ -13070,3 +13074,95 @@ doubled space and no space beside a line break. `--case-name ObtainItemLinesRegi
 #1205 fixed in about 36,500 frames. **210/214** without the #1205 change: the four TM and HM
 gift lines read "Obtained the TM05!" with no move (#1205). The `textbox` lane's 176-check version
 was **169/173** on the master ROM (#1204, #1206).
+
+### `BattleHudStress.lua`
+
+Stress pass 21, lane battlehud (UI consistency). Four parts, run in order in one case.
+
+**Pop-up.** The ability pop-up prints `<nickname>` and a possessive into `gStringVar1`
+(`BattleUI_BufferBattlerTextForAbilityPopUp`, `src/bw_battle_ui.c`) while it slides in. A Weezing lead
+with Neutralizing Gas and then a Gyarados lead with Intimidate are each sent out against a wild Gyarados,
+which answers with its own Intimidate. The suite reads `gStringVar1` every frame of the send-out and
+keeps every distinct value that starts with the species name and an apostrophe, and keeps every battle
+message. Every pop-up must read `<name>'s`, the possessive the battle text uses for the same name in the
+same scene ("The wild Gyarados's Attack fell!") and the one the source game's ability lines use for every
+name ("{B_SCR_ACTIVE_NAME_WITH_PREFIX}'s {B_SCR_ACTIVE_ABILITY}"). Measured **3/4** on the frozen master
+ROM (bc5b1fc2) for this part: both Gyarados pop-ups read "Gyarados'" beside "The wild Gyarados's Attack fell!".
+
+**Levels.** The post-battle "Your team grew stronger!" box (`DrawLevelUpSummaryWindow`,
+`src/battle_main.c`) prints each start level and an arrow at x 72 and the new level at x 96. A level 30
+Gyarados knocks out a level 60 wild Snorlax with one Quick Attack (the Snorlax's HP is set to 1 before the
+first command) while a level 5 Magikarp, which already knows Tackle and Flail, gets shared Exp. With the
+box waiting for a press, the suite reads `gLevelUpStartLevels` and the right-most glyph column left of the
+new level in each row of `B_WIN_LEVEL_UP_SUMMARY`'s pixel buffer: the two arrows must end in the same
+column, as the new levels start in one. Measured **4/5** on the frozen master ROM for this part: "30"
+plus its arrow ends at x 87 and "5" plus its arrow at x 82.
+
+**Move box.** `BattleUI_DisplayNormalMoveBox` (`src/bw_battle_ui.c`) gives a move name its own row
+when the name, the hint and the PP do not fit on one. A level 50 Weezing knows Thousand Arrows,
+Revelation Dance, Burning Jealousy and Stomping Tantrum; Stomping Tantrum (10 PP) with "10/10" needs
+two rows. The Weezing uses it on a level 5 wild Skarmory, which it cannot affect, and opens FIGHT again.
+The suite reads the left 72 pixels of the bottom-right move window (name, hint and box art; the PP is
+right of x 75 since #1218) both times: they must match row for row. Measured **10/13** on the frozen
+master ROM with the other two parts: with "9/10" the box falls back to one row, so rows 4 to 21 change.
+
+**Pairs.** A double-battle pair whose player has one Pokémon never walks up (`CheckTrainer`); talking to
+it runs the pair's not-enough-Pokémon text. Route 104's Gina and Mia use `Route104_Text_GinaNotEnoughMons`,
+which opens with "GINA:" as every Gina and Mia line does in pokeemerald. The Johto pairs from pokemonHnS
+(Ann and Anne, Thom and Kae, Duff and Eda, Amy and May, Meg and Peg, Lea and Pia) reuse that label, whose
+pokemonHnS copy has no speaker. With one Weezing, the suite warps beside Ann and Anne on Route 37, Duff
+and Eda on Route 47 and Gina and Mia on Route 104, steps up, presses A and reads `gStringVar4`: the two
+Johto lines must not contain "GINA", and Gina's must still start with it. Measured **2/4** for this part on
+the frozen master ROM: both Johto pairs say "GINA: Oh? Only one POKéMON?".
+
+Setup writes the party, every region's badges and the shared Exp toggle, starts the wild battles by
+script and warps to each pair. The intro, FIGHT, the move, RUN, the battle text, the step and the talk
+are real input.
+
+### `MoveCursorClearsText.lua`
+
+Stress pass 21, lane battlehud2 (UI consistency), #1218. The BW move cursor's four corner brackets pulse
+over the selected move box, three frames of 16 (`sBWBattleUI_CursorTemplate`, `src/data/bw_battle_ui.h`).
+`BattleUI_DisplayNormalMoveBox` (`src/bw_battle_ui.c`) gives a name its own row when the name, hint and PP
+do not fit on one; the owner chose to draw two-row names, their hint and their PP 4 pixels further in, clear
+of the corners, with the cursor still pulsing on every box.
+
+Every sample is one frame. The cursor's opaque pixels come from hardware OAM (the four 16x16 entries in the
+cursor sprite's palette, found by its callback `SpriteCB_BattleUICursor`) and OBJ VRAM; each box's text
+pixels are the window buffer's differences from `sBWBattleUI_MoveBoxGraphics` (the lower boxes' art sits one
+pixel higher, as the cursor's 23-pixel row step does). A sample fails when a cursor pixel lies on a text pixel
+of any box, or a text pixel lies on or beyond the left or right frame edge of its row. Each box is sampled for
+60 frames and must show all three cursor frames. The log counts text pixels on a frame line: the lower boxes'
+second-row shadow ends on their bottom edge (16 to 21 pixels each), a separate question for the owner.
+
+`MoveCursorClearsText` (the default case): a level 50 Weezing with Thousand Arrows, Revelation Dance,
+Parabolic Charge and Stomping Tantrum, four names that take two rows with full PP and a hint, against a level
+30 wild Skarmory whose moves are set to Disable alone. Every box in turn by the D-pad; Stomping Tantrum each
+turn until Disable lands on it; Parabolic Charge set to 0 PP; every box again; A on each of those two and its
+refusal text ("There's no PP left", "is disabled!"), then the box again; the move-info view (L) open and
+closed. `MoveCursorClearsTextDouble`: Weezing and a Snorlax against a wild Lunatone and Sableye, every box,
+then the target choice for Stomping Tantrum on both foes, where each box's hint is redrawn for the target
+(box 0 and box 3 change their text pixels with the target). Measured on the base branch (`stress21/battlehud`,
+f3122d9d): **48/60** and **23/31**, 9,901 and 6,737 covered pixels, every box covered in at least one frame
+(the brackets reach x 8 to 10 on the left and 101 to 103 on the right; two-row text spanned x 8 to 103). With
+the fix: **60/60** and **31/31**, text x 12 to 99, no covered pixel in 720 and 480 frames.
+
+Setup writes the party, every region's badges, the foe's moveset and the 0 PP, and starts the wild battles by
+script. FIGHT, the D-pad, A on a move, the refusal and battle text, L, B and RUN are real input. `PW_DUMP=1`
+logs each box's buffer, art and the difference map once.
+
+### `CatchSwapPcLine.lua`
+
+A wild catch with six in the party and Yes to "Add Pidgey to your party?" (stress pass 21, lane
+battlehud2): the second Bulbasaur is picked and sent to the PC, and the battle prints "<name> was sent to
+<owner> PC. It was placed in BOX "<box>."". The owner follows the region (`GetPcCreator`): Hoenn before
+and after `FLAG_SYS_PC_LANETTE`, Kanto before and after `FLAG_GOT_SS_TICKET`, Johto before and after
+`FLAG_SYS_PC_BILL`, each played in Littleroot, Pallet or New Bark Town. The line must name SOMEONE'S,
+LANETTE'S or BILL'S PC with the period inside the quotes, word for word as the line a declined catch prints
+(`CaptureLines.lua`), and the box must be the one the Bulbasaur is in. The swap line borrowed vanilla's
+unused "someone's", "LANETTE's" and "BILL's" and put the period after the quote. Measured **25/31** on the
+branch before the fix (every line check fails), **31/31** after.
+
+Setup gives six Bulbasaur through the debug menu, warps, sets the flag, adds a Master Ball and starts the
+battle by script. The throw, the nickname prompt and naming screen, "add to party?", the party pick and
+"send to the PC?" are real input.

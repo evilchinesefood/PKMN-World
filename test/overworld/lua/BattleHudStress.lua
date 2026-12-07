@@ -1,6 +1,6 @@
 -- Names and numbers in the battle HUD, played on the real ROM (stress pass 21, lane battlehud).
 --
--- Two parts, run in order in one case (about ten seconds in all):
+-- Three parts, run in order in one case (about fifteen seconds in all):
 --   1. Pop-up        The ability pop-up's possessive against the battle text around it. A Weezing
 --                    lead with Neutralizing Gas, then a Gyarados lead with Intimidate, each sent out
 --                    against a wild Gyarados (Intimidate). Every pop-up must read "<name>'s", the
@@ -11,6 +11,10 @@
 --                    digit and one of two. A level 30 Gyarados knocks out a wild Snorlax with Quick
 --                    Attack while a level 5 Magikarp gets shared Exp. The arrows between the start
 --                    level and the new level must stand in one column, as the new levels do.
+--   3. Move box      A move box keeps its layout as its PP runs down. A Weezing knows Stomping
+--                    Tantrum (10 PP), whose name and "10/10" need the box's two-row layout, and
+--                    uses it on a wild Skarmory it cannot affect. With "9/10" the name, hint and
+--                    the left of the box must be drawn exactly as they were with "10/10".
 --
 -- Setup writes the party, the badges, the shared Exp toggle and starts the wild battle by script;
 -- The levels part also sets the wild Snorlax's HP to 1 before the first command, so the knock-out
@@ -22,13 +26,19 @@ local S = require("symbols")
 local F = require("lib").new(S, os.getenv("PW_CASE_NAME") or "BattleHudStress")
 local BP = S.BattlePokemon
 
-local SPECIES = { WEEZING = 110, GYARADOS = 130, MAGIKARP = 129, SNORLAX = 143 }
+local SPECIES = { WEEZING = 110, GYARADOS = 130, MAGIKARP = 129, SNORLAX = 143, SKARMORY = 227 }
 -- Splash, Growl, Tail Whip, Leer: nothing that ends a battle.
 local HARMLESS = { 150, 45, 39, 43 }
 -- Quick Attack first, so the level 30 Gyarados always moves before the level 60 Snorlax.
 local GYARADOS_MOVES = { 98, 45, 39, 43 }
 -- Magikarp learns only Tackle and Flail by level; knowing both means no move prompt on the way up.
 local MAGIKARP_MOVES = { 150, 33, 175, 340 }
+-- Thousand Arrows, Revelation Dance, Burning Jealousy, Stomping Tantrum: four of the widest names.
+local LONG_MOVES = { 614, 649, 735, 661 }
+local B_WIN_MOVE_NAME_1 = 3 -- include/constants/battle.h; slot 4 (bottom right) is window 6
+-- src/bw_battle_ui.c BattleUI_DisplayNormalMoveBox: PP is right-aligned to x 104, so "10/10" starts
+-- no further left than x 79 and everything left of x 72 is name, hint and box art.
+local MOVE_BOX_LEFT_WIDTH = 72
 local FLAG_QOL_SHARED_EXP = 0x21
 local B_WIN_LEVEL_UP_SUMMARY = 26
 -- src/battle_main.c: rows 13 pixels apart, start level and arrow at x 72, new level at x 96.
@@ -234,6 +244,78 @@ local function partLevels()
     string.format("Gyarados row ends at x=%s, Magikarp row at x=%s", tostring(edges[1]), tostring(edges[2])))
 end
 
+
+-- Every pixel of the left of move box `slot` (0-3): the name, the hint and the box art, but not the
+-- PP, which is right-aligned from x 79 at "10/10".
+local function moveBoxLeft(slot)
+  local window = S.gWindows + (B_WIN_MOVE_NAME_1 + slot) * S.Window.stride
+  local tiles = F.r32(window + S.Window.tileData)
+  local width = F.r8(window + S.Window.width)
+  local height = F.r8(window + S.Window.height)
+  local rows = {}
+  for y = 0, height * 8 - 1 do
+    local row = {}
+    for tx = 0, MOVE_BOX_LEFT_WIDTH // 8 - 1 do
+      row[#row + 1] = string.format("%08x", F.r32(tiles + ((y // 8) * width + tx) * 32 + (y % 8) * 4))
+    end
+    rows[#rows + 1] = table.concat(row)
+  end
+  return rows
+end
+local function diffRows(a, b)
+  local out = {}
+  for y = 1, math.max(#a, #b) do if a[y] ~= b[y] then out[#out + 1] = tostring(y - 1) end end
+  return out
+end
+
+local function partMoveBox()
+  createMon(SPECIES.WEEZING, 50, 0, LONG_MOVES)
+  F.check("move box party built", F.r8(S.gPartiesCount) == 1, "count=" .. F.r8(S.gPartiesCount))
+  local tag = "movebox"
+  startWild(SPECIES.SKARMORY, 5)
+  local menus, used, started = {}, false, false
+  for i = 1, 6000 do
+    if F.reportCrash(tag) then break end
+    if inBattle() then started = true end
+    if started and F.ow() and not inBattle() then break end
+    local t = battleText()
+    if inBattle() and t:find("encountered") then
+      if i % 30 == 0 then F.press("A", 2) else F.idle(1) end
+    elseif inBattle() and actionReady() and not fading() and #menus < 2 then
+      local b = actionReady()
+      F.press("Up", 2); F.idle(8); F.press("Left", 2); F.idle(8)
+      F.press("A", 2) -- FIGHT
+      for _ = 1, 200 do if controller(b) == (S.HandleInputChooseMove & ~1) then break end F.idle(1) end
+      F.idle(20)
+      menus[#menus + 1] = { pp = F.r8(S.gBattleMons + BP.pp + 3), left = moveBoxLeft(3) }
+      F.shot(tag .. "_menu_" .. #menus)
+      if #menus == 1 then
+        F.press("Right", 2); F.idle(8); F.press("Down", 2); F.idle(10)
+        F.press("A", 2); F.idle(30) -- Stomping Tantrum
+        used = true
+      else
+        F.press("B", 2); F.idle(20)
+      end
+    elseif inBattle() and actionReady() and not fading() then
+      F.press("Down", 2); F.idle(8); F.press("Right", 2); F.idle(8); F.press("A", 2); F.idle(30) -- RUN
+    elseif inBattle() and i % 30 == 0 then
+      F.press("B", 2)
+    else
+      F.idle(1)
+    end
+  end
+  for _ = 1, 600 do if F.ow() and not fading() and not inBattle() then break end F.idle(1) end
+
+  F.check("the move menu opened before and after the move", #menus == 2 and used, "menus=" .. #menus)
+  local before, after = menus[1] or {}, menus[2] or {}
+  F.L(string.format("  Stomping Tantrum PP %s then %s", tostring(before.pp), tostring(after.pp)))
+  F.check("Stomping Tantrum went from 10 PP to 9", before.pp == 10 and after.pp == 9,
+    tostring(before.pp) .. " then " .. tostring(after.pp))
+  local changed = (before.left and after.left) and diffRows(before.left, after.left) or { "unread" }
+  F.check("the box's name, hint and art stay as they were at 10/10", #changed == 0,
+    "rows that changed: " .. (#changed == 0 and "none" or table.concat(changed, ",")))
+end
+
 F.run(function()
   if not F.boot(100) then F.check("boot", false); F.finish(); return end
   setInstantText()
@@ -245,5 +327,7 @@ F.run(function()
   partPopup()
   clearParty()
   partLevels()
+  clearParty()
+  partMoveBox()
   F.finish()
 end)

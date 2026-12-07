@@ -330,6 +330,7 @@ is clean; keep it that way.
 | [`FollowerChoiceTentPick.lua`](#followerchoicetentpicklua) | fresh new game | A Pokemon chosen with Follow and left out of the Verdanturf pick or the Slateport rentals walks again after the tent (REST and Continue mid-challenge, then the prize, a save and Continue), and walks into the Hoenn Safari Zone. |
 | [`FollowerChoiceTentLobby.lua`](#followerchoicetentlobbylua) | fresh new game | In each Battle Tent lobby a shown follower is a Pokemon of the party on every frame from the save prompt to the door, and the chosen follower walks again after B at the challenge menu, B out of the pick, NO at the save, a soft reset in battle, a REST carried to the prize and a loss. Three rows, one per tent. |
 | [`FollowerChoiceFrontierLobby.lua`](#followerchoicefrontierlobbylua) | fresh new game | In all seven Battle Frontier lobbies a chosen follower left out of the pick is not shown on the walk to the door, and walks again when the pick is cancelled back to the field and after a soft reset cuts the challenge short. |
+| [`BagPanelReviveIcon.lua`](#bagpanelreviveiconlua) | fresh new game | The SwSh Bag's party column takes a fainted Pokemon's FNT icon down as soon as a Revive, Max Revive, Revival Herb or Sacred Ash brings it round, as the classic party menu does, with an Antidote as the status control. |
 | [`FollowerChoiceOddMovement.lua`](#followerchoiceoddmovementlua) | fresh new game | A Pokemon chosen with Follow goes into its ball and comes back out beside the player, on a walkable tile, through the Mach Bike, a ledge, the Celadon elevator, the Route 16 Cycling Road gate and road, Surf, Dive, a Sky Charm flight and the Hub Pass, and is the Surf and flight mount. |
 | [`BugContestGateHeldFollower.lua`](#bugcontestgateheldfollowerlua) | fresh new game | A Pokemon chosen with Follow that the National Park gate attendant keeps for the Bug-Catching Contest does not walk on behind the player in the gate (sampled every frame to the park door, both attendants, both facings); the lead, when it is the follower, keeps walking; the choice comes back after the contest. |
 | [`HofPcMixedRegions.lua`](#hofpcmixedregionslua) | fresh new game | The Hall of Fame PC viewer at a Johto PC (the Emerald viewer's Johto branch) and the Viridian PC, paging three records inducted in Hoenn, Johto and Kanto (two, three and six members, one an Egg): member and record steps, both ends, A off the oldest and B mid-way back to the PC menu. |
@@ -12206,6 +12207,17 @@ runs one lobby. Passes **108/108** at the follower2 base and with the fix (about
 removes the follower before its pick, and the party menu hands it back hidden for the walk. Mutation:
 the fix reverted and the Arena lobby's `callnative RemoveFollowingPokemon` dropped scores **107/108**
 (Pikachu walks to the Arena door).
+
+### `BagPanelReviveIcon.lua`
+
+Stress pass 20, lane `tentfollower` (a loose end from `follower2`). Party Pikachu and Spearow at level 20.
+A Revive, a Max Revive, a Revival Herb and a Sacred Ash are each used from the Start menu's Bag on a
+fainted Spearow, and an Antidote on a poisoned one. For 400 frames after the A press (the HP message
+waits for input), Spearow's party-column icon (`sStatusIconSpriteIds`, added to `GenLuaSymbols.py`)
+must be hidden once its HP is above 0 and it has no status. pokeemerald's party menu redraws the ailment
+before the HP message (`SetPartyMonAilmentGfx` in `ItemUseCB_Medicine` and `UseSacredAsh`). The faint,
+the poison and the bag contents are setup; the menus and the target are real input. Before the fix the
+four revive cases fail (FNT stays up for all 400 frames): **23/27**.
 
 ### `FollowerChoiceOddMovement.lua`
 

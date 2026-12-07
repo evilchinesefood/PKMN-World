@@ -449,7 +449,7 @@ is clean; keep it that way.
 | [`LinkDesksSealed.lua`](#linkdesksnopartnerlua) | fresh new game | The sealed link desks of `LinkDesksNoPartner.lua`, as its own row. |
 | [`LinkDesksMainMenu.lua`](#linkdesksnopartnerlua) | fresh new game | The main menu with the Mystery Gift and Mystery Event unlocks, as its own row. |
 | [`LinkDesksCenterExit.lua`](#linkdesksnopartnerlua) | fresh new game | Leaving a Hoenn, a Kanto and a Johto Pokemon Center after a cancelled terminal visit, as its own row. |
-| [`WideMapPast127.lua`](#widemappast127lua) | fresh new game | Cells past 127 on the maps wider or taller than 127: Dig, the Escape Rope and Teleport in and around them, the Route 22 north gate entered from Route 23 at y 153 with the Town Map, save and Continue on eight wide maps, and the gate's door back out to (8,153). |
+| [`WideMapPast127.lua`](#widemappast127lua) | fresh new game | Cells past 127 on the maps wider or taller than 127: the `warp` script command lands on each, the Route 22 north gate entered from Route 23 stores the escape warp (8,153), Dig, the Escape Rope, Teleport and a whiteout in and around the gate and the wide maps, save and Continue on eight wide maps, and the gate's door back out to (8,153). |
 | [`KurtCraftConserves.lua`](#kurtcraftconserveslua) | fresh new game | Kurt's BALL making from berries: a picked tree, bulk, a near-full stack, mashes, soft resets mid-craft and the GS Ball hand-off; berries spent always equal BALLS gained, in fives. |
 | [`VendingMachineEdges.lua`](#vendingmachineedgeslua) | fresh new game | Every vending machine (Goldenrod 2F/4F/6F/7F, Lilycove, Celadon) at 0, one short, exact and 999,999, with a full pocket, the bonus can with a full pocket, and mashes. |
 | [`SaffronTeaGates.lua`](#saffronteagateslua) | fresh new game | The four Saffron gate guards on foot: all twelve trigger tiles refuse without TEA, take it once with TEA, open every gate, and the Tea woman's hand-out including a stranded champion save. |
@@ -12241,23 +12241,28 @@ Coverage, no defect found: **74/74** (about 10,400 frames); a scratch build whos
 Mach Bike failed 34/74.
 ### `WideMapPast127.lua`
 
-Stress pass 20, lane `warpcoords`. Eleven maps are wider or taller than 127 cells, and the warp
-setters in `src/overworld.c` take s8 cells (`SetWarpDestination`, `SetEscapeWarp`,
-`SetDynamicWarpWithCoords`, `SetFixedDiveWarp`, `SetFixedHoleWarp`, `SetContinueGameWarp`). The suite
-plays every path that stands or arrives past cell 127. The only s8 write past 127 a player reaches is
-the escape warp recorded on walking from Route 23 (8,152) into the Route 22 north gate: y 153 is stored
-as -103, as in pokefirered. Nothing reads it visibly: the Escape Rope, Teleport and Dig refuse in the
-gate, the Town Map cursor there is the same as with y 153 written in (a control), and the next door
-entered from outdoors replaces it. Also: an Escape Rope and Dig from (130,10) and (131,9) in the Desert
-Underpass land on Route 114 (29,6); the rope and Teleport refuse at (150,10) in Olivine Lighthouse;
-the rope and Dig refuse and Teleport lands in Goldenrod from Route 27 (131,10); a Start-menu save,
-soft reset and Continue on ground past 127 on Route 27, the lighthouse, Routes 23, 17, 111 and 119,
-Kindle Road and the Desert Underpass come back on the same cell with the same escape warp, heal point,
-party and money; a save and Continue in the gate, then its north door puts the player on Route 23 at
-(8,153) and a step north works. Tanoby Ruins past 127 is open sea and Goldenrod Train Station past 127
-is walled-off scenery, so neither has a cell to stand on. `PW_CASE=<name>` runs one case. Coverage,
-no defect found: **107/107**; a scratch build that skips `UpdateEscapeWarp` failed 104/107 and one that
-reads warp cells as s8 in `SetPlayerCoordsFromWarp` failed 105/107.
+Stress pass 20, lane `warpcoords`; issue #1178. Eleven maps are wider or taller than 127 cells. The
+warp setters in `src/overworld.c` (`SetWarpData`, `SetWarpDestination`, `SetEscapeWarp`,
+`SetDynamicWarpWithCoords`, `SetFixedDiveWarp`, `SetFixedHoleWarp`, `SetContinueGameWarp`) took s8
+cells until #1178 widened them to s16, the type `struct WarpData` already stores. Every spot is
+reached by the game's own `warp` script command, and each landing is checked: on Route 27, Olivine
+Lighthouse, Routes 23, 17, 111 and 119, Kindle Road and the Desert Underpass. **route23_gate:** out of
+the Route 22 north gate's north door onto Route 23 (8,153), a step north and back in; the escape warp
+stored on the way in must be Route 23 (8,153) (s8 stored y 153 as -103, as pokefirered does). The Town
+Map opens there, and the Escape Rope, Teleport and Dig refuse in the gate. **gate_onward:** on through
+the gate to Route 22 the escape warp is unchanged, the rope and Dig refuse and Teleport lands at
+Viridian City (26,27); back in the gate from Route 23, a lost wild battle (outcome written) wakes the
+player in Viridian's Pokemon Center. **underpass:** an Escape Rope and Dig from (130,10) and (131,9) in
+the Desert Underpass land on Route 114 (29,6). **lighthouse:** the rope and Teleport refuse at
+(150,10). **route27:** the rope and Dig refuse and Teleport lands in Goldenrod from (131,10).
+**savecontinue:** a Start-menu save, soft reset and Continue on ground past 127 on the eight maps
+above come back on the same cell with the same escape warp, heal point, party and money.
+**gate_exit:** a save and Continue in the gate, then its north door puts the player on Route 23 at
+(8,153), a step north works, the rope and Dig refuse there and Teleport lands at Viridian. Tanoby
+Ruins past 127 is open sea and Goldenrod Train Station past 127 is walled-off scenery, so neither has
+a cell to stand on. `PW_CASE=<name>` runs one case. Coverage: **151/151** (under 60,000 frames).
+On the master ROM before #1178 it fails 16 of 51: the gate's escape warp reads (8,-103) and every
+`warp` to a cell past 127 lands mid-map (Route 27 (131,10) lands on (80,20)).
 ### `KurtCraftConserves.lua`
 
 Stress pass 20, lane `kurtvend`. There are no Apricorn trees here (`APRICORN_TREE_COUNT` is 0): Kurt

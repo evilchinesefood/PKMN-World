@@ -431,6 +431,10 @@ is clean; keep it that way.
 | [`LinkDesksMainMenu.lua`](#linkdesksnopartnerlua) | fresh new game | The main menu with the Mystery Gift and Mystery Event unlocks, as its own row. |
 | [`LinkDesksCenterExit.lua`](#linkdesksnopartnerlua) | fresh new game | Leaving a Hoenn, a Kanto and a Johto Pokemon Center after a cancelled terminal visit, as its own row. |
 | [`WideMapPast127.lua`](#widemappast127lua) | fresh new game | Cells past 127 on the maps wider or taller than 127: Dig, the Escape Rope and Teleport in and around them, the Route 22 north gate entered from Route 23 at y 153 with the Town Map, save and Continue on eight wide maps, and the gate's door back out to (8,153). |
+| [`KurtCraftConserves.lua`](#kurtcraftconserveslua) | fresh new game | Kurt's BALL making from berries: a picked tree, bulk, a near-full stack, mashes, soft resets mid-craft and the GS Ball hand-off; berries spent always equal BALLS gained, in fives. |
+| [`VendingMachineEdges.lua`](#vendingmachineedgeslua) | fresh new game | Every vending machine (Goldenrod 2F/4F/6F/7F, Lilycove, Celadon) at 0, one short, exact and 999,999, with a full pocket, the bonus can with a full pocket, and mashes. |
+| [`SaffronTeaGates.lua`](#saffronteagateslua) | fresh new game | The four Saffron gate guards on foot: all twelve trigger tiles refuse without TEA, take it once with TEA, open every gate, and the Tea woman's hand-out including a stranded champion save. |
+| [`LilycoveClearOutSale.lua`](#lilycoveclearoutsalelua) | fresh new game | Lilycove's rooftop clear-out sale from the TV countdown to the till: the woman appears only on the aired sale day, the man's two lines, exact-price buys and mashes in her shop. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -12106,3 +12110,71 @@ party and money; a save and Continue in the gate, then its north door puts the p
 is walled-off scenery, so neither has a cell to stand on. `PW_CASE=<name>` runs one case. Coverage,
 no defect found: **107/107**; a scratch build that skips `UpdateEscapeWarp` failed 104/107 and one that
 reads warp cells as s8 in `SetPlayerCoordsFromWarp` failed 105/107.
+### `KurtCraftConserves.lua`
+
+Stress pass 20, lane `kurtvend`. There are no Apricorn trees here (`APRICORN_TREE_COUNT` is 0): Kurt
+takes five berries of a recipe and makes five BALLS on the spot, after checking the BALLS pocket has
+room (data/maps/AzaleaTown_KurtsHouse/scripts.inc). Setup puts Azalea past the Slowpoke Well by
+script and warps beside each scene; every talk, menu row and answer is real input. **tree:** Route
+29's Cheri tree picked by talking to it, then FRIEND BALLS: every berry the tree gave arrives, Kurt
+takes exactly five. **bulk:** twelve Rawst Berries leave seven and five LURE BALLS. **stack:** a full
+POKé BALLS pocket whose FRIEND BALL stack is 997 is refused before he starts, berries kept; at 994 he
+fills it to 999. **mash:** seeded mashes of every button while his script runs, ten of each berry:
+berries spent equal BALLS gained, in fives, and nothing else changes. **reset:** soft resets while he
+hammers and at the "obtained" box Continue to the saved bag; a save after the craft keeps it.
+**gsball:** the GS Ball given, a reset after he takes it returns it (state 4); his check and the
+Azalea scene mashed through return it once (state 9), and his menu opens after "check ILEX FOREST".
+`AzaleaGsBallExit.lua` covers the exit scene itself; `KurtBallThrows.lua` the BALLS in battle.
+Coverage, no defect found: **64/64** (24,562 frames); a scratch build whose Kurt took four
+berries for five BALLS failed 55/64.
+
+### `VendingMachineEdges.lua`
+
+Stress pass 20, lane `kurtvend`. Goldenrod's department store has machines on 2F, 4F, 6F and 7F that
+run Lilycove's script (data/maps/LilycoveCity_DepartmentStoreRooftop/scripts.inc); Celadon's roof has
+its own. `MoneySinkEdges.lua` drives Lilycove's machine with a comfortable wallet only. Setup warps
+below a machine and writes the wallet and the Items pocket; every talk, row and answer is real input.
+**look:** every Goldenrod machine cell opens the vending menu. **edges:** at Goldenrod 6F, Lilycove
+and Celadon, each drink at 0, one short and exact; 999,999 buys one of each for exactly 850.
+**full:** a full Items pocket, and one whose FRESH WATER stack is 999: refused, wallet untouched.
+**bonus:** Lilycove's 1-in-64 extra can rolled for real until it lands; with the pocket full after the
+paid can, one price is charged, the stack ends at 999 and control returns. That roll prints only
+"The BAG is full" with no extra-can line, as pokeemerald's script does (it checks room before the
+extra can's message). **mash:** seeded mashes in a machine's menu at 999,999: some split of paid and
+free cans accounts for the money exactly. Coverage, no defect found: **132/132** (27,327 frames);
+a scratch build without the script's room check before the paid can failed 73/79 (the bonus phase
+stops at its first failure).
+
+### `SaffronTeaGates.lua`
+
+Stress pass 20, lane `kurtvend`. FireRed's design: the guards in the Route 5, 6, 7 and 8 gates turn
+the player back until they carry the TEA from Celadon's Condominiums; the first guard who sees it
+takes it and all four gates open (`VAR_MAP_SCENE_ROUTE5_ROUTE6_ROUTE7_ROUTE8_GATES` = 1). No suite
+walked into them. **blocked:** without TEA, each gate's three trigger tiles give the closed-road line
+and put the player back one tile, twice. **tea:** the Tea woman gives one TEA; asked again, none.
+**give:** her TEA taken at Route 7's bottom tile, then with a TEA put back and the gates shut again,
+every other gate and tile: TEA taken once, the player beside the guard, every gate open, and the walk
+on into Saffron City. **open:** with the gates open every trigger tile is crossed both ways with no
+scene, and each gate walks through into Saffron. Only (4,1) and (4,9) of a north/south gate are
+doorways or arrow warps (FireRed's metatiles); its second warp event sits on a wall or plain floor.
+**champion:** a save stranded by the old order (after-HOF latch and Hall of Fame set, no TEA) still
+gets the TEA; a champion's second talk takes the Daisy line once. **mash:** seeded mashes during each
+guard's scene, with and without TEA: the clean outcome. Coverage, no defect found: **128/128** (22,328
+frames); a scratch build whose Route 7 guard kept the TEA and whose Tea woman read the after-HOF latch
+above `FLAG_GOT_TEA` failed 120/128.
+
+### `LilycoveClearOutSale.lua`
+
+Stress pass 20, lane `kurtvend`. POKéMON NEWS kind `POKENEWS_LILYCOVE` drives the rooftop sale: a TV
+airs the countdown, airing it on the day turns the sale on (`DoPokeNews` sets the slot ACTIVE), and
+only then does the sale woman appear and the man beside her change his line. As in pokeemerald, a
+sale day whose news is never watched never starts. No suite saw the sale. Setup writes news slot 0
+(`SaveBlock1.pokeNews` at 0x2F50, from an offsetof probe) and the wallet; every TV, talk, list row and
+answer is real input, the TV being the one in Lilycove's Move Deleter's house. **quiet:** no news:
+nothing about a sale on TV, no woman, the man asks about sale dates. **upcoming:** two days out: the
+countdown with its number, the roof unchanged. **day:** countdown 0: "has finally arrived", the
+woman at her post, the man glad; one short of the MUD BALL is refused, the exact price buys it and
+the last row's RHYDON DOLL into the PC. **mash:** seeded mashes in her shop at 999,999: money spent
+equals the price of what reached the PC. **gone:** the news cleared, she is gone again.
+`DecorShopStress.lua` covers the decoration shop code's full-space refusal. Coverage, no defect
+found: **30/30** (10,243 frames); a scratch build whose roof hid her on the sale day failed 26/30.

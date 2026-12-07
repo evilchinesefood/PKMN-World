@@ -344,6 +344,7 @@ is clean; keep it that way.
 | [`BugContestGateHeldFollower.lua`](#bugcontestgateheldfollowerlua) | fresh new game | A Pokemon chosen with Follow that the National Park gate attendant keeps for the Bug-Catching Contest does not walk on behind the player in the gate (sampled every frame to the park door, both attendants, both facings); the lead, when it is the follower, keeps walking; the choice comes back after the contest. |
 | [`BugContestStartMenuRetire.lua`](#bugconteststartmenuretirelua) | fresh new game | The Start menu's Retire in the Bug-Catching Contest: last on the graphical menu and before Exit on the classic one, it asks "Would you like to end the contest?"; YES ends the contest as the attendant's YES does (same lines, prize, team and follower, never "Time's up!", even on the last second), NO leaves the clock running. |
 | [`SaveCardLabelCase.lua`](#savecardlabelcaselua) | fresh new game | The save window (from the graphical and the classic Start menu) and the Trainer Card front label their rows "Player", "Badges", "Pokédex", "Time" and "Name:", "Money", "Pokédex", "Time", as the Continue panel does: each label string, drawn in mixed case, and every value in its column with a seven-W name, 999:59, eight badges, the largest money and the full Pokedex. |
+| [`OptionsNicknamesOffOn.lua`](#optionsnicknamesoffonlua) | fresh new game | Options' Nicknames row reads Off | On like Auto Run, with the stored value (0 = On) lit; real Left/Right toggles and B stores it, a catch asks for a nickname only with On, and two saves made on the frozen master ROM (On and Off) continue with their setting, its word lit on its new side, and the same catch behaviour. |
 | [`HofPcMixedRegions.lua`](#hofpcmixedregionslua) | fresh new game | The Hall of Fame PC viewer at a Johto PC (the Emerald viewer's Johto branch) and the Viridian PC, paging three records inducted in Hoenn, Johto and Kanto (two, three and six members, one an Egg): member and record steps, both ends, A off the oldest and B mid-way back to the PC menu. |
 | [`PokedexEmptyListEnds.lua`](#pokedexemptylistendslua) | fresh new game | REGION DEX with nothing seen from the region's dex is an empty list: the D-pad, A, LIST TOP and LIST BOTTOM must keep the cursor on row 0; with one row both ends land on it and open it. |
 | [`DayCareMailPc.lua`](#daycaremailpclua) | fresh new game | Route 117 (and, through `DayCareMailRoute34.lua` and `DayCareMailRoute5.lua`, the other two Day Cares): a Mail holder handed over and taken back keeps its letter byte for byte. `DayCareRefusalPc.lua`: Route 117's refusals while the PC holds Pokemon, a boxed Pokemon taken through the storage picker. |
@@ -12835,3 +12836,20 @@ text-coloured columns that reach its top two text-coloured rows must be at most 
 0.76 to 1.00, the mixed-case labels 0.14 to 0.38). About 8,200 frames. Measured on the frozen master ROM:
 33/48, failing the six capitals strings and the nine capitals labels on the three screens; the value
 columns were the same as with the fix.
+
+### `OptionsNicknamesOffOn.lua`
+
+Stress pass 21, lane `menus2`, the owner's decision on #1193: Off | On on every On/Off row of Options, with the
+saved settings untouched. Nicknames drew On | Off because each row draws its stored 0 on the left and
+`optionsNicknames` stores 0 for On; it now draws Off | On and lights On for 0. The Options window's pixel buffer
+(`gWindows[].tileData`) is read with the Auto Run row on the same page as the reference: Nicknames' left word must
+have the exact ink of Auto Run's Off and its right word that of Auto Run's On, and exactly one word may be red
+(the highlight) with the other green, the red one being the stored value. `fresh`: a new game stores On; Right,
+Left and Right with real input toggle the task's value and the highlight each time; B stores Off; a Master Ball
+catch (a script starts the wild battle, real input does the rest) asks no nickname; saved through the Start menu,
+reset and continued, it still stores Off with Off lit. `nicknames_on_master` and `nicknames_off_master`: the
+fixtures `fixtures/nicknames_on_master.srm` and `fixtures/nicknames_off_master.srm`, new games on the frozen master
+ROM (md5 `bc5b1fc29162be16972790d259f6c81f`) with Nicknames set in Options by real input and saved through the
+Start menu, are continued: each still stores its value, Options opens on it with its word lit, closing keeps it,
+and a catch asks for a nickname only with On. About 16,200 frames. Measured on the frozen master ROM: 44/51,
+failing only the seven Off | On reads.

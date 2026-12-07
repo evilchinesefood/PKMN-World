@@ -461,6 +461,7 @@ is clean; keep it that way.
 | [`AlphChamberWallsRewardRooms.lua`](#alphchamberwallsrewardroomslua) | fresh new game | The Ho-Oh, Omanyte and Aerodactyl chamber sensors with the wrong and the right lead, their item rooms with a full Items pocket, the Words room and its hole, and the open door after Continue. |
 | [`AlphChamberExits.lua`](#alphchamberexitslua) | fresh new game | Leaving the Ruins of Alph chambers and B1F by Escape Rope and Dig, the Sky Charm refused indoors, and the HUB PASS from a chamber. |
 | [`EscapeWarpAcrossRegions.lua`](#escapewarpacrossregionslua) | fresh new game | An escape warp left in Kanto by a World Transit crossing: Marine Cave reached by Dive after resuming Hoenn at a Center, then the Escape Rope, Dig, a save and Continue, and the weather running out in the cave; and in Johto, Teleport, a whiteout and the Hall of Fame before the first cave door replaces the warp. |
+| [`SummaryTitleLongNickname.lua`](#summarytitlelongnicknamelua) | fresh new game | The summary title bar with twelve-letter nicknames of the widest letters, at level 5 and 100 and under a status badge: the name stays clear of "Lv." and the badge, is drawn in full, and a short name keeps the summary's font. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -12747,3 +12748,17 @@ was the shown follower for all 2198 (south) or 2246 (east) frames from the team 
 and **38/46** on the frozen master ROM (the same four, plus the choice lost after the contest, #1166).
 Passes **46/46** with the fix (about 38,500 frames), where the gate removes a follower that is no party
 Pokemon right after `remove5mons`.
+### `SummaryTitleLongNickname.lua`
+
+The summary's title bar prints the nickname at x=6 and then "Lv." at x=74, or leaves room for the status
+badge sprite whose left edge is at x=69 of that window. A nickname is twelve letters, and twelve of the
+widest letters the naming screen offers ("m", "w") are 72 pixels in `FONT_SHORT_NARROW`, so the name ran
+under "Lv." and under the badge (#1181). The PC panel and the party menu already narrow a long name with
+`GetFontIdToFit`. Setup builds six Kangaskhan with `createmon` and writes each nickname (ten letters in the
+box header, the 11th and 12th in substruct 0) and status; the summary is opened from the Start menu's party
+and scrolled with Down by real input. For each the suite reads the title window's pixel buffer: with the
+level shown, no ink in columns 69 to 73 and "Lv." still drawn; with a status, no ink at or past column 69;
+an 11- or 12-letter name's ink still reaches column 40; and "Kanga" ends at column 30, the summary's own
+font. `FONT_SHORT_NARROWER` narrows letters only, so a name of twelve symbols ("?", "…") stays as wide
+as it is on the PC panel, which uses the same fit; that residual is not asserted. Measured **15/20** on
+master (`9341f10df6`, every long name overlaps) and **20/20** with the fix.

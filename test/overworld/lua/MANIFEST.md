@@ -344,6 +344,7 @@ is clean; keep it that way.
 | [`BugContestGateHeldFollower.lua`](#bugcontestgateheldfollowerlua) | fresh new game | A Pokemon chosen with Follow that the National Park gate attendant keeps for the Bug-Catching Contest does not walk on behind the player in the gate (sampled every frame to the park door, both attendants, both facings); the lead, when it is the follower, keeps walking; the choice comes back after the contest. |
 | [`BattleBagMedicineTargets.lua`](#battlebagmedicinetargetslua) | fresh new game | Full Restore, Revive and Ether used from the battle Bag land on the Pokemon and the move picked in the Bag's party column: a wild single (lead, fainted bench member, second move, plus an Ether refused on a full move) and a wild double where the right-hand battler and a bench Pokemon are not in party order. |
 | [`BagSortMenuPlacement.lua`](#bagsortmenuplacementlua) | fresh new game | The Bag's sort menu (Start) in every pocket on the first row, mid-scroll and the last item: the menu opens above the description box, the prompt "Sort items how?" shows whole in the box, the selected row is never covered, and B, Cancel and a real sort by name each come back to the list with the description; one item is "nothing to sort". |
+| [`BagBerryViewMenuTiles.lua`](#bagberryviewmenutileslua) | fresh new game | In the Berries pocket's flavor view, the sort menu (Start) and the item menu (A) leave the berry's size and firmness line alone: the berry info window's tiles in VRAM match its own pixel buffer while each menu is open. |
 | [`HofPcMixedRegions.lua`](#hofpcmixedregionslua) | fresh new game | The Hall of Fame PC viewer at a Johto PC (the Emerald viewer's Johto branch) and the Viridian PC, paging three records inducted in Hoenn, Johto and Kanto (two, three and six members, one an Egg): member and record steps, both ends, A off the oldest and B mid-way back to the PC menu. |
 | [`PokedexEmptyListEnds.lua`](#pokedexemptylistendslua) | fresh new game | REGION DEX with nothing seen from the region's dex is an empty list: the D-pad, A, LIST TOP and LIST BOTTOM must keep the cursor on row 0; with one row both ends land on it and open it. |
 | [`DayCareMailPc.lua`](#daycaremailpclua) | fresh new game | Route 117 (and, through `DayCareMailRoute34.lua` and `DayCareMailRoute5.lua`, the other two Day Cares): a Mail holder handed over and taken back keeps its letter byte for byte. `DayCareRefusalPc.lua`: Route 117's refusals while the PC holds Pokemon, a boxed Pokemon taken through the storage picker. |
@@ -12779,3 +12780,13 @@ the item description byte for byte; a real sort by name in Key Items (last item)
 list with BG0 blank. A pocket of one item answers "There's nothing to sort!" without a menu, and a pocket
 of two opens the menu on both rows. Fails **181/225** on the frozen master ROM (the menu at rows 15 to 18
 covers the prompt in every pocket and the selected last row), the 44 failures all placement checks.
+
+### `BagBerryViewMenuTiles.lua`
+
+Stress pass 21, lane `bagmart2`, issue #1211. The Berries pocket is filled by the game's own debug fill;
+the Bag, the pocket, Select (the flavor view) and both menus are real input. In the flavor view the box
+shows the flavor names and, under them, the berry info window (BG1, 13,18, 11x2: size and firmness). With
+the sort menu (Start) open, and again with the item menu (A) open, the suite checks that BG1 shows the
+berry info window, that the window's buffer holds ink, and that its 22 tiles in VRAM equal its own pixel
+buffer. Fails **24/26** on the frozen master ROM: the window and the context menus both start at tile 475
+on the shared character base, so every one of its tiles holds the menu's tiles under both menus.

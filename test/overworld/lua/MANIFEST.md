@@ -431,6 +431,7 @@ is clean; keep it that way.
 | [`LinkDesksMainMenu.lua`](#linkdesksnopartnerlua) | fresh new game | The main menu with the Mystery Gift and Mystery Event unlocks, as its own row. |
 | [`LinkDesksCenterExit.lua`](#linkdesksnopartnerlua) | fresh new game | Leaving a Hoenn, a Kanto and a Johto Pokemon Center after a cancelled terminal visit, as its own row. |
 | [`AlphPuzzleResetContinue.lua`](#alphpuzzleresetcontinuelua) | fresh new game | Ruins of Alph puzzles left half done, soft reset with a tile in hand, reset during the floor drop, mashed through the drop, and saved and continued before the puzzle, on B1F after the drop and below the opened hole. |
+| [`AlphOverworldUnownLetter.lua`](#alphoverworldunownletterlua) | fresh new game | A wandering Unown on Ruins of Alph B1F keeps its letter in battle and in the Pokedex. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -12104,3 +12105,18 @@ wandering Unown) and saves in the chamber one tile below the hole: after Continu
 drawn and stepping into it must drop the player to B1F. Measured **51/51**; no defect found. With
 the Aerodactyl hole call removed from the chamber's `ON_LOAD` it scores **48/51** (the hole on entry,
 after Continue and the fall). `PW_SEED=<n>` reseeds the drop mash.
+
+### `AlphOverworldUnownLetter.lua`
+
+An overworld wild Pokemon carries its species in its graphics id, and an Unown's letter is its
+species. `StartWildBattleWithOWE` built the battle Unown with a fresh random personality, while the
+Pokedex keeps the first Unown's personality as its picture and draws an A (`SPECIES_UNOWN`) battler
+from it: the Pokedex showed a letter the player never met and an overworld A changed letter in
+battle (#1167). The battle now asks `GetMonPersonality` for the overworld letter. The suite gives a
+Lapras and the Pokedex, then stands still on B1F's south room so no step can start a cave
+encounter; each battle is started by a wandering Unown walking into the player. For two battles the
+opponent must be the touching Unown's species and its personality must hold that letter; after the
+first, the Pokedex must hold the same letter, and its Unown entry is opened from the Start menu for a
+screenshot. Running away must return control (the script context ends waiting, not shut down).
+**Discrimination:** master 11/14 (L met, personality and Pokedex Y; Y met, personality F), fixed
+14/14.

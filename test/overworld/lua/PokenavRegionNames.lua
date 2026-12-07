@@ -9,7 +9,8 @@
 --   islands, "Check the map of the ORANGE ISLANDS", as the islands' own dialogue names them, centred
 --   in its window and drawn from the ROM's font (glyphtext.lua);
 -- * A opens the map, whose header shows the same name as the option.
--- Screenshots: the menu with its help line, the full map and the zoomed map.
+-- Screenshots: the menu with its help line, the map as it opens (zoomed in if the last map was) and the
+-- map after A toggles the zoom.
 --
 -- Run via: test/overworld/mgba-run.sh test/overworld/lua/PokenavRegionNames.lua <rom.gba>
 
@@ -82,9 +83,9 @@ F.run(function()
       { { font = "normal", x = (HELP_W - helpW) // 2, y = 1, text = r.help } })
     F.check(string.format('%s: the help line reads "%s"', r.name, r.help), ok and helpW <= HELP_W,
       why or string.format("%d px wide", helpW))
-    tap("A", 1, 150); F.shot(tag .. "_map_full")
+    tap("A", 1, 150); F.shot(tag .. "_map")
     label(r, "map header", HEADER_BOX)
-    tap("A", 1, 90); F.shot(tag .. "_map_zoom")
+    tap("A", 1, 90); F.shot(tag .. "_map_toggled")
     for _ = 1, 8 do if F.ow() then break end tap("B", 1, 90) end
     for _ = 1, 10 do if F.ensureFree() then break end F.press("B", 2); F.idle(20) end
     F.check(r.name .. ": back on the field", F.ow())

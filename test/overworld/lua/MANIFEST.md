@@ -463,6 +463,7 @@ is clean; keep it that way.
 | [`EscapeWarpAcrossRegions.lua`](#escapewarpacrossregionslua) | fresh new game | An escape warp left in Kanto by a World Transit crossing: Marine Cave reached by Dive after resuming Hoenn at a Center, then the Escape Rope, Dig, a save and Continue, and the weather running out in the cave; and in Johto, Teleport, a whiteout and the Hall of Fame before the first cave door replaces the warp. |
 | [`SummaryTitleLongNickname.lua`](#summarytitlelongnicknamelua) | fresh new game | The summary title bar with twelve-letter nicknames of the widest letters, at level 5 and 100 and under a status badge: the name stays clear of "Lv." and the badge, is drawn in full, and a short name keeps the summary's font. |
 | [`SummaryMemoMountainNames.lua`](#summarymemomountainnameslua) | fresh new game | The summary memo page names each mountain a Pokemon was met on the same way: MT. MORTAR, MT. SILVER, MT. MOON and MT. CHIMNEY. |
+| [`PartyMenuPictureSwapFrames.lua`](#partymenupictureswapframeslua) | fresh new game | Moving the party menu cursor through six species: no frame shows the last Pokemon's picture in the next one's colours, read from OAM, OBJ VRAM and palette RAM. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -12772,3 +12773,16 @@ Kangaskhan with `createmon` and writes each one's met location into substruct 3 
 Mt. Silver, Mt. Moon, Mt. Chimney); the summary is opened from the Start menu's party by real input, turned to
 the memo page with Right and scrolled with Down, and the encounter line is read from `gStringVar3`
 (`BufferMonEncounter`). Measured **7/8** on master (`Location: MT MORTAR`) and **8/8** with the fix.
+### `PartyMenuPictureSwapFrames.lua`
+
+The party menu draws the chosen Pokemon's picture and its shadow on the right. On each cursor move
+`UpdatePartyMonSprite` destroyed both sprites, decompressed the new picture twice and loaded the new palette
+into the slot the old sprite had just freed. The work runs past VBlank, and that VBlank still showed the old
+OAM and tiles with the new palette: one frame of the last Pokemon's shape in the next one's colours on every
+move (#1194). Setup builds six species with `createmon` (none with a palette-flash animation, which would
+change the palette on purpose); the party opens from the Start menu and the cursor walks down five and back
+up five by real input. For six frames after each press the suite reads the hardware: the picture's OAM
+entry (the one 64x64 sprite drawn normally at priority 1), a hash of its tiles in OBJ VRAM and of its
+palette in palette RAM. A frame whose palette changed while the tile number and tiles did not fails; each
+step must also end on new tiles and a new palette. Measured **6/7** on master (`9341f10df6`, a stale frame on
+all ten moves) and **7/7** with the fix.

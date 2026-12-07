@@ -802,7 +802,7 @@ static void Usm_ShowPyramidText(void)
 static void Usm_BuildPyramidFloorText(u8* buf)
 {
     u32 floor = gSaveBlock2Ptr->frontier.curChallengeBattleNum;
-    if (floor > FRONTIER_STAGES_PER_CHALLENGE) {
+    if (floor >= FRONTIER_STAGES_PER_CHALLENGE) {
             StringCopy(buf, COMPOUND_STRING("Peak"));
             return;
     }

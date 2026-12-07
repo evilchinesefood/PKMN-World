@@ -5089,6 +5089,22 @@ static const u8 sBagMenuSortBerriesTMsHMs[] =
     ACTION_CANCEL,
 };
 
+// The sort menu opens above the description box, which holds its prompt: just over the box's top
+// band, or, when that would cover the selected item, just above the selected row.
+static u8 AddBagSortWindow(u8 windowType)
+{
+    struct WindowTemplate template = sContextMenuWindowTemplates[windowType];
+    u32 selectedRowTop = sDefaultBagWindows[WIN_ITEM_LIST].tilemapTop + 2 * gBagPosition.cursorPosition[gBagPosition.pocket];
+
+    template.tilemapTop = sDefaultBagWindows[WIN_DESCRIPTION].tilemapTop - 2 - template.height;
+    if (selectedRowTop + 1 >= template.tilemapTop - 1) // the row's bottom tile reaches the frame's top
+        template.tilemapTop = selectedRowTop - 1 - template.height;
+    gBagMenu->windowIds[windowType] = AddWindow(&template);
+    DrawStdFrameWithCustomTileAndPalette(gBagMenu->windowIds[windowType], FALSE, 1, 14);
+    ScheduleBgCopyTilemapToVram(0);
+    return gBagMenu->windowIds[windowType];
+}
+
 static void AddBagSortSubMenu(void)
 {
     switch (gBagPosition.pocket)
@@ -5116,16 +5132,13 @@ static void AddBagSortSubMenu(void)
         break;
     }
 
-    StringExpandPlaceholders(gStringVar4, sText_SortItemsHow);
-    FillWindowPixelBuffer(1, PIXEL_FILL(0));
-    BagMenu_Print(1, 1, gStringVar4, 3, 1, 0, 0, 0, 0);
+    FillWindowPixelBuffer(WIN_DESCRIPTION, PIXEL_FILL(0));
+    BagMenu_Print(WIN_DESCRIPTION, FONT_SHORT_NARROW, sText_SortItemsHow, 3, 1, 0, 1, 0, COLORID_NORMAL);
 
     if (gBagMenu->contextMenuNumItems == 2)
-        PrintContextMenuItems(BagMenu_AddWindow(ITEMWIN_1x2));
-    else if (gBagMenu->contextMenuNumItems == 4)
-        PrintContextMenuItemGrid(BagMenu_AddWindow(ITEMWIN_2x2), 2, 2);
+        PrintContextMenuItems(AddBagSortWindow(ITEMWIN_1x2));
     else
-        PrintContextMenuItemGrid(BagMenu_AddWindow(ITEMWIN_2x3), 2, 3);
+        PrintContextMenuItemGrid(AddBagSortWindow(ITEMWIN_2x2), 2, 2);
 }
 
 static void Task_LoadBagSortOptions(u8 taskId)

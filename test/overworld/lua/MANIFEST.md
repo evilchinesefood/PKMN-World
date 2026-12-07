@@ -442,6 +442,7 @@ is clean; keep it that way.
 | [`AlphLabTextsSigns.lua`](#alphlabtextssignslua) | fresh new game | The Ruins of Alph lab lines at each regenerator stage and the ruins' signs read their own text with no repeated word. |
 | [`AlphChamberWallsRewardRooms.lua`](#alphchamberwallsrewardroomslua) | fresh new game | The Ho-Oh, Omanyte and Aerodactyl chamber sensors with the wrong and the right lead, their item rooms with a full Items pocket, the Words room and its hole, and the open door after Continue. |
 | [`AlphChamberExits.lua`](#alphchamberexitslua) | fresh new game | Leaving the Ruins of Alph chambers and B1F by Escape Rope and Dig, the Sky Charm refused indoors, and the HUB PASS from a chamber. |
+| [`EscapeWarpAcrossRegions.lua`](#escapewarpacrossregionslua) | fresh new game | An escape warp left in Kanto by a World Transit crossing: Marine Cave reached by Dive after resuming Hoenn at a Center, then the Escape Rope, Dig, a save and Continue, and the weather running out in the cave; and in Johto, Teleport, a whiteout and the Hall of Fame before the first cave door replaces the warp. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -12320,3 +12321,33 @@ only responds under the open sky." and leave the player in control where they st
 PASS (on Select, YES) must reach the World Transit hub with control and a step. The items, the Dig
 user and the Select registration are setup. Measured **24/24**; no defect found. With the chambers'
 `allow_escaping` set false it scores **20/24** (the rope and Dig leave nothing).
+### `EscapeWarpAcrossRegions.lua`
+
+Stress pass 20, lane `escaperegion`. The escape warp (`SaveBlock1.escapeWarp`) changes only when the
+player walks through a door from outdoors (`UpdateEscapeWarp`) or a map script sets it, and no gate
+arrival touches it, so after a World Transit crossing it names the last door walked into in the region
+the player left. The lead: Marine Cave has no `setescapewarp`, as in pokeemerald, so a rope there
+might carry the player back across regions. A table of every map that allows escaping, grouped by the
+warps between non-outdoor maps, shows that every other escape map is entered through an outdoor door
+or sets its own warp (Seafloor Cavern, the Sealed Chamber, Cave of Origin, Tin Tower, Pattern Bush,
+Berry Forest), no Center, start-town house or harbour an arrival, Teleport or whiteout uses joins one
+indoors, Ilex Forest's Route 34 seam is closed to the Sky Charm, and the event islands refuse escaping.
+**Marine half:** the player walks into the Mossdeep Center and the Vermilion Mart, resumes Hoenn at
+Mossdeep, walks out, and dives into Marine Cave at Route 127's spot with real Dive and emerge
+prompts. `Underwater_Route127`'s ON_RESUME (`AbnormalWeather_Underwater_SetupEscapeWarp`, as in
+pokeemerald) names Route 127 (58,10), so the Escape Rope and Dig land there with Hoenn the saved
+region, the party, PC, money and whiteout point untouched and the Fly map opening on Route 127; a
+save and Continue on the landing and inside the cave restore all of it. Then the weather runs out
+while the player is in the cave (`VAR_SHOULD_END_ABNORMAL_WEATHER`, as the 999th step sets it) and
+the rope lands under a seeded mash (`PW_ESCAPE_SEED`, default 20127) on the spot Route 127's ON_FRAME
+cleanup clears: no crash, control back, the weather vars cleared, walkable. **Return half:** with the
+warp still naming Vermilion the player crosses to Johto; Teleport (New Bark), a lost wild battle
+(New Bark house) and the Johto Hall of Fame (New Bark) each land in Johto and leave the warp alone,
+and Union Cave's door replaces it, so the rope lands on Route 33. The debug menu's battle is not used
+for the whiteout: it swaps in its own one-Pokemon party. The default runs both halves;
+`PW_CASE_NAME` `EscapeWarpAcrossRegions_Marine` or `_Return` runs one. Coverage, no defect found:
+**73/73** (37,413 frames; the marine half 46/46, the return half 27/27). A scratch build without the
+`call` in `Underwater_Route127`'s ON_RESUME scores the marine half 35/39: the rope and Dig land in
+Vermilion City with Hoenn still the saved region, and the Fly map is not Route 127's. A scratch build
+whose `UpdateEscapeWarp` never records a warp scores the return half 24/27: no warp at the Vermilion
+Mart or Union Cave, and the rope lands at map 0/0.

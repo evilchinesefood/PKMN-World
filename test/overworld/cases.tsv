@@ -712,3 +712,4 @@ AlphOverworldUnownLetter	lua/AlphOverworldUnownLetter.lua	fresh	0	required
 AlphLabTextsSigns	lua/AlphLabTextsSigns.lua	fresh	0	required
 AlphChamberWallsRewardRooms	lua/AlphChamberWallsRewardRooms.lua	fresh	0	required
 AlphChamberExits	lua/AlphChamberExits.lua	fresh	0	required
+EscapeWarpAcrossRegions	lua/EscapeWarpAcrossRegions.lua	fresh	0	required

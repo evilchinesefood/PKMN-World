@@ -463,6 +463,7 @@ is clean; keep it that way.
 | [`EscapeWarpAcrossRegions.lua`](#escapewarpacrossregionslua) | fresh new game | An escape warp left in Kanto by a World Transit crossing: Marine Cave reached by Dive after resuming Hoenn at a Center, then the Escape Rope, Dig, a save and Continue, and the weather running out in the cave; and in Johto, Teleport, a whiteout and the Hall of Fame before the first cave door replaces the warp. |
 | [`DexStatsRegionalNumber.lua`](#dexstatsregionalnumberlua) | fresh new game | The Pokedex STATS page prints an entry's number with the INFO page's digits: three for a regional number in REGION DEX, four in NATIONAL mode, in Kanto, Johto and Hoenn. |
 | [`DexStatsEvoMoveLevel.lua`](#dexstatsevomovelevellua) | fresh new game | The Pokedex STATS page prints EVO, not 0, in the LVL slot of a move learned on evolving, and a level-up move keeps its number, in REGION DEX and NATIONAL mode in Kanto, Johto and Hoenn. |
+| [`DexNavInfoPanelRows.lua`](#dexnavinfopanelrowslua) | fresh new game | The DexNav screen's info panel reads SPECIES, TYPE, HIDDEN ABILITY and CURRENT CHAIN with no SEARCH LEVEL row (search levels are off), and ends on the background, for a caught, seen, unseen, empty, water and hidden slot in Hoenn, Kanto and Johto. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -12778,3 +12779,16 @@ number). The page's own egg and level-up move counts are checked against the lea
 (`level_up_learnsets/gen_9.h`), so a changed learnset fails loudly. Measured **79/91** on the frozen master
 ROM (the evolution slot reads one glyph, "0", in all six modes) and **91/91** with the fix, where
 `PrintStatsScreen_Moves_Top` prints EVO for a level of 0.
+
+### `DexNavInfoPanelRows.lua`
+
+Stress pass 21, lane `dexui2` (#1199). The DexNav screen's info panel had a SEARCH LEVEL row that read 0 for
+every species, because this build keeps `USE_DEXNAV_SEARCH_LEVELS` FALSE; the owner chose to take the row off.
+Setup warps by script to Route 102, Kanto Route 4 and Route 30, grants the Pokedex, the DexNav and its
+hidden-Pokemon detector and writes seen and caught flags. The DexNav screen opens from the Start menu and the
+D-pad moves the cursor onto a caught, a seen, an unseen and an empty land slot, a caught water slot and a caught
+hidden slot. **Oracle:** the BG1 tilemap in VRAM (no SEARCH LEVEL header tile in columns 20-29, the HIDDEN
+ABILITY header on row 10, CURRENT CHAIN on row 13, the bottom edge on row 16 with no pixel of the screen's
+near-black bottom line on rows 16-18, rows 17-19 the background tiles of column 19) and the info window's buffer (the hidden ability line at y 53 prints more than one glyph for a seen
+species, the chain at y 77 prints its own digits, and nothing is drawn from y 96 down). Measured **88/226** on
+the frozen master ROM (every slot fails the tilemap and text checks).

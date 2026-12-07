@@ -495,6 +495,8 @@ WANT = [
     "Task_HandleInfoScreenInput", "Task_WaitForAreaScreenInput", "Task_HandleStatsScreenInput",
     "Task_HandleEvolutionScreenInput", "Task_HandleCryScreenInput", "Task_HandleSizeScreenInput",
     "Task_HandlePokedexStartMenuInput", "sLastSelectedPokemon",
+    # DexNavInfoPanelRows.lua: the DexNav screen's task and its slot and cursor data.
+    "Task_DexNavMain", "sDexNavUiDataPtr",
     # RoamerArrivalCue.lua: the queued cue species, the "?" icon's sprite callback, the cry
     # player and the Burned Tower beast release. RidingMusicOption.lua reads the map music id.
     "sRoamerArrivalCueSpecies", "SpriteCB_TrainerIcons", "InitJohtoBeastRoamers",

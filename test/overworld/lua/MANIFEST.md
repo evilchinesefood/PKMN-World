@@ -12487,7 +12487,15 @@ white bar, 0 seen, **547/556**. Raising the marker to OAM priority 0 alone score
 marker's only colour and the bar's fill are both white. The outline alone, without the priority,
 also scores 547/556: 122/140 pixels drawn, the 18 dark outline pixels on the bar hidden under it.
 With both, each top-row marker draws 38 or 50 bar pixels (by animation frame), all drawn and seen:
-**548/548**.
+548/548 (those three counts are from before the details check below).
+At priority 0 the marker also wins over the details panel, which is on BG0 as well. A hides the map
+at the next VBlank, but the Story page takes about three frames to draw the details and only hides
+the marker sprite at the end, so for two frames the marker stood on the details text. The suite now
+opens the details from every pinned map (172 views) and reads every frame from the A press on: with
+BG2 off and BG0 and the OBJ layer on, the marker's hardware OAM entry may not be live at a priority
+that wins over BG0. The outlined priority-0 marker without the fix fails all 172 views, 2 frames
+each (**548/721**); master passes this check, since its marker is under BG0 (**548/557** in all).
+With the OBJ layer switched off together with the map: **549/549**, about 180,000 frames.
 
 ### `StoryRowFollowsTravel.lua`
 

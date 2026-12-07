@@ -12115,3 +12115,21 @@ gets back to the field; the flags, region vars, Johto flags, party and bag are u
 holds what it held before Story opened. `PW_MASH_SEED` changes the seed (default 20; 1, 7 and 31337
 also pass). Mutant: `Task_OpenDestination` without `FreeAllWindowBuffers` leaks on every map visit
 and fails the crash, field and heap oracles (6/10 FAIL). Coverage: **27/27**.
+
+### `StoryMapPins.lua`
+
+Stress pass 20, lane `tracker2`. Every Story objective's "Show destination on map" page, main and
+optional, 164 in all, opened with real input from World Transit. Each objective's state is the stage
+`story-progress/stages.lua` gives it, written through the game's own setflag/setvar/additem commands;
+Story is opened from the Start menu, the region picked with Down, the optional page reached with
+Right, and A opens the map, A toggles its details and B returns. Then the player stands in Cerulean,
+One Island, Violet and Rustboro, and four probe objectives (Cerulean, One Island, Violet, Rustboro
+pins) are opened from each. **Oracles:** a pinned objective opens its own region's map (Kanto or the
+Orange Islands for Kanto, Johto, Hoenn), its marker is created, visible and on a cell of the pinned
+section at that cell's position, and the map title is that section's name; an objective with no pin
+opens straight to its details with no marker; B returns to the same Story region and page; no player
+icon from World Transit, and from a town the icon sits on that town on that town's map and on no
+other map; control returns to the field. Every map and details view is screenshot. `PW_PIN_ONLY`
+(`kanto`, `johto`, `hoenn`, `player`) runs one part. No defect found in the pins. Mutant: Misty's
+pin moved to Violet City and the icon drawn on every map fails the region and icon oracles
+(545/565). Coverage: **547/547**.

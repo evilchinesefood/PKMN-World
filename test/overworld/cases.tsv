@@ -700,3 +700,4 @@ TrickHouseGates3to7	lua/TrickHouseGates3to7.lua	fresh	0	required
 BicycleRidesAsAcro	lua/BicycleRidesAsAcro.lua	fresh	0	required
 StoryTrackerScreens	lua/StoryTrackerScreens.lua	fresh	0	required
 StoryTrackerMash	lua/StoryTrackerMash.lua	fresh	0	required
+StoryMapPins	lua/StoryMapPins.lua	fresh	0	required

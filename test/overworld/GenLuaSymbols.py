@@ -29,6 +29,8 @@ WANT = [
     "CB2_PyramidBag",
     "CB2_Credits", "CB2_InitCopyrightScreenAfterBootup",
     "CB2_Story", "sStoryRegion", "sStoryPage", "sStoryDetail", "sStoryProgress",
+    # StoryMapPins.lua: the Story destination map on screen, and its view (map, objective, pinned).
+    "CB2_StoryDestinationMap", "sStoryDestinationMap",
     "sUsmMemory",
     # VictoryCatchStress.lua reads the one-battle special flag (B_FLAG_VICTORY_CATCH).
     "sSpecialFlags",

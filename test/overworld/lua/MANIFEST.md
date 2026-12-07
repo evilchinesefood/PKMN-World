@@ -342,6 +342,7 @@ is clean; keep it that way.
 | [`BagPanelReviveIcon.lua`](#bagpanelreviveiconlua) | fresh new game | The SwSh Bag's party column takes a fainted Pokemon's FNT icon down as soon as a Revive, Max Revive, Revival Herb or Sacred Ash brings it round, as the classic party menu does, with an Antidote as the status control. |
 | [`FollowerChoiceOddMovement.lua`](#followerchoiceoddmovementlua) | fresh new game | A Pokemon chosen with Follow goes into its ball and comes back out beside the player, on a walkable tile, through the Mach Bike, a ledge, the Celadon elevator, the Route 16 Cycling Road gate and road, Surf, Dive, a Sky Charm flight and the Hub Pass, and is the Surf and flight mount. |
 | [`BugContestGateHeldFollower.lua`](#bugcontestgateheldfollowerlua) | fresh new game | A Pokemon chosen with Follow that the National Park gate attendant keeps for the Bug-Catching Contest does not walk on behind the player in the gate (sampled every frame to the park door, both attendants, both facings); the lead, when it is the follower, keeps walking; the choice comes back after the contest. |
+| [`BugContestStartMenuRetire.lua`](#bugconteststartmenuretirelua) | fresh new game | The Start menu's Retire in the Bug-Catching Contest: last on the graphical menu and before Exit on the classic one, it asks "Would you like to end the contest?"; YES ends the contest as the attendant's YES does (same lines, prize, team and follower, never "Time's up!", even on the last second), NO leaves the clock running. |
 | [`HofPcMixedRegions.lua`](#hofpcmixedregionslua) | fresh new game | The Hall of Fame PC viewer at a Johto PC (the Emerald viewer's Johto branch) and the Viridian PC, paging three records inducted in Hoenn, Johto and Kanto (two, three and six members, one an Egg): member and record steps, both ends, A off the oldest and B mid-way back to the PC menu. |
 | [`PokedexEmptyListEnds.lua`](#pokedexemptylistendslua) | fresh new game | REGION DEX with nothing seen from the region's dex is an empty list: the D-pad, A, LIST TOP and LIST BOTTOM must keep the cursor on row 0; with one row both ends land on it and open it. |
 | [`DayCareMailPc.lua`](#daycaremailpclua) | fresh new game | Route 117 (and, through `DayCareMailRoute34.lua` and `DayCareMailRoute5.lua`, the other two Day Cares): a Mail holder handed over and taken back keeps its letter byte for byte. `DayCareRefusalPc.lua`: Route 117's refusals while the PC holds Pokemon, a boxed Pokemon taken through the storage picker. |
@@ -12794,3 +12795,23 @@ Cancel the up box must be marked and the down box clear. The visible OAM entries
 `REG_WININ`/`REG_WINOUT` are logged. Measured **6/8** on the frozen master ROM: the arrow sprites sat in
 OAM at (208,128) and (208,16), but WININ 0x000B and WINOUT 0x002B enable no OBJ layer, so neither arrow
 reached the screen.
+
+### `BugContestStartMenuRetire.lua`
+
+Stress pass 21, lane `menus2`, the owner's decision on #1188. In the Bug-Catching Contest, entered through
+the south attendant with a chosen follower, Retire must be the last icon of the graphical Start menu and
+appear once, and the classic Start menu (opened by Start while the walked-into Relaxation Square sign's box
+is up) must list Retire just before Exit. Both ask "Would you like to end the contest?" with no speaker and
+the YES/NO box on YES. `no_catch`: from one savestate, the south attendant's YES and the Start menu's YES
+must print the same lines from "Ding-dong! The contest is over!" on (the forfeit), with the team and the
+follower back at the gate. `classic`: YES from the classic row ends the contest at the gate. `judged`: a
+real catch (the foe held at 1 HP asleep), then a Repel and a savestate; the attendant branch walks back to
+the exit and answers YES, the other retires from the Start menu; with the SFC32 state's four words held
+fixed from "Are you ready for this?" to the first placing in both, the judging lines, the prize, the team
+and the follower must match. `last_second`: NO must give the field back with contest mode and the timer on;
+the menu is opened again 120 frames before the 28,800-frame limit and the question answered after it has
+passed, then a savestate: NO gets "Time's up!" on the first step, YES ends the contest once with "The
+contest is over!" and never "Time's up!". About 71,000 frames. `PW_BCRETIRE_ONLY=<text>` runs the
+scenarios whose name contains it. Measured on the frozen master ROM, one scenario per run: no_catch 9/10,
+classic 9/10 (the classic list read Pokedex, Pokemon, Bag, the name, Story, Options, Exit), judged 11/12
+and last_second 8/9, each failing where Retire is looked for.

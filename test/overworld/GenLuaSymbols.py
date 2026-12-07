@@ -194,6 +194,10 @@ WANT = [
     # UsmLabelNames.lua: the graphical Start menu's icon labels against the classic menu's names.
     "sUsmMenuItems", "gText_MenuPokedex", "gText_MenuBag", "gText_MenuPokenav", "gText_MenuDexNav",
     "gText_MenuSave", "gText_MenuOption",
+    # BugContestStartMenuRetire.lua: the classic Start menu's rows (reached from a sign's box), the
+    # Retire label, the sign box's Start flag, and the RNG held fixed while the judge rolls.
+    "sCurrentStartMenuActions", "sNumStartMenuActions", "sStartMenuCursorPos", "sStartMenuItems",
+    "gText_MenuRetire", "gMsgBoxIsCancelable", "gRngValue",
     # PartySurfWaterEdges.lua: the party menu prints its Surf refusals raw, so the suite names the
     # one on screen by the string the live text printer is walking.
     "gText_CantSurfHere", "gText_AlreadySurfing", "gText_CurrentIsTooFast", "gText_EnjoyCycling",

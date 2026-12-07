@@ -379,8 +379,9 @@ KurtsHouse_Text_KurtTurnedOutGreat:
 KurtsHouse_Text_KurtWhatIsThat:
 	.string "Wh-what is that?\p"
 	.string "I've never seen one before.\p"
-	.string "It looks a like a POKé BALL, but\n"
-	.string "it appears to be something else.\p"
+	.string "It looks a lot like a POKé BALL,\n"
+	.string "but it appears to be something\l"
+	.string "else.\p"
 	.string "Let me check it for you.$"
 
 KurtsHouse_Text_KurtThisBallStartedToShake:

@@ -343,6 +343,7 @@ is clean; keep it that way.
 | [`FollowerChoiceOddMovement.lua`](#followerchoiceoddmovementlua) | fresh new game | A Pokemon chosen with Follow goes into its ball and comes back out beside the player, on a walkable tile, through the Mach Bike, a ledge, the Celadon elevator, the Route 16 Cycling Road gate and road, Surf, Dive, a Sky Charm flight and the Hub Pass, and is the Surf and flight mount. |
 | [`BugContestGateHeldFollower.lua`](#bugcontestgateheldfollowerlua) | fresh new game | A Pokemon chosen with Follow that the National Park gate attendant keeps for the Bug-Catching Contest does not walk on behind the player in the gate (sampled every frame to the park door, both attendants, both facings); the lead, when it is the follower, keeps walking; the choice comes back after the contest. |
 | [`BugContestStartMenuRetire.lua`](#bugconteststartmenuretirelua) | fresh new game | The Start menu's Retire in the Bug-Catching Contest: last on the graphical menu and before Exit on the classic one, it asks "Would you like to end the contest?"; YES ends the contest as the attendant's YES does (same lines, prize, team and follower, never "Time's up!", even on the last second), NO leaves the clock running. |
+| [`SaveCardLabelCase.lua`](#savecardlabelcaselua) | fresh new game | The save window (from the graphical and the classic Start menu) and the Trainer Card front label their rows "Player", "Badges", "Pokédex", "Time" and "Name:", "Money", "Pokédex", "Time", as the Continue panel does: each label string, drawn in mixed case, and every value in its column with a seven-W name, 999:59, eight badges, the largest money and the full Pokedex. |
 | [`HofPcMixedRegions.lua`](#hofpcmixedregionslua) | fresh new game | The Hall of Fame PC viewer at a Johto PC (the Emerald viewer's Johto branch) and the Viridian PC, paging three records inducted in Hoenn, Johto and Kanto (two, three and six members, one an Egg): member and record steps, both ends, A off the oldest and B mid-way back to the PC menu. |
 | [`PokedexEmptyListEnds.lua`](#pokedexemptylistendslua) | fresh new game | REGION DEX with nothing seen from the region's dex is an empty list: the D-pad, A, LIST TOP and LIST BOTTOM must keep the cursor on row 0; with one row both ends land on it and open it. |
 | [`DayCareMailPc.lua`](#daycaremailpclua) | fresh new game | Route 117 (and, through `DayCareMailRoute34.lua` and `DayCareMailRoute5.lua`, the other two Day Cares): a Mail holder handed over and taken back keeps its letter byte for byte. `DayCareRefusalPc.lua`: Route 117's refusals while the PC holds Pokemon, a boxed Pokemon taken through the storage picker. |
@@ -12815,3 +12816,22 @@ contest is over!" and never "Time's up!". About 71,000 frames. `PW_BCRETIRE_ONLY
 scenarios whose name contains it. Measured on the frozen master ROM, one scenario per run: no_catch 9/10,
 classic 9/10 (the classic list read Pokedex, Pokemon, Bag, the name, Story, Options, Exit), judged 11/12
 and last_second 8/9, each failing where Retire is looked for.
+
+### `SaveCardLabelCase.lua`
+
+Stress pass 21, lane `menus2`, the owner's decision on #1192: mixed case on the save window and the card
+front, matching the Continue panel. The eight label strings (`gText_SavingPlayer`, `gText_SavingBadges`,
+`gText_SavingPokedex`, `gText_SavingTime`, `gText_TrainerCardName`, `gText_TrainerCardMoney`,
+`gText_TrainerCardPokedex`, `gText_TrainerCardTime`) must read "Player", "Badges", "Pokédex", "Time",
+"Name: ", "Money", "Pokédex", "Time". Setup gives a seven-W name, 999:59, the eight Kanto badges, 999,999
+money and every Pokedex flag, and warps to Pallet Town; then real input opens the graphical Start menu's
+Save (the save window under "Would you like to save the game?"), its Trainer icon (the card front), and the
+classic Start menu, which Start opens while the town sign's box is up after walking into it, and its Save
+row. Each window's own pixel buffer is read (`gWindows[].tileData`, so the card art does not matter): on
+every row the label and the value are separate runs of ink more than 6 columns apart, the label starts at
+the left edge, every value ends on one column inside the window (x 111 in the save window, 127 on the
+card), the name ends before the trainer picture, and the label is drawn in mixed case: the share of its
+text-coloured columns that reach its top two text-coloured rows must be at most 0.65 (the capitals measure
+0.76 to 1.00, the mixed-case labels 0.14 to 0.38). About 8,200 frames. Measured on the frozen master ROM:
+33/48, failing the six capitals strings and the nine capitals labels on the three screens; the value
+columns were the same as with the fix.

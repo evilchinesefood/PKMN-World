@@ -739,3 +739,4 @@ UsmLabelNames	lua/UsmLabelNames.lua	fresh	0	required
 UsmReturnFadeInput	lua/UsmReturnFadeInput.lua	fresh	0	required
 OptionsScrollArrows	lua/OptionsScrollArrows.lua	fresh	0	required
 BugContestStartMenuRetire	lua/BugContestStartMenuRetire.lua	fresh	0	required
+SaveCardLabelCase	lua/SaveCardLabelCase.lua	fresh	0	required

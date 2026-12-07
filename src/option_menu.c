@@ -99,6 +99,7 @@ static void Nicknames_DrawChoices(u8 selection, s16 scrollOffset);
 static u8 SharedExp_ProcessInput(u8 selection);
 static void SharedExp_DrawChoices(u8 selection, s16 scrollOffset);
 static void FoeHpPercent_DrawChoices(u8 selection, s16 scrollOffset);
+static void DrawOffOnChoices(u8 menuItem, u8 selection, s16 scrollOffset);
 static void DrawHeaderText(void);
 static void DrawOptionMenuTexts(s16 scrollOffset);
 static void DrawBgWindowFrames(void);
@@ -989,21 +990,10 @@ static u8 Nicknames_ProcessInput(u8 selection)
 
 static void Nicknames_DrawChoices(u8 selection, s16 scrollOffset)
 {
-    u8 styles[2];
-    u8 y;
-
-    if (!GetOptionMenuItemY(MENUITEM_NICKNAMES, scrollOffset, &y))
-        return;
-
-    styles[0] = 0;
-    styles[1] = 0;
-    styles[selection] = 1;
-
-    // optionsNicknames: normal polarity, ON at the left/default column (value 0 =
-    // OPTIONS_NICKNAMES_ON = catch/hatch prompts shown, vanilla), OFF at the right
-    // (value 1 = OPTIONS_NICKNAMES_OFF = prompts skipped, default species name kept).
-    DrawOptionMenuChoice(gText_BattleSceneOn, 104, y, styles[0]);
-    DrawOptionMenuChoice(gText_BattleSceneOff, GetStringRightAlignXOffset(FONT_SMALL, gText_BattleSceneOff, 198), y, styles[1]);
+    // The row reads Off | On like every other On/Off row, but optionsNicknames keeps its saved
+    // values: 0 = OPTIONS_NICKNAMES_ON (catch and hatch prompts shown, vanilla) and
+    // 1 = OPTIONS_NICKNAMES_OFF (prompts skipped). So On, the right-hand word, is lit for 0.
+    DrawOffOnChoices(MENUITEM_NICKNAMES, selection == OPTIONS_NICKNAMES_ON, scrollOffset);
 }
 
 static u8 SharedExp_ProcessInput(u8 selection)

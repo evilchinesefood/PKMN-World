@@ -16,16 +16,16 @@ STORY_OBJECTIVE(sKantoRival, "kanto.rival", STORY_PIN(PALLET_TOWN),
 STORY_OBJECTIVE(sKantoParcel, "kanto.parcel", STORY_PIN(VIRIDIAN_CITY),
     "Oak's errand",
     "The first lab battle is over.",
-    "Collect Oak's Parcel.",
+    "Collect the Parcel for Oak.",
     "Viridian City Mart\nSpeak to the clerk.",
     "Oak is waiting for his order.\nMake Bag room if needed.");
 
 STORY_OBJECTIVE(sKantoDeliverParcel, "kanto.deliver_parcel", STORY_PIN(PALLET_TOWN),
     "Oak's errand",
-    "The clerk handed over\nOak's Parcel.",
+    "The clerk handed over\nthe Parcel.",
     "Bring the Parcel to Oak.",
     "Pallet Town\nProf. Oak's Lab",
-    "Finish the delivery to begin\nyour Pokedex journey.");
+    "Finish the delivery to begin\nyour Pokédex journey.");
 
 STORY_OBJECTIVE(sKantoBrock, "kanto.brock", STORY_PIN(PEWTER_CITY),
     "First Gym",
@@ -107,23 +107,23 @@ STORY_OBJECTIVE(sKantoScope, "kanto.scope", STORY_PIN(CELADON_CITY),
 STORY_OBJECTIVE(sKantoTower, "kanto.tower", STORY_PIN(LAVENDER_TOWN),
     "Lavender investigation",
     "You collected the Silph Scope.",
-    "Climb Pokemon Tower.",
-    "Lavender Town\nPokemon Tower, toward 6F",
+    "Climb Pokémon Tower.",
+    "Lavender Town\nPokémon Tower, toward 6F",
     "Use the Scope to investigate\nthe tower's spirits.");
 
 STORY_OBJECTIVE(sKantoFuji, "kanto.fuji", STORY_PIN(LAVENDER_TOWN),
-    "Pokemon Tower",
+    "Pokémon Tower",
     "The spirit on 6F is at rest.",
     "Reach Mr. Fuji on 7F.",
-    "Lavender Pokemon Tower 7F\nClear the Rockets in your way.",
+    "Lavender Pokémon Tower 7F\nClear the Rockets in your way.",
     "Speak to Mr. Fuji.");
 
 STORY_OBJECTIVE(sKantoFlute, "kanto.flute", STORY_PIN(LAVENDER_TOWN),
     "Mr. Fuji's thanks",
     "You rescued Mr. Fuji.",
     "Talk to Mr. Fuji at home.",
-    "Lavender Town\nVolunteer Pokemon House",
-    "Collect his Poke Flute.\nMake Bag room if needed.");
+    "Lavender Town\nVolunteer Pokémon House",
+    "Collect his Poké Flute.\nMake Bag room if needed.");
 
 STORY_OBJECTIVE(sKantoErika, "kanto.erika", STORY_PIN(CELADON_CITY),
     "Celadon Gym",
@@ -164,7 +164,7 @@ STORY_OBJECTIVE(sKantoTea, "kanto.tea", STORY_PIN(CELADON_CITY),
     "Route to Saffron",
     "The Warden gave you Strength.",
     "Collect Tea in Celadon.",
-    "Celadon Condominiums 1F\nSpeak to the elderly woman.",
+    "Celadon Mansion 1F\nSpeak to the elderly woman.",
     "The guards need a drink.\nMake Bag room if needed.");
 
 STORY_OBJECTIVE(sKantoSaffronGate, "kanto.saffron_gate", STORY_PIN(ROUTE_7),
@@ -199,7 +199,7 @@ STORY_OBJECTIVE(sKantoSecretKey, "kanto.secret_key", STORY_PIN(CINNABAR_ISLAND),
     "Cinnabar investigation",
     "You earned the Marsh Badge.",
     "Find the mansion's Secret Key.",
-    "Cinnabar Pokemon Mansion B1F\nSurf south from Pallet.",
+    "Cinnabar Pokémon Mansion B1F\nSurf south from Pallet.",
     "The key opens Cinnabar Gym.\nMake Bag room if needed.");
 
 STORY_OBJECTIVE(sKantoBlaine, "kanto.blaine", STORY_PIN(CINNABAR_ISLAND),
@@ -217,9 +217,9 @@ STORY_OBJECTIVE(sKantoGiovanni, "kanto.giovanni", STORY_PIN(VIRIDIAN_CITY),
     "Earn the final Kanto Badge.");
 
 STORY_OBJECTIVE(sKantoLeague, "kanto.league", STORY_PIN(INDIGO_PLATEAU),
-    "The Pokemon League",
+    "The Pokémon League",
     "You earned eight Kanto Badges.",
-    "Take on the Pokemon League.",
+    "Take on the Pokémon League.",
     "Routes 22 and 23\nVictory Road to Indigo Plateau",
     "Bring Surf and Strength.\nPrepare for several battles.");
 
@@ -234,7 +234,7 @@ STORY_OBJECTIVE(sKantoSeviiGifts, "kanto.sevii_gifts", STORY_PIN(ONE_ISLAND),
     "Bill's island errand",
     "You met Bill and Celio.",
     "Collect Celio's missed gifts.",
-    "One Island Pokemon Center\nSpeak to Celio with Bag room.",
+    "One Island Pokémon Center\nSpeak to Celio with Bag room.",
     "The Tri-Pass and Meteorite\nare needed for Bill's errand.");
 
 STORY_OBJECTIVE(sKantoSeviiDelivery, "kanto.sevii_delivery", STORY_PIN(TWO_ISLAND),
@@ -276,7 +276,7 @@ STORY_OBJECTIVE(sKantoReturnBill, "kanto.return_bill", STORY_PIN(ONE_ISLAND),
     "Bill's island errand",
     "You delivered the Meteorite.",
     "Return to Bill and Celio.",
-    "One Island Pokemon Center",
+    "One Island Pokémon Center",
     "Bill is ready to return.");
 
 STORY_OBJECTIVE(sKantoRuby, "kanto.ruby", STORY_PIN(KINDLE_ROAD),
@@ -290,7 +290,7 @@ STORY_OBJECTIVE(sKantoDeliverRuby, "kanto.deliver_ruby", STORY_PIN(ONE_ISLAND),
     "Celio's gemstone search",
     "You collected the Ruby.",
     "Bring the Ruby to Celio.",
-    "One Island Pokemon Center",
+    "One Island Pokémon Center",
     "Celio is waiting for the gem.");
 
 STORY_OBJECTIVE(sKantoIcefall, "kanto.icefall", STORY_PIN(FOUR_ISLAND),
@@ -318,7 +318,7 @@ STORY_OBJECTIVE(sKantoDeliverSapphire, "kanto.deliver_sapphire", STORY_PIN(ONE_I
     "Celio's network machine",
     "You recovered the Sapphire.",
     "Bring the Sapphire to Celio.",
-    "One Island Pokemon Center",
+    "One Island Pokémon Center",
     "Finish repairing the machine.");
 
 static const struct StoryObjective *ResolveKanto(void)

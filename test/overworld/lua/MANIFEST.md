@@ -325,6 +325,7 @@ is clean; keep it that way.
 | [`SafariContestSweetScent.lua`](#safaricontestsweetscentlua) | fresh new game | SWEET SCENT from the field party menu inside the Kanto, Johto and Hoenn Safari Zones starts a Safari battle that RUN leaves with every ball and step, and inside the Bug-Catching Contest starts a contest battle whose last-ball catch ends the contest in judging and returns the team at the gate. |
 | [`SafariOweBattle.lua`](#safariowebattlelua) | fresh new game | A visible wild Pokemon walked into inside the Kanto, Johto and Hoenn Safari Zones starts a Safari battle (RUN keeps every ball and step, Safari Balls not the Bag's, the last ball's out-of-balls prompt, A with one step left), Hoenn's loaded Pokeblock feeder steers its nature, and inside the Bug-Catching Contest it starts a contest battle whose last-ball catch ends the contest; none is left standing at the entrance or the gate. |
 | [`SafariRockSmashRod.lua`](#safarirocksmashrodlua) | fresh new game | ROCK SMASH on the rocks of the Hoenn Safari Zone North and Northeast and the Super Rod in each zone's water spend no step or ball, and their battles are Safari battles that end the game properly on the last ball (the out-of-balls prompt, NO) and on the last step (RUN, then "Time's up!"). |
+| [`SafariDexNavChain.lua`](#safaridexnavchainlua) | fresh new game | Inside the Kanto, Johto and Hoenn Safari Zones the DexNav chain starts at 0, a DexNav Safari battle's catch adds one and a flight or RUN sets it to 0, the next search starts at once after each battle, and the search window shows the chain and the caught mark with the search level at 0. |
 | [`BugContestBoxesFullText.lua`](#bugcontestboxesfulltextlua) | fresh new game | The National Park attendant's refusal with every PC box full, with one Pokemon and with six: it must say the PC boxes are full and must not ask for room in the party. |
 | [`HofPcMixedRegions.lua`](#hofpcmixedregionslua) | fresh new game | The Hall of Fame PC viewer at a Johto PC (the Emerald viewer's Johto branch) and the Viridian PC, paging three records inducted in Hoenn, Johto and Kanto (two, three and six members, one an Egg): member and record steps, both ends, A off the oldest and B mid-way back to the PC menu. |
 | [`PokedexEmptyListEnds.lua`](#pokedexemptylistendslua) | fresh new game | REGION DEX with nothing seen from the region's dex is an empty list: the D-pad, A, LIST TOP and LIST BOTTOM must keep the cursor on row 0; with one row both ends land on it and open it. |
@@ -11952,6 +11953,23 @@ Safari battle, RUN leaves the game going on that step and the next step brings "
 each ending the party and the Bag's Poke Balls are intact and the field walks. `PW_SRR_ONLY=<text>`
 narrows it. Measured on the branch: **92/92**, about 88,000 frames; on master `a74d36491d` the rod
 and smash cases pass the same way (the #1170 fix touches neither).
+
+### `SafariDexNavChain.lua`
+
+Stress pass 20, lane `safaridexnav2`, on top of the #1165 fix (a DexNav battle in a Safari Zone is a
+Safari battle). `FreeResetData_ReturnToOvOrDoEvolutions` adds one to `dexNavChain` when a DexNav
+battle is won or caught and sets it to 0 otherwise; a Safari battle cannot be won. Each zone is
+entered through its counter; R searches for the bound species and the player walks onto the shaking
+grass; Safari Balls are thrown from the action menu until two catches come in a row (the balls are
+topped up to 30 in RAM before each battle). **Oracle**, per zone: the chain is 0 on arrival; after
+every battle it is one more after a catch and 0 after a flight; every search after a battle starts
+within two R presses with no step taken; the search window's last print (`gStringVar4`, "{NO} n")
+shows the chain, its caught-mark sprite is there exactly once the species has been caught, and the
+search's level is 0 (`USE_DEXNAV_SEARCH_LEVELS` is FALSE); with the chain at 2, RUN gets away, sets it
+to 0, and the game goes on with no search left. The DexNav screen itself is not in the Safari start
+menu (`sUsmContextItems`, as the vanilla `BuildSafariZoneStartMenu`), so the search window is where the
+chain shows. `PW_SDC_ONLY=<zone>` narrows it. Measured on the branch (with the #1165 fix): **68/68**;
+about 68,000 frames. On master every DexNav battle there is an ordinary wild battle (#1165).
 
 ### `BugContestBoxesFullText.lua`
 

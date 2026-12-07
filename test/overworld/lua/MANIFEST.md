@@ -346,6 +346,7 @@ is clean; keep it that way.
 | [`BagSortMenuPlacement.lua`](#bagsortmenuplacementlua) | fresh new game | The Bag's sort menu (Start) in every pocket on the first row, mid-scroll and the last item: the menu opens above the description box, the prompt "Sort items how?" shows whole in the box, the selected row is never covered, and B, Cancel and a real sort by name each come back to the list with the description; one item is "nothing to sort". |
 | [`BagBerryViewMenuTiles.lua`](#bagberryviewmenutileslua) | fresh new game | In the Berries pocket's flavor view, the sort menu (Start) and the item menu (A) leave the berry's size and firmness line alone: the berry info window's tiles in VRAM match its own pixel buffer while each menu is open. |
 | [`CounterMenuExit.lua`](#countermenuexitlua) | fresh new game | Every counter menu with a price column, in Hoenn, Kanto and Johto, ends with "Exit" (its last row's pixels equal Lilycove's vending "Exit" row), and picking it closes the menu without spending money or coins. |
+| [`ShopMapViewPalettes.lua`](#shopmapviewpaletteslua) | fresh new game | A Poke Mart's buy view in Hoenn (Oldale), Kanto (Pewter) and Johto (Cherrygrove): the menu frame's palette slot is one no map tile uses, and every slot the redrawn map uses holds the colours it had in the field. |
 | [`HofPcMixedRegions.lua`](#hofpcmixedregionslua) | fresh new game | The Hall of Fame PC viewer at a Johto PC (the Emerald viewer's Johto branch) and the Viridian PC, paging three records inducted in Hoenn, Johto and Kanto (two, three and six members, one an Egg): member and record steps, both ends, A off the oldest and B mid-way back to the PC menu. |
 | [`PokedexEmptyListEnds.lua`](#pokedexemptylistendslua) | fresh new game | REGION DEX with nothing seen from the region's dex is an empty list: the D-pad, A, LIST TOP and LIST BOTTOM must keep the cursor on row 0; with one row both ends land on it and open it. |
 | [`DayCareMailPc.lua`](#daycaremailpclua) | fresh new game | Route 117 (and, through `DayCareMailRoute34.lua` and `DayCareMailRoute5.lua`, the other two Day Cares): a Mail holder handed over and taken back keeps its letter byte for byte. `DayCareRefusalPc.lua`: Route 117's refusals while the PC holds Pokemon, a boxed Pokemon taken through the storage picker. |
@@ -12802,3 +12803,12 @@ Cerulean's bike shop; Goldenrod's coin desk, prize Pokemon and TM clerks and the
 machine must each show that same row last. Each time the cursor then goes down to the last entry and A picks
 it: the menu closes, control comes back and money and coins are unchanged. Fails **101/105** on the frozen
 master ROM: the three Celadon prize clerks and the bike shop end with "No Thanks".
+
+### `ShopMapViewPalettes.lua`
+
+Stress pass 21, lane `bagmart2`, issue #1222. The warps and 999,999 money are setup; each Mart is opened by
+talking to the clerk and choosing Buy. At the counter the suite copies BG palette slots 0 to 12 from palette RAM.
+In the buy view it reads the BG1, BG2 and BG3 tilemaps from VRAM, takes the menu frame's tiles (0x3E3 and up, where
+`BuyMenuDecompressBgGraphics` puts them) apart from the redrawn map's, and checks that the two share no palette slot
+and that every slot the map uses still holds its field colours. B twice leaves the shop. Fails **23/25** on the
+frozen master ROM: Cherrygrove's menu frame takes slot 12, which the Johto Mart floor uses, and the floor turns yellow.

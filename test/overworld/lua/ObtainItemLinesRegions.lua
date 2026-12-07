@@ -7,7 +7,9 @@
 --   * end on "<player> put away the <item> in the <pocket> POCKET." (a Berry tree says "the BAG's
 --     BERRIES POCKET"), naming the item exactly as the line before it did, plural for two or more;
 --   * name the pocket the Bag shows (swsh_item_menu.c's sPocketNamesStringsTable, in capitals);
---   * name the move on a TM found on the ground or hidden.
+--   * name the move on a TM found on the ground or hidden;
+--   * show the item's description header (src/overworld.c reflows the Bag's lines into it) with
+--     single spaces only.
 -- An NPC's TM gift is logged for the sheet; its "Obtained the TMxx!" line names no move in any of
 -- the three source games.
 --
@@ -166,6 +168,19 @@ local function shownText()
   end
   return (table.concat(s):gsub("  +", " "):gsub(" $", ""))
 end
+-- The header's text (gStringVar1 while the put-away line is up), with its line breaks as "/", and
+-- whether it holds a doubled space or a space beside a line break.
+local function headerText()
+  local s, doubled, prev = {}, false, nil
+  for i = 0, 199 do
+    local c = F.r8(S.gStringVar1 + i)
+    if c == 0xFF then break end
+    if prev and (c == 0x00 or c == 0xFE) and (prev == 0x00 or prev == 0xFE) then doubled = true end
+    s[#s + 1] = c == 0xFE and "/" or CH[c] or "?"
+    prev = c
+  end
+  return table.concat(s), doubled
+end
 local function songHeader(id) return F.r32(S.gSongTable + id * 8) end
 -- A fanfare starts on whichever player gSongTable gives it, so every player is watched.
 local PLAYERS = {}
@@ -193,6 +208,7 @@ local function scene(tag, start)
   for _ = 1, 120 do F.idle(1); if not hasControl() then started = true; break end end
   F.check(tag .. ": the box opens", started, where())
   local texts, songs, seen = {}, {}, {}
+  local header = nil
   local lastText = ""
   local still, lastPtr, free, shots = 0, 0, 0, 0
   for _ = 1, 20000 do
@@ -204,6 +220,11 @@ local function scene(tag, start)
     if t ~= lastText and #t > 0 then
       lastText = t
       if not seen[t] then seen[t] = true; texts[#texts + 1] = t; F.L(string.format("  %s text %d: %s", tag, #texts, t)) end
+      if not header and t:find("put away the", 1, true) then
+        local h, doubled = headerText()
+        header = { text = h, doubled = doubled }
+        F.L(string.format("  %s header: %s", tag, h))
+      end
     end
     for i, pl in ipairs(PLAYERS) do
       local h = F.r32(pl)
@@ -231,7 +252,7 @@ local function scene(tag, start)
   end
   for _ = 1, 200 do if hasControl() then break end F.press("B", 2); F.idle(20) end
   F.check(tag .. ": control returns", hasControl(), where())
-  return texts, songs
+  return texts, songs, header
 end
 
 local function has(list, v) for _, x in ipairs(list) do if x == v then return true end end return false end
@@ -245,6 +266,9 @@ local function putAway(tag, texts, item, pocket, berryTree)
   if not F.check(tag .. ": a put-away line names the item and the pocket", got ~= nil, line or texts[#texts] or "no text") then return end
   F.check(string.format("%s: the put-away line names the item as \"%s\"", tag, item), got == item, line)
   F.check(string.format("%s: the pocket is the Bag's %s pocket", tag, BAG[pocket]), caps(pk) == BAG[pocket], line)
+end
+local function singleSpaced(tag, header)
+  if header then F.check(tag .. ": the description header has no doubled space", not header.doubled, header.text) end
 end
 local function fanfare(tag, songs, want)
   F.check(string.format("%s: the fanfare is %s", tag, SONG_NAMES[want]), has(songs, SONG_NAMES[want]),
@@ -260,7 +284,7 @@ local function pressA() if hasControl() then F.press("A", 2) end end
 -- A ball on the ground or a hidden item: "<player> found one <item>!" then the put-away line.
 local function found(tag, spot, pocket, song)
   atSpot(tag, spot[1], spot[2], spot[3], spot[4], spot[5])
-  local texts, songs = scene(tag, pressA)
+  local texts, songs, header = scene(tag, pressA)
   local item = find(texts, "found one (.-)!")
   if song == MUS_OBTAIN_TMHM then
     local tm, mv = find(texts, "found one (TM%d+) (.-)!")
@@ -270,6 +294,7 @@ local function found(tag, spot, pocket, song)
   F.check(tag .. ": a found line", item ~= nil, texts[1] or "")
   if item then putAway(tag, texts, item, pocket) end
   fanfare(tag, songs, song)
+  singleSpaced(tag, header)
 end
 
 -- An NPC gift: "Obtained the <item>!" then the put-away line.
@@ -278,11 +303,12 @@ local function gift(tag, map, at, localId, pocket, song)
   F.check(tag .. ": reach the map", warpXY(map[1], map[2], at[1], at[2]), where())
   if at[3] then F.face(at[3]); F.idle(20) else F.check(tag .. ": beside the giver", approach(localId), where()) end
   F.idle(10)
-  local texts, songs = scene(tag, pressA)
+  local texts, songs, header = scene(tag, pressA)
   local item = find(texts, "Obtained the (.-)!")
   F.check(tag .. ": an obtained line", item ~= nil, table.concat(texts, " | "))
   if item then putAway(tag, texts, item, pocket) end
   fanfare(tag, songs, song)
+  singleSpaced(tag, header)
   return item
 end
 

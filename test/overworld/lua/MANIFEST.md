@@ -464,7 +464,7 @@ is clean; keep it that way.
 | [`NamesInTextFit.lua`](#namesintextfitlua) | fresh new game | Field lines that print the player's name, the rival's name or a nickname, with the name at its widest ("MMMMMMM", a twelve-M nickname), fit the SwSh message box in Kanto, Johto and Hoenn: no line inks past 208 px and no line waiting on the arrow from the bottom row past 200 px, measured from the text printer at every glyph. |
 | [`CenterChanseyAcrossCounter.lua`](#centerchanseyacrosscounterlua) | fresh new game | The Chansey beside the nurse answers A across the counter (cry and "CHANSEY: Chaan! Sii!") in all 16 Hoenn Pokemon Centers, with Viridian, Cherrygrove and the Hub as controls. |
 | [`TextBoxKindsRegions.lua`](#textboxkindsregionslua) | fresh new game | The same field box kinds in Viridian, Cherrygrove and Oldale: the nurse's Yes/No, the Chansey's cry line, the PC list, an NPC line, the Mart greeting and list, a town sign, a ball on the ground, and three National Park signs; every page in the 26x4 message box, each choice box on its first entry, at its region's rectangle and clear of the message box. |
-| [`ObtainItemLinesRegions.lua`](#obtainitemlinesregionslua) | fresh new game | Getting an item in each region: a ball, a TM ball, a hidden item, an NPC gift and a Berry tree in Kanto, Johto and Hoenn, two TM gifts and the Kanto Safari counter; each plays its kind's fanfare and ends on the shared put-away line, with the item named as in the line before and the Bag's pocket name. |
+| [`ObtainItemLinesRegions.lua`](#obtainitemlinesregionslua) | fresh new game | Getting an item in each region: a ball, a TM ball, a hidden item, an NPC gift and a Berry tree in Kanto, Johto and Hoenn, two TM gifts and the Kanto Safari counter; each plays its kind's fanfare and ends on the shared put-away line, with the item named as in the line before and the Bag's pocket name, under a single-spaced description header. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -12808,7 +12808,7 @@ signs, and the SwSh box elsewhere (#1203, left for the owner); the suite does no
 
 ### `ObtainItemLinesRegions.lua`
 
-Stress pass 21, lane `textbox` (#1204). Getting an item, played with real input after a warp: a ball on
+Stress pass 21, lane `textbox` (#1204, #1206). Getting an item, played with real input after a warp: a ball on
 the ground, a TM ball and a hidden item in each region (Viridian City, Route 24 TM45, Viridian Forest;
 Route 29, Olivine TM34, Union Cave B2F; Route 102, Route 115 TM01, Route 104 and Route 113's hidden
 TM32), an NPC gift (the Route 1 Mart clerk's Potion, Cherrygrove's Mystic Water, Route 104's Chesto
@@ -12818,9 +12818,12 @@ logged with every song that starts on a music player. **Oracle:** each scene pla
 (`MUS_OBTAIN_ITEM` for items and the Safari Balls, `MUS_OBTAIN_TMHM` for TMs, `MUS_OBTAIN_BERRY` for a
 tree); ends on "<player> put away the <item> in the <pocket> POCKET." ("in the BAG's BERRIES POCKET"
 for a tree), naming the item exactly as the found, obtained or picked line did, plural for two or more;
-names the pocket the Bag shows (`sPocketNamesStringsTable` in `swsh_item_menu.c`, in capitals); and a
-TM on the ground or hidden names its move. The TM gifts' "Obtained the TMxx!" names no move, as in all
-three source games, and is not asserted. `--case-name ObtainItemLinesRegions_kanto` (or `_johto`,
-`_hoenn`) runs one region (Kanto also runs the Safari counter). **156/159** on the master ROM: the Route
-1 clerk plays `MUS_LEVEL_UP` and says "put the POTION away in the BAG's ITEMS POCKET.", and the Safari
-counter plays `MUS_LEVEL_UP`.
+names the pocket the Bag shows (`sPocketNamesStringsTable` in `swsh_item_menu.c`, in capitals); a TM
+on the ground or hidden names its move; and the item's description header (the Bag's lines reflowed by
+`ReformatItemDescription`, read from `gStringVar1` while the put-away line is up) has no doubled space
+and no space beside a line break. The TM gifts' "Obtained the TMxx!" names no move, as in all
+three source games, and is not asserted (#1205, left for the owner). `--case-name ObtainItemLinesRegions_kanto` (or `_johto`,
+`_hoenn`) runs one region (Kanto also runs the Safari counter). **156/159** on the master ROM before the
+header check: the Route 1 clerk plays `MUS_LEVEL_UP` and says "put the POTION away in the BAG's ITEMS
+POCKET.", and the Safari counter plays `MUS_LEVEL_UP` (#1204). **175/176** with #1204 fixed: the Route 32
+TM05 header reads "flee  to end the battle." (#1206).

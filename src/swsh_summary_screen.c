@@ -158,6 +158,15 @@ static const u8 sSummaryConditionToLineLength[MAX_CONDITION + 1] =
 
 // Default font, see PrintTextOnWindow
 #define PSS_DEFAULT_FONT FONT_SHORT_NARROW
+
+// The title bar (PSS_LABEL_WINDOW_PORTRAIT_INFO, screen x 104): nickname, then the status badge
+// right against "Lv.", so a Pokemon with a status shows both. The badge is a 32x8 sprite.
+#define TITLE_WINDOW_SCREEN_X 104
+#define TITLE_NAME_X          2
+#define TITLE_BADGE_X         56
+#define TITLE_LEVEL_X         90
+#define TITLE_BADGE_WIDTH     32
+#define TITLE_WIDTH           (15 * 8)
 // for the spriteIds field in PokemonSummaryScreenData
 enum SwShSummarySprites
 {
@@ -704,14 +713,15 @@ static const struct WindowTemplate sSummaryTemplate[] =
         .paletteNum = 2,
         .baseBlock = 35,
     },
+    // The title bar, from just right of the caught ball to just left of the gender mark.
     [PSS_LABEL_WINDOW_PORTRAIT_INFO] = {
         .bg = 0,
-        .tilemapLeft = 15,
+        .tilemapLeft = 13,
         .tilemapTop = 1,
-        .width = 13,
+        .width = 15,
         .height = 2,
         .paletteNum = 2,
-        .baseBlock = 65,
+        .baseBlock = 503,
     },
     [PSS_LABEL_WINDOW_PROMPT_IV_EV_STATS] = {
         .bg = 0,
@@ -3938,26 +3948,18 @@ static void PrintNotEggInfo(void)
 {
     struct Pokemon *mon = &sMonSummaryScreen->currentMon;
     struct PokeSummary *summary = &sMonSummaryScreen->summary;
-    u8 statusAnim = GetMonAilment(&sMonSummaryScreen->currentMon);
+    // The nickname narrows only as far as it must to end before the badge, or before "Lv."
+    u32 nameEnd = (GetMonAilment(mon) != AILMENT_NONE) ? TITLE_BADGE_X - 2 : TITLE_LEVEL_X - 4;
 
-    // print nickname, narrowed to end before the status badge (x 69) and "Lv." (x 74)
     GetMonNickname(mon, gStringVar1);
-    PrintTextOnWindowWithFont(PSS_LABEL_WINDOW_PORTRAIT_INFO, gStringVar1, 6, 1, 0, 1, GetNicknameFontIdToFit(gStringVar1, PSS_DEFAULT_FONT, 62));
+    PrintTextOnWindowWithFont(PSS_LABEL_WINDOW_PORTRAIT_INFO, gStringVar1, TITLE_NAME_X, 1, 0, 1,
+                              GetNicknameFontIdToFit(gStringVar1, PSS_DEFAULT_FONT, nameEnd - TITLE_NAME_X));
 
-    // See CreateGenderSprite function, not using gender symbols (text)
-    // PrintGenderSymbol(mon, summary->species2);
-
-    // print level only if no status condition
-    if (statusAnim == 0)
-    {
-        // Convert level number to string
-        ConvertIntToDecimalStringN(gStringVar2, summary->level, STR_CONV_MODE_LEFT_ALIGN, 3);
-
-        // Print "Lv." with FONT_NORMAL
-        PrintTextOnWindowWithFont(PSS_LABEL_WINDOW_PORTRAIT_INFO, sText_Lv, 74, 1, 0, 1, FONT_SMALL_NARROWER);
-        // Print the level number with FONT_SHORT_NARROW, positioned after "Lv." (10) + space (1)
-        PrintTextOnWindow(PSS_LABEL_WINDOW_PORTRAIT_INFO, gStringVar2, 74 + 10 + 1, 1, 0, 1);
-    }
+    // The gender mark is a sprite, see CreateGenderSprite.
+    ConvertIntToDecimalStringN(gStringVar2, summary->level, STR_CONV_MODE_LEFT_ALIGN, 3);
+    PrintTextOnWindowWithFont(PSS_LABEL_WINDOW_PORTRAIT_INFO, sText_Lv, TITLE_LEVEL_X, 1, 0, 1, FONT_SMALL_NARROWER);
+    // The number follows "Lv." (10 px) and a 1 px space.
+    PrintTextOnWindow(PSS_LABEL_WINDOW_PORTRAIT_INFO, gStringVar2, TITLE_LEVEL_X + 10 + 1, 1, 0, 1);
 
     PutWindowTilemap(PSS_LABEL_WINDOW_PORTRAIT_INFO);
 }
@@ -3991,7 +3993,8 @@ static void PrintEggStepsRemaining(void)
     DynamicPlaceholderTextUtil_SetPlaceholderPtr(0, gStringVar1);
     DynamicPlaceholderTextUtil_ExpandPlaceholders(gStringVar1, sEggStepsLayout);
 
-    u8 stringXPos = GetStringRightAlignXOffset(PSS_DEFAULT_FONT, gStringVar1, 80) + 24;
+    // Right-aligned to the title bar's end, where a Pokemon's level ends.
+    u8 stringXPos = GetStringRightAlignXOffset(PSS_DEFAULT_FONT, gStringVar1, TITLE_WIDTH);
     PrintTextOnWindow(PSS_LABEL_WINDOW_PORTRAIT_INFO, gStringVar1, stringXPos, 1, 0, 1);
 }
 
@@ -3999,7 +4002,7 @@ static void PrintEggInfo(void)
 {
     // GetMonNickname(&sMonSummaryScreen->currentMon, gStringVar1);
     StringCopy(gStringVar1, sText_Egg);
-    PrintTextOnWindow(PSS_LABEL_WINDOW_PORTRAIT_INFO, gStringVar1, 4, 1, 0, 1);
+    PrintTextOnWindow(PSS_LABEL_WINDOW_PORTRAIT_INFO, gStringVar1, TITLE_NAME_X, 1, 0, 1);
     PrintEggStepsRemaining();
     PutWindowTilemap(PSS_LABEL_WINDOW_PORTRAIT_INFO);
 }
@@ -6480,7 +6483,7 @@ static void CreateStatusSprite(void)
     u8 statusAnim;
 
     if (*spriteId == SPRITE_NONE)
-        *spriteId = CreateSprite(&sSpriteTemplate_StatusCondition, 205, 16, 6); // moved from 213 to 179 to print status where level is.
+        *spriteId = CreateSprite(&sSpriteTemplate_StatusCondition, TITLE_WINDOW_SCREEN_X + TITLE_BADGE_X + TITLE_BADGE_WIDTH / 2, 16, 6);
 
     statusAnim = GetMonAilment(&sMonSummaryScreen->currentMon);
     if (statusAnim != 0)

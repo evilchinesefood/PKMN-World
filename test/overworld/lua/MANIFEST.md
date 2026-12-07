@@ -467,6 +467,7 @@ is clean; keep it that way.
 | [`ForgetMoveWording.lua`](#forgetmovewordinglua) | fresh new game | Forgetting a move for a new one in battle, on evolution, from the Bag (Rare Candy and TM), in the summary's Move Relearner and at a field tutor: every screen prints the battle engine's "One...two...and...ta-da!" with the same pauses and sound, then "<name> forgot <move>...". |
 | [`EggSummaryInfoRows.lua`](#eggsummaryinforowslua) | fresh new game | An Egg's and a bad Egg's summary from the field party menu and an Egg's from the party menu inside a wild battle: "?????" beside Trainer and Nature, pixel for pixel the Name row's. |
 | [`SymbolNicknameFit.lua`](#symbolnicknamefitlua) | fresh new game | Twelve-character nicknames of symbols ("?") and of symbols mixed with "1" on the summary title (with and without a badge) and the PC info panel: the name fits before "Lv." or the badge, is drawn in full, and the PC's gender mark follows its last letter. |
+| [`SummaryTitleLevelStatus.lua`](#summarytitlelevelstatuslua) | fresh new game | The summary title with every status badge (PSN, PAR, SLP, FRZ, BRN, FRB, Pokerus, fainted), both gender marks, an Egg, the longest nickname and Lv.100, in the field and in battle: the badge and the level show together, the level unchanged by the badge, the nickname clear of both. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -12758,18 +12759,19 @@ Passes **46/46** with the fix (about 38,500 frames), where the gate removes a fo
 Pokemon right after `remove5mons`.
 ### `SummaryTitleLongNickname.lua`
 
-The summary's title bar prints the nickname at x=6 and then "Lv." at x=74, or leaves room for the status
-badge sprite whose left edge is at x=69 of that window. A nickname is twelve letters, and twelve of the
-widest letters the naming screen offers ("m", "w") are 72 pixels in `FONT_SHORT_NARROW`, so the name ran
-under "Lv." and under the badge (#1181). The PC panel and the party menu already narrow a long name with
+The summary's title bar prints the nickname at x=2 of its window and "Lv." at x=90, with the status badge
+sprite (left edge x=56) right before "Lv." when there is a status (#1197). A nickname is twelve letters,
+and twelve of the widest letters the naming screen offers ("m", "w") are 72 pixels in `FONT_SHORT_NARROW`,
+so the name ran under "Lv." and under the badge (#1181). The PC panel and the party menu already narrow a long name with
 `GetFontIdToFit`. Setup builds six Kangaskhan with `createmon` and writes each nickname (ten letters in the
 box header, the 11th and 12th in substruct 0) and status; the summary is opened from the Start menu's party
-and scrolled with Down by real input. For each the suite reads the title window's pixel buffer: with the
-level shown, no ink in columns 69 to 73 and "Lv." still drawn; with a status, no ink at or past column 69;
-an 11- or 12-letter name's ink still reaches column 40; and "Kanga" ends at column 30, the summary's own
-font. A name of symbols, which `FONT_SHORT_NARROWER` does not narrow, is `SymbolNicknameFit.lua`'s case.
+and scrolled with Down by real input. For each the suite reads the title window's pixel buffer: without a
+status, no ink in columns 86 to 89; with one, no ink in columns 56 to 89 (under the badge); "Lv." drawn
+either way; an 11- or 12-letter name's ink still reaches column 36; and "Kanga" ends 24 px after it starts,
+the summary's own font. A name of symbols, which `FONT_SHORT_NARROWER` does not narrow, is `SymbolNicknameFit.lua`'s case.
 Measured **15/20** on
-master (`9341f10df6`, every long name overlaps) and **20/20** with the fix.
+master (`9341f10df6`, every long name overlaps) and **20/20** with the fix; **22/22** in the #1197 layout,
+which adds the level check under a badge.
 ### `SummaryMemoMountainNames.lua`
 
 Every mountain's map section is named "MT. <NAME>" except Mt. Mortar's, which pokemonHnS shipped as "MT MORTAR"
@@ -12840,3 +12842,23 @@ own pixels: on the title the nickname's ink ends before the badge or before "Lv.
 the PC panel a twelve-character name spans 40 px or more and the gender mark's left edge is 1 to 3 px right
 of the name's last ink, where the panel puts it after a name drawn in full. **35/42** on master
 (`9341f10df6`) and **46/46** with `GetNicknameFontIdToFit` (8,240 frames).
+### `SummaryTitleLevelStatus.lua`
+
+The summary title printed the nickname and then either "Lv." and the level or, with a status, the status
+badge in the level's place, so a poisoned Pokemon's level was not on the summary (#1197). The owner chose to
+keep the party rows and show both on the summary title. The title window now starts just right of the caught
+ball (screen x 104, 15 tiles), the badge sits right against "Lv.", "Lv." stays at screen x 194, and the
+nickname narrows (with `GetNicknameFontIdToFit`) only as far as it must to end before the badge, or before
+"Lv." without one. Setup: Kangaskhan (female) "mmmmmmmmmmmm" Lv.100, Tauros (male) "Tau" Lv.5, Kangaskhan
+"wwwwwwwwwwww" Lv.50, Tauros Lv.100, a reference Kangaskhan "mmmmmmmmmmmm" Lv.100 that never has a status,
+and a Togepi Egg; statuses, HP and Pokerus are raw writes. By real input: the Start menu's party opens the
+reference's summary; Down and Up walk the party with PSN, PAR, SLP and FRZ on slots 0 to 3; on the Egg the
+suite gives them BRN, FRB, Pokerus and a faint and Up walks back; Right turns to the stats page; then a wild
+Rattata's POKEMON menu opens the Egg's summary and Up walks the party again. Oracles from the title window's
+pixels and the sprites: with a status the 32x8 badge sprite shows that status, no title text runs under it,
+"Lv." and the level are drawn right of it with the same pixels as the reference of that level; without one,
+no badge and the level drawn; the nickname ends before the badge or "Lv." and starts where the others do, a
+twelve-letter one spans 40 px or more and the reference keeps the summary's font (72 px); the gender mark
+shows female or male (none for the Egg); the Egg's title starts where the nicknames start and its steps end
+before the gender mark. **118/152** on master (`9341f10df6`, the level is missing under every badge) and
+**163/163** with the layout (9,791 frames).

@@ -705,3 +705,5 @@ KurtCraftConserves	lua/KurtCraftConserves.lua	fresh	0	required
 VendingMachineEdges	lua/VendingMachineEdges.lua	fresh	0	required
 SaffronTeaGates	lua/SaffronTeaGates.lua	fresh	0	required
 LilycoveClearOutSale	lua/LilycoveClearOutSale.lua	fresh	0	required
+StoryTrackerScreens	lua/StoryTrackerScreens.lua	fresh	0	required
+StoryTrackerMash	lua/StoryTrackerMash.lua	fresh	0	required

@@ -3,3 +3,5 @@ Exp. Share	Exp Share	src/battle_debug.c hold-effect label in the debug battle me
 Protein	PRO…TE…IN	BattleFrontier_Mart: the shopper says the name haltingly on purpose
 Sweet Heart	sweetheart	MauvilleCity_BikeShop: the shopkeeper calls himself a sweetheart, the English word, not the Berry
 Vs. Seeker	VS Seeker	src/debug.c Recharge VS Seeker, a debug menu action, not player text
+Heavy-Duty Boots	Heavy Duty Boots	src/battle_debug.c hold-effect label in the debug battle menu, not player text
+{PKMN} Box Link	POKéMON BOX	Route3_Frlg: a box in the PC storage system, not the item

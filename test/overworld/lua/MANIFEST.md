@@ -12217,3 +12217,32 @@ the last row's RHYDON DOLL into the PC. **mash:** seeded mashes in her shop at 9
 equals the price of what reached the PC. **gone:** the news cleared, she is gone again.
 `DecorShopStress.lua` covers the decoration shop code's full-space refusal. Coverage, no defect
 found: **30/30** (10,243 frames); a scratch build whose roof hid her on the sale day failed 26/30.
+### `StoryTrackerScreens.lua`
+
+Stress pass 20, lane `tracker`. Every Story objective read on the real screen: all 164, main and
+optional. `test/overworld/story-progress/stages.py` instruments a scratch copy of the host test and
+writes `stages.lua`, the flags, vars, items and intro bits of the first case that reaches each
+objective (`stages.py --check` in host validation fails when it is stale). From a fresh hub save the
+suite sets each stage with the game's own `setflag`/`setvar`/`additem` script commands, opens Story
+from the Start menu, picks the region with Down and turns every detail page with Right. **Oracles:**
+the ROM resolves the stage to that objective; no drawn text pixel touches the body window's last
+pixel row or right edge, or the footer's right edge (rows 2 and down, below its rounded corners);
+the field is walkable after each visit. 530 pages are screenshot. The item and Pokémon spellings it
+showed (#1164) are failed on the host by `ValidateItemNameText.py`, which now reads Story objective
+text, and by `story-progress/run.py`. Mutants: a Johto medicine "why" line too long to fit fails the
+clip oracle on its pages (4/6 FAIL); the deliver-medicine stage without the SecretPotion fails the
+resolver oracle. Coverage: **331/331**.
+
+### `StoryTrackerMash.lua`
+
+Stress pass 20, lane `tracker`. Story under a seeded mash in four option sets. Johto's GS Ball chain
+is set (stage `johto.gs-shrine` from `story-progress/stages.lua`), so Story has five detail pages
+and a destination map. Each set writes a text speed (Instant, Slow, Mid, Fast), a window frame (1, 8,
+14, 20) and the player's gender, opens Story by real input, draws the first Johto page, then mashes
+400 seeded presses of A, B, the D-pad, L, R, Start and Select through the overview, the pages, the
+map and its fades, reopening Story whenever B lands on the field. **Oracles:** no crash screen; the
+first page is drawn byte for byte the same in every set (Story reads none of the options); the player
+gets back to the field; the flags, region vars, Johto flags, party and bag are unchanged; the heap
+holds what it held before Story opened. `PW_MASH_SEED` changes the seed (default 20; 1, 7 and 31337
+also pass). Mutant: `Task_OpenDestination` without `FreeAllWindowBuffers` leaks on every map visit
+and fails the crash, field and heap oracles (6/10 FAIL). Coverage: **27/27**.

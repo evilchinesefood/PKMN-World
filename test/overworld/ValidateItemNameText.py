@@ -5,17 +5,25 @@ The expansion renamed many items and kept the old names as aliases in
 include/constants/items.h ("Pre-Gen VI name" and friends). Only the table's `.name` reaches the
 player: it is what the Bag draws, what `bufferitemname` copies, and what every obtain, putaway and
 hand-over message prints. Script text that still spells an alias is naming something the game does
-not have, and the two names meet whenever one conversation prints both. Two classes fail:
+not have, and the two names meet whenever one conversation prints both. Three classes fail:
 
   legacy  a phrase that spells an alias constant whose name is a different name from the table's
           (DEVON GOODS for Devon Parts, OAK'S PARCEL for Parcel, ITEMFINDER for Dowsing Machine).
-  spacing a phrase that spells the table's name with different spaces or punctuation, where other
-          text already spells it the table's way (EXP.SHARE against ten EXP. SHARE).
+  spacing a phrase that spells the table's name with different spaces, punctuation or accents
+          (EXP.SHARE against ten EXP. SHARE, Poke Flute for Poké Flute, Secret Potion for
+          SecretPotion).
+  mixed   mixed-case text that capitalises the name differently from the table (SquirtBottle for
+          Squirtbottle). Mixed-case text is the game's own writing, not a shouted noun.
 
-Letter case is not one of them. Text carried over from Emerald and FireRed shouts every noun, so
-POTION and TINYMUSHROOM are a house style this check has no opinion on; --report lists them.
+Letter case alone in shouted text is not one of them. Text carried over from Emerald and FireRed
+shouts every noun, so POTION and TINYMUSHROOM are a house style this check has no opinion on;
+--report lists them.
 
-  python3 test/overworld/ValidateItemNameText.py            fail on the two classes above
+Player text is every `.string`, every `_()` and COMPOUND_STRING literal, and the five text fields of
+each Story objective (STORY_OBJECTIVE wraps them in COMPOUND_STRING inside the macro, so the literals
+in its calls are player text too).
+
+  python3 test/overworld/ValidateItemNameText.py            fail on the three classes above
   python3 test/overworld/ValidateItemNameText.py --report   every spelling of every item name
 
 A row in reference/item_name_text_allowlist.tsv excuses one (name, spelling) pair and says why. A
@@ -34,10 +42,13 @@ MAX_WORDS = 4
 WORD = re.compile(r"[A-Za-z][A-Za-z'’-]*")
 LITERAL = re.compile(r'(?:_|COMPOUND_STRING)\(\s*((?:"(?:[^"\\]|\\.)*"\s*)+)\)')
 DOT_STRING = re.compile(r'^\s*\.string\s+"((?:[^"\\]|\\.)*)"')
+TEXT = r'((?:"(?:[^"\\]|\\.)*"\s*)+)'
+STORY = re.compile(r'STORY_OBJECTIVE\(\s*\w+,\s*"[^"]*",\s*STORY_\w+\([^)]*\),\s*'
+                   + r',\s*'.join([TEXT] * 5) + r'\)', re.S)
 
 
 def norm(s):
-    return re.sub(r"[^A-Za-z0-9]", "", s).upper()
+    return re.sub(r"[^A-Za-z0-9]", "", s.replace("é", "e")).upper()
 
 
 def fold(s):
@@ -86,6 +97,10 @@ def player_strings():
             for m in LITERAL.finditer(body):
                 text = "".join(re.findall(r'"((?:[^"\\]|\\.)*)"', m.group(1)))
                 out.append((rel, body[:m.start()].count("\n") + 1, text))
+            for m in STORY.finditer(body):
+                for k in range(1, 6):
+                    text = "".join(re.findall(r'"((?:[^"\\]|\\.)*)"', m.group(k)))
+                    out.append((rel, body[:m.start(k)].count("\n") + 1, text))
     return out
 
 
@@ -105,11 +120,13 @@ def collect():
     for name in names.values():
         canonical[norm(name)].add(name)
     legacy = legacy_spellings(names)
-    hits = {"legacy": defaultdict(list), "spacing": defaultdict(list), "case": defaultdict(list)}
+    hits = {kind: defaultdict(list) for kind in ("legacy", "spacing", "mixed", "case")}
     spelled_right = defaultdict(int)
     for path, lineno, text in player_strings():
         for phrase in phrases(text):
             key = norm(phrase)
+            # Shouted text is upper case apart from the é that POKé keeps lower case.
+            shouted = phrase.replace("é", "E").isupper()
             if key in legacy and not phrase.islower():
                 hits["legacy"][(legacy[key][0], phrase)].append((path, lineno))
             elif key in canonical:
@@ -118,12 +135,19 @@ def collect():
                         continue
                     # The table's own .name is not another text agreeing with it.
                     if fold(phrase) == fold(name):
-                        if path != ITEM_TABLE:
+                        if path == ITEM_TABLE:
+                            continue
+                        if not shouted and not phrase.islower() and len(phrase.split()) == len(name.split()):
+                            hits["mixed"][(name, phrase)].append((path, lineno))
+                        else:
                             spelled_right[name] += 1
                         continue
                     # More words than the name has is two words that happen to run together,
-                    # like the move PROTECT followed by "or" reading as Protector.
-                    kind = "case" if len(phrase.split()) > len(name.split()) else "spacing"
+                    # like the move PROTECT followed by "or" reading as Protector. Mixed-case
+                    # text that capitalises every word is naming the item: Secret Potion.
+                    split = len(phrase.split()) > len(name.split())
+                    named = not shouted and all(w[0].isupper() for w in phrase.split())
+                    kind = "case" if split and not named else "spacing"
                     hits[kind][(name, phrase)].append((path, lineno))
     # A spacing slip used to count only when other text spelled the same name the table's way.
     # That gate excused every name whose only mention is the wrong one, which is most of them:
@@ -156,7 +180,7 @@ def main():
     opts = ap.parse_args()
     hits, spelled_right = collect()
     if opts.report:
-        for kind in ("legacy", "spacing", "case"):
+        for kind in ("legacy", "spacing", "mixed", "case"):
             print(f"==== {kind}: {len(hits[kind])} spellings ====")
             for (name, phrase), sites in sorted(hits[kind].items(), key=lambda kv: (-len(kv[1]), kv[0])):
                 print(f"  {name!r} spelled {phrase!r} in {len(sites)} places, "
@@ -164,7 +188,7 @@ def main():
         return 0
     allow = load_allowlist()
     bad, used = [], set()
-    for kind in ("legacy", "spacing"):
+    for kind in ("legacy", "spacing", "mixed"):
         for key, sites in sorted(hits[kind].items()):
             if key in allow:
                 used.add(key)

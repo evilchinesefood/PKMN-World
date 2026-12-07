@@ -12759,4 +12759,5 @@ saved dex mode; the Pokedex, the list row, INFO, AREA and STATS are opened with 
 Each page's number is read from its own window buffer: the columns holding the text colour are split at the
 columns holding none, so N, o and each digit are one run. NATIONAL mode must read four digits on both pages
 (the control that proves the split does not merge glyphs) and REGION DEX three on both. Measured **58/61** on
-the frozen master ROM (STATS reads four digits in all three regions).
+the frozen master ROM (STATS reads four digits in all three regions) and **61/61** with the fix, where
+`PrintStatsScreen_NameGender` takes `PrintMonInfo`'s digit rule.

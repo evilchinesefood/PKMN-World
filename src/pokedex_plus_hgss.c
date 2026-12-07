@@ -5337,6 +5337,7 @@ static void PrintStatsScreen_NameGender(u8 taskId, u32 num, u32 value)
     u8 base_x = 38;
     u8 base_y = 0;
     u8 gender_x, gender_y;
+    u8 digitCount;
 
     //Name
     const u8 *name = GetSpeciesName(species);
@@ -5345,12 +5346,13 @@ static void PrintStatsScreen_NameGender(u8 taskId, u32 num, u32 value)
     else
         PrintStatsScreenTextSmallNarrower(WIN_STATS_NAME_GENDER, name, base_x, base_y);
 
-    //Number
+    //Number, with the digits the list and the INFO page use
+    digitCount = (NATIONAL_DEX_COUNT > 999 && value != 0) ? 4 : 3;
     if (value == 0)
         value = NationalToRegionalOrder(num);
     else
         value = num;
-    ConvertIntToDecimalStringN(StringCopy(str, gText_NumberClear01), value, STR_CONV_MODE_LEADING_ZEROS, 4);
+    ConvertIntToDecimalStringN(StringCopy(str, gText_NumberClear01), value, STR_CONV_MODE_LEADING_ZEROS, digitCount);
     PrintStatsScreenTextSmall(WIN_STATS_NAME_GENDER, str, base_x, base_y + 10);
 
     //Gender ratio //MON_GENDERLESS == 0xFF

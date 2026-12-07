@@ -12802,4 +12802,5 @@ cell of its place, clear of the title and hint bars, every place is drawn clear 
 icon stands on the player's town. Tentacool's Pokedex area page draws the page where the TOWN MAP does: no pixel
 the TOWN MAP draws as land is sea there (the page is drawn 8 px lower). The cursor is shot on the page's lowest
 place on each screen, and zoomed in on the PokeNav. **Discrimination:** 337/341 on the frozen master ROM
-(Memorial Pillar under the TOWN MAP, Fly map and PokeNav boxes, Three Isle Port under the PokeNav info box).
+(Memorial Pillar under the TOWN MAP, Fly map and PokeNav boxes, Three Isle Port under the PokeNav info box),
+341/341 with the fix.

@@ -345,6 +345,7 @@ is clean; keep it that way.
 | [`BattleBagMedicineTargets.lua`](#battlebagmedicinetargetslua) | fresh new game | Full Restore, Revive and Ether used from the battle Bag land on the Pokemon and the move picked in the Bag's party column: a wild single (lead, fainted bench member, second move, plus an Ether refused on a full move) and a wild double where the right-hand battler and a bench Pokemon are not in party order. |
 | [`BagSortMenuPlacement.lua`](#bagsortmenuplacementlua) | fresh new game | The Bag's sort menu (Start) in every pocket on the first row, mid-scroll and the last item: the menu opens above the description box, the prompt "Sort items how?" shows whole in the box, the selected row is never covered, and B, Cancel and a real sort by name each come back to the list with the description; one item is "nothing to sort". |
 | [`BagBerryViewMenuTiles.lua`](#bagberryviewmenutileslua) | fresh new game | In the Berries pocket's flavor view, the sort menu (Start) and the item menu (A) leave the berry's size and firmness line alone: the berry info window's tiles in VRAM match its own pixel buffer while each menu is open. |
+| [`CounterMenuExit.lua`](#countermenuexitlua) | fresh new game | Every counter menu with a price column, in Hoenn, Kanto and Johto, ends with "Exit" (its last row's pixels equal Lilycove's vending "Exit" row), and picking it closes the menu without spending money or coins. |
 | [`HofPcMixedRegions.lua`](#hofpcmixedregionslua) | fresh new game | The Hall of Fame PC viewer at a Johto PC (the Emerald viewer's Johto branch) and the Viridian PC, paging three records inducted in Hoenn, Johto and Kanto (two, three and six members, one an Egg): member and record steps, both ends, A off the oldest and B mid-way back to the PC menu. |
 | [`PokedexEmptyListEnds.lua`](#pokedexemptylistendslua) | fresh new game | REGION DEX with nothing seen from the region's dex is an empty list: the D-pad, A, LIST TOP and LIST BOTTOM must keep the cursor on row 0; with one row both ends land on it and open it. |
 | [`DayCareMailPc.lua`](#daycaremailpclua) | fresh new game | Route 117 (and, through `DayCareMailRoute34.lua` and `DayCareMailRoute5.lua`, the other two Day Cares): a Mail holder handed over and taken back keeps its letter byte for byte. `DayCareRefusalPc.lua`: Route 117's refusals while the PC holds Pokemon, a boxed Pokemon taken through the storage picker. |
@@ -12790,3 +12791,14 @@ the sort menu (Start) open, and again with the item menu (A) open, the suite che
 berry info window, that the window's buffer holds ink, and that its 22 tiles in VRAM equal its own pixel
 buffer. Fails **24/26** on the frozen master ROM: the window and the context menus both start at tile 475
 on the shared character base, so every one of its tiles holds the menu's tiles under both menus.
+
+### `CounterMenuExit.lua`
+
+Stress pass 21, lane `bagmart2`, issue #1216 (the owner chose "'Exit' everywhere"). The warps, 999,999
+money, 9,999 coins and the Coin Case are setup; each counter is opened by talking to it. Lilycove's vending
+machine is read first: the last row of its menu window's own pixels (the 64 pixels after the cursor) is the
+"Exit" reference. Mauville's TM clerk; Celadon's three prize clerks, coin desk and roof vending machine, and
+Cerulean's bike shop; Goldenrod's coin desk, prize Pokemon and TM clerks and the department store's 6F vending
+machine must each show that same row last. Each time the cursor then goes down to the last entry and A picks
+it: the menu closes, control comes back and money and coins are unchanged. Fails **101/105** on the frozen
+master ROM: the three Celadon prize clerks and the bike shop end with "No Thanks".

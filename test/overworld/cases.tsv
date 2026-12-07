@@ -737,3 +737,4 @@ BugContestGateHeldFollower	lua/BugContestGateHeldFollower.lua	fresh	0	required
 BattleBagMedicineTargets	lua/BattleBagMedicineTargets.lua	fresh	0	required
 BagSortMenuPlacement	lua/BagSortMenuPlacement.lua	fresh	0	required
 BagBerryViewMenuTiles	lua/BagBerryViewMenuTiles.lua	fresh	0	required
+CounterMenuExit	lua/CounterMenuExit.lua	fresh	0	required

@@ -328,6 +328,7 @@ is clean; keep it that way.
 | [`FollowerChoicePartyFlows.lua`](#followerchoicepartyflowslua) | fresh new game | A Pokemon chosen with Follow keeps the follow through an in-game trade, a Day Care deposit and withdrawal, an Egg hatching beside it, Kenya handed over, two regional recalls that reorder the party, and soft resets after saves. |
 | [`FollowerChoiceReleaseFaint.lua`](#followerchoicereleasefaintlua) | fresh new game | A Pokemon chosen with Follow keeps the follow through a PC release ahead of it (and a soft reset before the next save), and through fainting, a save and Continue while fainted, and a Revive. |
 | [`FollowerChoiceTentPick.lua`](#followerchoicetentpicklua) | fresh new game | A Pokemon chosen with Follow and left out of the Verdanturf pick or the Slateport rentals walks again after the tent (REST and Continue mid-challenge, then the prize, a save and Continue), and walks into the Hoenn Safari Zone. |
+| [`FollowerChoiceOddMovement.lua`](#followerchoiceoddmovementlua) | fresh new game | A Pokemon chosen with Follow goes into its ball and comes back out beside the player, on a walkable tile, through the Mach Bike, a ledge, the Celadon elevator, the Route 16 Cycling Road gate and road, Surf, Dive, a Sky Charm flight and the Hub Pass, and is the Surf and flight mount. |
 | [`HofPcMixedRegions.lua`](#hofpcmixedregionslua) | fresh new game | The Hall of Fame PC viewer at a Johto PC (the Emerald viewer's Johto branch) and the Viridian PC, paging three records inducted in Hoenn, Johto and Kanto (two, three and six members, one an Egg): member and record steps, both ends, A off the oldest and B mid-way back to the PC menu. |
 | [`PokedexEmptyListEnds.lua`](#pokedexemptylistendslua) | fresh new game | REGION DEX with nothing seen from the region's dex is an empty list: the D-pad, A, LIST TOP and LIST BOTTOM must keep the cursor on row 0; with one row both ends land on it and open it. |
 | [`DayCareMailPc.lua`](#daycaremailpclua) | fresh new game | Route 117 (and, through `DayCareMailRoute34.lua` and `DayCareMailRoute5.lua`, the other two Day Cares): a Mail holder handed over and taken back keeps its letter byte for byte. `DayCareRefusalPc.lua`: Route 117's refusals while the PC holds Pokemon, a boxed Pokemon taken through the storage picker. |
@@ -12168,3 +12169,19 @@ into the Safari Zone with Pikachu behind (the Start menu has no SAVE there, as i
 are held at 1 HP; the battles' move choices and every menu are real input. `PW_TENT_ONLY=verdanturf`,
 `slateport` or `safari` runs one case. Passes **31/31** (about 51,000 frames). Mutation:
 `IsPartyStandingIn` returning FALSE (the choice dropped while a tent team stands in) scores **27/31**.
+
+### `FollowerChoiceOddMovement.lua`
+
+Stress pass 20, lane `follower2`. Party Caterpie, Psyduck (Surf, Dive), Pidgey (Fly) and Pelipper (Surf,
+Fly, Dive), Pelipper chosen with Follow, so a mount picked by party order would be Psyduck or Pidgey.
+Scenes: the Mach Bike on and off on Route 102; Route 102's ledge; the Celadon Department Store elevator
+(in, 1F to 5F, out); the Route 16 gate west on foot, out onto the Cycling Road (the road puts the player
+on the bike), back into the gate (which allows cycling), off the bike; Surf on Route 32; Dive and surface
+on Route 124; a Sky Charm flight from Olivine's pier to the yard; the Hub Pass. After each, Pelipper must
+be the follower object, shown, one tile from the player, on a tile the live map grid calls walkable, with
+the saved slot unchanged; while riding, surfing, diving and flying it must be hidden. While surfing,
+after surfacing and while flying, a sprite other than the follower must draw Pelipper's frames (the
+mount), with an on-foot control. Party building, items, a badge and the warps to each scene are setup;
+Follow and every movement are real input. `PW_ODD_ONLY=<scene>` (pass it with `--env`) runs one scene.
+Passes **59/59** at the follower branch and on the frozen master ROM. Mutation: `GetMountGraphicsId`
+without the follower-first pick scores **56/59**.

@@ -432,6 +432,7 @@ is clean; keep it that way.
 | [`LinkDesksCenterExit.lua`](#linkdesksnopartnerlua) | fresh new game | Leaving a Hoenn, a Kanto and a Johto Pokemon Center after a cancelled terminal visit, as its own row. |
 | [`AlphPuzzleResetContinue.lua`](#alphpuzzleresetcontinuelua) | fresh new game | Ruins of Alph puzzles left half done, soft reset with a tile in hand, reset during the floor drop, mashed through the drop, and saved and continued before the puzzle, on B1F after the drop and below the opened hole. |
 | [`AlphOverworldUnownLetter.lua`](#alphoverworldunownletterlua) | fresh new game | A wandering Unown on Ruins of Alph B1F keeps its letter in battle and in the Pokedex. |
+| [`AlphLabTextsSigns.lua`](#alphlabtextssignslua) | fresh new game | The Ruins of Alph lab lines at each regenerator stage and the ruins' signs read their own text with no repeated word. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -12120,3 +12121,14 @@ first, the Pokedex must hold the same letter, and its Unown entry is opened from
 screenshot. Running away must return control (the script context ends waiting, not shut down).
 **Discrimination:** master 11/14 (L met, personality and Pokedex Y; Y met, personality F), fixed
 14/14.
+
+### `AlphLabTextsSigns.lua`
+
+Reads, with A, every line in the Ruins of Alph research lab and a sign of each kind in the ruins:
+both scientists, the fossil display, and the fossil researcher idle with no fossil, at the hand-in
+of an Old Amber (YES) and while the regenerator works; the Outside main sign, the research center
+sign and the Mystery Stone Panel Chamber sign; the Ho-Oh panel and a statue in the chambers; and the
+Unown text on B1F's wall. Each line must say what its script says and must not repeat a word across
+a line break. Text speed is set to instant so each screenshot holds a whole page. Scientist2 said
+"drawn on / on the walls" (as pokemonHnS does; Crystal reads "drawn on the walls") (#1168).
+**Discrimination:** master 32/34.

@@ -323,6 +323,7 @@ is clean; keep it that way.
 | [`BugContestDexNavBattle.lua`](#bugcontestdexnavbattlelua) | fresh new game | A DexNav battle inside the Bug-Catching Contest ends by the contest's rules: catching with the last ball and a catch that fills the party end the contest, a loss forfeits it, and each time the team is back at the gate. |
 | [`BugContestBoxesFullText.lua`](#bugcontestboxesfulltextlua) | fresh new game | The National Park attendant's refusal with every PC box full, with one Pokemon and with six: it must say the PC boxes are full and must not ask for room in the party. |
 | [`BugContestKeepsChosenFollower.lua`](#bugcontestkeepschosenfollowerlua) | fresh new game | A Pokemon chosen with Follow walks behind the player again once the Bug-Catching Contest gives the team back, after every ending (retire at either attendant, the clock, the last ball, a whiteout) and after a save and Continue. |
+| [`FollowerShedinjaTwin.lua`](#followershedinjatwinlua) | fresh new game | A Pokemon chosen with Follow that evolves into Ninjask keeps the follow after a Switch with its Shedinja, a PC deposit of the lead, and a save and Continue. |
 | [`HofPcMixedRegions.lua`](#hofpcmixedregionslua) | fresh new game | The Hall of Fame PC viewer at a Johto PC (the Emerald viewer's Johto branch) and the Viridian PC, paging three records inducted in Hoenn, Johto and Kanto (two, three and six members, one an Egg): member and record steps, both ends, A off the oldest and B mid-way back to the PC menu. |
 | [`PokedexEmptyListEnds.lua`](#pokedexemptylistendslua) | fresh new game | REGION DEX with nothing seen from the region's dex is an empty list: the D-pad, A, LIST TOP and LIST BOTTOM must keep the cursor on row 0; with one row both ends land on it and open it. |
 | [`DayCareMailPc.lua`](#daycaremailpclua) | fresh new game | Route 117 (and, through `DayCareMailRoute34.lua` and `DayCareMailRoute5.lua`, the other two Day Cares): a Mail holder handed over and taken back keeps its letter byte for byte. `DayCareRefusalPc.lua`: Route 117's refusals while the PC holds Pokemon, a boxed Pokemon taken through the storage picker. |
@@ -12102,3 +12103,14 @@ contest, the contest ended the named way, and Spearow follows after the team is 
 `PW_BCFOLLOW_ONLY=<text>` runs the scenarios whose name contains it. Measured **82/82** fixed (about
 112,000 frames) and **73/82** on master, where `remove5mons` cleared the choice and each ending (and the
 saved slot) gave the follow to the lead.
+
+### `FollowerShedinjaTwin.lua`
+
+Stress pass 20, lane `follower`, #1169. The follower choice is tracked by personality and OT ID, and
+the Shedinja an evolving Nincada leaves behind is a copy of the Ninjask with the same identity. Setup
+gives a Pidgey and a level 19 Nincada through the debug menu, one Rare Candy and Poke Balls; Follow on
+the Nincada, the Rare Candy from the Bag, the evolution, two party-menu Switches of the twins, the PC
+deposit of the lead and the save are real input, and a warp to the hub respawns the follower before each
+read. Checks that the Ninjask follows after the evolution, after it trades places with the Shedinja and
+back, after the lead is deposited, and after a save and Continue. Measured **11/15** on master, where
+the Shedinja took the follow after the Switch, the deposit and Continue.

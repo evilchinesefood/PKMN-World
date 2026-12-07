@@ -78,7 +78,9 @@ static void Draw(void)
         AddTextPrinterParameterized3(WIN_TITLE, FONT_SMALL, 96, 0, sColors, TEXT_SKIP_DRAW, view->map.mapSecName);
     if (view->info)
     {
+        // The sprites leave with the map at the next VBlank, before the info window is drawn.
         HideBg(2);
+        ClearGpuRegBits(REG_OFFSET_DISPCNT, DISPCNT_OBJ_ON);
         FillWindowPixelBuffer(WIN_INFO, PIXEL_FILL(1));
         PutWindowTilemap(WIN_INFO);
         if (view->objective != NULL)
@@ -91,6 +93,7 @@ static void Draw(void)
     {
         ClearWindowTilemap(WIN_INFO);
         ShowBg(2);
+        SetGpuRegBits(REG_OFFSET_DISPCNT, DISPCNT_OBJ_ON);
         Print(WIN_CONTROLS, 0, sMapControls);
     }
     if (view->map.cursorSprite != NULL)
@@ -186,6 +189,7 @@ static void CB2_InitDestinationMap(void)
             if (view->map.playerOnMap)
                 CreateRegionMapPlayerIcon(0, 0);
             CreateRegionMapCursor(1, 1);
+            view->map.cursorSprite->oam.priority = 0;
         }
     }
     view->info = !view->pinned;

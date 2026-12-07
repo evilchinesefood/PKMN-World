@@ -461,6 +461,7 @@ is clean; keep it that way.
 | [`AlphChamberWallsRewardRooms.lua`](#alphchamberwallsrewardroomslua) | fresh new game | The Ho-Oh, Omanyte and Aerodactyl chamber sensors with the wrong and the right lead, their item rooms with a full Items pocket, the Words room and its hole, and the open door after Continue. |
 | [`AlphChamberExits.lua`](#alphchamberexitslua) | fresh new game | Leaving the Ruins of Alph chambers and B1F by Escape Rope and Dig, the Sky Charm refused indoors, and the HUB PASS from a chamber. |
 | [`EscapeWarpAcrossRegions.lua`](#escapewarpacrossregionslua) | fresh new game | An escape warp left in Kanto by a World Transit crossing: Marine Cave reached by Dive after resuming Hoenn at a Center, then the Escape Rope, Dig, a save and Continue, and the weather running out in the cave; and in Johto, Teleport, a whiteout and the Hall of Fame before the first cave door replaces the warp. |
+| [`DexStatsRegionalNumber.lua`](#dexstatsregionalnumberlua) | fresh new game | The Pokedex STATS page prints an entry's number with the INFO page's digits: three for a regional number in REGION DEX, four in NATIONAL mode, in Kanto, Johto and Hoenn. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -12747,3 +12748,15 @@ was the shown follower for all 2198 (south) or 2246 (east) frames from the team 
 and **38/46** on the frozen master ROM (the same four, plus the choice lost after the contest, #1166).
 Passes **46/46** with the fix (about 38,500 frames), where the gate removes a follower that is no party
 Pokemon right after `remove5mons`.
+
+### `DexStatsRegionalNumber.lua`
+
+Stress pass 21, lane `dexui` (#1183). In REGION DEX mode the list and the INFO page print the regional number
+with three digits ("No001 Chikorita") and the STATS page printed it with four ("No0001"). NATIONAL mode prints
+four on every page. Setup grants the Pokedex and the National Dex, writes seen and caught flags and picks the
+saved dex mode; the Pokedex, the list row, INFO, AREA and STATS are opened with real input in Pallet Town
+(Bulbasaur, Kanto #001), Cherrygrove City (Chikorita, Johto #001) and Slateport City (Treecko, Hoenn #001).
+Each page's number is read from its own window buffer: the columns holding the text colour are split at the
+columns holding none, so N, o and each digit are one run. NATIONAL mode must read four digits on both pages
+(the control that proves the split does not merge glyphs) and REGION DEX three on both. Measured **58/61** on
+the frozen master ROM (STATS reads four digits in all three regions).

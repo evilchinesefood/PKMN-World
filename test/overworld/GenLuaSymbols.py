@@ -490,6 +490,11 @@ WANT = [
     "Task_HandleSearchTopBarInput", "Task_HandleSearchMenuInput", "Task_HandleSearchParameterInput",
     "Task_StartPokedexSearch", "Task_WaitAndCompleteSearch", "Task_SearchCompleteWaitForInput",
     "Task_HandleSearchResultsInput", "Task_HandleSearchResultsStartMenuInput",
+    # DexEntryNumberPages.lua: which entry page owns the input (info, area, stats, evolutions,
+    # cry, size) and the list row the Pokedex reopens on.
+    "Task_HandleInfoScreenInput", "Task_WaitForAreaScreenInput", "Task_HandleStatsScreenInput",
+    "Task_HandleEvolutionScreenInput", "Task_HandleCryScreenInput", "Task_HandleSizeScreenInput",
+    "Task_HandlePokedexStartMenuInput", "sLastSelectedPokemon",
     # RoamerArrivalCue.lua: the queued cue species, the "?" icon's sprite callback, the cry
     # player and the Burned Tower beast release. RidingMusicOption.lua reads the map music id.
     "sRoamerArrivalCueSpecies", "SpriteCB_TrainerIcons", "InitJohtoBeastRoamers",

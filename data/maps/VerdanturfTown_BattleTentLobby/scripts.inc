@@ -152,6 +152,8 @@ VerdanturfTown_BattleTentLobby_EventScript_SaveBeforeChallenge::
 VerdanturfTown_BattleTentLobby_EventScript_EnterChallenge::
 	special SavePlayerParty
 	frontier_setpartyorder FRONTIER_PARTY_SIZE
+	@ The player walks to the door with the picked team; a follower left out of it is put away.
+	callnative UpdateFollowingPokemon
 	msgbox VerdanturfTown_BattleTentLobby_Text_NowFollowMe, MSGBOX_DEFAULT
 	closemessage
 	call VerdanturfTown_BattleTentLobby_EventScript_WalkToDoor

@@ -31,7 +31,6 @@
 #include "save.h"
 #include "load_save.h"
 #include "battle_dome.h"
-#include "event_object_movement.h"
 #include "constants/battle_frontier.h"
 #include "constants/battle_frontier_mons.h"
 #include "constants/battle_move_effects.h"
@@ -979,8 +978,6 @@ static void SetSelectedPartyOrder(void)
     for (i = 0; i < gSpecialVar_0x8005; i++)
         gSelectedOrderFromParty[i] = gSaveBlock2Ptr->frontier.selectedPartyMons[i];
     ReducePlayerPartyToSelectedMons();
-    // The lobby walks the player to the door with this party; a follower left out of it must not walk along.
-    UpdateFollowingPokemon();
 }
 
 static void DoSoftReset_(void)

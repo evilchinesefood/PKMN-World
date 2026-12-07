@@ -151,6 +151,8 @@ FallarborTown_BattleTentLobby_EventScript_SaveBeforeChallenge::
 FallarborTown_BattleTentLobby_EventScript_EnterChallenge::
 	special SavePlayerParty
 	frontier_setpartyorder FRONTIER_PARTY_SIZE
+	@ The player walks to the door with the picked team; a follower left out of it is put away.
+	callnative UpdateFollowingPokemon
 	msgbox FallarborTown_BattleTentLobby_Text_GuideYouToBattleTent, MSGBOX_DEFAULT
 	closemessage
 	call FallarborTown_BattleTentLobby_EventScript_WalkToDoor

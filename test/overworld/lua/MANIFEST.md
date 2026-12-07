@@ -12133,3 +12133,19 @@ other map; control returns to the field. Every map and details view is screensho
 (`kanto`, `johto`, `hoenn`, `player`) runs one part. No defect found in the pins. Mutant: Misty's
 pin moved to Violet City and the icon drawn on every map fails the region and icon oracles
 (545/565). Coverage: **547/547**.
+
+### `StoryRowFollowsTravel.lua`
+
+Stress pass 20, lane `tracker2`. Objectives left mid-way by real regional travel, and one done after
+the Champion. Johto is left at `johto.whitney-badge` (Whitney beaten, badge not yet handed over). The
+player crosses the Johto gate with the real World Transit attendant, opens Story, uses the real Hub
+Pass back to World Transit, opens Story, crosses the Hoenn gate, opens Story, and uses the Hub Pass
+again. Then Kanto's Champion flag is set with Celio waiting for the Ruby (`kanto.deliver_ruby`), and
+the Ruby is handed to Celio in the One Island Pokemon Center by real input. Oracles: Story's selected
+row on opening is the campaign whose gate was crossed last (Johto, Johto, Hoenn, Hoenn) and Johto's
+row still names Whitney's badge; after the Champion, Kanto reads "Main story complete" with the Ruby
+errand on its optional page, and once Celio has the Ruby the optional page moves on to Icefall Cave
+while the main story stays complete. Control returns after every step.
+
+No defect found. Mutant: Story's default row fixed to Kanto, and the Ruby errand kept after Celio's
+scene passes 4, fails the four row oracles and the Icefall oracle (20/25). Coverage: **25/25**.

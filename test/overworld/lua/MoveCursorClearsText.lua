@@ -14,7 +14,7 @@
 -- and must show all three cursor frames. The log also counts text pixels on a frame line: the lower
 -- boxes' second row ends on their bottom edge, a separate question for the owner (pass 21).
 --
--- Two cases, from PW_CASE_NAME (default MoveCursorClearsText, the single battle):
+-- Two cases (default MoveCursorClearsText, the single battle; MoveCursorClearsTextDouble.lua runs the other):
 --   MoveCursorClearsText        A level 50 Weezing knows Thousand Arrows, Revelation Dance,
 --                               Parabolic Charge and Stomping Tantrum, four names that take two
 --                               rows, against a wild Skarmory that knows only Disable. Every box,
@@ -31,7 +31,8 @@
 local here = (debug.getinfo(1, "S").source:sub(2)):match("^(.*[/\\])") or ""
 package.path = here .. "?.lua;" .. package.path
 local S = require("symbols")
-local CASE = os.getenv("PW_CASE_NAME") or "MoveCursorClearsText"
+-- MoveCursorClearsTextDouble.lua sets PW_MCT_CASE, so either case also runs under another case name.
+local CASE = PW_MCT_CASE or os.getenv("PW_CASE_NAME") or "MoveCursorClearsText"
 local F = require("lib").new(S, CASE)
 local BP = S.BattlePokemon
 

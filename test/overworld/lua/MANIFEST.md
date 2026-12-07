@@ -462,6 +462,7 @@ is clean; keep it that way.
 | [`AlphChamberExits.lua`](#alphchamberexitslua) | fresh new game | Leaving the Ruins of Alph chambers and B1F by Escape Rope and Dig, the Sky Charm refused indoors, and the HUB PASS from a chamber. |
 | [`EscapeWarpAcrossRegions.lua`](#escapewarpacrossregionslua) | fresh new game | An escape warp left in Kanto by a World Transit crossing: Marine Cave reached by Dive after resuming Hoenn at a Center, then the Escape Rope, Dig, a save and Continue, and the weather running out in the cave; and in Johto, Teleport, a whiteout and the Hall of Fame before the first cave door replaces the warp. |
 | [`TravelCenterName.lua`](#travelcenternamelua) | fresh new game | The World Transit Hub's regional travel preview names a remembered Center (Mt. Silver's) the way the region map names its place, "MT. SILVER". |
+| [`RegionMapCancelIconGone.lua`](#regionmapcancelicongonelua) | fresh new game | FireRed's CANCEL button is gone from the Kanto map and the three Orange Islands maps (#1191): its cell is sea on the TOWN MAP, the Fly map, the PokeNav map zoomed out and in, the Story destination map and the Pokedex area page, opened by real input from Pallet Town, One, Four and Six Island. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -12759,3 +12760,22 @@ choosing to keep the current party and paging the preview are real input; the su
 "POKeMON CENTER.", the name every map screen and the map name popup use. **Discrimination:** 5/6 on the frozen
 master ROM (`shown=MT SILVER`), 6/6 with the fix. `ValidateRegionalCenters.py` checks every other Center
 label against its map's region map section the same way (the three League Centers name their League).
+
+### `RegionMapCancelIconGone.lua`
+
+Stress pass 21, lane `mapscreens2` (#1191, owner's choice B). pokefirered draws a CANCEL button in the corner of
+its region map and A on it closes the map (`src/region_map.c` in pokefirered); this game draws its maps with the
+Emerald screens, which have no such control, so the button the Kanto and island art kept at cell (22,15) did
+nothing. The fix paints it out of the eight tilemaps that held it (`graphics/pokenav/region_map/map_kanto.bin`,
+the three `map_sevii_*.bin`, and their Pokedex area copies in `graphics/pokedex/`), with the sea tile around it.
+Fresh game; a debug Mew with Fly, every dex flag, badges, the PokeNav and a TOWN MAP registered to Select. The
+player stands in Pallet Town, One Island, Four Island and Six Island in turn and opens, with real input, the TOWN
+MAP, the Fly map, the PokeNav map zoomed out and then zoomed in on (22,12), three cells above it, the Story destination map (pinned by
+the Kanto main objective, or by Celio's quest state as `StoryMapIslandTitles.lua` sets it) and Tentacool's
+Pokedex area page. **Oracle:** every pixel of the button's box (map pixels x 173..186, y 117..130, through each
+screen's own scale and scroll; the area page draws the map 8 px lower) equals the pixel two cells to its right on
+the same screen row. The sea art is horizontal stripes, so that holds only where the box is sea. Box pixels under
+a screen's own name or info box are left out. The cursor is also shot on (22,15) on the TOWN MAP, the Fly map and
+the PokeNav map. `RegionMapIslandPlacesClear.lua` runs the same driver for #1182 (`PW_RMIP_ROW`).
+**Discrimination:** 71/96 on the frozen master ROM (all 24 box checks and the summary fail), 96/96 with the fix.
+

@@ -738,3 +738,4 @@ SummaryTitleLongNickname	lua/SummaryTitleLongNickname.lua	fresh	0	required
 SummaryMemoMountainNames	lua/SummaryMemoMountainNames.lua	fresh	0	required
 PartyMenuPictureSwapFrames	lua/PartyMenuPictureSwapFrames.lua	fresh	0	required
 ForgetMoveWording	lua/ForgetMoveWording.lua	fresh	0	required
+EggSummaryInfoRows	lua/EggSummaryInfoRows.lua	fresh	0	required

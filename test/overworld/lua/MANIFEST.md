@@ -465,6 +465,7 @@ is clean; keep it that way.
 | [`SummaryMemoMountainNames.lua`](#summarymemomountainnameslua) | fresh new game | The summary memo page names each mountain a Pokemon was met on the same way: MT. MORTAR, MT. SILVER, MT. MOON and MT. CHIMNEY. |
 | [`PartyMenuPictureSwapFrames.lua`](#partymenupictureswapframeslua) | fresh new game | Moving the party menu cursor through six species: no frame shows the last Pokemon's picture in the next one's colours, read from OAM, OBJ VRAM and palette RAM. |
 | [`ForgetMoveWording.lua`](#forgetmovewordinglua) | fresh new game | Forgetting a move for a new one in battle, on evolution, from the Bag (Rare Candy and TM), in the summary's Move Relearner and at a field tutor: every screen prints the battle engine's "One...two...and...ta-da!" with the same pauses and sound, then "<name> forgot <move>...". |
+| [`EggSummaryInfoRows.lua`](#eggsummaryinforowslua) | fresh new game | An Egg's and a bad Egg's summary from the field party menu and an Egg's from the party menu inside a wild battle: "?????" beside Trainer and Nature, pixel for pixel the Name row's. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -11453,7 +11454,10 @@ asserts no crash screen, Eggs byte for byte and the rest by personality, species
 may reorder moves) unless it deposits, and control back. About 34,000 frames. **169/169** on `stress19/eggs2`
 (game code equal to master `6d0560b0c8`). **Discrimination:** a build whose `ChangePage` turns an Egg's pages
 scores 35/52 (every path fails at its first Left). `PW_ESE_ONLY=<party|pc|daycare|daycare34>` runs one path,
-`PW_ESE_SEED=<n>` reseeds the mashes.
+`PW_ESE_SEED=<n>` reseeds the mashes. Since #1198 every Egg Info page it opens also reads the page's text
+window (bg 0 at (7,3), base block 277): the 48x16 pixel blocks beside Trainer (y 37) and Nature (y 53) must
+equal the Name row's "?????" block (y 5), the same string in the same colour. **176/190** on master
+(`9341f10df6`, both rows empty on all seven Egg pages) and **190/190** with the fix.
 
 ### `RematchOffersRegionTravel.lua`
 
@@ -12806,3 +12810,15 @@ wording), the first move was replaced, the party decodes and control returns; th
 Screenshots: both lines on every path. `PW_FMW_ONLY=<case>` runs one case (the raw comparison needs the
 battle case in the same run). Measured **40/53** on master (`9341f10df6`, every field path fails its wording
 checks; battle and evolution already pass) and **53/53** with the field string changed (17,418 frames).
+### `EggSummaryInfoRows.lua`
+
+An Egg's Info page printed "?????" beside Name and nothing beside Trainer and Nature (#1198); the owner chose
+the Name row's "?????" for both. `EggSummaryEntryPoints.lua` checks the rows on the party menu, a PC box and both
+Day Care pickers; this suite covers the two ways it does not reach. Setup: Lapras, a Togepi Egg from
+`giveegg` and a Pichu Egg with `BoxPokemon.isBadEgg` set (the summary treats a bad Egg as an Egg). By real
+input: the field party menu's SUMMARY on the Egg, Down to the bad Egg, then a wild Rattata's POKEMON menu,
+the Egg and SUMMARY, B back to the action menu and RUN. Oracles: the summary shows the Pokemon meant (its
+copy on the heap), the Info text window's 48x16 blocks beside Trainer (y 37) and Nature (y 53) equal the Name
+row's block (y 5) and that block has ink, the stored party is unchanged (the battle recalculates a bad Egg's
+stats, so only the BoxPokemon part is compared), and control returns. **16/22** on master (`9341f10df6`, both
+rows empty on all three pages) and **22/22** with the fix.

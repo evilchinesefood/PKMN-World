@@ -728,6 +728,10 @@ static void Task_UsmMain(u8 taskId)
         sUsmState->dpadHeldFrames = 0;
 
     sUsmState->frameCounter++;
+    // Like the classic menu, take no input until the field has faded back in. A screen picked
+    // during the fade-in cannot fade out first and takes over from a half-lit field.
+    if (!IsWeatherNotFadingIn())
+        return;
     sUsmModeCallbacks[sUsmState->mode]();
 }
 

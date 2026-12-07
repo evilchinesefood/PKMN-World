@@ -12805,4 +12805,4 @@ first paragraph, the next line reads "<name> forgot <move>..." (a later forget i
 wording), the first move was replaced, the party decodes and control returns; the battle must be won.
 Screenshots: both lines on every path. `PW_FMW_ONLY=<case>` runs one case (the raw comparison needs the
 battle case in the same run). Measured **40/53** on master (`9341f10df6`, every field path fails its wording
-checks; battle and evolution already pass).
+checks; battle and evolution already pass) and **53/53** with the field string changed (17,418 frames).

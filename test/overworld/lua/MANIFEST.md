@@ -467,7 +467,7 @@ is clean; keep it that way.
 | [`PyramidPeakStartMenuFloor.lua`](#pyramidpeakstartmenufloorlua) | fresh new game | The graphical Start menu's Battle Pyramid box names Floor 1 and Floor 7 on a floor and the Peak on the summit, reached by the real stairs script, as the classic menu does. |
 | [`UsmLabelNames.lua`](#usmlabelnameslua) | fresh new game | Every graphical Start menu label that has a classic menu name (Pokédex, Bag, PokéNav, DexNav, Save, Options), selected with real input, is spelled byte for byte as the classic menu spells it. |
 | [`UsmReturnFadeInput.lua`](#usmreturnfadeinputlua) | fresh new game | A pressed on the graphical Start menu at a sweep of frames while it fades back in after the Bag: no screen takes over from a half-lit field, a press during the fade leaves the menu open and working, and a press after it opens the Bag. |
-| [`OptionsScrollArrows.lua`](#optionsscrollarrowslua) | fresh new game | The Options list scrolls 16 rows through a 7-row window: on the first page the down scroll arrow is drawn below the list and on the last page the up arrow above it, read from the screen over a full bob cycle. |
+| [`OptionsScrollArrows.lua`](#optionsscrollarrowslua) | fresh new game | The Options list scrolls 16 rows through a 7-row window: on the first page the down scroll arrow is drawn below the list and on the last page the up arrow above it, read from the screen over a full bob cycle; on every page neither arrow covers a pixel of a label or value in any frame of its bob. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -12797,6 +12797,14 @@ Cancel the up box must be marked and the down box clear. The visible OAM entries
 `REG_WININ`/`REG_WINOUT` are logged. Measured **6/8** on the frozen master ROM: the arrow sprites sat in
 OAM at (208,128) and (208,16), but WININ 0x000B and WINOUT 0x002B enable no OBJ layer, so neither arrow
 reached the screen.
+
+Lane `menus3` (#1229) added the page walk: from Cancel, real Up presses step back through all ten pages.
+On each page the list window is decoded from the BG0 tilemap, tiles and palette (a text pixel is opaque
+and differs in colour from the fill; the glyph shadow is the fill's own white), and the decode must match
+the screen. Each arrow is then decoded from OAM and OBJ VRAM on every frame of a 40-frame watch (the bob
+cycle is 32 frames), and no arrow pixel may land on a text pixel. Each page must also show exactly the
+arrows it needs. Measured **28/29** on `stress21/menus2` (74fb49cd39): the down arrow, centred on
+(216,136), covered the foot of "Area" at (210,131) on page 1 (Ride Music on the bottom row).
 
 ### `BugContestStartMenuRetire.lua`
 

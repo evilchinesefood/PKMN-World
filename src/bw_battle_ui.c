@@ -1291,8 +1291,14 @@ static void BattleUI_DisplayNormalMoveBox(enum BattlerId battler, struct ChooseM
             ConvertIntToDecimalStringN(end, moveInfo->maxPP[i], STR_CONV_MODE_LEFT_ALIGN, 2);
             u32 ppWidth = showPP ? GetStringWidth(FONT_SMALL, ppText, 0) : 0;
             u32 ppX = 104 - ppWidth;
+            // Fit the name against full PP, so the box keeps one layout while its PP runs down.
+            u8 fullPPText[8];
+            end = ConvertIntToDecimalStringN(fullPPText, moveInfo->maxPP[i], STR_CONV_MODE_LEFT_ALIGN, 2);
+            *end++ = CHAR_SLASH;
+            ConvertIntToDecimalStringN(end, moveInfo->maxPP[i], STR_CONV_MODE_LEFT_ALIGN, 2);
+            u32 fullPPX = 104 - (showPP ? GetStringWidth(FONT_SMALL, fullPPText, 0) : 0);
             u32 iconWidth = GetStringWidth(FONT_SMALL, effect, 0);
-            u32 nameBudget = (showPP ? ppX - 4 : 104) - 8 - iconWidth - (iconWidth ? 2 : 0);
+            u32 nameBudget = (showPP ? fullPPX - 4 : 104) - 8 - iconWidth - (iconWidth ? 2 : 0);
             u32 font = GetFontIdToFit(name, FONT_SMALL, 0, nameBudget);
             u32 nameWidth = GetStringWidth(font, name, 0);
             bool32 twoRows = nameWidth > nameBudget;

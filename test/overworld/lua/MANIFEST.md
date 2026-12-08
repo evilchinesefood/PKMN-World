@@ -13694,4 +13694,5 @@ Berries by Index must give the pocket's first order back and keep it. Items by N
 Name, a save, a soft reset and Continue: the saved TMs must be in name order and Items must keep theirs after the
 Bag opens. Whether the TMs are still by name after the Bag opens is only logged: the choice is not stored in the
 save, so after a reset they are by index again (storing it needs the owner's decision). Fails **51/55** on the
-branch before the fix and on the frozen master ROM (the four "keeps it" checks after a reopen or a toss).
+branch before the fix and on the frozen master ROM (the four "keeps it" checks after a reopen or a toss),
+**55/55** after (#1235). Keeping the choice across a reset is #1236.

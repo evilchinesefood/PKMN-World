@@ -10,8 +10,8 @@
 -- attendant with real input and waits for control on the first floor. It then picks Retire twice:
 -- once answering NO with A (the box starts on NO), once with B. Each time the Start menu must be
 -- open 150 frames later, still on the field, with the player held; B must then close it and the
--- challenge must go on, on the same floor with three Pokemon. The icon the reopened menu selects
--- is logged (the Retire callback resets the saved cursor, so it is the first icon, Party).
+-- challenge must go on, on the same floor with three Pokemon. The reopened menu must select Retire,
+-- as the Safari Zones' and the contest's do (#1232); before that it reset the cursor to Party.
 --
 -- Run via test/overworld/mgba-run.sh test/overworld/lua/PyramidRetireNoKeepsMenu.lua <rom>
 
@@ -155,6 +155,7 @@ local function retireNo(tag, key)
   F.check(tag .. ": NO keeps the player on the field, with no party screen", ow and not party,
     string.format("cb2=%08X", F.cb2()))
   F.check(tag .. ": NO gives the Start menu back", open and usm() ~= nil)
+  F.check(tag .. ": the reopened menu selects Retire", sel == USM_ICO_RETIRE, "selected=" .. tostring(sel))
   F.check(tag .. ": the player cannot walk under the menu", not walked and x1 == x0 and y1 == y0,
     string.format("from (%d,%d) to (%d,%d)", x0, y0, x1, y1))
   for _ = 1, 12 do

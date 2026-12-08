@@ -352,7 +352,8 @@ is clean; keep it that way.
 | [`BugContestStartMenuRetire.lua`](#bugconteststartmenuretirelua) | fresh new game | The Start menu's Retire in the Bug-Catching Contest: last on the graphical menu and before Exit on the classic one, it asks "Would you like to end the contest?"; YES ends the contest as the attendant's YES does (same lines, prize, team and follower, never "Time's up!", even on the last second); NO opens the Start menu again, as the Safari Zones' NO does, and leaves the clock running. |
 | [`SaveCardLabelCase.lua`](#savecardlabelcaselua) | fresh new game | The save window (from the graphical and the classic Start menu) and the Trainer Card front label their rows "Player", "Badges", "Pokédex", "Time" and "Name:", "Money", "Pokédex", "Time", as the Continue panel does: each label string, drawn in mixed case, and every value in its column with a seven-W name, 999:59, eight badges, the largest money and the full Pokedex. |
 | [`OptionsNicknamesOffOn.lua`](#optionsnicknamesoffonlua) | fresh new game | Options' Nicknames row reads Off | On like Auto Run, with the stored value (0 = On) lit; real Left/Right toggles and B stores it, a catch asks for a nickname only with On, and two saves made on the frozen master ROM (On and Off) continue with their setting, its word lit on its new side, and the same catch behaviour. |
-| [`PyramidRetireNoKeepsMenu.lua`](#pyramidretirenokeepsmenulua) | fresh new game | Retire on the Battle Pyramid's graphical Start menu, answered NO with A and with B, gives the Start menu back on the field (no party screen, the player held) and B closes it with the challenge still on. |
+| [`PyramidRetireNoKeepsMenu.lua`](#pyramidretirenokeepsmenulua) | fresh new game | Retire on the Battle Pyramid's graphical Start menu, answered NO with A and with B, gives the Start menu back on the field (no party screen, the player held) with Retire selected, and B closes it with the challenge still on. |
+| [`StartMenuSaveNoKeepsMenu.lua`](#startmenusavenokeepsmenulua) | fresh new game | NO or B at every question the graphical Start menu's Save or Rest asks gives the menu back on Save or Rest (#1232): the hub, each region indoors and out with a save, soft reset and Continue (`StartMenuSaveNoRegions.lua`), and a real Battle Pyramid challenge (`StartMenuRestNoKeepsMenu.lua`); a completed or refused save still closes the menu. |
 | [`BattleBagMedicineTargets.lua`](#battlebagmedicinetargetslua) | fresh new game | Full Restore, Revive and Ether used from the battle Bag land on the Pokemon and the move picked in the Bag's party column: a wild single (lead, fainted bench member, second move, plus an Ether refused on a full move) and a wild double where the right-hand battler and a bench Pokemon are not in party order. |
 | [`BagSortMenuPlacement.lua`](#bagsortmenuplacementlua) | fresh new game | The Bag's sort menu (Start) in every pocket on the first row, mid-scroll and the last item: the menu opens above the description box, the prompt "Sort items how?" shows whole in the box, the selected row is never covered, and B, Cancel and a real sort by name each come back to the list with the description; one item is "nothing to sort". |
 | [`BagBerryViewMenuTiles.lua`](#bagberryviewmenutileslua) | fresh new game | In the Berries pocket's flavor view the item menu (A) leaves the berry's size and firmness line alone (the berry info window's tiles in VRAM match its own pixel buffer), the sort menu's prompt replaces it, and after B from either menu it is back with its own tiles. |
@@ -13373,6 +13374,48 @@ later the field must still be up with no party screen, the Start menu must be op
 must close it, and the challenge must go on, on the floor with three Pokémon. The reopened menu's selected
 icon is logged. About 17,700 frames. Measured **14/19** before the fix (the Pyramid code is master's): A on NO
 opened the party screen, B on NO closed the reopened menu.
+
+Lane `menus4` (#1232): the reopened menu must select Retire, as the Safari Zones' and the contest's do (both
+suites now check it). The Retire callback reset the saved cursor, so the menu came back on Party. Measured
+**19/21** on `stress21/land` (`7fe2d5d08a`, selected=1 twice) and **21/21** with the fix.
+
+### `StartMenuSaveNoKeepsMenu.lua`
+
+Stress pass 21, lane `menus4` (#1232, the owner's option 2). NO or B at a question the graphical Start
+menu's Save or Rest asked closed the menu (`Task_SaveDialogHandleSave`'s `USM_SAVE_CANCELED` case unlocked
+the field), while Retire's NO and the classic menu's Save NO give the menu back. Now the cancel reopens the
+graphical menu a frame later (the deferred reopen #1230 added for the Pyramid's Retire, so the reopened menu
+does not read the A or B that answered) with the cursor on the item that asked: `UsmMenuCB_Save` no longer
+resets the saved cursor, and the save dialog clears it when it closes the menu for good. The flying refusal
+has its own `USM_SAVE_REFUSED` state and still closes the menu.
+
+Every answer is checked 150 frames later: the field is up, `sUsmMemory` is live with Save (or Rest)
+selected, `sLockFieldControls` is set, and `gSaveAttemptStatus` (a sentinel written before) and
+`gSaveCounter` show no save. Questions are read from `gStringVar4` once printed, with the YES/NO window up
+and `sMenu` driving it. Three runner rows: this file and two one-line wrappers that run it under their own
+case name, which picks the case:
+
+- `StartMenuSaveNoKeepsMenu` (default): the hub. NO with A and B at "Would you like to save the game?";
+  NO then walk; NO then Options from the reopened menu (B brings the menu back on Options); NO then Save
+  again and YES, the first save, which closes the menu, after which Start opens on the first icon; NO with A
+  and B at the overwrite question; six seeded A/B mashes from the moment Save is picked (stopped when the
+  field is free), each settling with B to a free field with the task count unchanged; then a soft reset,
+  NEW GAME over the file by real input, and A (the box starts on NO) and B at the different-file warning.
+  About 23,000 frames.
+- `StartMenuSaveNoRegions.lua`: Oldale Town, its Pokemon Center, Pallet Town, Viridian City's Pokemon Center,
+  Cherrygrove City and its Pokemon Center: B at the question, Save again from the reopened menu, YES and
+  YES, then a soft reset and Continue on the saved tile with control and a working menu. In Oldale Town the
+  Sky Charm flight's refusal ("Let's land somewhere safe before saving!") closes the menu and the next Start
+  opens on the first icon; in Pallet Town, Start over the town sign opens the classic menu, whose Save NO goes
+  back to that menu on SAVE (pokeemerald `src/start_menu.c` `SaveCallback`, `SAVE_CANCELED`), unchanged.
+  About 28,000 frames.
+- `StartMenuRestNoKeepsMenu.lua`: six Pokemon given by the debug menu, the real Lv. 50 Pyramid challenge to
+  floor 1, then NO with A and B at Rest's question, B at the overwrite question after it, and Rest again
+  with YES, which quits to the title; Continue resumes on the floor with three Pokemon. About 22,000 frames.
+
+Measured on `stress21/land` (`7fe2d5d08a`, before the change): hub 71/96, regions 56/86 and Rest 27/42,
+failing at every NO (the menu closed); with the change 101/101, 86/86 and 42/42. The reopened menu differs
+from one Start opens with the cursor moved to Save only in the selected icon's pulse.
 ### `SummaryTitleLongNickname.lua`
 
 The summary's title bar prints the nickname at x=2 of its window and "Lv." at x=90, with the status badge

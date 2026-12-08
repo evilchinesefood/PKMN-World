@@ -551,7 +551,7 @@ local function scLastSecond()
   if not checkQuestion(tag, false) then return end
   local cur = answer(false)
   local sel = noReopensMenu(tag, cur)
-  F.L(string.format("  %s: the reopened Start menu selects icon %s (Retire is %d)", tag, tostring(sel), USM_ICO_RETIRE))
+  F.check(tag .. ": the reopened Start menu selects Retire", sel == USM_ICO_RETIRE, "selected=" .. tostring(sel))
   F.check(tag .. ": the field is back with the contest and its clock running",
     contestMode() and timerOn() and inContest() and elapsed() < TIME_LIMIT,
     string.format("mode=%s timer=%s elapsed=%d", tostring(contestMode()), tostring(timerOn()), elapsed()))

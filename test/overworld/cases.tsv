@@ -783,3 +783,6 @@ BagInfoViewMenuReturn	lua/BagInfoViewMenuReturn.lua	fresh	0	required
 BagInfoViewMenuReturnBattle	lua/BagInfoViewMenuReturnBattle.lua	fresh	0	required
 MomSavingsMoneyBox	lua/MomSavingsMoneyBox.lua	fresh	0	required
 HoennLeaderMugshots	lua/HoennLeaderMugshots.lua	fresh	0	required
+StartMenuSaveNoKeepsMenu	lua/StartMenuSaveNoKeepsMenu.lua	fresh	0	required
+StartMenuSaveNoRegions	lua/StartMenuSaveNoRegions.lua	fresh	0	required
+StartMenuRestNoKeepsMenu	lua/StartMenuRestNoKeepsMenu.lua	fresh	0	required

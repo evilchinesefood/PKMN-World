@@ -459,7 +459,7 @@ is clean; keep it that way.
 | [`LinkDesksCenterExit.lua`](#linkdesksnopartnerlua) | fresh new game | Leaving a Hoenn, a Kanto and a Johto Pokemon Center after a cancelled terminal visit, as its own row. |
 | [`WideMapPast127.lua`](#widemappast127lua) | fresh new game | Cells past 127 on the maps wider or taller than 127: the `warp` script command lands on each, the Route 22 north gate entered from Route 23 stores the escape warp (8,153), Dig, the Escape Rope, Teleport and a whiteout in and around the gate and the wide maps, save and Continue on eight wide maps, and the gate's door back out to (8,153). |
 | [`KurtCraftConserves.lua`](#kurtcraftconserveslua) | fresh new game | Kurt's BALL making from berries: a picked tree, bulk, a near-full stack, mashes, soft resets mid-craft and the GS Ball hand-off; berries spent always equal BALLS gained, in fives. |
-| [`VendingMachineEdges.lua`](#vendingmachineedgeslua) | fresh new game | Every vending machine (Goldenrod 2F/4F/6F/7F, Lilycove, Celadon) at 0, one short, exact and 999,999, with a full pocket, the bonus can with a full pocket, and mashes. |
+| [`VendingMachineEdges.lua`](#vendingmachineedgeslua) | fresh new game | Every vending machine (Goldenrod 2F/4F/6F/7F, Lilycove, Celadon) at 0, one short, exact and 999,999, with a full pocket, the bonus can with a full pocket, mashes, and every machine speaking Hoenn's lines. |
 | [`SaffronTeaGates.lua`](#saffronteagateslua) | fresh new game | The four Saffron gate guards on foot: all twelve trigger tiles refuse without TEA, take it once with TEA, open every gate, and the Tea woman's hand-out including a stranded champion save. |
 | [`LilycoveClearOutSale.lua`](#lilycoveclearoutsalelua) | fresh new game | Lilycove's rooftop clear-out sale from the TV countdown to the till: the woman appears only on the aired sale day, the man's two lines, exact-price buys and mashes in her shop. |
 | [`AlphPuzzleResetContinue.lua`](#alphpuzzleresetcontinuelua) | fresh new game | Ruins of Alph puzzles left half done, soft reset with a tile in hand, reset during the floor drop, mashed through the drop, and saved and continued before the puzzle, on B1F after the drop and below the opened hole. |
@@ -8329,8 +8329,8 @@ Instant text and writes bag slots and the wallet; every purchase and every line 
 real input, and both boards (the machine's and the girl's) open on the row the suite wants, so a
 pure-A mash with no directional press cannot slide onto a neighbouring row. **Machine:** a 1,000
 wallet A-mashed through the `ChooseNewDrink` loop must buy exactly five FRESH WATER at 200 and end
-at 0 with "Oops, not enough money!"; 199 buys nothing and keeps the 199; a full Items pocket at
-999,999 is refused with "There's no more room for stuff!" and the wallet untouched. **The girl**
+at 0 with "Not enough money..."; 199 buys nothing and keeps the 199; a full Items pocket at
+999,999 is refused with "The BAG is full..." and the wallet untouched (Hoenn's lines since pass 21). **The girl**
 is `MOVEMENT_TYPE_WANDER_AROUND` over x 3..7, y 3..5, so the suite reads her live object-event
 position each attempt, stands on a walkable neighbour and turns into her; a fixed approach tile
 walked onto her empty home tile and talked to nobody. **The bug it found:**
@@ -12372,7 +12372,14 @@ paid can, one price is charged, the stack ends at 999 and control returns. That 
 extra can's message). **mash:** seeded mashes in a machine's menu at 999,999: some split of paid and
 free cans accounts for the money exactly. Coverage, no defect found: **132/132** (27,327 frames);
 a scratch build without the script's room check before the paid can failed 73/79 (the bonus phase
-stops at its first failure).
+stops at its first failure). **voice** (pass 21, lane `bagmart3`, issue #1234, the owner's "Hoenn's lines everywhere"): Lilycove,
+Goldenrod 6F and each of Celadon's three machine cells buy a FRESH WATER at 999,999, then are tried
+with no money and with a full Items pocket. The opening line is drawn before the money box reuses
+gStringVar4, so its message-window ink must equal Lilycove's; the line when the menu comes back, the
+can ("Clang!"), Exit, "Not enough money" and "The BAG is full" are read as text, and none of Kanto's
+own lines ("A vending machine! What does it have?", "popped out", "Oops", "no more room", "Not
+thirsty!") may appear. The edges and full phases expect Hoenn's lines at Celadon too. Fails
+**148/183** on `stress21/bagmart2` (29,411 frames), every failure at Celadon.
 
 ### `SaffronTeaGates.lua`
 

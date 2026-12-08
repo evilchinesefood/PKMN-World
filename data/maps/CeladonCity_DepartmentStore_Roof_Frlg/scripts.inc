@@ -223,9 +223,11 @@ CeladonCity_DepartmentStore_Roof_EventScript_FloorSign::
 	msgbox CeladonCity_DepartmentStore_Roof_Text_FloorSign, MSGBOX_SIGN
 	end
 
+@ The machines speak with Lilycove's lines, as Goldenrod's do (Lilycove's script is theirs). The menu
+@ and the prices stay Celadon's own.
 CeladonCity_DepartmentStore_Roof_EventScript_VendingMachine::
 	lockall
-	message CeladonCity_DepartmentStore_Roof_Text_VendingMachineWhatDoesItHave
+	message LilycoveCity_DepartmentStoreRooftop_Text_WhichDrinkWouldYouLike
 	waitmessage
 	showmoneybox 0, 0
 	goto CeladonCity_DepartmentStore_Roof_EventScript_ChooseDrink
@@ -238,7 +240,7 @@ CeladonCity_DepartmentStore_Roof_EventScript_ChooseDrink::
 	case 0, CeladonCity_DepartmentStore_Roof_EventScript_BuyFreshWater
 	case 1, CeladonCity_DepartmentStore_Roof_EventScript_BuySodaPop
 	case 2, CeladonCity_DepartmentStore_Roof_EventScript_BuyLemonade
-	msgbox CeladonCity_DepartmentStore_Roof_Text_NotThirsty
+	msgbox LilycoveCity_DepartmentStoreRooftop_Text_DecidedAgainstBuyingDrink
 	goto CeladonCity_DepartmentStore_Roof_EventScript_ExitVendingMachine
 	end
 
@@ -282,24 +284,24 @@ CeladonCity_DepartmentStore_Roof_EventScript_TryBuyDrink::
 	updatemoneybox
 	bufferitemname STR_VAR_1, VAR_TEMP_0
 	playse SE_VEND
-	msgbox CeladonCity_DepartmentStore_Roof_Text_DrinkCanPoppedOut
+	msgbox LilycoveCity_DepartmentStoreRooftop_Text_CanOfDrinkDroppedDown
 	additem VAR_TEMP_0
 	goto CeladonCity_DepartmentStore_Roof_EventScript_ChooseNewDrink
 	end
 
 CeladonCity_DepartmentStore_Roof_EventScript_ChooseNewDrink::
-	message CeladonCity_DepartmentStore_Roof_Text_VendingMachineWhatDoesItHave
+	message LilycoveCity_DepartmentStoreRooftop_Text_WhichDrinkWouldYouLike
 	waitmessage
 	goto CeladonCity_DepartmentStore_Roof_EventScript_ChooseDrink
 	end
 
 CeladonCity_DepartmentStore_Roof_EventScript_NotEnoughMoney::
-	msgbox CeladonCity_DepartmentStore_Roof_Text_NotEnoughMoney
+	msgbox LilycoveCity_DepartmentStoreRooftop_Text_NotEnoughMoney
 	goto CeladonCity_DepartmentStore_Roof_EventScript_ExitVendingMachine
 	end
 
 CeladonCity_DepartmentStore_Roof_EventScript_NoRoomForDrink::
-	msgbox CeladonCity_DepartmentStore_Roof_Text_NoMoreRoomForStuff
+	msgbox gText_TheBagIsFull
 	goto CeladonCity_DepartmentStore_Roof_EventScript_ExitVendingMachine
 	end
 
@@ -374,19 +376,4 @@ CeladonCity_DepartmentStore_Roof_Text_FloorSign::
 	.string "ROOFTOP SQUARE:\n"
 	.string "VENDING MACHINES$"
 
-CeladonCity_DepartmentStore_Roof_Text_VendingMachineWhatDoesItHave::
-	.string "A vending machine!\n"
-	.string "What does it have?$"
-
-CeladonCity_DepartmentStore_Roof_Text_NotEnoughMoney::
-	.string "Oops, not enough money!$"
-
-CeladonCity_DepartmentStore_Roof_Text_DrinkCanPoppedOut::
-	.string "A can of {STR_VAR_1} popped out!$"
-
-CeladonCity_DepartmentStore_Roof_Text_NoMoreRoomForStuff::
-	.string "There's no more room for stuff!$"
-
-CeladonCity_DepartmentStore_Roof_Text_NotThirsty::
-	.string "Not thirsty!$"
 

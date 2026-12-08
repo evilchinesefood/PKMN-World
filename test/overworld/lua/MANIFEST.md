@@ -348,6 +348,7 @@ is clean; keep it that way.
 | [`CounterMenuExit.lua`](#countermenuexitlua) | fresh new game | Every counter menu with a price column, in Hoenn, Kanto and Johto, ends with "Exit" (its last row's pixels equal Lilycove's vending "Exit" row), and picking it closes the menu without spending money or coins. |
 | [`ShopMapViewPalettes.lua`](#shopmapviewpaletteslua) | fresh new game | A Poke Mart's buy view in Hoenn (Oldale), Kanto (Pewter) and Johto (Cherrygrove): the menu frame's palette slot is one no map tile uses, and every slot the redrawn map uses holds the colours it had in the field. |
 | [`BagInfoViewMenuReturn.lua`](#baginfoviewmenureturnlua) | fresh new game | Every Bag menu in every pocket and Select info view (TM views 1 to 3, Berry views 1 and 2, plain), closed by B, Cancel and finishing the action, in the field and (through `BagInfoViewMenuReturnBattle.lua`) in battle: the sort prompt replaces the info while the sort menu is open, no box sprite draws over a window, and the box comes back exactly as it was. |
+| [`MomSavingsMoneyBox.lua`](#momsavingsmoneyboxlua) | fresh new game | Mom's savings keeps the money box up through her result line showing the new amount while she names the amount moved (deposit, withdrawal, the wallet emptied, the wallet filled to 999,999) and closes it after; B on the picker and her four refusals leave no box. |
 | [`HofPcMixedRegions.lua`](#hofpcmixedregionslua) | fresh new game | The Hall of Fame PC viewer at a Johto PC (the Emerald viewer's Johto branch) and the Viridian PC, paging three records inducted in Hoenn, Johto and Kanto (two, three and six members, one an Egg): member and record steps, both ends, A off the oldest and B mid-way back to the PC menu. |
 | [`PokedexEmptyListEnds.lua`](#pokedexemptylistendslua) | fresh new game | REGION DEX with nothing seen from the region's dex is an empty list: the D-pad, A, LIST TOP and LIST BOTTOM must keep the cursor on row 0; with one row both ends land on it and open it. |
 | [`DayCareMailPc.lua`](#daycaremailpclua) | fresh new game | Route 117 (and, through `DayCareMailRoute34.lua` and `DayCareMailRoute5.lua`, the other two Day Cares): a Mail holder handed over and taken back keeps its letter byte for byte. `DayCareRefusalPc.lua`: Route 117's refusals while the PC holds Pokemon, a boxed Pokemon taken through the storage picker. |
@@ -12839,3 +12840,18 @@ battle Bag with the sort menu, the item menu and a berry's Use (party column, th
 under the sort prompt (and the flavor view hides the toss prompts), the item menu's frame has the Aspear mark
 over it, and after any menu the contest text, flavor view and berry text come back as the plain description (the
 flavor mark left over it) while Select carries on from the old view.
+
+### `MomSavingsMoneyBox.lua`
+
+Stress pass 21, lane `bagmart3`, issue #1233 (the owner chose "Mom keeps the box up"). `FLAG_MOM_VISITED` and
+`FLAG_MOM_SAVINGS_OFFERED` are set by script and the wallet and account are written before each talk; Mom, her
+menus and the amount picker (D-pad, A, B) are real input. New Bark Town's Mom has the only savings script. The
+money box is the BG0 window at 1,1 (10x2): it is up when BG0's map shows its tiles, its look is its own pixel
+buffer, and VRAM must hold the same pixels. Every message is sampled just before it is advanced. A deposit, a
+withdrawal, a deposit of the whole wallet and a withdrawal that fills the wallet to 999,999: the box is up at the
+picker, stays up through her result line with different pixels from the picker's, equals the box the game draws
+fresh at the next picker (so it shows the new amount, 0 and 999,999 included), and is gone at her next line; her
+line names the amount moved, not the wallet the box prints through `STR_VAR_1`. B on the picker leaves no box at
+her menu line, and the refusals (empty wallet, empty account, full wallet, full account) show no box and open no
+picker. After every talk no window or box is left. Fails **61/65** on `stress21/bagmart2` (the box closed with
+the picker, before her line).

@@ -1520,9 +1520,10 @@ static void UpdatePartyMoveWindows(u8 slot)
     enum Move moves[MAX_MON_MOVES];
     u8 pps[MAX_MON_MOVES];
     u8 ppBonuses = GetMonData(mon, MON_DATA_PP_BONUSES);
+    bool32 isEgg = GetMonData(mon, MON_DATA_IS_EGG);
     for (m = 0; m < MAX_MON_MOVES; m++)
     {
-        moves[m] = GetMonData(mon, MON_DATA_MOVE1 + m);
+        moves[m] = isEgg ? MOVE_NONE : GetMonData(mon, MON_DATA_MOVE1 + m);
         pps[m]   = GetMonData(mon, MON_DATA_PP1 + m);
     }
 
@@ -2377,20 +2378,27 @@ static void UpdatePartyMonSprite(u8 slotId)
         && slotId < gPartiesCount[B_TRAINER_PLAYER]
         && GetMonData(&gParties[B_TRAINER_PLAYER][slotId], MON_DATA_SPECIES) != SPECIES_NONE)
     {
-        DestroyMonSprite();
+        struct Pokemon *mon = &gParties[B_TRAINER_PLAYER][slotId];
+        u16 species = GetMonData(mon, MON_DATA_SPECIES_OR_EGG);
+
+        // The decompression can run past VBlank, and that VBlank still shows the old sprites. So the
+        // picture is decompressed once (state 0) and its palette loaded into a free slot (state 1)
+        // while the old sprites keep their own slot; reusing that slot showed the old picture in the
+        // new colours for a frame. The same species reloads its slot after the old sprites go.
         state = 0;
+        LoadMonGfxAndSprite(mon, &state, TRUE);
+        if (IndexOfSpritePaletteTag(species) == 0xFF)
+            LoadMonGfxAndSprite(mon, &state, TRUE);
+        DestroyMonSprite();
+        if (IndexOfSpritePaletteTag(species) == 0xFF)
+            state = 1;
         do
         {
-            spriteId = LoadMonGfxAndSprite(&gParties[B_TRAINER_PLAYER][slotId], &state, TRUE);
+            spriteId = LoadMonGfxAndSprite(mon, &state, TRUE);
         } while (spriteId == 0xFF);
         sMonShadowSpriteId = spriteId;
 
-        state = 0;
-        do
-        {
-            spriteId = LoadMonGfxAndSprite(&gParties[B_TRAINER_PLAYER][slotId], &state, FALSE);
-        } while (spriteId == 0xFF);
-        sMonSpriteId = spriteId;
+        sMonSpriteId = LoadMonGfxAndSprite(mon, &state, FALSE);
     }
     else
     {

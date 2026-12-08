@@ -490,6 +490,16 @@ is clean; keep it that way.
 | [`UsmLabelNames.lua`](#usmlabelnameslua) | fresh new game | Every graphical Start menu label that has a classic menu name (Pokédex, Bag, PokéNav, DexNav, Save, Options), selected with real input, is spelled byte for byte as the classic menu spells it. |
 | [`UsmReturnFadeInput.lua`](#usmreturnfadeinputlua) | fresh new game | A pressed on the graphical Start menu at a sweep of frames while it fades back in after the Bag: no screen takes over from a half-lit field, a press during the fade leaves the menu open and working, and a press after it opens the Bag. |
 | [`OptionsScrollArrows.lua`](#optionsscrollarrowslua) | fresh new game | The Options list scrolls 16 rows through a 7-row window: on the first page the down scroll arrow is drawn below the list and on the last page the up arrow above it, read from the screen over a full bob cycle; on every page neither arrow covers a pixel of a label or value in any frame of its bob. |
+| [`SummaryTitleLongNickname.lua`](#summarytitlelongnicknamelua) | fresh new game | The summary title bar with twelve-letter nicknames of the widest letters, at level 5 and 100 and under a status badge: the name stays clear of "Lv." and the badge, is drawn in full, and a short name keeps the summary's font. |
+| [`SummaryMemoMountainNames.lua`](#summarymemomountainnameslua) | fresh new game | The summary memo page names each mountain a Pokemon was met on the same way: MT. MORTAR, MT. SILVER, MT. MOON and MT. CHIMNEY. |
+| [`PartyMenuPictureSwapFrames.lua`](#partymenupictureswapframeslua) | fresh new game | Moving the party menu cursor through six species: no frame shows the last Pokemon's picture in the next one's colours, read from OAM, OBJ VRAM and palette RAM. |
+| [`ForgetMoveWording.lua`](#forgetmovewordinglua) | fresh new game | Forgetting a move for a new one in battle, on evolution, from the Bag (Rare Candy and TM), in the summary's Move Relearner and at a field tutor: every screen prints the battle engine's "One...two...and...ta-da!" with the same pauses and sound, then "<name> forgot <move>...". |
+| [`EggSummaryInfoRows.lua`](#eggsummaryinforowslua) | fresh new game | An Egg's and a bad Egg's summary from the field party menu and an Egg's from the party menu inside a wild battle: "?????" beside Trainer and Nature, pixel for pixel the Name row's. |
+| [`SymbolNicknameFit.lua`](#symbolnicknamefitlua) | fresh new game | Twelve-character nicknames of symbols ("?") and of symbols mixed with "1" on the summary title (with and without a badge) and the PC info panel: the name fits before "Lv." or the badge, is drawn in full, and the PC's gender mark follows its last letter. |
+| [`SummaryTitleLevelStatus.lua`](#summarytitlelevelstatuslua) | fresh new game | The summary title with every status badge (PSN, PAR, SLP, FRZ, BRN, FRB, Pokerus, fainted), both gender marks, an Egg, the longest nickname and Lv.100, in the field and in battle: the badge and the level show together, the level unchanged by the badge, the nickname clear of both. |
+| [`BattlePartyEggMoves.lua`](#battlepartyeggmoveslua) | fresh new game | The battle party menu on an Egg in a wild single, a wild double and a trainer single: its four move slots empty and no type icon (Lapras and Kangaskhan as controls), A, A opening its summary, and nobody switched in. |
+| [`PartyTutorForgetWording.lua`](#partytutorforgetwordinglua) | fresh new game | The party menu's own forget-a-move lines, through the Pewter Museum's Seismic Toss tutor on a Mew with a twelve-letter nickname: the battle's "One...two...and...ta-da!" byte for byte, "X forgot Stomping Tantrum...", and every line clear of the continue arrow. |
+| [`FrontierChooseThree.lua`](#frontierchoosethreelua) | fresh new game | The Battle Frontier's choose-three menu (Tower, level 50): a banned Mewtwo, an Egg and a Lv100 Lapras open only their summary, three different Pokemon confirm with TRUE and the order 1, 4, 6, two get "3 POKeMON are needed.", two Tauros get a message in its box, and B, Yes cancels. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -11533,7 +11543,10 @@ asserts no crash screen, Eggs byte for byte and the rest by personality, species
 may reorder moves) unless it deposits, and control back. About 34,000 frames. **169/169** on `stress19/eggs2`
 (game code equal to master `6d0560b0c8`). **Discrimination:** a build whose `ChangePage` turns an Egg's pages
 scores 35/52 (every path fails at its first Left). `PW_ESE_ONLY=<party|pc|daycare|daycare34>` runs one path,
-`PW_ESE_SEED=<n>` reseeds the mashes.
+`PW_ESE_SEED=<n>` reseeds the mashes. Since #1198 every Egg Info page it opens also reads the page's text
+window (bg 0 at (7,3), base block 277): the 48x16 pixel blocks beside Trainer (y 37) and Nature (y 53) must
+equal the Name row's "?????" block (y 5), the same string in the same colour. **176/190** on master
+(`9341f10df6`, both rows empty on all seven Egg pages) and **190/190** with the fix.
 
 ### `RematchOffersRegionTravel.lua`
 
@@ -13345,3 +13358,154 @@ later the field must still be up with no party screen, the Start menu must be op
 must close it, and the challenge must go on, on the floor with three Pokémon. The reopened menu's selected
 icon is logged. About 17,700 frames. Measured **14/19** before the fix (the Pyramid code is master's): A on NO
 opened the party screen, B on NO closed the reopened menu.
+### `SummaryTitleLongNickname.lua`
+
+The summary's title bar prints the nickname at x=2 of its window and "Lv." at x=90, with the status badge
+sprite (left edge x=56) right before "Lv." when there is a status (#1197). A nickname is twelve letters,
+and twelve of the widest letters the naming screen offers ("m", "w") are 72 pixels in `FONT_SHORT_NARROW`,
+so the name ran under "Lv." and under the badge (#1181). The PC panel and the party menu already narrow a long name with
+`GetFontIdToFit`. Setup builds six Kangaskhan with `createmon` and writes each nickname (ten letters in the
+box header, the 11th and 12th in substruct 0) and status; the summary is opened from the Start menu's party
+and scrolled with Down by real input. For each the suite reads the title window's pixel buffer: without a
+status, no ink in columns 86 to 89; with one, no ink in columns 56 to 89 (under the badge); "Lv." drawn
+either way; an 11- or 12-letter name's ink still reaches column 36; and "Kanga" ends 24 px after it starts,
+the summary's own font. A name of symbols, which `FONT_SHORT_NARROWER` does not narrow, is `SymbolNicknameFit.lua`'s case.
+Measured **15/20** on
+master (`9341f10df6`, every long name overlaps) and **20/20** with the fix; **22/22** in the #1197 layout,
+which adds the level check under a badge.
+### `SummaryMemoMountainNames.lua`
+
+Every mountain's map section is named "MT. <NAME>" except Mt. Mortar's, which pokemonHnS shipped as "MT MORTAR"
+while the game's own NPC text and Crystal spell it "MT.MORTAR" (#1185). The memo page prints the section name
+for a Pokemon met there, as do the region map, the Fly map and the map name pop-up. Setup builds four
+Kangaskhan with `createmon` and writes each one's met location into substruct 3 (Mt. Mortar, the nine-bit
+Mt. Silver, Mt. Moon, Mt. Chimney); the summary is opened from the Start menu's party by real input, turned to
+the memo page with Right and scrolled with Down, and the encounter line is read from `gStringVar3`
+(`BufferMonEncounter`). Measured **7/8** on master (`Location: MT MORTAR`) and **8/8** with the fix.
+### `PartyMenuPictureSwapFrames.lua`
+
+The party menu draws the chosen Pokemon's picture and its shadow on the right. On each cursor move
+`UpdatePartyMonSprite` destroyed both sprites, decompressed the new picture twice and loaded the new palette
+into the slot the old sprite had just freed. The work runs past VBlank, and that VBlank still showed the old
+OAM and tiles with the new palette: one frame of the last Pokemon's shape in the next one's colours on every
+move (#1194). Setup builds six species with `createmon` (none with a palette-flash animation, which would
+change the palette on purpose); the party opens from the Start menu and the cursor walks down five and back
+up five by real input. For six frames after each press the suite reads the hardware: the picture's OAM
+entry (the one 64x64 sprite drawn normally at priority 1), a hash of its tiles in OBJ VRAM and of its
+palette in palette RAM. A frame whose palette changed while the tile number and tiles did not fails; each
+step must also end on new tiles and a new palette. Measured **6/7** on master (`9341f10df6`, a stale frame on
+all ten moves) and **7/7** with the fix.
+### `ForgetMoveWording.lua`
+
+Forgetting a move read two ways (#1196): battle level-up and evolution print `STRINGID_123POOF` and
+`STRINGID_PKMNFORGOTMOVE` ("One...two...and...ta-da!", "X forgot MOVE..."), while the Bag, the party menu,
+the Move Relearner and the field tutors printed Emerald's `gText_12PoofForgotMove` ("1, 2, and... ... ...
+Poof!", "X forgot how to use MOVE."). The owner chose the battle wording everywhere. Six cases, each set up
+with `createmon` and played by real input up to the forget-move screen, where the first move is picked:
+`battle` (a wild Rattata against a Bulbasaur one level from two new moves), `evo` (a Rare Candy from the
+Bag evolves Ivysaur, whose evolution move needs room), `bagcandy` (a Rare Candy from the Bag, the widest
+nickname and Stomping Tantrum, one of the widest move names), `bagtm` (TM06 from the TM pocket, the species
+name), `relearner` (Start on the summary's moves page) and `tutor` (the Verdanturf Fury Cutter tutor,
+through the storage chooser). A wrapper on `emu.frameadvance` decodes `gStringVar4` and
+`gDisplayedStringBattle` whenever they change. Oracles per case: the first paragraph reads
+"One...two...and...ta-da!", its raw bytes (`PAUSE` and `PLAY_SE` included) equal the battle case's own
+first paragraph, the next line reads "<name> forgot <move>..." (a later forget in the same flow keeps the
+wording), the first move was replaced, the party decodes and control returns; the battle must be won.
+Screenshots: both lines on every path. `PW_FMW_ONLY=<case>` runs one case (the raw comparison needs the
+battle case in the same run). Measured **40/53** on master (`9341f10df6`, every field path fails its wording
+checks; battle and evolution already pass) and **53/53** with the field string changed (17,418 frames).
+### `EggSummaryInfoRows.lua`
+
+An Egg's Info page printed "?????" beside Name and nothing beside Trainer and Nature (#1198); the owner chose
+the Name row's "?????" for both. `EggSummaryEntryPoints.lua` checks the rows on the party menu, a PC box and both
+Day Care pickers; this suite covers the two ways it does not reach. Setup: Lapras, a Togepi Egg from
+`giveegg` and a Pichu Egg with `BoxPokemon.isBadEgg` set (the summary treats a bad Egg as an Egg). By real
+input: the field party menu's SUMMARY on the Egg, Down to the bad Egg, then a wild Rattata's POKEMON menu,
+the Egg and SUMMARY, B back to the action menu and RUN. Oracles: the summary shows the Pokemon meant (its
+copy on the heap), the Info text window's 48x16 blocks beside Trainer (y 37) and Nature (y 53) equal the Name
+row's block (y 5) and that block has ink, the stored party is unchanged (the battle recalculates a bad Egg's
+stats, so only the BoxPokemon part is compared), and control returns. **16/22** on master (`9341f10df6`, both
+rows empty on all three pages) and **22/22** with the fix.
+### `SymbolNicknameFit.lua`
+
+The summary title and the PC info panel narrow a long nickname with `GetFontIdToFit` (`FONT_SHORT_NARROW`,
+then `FONT_SHORT_NARROWER`), but the narrower font narrows letters only: "?", "♂", "♀", "/", "…" and the
+quotes stay 6 px, so twelve of them stayed 72 px wide (the #1181 residual). On the summary title the name ran
+under "Lv." and the badge; on the PC panel its last letters were cut off at the 64 px window's edge and the
+gender mark landed on the level. The PC also placed the gender mark by the font that fits 56 px while it
+printed the name in the font that fits 58 px, so a name 57 or 58 px wide ("Squawkabilly") had the mark drawn
+over its last letters. Setup: five Kangaskhan (female) nicknamed "????????????", "??11??11??11" (symbols
+mixed with "1", which the small font draws wider), "Squawkabilly", "????????????" poisoned and "Kanga", with
+copies in box 1, at the Violet City PC. By real input: the Start menu's party, SUMMARY, Down through the
+five; then the PC's Move Pokemon, Start for the info panel, Right through the box. Oracles from the windows'
+own pixels: on the title the nickname's ink ends before the badge or before "Lv." (the first ink after an
+8-column gap), a twelve-character name spans 40 px or more and "Kanga" keeps the summary's font (25 px); on
+the PC panel a twelve-character name spans 40 px or more and the gender mark's left edge is 1 to 3 px right
+of the name's last ink, where the panel puts it after a name drawn in full. **35/42** on master
+(`9341f10df6`) and **46/46** with `GetNicknameFontIdToFit` (8,240 frames).
+### `SummaryTitleLevelStatus.lua`
+
+The summary title printed the nickname and then either "Lv." and the level or, with a status, the status
+badge in the level's place, so a poisoned Pokemon's level was not on the summary (#1197). The owner chose to
+keep the party rows and show both on the summary title. The title window now starts just right of the caught
+ball (screen x 104, 15 tiles), the badge sits right against "Lv.", "Lv." stays at screen x 194, and the
+nickname narrows (with `GetNicknameFontIdToFit`) only as far as it must to end before the badge, or before
+"Lv." without one. Setup: Kangaskhan (female) "mmmmmmmmmmmm" Lv.100, Tauros (male) "Tau" Lv.5, Kangaskhan
+"wwwwwwwwwwww" Lv.50, Tauros Lv.100, a reference Kangaskhan "mmmmmmmmmmmm" Lv.100 that never has a status,
+and a Togepi Egg; statuses, HP and Pokerus are raw writes. By real input: the Start menu's party opens the
+reference's summary; Down and Up walk the party with PSN, PAR, SLP and FRZ on slots 0 to 3; on the Egg the
+suite gives them BRN, FRB, Pokerus and a faint and Up walks back; Right turns to the stats page; then a wild
+Rattata's POKEMON menu opens the Egg's summary and Up walks the party again. Oracles from the title window's
+pixels and the sprites: with a status the 32x8 badge sprite shows that status, no title text runs under it,
+"Lv." and the level are drawn right of it with the same pixels as the reference of that level; without one,
+no badge and the level drawn; the nickname ends before the badge or "Lv." and starts where the others do, a
+twelve-letter one spans 40 px or more and the reference keeps the summary's font (72 px); the gender mark
+shows female or male (none for the Egg); the Egg's title starts where the nicknames start and its steps end
+before the gender mark. **118/152** on master (`9341f10df6`, the level is missing under every badge) and
+**163/163** with the layout (9,791 frames).
+
+### `BattlePartyEggMoves.lua`
+
+In battle the party menu shows the highlighted Pokemon's moves (name, type icon, PP) and its Ability on the right.
+For an Egg the Ability box stayed blank but the move slots listed the moves it will hatch with (#1228). Setup:
+Lapras (Surf, Ice Beam), a Togepi Egg from `giveegg` and Kangaskhan with four moves. By real input in a wild
+single, a wild double and a trainer single (`trainerbattle_no_intro_no_reveal`, Sawyer): POKEMON, the cursor on
+Lapras, Kangaskhan and the Egg. Each move slot is read from its BG1 window buffer: on the Egg all four must hold
+exactly the pixels of Lapras's unused third slot, and no type icon sprite may show in the move column; Lapras
+(two moves, two icons) and Kangaskhan (four) are the controls. A, A on the Egg must open its summary (the menu
+leads with Summary), B returns to the action menu with Lapras still out. The wild battles are left by RUN, the
+trainer battle by RUN's give-up Yes/No; control returns each time with the party's three members in place.
+**50/56** on master (`9341f10df6`, slots 1 and 2 hold Growl and Pound with two icons, in all three battles) and
+**56/56** with the fix.
+
+### `PartyTutorForgetWording.lua`
+
+The party menu prints the forget-a-move lines from its own function (`DisplayPartyMenuForgotMoveMessage`),
+which its TM and Rare Candy callbacks share with the party-menu move tutors (every Kanto tutor and Ilex
+Forest). `ForgetMoveWording.lua`'s tutor case uses the Hoenn storage chooser instead, so this path had no
+suite after #1196. The SwSh Bag teaches TMs and uses Rare Candy in its own party column: in a run of
+`ForgetMoveWording`'s bagcandy and bagtm cases the party menu's callback held the screen on no frame. Cases
+(`PW_PTFW_ONLY=battle|kantotutor`, default both): a wild level-up forget captured as the reference, then the
+Seismic Toss tutor by real input (talk, YES, the party menu, the forget-move screen) on a Mew named
+"mmmmmmmmmmmm" that knows Stomping Tantrum. Oracles: the first paragraph decodes to
+"One...two...and...ta-da!" and equals the battle's raw bytes, the next line is "mmmmmmmmmmmm forgot Stomping
+Tantrum...", Seismic Toss replaced the first move, the party decodes, control returns, and on every frame of
+the party menu the message window's text ends left of the continue arrow's 16-pixel column (measured against
+the box's fill colour). **17/20** on master (`9341f10df6`, "1, 2, and... ... ... Poof!") and **20/20** after
+#1196 (10,011 frames).
+
+### `FrontierChooseThree.lua`
+
+The Tower lobby opens the choose-three menu with `ChoosePartyForBattleFrontier` (special 248):
+`GetBattleEntryEligibility` keeps out an Egg, a Pokemon over the level cap and a species with
+`isFrontierBanned`. `ChooseHalfPartyForBattle` (special 42, the multi and e-Reader menu) sets
+`FACILITY_MULTI_OR_EREADER`, which bans nothing and has no level cap. Setup: Kangaskhan "mmmmmmmmmmmm",
+Mewtwo, a Togepi Egg, Tauros, Lapras Lv100 and Snorlax (all others Lv50), then VAR_FRONTIER_FACILITY = Tower,
+0x8004 = level 50 and 0x8005 = three. By real input, three passes. (1) A, A on Mewtwo, the Egg and Lapras
+opens the summary and picks nothing, and B, B comes back to choosing (the summary returns to the
+Summary/Cancel menu, as in Emerald). Kangaskhan, Tauros and Snorlax are then entered, and Start leaves
+with `gSpecialVar_Result` TRUE and the order 1, 4, 6. (2) With two entered, Start prints "3 POKeMON are
+needed." inside the message box (ink to x 112 of 224) and the menu stays. B, Yes cancels with FALSE and
+nothing picked. (3) Slot 5 is overwritten with a copy of Tauros. Three entered, Start keeps the menu with a
+message inside its box, and B, Yes cancels. **35/35** on this lane's ROM. With `PW_FC3_SPECIAL=42` (the
+ban-free menu) it fails at Mewtwo, which is entered (**4/15**).

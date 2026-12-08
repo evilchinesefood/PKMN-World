@@ -2831,6 +2831,20 @@ u32 GetFontIdToFit(const u8 *string, u32 fontId, u32 letterSpacing, u32 widthPx)
     }
 }
 
+// A Pokemon's nickname: GetFontIdToFit, then FONT_SMALL_NARROWER if the name is still too wide
+// and that font draws it narrower. FONT_SHORT_NARROWER narrows letters only, so a name of symbols
+// ("?", "/", "...") is as wide in it as in FONT_SHORT_NARROW; the small font draws them 4 px wide,
+// as the party menu's names already use. A name that fits nowhere gets the narrower of the two.
+u32 GetNicknameFontIdToFit(const u8 *nickname, u32 fontId, u32 widthPx)
+{
+    u32 fit = GetFontIdToFit(nickname, fontId, 0, widthPx);
+    u32 width = GetStringWidth(fit, nickname, 0);
+
+    if (width > widthPx && GetStringWidth(FONT_SMALL_NARROWER, nickname, 0) < width)
+        return FONT_SMALL_NARROWER;
+    return fit;
+}
+
 u8 *PrependFontIdToFit(u8 *start, u8 *end, u32 fontId, u32 width)
 {
     u32 fitFontId = GetFontIdToFit(start, fontId, 0, width);

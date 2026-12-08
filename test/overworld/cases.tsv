@@ -764,3 +764,13 @@ BugContestStartMenuRetire	lua/BugContestStartMenuRetire.lua	fresh	0	required
 SaveCardLabelCase	lua/SaveCardLabelCase.lua	fresh	0	required
 OptionsNicknamesOffOn	lua/OptionsNicknamesOffOn.lua	fresh	0	required
 PyramidRetireNoKeepsMenu	lua/PyramidRetireNoKeepsMenu.lua	fresh	0	required
+SummaryTitleLongNickname	lua/SummaryTitleLongNickname.lua	fresh	0	required
+SummaryMemoMountainNames	lua/SummaryMemoMountainNames.lua	fresh	0	required
+PartyMenuPictureSwapFrames	lua/PartyMenuPictureSwapFrames.lua	fresh	0	required
+ForgetMoveWording	lua/ForgetMoveWording.lua	fresh	0	required
+EggSummaryInfoRows	lua/EggSummaryInfoRows.lua	fresh	0	required
+SymbolNicknameFit	lua/SymbolNicknameFit.lua	fresh	0	required
+SummaryTitleLevelStatus	lua/SummaryTitleLevelStatus.lua	fresh	0	required
+BattlePartyEggMoves	lua/BattlePartyEggMoves.lua	fresh	0	required
+PartyTutorForgetWording	lua/PartyTutorForgetWording.lua	fresh	0	required
+FrontierChooseThree	lua/FrontierChooseThree.lua	fresh	0	required

@@ -784,3 +784,4 @@ BagInfoViewMenuReturnBattle	lua/BagInfoViewMenuReturnBattle.lua	fresh	0	required
 MomSavingsMoneyBox	lua/MomSavingsMoneyBox.lua	fresh	0	required
 HoennLeaderMugshots	lua/HoennLeaderMugshots.lua	fresh	0	required
 KantoCounterPriceColumns	lua/KantoCounterPriceColumns.lua	fresh	0	required
+BagTmBerrySortHolds	lua/BagTmBerrySortHolds.lua	fresh	0	required

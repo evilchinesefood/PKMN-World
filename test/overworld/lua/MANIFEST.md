@@ -362,6 +362,7 @@ is clean; keep it that way.
 | [`MomSavingsMoneyBox.lua`](#momsavingsmoneyboxlua) | fresh new game | Mom's savings keeps the money box up through her result line showing the new amount while she names the amount moved (deposit, withdrawal, the wallet emptied, the wallet filled to 999,999) and closes it after; B on the picker and her four refusals leave no box. |
 | [`HoennLeaderMugshots.lua`](#hoennleadermugshotslua) | fresh new game | Each of the eight Hoenn gym leaders, talked to with A, opens their first battle with the mugshot in the colour of the Kanto or Johto leader of the same type (#1226), with the leader's picture in the band, and the battle is won. |
 | [`KantoCounterPriceColumns.lua`](#kantocounterpricecolumnslua) | fresh new game | Kanto's six price counters (three prize clerks, coin desk, roof vending machine, bike shop) at 999,999 money and 9,999 coins: every row in the normal font, each name 3 px or more before its price, one right-aligned price column per CLEAR_TO menu, and the coins or money box whole beside the menu (no shared frame tile or touching border, its own VRAM tiles); the bike shop's box stays up under the menu through the clerk's answer and a seeded mash. |
+| [`BagTmBerrySortHolds.lua`](#bagtmberrysortholdslua) | fresh new game | A sort the player chose in the Bag's TMs or Berries pocket (Name, Amount, Index) holds through scrolling, a pocket switch, closing and reopening the Bag and tossing a berry, as Items by Name does; the order after a save and Continue is logged. |
 | [`HofPcMixedRegions.lua`](#hofpcmixedregionslua) | fresh new game | The Hall of Fame PC viewer at a Johto PC (the Emerald viewer's Johto branch) and the Viridian PC, paging three records inducted in Hoenn, Johto and Kanto (two, three and six members, one an Egg): member and record steps, both ends, A off the oldest and B mid-way back to the PC menu. |
 | [`PokedexEmptyListEnds.lua`](#pokedexemptylistendslua) | fresh new game | REGION DEX with nothing seen from the region's dex is an empty list: the D-pad, A, LIST TOP and LIST BOTTOM must keep the cursor on row 0; with one row both ends land on it and open it. |
 | [`DayCareMailPc.lua`](#daycaremailpclua) | fresh new game | Route 117 (and, through `DayCareMailRoute34.lua` and `DayCareMailRoute5.lua`, the other two Day Cares): a Mail holder handed over and taken back keeps its letter byte for byte. `DayCareRefusalPc.lua`: Route 117's refusals while the PC holds Pokemon, a boxed Pokemon taken through the storage picker. |
@@ -13678,3 +13679,19 @@ Kanto's coin desk now shows, has no price column: its third row, "5,000 COINS ¥
 other two. `PW_FRAME=<0-19>` sets the window frame first. With frames 1, 2, 3, 6, 7, 8, 9, 10, 11, 14, 16 and 18 the
 borders of windows in adjacent tile columns touch (0 px): the prize Pokemon, held-item and vending menus already on
 the branch before the change, and the TM menu too after it, now 18 tiles wide like the other two prize menus.
+
+### `BagTmBerrySortHolds.lua`
+
+Stress pass 21, lane `bagmart4`, a lead from lane `bagmart3`. The Bag's sort menu (Start in a pocket) offers Name,
+Amount and Index in the TMs and Berries pockets, but every list refresh (`UpdatePocketItemList` in
+`src/swsh_item_menu.c`) sorted those two pockets by index again, as Emerald's Bag, which has no sort menu, does. So
+the player's sort was undone the next time the Bag opened or an item was tossed; the other pockets keep the order
+the player chose. The game's own debug fills for Items, TMs and Berries are setup; the Bag, the sort menu, the item
+menu, the toss and the save are real input. TMs by Name must hold through scrolling 8 rows down and back, a pocket
+switch and back, and closing and reopening the Bag. Berries by Name must hold through tossing one berry (one fewer
+of that berry) and reopening; Berries by Amount must put the tossed stack (x998) last and hold through reopening;
+Berries by Index must give the pocket's first order back and keep it. Items by Name is the control. Then TMs by
+Name, a save, a soft reset and Continue: the saved TMs must be in name order and Items must keep theirs after the
+Bag opens. Whether the TMs are still by name after the Bag opens is only logged: the choice is not stored in the
+save, so after a reset they are by index again (storing it needs the owner's decision). Fails **51/55** on the
+branch before the fix and on the frozen master ROM (the four "keeps it" checks after a reopen or a toss).

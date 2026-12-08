@@ -737,7 +737,7 @@ CinnabarIsland_Gym_Text_ExplainVolcanoBadge::
 	.string "Here, you can have this, too!$"
 
 CinnabarIsland_Gym_Text_ReceivedTM38FromBlaine::
-	.string "{PLAYER} received TM38\n"
+	.string "{PLAYER} received TM38 Fire Blast\n"
 	.string "from BLAINE.$"
 
 CinnabarIsland_Gym_Text_BlainePostBattle::

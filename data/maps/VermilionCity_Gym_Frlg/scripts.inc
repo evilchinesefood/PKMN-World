@@ -312,7 +312,7 @@ VermilionCity_Gym_Text_ExplainThunderBadgeTakeThis::
 	.string "Take this!$"
 
 VermilionCity_Gym_Text_ReceivedTM34FromLtSurge::
-	.string "{PLAYER} received TM34\n"
+	.string "{PLAYER} received TM34 Shock Wave\n"
 	.string "from LT. SURGE.$"
 
 VermilionCity_Gym_Text_ExplainTM34::

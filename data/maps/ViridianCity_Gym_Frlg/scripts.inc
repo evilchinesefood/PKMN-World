@@ -156,7 +156,7 @@ ViridianCity_Gym_Text_ExplainEarthBadgeTakeThis::
 	.string "LEAGUE challenge.$"
 
 ViridianCity_Gym_Text_ReceivedTM26FromGiovanni::
-	.string "{PLAYER} received TM26\n"
+	.string "{PLAYER} received TM26 Earthquake\n"
 	.string "from GIOVANNI.$"
 
 ViridianCity_Gym_Text_ExplainTM26::

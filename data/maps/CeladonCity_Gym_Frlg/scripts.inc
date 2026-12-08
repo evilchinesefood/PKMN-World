@@ -121,7 +121,7 @@ CeladonCity_Gym_Text_ExplainRainbowBadgeTakeThis::
 	.string "Please also take this with you.$"
 
 CeladonCity_Gym_Text_ReceivedTM19FromErika::
-	.string "{PLAYER} received TM19\n"
+	.string "{PLAYER} received TM19 Giga Drain\n"
 	.string "from ERIKA.$"
 
 CeladonCity_Gym_Text_ExplainTM19::

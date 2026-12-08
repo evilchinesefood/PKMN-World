@@ -9796,7 +9796,32 @@ loads the stopped-current layout. `b3f` pushes both B2F boulders into the B2F ho
 same chain one floor up. `continuesave` drops a boulder, saves, soft resets and Continues: the
 reveal and the missing boulder both survive, and control comes back on the same tile. `mash`
 hammers every button but the soft-reset chord through each push. `--env PW_SBD_SEED=<n>`,
-`--env PW_SBD_ONLY=<scenario>`. Measured **38/38** on `bb98186946`.
+`--env PW_SBD_ONLY=<scenario>`, `--env PW_SBD_RNG=<n>` (writes the game's RNG state at the start
+of each scenario, which moves every wild Pokemon). Measured **38/38** on `bb98186946`.
+
+Stress pass 21, lane `triage-seafoam`: the suite passed on master and failed on the pass's
+integrated tree with `b3f_right: push 1 (Left) moves the boulder -- nothing to push at (30,8)`.
+The game was right. A wild battle there ended 36 frames sooner, so the wild Pokemon wandered
+differently and the walker met one. A battle with a wandering wild Pokemon comes back with its
+encounter script waiting on `waitstate` (CONTEXT_WAITING) and the controls free. The suite's
+control test wanted SHUTDOWN, so `pushOnce` timed out after a push that had worked, and the retry
+found the boulder already gone. Master fails the same way at `PW_SBD_RNG=7`.
+
+Shifting the RNG then found more luck in the walker, each failure seen on both ROMs or traced to a
+correct game. `clearAt` could pick a hole as the tile to meet a wild Pokemon from, and the player
+fell to B4F (`0xDEADBEEF`). A battle that began after the last push kept the next warp's debug
+menu shut (`0x12345678`). The mash could leave the battle's action cursor on BAG, B moves it to
+RUN, and a Zubat's Mean Look made that "You can't escape!" forever (`4`, integrated ROM). The
+planner ignored elevation and planned across a level change with no stair (`6`, master). A wild
+Pokemon could walk up just as the "control after the drops" checks ran (`8`, integrated ROM).
+
+The fixes are in the walker only, and no check changed. `scriptDone` accepts WAITING with the
+controls unlocked. `planTo` carries the player's elevation. `clearAt` skips holes and ladders.
+`enter` fights any battle before it warps and tries a second time. `settle` steers the action
+cursor back to FIGHT and runs before the two "control after the drops" checks.
+Measured **38/38** on both the master ROM (`9341f10df6`) and the integrated
+ROM (`7fe2d5d08a`), by default and at `PW_SBD_RNG` 1 to 12, `0xDEADBEEF`, `0x12345678` and
+`0xCAFEF00D`.
 
 The suite discriminates: commenting out the `FlagClear` in `HandleBoulderFallThroughHole` and
 rebuilding turns the `b4f` scenario into 13/17 with the two reveal checks and both stopped-current

@@ -415,18 +415,22 @@ void Task_SaveDialogHandleSave(u8 taskId)
     }
 }
 
+static void Task_SaveDialogReopenStartMenu(u8 taskId)
+{
+    DestroyTask(taskId);
+    Usm_InitStartMenu();
+}
+
 void Task_SaveDialogHandleBattlePyramidRetire(u8 taskId)
 {
     switch (RunSaveCallback())
     {
     case USM_SAVE_SUCCESS: // No (Stay in battle pyramid)
         ClearDialogWindowAndFrameToTransparent(0, TRUE);
-        ScriptUnfreezeObjectEvents();
-        UnlockPlayerFieldControls();
-        // Reopen the graphical menu directly; nothing polls gMenuCallback in
-        // the USM flow. Mirrors the Safari retire decline (initusm).
-        Usm_InitStartMenu();
-        DestroyTask(taskId);
+        // Reopen the graphical menu on the next frame, as the Safari retire decline (initusm)
+        // does: a menu opened in this frame reads the key press that answered No. The field stays
+        // locked until then.
+        gTasks[taskId].func = Task_SaveDialogReopenStartMenu;
         break;
     case USM_SAVE_IN_PROGRESS:
         break;

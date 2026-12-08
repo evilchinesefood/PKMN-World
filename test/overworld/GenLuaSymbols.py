@@ -191,6 +191,19 @@ WANT = [
     # IsEnoughForCostInVar0x8005 and SubtractMoneyFromVar0x8005.
     "gSpecialVar_0x8005",
     "sUsmState", "sFirstTextPrinter", "sRegionMap", "sFlyMap",
+    # UsmLabelNames.lua: the graphical Start menu's icon labels against the classic menu's names.
+    "sUsmMenuItems", "gText_MenuPokedex", "gText_MenuBag", "gText_MenuPokenav", "gText_MenuDexNav",
+    "gText_MenuSave", "gText_MenuOption",
+    # BugContestStartMenuRetire.lua: the classic Start menu's rows (reached from a sign's box), the
+    # Retire label, the sign box's Start flag, and the RNG held fixed while the judge rolls.
+    "sCurrentStartMenuActions", "sNumStartMenuActions", "sStartMenuCursorPos", "sStartMenuItems",
+    "gText_MenuRetire", "gMsgBoxIsCancelable", "gRngValue",
+    # PyramidRetireNoKeepsMenu.lua: the save dialog's YES/NO box has no task, so the suite knows it
+    # is up when sMenu runs the YES/NO window.
+    "sYesNoWindowId",
+    # SaveCardLabelCase.lua: the labels the save window and the Trainer Card front print.
+    "gText_SavingPlayer", "gText_SavingBadges", "gText_SavingPokedex", "gText_SavingTime",
+    "gText_TrainerCardName", "gText_TrainerCardMoney", "gText_TrainerCardPokedex", "gText_TrainerCardTime",
     # PartySurfWaterEdges.lua: the party menu prints its Surf refusals raw, so the suite names the
     # one on screen by the string the live text printer is walking.
     "gText_CantSurfHere", "gText_AlreadySurfing", "gText_CurrentIsTooFast", "gText_EnjoyCycling",
@@ -537,6 +550,7 @@ OPTIONAL = {
     "MainCB2_WorldTitleScreen",  # ALL_REGIONS title screen
     "sUsmState",  # PW_GRAPHICAL_START_MENU
     "sUsmMemory",  # PW_GRAPHICAL_START_MENU
+    "sUsmMenuItems",  # PW_GRAPHICAL_START_MENU
     "gFieldEffectObjectPicTable_SmallLight",  # absent before the street-lamp light existed
     "sDroppedRecordBytes",  # absent before Frontier recordings counted overflow
 }

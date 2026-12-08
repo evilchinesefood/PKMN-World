@@ -69,7 +69,10 @@ bool8 BugContestCheckTimeLimit(void)
     return FALSE;
 }
 
-
+void BugContestRetirePrompt(void)
+{
+    ScriptContext_SetupScript(BugContest_EventScript_RetirePrompt);
+}
 
 bool8 TransferBugContestMon(void)
 {

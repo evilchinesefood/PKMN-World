@@ -349,6 +349,10 @@ is clean; keep it that way.
 | [`MoveCursorClearsText.lua`](#movecursorclearstextlua) | fresh new game | The BW move menu's pulsing cursor against four two-row move names (#1218): every frame of a full pulse on each box, after a real Disable, at 0 PP, after the refusal text, with move info open and in a double battle's target choice, no cursor pixel may cover a name, hint or PP pixel and no text may cross a box's side edges. Two rows: `MoveCursorClearsText` (single) and `MoveCursorClearsTextDouble`. |
 | [`MoveCursorClearsTextDouble.lua`](#movecursorclearstextlua) | fresh new game | Part of `MoveCursorClearsText.lua`: the double battle, every move box and the target choice for each target. |
 | [`CatchSwapPcLine.lua`](#catchswappclinelua) | fresh new game | A catch with a full party, Yes to "add it to your party?": the line for the Pokemon sent to the PC names SOMEONE'S, LANETTE'S or BILL'S PC as every other PC line does, in each region before and after its owner is known, and the box it really went to. |
+| [`BugContestStartMenuRetire.lua`](#bugconteststartmenuretirelua) | fresh new game | The Start menu's Retire in the Bug-Catching Contest: last on the graphical menu and before Exit on the classic one, it asks "Would you like to end the contest?"; YES ends the contest as the attendant's YES does (same lines, prize, team and follower, never "Time's up!", even on the last second); NO opens the Start menu again, as the Safari Zones' NO does, and leaves the clock running. |
+| [`SaveCardLabelCase.lua`](#savecardlabelcaselua) | fresh new game | The save window (from the graphical and the classic Start menu) and the Trainer Card front label their rows "Player", "Badges", "Pokédex", "Time" and "Name:", "Money", "Pokédex", "Time", as the Continue panel does: each label string, drawn in mixed case, and every value in its column with a seven-W name, 999:59, eight badges, the largest money and the full Pokedex. |
+| [`OptionsNicknamesOffOn.lua`](#optionsnicknamesoffonlua) | fresh new game | Options' Nicknames row reads Off | On like Auto Run, with the stored value (0 = On) lit; real Left/Right toggles and B stores it, a catch asks for a nickname only with On, and two saves made on the frozen master ROM (On and Off) continue with their setting, its word lit on its new side, and the same catch behaviour. |
+| [`PyramidRetireNoKeepsMenu.lua`](#pyramidretirenokeepsmenulua) | fresh new game | Retire on the Battle Pyramid's graphical Start menu, answered NO with A and with B, gives the Start menu back on the field (no party screen, the player held) and B closes it with the challenge still on. |
 | [`HofPcMixedRegions.lua`](#hofpcmixedregionslua) | fresh new game | The Hall of Fame PC viewer at a Johto PC (the Emerald viewer's Johto branch) and the Viridian PC, paging three records inducted in Hoenn, Johto and Kanto (two, three and six members, one an Egg): member and record steps, both ends, A off the oldest and B mid-way back to the PC menu. |
 | [`PokedexEmptyListEnds.lua`](#pokedexemptylistendslua) | fresh new game | REGION DEX with nothing seen from the region's dex is an empty list: the D-pad, A, LIST TOP and LIST BOTTOM must keep the cursor on row 0; with one row both ends land on it and open it. |
 | [`DayCareMailPc.lua`](#daycaremailpclua) | fresh new game | Route 117 (and, through `DayCareMailRoute34.lua` and `DayCareMailRoute5.lua`, the other two Day Cares): a Mail holder handed over and taken back keeps its letter byte for byte. `DayCareRefusalPc.lua`: Route 117's refusals while the PC holds Pokemon, a boxed Pokemon taken through the storage picker. |
@@ -482,6 +486,10 @@ is clean; keep it that way.
 | [`TextBoxKindsRegions.lua`](#textboxkindsregionslua) | fresh new game | The same field box kinds in Viridian, Cherrygrove and Oldale: the nurse's Yes/No, the Chansey's cry line, the PC list, an NPC line, the Mart greeting and list, a town sign (stepped into, read with A, walked away from), a ball on the ground, three National Park signs, and in Kanto a route sign, the Pokemon Center sign, the widest and the longest sign and the two scripted sign lines; every page in the 26x4 message box, every sign in the rounded box an NPC line uses (#1203), each choice box on its first entry, at its region's rectangle and clear of the message box. |
 | [`ObtainItemLinesRegions.lua`](#obtainitemlinesregionslua) | fresh new game | Getting an item in each region: a ball, a TM ball, a hidden item, an NPC gift and a Berry tree in Kanto, Johto and Hoenn, two TM gifts and the Kanto Safari counter; each plays its kind's fanfare and ends on the shared put-away line, with the item named as in the line before and the Bag's pocket name, under a single-spaced description header. A TM or HM gift, the Celadon prize TM included, reads "Obtained the TM05 Roar!"; a Kanto gift with its own line (a gym leader, the Cerulean grunt, the Route 12 girl, Mr. Psychic, the Celadon roof girl) and the Trainer Hill prize name the move too; a full TM pocket refuses the gift. |
 | [`TownMapLookCloserLine.lua`](#townmaplookcloserlinelua) | fresh new game | The line the TOWN MAP prints before it opens names the page it opens (#1223): "took a closer look at the HOENN region map." (KANTO, JOHTO), and "the ORANGE ISLANDS map." on the three island pages. |
+| [`PyramidPeakStartMenuFloor.lua`](#pyramidpeakstartmenufloorlua) | fresh new game | The graphical Start menu's Battle Pyramid box names Floor 1 and Floor 7 on a floor and the Peak on the summit, reached by the real stairs script, as the classic menu does. |
+| [`UsmLabelNames.lua`](#usmlabelnameslua) | fresh new game | Every graphical Start menu label that has a classic menu name (Pokédex, Bag, PokéNav, DexNav, Save, Options), selected with real input, is spelled byte for byte as the classic menu spells it. |
+| [`UsmReturnFadeInput.lua`](#usmreturnfadeinputlua) | fresh new game | A pressed on the graphical Start menu at a sweep of frames while it fades back in after the Bag: no screen takes over from a half-lit field, a press during the fade leaves the menu open and working, and a press after it opens the Bag. |
+| [`OptionsScrollArrows.lua`](#optionsscrollarrowslua) | fresh new game | The Options list scrolls 16 rows through a 7-row window: on the first page the down scroll arrow is drawn below the list and on the last page the up arrow above it, read from the screen over a full bob cycle; on every page neither arrow covers a pixel of a label or value in any frame of its bob. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -2970,6 +2978,12 @@ with real SELECT and D-pad input, enters the Bug-Catching Contest at the Nationa
 opens the menu again. Save must still lead and the contest's Bag move must be kept. Before the fix
 `Usm_SaveItems` wrote back only the icons the contest showed, so Save fell out of the order and
 returned at its default slot. Measured **9/9** fixed and **6/9** on the unfixed ROM.
+
+Since #1188 the contest menu offers Retire, which the field order lacks, so closing the contest menu
+adds it to the saved order at its default place, the end (`Usm_BuildMenuItems` adds every offered
+icon the saved order lacks); the field wheel skips it. Stress pass 21 lane `menus3` made the expected order include any icon the contest
+offers that the field order lacks, placed as `Usm_InsertSavedItem` places it. On `stress21/menus2`
+the old expectation measured 8/9 ("want={7,2,1,5,6,9} after={7,2,1,5,6,9,10}").
 
 ### `HoldBStaticEncounter.lua`
 
@@ -13203,3 +13217,131 @@ ISLANDS map.", the islands' name in their own dialogue, drawn from the ROM's fon
 the TOWN MAP on the place's page (`sRegionMap` map type). The wall maps (`MB_REGION_MAP`) run the same script; a
 scan of the layouts finds none on the islands. **Discrimination:** 28/31 on the branch base: the three island lines
 fail. 31/31 with the fix.
+
+### `PyramidPeakStartMenuFloor.lua`
+
+Stress pass 21, lane `menus`. A Kanto champion (`frontier_champion.lua` setup) takes the real Lv. 50
+Battle Pyramid challenge at the lobby counter. On floor one the Start menu's info box must read
+"Floor 1". The floor counter is then seeded to 6 (setup: the six floors below already climbed) and the
+box must read "Floor 7"; the floor's stairs are walked with real steps (`pyramid_floor.lua`), and
+`BattlePyramid_WarpToNextFloor` adds one and warps to the summit, which is battle number 7. There the box
+must read "Peak", as pokeemerald's `sPyramidFloorNames` does. The text is read back from `gStringVar1`,
+which `Usm_ShowPyramidText` prints from, and each box is shot. Measured **31/32** on the frozen master
+ROM (the summit read "Floor 8").
+
+### `UsmLabelNames.lua`
+
+Stress pass 21, lane `menus`. In the hub with every icon unlocked, each icon of the graphical Start menu
+is selected with real D-pad presses, and the label `Usm_PrintIconLabel` draws for it
+(`sUsmMenuItems[icon].label`) is compared byte for byte with the classic menu's name for the same entry
+(`gText_MenuPokedex`, `gText_MenuBag`, `gText_MenuPokenav`, `gText_MenuDexNav`, `gText_MenuSave`,
+`gText_MenuOption`). Party, Trainer and Story are the graphical menu's own words and are logged only. The
+DexNav label is shot. Measured **8/9** on the frozen master ROM: the label read "Dexnav" beside "PokéNav".
+
+### `UsmReturnFadeInput.lua`
+
+Stress pass 21, lane `menus`. The Bag is opened from the graphical Start menu with real input; each round
+backs out with B, so the field reloads and the menu fades back in, and presses A once at one of 13 frame
+offsets after the menu reopens (0 to 120). Per frame the suite reads `gMain.callback2` and the mean
+brightness of `gPlttBufferFaded`'s BG colours. The field may hand over to the Bag only from a black frame;
+a press that does not open the Bag must leave the menu up and A must open the Bag once the fade is over; a
+press after the fade must open it at once. The classic menu creates its input task only after
+`WaitForWeatherFadeIn` (pokeemerald `src/field_screen_effect.c`, `Task_WaitForFadeShowStartMenu`).
+Measured **22/23** on the frozen master ROM: presses 6 to 20 frames in cut to the Bag from a field at
+brightness 4.1 to 18.1 (of 31), showing the banner wiped and the icons over the map for three frames.
+
+### `OptionsScrollArrows.lua`
+
+Stress pass 21, lane `menus`. Options is opened from the Start menu with real input. Two small boxes on
+the plain window fill, where the list's down arrow (centred on 216,136) and up arrow (216,24) sit, are
+read from the screen on every frame of a 64-frame bob cycle, counting pixels that differ from the window
+fill. On the first page the down box must be marked and the up box clear; after 15 real Down presses onto
+Cancel the up box must be marked and the down box clear. The visible OAM entries in the arrows' column and
+`REG_WININ`/`REG_WINOUT` are logged. Measured **6/8** on the frozen master ROM: the arrow sprites sat in
+OAM at (208,128) and (208,16), but WININ 0x000B and WINOUT 0x002B enable no OBJ layer, so neither arrow
+reached the screen.
+
+Lane `menus3` (#1229) added the page walk: from Cancel, real Up presses step back through all ten pages.
+On each page the list window is decoded from the BG0 tilemap, tiles and palette (a text pixel is opaque
+and differs in colour from the fill; the glyph shadow is the fill's own white), and the decode must match
+the screen. Each arrow is then decoded from OAM and OBJ VRAM on every frame of a 40-frame watch (the bob
+cycle is 32 frames), and no arrow pixel may land on a text pixel. Each page must also show exactly the
+arrows it needs. Measured **28/29** on `stress21/menus2` (74fb49cd39): the down arrow, centred on
+(216,136), covered the foot of "Area" at (210,131) on page 1 (Ride Music on the bottom row).
+
+### `BugContestStartMenuRetire.lua`
+
+Stress pass 21, lane `menus2`, the owner's decision on #1188. In the Bug-Catching Contest, entered through
+the south attendant with a chosen follower, Retire must be the last icon of the graphical Start menu and
+appear once, and the classic Start menu (opened by Start while the walked-into Relaxation Square sign's box
+is up) must list Retire just before Exit. Both ask "Would you like to end the contest?" with no speaker and
+the YES/NO box on YES. `no_catch`: from one savestate, the south attendant's YES and the Start menu's YES
+must print the same lines from "Ding-dong! The contest is over!" on (the forfeit), with the team and the
+follower back at the gate. `classic`: YES from the classic row ends the contest at the gate. `judged`: a
+real catch (the foe held at 1 HP asleep), then a Repel and a savestate; the attendant branch walks back to
+the exit and answers YES, the other retires from the Start menu; with the SFC32 state's four words held
+fixed from "Are you ready for this?" to the first placing in both, the judging lines, the prize, the team
+and the follower must match. `last_second`: NO must give the field back with contest mode and the timer on;
+the menu is opened again 120 frames before the 28,800-frame limit and the question answered after it has
+passed, then a savestate: NO gets "Time's up!" on the first step, YES ends the contest once with "The
+contest is over!" and never "Time's up!". About 71,000 frames. `PW_BCRETIRE_ONLY=<text>` runs the
+scenarios whose name contains it. Measured on the frozen master ROM, one scenario per run: no_catch 9/10,
+classic 9/10 (the classic list read Pokedex, Pokemon, Bag, the name, Story, Options, Exit), judged 11/12
+and last_second 8/9, each failing where Retire is looked for.
+
+Lane `menus3` matched NO to the Safari Zones' NO (`SafariZone_EventScript_RetirePrompt` ends `releaseall`,
+`initusm`), the reference the owner named on #1188. `classic` now answers NO first: the graphical Start
+menu must open again (as the classic Safari menu's NO opens it), a step back toward the open tile must not
+move the player, and B must close it; Retire is then chosen again from the classic menu and YES ends the
+contest. `last_second` checks the same on both of its NO answers; the clock keeps running, and the late NO
+gets "Time's up!" on the first step once the menu is closed. Measured on `stress21/menus2` (74fb49cd39,
+NO went straight back to the field): classic 14/16 and last_second 21/24, failing where the menu is looked
+for.
+
+### `SaveCardLabelCase.lua`
+
+Stress pass 21, lane `menus2`, the owner's decision on #1192: mixed case on the save window and the card
+front, matching the Continue panel. The eight label strings (`gText_SavingPlayer`, `gText_SavingBadges`,
+`gText_SavingPokedex`, `gText_SavingTime`, `gText_TrainerCardName`, `gText_TrainerCardMoney`,
+`gText_TrainerCardPokedex`, `gText_TrainerCardTime`) must read "Player", "Badges", "Pokédex", "Time",
+"Name: ", "Money", "Pokédex", "Time". Setup gives a seven-W name, 999:59, the eight Kanto badges, 999,999
+money and every Pokedex flag, and warps to Pallet Town; then real input opens the graphical Start menu's
+Save (the save window under "Would you like to save the game?"), its Trainer icon (the card front), and the
+classic Start menu, which Start opens while the town sign's box is up after walking into it, and its Save
+row. Each window's own pixel buffer is read (`gWindows[].tileData`, so the card art does not matter): on
+every row the label and the value are separate runs of ink more than 6 columns apart, the label starts at
+the left edge, every value ends on one column inside the window (x 111 in the save window, 127 on the
+card), the name ends before the trainer picture, and the label is drawn in mixed case: the share of its
+text-coloured columns that reach its top two text-coloured rows must be at most 0.65 (the capitals measure
+0.76 to 1.00, the mixed-case labels 0.14 to 0.38). About 8,200 frames. Measured on the frozen master ROM:
+33/48, failing the six capitals strings and the nine capitals labels on the three screens; the value
+columns were the same as with the fix.
+
+### `OptionsNicknamesOffOn.lua`
+
+Stress pass 21, lane `menus2`, the owner's decision on #1193: Off | On on every On/Off row of Options, with the
+saved settings untouched. Nicknames drew On | Off because each row draws its stored 0 on the left and
+`optionsNicknames` stores 0 for On; it now draws Off | On and lights On for 0. The Options window's pixel buffer
+(`gWindows[].tileData`) is read with the Auto Run row on the same page as the reference: Nicknames' left word must
+have the exact ink of Auto Run's Off and its right word that of Auto Run's On, and exactly one word may be red
+(the highlight) with the other green, the red one being the stored value. `fresh`: a new game stores On; Right,
+Left and Right with real input toggle the task's value and the highlight each time; B stores Off; a Master Ball
+catch (a script starts the wild battle, real input does the rest) asks no nickname; saved through the Start menu,
+reset and continued, it still stores Off with Off lit. `nicknames_on_master` and `nicknames_off_master`: the
+fixtures `fixtures/nicknames_on_master.srm` and `fixtures/nicknames_off_master.srm`, new games on the frozen master
+ROM (md5 `bc5b1fc29162be16972790d259f6c81f`) with Nicknames set in Options by real input and saved through the
+Start menu, are continued: each still stores its value, Options opens on it with its word lit, closing keeps it,
+and a catch asks for a nickname only with On. About 16,200 frames. Measured on the frozen master ROM: 44/51,
+failing only the seven Off | On reads.
+
+### `PyramidRetireNoKeepsMenu.lua`
+
+Stress pass 21, lane `menus3` (#1230). Six Pokémon given through the debug menu, then the real Lv. 50 Pyramid
+challenge at the lobby attendant with real input, to control on floor 1. Retire is picked from the graphical
+Start menu twice; the question ("Are you sure you want to quit your PYRAMID quest?", box on NO) is known to be
+up once it has printed, the YES/NO window exists and `sMenu` drives it (`sYesNoWindowId`, added to
+GenLuaSymbols: the save dialog's box has no task). NO is answered once with A and once with B. 150 frames
+later the field must still be up with no party screen, the Start menu must be open and the player held; B
+must close it, and the challenge must go on, on the floor with three Pokémon. The reopened menu's selected
+icon is logged. About 17,700 frames. Measured **14/19** before the fix (the Pyramid code is master's): A on NO
+opened the party screen, B on NO closed the reopened menu.

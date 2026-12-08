@@ -99,6 +99,7 @@ static void Nicknames_DrawChoices(u8 selection, s16 scrollOffset);
 static u8 SharedExp_ProcessInput(u8 selection);
 static void SharedExp_DrawChoices(u8 selection, s16 scrollOffset);
 static void FoeHpPercent_DrawChoices(u8 selection, s16 scrollOffset);
+static void DrawOffOnChoices(u8 menuItem, u8 selection, s16 scrollOffset);
 static void DrawHeaderText(void);
 static void DrawOptionMenuTexts(s16 scrollOffset);
 static void DrawBgWindowFrames(void);
@@ -231,8 +232,9 @@ void CB2_InitOptionMenu(void)
         DeactivateAllTextPrinters();
         SetGpuReg(REG_OFFSET_WIN0H, 0);
         SetGpuReg(REG_OFFSET_WIN0V, 0);
-        SetGpuReg(REG_OFFSET_WININ, WININ_WIN0_BG0 | WININ_WIN0_BG1 | WININ_WIN0_BG3);
-        SetGpuReg(REG_OFFSET_WINOUT, WINOUT_WIN01_BG0 | WINOUT_WIN01_BG1 | WINOUT_WIN01_BG3 | WINOUT_WIN01_CLR);
+        // OBJ in both masks, or window 0 hides the list's scroll arrows on the whole screen.
+        SetGpuReg(REG_OFFSET_WININ, WININ_WIN0_BG0 | WININ_WIN0_BG1 | WININ_WIN0_BG3 | WININ_WIN0_OBJ);
+        SetGpuReg(REG_OFFSET_WINOUT, WINOUT_WIN01_BG0 | WINOUT_WIN01_BG1 | WINOUT_WIN01_BG3 | WINOUT_WIN01_OBJ | WINOUT_WIN01_CLR);
         SetGpuReg(REG_OFFSET_BLDCNT, BLDCNT_TGT1_BG0 | BLDCNT_EFFECT_DARKEN);
         SetGpuReg(REG_OFFSET_BLDALPHA, 0);
         SetGpuReg(REG_OFFSET_BLDY, 0);
@@ -570,7 +572,7 @@ static void CreateOptionMenuScrollArrows(u8 taskId)
         gTempScrollArrowTemplate.firstY = 24;
         gTempScrollArrowTemplate.secondArrowType = SCROLL_ARROW_DOWN;
         gTempScrollArrowTemplate.secondX = 216;
-        gTempScrollArrowTemplate.secondY = 136;
+        gTempScrollArrowTemplate.secondY = 138; // below the bottom row's right-hand word at every bob height
         gTempScrollArrowTemplate.fullyUpThreshold = 0;
         gTempScrollArrowTemplate.fullyDownThreshold = MENUITEM_COUNT - NUM_VISIBLE_OPTIONS;
         gTempScrollArrowTemplate.tileTag = TAG_OPTIONS_SCROLL_ARROW_GFX;
@@ -988,21 +990,10 @@ static u8 Nicknames_ProcessInput(u8 selection)
 
 static void Nicknames_DrawChoices(u8 selection, s16 scrollOffset)
 {
-    u8 styles[2];
-    u8 y;
-
-    if (!GetOptionMenuItemY(MENUITEM_NICKNAMES, scrollOffset, &y))
-        return;
-
-    styles[0] = 0;
-    styles[1] = 0;
-    styles[selection] = 1;
-
-    // optionsNicknames: normal polarity, ON at the left/default column (value 0 =
-    // OPTIONS_NICKNAMES_ON = catch/hatch prompts shown, vanilla), OFF at the right
-    // (value 1 = OPTIONS_NICKNAMES_OFF = prompts skipped, default species name kept).
-    DrawOptionMenuChoice(gText_BattleSceneOn, 104, y, styles[0]);
-    DrawOptionMenuChoice(gText_BattleSceneOff, GetStringRightAlignXOffset(FONT_SMALL, gText_BattleSceneOff, 198), y, styles[1]);
+    // The row reads Off | On like every other On/Off row, but optionsNicknames keeps its saved
+    // values: 0 = OPTIONS_NICKNAMES_ON (catch and hatch prompts shown, vanilla) and
+    // 1 = OPTIONS_NICKNAMES_OFF (prompts skipped). So On, the right-hand word, is lit for 0.
+    DrawOffOnChoices(MENUITEM_NICKNAMES, selection == OPTIONS_NICKNAMES_ON, scrollOffset);
 }
 
 static u8 SharedExp_ProcessInput(u8 selection)

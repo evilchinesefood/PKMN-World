@@ -340,7 +340,7 @@ static bool32 UsmMenuCB_Save(u32 state);
 static bool32 UsmMenuCB_Options(u32 state);
 static bool32 UsmMenuCB_Exit(u32 state);
 static bool32 UsmMenuCB_Retire(u32 state);
-static bool32 UsmMenuCB_RetireSafariZone(u32 state);
+static bool32 UsmMenuCB_DeferRetirePrompt(Usm_DeferredCB prompt);
 static bool32 UsmMenuCB_TrainerLinkMode(u32 state);
 static bool32 UsmMenuCB_RetireBattlePyramid(u32 state);
 static bool32 UsmMenuCB_BagBattlePyramid(u32 state);
@@ -369,7 +369,7 @@ static const struct Usm_MenuItem sUsmMenuItems[USM_ICO_COUNT] = {
     [USM_ICO_PARTY]   = USM_MENU_ITEM(Party),
     [USM_ICO_BAG]     = USM_MENU_ITEM(Bag),
     [USM_ICO_POKENAV] = USM_MENU_ITEM(Pokenav, "PokéNav"),
-    [USM_ICO_DEXNAV]  = USM_MENU_ITEM(Dexnav),
+    [USM_ICO_DEXNAV]  = USM_MENU_ITEM(Dexnav, "DexNav"),
     [USM_ICO_TRAINER] = USM_MENU_ITEM(Trainer),
     [USM_ICO_QUESTS]  = USM_MENU_ITEM(Quests, "Story"),
     [USM_ICO_SAVE]    = USM_MENU_ITEM(Save),
@@ -555,20 +555,22 @@ static bool32 UsmMenuCB_Options(u32 state)
 static bool32 UsmMenuCB_Retire(u32 state)
 {
     if (GetSafariZoneFlag())
-        return UsmMenuCB_RetireSafariZone(state);
+        return UsmMenuCB_DeferRetirePrompt(SafariZoneRetirePrompt);
+    else if (GetBugContestFlag())
+        return UsmMenuCB_DeferRetirePrompt(BugContestRetirePrompt);
     else if (Usm_IsPlayerInBattlePyramid())
         return UsmMenuCB_RetireBattlePyramid(state);
     else
         return FALSE;
 }
 
-static bool32 UsmMenuCB_RetireSafariZone(u32 state)
+static bool32 UsmMenuCB_DeferRetirePrompt(Usm_DeferredCB prompt)
 {
     // Wait out a fade-in instead of exiting: returning TRUE with nothing deferred closes the menu
     // without unlocking the field controls that Usm_InitStartMenu locked.
     if (gPaletteFade.active)
         return FALSE;
-    Usm_DeferCallback(SafariZoneRetirePrompt);
+    Usm_DeferCallback(prompt);
     return TRUE;
 }
 
@@ -728,6 +730,10 @@ static void Task_UsmMain(u8 taskId)
         sUsmState->dpadHeldFrames = 0;
 
     sUsmState->frameCounter++;
+    // Like the classic menu, take no input until the field has faded back in. A screen picked
+    // during the fade-in cannot fade out first and takes over from a half-lit field.
+    if (!IsWeatherNotFadingIn())
+        return;
     sUsmModeCallbacks[sUsmState->mode]();
 }
 
@@ -802,7 +808,7 @@ static void Usm_ShowPyramidText(void)
 static void Usm_BuildPyramidFloorText(u8* buf)
 {
     u32 floor = gSaveBlock2Ptr->frontier.curChallengeBattleNum;
-    if (floor > FRONTIER_STAGES_PER_CHALLENGE) {
+    if (floor >= FRONTIER_STAGES_PER_CHALLENGE) {
             StringCopy(buf, COMPOUND_STRING("Peak"));
             return;
     }
@@ -1024,7 +1030,7 @@ static const u16 sUsmContextItems[] = {
     [USM_CONTEXT_SAFARI]             = USM_ITEM(RETIRE) | USM_ITEM(POKEDEX) | USM_ITEM(PARTY) | USM_ITEM(BAG) | USM_ITEM(TRAINER)
                                      | USM_ITEM(QUESTS) | USM_ITEM(OPTIONS),
     [USM_CONTEXT_BUG_CONTEST]        = USM_ITEM(POKEDEX) | USM_ITEM(DEXNAV) | USM_ITEM(PARTY) | USM_ITEM(BAG) | USM_ITEM(POKENAV)
-                                     | USM_ITEM(TRAINER) | USM_ITEM(QUESTS) | USM_ITEM(OPTIONS),
+                                     | USM_ITEM(TRAINER) | USM_ITEM(QUESTS) | USM_ITEM(OPTIONS) | USM_ITEM(RETIRE),
     [USM_CONTEXT_BATTLE_PIKE]        = USM_ITEM(POKEDEX) | USM_ITEM(PARTY) | USM_ITEM(TRAINER) | USM_ITEM(QUESTS) | USM_ITEM(OPTIONS),
     [USM_CONTEXT_BATTLE_PYRAMID]     = USM_ITEM(PARTY) | USM_ITEM(BAG) | USM_ITEM(TRAINER) | USM_ITEM(QUESTS) | USM_ITEM(REST)
                                      | USM_ITEM(RETIRE) | USM_ITEM(OPTIONS),

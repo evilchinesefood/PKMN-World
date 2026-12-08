@@ -1,9 +1,11 @@
 -- BagBerryViewMenuTiles.lua -- stress pass 21, lane bagmart2.
 --
 -- In the Berries pocket's flavor view (Select once) the box shows two windows: the flavor names and,
--- under them, the berry's size and firmness. A menu opened over the list (the sort menu by Start,
--- the item menu by A) must leave those windows' tiles alone. The berry info window shared its VRAM
--- tiles with the Bag's context menus, so the menu's own tiles showed up in the box as garbage.
+-- under them, the berry's size and firmness. A menu opened over the list must leave those windows'
+-- tiles alone. The berry info window shared its VRAM tiles with the Bag's context menus, so the menu's
+-- own tiles showed up in the box as garbage. The item menu (A) keeps the flavor view up; the sort menu
+-- (Start) replaces it with its prompt (stress pass 21, lane bagmart3: the owner's "hide the info, then
+-- restore"), so there the window must be off BG1 while the menu is open and come back after B.
 -- The Bag, the pocket, the view and both menus are real input; the Berries pocket is filled by the
 -- game's own debug fill. With each menu open the suite compares the berry info window's tiles in
 -- VRAM with the window's own pixel buffer, after checking that BG1 shows that window.
@@ -32,14 +34,23 @@ local function berryInfoWin()
   end
 end
 
+local function berryInfoCellsShown(w)
+  local shown = 0
+  for ty = 0, w.h - 1 do
+    for tx = 0, w.w - 1 do
+      if (mapEntry(1, w.left + tx, w.top + ty) & 0x3FF) == w.base + ty * w.w + tx then shown = shown + 1 end
+    end
+  end
+  return shown
+end
+
 local function checkBerryInfo(tag)
   local w = berryInfoWin()
   if not F.check(tag .. ": the berry info window exists", w ~= nil) then return end
-  local shown, bad, ink = 0, {}, false
+  local shown, bad, ink = berryInfoCellsShown(w), {}, false
   for ty = 0, w.h - 1 do
     for tx = 0, w.w - 1 do
       local idx = ty * w.w + tx
-      if (mapEntry(1, w.left + tx, w.top + ty) & 0x3FF) == w.base + idx then shown = shown + 1 end
       local same = true
       for off = 0, 28, 4 do
         local want = F.r32(w.data + idx * 32 + off)
@@ -72,16 +83,22 @@ local function waitFor(pred, n) for _ = 1, n or 300 do if pred() then F.idle(12)
 local function k(btn, n, gap) for _ = 1, (n or 1) do F.press(btn, 2); F.idle(gap or 18) end end
 local function pocket() return F.r8(S.gBagPosition + 5) end
 
-local function openMenu(btn, tag)
+local function openMenu(btn, tag, infoStays)
   waitFor(onList)
   k(btn, 1, 4)
   if not F.check(tag .. ": the menu opens", waitFor(onMenu)) then return false end
   F.idle(20)
-  checkBerryInfo(tag)
+  if infoStays then
+    checkBerryInfo(tag)
+  else
+    local w = berryInfoWin()
+    F.check(tag .. ": the prompt replaces the berry info window", w ~= nil and berryInfoCellsShown(w) == 0)
+  end
   F.shot(tag)
   k("B", 1, 4)
   F.check(tag .. ": B returns to the list", waitFor(onList))
   F.idle(20)
+  checkBerryInfo(tag .. ", closed")
   return true
 end
 
@@ -109,10 +126,10 @@ F.run(function()
 
   k("Select", 1, 40)
   checkBerryInfo("flavor view")
-  openMenu("Start", "sort menu")
+  openMenu("Start", "sort menu", false)
   k("Select", 3, 40)                -- flavor text, description, then the flavor view again
   checkBerryInfo("flavor view again")
-  openMenu("A", "item menu")
+  openMenu("A", "item menu", true)
 
   for _ = 1, 30 do
     if not inBag() and freeOnField() then break end

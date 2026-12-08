@@ -344,7 +344,7 @@ is clean; keep it that way.
 | [`BugContestGateHeldFollower.lua`](#bugcontestgateheldfollowerlua) | fresh new game | A Pokemon chosen with Follow that the National Park gate attendant keeps for the Bug-Catching Contest does not walk on behind the player in the gate (sampled every frame to the park door, both attendants, both facings); the lead, when it is the follower, keeps walking; the choice comes back after the contest. |
 | [`BattleBagMedicineTargets.lua`](#battlebagmedicinetargetslua) | fresh new game | Full Restore, Revive and Ether used from the battle Bag land on the Pokemon and the move picked in the Bag's party column: a wild single (lead, fainted bench member, second move, plus an Ether refused on a full move) and a wild double where the right-hand battler and a bench Pokemon are not in party order. |
 | [`BagSortMenuPlacement.lua`](#bagsortmenuplacementlua) | fresh new game | The Bag's sort menu (Start) in every pocket on the first row, mid-scroll and the last item: the menu opens above the description box, the prompt "Sort items how?" shows whole in the box, the selected row is never covered, and B, Cancel and a real sort by name each come back to the list with the description; one item is "nothing to sort". |
-| [`BagBerryViewMenuTiles.lua`](#bagberryviewmenutileslua) | fresh new game | In the Berries pocket's flavor view, the sort menu (Start) and the item menu (A) leave the berry's size and firmness line alone: the berry info window's tiles in VRAM match its own pixel buffer while each menu is open. |
+| [`BagBerryViewMenuTiles.lua`](#bagberryviewmenutileslua) | fresh new game | In the Berries pocket's flavor view the item menu (A) leaves the berry's size and firmness line alone (the berry info window's tiles in VRAM match its own pixel buffer), the sort menu's prompt replaces it, and after B from either menu it is back with its own tiles. |
 | [`CounterMenuExit.lua`](#countermenuexitlua) | fresh new game | Every counter menu with a price column, in Hoenn, Kanto and Johto, ends with "Exit" (its last row's pixels equal Lilycove's vending "Exit" row), and picking it closes the menu without spending money or coins. |
 | [`ShopMapViewPalettes.lua`](#shopmapviewpaletteslua) | fresh new game | A Poke Mart's buy view in Hoenn (Oldale), Kanto (Pewter) and Johto (Cherrygrove): the menu frame's palette slot is one no map tile uses, and every slot the redrawn map uses holds the colours it had in the field. |
 | [`BagInfoViewMenuReturn.lua`](#baginfoviewmenureturnlua) | fresh new game | Every Bag menu in every pocket and Select info view (TM views 1 to 3, Berry views 1 and 2, plain), closed by B, Cancel and finishing the action, in the field and (through `BagInfoViewMenuReturnBattle.lua`) in battle: the sort prompt replaces the info while the sort menu is open, no box sprite draws over a window, and the box comes back exactly as it was. |
@@ -12789,10 +12789,13 @@ covers the prompt in every pocket and the selected last row), the 44 failures al
 Stress pass 21, lane `bagmart2`, issue #1211. The Berries pocket is filled by the game's own debug fill;
 the Bag, the pocket, Select (the flavor view) and both menus are real input. In the flavor view the box
 shows the flavor names and, under them, the berry info window (BG1, 13,18, 11x2: size and firmness). With
-the sort menu (Start) open, and again with the item menu (A) open, the suite checks that BG1 shows the
-berry info window, that the window's buffer holds ink, and that its 22 tiles in VRAM equal its own pixel
-buffer. Fails **24/26** on the frozen master ROM: the window and the context menus both start at tile 475
-on the shared character base, so every one of its tiles holds the menu's tiles under both menus.
+the item menu (A) open the suite checks that BG1 shows the berry info window, that the window's buffer
+holds ink, and that its 22 tiles in VRAM equal its own pixel buffer. Fails **24/26** on the frozen master
+ROM: the window and the context menus both start at tile 475 on the shared character base, so every one of
+its tiles holds the menu's tiles under both menus. Since pass 21 (lane `bagmart3`, the owner's "hide the
+info, then restore") the sort menu's prompt replaces the flavor view, so with the sort menu open the window
+must be off BG1, and after B from either menu the same three checks must pass again: **31/31**, and
+**28/31** on `stress21/bagmart2`, where the sort menu left the window up and neither menu brought it back.
 
 ### `CounterMenuExit.lua`
 

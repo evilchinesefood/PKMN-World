@@ -346,6 +346,7 @@ is clean; keep it that way.
 | [`MoveCursorClearsText.lua`](#movecursorclearstextlua) | fresh new game | The BW move menu's pulsing cursor against four two-row move names (#1218): every frame of a full pulse on each box, after a real Disable, at 0 PP, after the refusal text, with move info open and in a double battle's target choice, no cursor pixel may cover a name, hint or PP pixel and no text may cross a box's side edges. Two rows: `MoveCursorClearsText` (single) and `MoveCursorClearsTextDouble`. |
 | [`MoveCursorClearsTextDouble.lua`](#movecursorclearstextlua) | fresh new game | Part of `MoveCursorClearsText.lua`: the double battle, every move box and the target choice for each target. |
 | [`CatchSwapPcLine.lua`](#catchswappclinelua) | fresh new game | A catch with a full party, Yes to "add it to your party?": the line for the Pokemon sent to the PC names SOMEONE'S, LANETTE'S or BILL'S PC as every other PC line does, in each region before and after its owner is known, and the box it really went to. |
+| [`HoennLeaderMugshots.lua`](#hoennleadermugshotslua) | fresh new game | Each of the eight Hoenn gym leaders, talked to with A, opens their first battle with the mugshot in the colour of the Kanto or Johto leader of the same type (#1226), with the leader's picture in the band, and the battle is won. |
 | [`HofPcMixedRegions.lua`](#hofpcmixedregionslua) | fresh new game | The Hall of Fame PC viewer at a Johto PC (the Emerald viewer's Johto branch) and the Viridian PC, paging three records inducted in Hoenn, Johto and Kanto (two, three and six members, one an Egg): member and record steps, both ends, A off the oldest and B mid-way back to the PC menu. |
 | [`PokedexEmptyListEnds.lua`](#pokedexemptylistendslua) | fresh new game | REGION DEX with nothing seen from the region's dex is an empty list: the D-pad, A, LIST TOP and LIST BOTTOM must keep the cursor on row 0; with one row both ends land on it and open it. |
 | [`DayCareMailPc.lua`](#daycaremailpclua) | fresh new game | Route 117 (and, through `DayCareMailRoute34.lua` and `DayCareMailRoute5.lua`, the other two Day Cares): a Mail holder handed over and taken back keeps its letter byte for byte. `DayCareRefusalPc.lua`: Route 117's refusals while the PC holds Pokemon, a boxed Pokemon taken through the storage picker. |
@@ -12843,3 +12844,27 @@ branch before the fix (every line check fails), **31/31** after.
 Setup gives six Bulbasaur through the debug menu, warps, sets the flag, adds a Master Ball and starts the
 battle by script. The throw, the nickname prompt and naming screen, "add to party?", the party pick and
 "send to the PC?" are real input.
+
+### `HoennLeaderMugshots.lua`
+
+Stress pass 21, lane battlehud3 (UI consistency), #1226. `GetTrainerBattleTransition`
+(`src/battle_setup.c`) opens a trainer battle with `B_TRANSITION_MUGSHOT` when the trainer entry has a
+mugshot colour. The Kanto and Johto leaders have one and Emerald's leaders had none; the owner chose to give
+the Hoenn leaders one by the same rule, the colour of the Kanto or Johto leader of the same type: Roxanne
+green (Brock), Brawly yellow (Chuck), Wattson yellow (Lt. Surge), Flannery yellow (Blaine), Norman pink
+(Whitney), Winona blue (Falkner), Tate & Liza pink (Sabrina), Juan blue (Misty). Every entry of each leader
+in `src/data/trainers.party` has it: the first battle at both difficulties and the four rematches.
+
+For each leader in gym order the suite warps to the tile below the leader, faces up and presses A. It checks
+that the battle is the leader's own first one (`TRAINER_<LEADER>_1`), that `Task_BattleTransition` runs id
+12, that BG palette 15 holds the band palette `sOpponentMugshotsPals` gives for the leader's colour, that the
+leader's picture is in use and on screen when both pictures are in place (`Task_Mugshot` state 6), and that
+the battle is won (the trainer flag) and control returns. Tate & Liza are one trainer entry with one picture
+of both twins, and the band shows both. Shots: `<leader>_mugshot` at state 6, `<leader>_transition` 20
+frames into any other transition, `<leader>_battle`. Measured **25/49** on the branch before the change
+(the base transitions are the Poke Ball trail, and the blur for Brawly), **49/49** after.
+
+Setup gives a Snorlax and a Weezing by script and every badge, clears the hide flags of Wattson and Norman,
+sets Norman's gym to his battle just before his warp (the first four leaders' defeat scripts each add one to
+it), and warps by the debug menu. The talk, the intro text and the transition are real input; once the
+battle has begun the foes' HP is set to 0 and the outcome to a win.

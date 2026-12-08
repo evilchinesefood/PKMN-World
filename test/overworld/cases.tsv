@@ -738,3 +738,4 @@ BattleHudStress	lua/BattleHudStress.lua	fresh	0	required
 MoveCursorClearsText	lua/MoveCursorClearsText.lua	fresh	0	required
 MoveCursorClearsTextDouble	lua/MoveCursorClearsTextDouble.lua	fresh	0	required
 CatchSwapPcLine	lua/CatchSwapPcLine.lua	fresh	0	required
+HoennLeaderMugshots	lua/HoennLeaderMugshots.lua	fresh	0	required

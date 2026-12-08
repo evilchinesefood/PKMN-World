@@ -295,6 +295,10 @@ Common_Text_LookCloserAtMap:
 	.string "{PLAYER} took a closer look at the\n"
 	.string "{REGION} region map.$"
 
+Common_Text_LookCloserAtOrangeIslandsMap:
+	.string "{PLAYER} took a closer look at the\n"
+	.string "ORANGE ISLANDS map.$"
+
 PlayersHouse_2F_Text_ItsAGameCube:
 	.string "It's a Nintendo GameCube.\p"
 	.string "A Game Boy Advance is connected to\n"

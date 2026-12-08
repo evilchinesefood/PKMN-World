@@ -734,6 +734,7 @@ end
 -- header (a new ORANGE IS. plate); the Story map's titles are in capitals; its hint line draws the
 -- A and B button pictures instead of "A:" and "B:".
 local G = require("glyphtext").new(F, S)
+local LABELS = require("pokenavlabels")
 local TITLE_PAGES = {
   { tag = "hoenn",    town = { 0, 9 },   type = 0, title = "HOENN", plate = "HOENN MAP", region = 2 },
   { tag = "kanto",    town = { 37, 0 },  type = 1, title = "KANTO", plate = "KANTO MAP", region = 0 },
@@ -838,86 +839,15 @@ local function townClear(pg, box)
     under or string.format("%d place cells", n))
 end
 
--- The PokeNav header's first plate: the white letter body (colour 1) of the page's name, 52 x 9
--- pixels from the plate's text origin (graphics/pokenav/left_headers/*_map.png, x 4..55, y 7..15).
-local PLATES = {
-  ["KANTO MAP"] = {
-    "#...#..###..#...#.#####..###.....#...#..###..####...",
-    "#...#.#...#.##..#...#...#...#....##.##.#...#.#...#..",
-    "#..#..#...#.##..#...#...#...#....##.##.#...#.#...#..",
-    "#.#...#...#.#.#.#...#...#...#....#.#.#.#...#.#...#..",
-    "##....#...#.#.#.#...#...#...#....#.#.#.#...#.#...#..",
-    "#.#...#####.#..##...#...#...#....#...#.#####.####...",
-    "#..#..#...#.#..##...#...#...#....#...#.#...#.#......",
-    "#...#.#...#.#...#...#...#...#....#...#.#...#.#......",
-    "#...#.#...#.#...#...#....###.....#...#.#...#.#......",
-  },
-  ["JOHTO MAP"] = {
-    "....#..###..#...#.#####..###.....#...#..###..####...",
-    "....#.#...#.#...#...#...#...#....##.##.#...#.#...#..",
-    "....#.#...#.#...#...#...#...#....##.##.#...#.#...#..",
-    "....#.#...#.#...#...#...#...#....#.#.#.#...#.#...#..",
-    "....#.#...#.#####...#...#...#....#.#.#.#...#.#...#..",
-    "....#.#...#.#...#...#...#...#....#...#.#####.####...",
-    "#...#.#...#.#...#...#...#...#....#...#.#...#.#......",
-    "#...#.#...#.#...#...#...#...#....#...#.#...#.#......",
-    ".###...###..#...#...#....###.....#...#.#...#.#......",
-  },
-  ["HOENN MAP"] = {
-    "#...#..###..#####.#...#.#...#....#...#..###..####...",
-    "#...#.#...#.#.....##..#.##..#....##.##.#...#.#...#..",
-    "#...#.#...#.#.....##..#.##..#....##.##.#...#.#...#..",
-    "#...#.#...#.#.....#.#.#.#.#.#....#.#.#.#...#.#...#..",
-    "#####.#...#.####..#.#.#.#.#.#....#.#.#.#...#.#...#..",
-    "#...#.#...#.#.....#..##.#..##....#...#.#####.####...",
-    "#...#.#...#.#.....#..##.#..##....#...#.#...#.#......",
-    "#...#.#...#.#.....#...#.#...#....#...#.#...#.#......",
-    "#...#..###..#####.#...#.#...#....#...#.#...#.#......",
-  },
-  ["ORANGE IS."] = {
-    ".###..####...###..#...#..###..#####...#####..###....",
-    "#...#.#...#.#...#.##..#.#...#.#.........#...#...#...",
-    "#...#.#...#.#...#.##..#.#.....#.........#...#.......",
-    "#...#.#...#.#...#.#.#.#.#.....#.........#...#.......",
-    "#...#.#...#.#...#.#.#.#.#.....####......#....###....",
-    "#...#.####..#####.#..##.#..##.#.........#.......#...",
-    "#...#.#.#...#...#.#..##.#...#.#.........#.......#...",
-    "#...#.#..#..#...#.#...#.#...#.#.........#...#...#...",
-    ".###..#...#.#...#.#...#..###..#####...#####..###..#.",
-  },
-}
--- The header slides in from the right and stops with its text origin in this box of screen pixels.
+-- The PokeNav header's first plate: the white letters of the page's name (pokenavlabels.lua). The
+-- header slides in from the right and stops with its text origin in this box of screen pixels.
 local PLATE_SEARCH = { x0 = 100, x1 = 150, y0 = 0, y1 = 16 }
-local function plateAt(img, mask, ox, oy)
-  local white = img:getPixel(ox + mask.first[1], oy + mask.first[2]) & 0xFFFFFF
-  for r = 1, 9 do
-    local row = mask[r]
-    for c = 1, #row do
-      local isWhite = (img:getPixel(ox + c - 1, oy + r - 1) & 0xFFFFFF) == white
-      if isWhite ~= (row:sub(c, c) == "#") then return false end
-    end
-  end
-  return true
-end
-local function findPlate(img, name)
-  local mask = PLATES[name]
-  if not mask.first then
-    for r = 1, 9 do
-      local c = mask[r]:find("#", 1, true)
-      if c then mask.first = { c - 1, r - 1 }; break end
-    end
-  end
-  for oy = PLATE_SEARCH.y0, PLATE_SEARCH.y1 do
-    for ox = PLATE_SEARCH.x0, PLATE_SEARCH.x1 do
-      if plateAt(img, mask, ox, oy) then return ox, oy end
-    end
-  end
-end
+local function findPlate(img, name) return LABELS.find(img, name, PLATE_SEARCH) end
 local function navPlate(pg, view)
   local img = client.screenshotImage()
   local ox, oy = findPlate(img, pg.plate)
   local seen
-  for name in pairs(PLATES) do
+  for name in pairs(LABELS.MASKS) do
     if name ~= pg.plate and findPlate(img, name) then seen = name end
   end
   F.L(string.format("  PLATE %s %s: %s at %s, other plate %s", pg.tag, view, pg.plate, ox and (ox .. "," .. oy) or "none", seen or "none"))

@@ -27,6 +27,7 @@ Hoenn, and the hub, then saves, reboots, and Continues. Its companion host check
 | `symbols.lua` | Generated build addresses, ABI offsets, and ROM identity. Never committed. |
 | `mgba_shim.lua` | mGBA compatibility entry point. Loads the selected suite and immutable symbols. |
 | `glyphtext.lua` | Draws a string the way `src/text.c` prints it, from the ROM's font and keypad icons, and compares a window on the screen with it pixel for pixel. |
+| `pokenavlabels.lua` | The letters of the PokeNav's map labels (HOENN MAP, JOHTO MAP, KANTO MAP, ORANGE IS.), found on the screen on the main menu's map option or the map's header plate. |
 
 ## Run a focused suite or sweep
 
@@ -480,6 +481,7 @@ is clean; keep it that way.
 | [`CenterChanseyAcrossCounter.lua`](#centerchanseyacrosscounterlua) | fresh new game | The Chansey beside the nurse answers A across the counter (cry and "CHANSEY: Chaan! Sii!") in all 16 Hoenn Pokemon Centers, with Viridian, Cherrygrove and the Hub as controls. |
 | [`TextBoxKindsRegions.lua`](#textboxkindsregionslua) | fresh new game | The same field box kinds in Viridian, Cherrygrove and Oldale: the nurse's Yes/No, the Chansey's cry line, the PC list, an NPC line, the Mart greeting and list, a town sign (stepped into, read with A, walked away from), a ball on the ground, three National Park signs, and in Kanto a route sign, the Pokemon Center sign, the widest and the longest sign and the two scripted sign lines; every page in the 26x4 message box, every sign in the rounded box an NPC line uses (#1203), each choice box on its first entry, at its region's rectangle and clear of the message box. |
 | [`ObtainItemLinesRegions.lua`](#obtainitemlinesregionslua) | fresh new game | Getting an item in each region: a ball, a TM ball, a hidden item, an NPC gift and a Berry tree in Kanto, Johto and Hoenn, two TM gifts and the Kanto Safari counter; each plays its kind's fanfare and ends on the shared put-away line, with the item named as in the line before and the Bag's pocket name, under a single-spaced description header. A TM or HM gift, the Celadon prize TM included, reads "Obtained the TM05 Roar!"; a full TM pocket refuses the gift. |
+| [`TownMapLookCloserLine.lua`](#townmaplookcloserlinelua) | fresh new game | The line the TOWN MAP prints before it opens names the page it opens (#1223): "took a closer look at the HOENN region map." (KANTO, JOHTO), and "the ORANGE ISLANDS map." on the three island pages. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -3428,6 +3430,15 @@ the suite opens the PokéNav from the Start menu with real input on Route 106, i
 in Pallet Town and reads the map option's sprite tile relative to the Condition option's (Hoenn
 0x000, Johto 0x1A0, Kanto 0x1C0); it screenshots the menu with its help line and the full and zoomed
 maps with their headers. Unfixed **10/12** (Johto and Kanto read 0x000), fixed **12/12**.
+
+Stress pass 21 (#1223): the map header names the map page (ORANGE IS. on the three island pages), so
+the option and its help line must too. The suite now also stands on One, Four and Six Island and
+reads the screen instead of the sprite tile: the map option shows exactly the letters of HOENN MAP,
+JOHTO MAP, KANTO MAP or ORANGE IS. (`pokenavlabels.lua`), the help line is exactly "Check the map of
+the HOENN region" (JOHTO, KANTO) or "Check the map of the ORANGE ISLANDS", the islands' name in
+their own dialogue, centred and drawn from the ROM's font (`glyphtext.lua`), and the map A opens is
+headed with the option's name. Unfixed **30/36** (on the three islands the option reads KANTO MAP and the help line names
+the KANTO region), fixed **36/36**.
 ### `LittleCupRules.lua`
 
 The Battle Net Little Cup room at the Hub 2F streak attendant, with real input. Each case builds a
@@ -13166,3 +13177,16 @@ branch before the fix (every line check fails), **31/31** after.
 Setup gives six Bulbasaur through the debug menu, warps, sets the flag, adds a Master Ball and starts the
 battle by script. The throw, the nickname prompt and naming screen, "add to party?", the party pick and
 "send to the PC?" are real input.
+
+### `TownMapLookCloserLine.lua`
+
+Stress pass 21, lane `mapscreens4` (#1223, owner's choice 1, "Islands' own name"). The TOWN MAP item runs
+`EventScript_RegionMap`, which prints "<PLAYER> took a closer look at the {REGION} region map." before the map
+opens. On the Orange Islands {REGION} is KANTO, so the line named the KANTO region map and the map then opened
+titled ORANGE IS. 1-3. In Littleroot, Pallet, New Bark, One, Four and Six Island the suite uses the TOWN MAP from
+the Bag (Key Items, TOWN MAP, USE) with real input. **Oracle:** the field message box shows exactly the player's
+name and " took a closer look at the" over "HOENN region map." (KANTO, JOHTO) or, on the island pages, "ORANGE
+ISLANDS map.", the islands' name in their own dialogue, drawn from the ROM's font (`glyphtext.lua`); A then opens
+the TOWN MAP on the place's page (`sRegionMap` map type). The wall maps (`MB_REGION_MAP`) run the same script; a
+scan of the layouts finds none on the islands. **Discrimination:** 28/31 on the branch base: the three island lines
+fail. 31/31 with the fix.

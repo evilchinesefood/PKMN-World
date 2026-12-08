@@ -7,8 +7,9 @@ in colour 1, a colour 2 shadow to the right, below and below-right. This rewrite
 of HOENN as JOHTO or KANTO and keeps " MAP". Glyphs come from the labels themselves (T from
 MATCH CALL); the art has no J or K, so those two bodies are drawn here in the same style.
 
-The island map pages' header reads ORANGE IS. instead of the whole HOENN MAP. Its letters come from
-the other header plates (R, I and S from RIBBONS, G from TOUGH); only the period is drawn here.
+The island map pages' header, and the menu option that opens them, read ORANGE IS. instead of the
+whole HOENN MAP. Its letters come from the other header plates (R, I and S from RIBBONS, G from
+TOUGH); only the period is drawn here.
 
 Run from the repository root: python3 tools/graphics/generate-pokenav-region-labels.py
 """
@@ -94,9 +95,13 @@ def main():
     plate = lambda name: Image.open(NAV / f'left_headers/{name}.png')
     letters.update(font(plate('ribbons'), 22, 7, 'RIBBONS'))
     letters['G'] = glyph(plate('tough'), 2, 20)  # TOUGH's second subsprite
+    word = [letters[c] for c in 'ORANGE IS.']
     hdr = like_hdr.copy()
-    draw_word(hdr, [letters[c] for c in 'ORANGE IS.'], 4, 7, background=8)
+    draw_word(hdr, word, 4, 7, background=8)
     save4(hdr, NAV / 'left_headers/orange_islands_map.png')
+    strip = opt.copy()
+    draw_word(strip, word, 16, 4, background=4)
+    save4(unstrip(strip, like_opt), NAV / 'options/orange_islands_map.png')
 
 
 if __name__ == '__main__':

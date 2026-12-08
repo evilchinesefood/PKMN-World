@@ -1055,6 +1055,23 @@ void FieldShowRegionMap(void)
     SetMainCallback2(CB2_FieldShowRegionMap);
 }
 
+// VAR_RESULT = whether the region map opens here on an Orange Islands page, so the line printed
+// before it (EventScript_RegionMap) names the islands, as the map's title does.
+void ScrIsRegionMapOnOrangeIslands(struct ScriptContext *ctx)
+{
+    switch (GetRegionMapType(gMapHeader.regionMapSectionId))
+    {
+    case REGION_MAP_SEVII123:
+    case REGION_MAP_SEVII45:
+    case REGION_MAP_SEVII67:
+        gSpecialVar_Result = TRUE;
+        break;
+    default:
+        gSpecialVar_Result = FALSE;
+        break;
+    }
+}
+
 // Attribute width is a property of the LAYOUT, not of the region the player is in.
 // Passing FALSE here read RegionHub's u32 attributes as u16, so its PC reported
 // behaviour 0x5A instead of MB_PC and never animated.

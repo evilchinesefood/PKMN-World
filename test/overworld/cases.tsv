@@ -786,3 +786,5 @@ HoennLeaderMugshots	lua/HoennLeaderMugshots.lua	fresh	0	required
 StartMenuSaveNoKeepsMenu	lua/StartMenuSaveNoKeepsMenu.lua	fresh	0	required
 StartMenuSaveNoRegions	lua/StartMenuSaveNoRegions.lua	fresh	0	required
 StartMenuRestNoKeepsMenu	lua/StartMenuRestNoKeepsMenu.lua	fresh	0	required
+KantoCounterPriceColumns	lua/KantoCounterPriceColumns.lua	fresh	0	required
+BagTmBerrySortHolds	lua/BagTmBerrySortHolds.lua	fresh	0	required

@@ -1671,6 +1671,8 @@ static EWRAM_DATA struct ListBuffer2 *sListBuffer2 = 0;
 EWRAM_DATA u16 gSpecialVar_ItemId = 0;
 static EWRAM_DATA struct TempWallyBag *sTempWallyBag = 0;
 static EWRAM_DATA u8 *sMoveTypeIconsCache = NULL;
+// The sort the player last chose in each pocket, plus 1 (0: none yet). Not saved: a reset forgets it.
+static EWRAM_DATA u8 sPocketSortChoice[POCKETS_COUNT] = {0};
 #if SWSH_ITEM_MENU_ACTION_IN_BAG
 static EWRAM_DATA struct BagItemUseState *sBagItemUseState = NULL;
 static EWRAM_DATA struct BagMailGiveState *sBagMailGiveState = NULL;
@@ -2751,7 +2753,7 @@ void UpdatePocketItemList(enum Pocket pocketId)
     {
     case POCKET_TM_HM:
     case POCKET_BERRIES:
-        SortItemsInBag(pocket, SORT_BY_INDEX);
+        SortItemsInBag(pocket, sPocketSortChoice[pocketId] ? sPocketSortChoice[pocketId] - 1 : SORT_BY_INDEX);
         break;
     default:
         CompactItemsInBagPocket(pocketId);
@@ -5200,6 +5202,7 @@ static void SortBagItems(u8 taskId)
     RemoveContextWindow();
 
     SortItemsInBag(&gBagPockets[gBagPosition.pocket], tSortType);
+    sPocketSortChoice[gBagPosition.pocket] = tSortType + 1;
     DestroyListMenuTask(data[0], scrollPos, cursorPos);
     UpdatePocketListPosition(gBagPosition.pocket);
     LoadBagItemListBuffers(gBagPosition.pocket);

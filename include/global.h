@@ -637,7 +637,12 @@ struct SaveBlock2
     // is not: HandleWriteSector() checksums the SaveBlock1/2/storage chunk only, never the
     // saveBlock3Chunk riding in the same sector. A trustworthy reference for an untrusted block.
     /*0x94*/ u16 regionChecksum;
-    /*0x96*/ u8 filler_96[0x2];
+    // The sort the player last chose in the Bag's TMs and Berries pockets, stored plus 1, which
+    // every list refresh re-applies. A byte of the same 0x90 reserve that nothing wrote before, so
+    // older saves hold 0, which means number order: no save-format change. New Game clears it.
+    /*0x96*/ u8 bagSortTmHm:4;
+             u8 bagSortBerries:4;
+    /*0x97*/ u8 filler_97;
     /*0x98*/ struct Time localTimeOffset;
     /*0xA0*/ struct Time lastBerryTreeUpdate;
     /*0xA8*/ u32 gcnLinkFlags; // Read by Pokémon Colosseum/XD

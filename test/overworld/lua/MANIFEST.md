@@ -13763,4 +13763,6 @@ runner row, all driven by this file (the case name picks the case):
 On the branch before #1236 (md5 `3d26dc96df924227838bbb288521add9`): `BagTmBerrySortHolds` **56/57** (the Bag
 re-sorts the TMs by index after Continue), `BagTmBerrySortSaved` **66/70** (both pockets in rounds 1 and 2),
 `BagTmBerrySortMasterSave` **33/34** (the TMs by Name after the second Continue), `BagTmBerrySortNewGame` **24/24**
-(a reset cleared the old choice there).
+(a reset cleared the old choice there). After it (md5 `636b2abb20853c759ac5f2f8e52da36e`): **57/57**, **70/70**,
+**34/34** and **24/24**. With New Game's clearing of the choice removed, `BagTmBerrySortNewGame` fails **22/24**:
+the new game's TMs and Berries come up in the old file's name order.

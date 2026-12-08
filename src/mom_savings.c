@@ -110,7 +110,7 @@ static void PrintAmount(u8 taskId)
 
 static void CloseAmountInput(u8 taskId, bool32 moved)
 {
-    ConvertIntToDecimalStringN(gStringVar1, sAmount, STR_CONV_MODE_LEFT_ALIGN, NUM_AMOUNT_DIGITS);
+    ConvertIntToDecimalStringN(gStringVar2, sAmount, STR_CONV_MODE_LEFT_ALIGN, NUM_AMOUNT_DIGITS);
     gSpecialVar_Result = moved;
     ClearToTransparentAndRemoveWindow(gTasks[taskId].tWindowId);
     DestroyTask(taskId);
@@ -185,7 +185,8 @@ static void Task_AmountInput(u8 taskId)
     }
 }
 
-// Opens the amount picker and waits. VAR_RESULT is TRUE when money moved, and STR_VAR_1 holds the amount.
+// Opens the amount picker and waits. VAR_RESULT is TRUE when money moved, and STR_VAR_2 holds the amount
+// (not STR_VAR_1: updatemoneybox prints the wallet through it while Mom names the amount).
 static void OpenAmountInput(bool32 isWithdrawal)
 {
     u8 taskId = CreateTask(Task_AmountInput, 8);

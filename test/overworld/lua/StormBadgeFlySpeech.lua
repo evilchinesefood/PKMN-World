@@ -190,10 +190,10 @@ F.run(function()
 
   local seen = record("chuck", 4000, "A", 40, nil, function(t) return t:find("TM", 1, true) ~= nil and t:find("FOCUS", 1, true) ~= nil end)
   local speech = ""
-  for _, t in ipairs(seen) do if t:find("STORMBADGE", 1, true) then speech = speech .. t .. " | " end end
+  for _, t in ipairs(seen) do if t:find("STORM BADGE", 1, true) then speech = speech .. t .. " | " end end
   F.idle(30); F.shot("chuck_badge_speech")
 
-  F.check("CHUCK's STORMBADGE speech was read", speech ~= "", table.concat(seen, " | "):sub(1, 500))
+  F.check("CHUCK's STORM BADGE speech was read", speech ~= "", table.concat(seen, " | "):sub(1, 500))
   F.check("the speech quotes the obedience cap of L60", speech:find("L60 obey", 1, true) ~= nil, speech)
   F.check("the speech names FLY, the field move this badge unlocks", speech:find("FLY", 1, true) ~= nil, speech)
   backToControl()

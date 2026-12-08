@@ -353,6 +353,13 @@ is clean; keep it that way.
 | [`SaveCardLabelCase.lua`](#savecardlabelcaselua) | fresh new game | The save window (from the graphical and the classic Start menu) and the Trainer Card front label their rows "Player", "Badges", "Pokédex", "Time" and "Name:", "Money", "Pokédex", "Time", as the Continue panel does: each label string, drawn in mixed case, and every value in its column with a seven-W name, 999:59, eight badges, the largest money and the full Pokedex. |
 | [`OptionsNicknamesOffOn.lua`](#optionsnicknamesoffonlua) | fresh new game | Options' Nicknames row reads Off | On like Auto Run, with the stored value (0 = On) lit; real Left/Right toggles and B stores it, a catch asks for a nickname only with On, and two saves made on the frozen master ROM (On and Off) continue with their setting, its word lit on its new side, and the same catch behaviour. |
 | [`PyramidRetireNoKeepsMenu.lua`](#pyramidretirenokeepsmenulua) | fresh new game | Retire on the Battle Pyramid's graphical Start menu, answered NO with A and with B, gives the Start menu back on the field (no party screen, the player held) and B closes it with the challenge still on. |
+| [`BattleBagMedicineTargets.lua`](#battlebagmedicinetargetslua) | fresh new game | Full Restore, Revive and Ether used from the battle Bag land on the Pokemon and the move picked in the Bag's party column: a wild single (lead, fainted bench member, second move, plus an Ether refused on a full move) and a wild double where the right-hand battler and a bench Pokemon are not in party order. |
+| [`BagSortMenuPlacement.lua`](#bagsortmenuplacementlua) | fresh new game | The Bag's sort menu (Start) in every pocket on the first row, mid-scroll and the last item: the menu opens above the description box, the prompt "Sort items how?" shows whole in the box, the selected row is never covered, and B, Cancel and a real sort by name each come back to the list with the description; one item is "nothing to sort". |
+| [`BagBerryViewMenuTiles.lua`](#bagberryviewmenutileslua) | fresh new game | In the Berries pocket's flavor view the item menu (A) leaves the berry's size and firmness line alone (the berry info window's tiles in VRAM match its own pixel buffer), the sort menu's prompt replaces it, and after B from either menu it is back with its own tiles. |
+| [`CounterMenuExit.lua`](#countermenuexitlua) | fresh new game | Every counter menu with a price column, in Hoenn, Kanto and Johto, ends with "Exit" (its last row's pixels equal Lilycove's vending "Exit" row), and picking it closes the menu without spending money or coins. |
+| [`ShopMapViewPalettes.lua`](#shopmapviewpaletteslua) | fresh new game | A Poke Mart's buy view in Hoenn (Oldale), Kanto (Pewter) and Johto (Cherrygrove): the menu frame's palette slot is one no map tile uses, and every slot the redrawn map uses holds the colours it had in the field. |
+| [`BagInfoViewMenuReturn.lua`](#baginfoviewmenureturnlua) | fresh new game | Every Bag menu in every pocket and Select info view (TM views 1 to 3, Berry views 1 and 2, plain), closed by B, Cancel and finishing the action, in the field and (through `BagInfoViewMenuReturnBattle.lua`) in battle: the sort prompt replaces the info while the sort menu is open, no box sprite draws over a window, and the box comes back exactly as it was. |
+| [`MomSavingsMoneyBox.lua`](#momsavingsmoneyboxlua) | fresh new game | Mom's savings keeps the money box up through her result line showing the new amount while she names the amount moved (deposit, withdrawal, the wallet emptied, the wallet filled to 999,999) and closes it after; B on the picker and her four refusals leave no box. |
 | [`HofPcMixedRegions.lua`](#hofpcmixedregionslua) | fresh new game | The Hall of Fame PC viewer at a Johto PC (the Emerald viewer's Johto branch) and the Viridian PC, paging three records inducted in Hoenn, Johto and Kanto (two, three and six members, one an Egg): member and record steps, both ends, A off the oldest and B mid-way back to the PC menu. |
 | [`PokedexEmptyListEnds.lua`](#pokedexemptylistendslua) | fresh new game | REGION DEX with nothing seen from the region's dex is an empty list: the D-pad, A, LIST TOP and LIST BOTTOM must keep the cursor on row 0; with one row both ends land on it and open it. |
 | [`DayCareMailPc.lua`](#daycaremailpclua) | fresh new game | Route 117 (and, through `DayCareMailRoute34.lua` and `DayCareMailRoute5.lua`, the other two Day Cares): a Mail holder handed over and taken back keeps its letter byte for byte. `DayCareRefusalPc.lua`: Route 117's refusals while the PC holds Pokemon, a boxed Pokemon taken through the storage picker. |
@@ -463,7 +470,7 @@ is clean; keep it that way.
 | [`LinkDesksCenterExit.lua`](#linkdesksnopartnerlua) | fresh new game | Leaving a Hoenn, a Kanto and a Johto Pokemon Center after a cancelled terminal visit, as its own row. |
 | [`WideMapPast127.lua`](#widemappast127lua) | fresh new game | Cells past 127 on the maps wider or taller than 127: the `warp` script command lands on each, the Route 22 north gate entered from Route 23 stores the escape warp (8,153), Dig, the Escape Rope, Teleport and a whiteout in and around the gate and the wide maps, save and Continue on eight wide maps, and the gate's door back out to (8,153). |
 | [`KurtCraftConserves.lua`](#kurtcraftconserveslua) | fresh new game | Kurt's BALL making from berries: a picked tree, bulk, a near-full stack, mashes, soft resets mid-craft and the GS Ball hand-off; berries spent always equal BALLS gained, in fives. |
-| [`VendingMachineEdges.lua`](#vendingmachineedgeslua) | fresh new game | Every vending machine (Goldenrod 2F/4F/6F/7F, Lilycove, Celadon) at 0, one short, exact and 999,999, with a full pocket, the bonus can with a full pocket, and mashes. |
+| [`VendingMachineEdges.lua`](#vendingmachineedgeslua) | fresh new game | Every vending machine (Goldenrod 2F/4F/6F/7F, Lilycove, Celadon) at 0, one short, exact and 999,999, with a full pocket, the bonus can with a full pocket, mashes, and every machine speaking Hoenn's lines. |
 | [`SaffronTeaGates.lua`](#saffronteagateslua) | fresh new game | The four Saffron gate guards on foot: all twelve trigger tiles refuse without TEA, take it once with TEA, open every gate, and the Tea woman's hand-out including a stranded champion save. |
 | [`LilycoveClearOutSale.lua`](#lilycoveclearoutsalelua) | fresh new game | Lilycove's rooftop clear-out sale from the TV countdown to the till: the woman appears only on the aired sale day, the man's two lines, exact-price buys and mashes in her shop. |
 | [`AlphPuzzleResetContinue.lua`](#alphpuzzleresetcontinuelua) | fresh new game | Ruins of Alph puzzles left half done, soft reset with a tile in hand, reset during the floor drop, mashed through the drop, and saved and continued before the puzzle, on B1F after the drop and below the opened hole. |
@@ -8416,8 +8423,8 @@ Instant text and writes bag slots and the wallet; every purchase and every line 
 real input, and both boards (the machine's and the girl's) open on the row the suite wants, so a
 pure-A mash with no directional press cannot slide onto a neighbouring row. **Machine:** a 1,000
 wallet A-mashed through the `ChooseNewDrink` loop must buy exactly five FRESH WATER at 200 and end
-at 0 with "Oops, not enough money!"; 199 buys nothing and keeps the 199; a full Items pocket at
-999,999 is refused with "There's no more room for stuff!" and the wallet untouched. **The girl**
+at 0 with "Not enough money..."; 199 buys nothing and keeps the 199; a full Items pocket at
+999,999 is refused with "The BAG is full..." and the wallet untouched (Hoenn's lines since pass 21). **The girl**
 is `MOVEMENT_TYPE_WANDER_AROUND` over x 3..7, y 3..5, so the suite reads her live object-event
 position each attempt, stands on a walkable neighbour and turns into her; a fixed approach tile
 walked onto her empty home tile and talked to nobody. **The bug it found:**
@@ -12462,7 +12469,14 @@ paid can, one price is charged, the stack ends at 999 and control returns. That 
 extra can's message). **mash:** seeded mashes in a machine's menu at 999,999: some split of paid and
 free cans accounts for the money exactly. Coverage, no defect found: **132/132** (27,327 frames);
 a scratch build without the script's room check before the paid can failed 73/79 (the bonus phase
-stops at its first failure).
+stops at its first failure). **voice** (pass 21, lane `bagmart3`, issue #1234, the owner's "Hoenn's lines everywhere"): Lilycove,
+Goldenrod 6F and each of Celadon's three machine cells buy a FRESH WATER at 999,999, then are tried
+with no money and with a full Items pocket. The opening line is drawn before the money box reuses
+gStringVar4, so its message-window ink must equal Lilycove's; the line when the menu comes back, the
+can ("Clang!"), Exit, "Not enough money" and "The BAG is full" are read as text, and none of Kanto's
+own lines ("A vending machine! What does it have?", "popped out", "Oops", "no more room", "Not
+thirsty!") may appear. The edges and full phases expect Hoenn's lines at Celadon too. Fails
+**148/183** on `stress21/bagmart2` (29,411 frames), every failure at Celadon.
 
 ### `SaffronTeaGates.lua`
 
@@ -13509,3 +13523,104 @@ needed." inside the message box (ink to x 112 of 224) and the menu stays. B, Yes
 nothing picked. (3) Slot 5 is overwritten with a copy of Tauros. Three entered, Start keeps the menu with a
 message inside its box, and B, Yes cancels. **35/35** on this lane's ROM. With `PW_FC3_SPECIAL=42` (the
 ban-free menu) it fails at Mewtwo, which is entered (**4/15**).
+
+### `BattleBagMedicineTargets.lua`
+
+Stress pass 21, lane `bagmart` (coverage; pass 20 left `BagMenu_BattleApplyItem` unplayed). Party
+Pikachu (Tail Whip, Growl), Spearow, Mewtwo and Magikarp against wild Magikarp. Single: a Full Restore
+on the hurt, paralysed lead heals HP and status in the party and in `gBattleMons`; a Revive on the
+fainted Spearow (second column entry) brings it back at half HP and leaves the lead alone; after a Growl,
+an Ether on the second move restores that move's PP and not the first's; an Ether on the full first move
+is refused in the Bag ("It won't have any effect.") and kept. Double (Pikachu and Mewtwo out, Spearow
+fainted between them): Pikachu's Full Restore on the second entry heals Mewtwo, Mewtwo's Revive on the
+third entry revives Spearow, and Pikachu stays hurt. Each use takes one item and its battle text names
+the target. The party, HP, status and items are setup; the action menu, the Bag, the target, the move and
+every message are real input. Passes **43/43** on the frozen master ROM (about 9,000 frames after the
+savestate). Mutations: `itemMoveIndex` forced to 0 and `BagMenu_PartyIdFromSlot` returning the column
+slot instead of the battle order together score **31/43** (the Ether move checks and every double check
+fail).
+
+### `BagSortMenuPlacement.lua`
+
+Stress pass 21, lane `bagmart2`, issue #1200 (the owner chose option A: the sort menu opens above the
+description box and the prompt shows whole in the box). Every pocket is filled by the game's own debug
+fills; the Bag, the cursor and the sort menu are real input. With the cursor on the first row, mid-scroll
+(row 3) and on the last item (row 5) of each pocket, the suite reads the screen: the sort window's
+rectangle and its BG0 cells lie wholly above the description window; the description window's own pixels
+hold one line of ink, BG1 shows those tiles, and no BG0 cell over them is drawn; no BG0 cell over the
+selected row is drawn. B (and the Cancel entry in Items and Key Items) must leave BG0 blank and restore
+the item description byte for byte; a real sort by name in Key Items (last item) and Items ends on the
+list with BG0 blank. A pocket of one item answers "There's nothing to sort!" without a menu, and a pocket
+of two opens the menu on both rows. Fails **181/225** on the frozen master ROM (the menu at rows 15 to 18
+covers the prompt in every pocket and the selected last row), the 44 failures all placement checks.
+
+### `BagBerryViewMenuTiles.lua`
+
+Stress pass 21, lane `bagmart2`, issue #1211. The Berries pocket is filled by the game's own debug fill;
+the Bag, the pocket, Select (the flavor view) and both menus are real input. In the flavor view the box
+shows the flavor names and, under them, the berry info window (BG1, 13,18, 11x2: size and firmness). With
+the item menu (A) open the suite checks that BG1 shows the berry info window, that the window's buffer
+holds ink, and that its 22 tiles in VRAM equal its own pixel buffer. Fails **24/26** on the frozen master
+ROM: the window and the context menus both start at tile 475 on the shared character base, so every one of
+its tiles holds the menu's tiles under both menus. Since pass 21 (lane `bagmart3`, the owner's "hide the
+info, then restore") the sort menu's prompt replaces the flavor view, so with the sort menu open the window
+must be off BG1, and after B from either menu the same three checks must pass again: **31/31**, and
+**28/31** on `stress21/bagmart2`, where the sort menu left the window up and neither menu brought it back.
+
+### `CounterMenuExit.lua`
+
+Stress pass 21, lane `bagmart2`, issue #1216 (the owner chose "'Exit' everywhere"). The warps, 999,999
+money, 9,999 coins and the Coin Case are setup; each counter is opened by talking to it. Lilycove's vending
+machine is read first: the last row of its menu window's own pixels (the 64 pixels after the cursor) is the
+"Exit" reference. Mauville's TM clerk; Celadon's three prize clerks, coin desk and roof vending machine, and
+Cerulean's bike shop; Goldenrod's coin desk, prize Pokemon and TM clerks and the department store's 6F vending
+machine must each show that same row last. Each time the cursor then goes down to the last entry and A picks
+it: the menu closes, control comes back and money and coins are unchanged. Fails **101/105** on the frozen
+master ROM: the three Celadon prize clerks and the bike shop end with "No Thanks".
+
+### `ShopMapViewPalettes.lua`
+
+Stress pass 21, lane `bagmart2`, issue #1222. The warps and 999,999 money are setup; each Mart is opened by
+talking to the clerk and choosing Buy. At the counter the suite copies BG palette slots 0 to 12 from palette RAM.
+In the buy view it reads the BG1, BG2 and BG3 tilemaps from VRAM, takes the menu frame's tiles (0x3E3 and up, where
+`BuyMenuDecompressBgGraphics` puts them) apart from the redrawn map's, and checks that the two share no palette slot
+and that every slot the map uses still holds its field colours. B twice leaves the shop. Fails **23/25** on the
+frozen master ROM: Cherrygrove's menu frame takes slot 12, which the Johto Mart floor uses, and the floor turns yellow.
+
+### `BagInfoViewMenuReturn.lua`
+
+Stress pass 21, lane `bagmart3`, issue #1212 and the owner's choice for the sort prompt in the info views ("hide
+the info, then restore"). Setup is the game's own debug fills for every pocket, a sort by name in the plain
+pockets, and a party of Pikachu and Magikarp made by `createmon`; the Bag, Select, every menu and every answer
+are real input. For each pocket the suite first records what the box shows in each Select view, and in the
+description view with the sort menu open: BG1's cells over the box (palette and tile pixels from VRAM) and every
+displayed sprite over it (place, size, priority, tile pixels and colours from OAM, VRAM and palette RAM). Then,
+in every view, it opens the sort menu (Start) and the item menu (A) and leaves them by B, by the Cancel entry and
+by finishing the action: a sort (by Index in TMs and Berries, by Name elsewhere), Use and No to the teach
+question (TMs), Give and B from the party column, Toss with B on the amount, No and Yes (one thrown away), and
+Register (Key Items). With the sort menu open, and at the toss amount and toss question, the box must equal the
+description view's box at the same moment. While any menu, message or yes/no box is on BG0, no box sprite at
+BG0's priority or above may meet its frame. After the list comes back BG0 holds no window over the box, the box
+equals the view's record, and the next Select shows the next view's record. Berries use the Aspear Berry (sour),
+whose flavor mark sits where the item menu opens. `BagInfoViewMenuReturnBattle.lua` (case
+`BagInfoViewMenuReturnBattle`) starts a wild Magikarp battle by script and runs the TM and Berries pockets of the
+battle Bag with the sort menu, the item menu and a berry's Use (party column, then B). Fails **664/706** and
+**349/378** on the base branch `stress21/bagmart2`: the TM battle and contest info and the flavor marks stay up
+under the sort prompt (and the flavor view hides the toss prompts), the item menu's frame has the Aspear mark
+over it, and after any menu the contest text, flavor view and berry text come back as the plain description (the
+flavor mark left over it) while Select carries on from the old view.
+
+### `MomSavingsMoneyBox.lua`
+
+Stress pass 21, lane `bagmart3`, issue #1233 (the owner chose "Mom keeps the box up"). `FLAG_MOM_VISITED` and
+`FLAG_MOM_SAVINGS_OFFERED` are set by script and the wallet and account are written before each talk; Mom, her
+menus and the amount picker (D-pad, A, B) are real input. New Bark Town's Mom has the only savings script. The
+money box is the BG0 window at 1,1 (10x2): it is up when BG0's map shows its tiles, its look is its own pixel
+buffer, and VRAM must hold the same pixels. Every message is sampled just before it is advanced. A deposit, a
+withdrawal, a deposit of the whole wallet and a withdrawal that fills the wallet to 999,999: the box is up at the
+picker, stays up through her result line with different pixels from the picker's, equals the box the game draws
+fresh at the next picker (so it shows the new amount, 0 and 999,999 included), and is gone at her next line; her
+line names the amount moved, not the wallet the box prints through `STR_VAR_1`. B on the picker leaves no box at
+her menu line, and the refusals (empty wallet, empty account, full wallet, full account) show no box and open no
+picker. After every talk no window or box is left. Fails **61/65** on `stress21/bagmart2` (the box closed with
+the picker, before her line).

@@ -774,3 +774,11 @@ SummaryTitleLevelStatus	lua/SummaryTitleLevelStatus.lua	fresh	0	required
 BattlePartyEggMoves	lua/BattlePartyEggMoves.lua	fresh	0	required
 PartyTutorForgetWording	lua/PartyTutorForgetWording.lua	fresh	0	required
 FrontierChooseThree	lua/FrontierChooseThree.lua	fresh	0	required
+BattleBagMedicineTargets	lua/BattleBagMedicineTargets.lua	fresh	0	required
+BagSortMenuPlacement	lua/BagSortMenuPlacement.lua	fresh	0	required
+BagBerryViewMenuTiles	lua/BagBerryViewMenuTiles.lua	fresh	0	required
+CounterMenuExit	lua/CounterMenuExit.lua	fresh	0	required
+ShopMapViewPalettes	lua/ShopMapViewPalettes.lua	fresh	0	required
+BagInfoViewMenuReturn	lua/BagInfoViewMenuReturn.lua	fresh	0	required
+BagInfoViewMenuReturnBattle	lua/BagInfoViewMenuReturnBattle.lua	fresh	0	required
+MomSavingsMoneyBox	lua/MomSavingsMoneyBox.lua	fresh	0	required

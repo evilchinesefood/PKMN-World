@@ -102,9 +102,10 @@ NewBarkTown_PlayersHouse_1F_EventScript_MomDeposit::
 	waitmessage
 	showmoneybox 0, 0
 	special MomSavings_OpenDepositInput
-	hidemoneybox
-	goto_if_eq VAR_RESULT, FALSE, NewBarkTown_PlayersHouse_1F_EventScript_MomSavingsMenu
+	goto_if_eq VAR_RESULT, FALSE, NewBarkTown_PlayersHouse_1F_EventScript_MomNoTransfer
+	updatemoneybox
 	msgbox NewBarkTown_PlayersHouse_1F_Text_MomDeposited, MSGBOX_DEFAULT
+	hidemoneybox
 	goto NewBarkTown_PlayersHouse_1F_EventScript_MomSavingsMenu
 
 NewBarkTown_PlayersHouse_1F_EventScript_MomWithdraw::
@@ -116,9 +117,15 @@ NewBarkTown_PlayersHouse_1F_EventScript_MomWithdraw::
 	waitmessage
 	showmoneybox 0, 0
 	special MomSavings_OpenWithdrawInput
-	hidemoneybox
-	goto_if_eq VAR_RESULT, FALSE, NewBarkTown_PlayersHouse_1F_EventScript_MomSavingsMenu
+	goto_if_eq VAR_RESULT, FALSE, NewBarkTown_PlayersHouse_1F_EventScript_MomNoTransfer
+	updatemoneybox
 	msgbox NewBarkTown_PlayersHouse_1F_Text_MomWithdrew, MSGBOX_DEFAULT
+	hidemoneybox
+	goto NewBarkTown_PlayersHouse_1F_EventScript_MomSavingsMenu
+
+@ The amount picker was left with B (or A at 0): nothing moved, so the box closes at once.
+NewBarkTown_PlayersHouse_1F_EventScript_MomNoTransfer::
+	hidemoneybox
 	goto NewBarkTown_PlayersHouse_1F_EventScript_MomSavingsMenu
 
 NewBarkTown_PlayersHouse_1F_EventScript_MomNothingToDeposit::
@@ -200,10 +207,10 @@ NewBarkTown_PlayersHouse_1F_Text_MomHowMuchWithdraw:
 	.string "MOM: How much do you need?$"
 
 NewBarkTown_PlayersHouse_1F_Text_MomDeposited:
-	.string "MOM: ¥{STR_VAR_1}. It's safe with me.$"
+	.string "MOM: ¥{STR_VAR_2}. It's safe with me.$"
 
 NewBarkTown_PlayersHouse_1F_Text_MomWithdrew:
-	.string "MOM: Here you are, ¥{STR_VAR_1}.\n"
+	.string "MOM: Here you are, ¥{STR_VAR_2}.\n"
 	.string "Spend it wisely!$"
 
 NewBarkTown_PlayersHouse_1F_Text_MomNothingToDeposit:

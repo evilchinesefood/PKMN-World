@@ -1017,7 +1017,7 @@ local function plaques(g, tag, shot)
     at23(p[1], p[2]); F.face(p[3] or "Up")
     local t = last(C.readAll(tag .. "_plaque" .. i, shot and i == 1))
     got[#got + 1] = t
-    if t:match("of the (%u+)%.") ~= g.name then ok = false end
+    if t:match("of the ([%u ]+)%.") ~= g.name then ok = false end
   end
   return ok, table.concat(got, " // ")
 end

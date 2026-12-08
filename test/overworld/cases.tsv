@@ -743,3 +743,4 @@ SymbolNicknameFit	lua/SymbolNicknameFit.lua	fresh	0	required
 SummaryTitleLevelStatus	lua/SummaryTitleLevelStatus.lua	fresh	0	required
 BattlePartyEggMoves	lua/BattlePartyEggMoves.lua	fresh	0	required
 PartyTutorForgetWording	lua/PartyTutorForgetWording.lua	fresh	0	required
+FrontierChooseThree	lua/FrontierChooseThree.lua	fresh	0	required

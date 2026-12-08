@@ -470,6 +470,7 @@ is clean; keep it that way.
 | [`SummaryTitleLevelStatus.lua`](#summarytitlelevelstatuslua) | fresh new game | The summary title with every status badge (PSN, PAR, SLP, FRZ, BRN, FRB, Pokerus, fainted), both gender marks, an Egg, the longest nickname and Lv.100, in the field and in battle: the badge and the level show together, the level unchanged by the badge, the nickname clear of both. |
 | [`BattlePartyEggMoves.lua`](#battlepartyeggmoveslua) | fresh new game | The battle party menu on an Egg in a wild single, a wild double and a trainer single: its four move slots empty and no type icon (Lapras and Kangaskhan as controls), A, A opening its summary, and nobody switched in. |
 | [`PartyTutorForgetWording.lua`](#partytutorforgetwordinglua) | fresh new game | The party menu's own forget-a-move lines, through the Pewter Museum's Seismic Toss tutor on a Mew with a twelve-letter nickname: the battle's "One...two...and...ta-da!" byte for byte, "X forgot Stomping Tantrum...", and every line clear of the continue arrow. |
+| [`FrontierChooseThree.lua`](#frontierchoosethreelua) | fresh new game | The Battle Frontier's choose-three menu (Tower, level 50): a banned Mewtwo, an Egg and a Lv100 Lapras open only their summary, three different Pokemon confirm with TRUE and the order 1, 4, 6, two get "3 POKeMON are needed.", two Tauros get a message in its box, and B, Yes cancels. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -12894,3 +12895,19 @@ Tantrum...", Seismic Toss replaced the first move, the party decodes, control re
 the party menu the message window's text ends left of the continue arrow's 16-pixel column (measured against
 the box's fill colour). **17/20** on master (`9341f10df6`, "1, 2, and... ... ... Poof!") and **20/20** after
 #1196 (10,011 frames).
+
+### `FrontierChooseThree.lua`
+
+The Tower lobby opens the choose-three menu with `ChoosePartyForBattleFrontier` (special 248):
+`GetBattleEntryEligibility` keeps out an Egg, a Pokemon over the level cap and a species with
+`isFrontierBanned`. `ChooseHalfPartyForBattle` (special 42, the multi and e-Reader menu) sets
+`FACILITY_MULTI_OR_EREADER`, which bans nothing and has no level cap. Setup: Kangaskhan "mmmmmmmmmmmm",
+Mewtwo, a Togepi Egg, Tauros, Lapras Lv100 and Snorlax (all others Lv50), then VAR_FRONTIER_FACILITY = Tower,
+0x8004 = level 50 and 0x8005 = three. By real input, three passes. (1) A, A on Mewtwo, the Egg and Lapras
+opens the summary and picks nothing, and B, B comes back to choosing (the summary returns to the
+Summary/Cancel menu, as in Emerald). Kangaskhan, Tauros and Snorlax are then entered, and Start leaves
+with `gSpecialVar_Result` TRUE and the order 1, 4, 6. (2) With two entered, Start prints "3 POKeMON are
+needed." inside the message box (ink to x 112 of 224) and the menu stays. B, Yes cancels with FALSE and
+nothing picked. (3) Slot 5 is overwritten with a copy of Tauros. Three entered, Start keeps the menu with a
+message inside its box, and B, Yes cancels. **35/35** on this lane's ROM. With `PW_FC3_SPECIAL=42` (the
+ban-free menu) it fails at Mewtwo, which is entered (**4/15**).

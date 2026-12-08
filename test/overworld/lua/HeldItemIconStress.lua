@@ -5,7 +5,7 @@
 -- and A/B mashed through the animations.
 --
 -- Run via: test/overworld/mgba-run.sh test/overworld/lua/HeldItemIconStress.lua <rom.gba>
--- Knobs: PW_BUI_SEED=<n> mash seed.
+-- Knobs: PW_BUI_SEED=<n> mash seed, PW_BUI_SHIFT=<n> frames idled first (moves every roll).
 
 local here = (debug.getinfo(1, "S").source:sub(2)):match("^(.*[/\\])") or ""
 package.path = here .. "?.lua;" .. package.path

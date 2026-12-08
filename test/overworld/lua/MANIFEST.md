@@ -7033,7 +7033,11 @@ colours, and the sprite sheets, OBJ tiles, palette tags, sprites, affine matrice
 found (compared on turns where the rain and the fainted count did not change, since the weather icon
 and a fainted Pokemon's sprites come and go with them). Wild foes' Knock Off and Thief take nothing
 from the player (`B_TRAINERS_KNOCK_OFF_ITEMS` lets only trainers), so no icon shows; the trainers'
-do. No defect found: **249/249** on `74849422a4`. The test ROM's new check in `CreateSpriteAt`
+do. No defect found: **249/249** on `74849422a4`. Pass 21 made the count hold under any roll: it
+compares items by battler slot, so every battler has Battle Armor (a critical hit ignores the low
+Attack, and one could knock a foe out or make a Pokemon eat its Sitrus Berry, neither with an icon)
+and Steven's Pokemon knows only Splash (its Metal Claw handed a Sticky Barb back: two icons, no net
+change). `PW_BUI_SHIFT=<n>` idles n frames first to move every roll. The test ROM's new check in `CreateSpriteAt`
 (`src/sprite.c`) is compiled only with `TESTING` (`-DTESTING=$(TEST)`), so it cannot fire in the
 shipped ROM.
 

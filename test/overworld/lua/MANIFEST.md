@@ -2944,6 +2944,12 @@ opens the menu again. Save must still lead and the contest's Bag move must be ke
 `Usm_SaveItems` wrote back only the icons the contest showed, so Save fell out of the order and
 returned at its default slot. Measured **9/9** fixed and **6/9** on the unfixed ROM.
 
+Since #1188 the contest menu offers Retire, which the field order lacks, so closing the contest menu
+adds it to the saved order at its default place, the end (`Usm_BuildMenuItems` adds every offered
+icon the saved order lacks); the field wheel skips it. Stress pass 21 lane `menus3` made the expected order include any icon the contest
+offers that the field order lacks, placed as `Usm_InsertSavedItem` places it. On `stress21/menus2`
+the old expectation measured 8/9 ("want={7,2,1,5,6,9} after={7,2,1,5,6,9,10}").
+
 ### `HoldBStaticEncounter.lua`
 
 Holding B at the start of a wild battle auto-runs, and B is also the overworld run button, so a

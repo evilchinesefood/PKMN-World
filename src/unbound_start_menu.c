@@ -523,10 +523,10 @@ static bool32 UsmMenuCB_Quests(u32 state)
     return FALSE;
 }
 
+// Save, Rest and the Pyramid's Retire keep the saved cursor: a NO reopens the menu on the item that
+// asked, and the dialog clears it when it closes the menu for good.
 static bool32 UsmMenuCB_Save(u32 state)
 {
-    sUsmSavedIcon = 0;
-    sUsmSavedOffset = 0;
     SaveDialog_InitSave();
     LockPlayerFieldControls();
     FreezeObjectEvents();
@@ -576,13 +576,17 @@ static bool32 UsmMenuCB_DeferRetirePrompt(Usm_DeferredCB prompt)
 
 static bool32 UsmMenuCB_RetireBattlePyramid(u32 state)
 {
-    sUsmSavedIcon = 0;
-    sUsmSavedOffset = 0;
     SaveDialog_InitBattlePyramidRetire();
     LockPlayerFieldControls();
     FreezeObjectEvents();
     CreateTask(Task_SaveDialogHandleBattlePyramidRetire, 0);
     return TRUE;
+}
+
+void Usm_ClearSavedCursor(void)
+{
+    sUsmSavedIcon = 0;
+    sUsmSavedOffset = 0;
 }
 
 static bool32 UsmMenuCB_Debug(u32 state)

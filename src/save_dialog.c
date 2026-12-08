@@ -70,7 +70,8 @@ enum UsmSaveStates {
     USM_SAVE_IN_PROGRESS,
     USM_SAVE_SUCCESS,
     USM_SAVE_CANCELED,
-    USM_SAVE_ERROR
+    USM_SAVE_ERROR,
+    USM_SAVE_REFUSED,
 };
 
 static u8 RunSaveCallback(void)
@@ -354,7 +355,7 @@ static u8 SaveCancelWhileFlyingCallback(void)
 {
     if (JOY_NEW(A_BUTTON) || JOY_NEW(B_BUTTON)) {
         HideSaveMessageWindow();
-        return USM_SAVE_CANCELED;
+        return USM_SAVE_REFUSED;
     }
     return USM_SAVE_IN_PROGRESS;
 }
@@ -391,6 +392,14 @@ void SaveDialog_InitSave(void)
     sSaveDialogCallback = SaveConfirmSaveCallback;
 }
 
+// A menu opened in the frame that read the answer would read the same key press, so the field stays
+// locked and the graphical menu comes back on the next frame.
+static void Task_SaveDialogReopenStartMenu(u8 taskId)
+{
+    DestroyTask(taskId);
+    Usm_InitStartMenu();
+}
+
 void Task_SaveDialogHandleSave(u8 taskId)
 {
     switch (RunSaveCallback()) {
@@ -398,8 +407,13 @@ void Task_SaveDialogHandleSave(u8 taskId)
             break;
         case USM_SAVE_CANCELED:  // Back to start menu
             ClearDialogWindowAndFrameToTransparent(0, TRUE);
+            gTasks[taskId].func = Task_SaveDialogReopenStartMenu;
+            break;
+        case USM_SAVE_REFUSED:
+            ClearDialogWindowAndFrameToTransparent(0, TRUE);
             ScriptUnfreezeObjectEvents();
             UnlockPlayerFieldControls();
+            Usm_ClearSavedCursor();
             DestroyTask(taskId);
             break;
         // A Battle Pyramid Rest pauses the challenge and reloads the saved party during the save,
@@ -409,16 +423,11 @@ void Task_SaveDialogHandleSave(u8 taskId)
             ClearDialogWindowAndFrameToTransparent(0, TRUE);
             ScriptUnfreezeObjectEvents();
             UnlockPlayerFieldControls();
+            Usm_ClearSavedCursor();
             SoftResetInBattlePyramid();
             DestroyTask(taskId);
             break;
     }
-}
-
-static void Task_SaveDialogReopenStartMenu(u8 taskId)
-{
-    DestroyTask(taskId);
-    Usm_InitStartMenu();
 }
 
 void Task_SaveDialogHandleBattlePyramidRetire(u8 taskId)
@@ -427,9 +436,6 @@ void Task_SaveDialogHandleBattlePyramidRetire(u8 taskId)
     {
     case USM_SAVE_SUCCESS: // No (Stay in battle pyramid)
         ClearDialogWindowAndFrameToTransparent(0, TRUE);
-        // Reopen the graphical menu on the next frame, as the Safari retire decline (initusm)
-        // does: a menu opened in this frame reads the key press that answered No. The field stays
-        // locked until then.
         gTasks[taskId].func = Task_SaveDialogReopenStartMenu;
         break;
     case USM_SAVE_IN_PROGRESS:
@@ -438,6 +444,7 @@ void Task_SaveDialogHandleBattlePyramidRetire(u8 taskId)
         ClearDialogWindowAndFrameToTransparent(0, TRUE);
         ScriptUnfreezeObjectEvents();
         UnlockPlayerFieldControls();
+        Usm_ClearSavedCursor();
         ScriptContext_SetupScript(BattlePyramid_Retire);
         DestroyTask(taskId);
         break;

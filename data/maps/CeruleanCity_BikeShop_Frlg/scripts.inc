@@ -6,12 +6,12 @@ CeruleanCity_BikeShop_EventScript_Clerk::
 	faceplayer
 	goto_if_set FLAG_GOT_BICYCLE, CeruleanCity_BikeShop_EventScript_AlreadyGotBicycle
 	goto_if_set FLAG_GOT_BIKE_VOUCHER, CeruleanCity_BikeShop_EventScript_ExchangeBikeVoucher
-	showmoneybox 0, 0
+	showmoneybox 0, 7
 	message CeruleanCity_BikeShop_Text_WelcomeToBikeShop
 	waitmessage
 	multichoice 11, 0, MULTI_BIKE_SHOP, FALSE
 	hidemoneybox
-	showmoneybox 0, 0
+	showmoneybox 0, 7
 	switch VAR_RESULT
 	case 0, CeruleanCity_BikeShop_EventScript_TryPurchaseBicycle
 	case 1, CeruleanCity_BikeShop_EventScript_ClerkGoodbye

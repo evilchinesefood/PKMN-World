@@ -19,7 +19,8 @@
 -- flags the B1F drop would clear, because the B1F and 1F drops are the same mechanic one floor up;
 -- everything after that is real D-pad input.
 --
--- Scenarios (PW_SBD_ONLY=<name> runs one, PW_SBD_SEED=<n> reseeds the mash):
+-- Scenarios (PW_SBD_ONLY=<name> runs one, PW_SBD_SEED=<n> reseeds the mash, PW_SBD_RNG=<n> writes
+-- the game's RNG state at the start of each scenario, which moves every wild Pokemon):
 --   b4f       the nine-push B3F solution: both B4F boulders are revealed and B4F's current stops.
 --   b3f       both B2F boulders pushed into the B2F holes: both B3F boulders are revealed and
 --             B3F's current stops.
@@ -51,6 +52,7 @@ local MB_OCEAN_WATER = 0x15
 
 local BASE = tonumber(os.getenv("PW_SBD_SEED")) or 1
 local ONLY = os.getenv("PW_SBD_ONLY")
+local RNG = tonumber(os.getenv("PW_SBD_RNG") or "")
 local seed = BASE
 local function rnd(n)
   seed = (seed * 1103515245 + 12345) & 0x7FFFFFFF
@@ -578,6 +580,7 @@ F.run(function()
   for _, name in ipairs({ "b4f", "b3f", "continuesave", "mash" }) do
     if not ONLY or name:find(ONLY, 1, true) then
       client.loadstate(base); F.idle(10)
+      if RNG then F.w32(S.gRngValue, RNG) end
       local ok, err = pcall(cases[name])
       if not ok then F.check(name .. ": no Lua error", false, tostring(err)) end
     end

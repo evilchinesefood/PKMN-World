@@ -9784,7 +9784,8 @@ loads the stopped-current layout. `b3f` pushes both B2F boulders into the B2F ho
 same chain one floor up. `continuesave` drops a boulder, saves, soft resets and Continues: the
 reveal and the missing boulder both survive, and control comes back on the same tile. `mash`
 hammers every button but the soft-reset chord through each push. `--env PW_SBD_SEED=<n>`,
-`--env PW_SBD_ONLY=<scenario>`. Measured **38/38** on `bb98186946`.
+`--env PW_SBD_ONLY=<scenario>`, `--env PW_SBD_RNG=<n>` (writes the game's RNG state at the start
+of each scenario, which moves every wild Pokemon). Measured **38/38** on `bb98186946`.
 
 The suite discriminates: commenting out the `FlagClear` in `HandleBoulderFallThroughHole` and
 rebuilding turns the `b4f` scenario into 13/17 with the two reveal checks and both stopped-current

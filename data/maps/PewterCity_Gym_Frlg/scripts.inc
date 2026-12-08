@@ -103,10 +103,10 @@ PewterCity_Gym_Text_BrockDefeat::
 	.string "I lost.\p"
 	.string "As proof of your victory, I confer\n"
 	.string "on you this…the official POKéMON\l"
-	.string "LEAGUE BOULDERBADGE.\p"
-	.string "{FONT_NORMAL}{PLAYER} received the BOULDERBADGE\n"
+	.string "LEAGUE BOULDER BADGE.\p"
+	.string "{FONT_NORMAL}{PLAYER} received the BOULDER BADGE\n"
 	.string "from BROCK!{PAUSE_MUSIC}{PLAY_BGM}{MUS_OBTAIN_BADGE}{PAUSE 0xFE}{PAUSE 0x56}{RESUME_MUSIC}\p"
-	.string "{FONT_MALE}With the BOULDERBADGE, POKéMON up\n"
+	.string "{FONT_MALE}With the BOULDER BADGE, POKéMON up\n"
 	.string "to Lv. 20 will obey you.\p"
 	.string "It also enables the use of the\n"
 	.string "move FLASH outside of battle.\p"
@@ -118,7 +118,7 @@ PewterCity_Gym_Text_TakeThisWithYou::
 	.string "Take this with you.$"
 
 PewterCity_Gym_Text_ReceivedTM39FromBrock::
-	.string "{PLAYER} received TM39\n"
+	.string "{PLAYER} received TM39 Rock Tomb\n"
 	.string "from BROCK.$"
 
 PewterCity_Gym_Text_ExplainTM39::

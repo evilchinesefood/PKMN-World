@@ -1291,24 +1291,32 @@ static void BattleUI_DisplayNormalMoveBox(enum BattlerId battler, struct ChooseM
             ConvertIntToDecimalStringN(end, moveInfo->maxPP[i], STR_CONV_MODE_LEFT_ALIGN, 2);
             u32 ppWidth = showPP ? GetStringWidth(FONT_SMALL, ppText, 0) : 0;
             u32 ppX = 104 - ppWidth;
+            // Fit the name against full PP, so the box keeps one layout while its PP runs down.
+            u8 fullPPText[8];
+            end = ConvertIntToDecimalStringN(fullPPText, moveInfo->maxPP[i], STR_CONV_MODE_LEFT_ALIGN, 2);
+            *end++ = CHAR_SLASH;
+            ConvertIntToDecimalStringN(end, moveInfo->maxPP[i], STR_CONV_MODE_LEFT_ALIGN, 2);
+            u32 fullPPX = 104 - (showPP ? GetStringWidth(FONT_SMALL, fullPPText, 0) : 0);
             u32 iconWidth = GetStringWidth(FONT_SMALL, effect, 0);
-            u32 nameBudget = (showPP ? ppX - 4 : 104) - 8 - iconWidth - (iconWidth ? 2 : 0);
+            u32 nameBudget = (showPP ? fullPPX - 4 : 104) - 8 - iconWidth - (iconWidth ? 2 : 0);
             u32 font = GetFontIdToFit(name, FONT_SMALL, 0, nameBudget);
             u32 nameWidth = GetStringWidth(font, name, 0);
             bool32 twoRows = nameWidth > nameBudget;
+            // Two rows reach the corners the cursor pulses over, so they sit 4 pixels further in.
+            u32 inset = twoRows ? 4 : 0;
             if (twoRows)
             {
-                font = GetFontIdToFit(name, FONT_SMALL, 0, 96);
+                font = GetFontIdToFit(name, FONT_SMALL, 0, 96 - 2 * inset);
                 nameWidth = GetStringWidth(font, name, 0);
             }
-            BattleUI_AddTextPrinter(windowId, font, 8, twoRows ? 0 : 4, BUI_TXTCLR_MOVE_BOX, name);
-            BattleUI_AddTextPrinter(windowId, FONT_SMALL, twoRows ? 8 : 8 + nameWidth + 2,
+            BattleUI_AddTextPrinter(windowId, font, 8 + inset, twoRows ? 0 : 4, BUI_TXTCLR_MOVE_BOX, name);
+            BattleUI_AddTextPrinter(windowId, FONT_SMALL, twoRows ? 8 + inset : 8 + nameWidth + 2,
                                    twoRows ? 10 : 4, BUI_TXTCLR_MOVE_BOX, effect);
             if (showPP)
             {
                 union TextColor clr = sBWBattleUI_TextColors[BUI_TXTCLR_MOVE_BOX];
                 clr.foreground = GetCurrentPPToMaxPPState(moveInfo->currentPP[i], moveInfo->maxPP[i]) + 1;
-                AddTextPrinterParameterized6(windowId, FONT_SMALL, ppX, twoRows ? 10 : 4,
+                AddTextPrinterParameterized6(windowId, FONT_SMALL, ppX - inset, twoRows ? 10 : 4,
                                              0, 0, clr, TEXT_SKIP_DRAW, ppText);
             }
         }
@@ -1816,12 +1824,8 @@ static void BattleUI_BufferBattlerTextForAbilityPopUp(enum BattlerId battler)
     else
         GetMonData(GetBattlerMon(battler), MON_DATA_NICKNAME, gStringVar1);
 
-    u32 totalChar = StringLength(gStringVar1);
-    u32 lastChar = totalChar ? gStringVar1[totalChar - 1] : EOS;
-
-    StringAppend(gStringVar1, COMPOUND_STRING("'"));
-    if (lastChar != CHAR_S && lastChar != CHAR_s)
-        StringAppend(gStringVar1, COMPOUND_STRING("s"));
+    // Always "'s", as every battle message writes the same name ("The wild Gyarados's Attack fell!").
+    StringAppend(gStringVar1, COMPOUND_STRING("'s"));
 }
 
 static void BattleUI_PrepareAbilityTextForAbilityPopUp(enum BattlerId battler, enum Ability ability, u32 spriteId, u32 speed)

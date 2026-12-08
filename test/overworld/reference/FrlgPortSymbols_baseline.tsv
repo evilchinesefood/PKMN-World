@@ -7,7 +7,10 @@ item	ITEM_ITEMFINDER	the same item: renamed Dowsing Machine in Gen V
 item	ITEM_X_DEFEND	the same item: an enum alias of ITEM_X_DEFENSE, renamed in Gen VI
 item	ITEM_X_SPECIAL	the same item: an enum alias of ITEM_X_SP_ATK, renamed in Gen VI
 multi	MULTI_GAME_CORNER_COIN_PURCHASE_COUNTER	adds a 5,000-coin row; the script's cases 0-2 buy and 3 exits
-multi	MULTI_GAME_CORNER_POKEMON_PRIZES	FRLG's list holds FireRed's and LeafGreen's prizes under #if; this is FireRed's half
+multi	MULTI_GAME_CORNER_POKEMON_PRIZES	FRLG's list holds FireRed's and LeafGreen's prizes under #if; this is FireRed's half, and it ends with Exit for NO THANKS (#1216)
+multi	MULTI_GAME_CORNER_TMPRIZES	Exit for NO THANKS on the last row, as every counter menu ends (#1216); the script's case 5 still exits
+multi	MULTI_GAME_CORNER_BATTLE_ITEM_PRIZES	Exit for NO THANKS on the last row, as every counter menu ends (#1216); the script's case 5 still exits
+multi	MULTI_BIKE_SHOP	Exit for NO THANKS on the last row, as every counter menu ends (#1216); the script's case 1 still exits
 multi	MULTI_LINKED_DIRECT_UNION	EXIT for QUIT on the last row; the script's case 3 still exits
 song	MUS_CREDITS	the Indigo Plateau farewell scene that plays it is unreachable: hall_of_fame_frlg.c skips the credits
 song	MUS_LEVEL_UP	FRLG's version of this jingle is not in this tree; every region plays Emerald's

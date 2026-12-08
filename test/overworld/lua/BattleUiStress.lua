@@ -13,7 +13,8 @@
 --   * A ghost battle without the Silph Scope: blank foe card, and the same sprites after Battle
 --     Status or the Bag (no shadow under the ghost).
 --
--- Knobs: PW_BUI_SEED=<n> mash seed, PW_BUI_ONLY=<text> scenario filter, PW_BUI_CYCLES=<n>.
+-- Knobs: PW_BUI_SEED=<n> mash seed, PW_BUI_ONLY=<text> scenario filter, PW_BUI_CYCLES=<n>,
+-- PW_BUI_SHIFT=<n> frames idled before the held item icon scene (moves every roll in it).
 --
 -- The scenarios from items1 on (item icons, the boss line, more of the HP percentage and Battle Status)
 -- run as BattleItemBossStress.lua, which sets PW_BUI_PART = 2 and runs this file.
@@ -67,7 +68,7 @@ local IT = { LEFTOVERS = 472, SITRUS_BERRY = 523, ORANGE_MAIL = 199, CHOICE_BAND
 local SPC = { MEW = 151, CHANSEY = 113, SNORLAX = 143, MAGIKARP = 129, PIDGEY = 16, DITTO = 132, GASTLY = 92, GENGAR =
   94, MAROWAK = 105, BLISSEY = 242, SHUCKLE = 213, WOBBUFFET = 202, GEODUDE = 74, SMEARGLE = 235, FLETCHINDER = 662,
   MUK = 89, REGIGIGAS = 486, KLEFKI = 707, UNOWN = 201, GYARADOS = 130 }
-local AB = { STICKY_HOLD = 60, MAGICIAN = 170, PICKPOCKET = 124, SLOW_START = 112, FLASH_FIRE = 18 }
+local AB = { BATTLE_ARMOR = 4, STICKY_HOLD = 60, MAGICIAN = 170, PICKPOCKET = 124, SLOW_START = 112, FLASH_FIRE = 18 }
 
 -- ---------------------------------------------------------------- reading
 local function decode(addr, max)
@@ -2382,9 +2383,12 @@ end
 local function iconTurn(tag, own, foe, hold, opts)
   opts = opts or {}
   -- Full HP for everyone, and the player's side (the partner too) at its lowest Attack and Sp. Atk,
-  -- so nobody faints and the field stays the same from turn to turn.
+  -- so nobody faints and the field stays the same from turn to turn. Battle Armor on everyone: a
+  -- critical hit ignores the low Attack, and one can knock a foe out or make a Pokemon eat its
+  -- Sitrus Berry, and neither shows the item icon.
   for b = 0, F.r8(S.gBattlersCount) - 1 do
     if hp(b) > 0 then F.w16(mon(b) + BP.hp, maxHp(b)) end
+    setAbility(b, AB.BATTLE_ARMOR)
     F.w32(mon(b) + BP.status1, 0)
     local low = (b % 2 == 0) and 0 or 6
     F.w8(mon(b) + STAGES_OFF + 1, low); F.w8(mon(b) + STAGES_OFF + 4, low)
@@ -2393,6 +2397,11 @@ local function iconTurn(tag, own, foe, hold, opts)
   pacifyFoes(foe)
   setMove(0, own[1])
   if own[2] and F.r8(S.gBattlersCount) == 4 and not opts.partner then setMove(2, own[2]) end
+  -- Steven's Pokemon still picks its own move, but knows only Splash: its Metal Claw on a foe that
+  -- took a Sticky Barb hands the barb back, two icons that leave the item where it started.
+  if opts.partner then
+    for s = 0, 3 do F.w16(mon(2) + BP.moves + 2 * s, MV.SPLASH); F.w8(mon(2) + BP.pp + s, 30) end
+  end
   local itemsBefore = itemsNow()
   local before, m0 = resources(), matrices()
   local rainBefore = raining()
@@ -2422,8 +2431,13 @@ local function iconTurn(tag, own, foe, hold, opts)
   end
   F.L(string.format("  %s: %s | lost=%d rain=%s | %s", tag, iconStr(w), lost, tostring(raining()), turnText():sub(1, 260)))
   F.check("icons " .. tag .. ": turn completes", ok)
-  F.check("icons " .. tag .. ": one icon per item that left its holder, never two at once",
-    w.runs == lost and w.max <= 1 and (lost == 0 or w.frames >= 20 * lost), iconStr(w) .. " lost=" .. lost)
+  local moved = {}
+  for b = 0, F.r8(S.gBattlersCount) - 1 do moved[#moved + 1] = string.format("b%d %d>%d", b, itemsBefore[b], itemsAfter[b]) end
+  if not F.check("icons " .. tag .. ": one icon per item that left its holder, never two at once",
+    w.runs == lost and w.max <= 1 and (lost == 0 or w.frames >= 20 * lost),
+    iconStr(w) .. " lost=" .. lost .. " items " .. table.concat(moved, " ")) then
+    F.L("    turn: " .. turnText())
+  end
   local good = true
   for _, px in ipairs(w.pxAll or {}) do if px.inked < 20 or px.colours < 4 then good = false end end
   F.check("icons " .. tag .. ": every icon has a picture and a palette", good and #(w.pxAll or {}) == w.runs, iconStr(w))
@@ -2461,6 +2475,7 @@ local function endWild(tag)
 end
 
 local function sceneIcons()
+  F.idle(tonumber(os.getenv("PW_BUI_SHIFT") or "0")) -- the RNG advances every frame, so this moves every roll
   setOptions(3, 1) -- Instant text
   flag(FLAG_QOL_FOE_HP_PERCENT, true)
   -- Wild single.

@@ -84,7 +84,7 @@ CeruleanCity_Gym_Text_ExplainTM03::
 	.string "Use it on an aquatic POKéMON!$"
 
 CeruleanCity_Gym_Text_ExplainCascadeBadge::
-	.string "The CASCADEBADGE makes all\n"
+	.string "The CASCADE BADGE makes all\n"
 	.string "POKéMON up to Lv. 30 obey.\p"
 	.string "That includes even outsiders you\n"
 	.string "got in trades.\p"
@@ -95,7 +95,7 @@ CeruleanCity_Gym_Text_ExplainCascadeBadge::
 	.string "You can also have my favorite TM.$"
 
 CeruleanCity_Gym_Text_ReceivedTM03FromMisty::
-	.string "{PLAYER} received TM03\n"
+	.string "{PLAYER} received TM03 Water Pulse\n"
 	.string "from MISTY.$"
 
 CeruleanCity_Gym_Text_BetterMakeRoomForThis::
@@ -105,7 +105,7 @@ CeruleanCity_Gym_Text_MistyDefeat::
 	.string "Wow!\n"
 	.string "You're too much!\p"
 	.string "All right!\p"
-	.string "You can have the CASCADEBADGE to\n"
+	.string "You can have the CASCADE BADGE to\n"
 	.string "show you beat me.$"
 
 CeruleanCity_Gym_Text_DianaIntro::

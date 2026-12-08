@@ -172,13 +172,13 @@ GoldenrodCity_Gym_Text_WhitneyWhatDoYouWant:
     .string "…Sniff…\p"
     .string "What? What do you want? A BADGE?\p"
     .string "Oh, right. I forgot. Here's\n"
-    .string "PLAINBADGE.$"
+    .string "PLAIN BADGE.$"
 
 GoldenrodCity_Gym_Text_PlayerReceivedPlainBadge:
-    .string "{PLAYER} received PLAINBADGE.$"
+    .string "{PLAYER} received PLAIN BADGE.$"
 
 GoldenrodCity_Gym_Text_WhitneyPlainBadge:
-    .string "PLAINBADGE lets your POKéMON use\n"
+    .string "PLAIN BADGE lets your POKéMON use\n"
     .string "STRENGTH outside of battle.\p"
     .string "It also makes POKéMON up to L40\n"
 	.string "obey, even traded ones.\p"

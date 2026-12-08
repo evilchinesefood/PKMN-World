@@ -14,6 +14,11 @@
 --          the paid can: "The BAG is full", one price charged, the stack at 999, control back.
 --   mash   Seeded mashes of every button in a machine's menu at 999,999: the money spent equals the
 --          paid cans, and no other item changes.
+--   voice  Stress pass 21, lane `bagmart3`, #1234 (the owner chose "Hoenn's lines everywhere"): every Celadon
+--          machine cell, Goldenrod 6F and Lilycove say Hoenn's lines. The opening line is drawn before
+--          the money box reuses gStringVar4, so it is compared by the message window's ink with
+--          Lilycove's; the line when the menu comes back, the can, Exit, no money and a full Bag are
+--          read as text, and none of Kanto's own vending lines may appear.
 --
 -- `PW_VM_ONLY=<text>` runs matching phases, `PW_VM_SEEDS=<n>` sets the mash count.
 -- Run: test/overworld/mgba-run.sh test/overworld/lua/VendingMachineEdges.lua
@@ -46,8 +51,13 @@ local MACHINES = {
   { tag = "lilycove", g = 13, m = 21, at = { 9, 2 }, kind = "lilycove" },
   { tag = "celadon", g = 44, m = 5, at = { 11, 4 }, kind = "celadon" },
 }
-local BROKE = { lilycove = "Not enough money", celadon = "not enough money" }
-local NOROOM = { lilycove = "BAG is full", celadon = "no more room" }
+-- Every machine says Hoenn's lines (pass 21: Celadon's used to say "Oops, not enough money!" and
+-- "There's no more room for stuff!").
+local BROKE = { lilycove = "Not enough money", celadon = "Not enough money" }
+local NOROOM = { lilycove = "BAG is full", celadon = "BAG is full" }
+local CELADON_CELLS = { { 10, 4 }, { 11, 4 }, { 12, 4 } }
+local OPENING = "It's a VENDING MACHINE. Which drink would you like"   -- text() reads "?" as a space
+local KANTO_LINES = { "A vending machine", "What does it have", "popped out", "Oops", "no more room", "Not thirsty" }
 
 local function instantText()
   local a = F.sb2() + S.SaveBlock2.optionsU16
@@ -166,6 +176,54 @@ local function vend(tag, rows, shotMenu)
   F.L("  " .. tag .. ": " .. said)
   local ok = settle()
   return said, menus, ok
+end
+
+-- The message window's ink (pixels that are not its white fill), as a string.
+local function messageInk()
+  local b = S.gWindows
+  local w, h, data = F.r8(b + S.Window.width), F.r8(b + S.Window.height), F.r32(b + S.Window.tileData)
+  if data == 0 then return "" end
+  local out = {}
+  for t = 0, w * h - 1 do
+    for off = 0, 31 do
+      local byte = F.r8(data + t * 32 + off)
+      out[#out + 1] = string.format("%d%d", (byte & 15) ~= 1 and 1 or 0, (byte >> 4) ~= 1 and 1 or 0)
+    end
+  end
+  return table.concat(out)
+end
+
+-- vend() that also keeps, for each menu, the message window's ink and the text then.
+local function vendVoice(tag, rows)
+  F.face("Up"); F.press("A", 2); F.idle(20)
+  local lines, last, menus = {}, nil, {}
+  for _ = 1, 1500 do
+    local t = text()
+    if t ~= last then lines[#lines + 1] = t; last = t end
+    if multichoiceLive() then
+      F.idle(10)
+      menus[#menus + 1] = { ink = messageInk(), text = text() }
+      if #menus == 1 then F.shot((tag:gsub("[ ,()]", "_")) .. "_menu") end
+      local want = rows[#menus] or EXIT_ROW
+      for _ = 1, 8 do
+        if F.mcur() == want then break end
+        F.press(F.mcur() < want and "Down" or "Up", 2); F.idle(10)
+      end
+      F.press("A", 2); F.idle(20)
+    elseif scriptDone() then
+      break
+    else
+      F.press("A", 2); F.idle(12)
+    end
+  end
+  local said = table.concat(lines, " | ")
+  F.L("  " .. tag .. ": " .. said)
+  return said, menus, settle()
+end
+local function noKantoLines(tag, said)
+  local found = {}
+  for _, l in ipairs(KANTO_LINES) do if said:find(l, 1, true) then found[#found + 1] = l end end
+  F.check(tag .. ": none of Kanto's own vending lines", #found == 0, table.concat(found, ", "))
 end
 
 local function phase(name, body)
@@ -352,6 +410,42 @@ F.run(function()
         F.check(tag .. ": the money spent is the price of the paid cans", explained,
           string.format("spent=%d water=%d soda=%d lemonade=%d", spent, w, s, l))
         F.check(tag .. ": no other item changed", otherSig() == sig)
+      end
+    end
+  end)
+
+  phase("voice", function()
+    local spots = { { tag = "lilycove", g = 13, m = 21, at = { 9, 2 } }, { tag = "goldenrod 6F", g = 84, m = 9, at = { 13, 6 } } }
+    for _, c in ipairs(CELADON_CELLS) do
+      spots[#spots + 1] = { tag = string.format("celadon (%d,%d)", c[1], c[2] - 1), g = 44, m = 5, at = c }
+    end
+    local refInk
+    for _, sp in ipairs(spots) do
+      if F.check(sp.tag .. ": below the machine", warp(sp.g, sp.m, sp.at[1], sp.at[2])) then
+        clearItems(); setMoney(999999)
+        local said, menus, ok = vendVoice(sp.tag .. " buy", { 0 })
+        local first, second = menus[1] or {}, menus[2] or {}
+        if sp.tag == "lilycove" then
+          refInk = first.ink
+          F.check(sp.tag .. ": the reference opening line has ink", refInk ~= nil and refInk:find("1", 1, true) ~= nil)
+        else
+          F.check(sp.tag .. ": opens with Hoenn's line (message ink equals Lilycove's)", first.ink ~= nil and first.ink == refInk)
+        end
+        F.check(sp.tag .. ": the menu comes back with \"" .. OPENING .. "\"", second.text ~= nil and second.text:find(OPENING, 1, true) ~= nil, tostring(second.text))
+        F.check(sp.tag .. ": the can says \"Clang!\"", said:find("Clang! A can of Fresh Water dropped down.", 1, true) ~= nil, said)
+        F.check(sp.tag .. ": Exit says \"Decided against buying a drink.\"", said:find("Decided against buying a drink.", 1, true) ~= nil and ok, said)
+        noKantoLines(sp.tag .. " buy", said)
+
+        setMoney(0)
+        said, menus, ok = vendVoice(sp.tag .. " broke", { 0 })
+        F.check(sp.tag .. ": no money says \"Not enough money\"", said:find("Not enough money", 1, true) ~= nil and F.money() == 0 and ok, said)
+        noKantoLines(sp.tag .. " broke", said)
+
+        fillItems(0); setMoney(999999)
+        said, menus, ok = vendVoice(sp.tag .. " full", { 0 })
+        F.check(sp.tag .. ": a full Bag says \"The BAG is full\"", said:find("The BAG is full", 1, true) ~= nil and F.money() == 999999 and ok, said)
+        noKantoLines(sp.tag .. " full", said)
+        clearItems()
       end
     end
   end)

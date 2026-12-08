@@ -26,7 +26,7 @@ BattleFrontier_OutsideWest_EventScript_HubShuttleDecline::
 
 BattleFrontier_OutsideWest_Text_HubShuttle:
 	.string "Ready to head back to the WORLD\n"
-	.string "TRANSIT TERMINAL?$"
+	.string "TRANSIT hub?$"
 
 BattleFrontier_OutsideWest_EventScript_FerryAttendant::
 	lock

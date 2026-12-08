@@ -153,19 +153,19 @@ VioletCity_TrainerSchool_Text_CutLesson:
 	.string "A small tree blocks the path.\n"
 	.string "CUT chops it down.\p"
 	.string "In JOHTO, CUT works once you earn\n"
-	.string "the HIVEBADGE in AZALEA TOWN.$"
+	.string "the HIVE BADGE in AZALEA TOWN.$"
 
 VioletCity_TrainerSchool_Text_RockSmashLesson:
 	.string "A cracked rock blocks the path.\n"
 	.string "ROCK SMASH breaks it.\p"
 	.string "In JOHTO, ROCK SMASH works once you\n"
-	.string "earn the ZEPHYRBADGE in VIOLET CITY.$"
+	.string "earn the ZEPHYR BADGE in VIOLET CITY.$"
 
 VioletCity_TrainerSchool_Text_SurfLesson:
 	.string "Water blocks the path.\n"
 	.string "SURF carries you across.\p"
 	.string "In JOHTO, SURF works once you earn\n"
-	.string "the FOGBADGE in ECRUTEAK CITY.$"
+	.string "the FOG BADGE in ECRUTEAK CITY.$"
 
 VioletCity_TrainerSchool_Text_Notebook3:
 	.string "People who catch and use\n"

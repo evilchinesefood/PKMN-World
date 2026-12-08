@@ -7,7 +7,8 @@
 -- The suite moves Save to the front of the wheel with real SELECT and D-pad input, enters the
 -- contest at the National Park gate, opens the Start menu there and moves the Bag ahead of the
 -- Party, retires at the exit, and opens the menu again: Save must still lead, and the Bag move
--- made in the contest must be kept.
+-- made in the contest must be kept. Retire, which only the contest offers, may join the saved order
+-- at its default place; the field wheel does not show it.
 --
 -- Run via test/overworld/mgba-run.sh test/overworld/lua/UsmOrderSpecialContext.lua <rom>
 
@@ -27,6 +28,10 @@ local ATTENDANT_STAND = { 4, 2 }
 local ROW_GIVE, ROW_MON_BASIC = 3, 1
 local USM_ICO_PARTY, USM_ICO_BAG, USM_ICO_SAVE = 1, 2, 7
 local ICO_COUNT = 12
+-- sUsmDefaultItems (src/unbound_start_menu.c): Debug, Pokedex, Party, Bag, PokeNav, DexNav,
+-- Trainer, Quests, Save, Rest, Options, Retire, by their USM_ICO_ values.
+local DEFAULT_RANK = {}
+for rank, ico in ipairs({ 11, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 }) do DEFAULT_RANK[ico] = rank end
 
 local function where() local x, y = F.pos(); return string.format("%d/%d (%d,%d)", F.grp(), F.mapn(), x, y) end
 local function inContest() return F.grp() == CONTEST_G and F.mapn() == CONTEST_M end
@@ -147,6 +152,18 @@ F.run(function()
   for _, v in ipairs(before) do want[#want + 1] = v end
   local b, p = indexOf(want, USM_ICO_BAG), indexOf(want, USM_ICO_PARTY)
   if b and p and b == p + 1 then want[b], want[p] = want[p], want[b] end
+  -- An icon the contest offers that the field order lacks (Retire, since #1188) joins the saved
+  -- order where Usm_InsertSavedItem puts it: before the first icon that follows it in the default
+  -- order. The saved order may hold icons the field does not show; the field wheel skips them.
+  for _, v in ipairs(contestLive) do
+    if not indexOf(want, v) then
+      local at = #want + 1
+      for i, x in ipairs(want) do
+        if DEFAULT_RANK[x] > DEFAULT_RANK[v] then at = i; break end
+      end
+      table.insert(want, at, v)
+    end
+  end
 
   if inContest() then
     F.leg(13, 48)

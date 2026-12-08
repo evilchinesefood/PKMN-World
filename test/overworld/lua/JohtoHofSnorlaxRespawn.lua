@@ -28,7 +28,7 @@ local JOHTO_HOF_GRP, JOHTO_HOF_MAP = 99, 10
 local SNORLAX_LOCALID, SNORLAX_X, SNORLAX_Y = 5, 14, 70
 local STAND_X, STAND_Y = 14, 71
 local CONTEXT_RUNNING, CONTEXT_SHUTDOWN = 0, 2
-local ROW_PARTY_MENU, ROW_SET, ROW_GIVE = 2, 9, 3
+local ROW_GIVE = 3
 local USM_ICO_SAVE = 7
 local SENTINEL = 0xFFFF
 local ITEM_POKE_FLUTE = 724
@@ -110,11 +110,37 @@ local function warpToScene(g, m, x, y)
 end
 
 local function tapDown(n) for _ = 1, n do F.press("Down", 3); F.idle(16) end end
-local function setParty()
-  F.dbg(); F.idle(60)
-  tapDown(ROW_PARTY_MENU); F.press("A", 3); F.idle(60)
-  tapDown(ROW_SET); F.press("A", 3); F.idle(180)
-  for _ = 1, 6 do F.press("B", 3); F.idle(20) end
+local function le16(t, v) t[#t + 1] = v & 0xFF; t[#t + 1] = (v >> 8) & 0xFF end
+local function le32(t, v) le16(t, v & 0xFFFF); le16(t, (v >> 16) & 0xFFFF) end
+-- The lead must win both SNORLAX battles under any roll. With no badges, Gen 8 obedience makes a
+-- level 100 Pokemon obey every turn only if it is the player's own and was met at level 10 or
+-- lower. The debug party's lead has a random OT, so it napped or ignored orders on most turns and
+-- the battle's result was luck. `createmon` gives the player's own Pokemon, then the met level goes
+-- to 1 (substruct 3, encrypted with personality ^ otId, checksum adjusted). SWIFT never misses,
+-- and from a level 100 PORYGON-Z its lowest roll is above the most HP a level 30 SNORLAX can have.
+local SPECIES_PORYGON_Z, MOVE_SWIFT = 474, 129
+local function giveLead()
+  local b = { 0x23 }; le32(b, S.ScrCmd_createmon | 1)
+  b[#b + 1] = 0; b[#b + 1] = 6
+  le16(b, SPECIES_PORYGON_Z); le16(b, 100)
+  le32(b, (1 << 17) | (1 << 18) | (1 << 19) | (1 << 20))
+  le16(b, MOVE_SWIFT); le16(b, 0); le16(b, 0); le16(b, 0)
+  b[#b + 1] = 0x02
+  runScript(b)
+  F.idle(30); free()
+  local a = S.gParties
+  local pers, otid = F.r32(a), F.r32(a + 4)
+  local key = pers ~ otid
+  local w = {}
+  for k = 0, 11 do w[k] = F.r32(a + 32 + k * 4) ~ key end
+  local s3 = F.r8(S.sSubstructOffsets + 72 + pers % 24) * 3
+  w[s3] = (w[s3] & ~(0x7F << 16)) | (1 << 16)
+  local sum = 0
+  for k = 0, 11 do
+    sum = sum + (w[k] & 0xFFFF) + ((w[k] >> 16) & 0xFFFF)
+    F.w32(a + 32 + k * 4, (w[k] ~ key) & 0xFFFFFFFF)
+  end
+  F.w16(a + 28, sum & 0xFFFF)
 end
 -- Debug root row 3 = "Give X…", submenu row 0 = "Give item XYZ…". The id field clamps at min = 1
 -- and starts there, so F.spin(h,t,o) yields 1 + 100h + 10t + o: the POKe FLUTE (724) is (7,2,3).
@@ -252,8 +278,10 @@ end
 F.run(function()
   if not F.boot(HUB) then F.check("boot to the hub", false); F.finish(); return end
   F.idle(40)
-  setParty()
-  F.check("setup: the debug party is published", F.r8(S.gPartiesCount) > 0, "n=" .. F.r8(S.gPartiesCount))
+  giveLead()
+  F.check("setup: a level 100 lead of the player's own is in the party",
+    F.r8(S.gPartiesCount) == 1 and F.r8(S.gParties + S.Pokemon.level) == 100,
+    string.format("n=%d level=%d", F.r8(S.gPartiesCount), F.r8(S.gParties + S.Pokemon.level)))
   giveFlute()
   F.check("setup: the POKe FLUTE is in the bag", F.itemCount(ITEM_POKE_FLUTE) == 1,
     "slots=" .. F.itemCount(ITEM_POKE_FLUTE))

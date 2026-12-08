@@ -238,8 +238,44 @@ local function noCrash(tag)
   return F.check(tag .. ": no crash screen and the frame counter runs", not F.crashScreen() and F.r32(S.gMain + 0x20) ~= v, tostring(F.crashScreen()))
 end
 
+-- The Info page's text window (bg 0 at (7,3), 12x9 tiles, base block 277). Name prints at y 5,
+-- Trainer at y 37 and Nature at y 53, all from x 0. Returns the 48x16 block of colour indices
+-- starting at row y0 as one string, and how many of those pixels are ink.
+local INFO_NAME_Y, INFO_TRAINER_Y, INFO_NATURE_Y = 5, 37, 53
+local function infoRow(y0)
+  for i = 0, 31 do
+    local w = S.gWindows + i * S.Window.stride
+    if F.r8(w) == 0 and F.r8(w + 1) == 7 and F.r8(w + 2) == 3 and F.r8(w + 3) == 12 and F.r16(w + 6) == 277 then
+      local data = F.r32(w + 8)
+      if data == 0 then return nil, 0 end
+      local t, ink = {}, 0
+      for y = y0, y0 + 15 do
+        for x = 0, 47 do
+          local b = F.r8(data + ((x // 8) + (y // 8) * 12) * 32 + (y % 8) * 4 + (x % 8) // 2)
+          local v = (x % 2 == 0) and (b & 0xF) or (b >> 4)
+          if v ~= 0 then ink = ink + 1 end
+          t[#t + 1] = string.format("%X", v)
+        end
+      end
+      return table.concat(t), ink
+    end
+  end
+  return nil, 0
+end
+-- #1198: an Egg prints "?????" beside Trainer and Nature in the Name row's string and colour, so
+-- both rows match the Name row's pixels exactly.
+local function eggInfoRows(tag)
+  local name, nameInk = infoRow(INFO_NAME_Y)
+  local trainer, trainerInk = infoRow(INFO_TRAINER_Y)
+  local nature, natureInk = infoRow(INFO_NATURE_Y)
+  F.check(tag .. ": the Egg's Name row shows ?????", name ~= nil and nameInk > 20, "ink=" .. nameInk)
+  F.check(tag .. ": Trainer shows the Name row's ????? in its colour", name ~= nil and trainer == name, "ink=" .. trainerInk)
+  F.check(tag .. ": Nature shows the Name row's ????? in its colour", name ~= nil and nature == name, "ink=" .. natureInk)
+end
+
 -- On an Egg's Info page every page key and A and START change nothing.
 local function pokeEggInfo(tag, idx)
+  eggInfoRows(tag)
   for _, b in ipairs({ "Left", "Right", "L", "R", "A", "Start" }) do
     tap(b, 50)
     if not F.check(tag .. ": " .. b .. " on the Egg's Info page keeps the summary on it", shown() == idx and shownIsEgg() and page() == 0 and not F.ow(),

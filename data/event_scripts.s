@@ -1520,11 +1520,18 @@ Common_EventScript_OutOfCenterPartyHeal::
 
 EventScript_RegionMap::
 	lockall
+	callnative ScrIsRegionMapOnOrangeIslands
+	goto_if_eq VAR_RESULT, TRUE, EventScript_OrangeIslandsMap
 	msgbox Common_Text_LookCloserAtMap, MSGBOX_DEFAULT
+EventScript_ShowRegionMap:
 	fadescreen FADE_TO_BLACK
 	special FieldShowRegionMap
 	releaseall
 	end
+
+EventScript_OrangeIslandsMap:
+	msgbox Common_Text_LookCloserAtOrangeIslandsMap, MSGBOX_DEFAULT
+	goto EventScript_ShowRegionMap
 
 Common_EventScript_PlayBrineysBoatMusic::
 	setflag FLAG_DONT_TRANSITION_MUSIC

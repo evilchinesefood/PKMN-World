@@ -362,7 +362,7 @@ GoldenrodMagnetTrainStation_Text_OfficerTrainHasntComeIn:
 
 GoldenrodMagnetTrainStation_Text_BoardForHub:
 	.string "Board the MAGNET TRAIN to the\n"
-	.string "WORLD TRANSIT HUB?$"
+	.string "WORLD TRANSIT hub?$"
 
 GoldenrodMagnetTrainStation_Text_OfficerRightThisWay:
     .string "May I see your rail PASS, please?\p"

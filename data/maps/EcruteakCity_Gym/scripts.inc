@@ -145,10 +145,10 @@ MortyWinLossText:
 	.string "All right. This BADGE is yours.$"
 
 Text_ReceivedFogBadge:
-	.string "{PLAYER} received the FOGBADGE.$"
+	.string "{PLAYER} received the FOG BADGE.$"
 
 MortyText_FogBadgeSpeech:
-	.string "With the FOGBADGE, POKéMON up\n"
+	.string "With the FOG BADGE, POKéMON up\n"
 	.string "to Level 50 will obey you.\p"
 	.string "Also, any POKéMON that knows\n"
 	.string "SURF will be able to use it\l"

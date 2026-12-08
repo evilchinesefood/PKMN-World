@@ -4354,6 +4354,9 @@ static void PrintDisplayMonStats(u8 font)
     CopyWindowToVram(col2WindowId, COPYWIN_FULL);
 }
 
+// The info panel's nickname starts at x 6 of its 64 px window.
+#define MON_INFO_NICKNAME_WIDTH 58
+
 static void PrintDisplayMonNickname(u8 font)
 {
     u8 windowId;
@@ -4366,7 +4369,7 @@ static void PrintDisplayMonNickname(u8 font)
             windowId = WIN_MON_INFO_NICKNAME_RIGHT;
         FillWindowPixelBuffer(windowId, PIXEL_FILL(4));
 
-        u8 fontId = GetFontIdToFit(sStorage->displayMon.nickname, font, 0, 58);
+        u8 fontId = GetNicknameFontIdToFit(sStorage->displayMon.nickname, font, MON_INFO_NICKNAME_WIDTH);
         AddTextPrinterParameterized4(windowId, fontId, 6, 1, 0, 0, sFontColorTable[COLORID_MON_INFO_NAME], 0, sStorage->displayMon.nickname);
         PutWindowTilemap(windowId);
         CopyWindowToVram(windowId, COPYWIN_FULL);
@@ -4417,7 +4420,8 @@ static bool8 PrintDisplayMonInfo(void)
         switch (sStorage->displayMonInfoLoadState)
         {
         case 0:
-            u8 fontId = GetFontIdToFit(sStorage->displayMon.nickname, font, 0, 56);
+            // The gender mark follows the nickname, so it measures the font the name is printed in.
+            u8 fontId = GetNicknameFontIdToFit(sStorage->displayMon.nickname, font, MON_INFO_NICKNAME_WIDTH);
             UpdateGenderIconSprite(fontId);
             sStorage->displayMonInfoLoadState++;
             break;

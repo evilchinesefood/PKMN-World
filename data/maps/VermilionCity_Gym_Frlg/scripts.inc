@@ -304,7 +304,7 @@ VermilionCity_Gym_Text_LtSurgePostBattle::
 	.string "type POKéMON!$"
 
 VermilionCity_Gym_Text_ExplainThunderBadgeTakeThis::
-	.string "The THUNDERBADGE makes POKéMON up\n"
+	.string "The THUNDER BADGE makes POKéMON up\n"
 	.string "to Lv. 40 obey you!\p"
 	.string "It also lets your POKéMON FLY\n"
 	.string "lightning-quick anytime, kid!\p"
@@ -312,7 +312,7 @@ VermilionCity_Gym_Text_ExplainThunderBadgeTakeThis::
 	.string "Take this!$"
 
 VermilionCity_Gym_Text_ReceivedTM34FromLtSurge::
-	.string "{PLAYER} received TM34\n"
+	.string "{PLAYER} received TM34 Shock Wave\n"
 	.string "from LT. SURGE.$"
 
 VermilionCity_Gym_Text_ExplainTM34::
@@ -325,7 +325,7 @@ VermilionCity_Gym_Text_MakeRoomInYourBag::
 VermilionCity_Gym_Text_LtSurgeDefeat::
 	.string "Now that's a shocker!\p"
 	.string "You're the real deal, kid!\p"
-	.string "Fine, then, take the THUNDERBADGE!$"
+	.string "Fine, then, take the THUNDER BADGE!$"
 
 VermilionCity_Gym_Text_TuckerIntro::
 	.string "When I was in the Army, LT. SURGE\n"

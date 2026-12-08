@@ -975,13 +975,13 @@ local function castform() local o = obj(9); return o ~= nil and not o.hidden, o 
 -- trigger; at the two water gates the arrival warp sets the player down in the lane below it.
 local FLAG_KANTO_BADGE_1, VAR_MAP_SCENE_ROUTE23 = 0xA4B, 0xA038
 local GATES = {
-  { n = 2, name = "CASCADEBADGE", step = { 13, 150 }, guard = { 15, 150 }, plaques = { { 12, 150 }, { 16, 150 } } },
-  { n = 3, name = "THUNDERBADGE", step = { 6, 141 }, guard = { 8, 141 }, plaques = { { 5, 141 }, { 9, 141 } } },
-  { n = 4, name = "RAINBOWBADGE", step = { 12, 124 }, guard = { 14, 124 }, plaques = { { 11, 124 }, { 15, 124 } } },
-  { n = 5, name = "SOULBADGE", step = { 13, 113 }, plaques = { { 11, 112, "Right" } } },
-  { n = 6, name = "MARSHBADGE", step = { 7, 95 }, plaques = { { 6, 95 } } },
-  { n = 7, name = "VOLCANOBADGE", step = { 12, 62 }, guard = { 14, 62 }, plaques = { { 11, 62 }, { 15, 62 } } },
-  { n = 8, name = "EARTHBADGE", step = { 4, 36 }, guard = { 6, 36 }, plaques = { { 3, 36 }, { 7, 36 } } },
+  { n = 2, name = "CASCADE BADGE", step = { 13, 150 }, guard = { 15, 150 }, plaques = { { 12, 150 }, { 16, 150 } } },
+  { n = 3, name = "THUNDER BADGE", step = { 6, 141 }, guard = { 8, 141 }, plaques = { { 5, 141 }, { 9, 141 } } },
+  { n = 4, name = "RAINBOW BADGE", step = { 12, 124 }, guard = { 14, 124 }, plaques = { { 11, 124 }, { 15, 124 } } },
+  { n = 5, name = "SOUL BADGE", step = { 13, 113 }, plaques = { { 11, 112, "Right" } } },
+  { n = 6, name = "MARSH BADGE", step = { 7, 95 }, plaques = { { 6, 95 } } },
+  { n = 7, name = "VOLCANO BADGE", step = { 12, 62 }, guard = { 14, 62 }, plaques = { { 11, 62 }, { 15, 62 } } },
+  { n = 8, name = "EARTH BADGE", step = { 4, 36 }, guard = { 6, 36 }, plaques = { { 3, 36 }, { 7, 36 } } },
 }
 -- The two southern gates lie past y 127, which a script warp's signed byte cannot name: arrive by the
 -- Route 22 gatehouse door and walk. Row 150 fronts the Cascade gate, row 141 the Thunder gate, and
@@ -1017,7 +1017,7 @@ local function plaques(g, tag, shot)
     at23(p[1], p[2]); F.face(p[3] or "Up")
     local t = last(C.readAll(tag .. "_plaque" .. i, shot and i == 1))
     got[#got + 1] = t
-    if t:match("of the (%u+)%.") ~= g.name then ok = false end
+    if t:match("of the ([%u ]+)%.") ~= g.name then ok = false end
   end
   return ok, table.concat(got, " // ")
 end
@@ -1028,7 +1028,7 @@ function SECTIONS.route23()
   C.setFlag(FLAG_KANTO_BADGE_1)
   C.setVar(VAR_MAP_SCENE_ROUTE23, 1)   -- the Route 22 guard has seen the BOULDERBADGE
   for _, g in ipairs(GATES) do
-    local tag = "route23_" .. g.name:lower()
+    local tag = "route23_" .. (g.name:lower():gsub(" ", ""))
     local at = g.step
     repel()
     local ok, text = plaques(g, tag .. "_before", true)
@@ -1069,7 +1069,7 @@ function SECTIONS.route23()
   for _, g in ipairs(GATES) do
     if g.guard then
       at23(g.guard[1], g.guard[2]); F.face("Up")
-      local t = C.readAll("route23_all_" .. g.name:lower(), false)
+      local t = C.readAll("route23_all_" .. (g.name:lower():gsub(" ", "")), false)
       F.check("route23: with all badges the " .. g.name .. " guard still names it", table.concat(t, " "):find("That is the " .. g.name, 1, true) ~= nil, table.concat(t, " // "))
     end
   end

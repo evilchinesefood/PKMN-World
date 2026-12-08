@@ -1055,6 +1055,23 @@ void FieldShowRegionMap(void)
     SetMainCallback2(CB2_FieldShowRegionMap);
 }
 
+// VAR_RESULT = whether the region map opens here on an Orange Islands page, so the line printed
+// before it (EventScript_RegionMap) names the islands, as the map's title does.
+void ScrIsRegionMapOnOrangeIslands(struct ScriptContext *ctx)
+{
+    switch (GetRegionMapType(gMapHeader.regionMapSectionId))
+    {
+    case REGION_MAP_SEVII123:
+    case REGION_MAP_SEVII45:
+    case REGION_MAP_SEVII67:
+        gSpecialVar_Result = TRUE;
+        break;
+    default:
+        gSpecialVar_Result = FALSE;
+        break;
+    }
+}
+
 // Attribute width is a property of the LAYOUT, not of the region the player is in.
 // Passing FALSE here read RegionHub's u32 attributes as u16, so its PC reported
 // behaviour 0x5A instead of MB_PC and never animated.
@@ -2717,7 +2734,7 @@ static const u8 *const sScrollableMultichoiceOptions[][MAX_SCROLL_MULTI_LENGTH] 
     },
     [SCROLL_MULTI_BF_MOVE_TUTOR_1] =
     {
-        COMPOUND_STRING("SOFTBOILED{CLEAR_TO 78}16BP"),
+        COMPOUND_STRING("SOFT-BOILED{CLEAR_TO 78}16BP"),
         COMPOUND_STRING("SEISMIC TOSS{CLEAR_TO 78}24BP"),
         COMPOUND_STRING("DREAM EATER{CLEAR_TO 78}24BP"),
         COMPOUND_STRING("MEGA PUNCH{CLEAR_TO 78}24BP"),
@@ -2739,7 +2756,7 @@ static const u8 *const sScrollableMultichoiceOptions[][MAX_SCROLL_MULTI_LENGTH] 
         COMPOUND_STRING("ENDURE{CLEAR_TO 78}48BP"),
         COMPOUND_STRING("PSYCH UP{CLEAR_TO 78}48BP"),
         COMPOUND_STRING("ICE PUNCH{CLEAR_TO 78}48BP"),
-        COMPOUND_STRING("THUNDERPUNCH{CLEAR_TO 78}48BP"),
+        COMPOUND_STRING("THUNDER PUNCH{CLEAR_TO 78}48BP"),
         COMPOUND_STRING("FIRE PUNCH{CLEAR_TO 78}48BP"),
         gText_Exit
     },

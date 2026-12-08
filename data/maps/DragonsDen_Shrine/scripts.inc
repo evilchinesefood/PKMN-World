@@ -374,21 +374,21 @@ DragonsDen_Shrine_Text_MustIInformLance:
     .string "This child is impeccable,\n"
     .string "in skill and spirit!\p"
     .string "Admit defeat and confer the\n"
-    .string "RISINGBADGE!\p"
+    .string "RISING BADGE!\p"
     .string "…Or must I inform LANCE of this?$"
 
 DragonsDen_Shrine_Text_IUnderstand:
     .string "I-I understand…$"
 
 DragonsDen_Shrine_Text_HereRisingBadge:
-    .string "Here, this is the RISINGBADGE…\p"
+    .string "Here, this is the RISING BADGE…\p"
     .string "Hurry up! Take it!$"
 
 DragonsDen_Shrine_Text_PlayerReceivedRisingBadge:
-    .string "{PLAYER} received RISINGBADGE.$"
+    .string "{PLAYER} received RISING BADGE.$"
 
 DragonsDen_Shrine_Text_RisingBadgeExplanation:
-    .string "RISINGBADGE will enable your\n"
+    .string "RISING BADGE will enable your\n"
     .string "POKéMON to use the move for\l"
     .string "climbing waterfalls.\p"
     .string "Also, all POKéMON will recognize\n"

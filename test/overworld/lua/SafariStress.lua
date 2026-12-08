@@ -213,6 +213,9 @@ local function scenarios(z)
       end
       F.idle(30)
       F.shot(z.name .. "_retire_no")
+      local st = F.r32(S.sUsmState)
+      local sel = F.r32(S.sUsmMemory) ~= 0 and F.r8(st + 11 + F.r8(st + 10) + F.r8(st + 5)) or nil
+      F.check(z.name .. " retire/no: the reopened menu selects RETIRE", sel == USM_ICO_RETIRE, "selected=" .. tostring(sel))
       local x0, y0 = F.pos()
       local walked = F.step("Up") or F.step("Right") or F.step("Left") or F.step("Down")
       F.check(z.name .. " retire/no: the start menu comes back", F.r32(S.sUsmMemory) ~= 0, where())

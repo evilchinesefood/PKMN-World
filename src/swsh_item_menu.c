@@ -226,6 +226,8 @@ static void UpdateBerryInfo(s32);
 static void PrintBerryDescriptionInfo(s32);
 #endif
 static void UpdateMoveBattleInfo(s32);
+static void DrawInfoView(s32);
+static void ShowDescriptionBox(void);
 #define PROMPT_INFO_TILE 176
 #define PROMPT_SWAP_TILE 185
 static void ShowInfoPrompt(void);
@@ -1192,7 +1194,7 @@ static const struct OamData sOamData_MoveTypeIcon =
     .bpp = ST_OAM_4BPP,
     .shape = SPRITE_SHAPE(32x16),
     .size = SPRITE_SIZE(32x16),
-    .priority = 0,
+    .priority = 1, // over the box (BG1), under menus and messages (BG0)
 };
 
 static const struct SpriteTemplate sSpriteTemplate_MoveTypeIcon =
@@ -1210,7 +1212,7 @@ static const struct OamData sOamData_CategoryIcon =
     .bpp = ST_OAM_4BPP,
     .shape = SPRITE_SHAPE(32x16),
     .size = SPRITE_SIZE(32x16),
-    .priority = 0,
+    .priority = 1, // over the box (BG1), under menus and messages (BG0)
 };
 
 static const union AnimCmd sSpriteAnim_CategoryPhysical[] =
@@ -1261,7 +1263,7 @@ static const struct OamData sOamData_BerryFlavorMark =
     .bpp = ST_OAM_4BPP,
     .shape = SPRITE_SHAPE(8x8),
     .size = SPRITE_SIZE(8x8),
-    .priority = 0,
+    .priority = 1, // over the box (BG1), under menus and messages (BG0)
 };
 
 static const struct CompressedSpriteSheet sSpriteSheet_BerryFlavorMark =
@@ -1491,7 +1493,7 @@ static const struct WindowTemplate sDefaultBagWindows[] =
         .width = 11,
         .height = 2,
         .paletteNum = 1,
-        .baseBlock = 475,
+        .baseBlock = 699, // after WIN_APP_JAM_INFO (683 + 4 * 4), clear of the context menus at 475
     },
     [WIN_BERRY_FLAVORS] = {
         .bg = 1,
@@ -2739,6 +2741,12 @@ static void Task_CloseBagMenu(u8 taskId)
     }
 }
 
+// A sort saved plus 1 in SaveBlock2; 0, none chosen yet, is number order.
+static enum BagSortOptions SavedPocketSort(u32 saved)
+{
+    return saved ? saved - 1 : SORT_BY_INDEX;
+}
+
 void UpdatePocketItemList(enum Pocket pocketId)
 {
     if (pocketId >= POCKETS_COUNT)
@@ -2748,8 +2756,10 @@ void UpdatePocketItemList(enum Pocket pocketId)
     switch (pocketId)
     {
     case POCKET_TM_HM:
+        SortItemsInBag(pocket, SavedPocketSort(gSaveBlock2Ptr->bagSortTmHm));
+        break;
     case POCKET_BERRIES:
-        SortItemsInBag(pocket, SORT_BY_INDEX);
+        SortItemsInBag(pocket, SavedPocketSort(gSaveBlock2Ptr->bagSortBerries));
         break;
     default:
         CompactItemsInBagPocket(pocketId);
@@ -2994,30 +3004,11 @@ static void Task_BagMenu_HandleInput(u8 taskId)
     }
 }
 
+// Every Bag menu, message and prompt ends here, so this is where the box gets its Select info view back.
 static void ReturnToItemList(u8 taskId)
 {
     CreatePocketScrollArrowPair();
-    if (gBagPosition.pocket == POCKET_TM_HM && sMoveInfoMode == 1)
-    {
-        PutWindowTilemap(WIN_PP_LABEL);
-        PutWindowTilemap(WIN_PP_INFO);
-        PutWindowTilemap(WIN_POW_ACC_LABEL);
-        PutWindowTilemap(WIN_POW_ACC_INFO);
-    }
-#if SWSH_ITEM_MENU_TMHM_CONTEST_INFO
-    else if (gBagPosition.pocket == POCKET_TM_HM && sMoveInfoMode == 3)
-    {
-        PutWindowTilemap(WIN_PP_LABEL);
-        PutWindowTilemap(WIN_PP_INFO);
-        PutWindowTilemap(WIN_APP_JAM_LABEL);
-        PutWindowTilemap(WIN_APP_JAM_INFO);
-    }
-#endif
-    else
-    {
-        PutWindowTilemap(WIN_DESCRIPTION);
-    }
-    ScheduleBgCopyTilemapToVram(1);
+    DrawInfoView(sHoveredItemIndex);
     gTasks[taskId].func = Task_BagMenu_HandleInput;
 }
 
@@ -3567,6 +3558,7 @@ static void ItemMenu_Toss(u8 taskId)
     s16 *data = gTasks[taskId].data;
 
     RemoveContextWindow();
+    ShowDescriptionBox();
     tItemCount = 1;
     if (tQuantity == 1)
     {
@@ -3601,7 +3593,6 @@ static void CancelToss(u8 taskId)
 {
     s16 *data = gTasks[taskId].data;
 
-    PrintItemDescription(tListPosition);
     BagMenu_PrintCursor(tListTaskId, COLORID_NONE);
     ReturnToItemList(taskId);
 }
@@ -3846,8 +3837,6 @@ static void ItemMenu_Cancel(u8 taskId)
     s16 *data = gTasks[taskId].data;
 
     RemoveContextWindow();
-    PrintItemDescription(tListPosition);
-    ScheduleBgCopyTilemapToVram(1);
     ScheduleBgCopyTilemapToVram(0);
     BagMenu_PrintCursor(tListTaskId, COLORID_NONE);
     ReturnToItemList(taskId);
@@ -4267,6 +4256,7 @@ static void Task_ItemContext_Deposit(u8 taskId)
 {
     s16 *data = gTasks[taskId].data;
 
+    ShowDescriptionBox();
     tItemCount = 1;
     if (tQuantity == 1)
     {
@@ -4302,7 +4292,6 @@ static void Task_ChooseHowManyToDeposit(u8 taskId)
     else if (JOY_NEW(B_BUTTON))
     {
         PlaySE(SE_SELECT);
-        PrintItemDescription(tListPosition);
         BagMenu_PrintCursor(tListTaskId, COLORID_NONE);
         DestroyQuantityFrameSprites();
         BagMenu_RemoveWindow(ITEMWIN_QUANTITY);
@@ -4346,7 +4335,6 @@ static void WaitDepositErrorMessage(u8 taskId)
     if (JOY_NEW(A_BUTTON | B_BUTTON))
     {
         PlaySE(SE_SELECT);
-        PrintItemDescription(tListPosition);
         BagMenu_PrintCursor(tListTaskId, COLORID_NONE);
         ReturnToItemList(taskId);
     }
@@ -4737,6 +4725,121 @@ static void ShowInfoPrompt(void)
     DrawPrompt(PROMPT_INFO_TILE);
 }
 
+// The box under the list shows one Select info view at a time, built from these windows and sprites.
+static void ClearInfoViewWindows(void)
+{
+    ClearWindowTilemap(WIN_DESCRIPTION);
+    ClearWindowTilemap(WIN_PP_LABEL);
+    ClearWindowTilemap(WIN_PP_INFO);
+    ClearWindowTilemap(WIN_POW_ACC_LABEL);
+    ClearWindowTilemap(WIN_POW_ACC_INFO);
+#if SWSH_ITEM_MENU_TMHM_CONTEST_INFO
+    ClearWindowTilemap(WIN_APP_JAM_LABEL);
+    ClearWindowTilemap(WIN_APP_JAM_INFO);
+#endif
+#if SWSH_ITEM_MENU_BERRY_INFO
+    ClearWindowTilemap(WIN_BERRY_INFO);
+    ClearWindowTilemap(WIN_BERRY_FLAVORS);
+#endif
+}
+
+static void HideInfoViewSprites(void)
+{
+    if (sMoveTypeIconSpriteId != SPRITE_NONE)
+        gSprites[sMoveTypeIconSpriteId].invisible = TRUE;
+    if (sCategoryIconSpriteId != SPRITE_NONE)
+        gSprites[sCategoryIconSpriteId].invisible = TRUE;
+#if SWSH_ITEM_MENU_BERRY_INFO
+    for (u32 i = 0; i < FLAVOR_COUNT; i++)
+    {
+        if (sBerryFlavorMarkSpriteIds[i] != SPRITE_NONE)
+            gSprites[sBerryFlavorMarkSpriteIds[i]].invisible = TRUE;
+    }
+#endif
+}
+
+static void PrintMoveInfoLabels(u32 rightWindow, const u8 *top, const u8 *bottom)
+{
+    int winWidth = WindowWidthPx(rightWindow);
+
+    FillWindowPixelBuffer(WIN_PP_LABEL, PIXEL_FILL(0));
+    BagMenu_Print(WIN_PP_LABEL, FONT_SHORT_NARROW, sText_MoveInfoPP, 0, 0, 0, 0, TEXT_SKIP_DRAW, COLORID_NORMAL);
+    CopyWindowToVram(WIN_PP_LABEL, COPYWIN_GFX);
+
+    FillWindowPixelBuffer(rightWindow, PIXEL_FILL(0));
+    BagMenu_Print(rightWindow, FONT_SHORT_NARROW, top,
+        GetStringRightAlignXOffset(FONT_SHORT_NARROW, top, winWidth), 1, 0, 0, TEXT_SKIP_DRAW, COLORID_NORMAL);
+    BagMenu_Print(rightWindow, FONT_SHORT_NARROW, bottom,
+        GetStringRightAlignXOffset(FONT_SHORT_NARROW, bottom, winWidth), 16, 0, 0, TEXT_SKIP_DRAW, COLORID_NORMAL);
+    CopyWindowToVram(rightWindow, COPYWIN_GFX);
+}
+
+// Draws the box for the pocket's current info mode (plain description, TM battle info, contest text,
+// contest info, berry flavors, berry text) and nothing else.
+static void DrawInfoView(s32 itemIndex)
+{
+    ClearInfoViewWindows();
+    HideInfoViewSprites();
+
+    if (gBagMenu->numItemStacks[gBagPosition.pocket] == (u8)(!gBagMenu->hideCloseBagText))
+    {
+        PutWindowTilemap(WIN_DESCRIPTION); // UpdateEmptyPocket left it blank
+    }
+    else if (gBagPosition.pocket == POCKET_TM_HM && sMoveInfoMode == 1)
+    {
+        PrintMoveInfoLabels(WIN_POW_ACC_LABEL, sText_MoveInfoPower, sText_MoveInfoAccuracy);
+        UpdateMoveBattleInfo(itemIndex);
+        PutWindowTilemap(WIN_PP_LABEL);
+        PutWindowTilemap(WIN_POW_ACC_LABEL);
+        PutWindowTilemap(WIN_PP_INFO);
+        PutWindowTilemap(WIN_POW_ACC_INFO);
+    }
+#if SWSH_ITEM_MENU_TMHM_CONTEST_INFO
+    else if (gBagPosition.pocket == POCKET_TM_HM && sMoveInfoMode == 2)
+    {
+        PrintContestDescription(itemIndex);
+        PutWindowTilemap(WIN_DESCRIPTION);
+    }
+    else if (gBagPosition.pocket == POCKET_TM_HM && sMoveInfoMode == 3)
+    {
+        PrintMoveInfoLabels(WIN_APP_JAM_LABEL, sText_MoveInfoAppeal, sText_MoveInfoJam);
+        UpdateMoveContestInfo(itemIndex);
+        PutWindowTilemap(WIN_PP_LABEL);
+        PutWindowTilemap(WIN_PP_INFO);
+        PutWindowTilemap(WIN_APP_JAM_LABEL);
+        PutWindowTilemap(WIN_APP_JAM_INFO);
+    }
+#endif
+#if SWSH_ITEM_MENU_BERRY_INFO
+    else if (gBagPosition.pocket == POCKET_BERRIES && sBerryInfoMode == 1)
+    {
+        UpdateBerryInfo(itemIndex);
+        PutWindowTilemap(WIN_BERRY_INFO);
+        PutWindowTilemap(WIN_BERRY_FLAVORS);
+    }
+    else if (gBagPosition.pocket == POCKET_BERRIES && sBerryInfoMode == 2)
+    {
+        PrintBerryDescriptionInfo(itemIndex);
+        PutWindowTilemap(WIN_DESCRIPTION);
+    }
+#endif
+    else
+    {
+        PrintItemDescription(itemIndex);
+        PutWindowTilemap(WIN_DESCRIPTION);
+    }
+    ScheduleBgCopyTilemapToVram(1);
+}
+
+// A menu or prompt that prints into the box replaces the info view; ReturnToItemList brings it back.
+static void ShowDescriptionBox(void)
+{
+    ClearInfoViewWindows();
+    HideInfoViewSprites();
+    PutWindowTilemap(WIN_DESCRIPTION);
+    ScheduleBgCopyTilemapToVram(1);
+}
+
 static void SpriteCB_MoveTypeIcon(struct Sprite *sprite)
 {
     if (sprite->data[0] != 0xFF)
@@ -4845,8 +4948,6 @@ static void SwitchMoveInfoMode(s32 itemIndex)
 {
     if (sMoveInfoMode == 0)
     {
-        sMoveInfoMode = 1;
-
         LoadPalette(sMoveTypeIcons_Pal, OBJ_PLTT_ID(13), 3 * PLTT_SIZE_4BPP);
         {
             struct SpriteSheet sheet = { .data = sMoveTypeIconsCache, .size = 0x100, .tag = TAG_MOVE_TYPE_ICON };
@@ -4857,85 +4958,15 @@ static void SwitchMoveInfoMode(s32 itemIndex)
         sMoveTypeIconSpriteId = CreateSprite(&sSpriteTemplate_MoveTypeIcon, 120, 137, 0);
         sMoveTypeIconTilesPtr = (u16 *)((u8 *)OBJ_VRAM0 + 32 * GetSpriteTileStartByTag(TAG_MOVE_TYPE_ICON));
         sCategoryIconSpriteId = CreateSprite(&sSpriteTemplate_CategoryIcon, 90, 144, 0);
-
-        FillWindowPixelBuffer(WIN_PP_LABEL, PIXEL_FILL(0));
-        BagMenu_Print(WIN_PP_LABEL, FONT_SHORT_NARROW, sText_MoveInfoPP, 0, 0, 0, 0, TEXT_SKIP_DRAW, COLORID_NORMAL);
-        CopyWindowToVram(WIN_PP_LABEL, COPYWIN_GFX);
-
-        {
-            int winWidth = WindowWidthPx(WIN_POW_ACC_LABEL);
-            FillWindowPixelBuffer(WIN_POW_ACC_LABEL, PIXEL_FILL(0));
-            BagMenu_Print(WIN_POW_ACC_LABEL, FONT_SHORT_NARROW, sText_MoveInfoPower,
-                GetStringRightAlignXOffset(FONT_SHORT_NARROW, sText_MoveInfoPower, winWidth), 1, 0, 0, TEXT_SKIP_DRAW, COLORID_NORMAL);
-            BagMenu_Print(WIN_POW_ACC_LABEL, FONT_SHORT_NARROW, sText_MoveInfoAccuracy,
-                GetStringRightAlignXOffset(FONT_SHORT_NARROW, sText_MoveInfoAccuracy, winWidth), 16, 0, 0, TEXT_SKIP_DRAW, COLORID_NORMAL);
-            CopyWindowToVram(WIN_POW_ACC_LABEL, COPYWIN_GFX);
-        }
-
-        ClearWindowTilemap(WIN_DESCRIPTION);
-        UpdateMoveBattleInfo(itemIndex);
-
-        PutWindowTilemap(WIN_PP_LABEL);
-        PutWindowTilemap(WIN_POW_ACC_LABEL);
-        PutWindowTilemap(WIN_PP_INFO);
-        PutWindowTilemap(WIN_POW_ACC_INFO);
+    }
 #if SWSH_ITEM_MENU_TMHM_CONTEST_INFO
-        ShowInfoPrompt();
+    if (sMoveInfoMode < 3)
 #else
-        ShowInfoPrompt();
+    if (sMoveInfoMode < 1)
 #endif
-        ScheduleBgCopyTilemapToVram(1);
-    }
-#if SWSH_ITEM_MENU_TMHM_CONTEST_INFO
-    else if (sMoveInfoMode == 1)
     {
-        sMoveInfoMode = 2;
-
-        gSprites[sMoveTypeIconSpriteId].invisible = TRUE;
-        gSprites[sCategoryIconSpriteId].invisible = TRUE;
-
-        FillWindowPixelBuffer(WIN_PP_LABEL, PIXEL_FILL(0));
-        ClearWindowTilemap(WIN_PP_LABEL);
-        FillWindowPixelBuffer(WIN_PP_INFO, PIXEL_FILL(0));
-        ClearWindowTilemap(WIN_PP_INFO);
-        FillWindowPixelBuffer(WIN_POW_ACC_LABEL, PIXEL_FILL(0));
-        ClearWindowTilemap(WIN_POW_ACC_LABEL);
-        FillWindowPixelBuffer(WIN_POW_ACC_INFO, PIXEL_FILL(0));
-        ClearWindowTilemap(WIN_POW_ACC_INFO);
-
-        PrintContestDescription(itemIndex);
-        PutWindowTilemap(WIN_DESCRIPTION);
-        ShowInfoPrompt();
-        ScheduleBgCopyTilemapToVram(1);
+        sMoveInfoMode++;
     }
-    else if (sMoveInfoMode == 2)
-    {
-        int winWidth;
-        sMoveInfoMode = 3;
-
-        ClearWindowTilemap(WIN_DESCRIPTION);
-
-        FillWindowPixelBuffer(WIN_PP_LABEL, PIXEL_FILL(0));
-        BagMenu_Print(WIN_PP_LABEL, FONT_SHORT_NARROW, sText_MoveInfoPP, 0, 0, 0, 0, TEXT_SKIP_DRAW, COLORID_NORMAL);
-        CopyWindowToVram(WIN_PP_LABEL, COPYWIN_GFX);
-
-        winWidth = WindowWidthPx(WIN_APP_JAM_LABEL);
-        FillWindowPixelBuffer(WIN_APP_JAM_LABEL, PIXEL_FILL(0));
-        BagMenu_Print(WIN_APP_JAM_LABEL, FONT_SHORT_NARROW, sText_MoveInfoAppeal,
-            GetStringRightAlignXOffset(FONT_SHORT_NARROW, sText_MoveInfoAppeal, winWidth), 1, 0, 0, TEXT_SKIP_DRAW, COLORID_NORMAL);
-        BagMenu_Print(WIN_APP_JAM_LABEL, FONT_SHORT_NARROW, sText_MoveInfoJam,
-            GetStringRightAlignXOffset(FONT_SHORT_NARROW, sText_MoveInfoJam, winWidth), 16, 0, 0, TEXT_SKIP_DRAW, COLORID_NORMAL);
-        CopyWindowToVram(WIN_APP_JAM_LABEL, COPYWIN_GFX);
-
-        UpdateMoveContestInfo(itemIndex);
-        PutWindowTilemap(WIN_PP_LABEL);
-        PutWindowTilemap(WIN_PP_INFO);
-        PutWindowTilemap(WIN_APP_JAM_LABEL);
-        PutWindowTilemap(WIN_APP_JAM_INFO);
-        ShowInfoPrompt();
-        ScheduleBgCopyTilemapToVram(1);
-    }
-#endif
     else
     {
         sMoveInfoMode = 0;
@@ -4952,21 +4983,9 @@ static void SwitchMoveInfoMode(s32 itemIndex)
             FreeSpriteTilesByTag(TAG_CATEGORY_ICON);
             sCategoryIconSpriteId = SPRITE_NONE;
         }
-
-        ClearWindowTilemap(WIN_PP_LABEL);
-        ClearWindowTilemap(WIN_POW_ACC_LABEL);
-        ClearWindowTilemap(WIN_PP_INFO);
-        ClearWindowTilemap(WIN_POW_ACC_INFO);
-#if SWSH_ITEM_MENU_TMHM_CONTEST_INFO
-        ClearWindowTilemap(WIN_APP_JAM_LABEL);
-        ClearWindowTilemap(WIN_APP_JAM_INFO);
-#endif
-
-        PrintItemDescription(itemIndex);
-        PutWindowTilemap(WIN_DESCRIPTION);
-        ShowInfoPrompt();
-        ScheduleBgCopyTilemapToVram(1);
     }
+    DrawInfoView(itemIndex);
+    ShowInfoPrompt();
 }
 
 #if SWSH_ITEM_MENU_TMHM_CONTEST_INFO
@@ -5089,6 +5108,22 @@ static const u8 sBagMenuSortBerriesTMsHMs[] =
     ACTION_CANCEL,
 };
 
+// The sort menu opens above the description box, which holds its prompt: just over the box's top
+// band, or, when that would cover the selected item, just above the selected row.
+static u8 AddBagSortWindow(u8 windowType)
+{
+    struct WindowTemplate template = sContextMenuWindowTemplates[windowType];
+    u32 selectedRowTop = sDefaultBagWindows[WIN_ITEM_LIST].tilemapTop + 2 * gBagPosition.cursorPosition[gBagPosition.pocket];
+
+    template.tilemapTop = sDefaultBagWindows[WIN_DESCRIPTION].tilemapTop - 2 - template.height;
+    if (selectedRowTop + 1 >= template.tilemapTop - 1) // the row's bottom tile reaches the frame's top
+        template.tilemapTop = selectedRowTop - 1 - template.height;
+    gBagMenu->windowIds[windowType] = AddWindow(&template);
+    DrawStdFrameWithCustomTileAndPalette(gBagMenu->windowIds[windowType], FALSE, 1, 14);
+    ScheduleBgCopyTilemapToVram(0);
+    return gBagMenu->windowIds[windowType];
+}
+
 static void AddBagSortSubMenu(void)
 {
     switch (gBagPosition.pocket)
@@ -5116,16 +5151,14 @@ static void AddBagSortSubMenu(void)
         break;
     }
 
-    StringExpandPlaceholders(gStringVar4, sText_SortItemsHow);
-    FillWindowPixelBuffer(1, PIXEL_FILL(0));
-    BagMenu_Print(1, 1, gStringVar4, 3, 1, 0, 0, 0, 0);
+    ShowDescriptionBox();
+    FillWindowPixelBuffer(WIN_DESCRIPTION, PIXEL_FILL(0));
+    BagMenu_Print(WIN_DESCRIPTION, FONT_SHORT_NARROW, sText_SortItemsHow, 3, 1, 0, 1, 0, COLORID_NORMAL);
 
     if (gBagMenu->contextMenuNumItems == 2)
-        PrintContextMenuItems(BagMenu_AddWindow(ITEMWIN_1x2));
-    else if (gBagMenu->contextMenuNumItems == 4)
-        PrintContextMenuItemGrid(BagMenu_AddWindow(ITEMWIN_2x2), 2, 2);
+        PrintContextMenuItems(AddBagSortWindow(ITEMWIN_1x2));
     else
-        PrintContextMenuItemGrid(BagMenu_AddWindow(ITEMWIN_2x3), 2, 3);
+        PrintContextMenuItemGrid(AddBagSortWindow(ITEMWIN_2x2), 2, 2);
 }
 
 static void Task_LoadBagSortOptions(u8 taskId)
@@ -5175,6 +5208,10 @@ static void SortBagItems(u8 taskId)
     RemoveContextWindow();
 
     SortItemsInBag(&gBagPockets[gBagPosition.pocket], tSortType);
+    if (gBagPosition.pocket == POCKET_TM_HM)
+        gSaveBlock2Ptr->bagSortTmHm = tSortType + 1;
+    else if (gBagPosition.pocket == POCKET_BERRIES)
+        gSaveBlock2Ptr->bagSortBerries = tSortType + 1;
     DestroyListMenuTask(data[0], scrollPos, cursorPos);
     UpdatePocketListPosition(gBagPosition.pocket);
     LoadBagItemListBuffers(gBagPosition.pocket);
@@ -5627,18 +5664,11 @@ static void SwitchBerryInfoMode(s32 itemIndex)
         sBerryFlavorMarkSpriteIds[FLAVOR_SWEET]  = CreateSprite(&sSpriteTemplate_BerryFlavorMark, 140, 136, 0);
         sBerryFlavorMarkSpriteIds[FLAVOR_BITTER] = CreateSprite(&sSpriteTemplate_BerryFlavorMark, 173, 136, 0);
         sBerryFlavorMarkSpriteIds[FLAVOR_SOUR]   = CreateSprite(&sSpriteTemplate_BerryFlavorMark, 207, 136, 0);
-
-        ClearWindowTilemap(WIN_DESCRIPTION);
-        UpdateBerryInfo(itemIndex);
-        PutWindowTilemap(WIN_BERRY_INFO);
-        PutWindowTilemap(WIN_BERRY_FLAVORS);
-        ShowInfoPrompt();
-        ScheduleBgCopyTilemapToVram(1);
     }
-    else if (sBerryInfoMode == 1)
+    else
     {
         u8 i;
-        sBerryInfoMode = 2;
+        sBerryInfoMode = (sBerryInfoMode + 1) % 3;
 
         for (i = 0; i < FLAVOR_COUNT; i++)
         {
@@ -5649,27 +5679,9 @@ static void SwitchBerryInfoMode(s32 itemIndex)
             }
         }
         FreeSpriteTilesByTag(TAG_BERRY_FLAVOR_MARK);
-
-        ClearWindowTilemap(WIN_BERRY_INFO);
-        ClearWindowTilemap(WIN_BERRY_FLAVORS);
-        FillWindowPixelBuffer(WIN_DESCRIPTION, PIXEL_FILL(0));
-        CopyWindowToVram(WIN_DESCRIPTION, COPYWIN_GFX);
-
-        PrintBerryDescriptionInfo(itemIndex);
-        PutWindowTilemap(WIN_DESCRIPTION);
-        ShowInfoPrompt();
-        ScheduleBgCopyTilemapToVram(1);
     }
-    else
-    {
-        sBerryInfoMode = 0;
-
-        ClearWindowTilemap(WIN_DESCRIPTION);
-        PrintItemDescription(itemIndex);
-        PutWindowTilemap(WIN_DESCRIPTION);
-        ShowInfoPrompt();
-        ScheduleBgCopyTilemapToVram(1);
-    }
+    DrawInfoView(itemIndex);
+    ShowInfoPrompt();
 }
 
 #endif // SWSH_ITEM_MENU_BERRY_INFO

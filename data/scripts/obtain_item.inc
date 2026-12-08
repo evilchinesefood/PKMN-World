@@ -81,6 +81,10 @@ EventScript_ObtainedItem::
 	message gText_ObtainedTheItems
 	goto EventScript_ContinueObtainedItem
 EventScript_ObtainedItemMessage:
+	@ The pocket switch above overwrote ITEMID; Std_ObtainItem kept the item in VAR_0x8006.
+	copyvar VAR_0x8004, VAR_0x8006
+	specialvar VAR_RESULT, BufferTMHMMoveName
+	goto_if_eq VAR_RESULT, TRUE, EventScript_ObtainedTMHMMessage
 	message gText_ObtainedTheItem
 EventScript_ContinueObtainedItem:
 	delay 10
@@ -90,6 +94,13 @@ EventScript_ContinueObtainedItem:
 	hideitemdescription
 	setvar VAR_RESULT, TRUE
 	return
+
+@ A TM or HM gift names its move, as a found or hidden one does (#1205).
+EventScript_ObtainedTMHMMessage:
+	bufferitemname STR_VAR_1, VAR_0x8006
+	message gText_ObtainedTheTMHM
+	bufferitemnameplural STR_VAR_2, VAR_0x8006, AMOUNT
+	goto EventScript_ContinueObtainedItem
 
 EventScript_NoRoomForItem::
 	setvar VAR_RESULT, FALSE

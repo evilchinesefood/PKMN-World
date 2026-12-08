@@ -187,15 +187,34 @@ WANT = [
     "gTrainerBattleParameter", "sKantoRematches", "sMatchCallState",
     "Task_InitVsSeekerAndCheckForTrainersOnScreen", "Task_VsSeeker_ShowResponseToPlayer",
     "EventScript_VsSeekerChargingDone",
+    # HoennLeaderMugshots.lua: the battle transition a trainer battle opens with, the mugshot's
+    # state, and the band palettes it picks by the trainer's mugshot colour.
+    "Task_BattleTransition", "Task_Mugshot", "sOpponentMugshotsPals",
     # MoneySinkEdges.lua: the Day Care withdrawal fee GetDaycareCostAndPrepareString leaves for
     # IsEnoughForCostInVar0x8005 and SubtractMoneyFromVar0x8005.
     "gSpecialVar_0x8005",
     "sUsmState", "sFirstTextPrinter", "sRegionMap", "sFlyMap",
+    # UsmLabelNames.lua: the graphical Start menu's icon labels against the classic menu's names.
+    "sUsmMenuItems", "gText_MenuPokedex", "gText_MenuBag", "gText_MenuPokenav", "gText_MenuDexNav",
+    "gText_MenuSave", "gText_MenuOption",
+    # BugContestStartMenuRetire.lua: the classic Start menu's rows (reached from a sign's box), the
+    # Retire label, the sign box's Start flag, and the RNG held fixed while the judge rolls.
+    "sCurrentStartMenuActions", "sNumStartMenuActions", "sStartMenuCursorPos", "sStartMenuItems",
+    "gText_MenuRetire", "gMsgBoxIsCancelable", "gRngValue",
+    # PyramidRetireNoKeepsMenu.lua: the save dialog's YES/NO box has no task, so the suite knows it
+    # is up when sMenu runs the YES/NO window.
+    "sYesNoWindowId",
+    # SaveCardLabelCase.lua: the labels the save window and the Trainer Card front print.
+    "gText_SavingPlayer", "gText_SavingBadges", "gText_SavingPokedex", "gText_SavingTime",
+    "gText_TrainerCardName", "gText_TrainerCardMoney", "gText_TrainerCardPokedex", "gText_TrainerCardTime",
     # PartySurfWaterEdges.lua: the party menu prints its Surf refusals raw, so the suite names the
     # one on screen by the string the live text printer is walking.
     "gText_CantSurfHere", "gText_AlreadySurfing", "gText_CurrentIsTooFast", "gText_EnjoyCycling",
-    # StoryMapIslandTitles.lua reads the Story destination map's regional map titles.
-    "sTitles",
+    # StoryMapIslandTitles.lua reads the map pages' titles, which the Story destination map prints.
+    "gRegionMapInfos",
+    # glyphtext.lua renders a window's expected text from the ROM's fonts and keypad icons.
+    "gFontNormalLatinGlyphs", "gFontNormalLatinGlyphWidths", "gFontSmallLatinGlyphs", "gFontSmallLatinGlyphWidths",
+    "sKeypadIconTiles",
     # The place-name table GetMapName/GetMapNameGeneric copy out of. The save window's location
     # line is GetMapNameGeneric(gMapHeader.regionMapSectionId) into gStringVar4, and all five of
     # its lines reuse that one buffer inside a single frame, so the drawn string is gone before a
@@ -475,6 +494,9 @@ WANT = [
     "ShowStartMenu", "BattleSetup_StartWildBattle", "ChangePokemonNickname",
     # The BW action box art under the four labels; the label pixels are the window's differences.
     "sBWBattleUI_ActionBox",
+    # MoveCursorClearsText.lua: the four move boxes' art (text pixels are the window's differences),
+    # BG0's x scroll, which places the move windows on screen, and the move cursor's callback.
+    "sBWBattleUI_MoveBoxGraphics", "gBattle_BG0_X", "SpriteCB_BattleUICursor",
     # VoltorbFlipStress.lua: the live board, its coin counter, the board's tasks and the table menu.
     "sVoltorbFlipState", "sVflip", "Task_VoltorbFlipFadeIn", "Task_VoltorbFlipWaitForKeyPress",
     "Task_VoltorbFlipHandleQuitInput", "Task_VoltorbFlipFadeOut", "Task_HandleScrollingMultichoiceInput",
@@ -490,6 +512,13 @@ WANT = [
     "Task_HandleSearchTopBarInput", "Task_HandleSearchMenuInput", "Task_HandleSearchParameterInput",
     "Task_StartPokedexSearch", "Task_WaitAndCompleteSearch", "Task_SearchCompleteWaitForInput",
     "Task_HandleSearchResultsInput", "Task_HandleSearchResultsStartMenuInput",
+    # DexStatsRegionalNumber.lua: which entry page owns the input (info, area, stats, evolutions,
+    # cry, size) and the list row the Pokedex reopens on.
+    "Task_HandleInfoScreenInput", "Task_WaitForAreaScreenInput", "Task_HandleStatsScreenInput",
+    "Task_HandleEvolutionScreenInput", "Task_HandleCryScreenInput", "Task_HandleSizeScreenInput",
+    "Task_HandlePokedexStartMenuInput", "sLastSelectedPokemon",
+    # DexNavInfoPanelRows.lua: the DexNav screen's task and its slot and cursor data.
+    "Task_DexNavMain", "sDexNavUiDataPtr",
     # RoamerArrivalCue.lua: the queued cue species, the "?" icon's sprite callback, the cry
     # player and the Burned Tower beast release. RidingMusicOption.lua reads the map music id.
     "sRoamerArrivalCueSpecies", "SpriteCB_TrainerIcons", "InitJohtoBeastRoamers",
@@ -524,6 +553,7 @@ OPTIONAL = {
     "MainCB2_WorldTitleScreen",  # ALL_REGIONS title screen
     "sUsmState",  # PW_GRAPHICAL_START_MENU
     "sUsmMemory",  # PW_GRAPHICAL_START_MENU
+    "sUsmMenuItems",  # PW_GRAPHICAL_START_MENU
     "gFieldEffectObjectPicTable_SmallLight",  # absent before the street-lamp light existed
     "sDroppedRecordBytes",  # absent before Frontier recordings counted overflow
 }
@@ -667,6 +697,9 @@ OFFSETS_LUA = """  -- struct offsets (ABI-fixed; verify with an offsetof probe i
                                                             --   off-map section never reaches the TOWN
                                                             --   MAP's name window and only the save
                                                             --   window shows its name.
+  RegionMapInfo = { stride = 32, title = 28 },             -- struct RegionMapInfo
+                                                            --   (include/region_map.h): six pointers,
+                                                            --   a u16, then the page's title.
   MapEvents    = { objectEventCount = 0x00, warpCount = 0x01, coordEventCount = 0x02,
                    bgEventCount = 0x03, objectEvents = 0x04, warps = 0x08, coordEvents = 0x0C,
                    bgEvents = 0x10 },

@@ -134,7 +134,10 @@ local function playOut(tag, budget)
       if not battled then opp = opponentA() end
       battled = true
       inBattle = inBattle + 1
-      if inBattle == 200 then foeLv = F.r8(S.gParties + 6 * S.Pokemon.size + S.Pokemon.level) end
+      -- The transition runs off the overworld callback too; the foe's party exists once the battle does.
+      if not foeLv and F.cb2() == (S.BattleMainCB2 & ~1) then
+        foeLv = F.r8(S.gParties + 6 * S.Pokemon.size + S.Pokemon.level)
+      end
       if inBattle > 240 and inBattle % 60 == 0 then koFoes() end
       F.w8(S.gActionSelectionCursor, 0)
     end

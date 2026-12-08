@@ -704,9 +704,7 @@ PewterCity_EventScript_AideGiveRunningShoes::
 	waitfanfare
 	msgbox PewterCity_Text_SwitchedShoesWithRunningShoes
 	special DisableMsgBoxWalkaway
-	signmsg
 	msgbox PewterCity_Text_ExplainRunningShoes
-	normalmsg
 	call EventScript_RestorePrevTextColor
 	msgbox PewterCity_Text_MustBeGoingBackToLab
 	closemessage

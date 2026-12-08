@@ -199,11 +199,11 @@ LilycoveCity_DepartmentStoreRooftop_Text_BeenWaitingForClearOutSale:
 LilycoveCity_DepartmentStoreRooftop_Text_BoneDryThirsty:
 	.string "Ohh… I'm bone-dry thirsty!$"
 
-LilycoveCity_DepartmentStoreRooftop_Text_WhichDrinkWouldYouLike:
+LilycoveCity_DepartmentStoreRooftop_Text_WhichDrinkWouldYouLike::
 	.string "It's a VENDING MACHINE.\n"
 	.string "Which drink would you like?$"
 
-LilycoveCity_DepartmentStoreRooftop_Text_CanOfDrinkDroppedDown:
+LilycoveCity_DepartmentStoreRooftop_Text_CanOfDrinkDroppedDown::
 	.string "Clang!\p"
 	.string "A can of {STR_VAR_1} dropped down.$"
 
@@ -212,8 +212,8 @@ LilycoveCity_DepartmentStoreRooftop_Text_ExtraCanOfDrinkDroppedDown:
 	.string "Score! An extra can of {STR_VAR_1}\n"
 	.string "dropped down!$"
 
-LilycoveCity_DepartmentStoreRooftop_Text_NotEnoughMoney:
+LilycoveCity_DepartmentStoreRooftop_Text_NotEnoughMoney::
 	.string "Not enough money…$"
 
-LilycoveCity_DepartmentStoreRooftop_Text_DecidedAgainstBuyingDrink:
+LilycoveCity_DepartmentStoreRooftop_Text_DecidedAgainstBuyingDrink::
 	.string "Decided against buying a drink.$"

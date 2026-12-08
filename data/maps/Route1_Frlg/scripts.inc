@@ -6,17 +6,8 @@ Route1_EventScript_MartClerk::
 	faceplayer
 	goto_if_set FLAG_GOT_POTION_ON_ROUTE_1, Route1_EventScript_AlreadyGotPotion
 	msgbox Route1_Text_WorkAtPokeMartTakeSample
-	textcolor NPC_TEXT_COLOR_NEUTRAL
-	checkitemspace ITEM_POTION
+	giveitem ITEM_POTION
 	goto_if_eq VAR_RESULT, FALSE, EventScript_BagIsFull
-	bufferitemname STR_VAR_2, ITEM_POTION
-	playfanfare MUS_LEVEL_UP
-	message gText_ObtainedTheItem
-	waitmessage
-	waitfanfare
-	additem ITEM_POTION
-	msgbox Route1_Text_PutPotionAway
-	call EventScript_RestorePrevTextColor
 	setflag FLAG_GOT_POTION_ON_ROUTE_1
 	release
 	end
@@ -46,10 +37,6 @@ Route1_Text_WorkAtPokeMartTakeSample::
 Route1_Text_ComeSeeUsIfYouNeedPokeBalls::
 	.string "Please come see us if you need\n"
 	.string "POKé BALLS for catching POKéMON.$"
-
-Route1_Text_PutPotionAway::
-	.string "{PLAYER} put the POTION away in\n"
-	.string "the BAG's ITEMS POCKET.$"
 
 Route1_Text_CanJumpFromLedges::
 	.string "See those ledges along the road?\p"

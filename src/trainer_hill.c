@@ -455,6 +455,11 @@ static void GiveChallengePrize(void)
     else if (AddBagItem(itemId, 1) == TRUE)
     {
         CopyItemName(itemId, gStringVar2);
+        if (GetItemPocket(itemId) == POCKET_TM_HM)
+        {
+            StringAppend(gStringVar2, gText_Space);
+            StringAppend(gStringVar2, GetMoveName(GetItemTMHMMoveId(itemId)));
+        }
         gSaveBlock1Ptr->trainerHill.receivedPrize = TRUE;
         gSaveBlock2Ptr->frontier.unk_EF9 = 0;
         gSpecialVar_Result = 0;

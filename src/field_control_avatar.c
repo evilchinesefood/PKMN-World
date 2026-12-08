@@ -1416,7 +1416,6 @@ static void SetMsgSignPostAndVarFacing(enum Direction playerDirection)
 {
     gWalkAwayFromSignpostTimer = WALK_AWAY_SIGNPOST_FRAMES;
     gMsgBoxIsCancelable = TRUE;
-    gMsgIsSignPost = TRUE;
     gSpecialVar_Facing = playerDirection;
 }
 

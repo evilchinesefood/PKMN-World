@@ -19,7 +19,8 @@
 -- flags the B1F drop would clear, because the B1F and 1F drops are the same mechanic one floor up;
 -- everything after that is real D-pad input.
 --
--- Scenarios (PW_SBD_ONLY=<name> runs one, PW_SBD_SEED=<n> reseeds the mash):
+-- Scenarios (PW_SBD_ONLY=<name> runs one, PW_SBD_SEED=<n> reseeds the mash, PW_SBD_RNG=<n> writes
+-- the game's RNG state at the start of each scenario, which moves every wild Pokemon):
 --   b4f       the nine-push B3F solution: both B4F boulders are revealed and B4F's current stops.
 --   b3f       both B2F boulders pushed into the B2F holes: both B3F boulders are revealed and
 --             B3F's current stops.
@@ -33,7 +34,7 @@ local S = require("symbols")
 local F = require("lib").new(S, os.getenv("PW_CASE_NAME") or "SeafoamBoulderDrops")
 
 local HUB_GROUP = 100
-local CONTEXT_SHUTDOWN = 2
+local CONTEXT_WAITING, CONTEXT_SHUTDOWN = 1, 2
 local SEA_GROUP, B2F, B3F, B4F = 35, 85, 86, 87
 local ROUTE20_GROUP, ROUTE20_MAP = 37, 38
 local FLAG_SYS_USE_STRENGTH = 0x971
@@ -51,6 +52,7 @@ local MB_OCEAN_WATER = 0x15
 
 local BASE = tonumber(os.getenv("PW_SBD_SEED")) or 1
 local ONLY = os.getenv("PW_SBD_ONLY")
+local RNG = tonumber(os.getenv("PW_SBD_RNG") or "")
 local seed = BASE
 local function rnd(n)
   seed = (seed * 1103515245 + 12345) & 0x7FFFFFFF
@@ -65,7 +67,15 @@ end
 
 local function at() local x, y = F.pos(); return string.format("%d/%d (%d,%d)", F.grp(), F.mapn(), x, y) end
 local function locked() return F.r8(S.sLockFieldControls) ~= 0 end
-local function scriptDone() return F.ow() and F.r8(S.sGlobalScriptContextStatus) == CONTEXT_SHUTDOWN end
+-- A battle with one of the wandering wild Pokemon comes back with its encounter script parked on
+-- its waitstate (CONTEXT_WAITING) and the controls free, and it stays there until the next script
+-- starts. Nothing is left to run, so that is done too; WAITING with the controls locked is a scene
+-- still playing.
+local function scriptDone()
+  if not F.ow() then return false end
+  local status = F.r8(S.sGlobalScriptContextStatus)
+  return status == CONTEXT_SHUTDOWN or (status == CONTEXT_WAITING and not locked())
+end
 local function hasControl() return F.ow() and not locked() and scriptDone() end
 local function onMap(m) return F.grp() == SEA_GROUP and F.mapn() == m end
 local function flagAddr(id) return F.sb1() + S.SaveBlock1.flags + (id >> 3), 1 << (id & 7) end
@@ -136,18 +146,34 @@ local AVOID = { [MB_HOLE] = true, [MB_LADDER] = true, [0x62] = true, [0x63] = tr
 local DIRS = { { 1, 0, "Right" }, { -1, 0, "Left" }, { 0, -1, "Up" }, { 0, 1, "Down" } }
 local DELTA = { Up = { 0, -1 }, Down = { 0, 1 }, Left = { -1, 0 }, Right = { 1, 0 } }
 
+-- Each Seafoam floor is two levels joined by a few stairs. The game refuses a step onto another
+-- level's tile unless the player or the tile is at elevation 0 (a stair), and the player takes the
+-- elevation of every tile but a 15 (IsElevationMismatchAt, ObjectEventUpdateElevation in
+-- src/event_object_movement.c), so the plan carries the player's elevation with each tile.
+local function elevAt(x, y) return gridEntry(x, y) >> 12 end
+local function playerElevation()
+  for i = 0, 15 do
+    local o = S.gObjectEvents + i * S.ObjectEvent.stride
+    if (F.r8(o) & 1) ~= 0 and F.r8(o + S.ObjectEvent.localId) == 255 then
+      return F.r8(o + 0x0B) & 15 -- currentElevation
+    end
+  end
+  return 0
+end
+
 local function planTo(tx, ty)
+  local function key(x, y, e) return (e * 4096 + y) * 4096 + x end
   local sx, sy = F.pos()
-  local goal = ty * 4096 + tx
-  local prev = { [sy * 4096 + sx] = false }
-  local q, head = { { sx, sy } }, 1
+  local start = { sx, sy, playerElevation() }
+  local prev = { [key(sx, sy, start[3])] = false }
+  local q, head = { start }, 1
   while head <= #q do
     local c = q[head]; head = head + 1
     if c[1] == tx and c[2] == ty then
-      local out, k = {}, c
-      while prev[k[2] * 4096 + k[1]] do
-        local p = prev[k[2] * 4096 + k[1]]
-        out[#out + 1] = { p[1], p[2], p[3], p[4], p[5] }; k = { p[1], p[2] }
+      local out, p = {}, prev[key(c[1], c[2], c[3])]
+      while p do
+        out[#out + 1] = { p[1], p[2], p[3], p[4], p[5] }
+        p = prev[key(p[1], p[2], p.from)]
       end
       local rev = {}
       for i = #out, 1, -1 do rev[#rev + 1] = out[i] end
@@ -155,11 +181,14 @@ local function planTo(tx, ty)
     end
     for _, d in ipairs(DIRS) do
       local nx, ny = c[1] + d[1], c[2] + d[2]
-      local key = ny * 4096 + nx
-      if passable(nx, ny) and not objectAt(nx, ny) and prev[key] == nil
-        and (key == goal or not AVOID[behaviorAt(nx, ny)]) then
-        prev[key] = { c[1], c[2], d[3], nx, ny }
-        q[#q + 1] = { nx, ny }
+      local e = elevAt(nx, ny)
+      local ne = e == 15 and c[3] or e
+      local k = key(nx, ny, ne)
+      if (c[3] == 0 or e == 0 or e == 15 or e == c[3])
+        and passable(nx, ny) and not objectAt(nx, ny) and prev[k] == nil
+        and ((nx == tx and ny == ty) or not AVOID[behaviorAt(nx, ny)]) then
+        prev[k] = { c[1], c[2], d[3], nx, ny, from = c[3] }
+        q[#q + 1] = { nx, ny, ne }
       end
     end
   end
@@ -195,7 +224,11 @@ local function settle(maxT)
       if F.r16(S.gBattleMons + S.BattlePokemon.hp) > 0 then
         F.w16(S.gBattleMons + S.BattlePokemon.maxHP, 999); F.w16(S.gBattleMons + S.BattlePokemon.hp, 999)
       end
-      if (F.r32(S.gBattlerControllerFuncs) & ~1) == (S.HandleInputChooseMove & ~1) then
+      -- Up, Left puts both the move cursor and the action cursor on their first entry. The mash
+      -- can leave the action cursor on BAG or POKEMON, and B moves it to RUN, which a foe's
+      -- Mean Look turns into "You can't escape!" forever.
+      if (F.r32(S.gBattlerControllerFuncs) & ~1) == (S.HandleInputChooseMove & ~1)
+        or F.r8(S.gActionSelectionCursor) ~= 0 then
         F.press("Up", 2); F.idle(4); F.press("Left", 2); F.idle(4)
       end
     end
@@ -226,7 +259,8 @@ local function clearAt(tx, ty)
   if not (id and id >= 249 and id <= 252) then return false end
   for _, d in ipairs(DIRS) do
     local ax, ay = tx - d[1], ty - d[2]
-    if passable(ax, ay) and not objectAt(ax, ay) then
+    -- planTo lets its goal be a hole, so a wild Pokemon beside one must not be met from it
+    if passable(ax, ay) and not objectAt(ax, ay) and not AVOID[behaviorAt(ax, ay)] then
       local plan = planTo(ax, ay)
       if plan then
         for _, st in ipairs(plan) do
@@ -369,13 +403,18 @@ local function warp(g, m, w, eg, em, tag)
   local a, b, c = digits(g); local d, e, f = digits(m); local h, i, j = digits(w)
   return F.warpTo(a, b, c, d, e, f, h, i, j, eg, em, tag)
 end
+-- The debug menu cannot open over a battle, so a wild Pokemon that walks into the player after
+-- the last push is fought first, and once more if one starts while the warp is under way.
 local function enter(m, w, tag)
-  if not warp(SEA_GROUP, m, w, SEA_GROUP, m, tag) then
-    F.check(tag .. ": warped into the floor", false, at())
-    return false
+  for _ = 1, 2 do
+    settle(2000)
+    if warp(SEA_GROUP, m, w, SEA_GROUP, m, tag) then
+      settle(2000)
+      return onMap(m)
+    end
   end
-  settle(2000)
-  return onMap(m)
+  F.check(tag .. ": warped into the floor", false, at())
+  return false
 end
 
 local SAVE_SENTINEL, USM_ICO_SAVE = 0xFFFF, 7
@@ -464,6 +503,7 @@ cases.b4f = function()
   F.check("b4f: both drops have revealed both B4F boulders",
     not flag(HIDE_B4F[1]) and not flag(HIDE_B4F[2]))
   F.check("b4f: a B3F drop leaves B3F's own current alone", not flag(STOPPED_B3F))
+  settle(2000) -- a wild Pokemon may walk up to the player right after the drop; fight it first
   F.check("b4f: the player still has control after the drops", hasControl(), at())
   F.check("b4f: the player is on a walkable tile", walkableHere(), at())
   F.shot("b4f_dropped")
@@ -493,6 +533,7 @@ cases.b3f = function()
   if not enter(B2F, 8, "b3f_right") then return end
   if not runPushes(PLAN_B2F_RIGHT, "b3f_right") then return end
   F.check("b3f: the right drop reveals B3F's other boulder", not flag(HIDE_B3F[2]))
+  settle(2000)
   F.check("b3f: the player still has control after the drops", hasControl(), at())
   F.shot("b3f_right")
 
@@ -578,6 +619,7 @@ F.run(function()
   for _, name in ipairs({ "b4f", "b3f", "continuesave", "mash" }) do
     if not ONLY or name:find(ONLY, 1, true) then
       client.loadstate(base); F.idle(10)
+      if RNG then F.w32(S.gRngValue, RNG) end
       local ok, err = pcall(cases[name])
       if not ok then F.check(name .. ": no Lua error", false, tostring(err)) end
     end

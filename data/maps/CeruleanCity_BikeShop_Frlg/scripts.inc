@@ -6,12 +6,12 @@ CeruleanCity_BikeShop_EventScript_Clerk::
 	faceplayer
 	goto_if_set FLAG_GOT_BICYCLE, CeruleanCity_BikeShop_EventScript_AlreadyGotBicycle
 	goto_if_set FLAG_GOT_BIKE_VOUCHER, CeruleanCity_BikeShop_EventScript_ExchangeBikeVoucher
-	showmoneybox 0, 0
+	showmoneybox 0, 7
 	message CeruleanCity_BikeShop_Text_WelcomeToBikeShop
 	waitmessage
 	multichoice 11, 0, MULTI_BIKE_SHOP, FALSE
 	hidemoneybox
-	showmoneybox 0, 0
+	showmoneybox 0, 7
 	switch VAR_RESULT
 	case 0, CeruleanCity_BikeShop_EventScript_TryPurchaseBicycle
 	case 1, CeruleanCity_BikeShop_EventScript_ClerkGoodbye
@@ -103,21 +103,21 @@ CeruleanCity_BikeShop_Text_OhBikeVoucherHereYouGo::
 
 CeruleanCity_BikeShop_Text_ExchangedVoucherForBicycle::
 	.string "{PLAYER} exchanged the\n"
-	.string "BIKE VOUCHER for a BICYCLE.$"
+	.string "BIKE VOUCHER for a BIKE.$"
 
 CeruleanCity_BikeShop_Text_ThankYouComeAgain::
 	.string "Thank you!\n"
 	.string "Come back again sometime!$"
 
 CeruleanCity_BikeShop_Text_HowDoYouLikeNewBicycle::
-	.string "How do you like your new BICYCLE?\n"
+	.string "How do you like your new BIKE?\n"
 	.string "Do you like how it rides?\p"
 	.string "You can take it out on CYCLING\n"
 	.string "ROAD and even into caves!$"
 
 CeruleanCity_BikeShop_Text_MakeRoomForBicycle::
 	.string "You better make room for your\n"
-	.string "BICYCLE!$"
+	.string "BIKE!$"
 
 CeruleanCity_BikeShop_Text_CityBikeGoodEnoughForMe::
 	.string "A plain city bike is good enough\n"
@@ -134,23 +134,23 @@ CeruleanCity_BikeShop_Text_WowYourBikeIsCool::
 	.string "Your BIKE is really cool!$"
 
 CeruleanCity_BikeShop_Text_ShinyNewBicycle::
-	.string "A shiny new BICYCLE!$"
+	.string "A shiny new BIKE!$"
 
 CeruleanCity_BikeShop_Text_TagFanClubLead::
-	.string "A shiny new BICYCLE!\n"
+	.string "A shiny new BIKE!\n"
 	.string "There's a tag on the handlebars.\p"
 	.string "“BIKE VOUCHERS accepted here.\n"
 	.string "Ask the FAN CLUB CHAIRMAN\l"
 	.string "in VERMILION CITY for one.”$"
 
 CeruleanCity_BikeShop_Text_TagShowVoucherToClerk::
-	.string "A shiny new BICYCLE!\n"
+	.string "A shiny new BIKE!\n"
 	.string "There's a tag on the handlebars.\p"
 	.string "“Got a BIKE VOUCHER?\n"
 	.string "Show it to the clerk.”$"
 
 CeruleanCity_BikeShop_Text_TagCyclingRoad::
-	.string "A shiny new BICYCLE!\n"
+	.string "A shiny new BIKE!\n"
 	.string "There's a tag on the handlebars.\p"
 	.string "“Voucher redeemed. Thank you!\n"
-	.string "Try your BICYCLE on CYCLING ROAD.”$"
+	.string "Try your BIKE on CYCLING ROAD.”$"

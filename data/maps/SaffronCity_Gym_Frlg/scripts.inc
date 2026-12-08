@@ -111,7 +111,7 @@ SaffronCity_Gym_Text_SabrinaDefeat::
 	.string "I admit, I didn't work hard enough\n"
 	.string "to win.\p"
 	.string "Your victory has earned you the\n"
-	.string "MARSHBADGE.$"
+	.string "MARSH BADGE.$"
 
 SaffronCity_Gym_Text_SabrinaPostBattle::
 	.string "Psychic power isn't something that\n"
@@ -120,7 +120,7 @@ SaffronCity_Gym_Text_SabrinaPostBattle::
 	.string "People just don't realize it.$"
 
 SaffronCity_Gym_Text_ExplainMarshBadgeTakeThis::
-	.string "The MARSHBADGE makes POKéMON up\n"
+	.string "The MARSH BADGE makes POKéMON up\n"
 	.string "to Lv. 70 obey you.\p"
 	.string "Stronger POKéMON will become wild,\n"
 	.string "ignoring your orders in battle.\p"
@@ -129,7 +129,7 @@ SaffronCity_Gym_Text_ExplainMarshBadgeTakeThis::
 	.string "Wait, please take this TM with you.$"
 
 SaffronCity_Gym_Text_ReceivedTM04FromSabrina::
-	.string "{PLAYER} received TM04 from\n"
+	.string "{PLAYER} received TM04 Calm Mind from\n"
 	.string "SABRINA.$"
 
 SaffronCity_Gym_Text_ExplainTM04::

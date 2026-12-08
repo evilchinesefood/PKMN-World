@@ -107,7 +107,7 @@ FuchsiaCity_Gym_Text_KogaDefeat::
 	.string "Humph!\n"
 	.string "You have proven your worth!\p"
 	.string "Here!\n"
-	.string "Take the SOULBADGE!$"
+	.string "Take the SOUL BADGE!$"
 
 FuchsiaCity_Gym_Text_KogaPostBattle::
 	.string "When afflicted by TOXIC, a POKéMON\n"
@@ -117,7 +117,7 @@ FuchsiaCity_Gym_Text_KogaPostBattle::
 	.string "It will surely terrorize foes!$"
 
 FuchsiaCity_Gym_Text_KogaExplainSoulBadge::
-	.string "Now that you have the SOULBADGE,\n"
+	.string "Now that you have the SOUL BADGE,\n"
 	.string "POKéMON up to Lv. 60 obey you.\p"
 	.string "It also lets you SURF outside of\n"
 	.string "battle.\p"
@@ -125,7 +125,7 @@ FuchsiaCity_Gym_Text_KogaExplainSoulBadge::
 	.string "Take this, too!$"
 
 FuchsiaCity_Gym_Text_ReceivedTM06FromKoga::
-	.string "{PLAYER} received TM06\n"
+	.string "{PLAYER} received TM06 Toxic\n"
 	.string "from KOGA.$"
 
 FuchsiaCity_Gym_Text_KogaExplainTM06::

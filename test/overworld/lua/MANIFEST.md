@@ -26,6 +26,8 @@ Hoenn, and the hub, then saves, reboots, and Continues. Its companion host check
 | `lib.lua` | Shared boot, input, navigation, assertion, screenshot, and verdict helpers. |
 | `symbols.lua` | Generated build addresses, ABI offsets, and ROM identity. Never committed. |
 | `mgba_shim.lua` | mGBA compatibility entry point. Loads the selected suite and immutable symbols. |
+| `glyphtext.lua` | Draws a string the way `src/text.c` prints it, from the ROM's font and keypad icons, and compares a window on the screen with it pixel for pixel. |
+| `pokenavlabels.lua` | The letters of the PokeNav's map labels (HOENN MAP, JOHTO MAP, KANTO MAP, ORANGE IS.), found on the screen on the main menu's map option or the map's header plate. |
 
 ## Run a focused suite or sweep
 
@@ -211,6 +213,7 @@ is clean; keep it that way.
 | [`HofCreditsMash.lua`](#hofcreditsmashlua) | fresh new game | The Hall of Fame in all three regions mashed to the title (no credits roll by design), Continue lands on each region's respawn with control, and soft resets during the Hoenn ceremony's save. |
 | [`FrontEndSoftReset.lua`](#frontendsoftresetlua) | fresh boot | A+B+Start+Select on the copyright screen, intro, title, main menu, new-game speech, gender choice, naming screen, field and between CONTINUE and the field; every Continue lands on the saved tile. |
 | [`MapPopupStress.lua`](#mappopupstresslua) | fresh new game | Gen 8 map-name pop-ups thrashed across seams in all three regions, a door warp mid pop-up and pop-ups over rain, thunder and ash; the window registers return to the field's. |
+| [`MapPopupBattleDexNavStart.lua`](#mappopupbattledexnavstartlua) | fresh new game | The map-name pop-up in each region meets a wild battle, a DexNav search and the Start menu; it is gone under each, leaves no banner tiles and the field's window registers come back. |
 | [`FrostyGrassFieldEffect.lua`](#frostygrassfieldeffectlua) | fresh new game | The grass rustle, the overworld wild encounter grass hop and DexNav's shaking grass on Mt. Silver's frosty grass take the frosted palette by day and under the night tint; Route 101 keeps the green one. Cut on that grass throws frosted clippings and leaves snow, and Cut on Route 101 and Route 30 changes nothing outside its reach. |
 | [`CutGrassKantoJohto.lua`](#cutgrasskantojohtolua) | fresh new game | CUT from the party screen clears tall grass, long grass and wheat in Kanto (Viridian Forest, Route 13) and Johto (Routes 29, 33 and 39, National Park) to stubble on the ground under it, changes nothing outside its reach, and the grass grows back when the map reloads; Route 101 is the control. |
 | [`CutGrassStubble.lua`](#cutgrassstubblelua) | fresh new game | CUT leaves stubble (the ground with short stalks of its own grass) in Hoenn, Kanto and Johto, including Fortree's long grass roots, the wheat and Mt. Silver's frosty grass; no step on stubble starts a wild battle while steps on the grass beside it do; the stubble survives a battle and a save and Continue on the same map (also with the cut on the saved view's last row, where Continue must cut the roots below again), crosses a map seam while on screen, and the grass grows back after leaving and returning. |
@@ -342,6 +345,25 @@ is clean; keep it that way.
 | [`BagPanelReviveIcon.lua`](#bagpanelreviveiconlua) | fresh new game | The SwSh Bag's party column takes a fainted Pokemon's FNT icon down as soon as a Revive, Max Revive, Revival Herb or Sacred Ash brings it round, as the classic party menu does, with an Antidote as the status control. |
 | [`FollowerChoiceOddMovement.lua`](#followerchoiceoddmovementlua) | fresh new game | A Pokemon chosen with Follow goes into its ball and comes back out beside the player, on a walkable tile, through the Mach Bike, a ledge, the Celadon elevator, the Route 16 Cycling Road gate and road, Surf, Dive, a Sky Charm flight and the Hub Pass, and is the Surf and flight mount. |
 | [`BugContestGateHeldFollower.lua`](#bugcontestgateheldfollowerlua) | fresh new game | A Pokemon chosen with Follow that the National Park gate attendant keeps for the Bug-Catching Contest does not walk on behind the player in the gate (sampled every frame to the park door, both attendants, both facings); the lead, when it is the follower, keeps walking; the choice comes back after the contest. |
+| [`BattleHudStress.lua`](#battlehudstresslua) | fresh new game | Names and numbers in the battle HUD and trainer text: the ability pop-up's possessive against the battle text for a name with and without a final s, and the arrow column of the post-battle level-up summary with a one-digit and a two-digit start level, a long-named move box keeping its layout as its PP drops from 10 to 9, and the Johto twins and couples refusing a lone Pokémon in their own voice instead of Route 104's Gina. |
+| [`MoveCursorClearsText.lua`](#movecursorclearstextlua) | fresh new game | The BW move menu's pulsing cursor against four two-row move names (#1218): every frame of a full pulse on each box, after a real Disable, at 0 PP, after the refusal text, with move info open and in a double battle's target choice, no cursor pixel may cover a name, hint or PP pixel and no text may cross a box's side edges. Two rows: `MoveCursorClearsText` (single) and `MoveCursorClearsTextDouble`. |
+| [`MoveCursorClearsTextDouble.lua`](#movecursorclearstextlua) | fresh new game | Part of `MoveCursorClearsText.lua`: the double battle, every move box and the target choice for each target. |
+| [`CatchSwapPcLine.lua`](#catchswappclinelua) | fresh new game | A catch with a full party, Yes to "add it to your party?": the line for the Pokemon sent to the PC names SOMEONE'S, LANETTE'S or BILL'S PC as every other PC line does, in each region before and after its owner is known, and the box it really went to. |
+| [`BugContestStartMenuRetire.lua`](#bugconteststartmenuretirelua) | fresh new game | The Start menu's Retire in the Bug-Catching Contest: last on the graphical menu and before Exit on the classic one, it asks "Would you like to end the contest?"; YES ends the contest as the attendant's YES does (same lines, prize, team and follower, never "Time's up!", even on the last second); NO opens the Start menu again, as the Safari Zones' NO does, and leaves the clock running. |
+| [`SaveCardLabelCase.lua`](#savecardlabelcaselua) | fresh new game | The save window (from the graphical and the classic Start menu) and the Trainer Card front label their rows "Player", "Badges", "Pokédex", "Time" and "Name:", "Money", "Pokédex", "Time", as the Continue panel does: each label string, drawn in mixed case, and every value in its column with a seven-W name, 999:59, eight badges, the largest money and the full Pokedex. |
+| [`OptionsNicknamesOffOn.lua`](#optionsnicknamesoffonlua) | fresh new game | Options' Nicknames row reads Off | On like Auto Run, with the stored value (0 = On) lit; real Left/Right toggles and B stores it, a catch asks for a nickname only with On, and two saves made on the frozen master ROM (On and Off) continue with their setting, its word lit on its new side, and the same catch behaviour. |
+| [`PyramidRetireNoKeepsMenu.lua`](#pyramidretirenokeepsmenulua) | fresh new game | Retire on the Battle Pyramid's graphical Start menu, answered NO with A and with B, gives the Start menu back on the field (no party screen, the player held) with Retire selected, and B closes it with the challenge still on. |
+| [`StartMenuSaveNoKeepsMenu.lua`](#startmenusavenokeepsmenulua) | fresh new game | NO or B at every question the graphical Start menu's Save or Rest asks gives the menu back on Save or Rest (#1232): the hub, each region indoors and out with a save, soft reset and Continue (`StartMenuSaveNoRegions.lua`), and a real Battle Pyramid challenge (`StartMenuRestNoKeepsMenu.lua`); a completed or refused save still closes the menu. |
+| [`BattleBagMedicineTargets.lua`](#battlebagmedicinetargetslua) | fresh new game | Full Restore, Revive and Ether used from the battle Bag land on the Pokemon and the move picked in the Bag's party column: a wild single (lead, fainted bench member, second move, plus an Ether refused on a full move) and a wild double where the right-hand battler and a bench Pokemon are not in party order. |
+| [`BagSortMenuPlacement.lua`](#bagsortmenuplacementlua) | fresh new game | The Bag's sort menu (Start) in every pocket on the first row, mid-scroll and the last item: the menu opens above the description box, the prompt "Sort items how?" shows whole in the box, the selected row is never covered, and B, Cancel and a real sort by name each come back to the list with the description; one item is "nothing to sort". |
+| [`BagBerryViewMenuTiles.lua`](#bagberryviewmenutileslua) | fresh new game | In the Berries pocket's flavor view the item menu (A) leaves the berry's size and firmness line alone (the berry info window's tiles in VRAM match its own pixel buffer), the sort menu's prompt replaces it, and after B from either menu it is back with its own tiles. |
+| [`CounterMenuExit.lua`](#countermenuexitlua) | fresh new game | Every counter menu with a price column, in Hoenn, Kanto and Johto, ends with "Exit" (its last row's pixels equal Lilycove's vending "Exit" row), and picking it closes the menu without spending money or coins. |
+| [`ShopMapViewPalettes.lua`](#shopmapviewpaletteslua) | fresh new game | A Poke Mart's buy view in Hoenn (Oldale), Kanto (Pewter) and Johto (Cherrygrove): the menu frame's palette slot is one no map tile uses, and every slot the redrawn map uses holds the colours it had in the field. |
+| [`BagInfoViewMenuReturn.lua`](#baginfoviewmenureturnlua) | fresh new game | Every Bag menu in every pocket and Select info view (TM views 1 to 3, Berry views 1 and 2, plain), closed by B, Cancel and finishing the action, in the field and (through `BagInfoViewMenuReturnBattle.lua`) in battle: the sort prompt replaces the info while the sort menu is open, no box sprite draws over a window, and the box comes back exactly as it was. |
+| [`MomSavingsMoneyBox.lua`](#momsavingsmoneyboxlua) | fresh new game | Mom's savings keeps the money box up through her result line showing the new amount while she names the amount moved (deposit, withdrawal, the wallet emptied, the wallet filled to 999,999) and closes it after; B on the picker and her four refusals leave no box. |
+| [`HoennLeaderMugshots.lua`](#hoennleadermugshotslua) | fresh new game | Each of the eight Hoenn gym leaders, talked to with A, opens their first battle with the mugshot in the colour of the Kanto or Johto leader of the same type (#1226), with the leader's picture in the band, and the battle is won. |
+| [`KantoCounterPriceColumns.lua`](#kantocounterpricecolumnslua) | fresh new game | Kanto's six price counters (three prize clerks, coin desk, roof vending machine, bike shop) at 999,999 money and 9,999 coins: every row in the normal font, each name 3 px or more before its price, one right-aligned price column per CLEAR_TO menu, and the coins or money box whole beside the menu (no shared frame tile or touching border, its own VRAM tiles); the bike shop's box stays up under the menu through the clerk's answer and a seeded mash. |
+| [`BagTmBerrySortHolds.lua`](#bagtmberrysortholdslua) | fresh new game; `BagTmBerrySortMasterSave.lua` continues `fixtures/v16_bag_sorted_master.srm` | A sort the player chose in the Bag's TMs or Berries pocket (Name, Amount, Index) holds through scrolling, a pocket switch, closing and reopening the Bag and tossing a berry, as Items by Name does, and through a save, a reset and Continue. Through `BagTmBerrySortSaved.lua`, `BagTmBerrySortMasterSave.lua` and `BagTmBerrySortNewGame.lua`: each sort on each pocket survives Continue and a gate into Kanto; a save from the frozen master ROM shows number order and saves again; New Game over a sorted save starts in number order. |
 | [`HofPcMixedRegions.lua`](#hofpcmixedregionslua) | fresh new game | The Hall of Fame PC viewer at a Johto PC (the Emerald viewer's Johto branch) and the Viridian PC, paging three records inducted in Hoenn, Johto and Kanto (two, three and six members, one an Egg): member and record steps, both ends, A off the oldest and B mid-way back to the PC menu. |
 | [`PokedexEmptyListEnds.lua`](#pokedexemptylistendslua) | fresh new game | REGION DEX with nothing seen from the region's dex is an empty list: the D-pad, A, LIST TOP and LIST BOTTOM must keep the cursor on row 0; with one row both ends land on it and open it. |
 | [`DayCareMailPc.lua`](#daycaremailpclua) | fresh new game | Route 117 (and, through `DayCareMailRoute34.lua` and `DayCareMailRoute5.lua`, the other two Day Cares): a Mail holder handed over and taken back keeps its letter byte for byte. `DayCareRefusalPc.lua`: Route 117's refusals while the PC holds Pokemon, a boxed Pokemon taken through the storage picker. |
@@ -452,7 +474,7 @@ is clean; keep it that way.
 | [`LinkDesksCenterExit.lua`](#linkdesksnopartnerlua) | fresh new game | Leaving a Hoenn, a Kanto and a Johto Pokemon Center after a cancelled terminal visit, as its own row. |
 | [`WideMapPast127.lua`](#widemappast127lua) | fresh new game | Cells past 127 on the maps wider or taller than 127: the `warp` script command lands on each, the Route 22 north gate entered from Route 23 stores the escape warp (8,153), Dig, the Escape Rope, Teleport and a whiteout in and around the gate and the wide maps, save and Continue on eight wide maps, and the gate's door back out to (8,153). |
 | [`KurtCraftConserves.lua`](#kurtcraftconserveslua) | fresh new game | Kurt's BALL making from berries: a picked tree, bulk, a near-full stack, mashes, soft resets mid-craft and the GS Ball hand-off; berries spent always equal BALLS gained, in fives. |
-| [`VendingMachineEdges.lua`](#vendingmachineedgeslua) | fresh new game | Every vending machine (Goldenrod 2F/4F/6F/7F, Lilycove, Celadon) at 0, one short, exact and 999,999, with a full pocket, the bonus can with a full pocket, and mashes. |
+| [`VendingMachineEdges.lua`](#vendingmachineedgeslua) | fresh new game | Every vending machine (Goldenrod 2F/4F/6F/7F, Lilycove, Celadon) at 0, one short, exact and 999,999, with a full pocket, the bonus can with a full pocket, mashes, and every machine speaking Hoenn's lines. |
 | [`SaffronTeaGates.lua`](#saffronteagateslua) | fresh new game | The four Saffron gate guards on foot: all twelve trigger tiles refuse without TEA, take it once with TEA, open every gate, and the Tea woman's hand-out including a stranded champion save. |
 | [`LilycoveClearOutSale.lua`](#lilycoveclearoutsalelua) | fresh new game | Lilycove's rooftop clear-out sale from the TV countdown to the till: the woman appears only on the aired sale day, the man's two lines, exact-price buys and mashes in her shop. |
 | [`AlphPuzzleResetContinue.lua`](#alphpuzzleresetcontinuelua) | fresh new game | Ruins of Alph puzzles left half done, soft reset with a tile in hand, reset during the floor drop, mashed through the drop, and saved and continued before the puzzle, on B1F after the drop and below the opened hole. |
@@ -461,6 +483,34 @@ is clean; keep it that way.
 | [`AlphChamberWallsRewardRooms.lua`](#alphchamberwallsrewardroomslua) | fresh new game | The Ho-Oh, Omanyte and Aerodactyl chamber sensors with the wrong and the right lead, their item rooms with a full Items pocket, the Words room and its hole, and the open door after Continue. |
 | [`AlphChamberExits.lua`](#alphchamberexitslua) | fresh new game | Leaving the Ruins of Alph chambers and B1F by Escape Rope and Dig, the Sky Charm refused indoors, and the HUB PASS from a chamber. |
 | [`EscapeWarpAcrossRegions.lua`](#escapewarpacrossregionslua) | fresh new game | An escape warp left in Kanto by a World Transit crossing: Marine Cave reached by Dive after resuming Hoenn at a Center, then the Escape Rope, Dig, a save and Continue, and the weather running out in the cave; and in Johto, Teleport, a whiteout and the Hall of Fame before the first cave door replaces the warp. |
+| [`DexStatsRegionalNumber.lua`](#dexstatsregionalnumberlua) | fresh new game | The Pokedex STATS page prints an entry's number with the INFO page's digits: three for a regional number in REGION DEX, four in NATIONAL mode, in Kanto, Johto and Hoenn. |
+| [`DexStatsEvoMoveLevel.lua`](#dexstatsevomovelevellua) | fresh new game | The Pokedex STATS page prints EVO, not 0, in the LVL slot of a move learned on evolving, and a level-up move keeps its number, in REGION DEX and NATIONAL mode in Kanto, Johto and Hoenn. |
+| [`DexNavInfoPanelRows.lua`](#dexnavinfopanelrowslua) | fresh new game | The DexNav screen's info panel reads SPECIES, TYPE, HIDDEN ABILITY and CURRENT CHAIN with no SEARCH LEVEL row (search levels are off), and ends on the background, for a caught, seen, unseen, empty, water and hidden slot in Hoenn, Kanto and Johto. |
+| [`TravelCenterName.lua`](#travelcenternamelua) | fresh new game | The World Transit Hub's regional travel preview names a remembered Center (Mt. Silver's) the way the region map names its place, "MT. SILVER". |
+| [`RegionMapCancelIconGone.lua`](#regionmapcancelicongonelua) | fresh new game | FireRed's CANCEL button is gone from the Kanto map and the three Orange Islands maps (#1191): its cell is sea on the TOWN MAP, the Fly map, the PokeNav map zoomed out and in, the Story destination map and the Pokedex area page, opened by real input from Pallet Town, One, Four and Six Island. |
+| [`RegionMapIslandPlacesClear.lua`](#regionmapislandplacesclearlua) | fresh new game | Every place on the Orange Islands 1-3 and 4-5 map pages is clear of the TOWN MAP, Fly map, PokeNav and Story map boxes (#1182), selected under its own name where it is drawn; Fly, the player icon, the Story pins and the Pokedex area map stay on their places. |
+| [`RegionMapPageTitles.lua`](#regionmappagetitleslua) | fresh new game | The TOWN MAP and the PokeNav name the island map pages ORANGE IS. (#1223): the TOWN MAP title box grows to 10 tiles on the island pages only and covers no place, cursor or player icon; the PokeNav header shows the ORANGE IS. plate. |
+| [`StoryMapTitleCaps.lua`](#storymaptitlecapslua) | fresh new game | The Story destination map titles its pages in capitals (#1223): HOENN, KANTO, JOHTO, ORANGE IS. 1-3, 4-5, 6-7 and WHERE / WHO, each ending before the place name. |
+| [`StoryMapHintButtons.lua`](#storymaphintbuttonslua) | fresh new game | The Story destination map's hint lines draw the A and B button pictures in place of "A:" and "B:" (#1223), on the map and on both details views. |
+| [`NamesInTextFit.lua`](#namesintextfitlua) | fresh new game | Field lines that print the player's name, the rival's name or a nickname, with the name at its widest ("MMMMMMM", a twelve-M nickname), fit the SwSh message box in Kanto, Johto and Hoenn: no line inks past 208 px and no line waiting on the arrow from the bottom row past 200 px, measured from the text printer at every glyph. |
+| [`CenterChanseyAcrossCounter.lua`](#centerchanseyacrosscounterlua) | fresh new game | The Chansey beside the nurse answers A across the counter (cry and "CHANSEY: Chaan! Sii!") in all 16 Hoenn Pokemon Centers, with Viridian, Cherrygrove and the Hub as controls. |
+| [`TextBoxKindsRegions.lua`](#textboxkindsregionslua) | fresh new game | The same field box kinds in Viridian, Cherrygrove and Oldale: the nurse's Yes/No, the Chansey's cry line, the PC list, an NPC line, the Mart greeting and list, a town sign (stepped into, read with A, walked away from), a ball on the ground, three National Park signs, and in Kanto a route sign, the Pokemon Center sign, the widest and the longest sign and the two scripted sign lines; every page in the 26x4 message box, every sign in the rounded box an NPC line uses (#1203), each choice box on its first entry, at its region's rectangle and clear of the message box. |
+| [`ObtainItemLinesRegions.lua`](#obtainitemlinesregionslua) | fresh new game | Getting an item in each region: a ball, a TM ball, a hidden item, an NPC gift and a Berry tree in Kanto, Johto and Hoenn, two TM gifts and the Kanto Safari counter; each plays its kind's fanfare and ends on the shared put-away line, with the item named as in the line before and the Bag's pocket name, under a single-spaced description header. A TM or HM gift, the Celadon prize TM included, reads "Obtained the TM05 Roar!"; a Kanto gift with its own line (a gym leader, the Cerulean grunt, the Route 12 girl, Mr. Psychic, the Celadon roof girl) and the Trainer Hill prize name the move too; a full TM pocket refuses the gift. |
+| [`TownMapLookCloserLine.lua`](#townmaplookcloserlinelua) | fresh new game | The line the TOWN MAP prints before it opens names the page it opens (#1223): "took a closer look at the HOENN region map." (KANTO, JOHTO), and "the ORANGE ISLANDS map." on the three island pages. |
+| [`PyramidPeakStartMenuFloor.lua`](#pyramidpeakstartmenufloorlua) | fresh new game | The graphical Start menu's Battle Pyramid box names Floor 1 and Floor 7 on a floor and the Peak on the summit, reached by the real stairs script, as the classic menu does. |
+| [`UsmLabelNames.lua`](#usmlabelnameslua) | fresh new game | Every graphical Start menu label that has a classic menu name (Pokédex, Bag, PokéNav, DexNav, Save, Options), selected with real input, is spelled byte for byte as the classic menu spells it. |
+| [`UsmReturnFadeInput.lua`](#usmreturnfadeinputlua) | fresh new game | A pressed on the graphical Start menu at a sweep of frames while it fades back in after the Bag: no screen takes over from a half-lit field, a press during the fade leaves the menu open and working, and a press after it opens the Bag. |
+| [`OptionsScrollArrows.lua`](#optionsscrollarrowslua) | fresh new game | The Options list scrolls 16 rows through a 7-row window: on the first page the down scroll arrow is drawn below the list and on the last page the up arrow above it, read from the screen over a full bob cycle; on every page neither arrow covers a pixel of a label or value in any frame of its bob. |
+| [`SummaryTitleLongNickname.lua`](#summarytitlelongnicknamelua) | fresh new game | The summary title bar with twelve-letter nicknames of the widest letters, at level 5 and 100 and under a status badge: the name stays clear of "Lv." and the badge, is drawn in full, and a short name keeps the summary's font. |
+| [`SummaryMemoMountainNames.lua`](#summarymemomountainnameslua) | fresh new game | The summary memo page names each mountain a Pokemon was met on the same way: MT. MORTAR, MT. SILVER, MT. MOON and MT. CHIMNEY. |
+| [`PartyMenuPictureSwapFrames.lua`](#partymenupictureswapframeslua) | fresh new game | Moving the party menu cursor through six species: no frame shows the last Pokemon's picture in the next one's colours, read from OAM, OBJ VRAM and palette RAM. |
+| [`ForgetMoveWording.lua`](#forgetmovewordinglua) | fresh new game | Forgetting a move for a new one in battle, on evolution, from the Bag (Rare Candy and TM), in the summary's Move Relearner and at a field tutor: every screen prints the battle engine's "One...two...and...ta-da!" with the same pauses and sound, then "<name> forgot <move>...". |
+| [`EggSummaryInfoRows.lua`](#eggsummaryinforowslua) | fresh new game | An Egg's and a bad Egg's summary from the field party menu and an Egg's from the party menu inside a wild battle: "?????" beside Trainer and Nature, pixel for pixel the Name row's. |
+| [`SymbolNicknameFit.lua`](#symbolnicknamefitlua) | fresh new game | Twelve-character nicknames of symbols ("?") and of symbols mixed with "1" on the summary title (with and without a badge) and the PC info panel: the name fits before "Lv." or the badge, is drawn in full, and the PC's gender mark follows its last letter. |
+| [`SummaryTitleLevelStatus.lua`](#summarytitlelevelstatuslua) | fresh new game | The summary title with every status badge (PSN, PAR, SLP, FRZ, BRN, FRB, Pokerus, fainted), both gender marks, an Egg, the longest nickname and Lv.100, in the field and in battle: the badge and the level show together, the level unchanged by the badge, the nickname clear of both. |
+| [`BattlePartyEggMoves.lua`](#battlepartyeggmoveslua) | fresh new game | The battle party menu on an Egg in a wild single, a wild double and a trainer single: its four move slots empty and no type icon (Lapras and Kangaskhan as controls), A, A opening its summary, and nobody switched in. |
+| [`PartyTutorForgetWording.lua`](#partytutorforgetwordinglua) | fresh new game | The party menu's own forget-a-move lines, through the Pewter Museum's Seismic Toss tutor on a Mew with a twelve-letter nickname: the battle's "One...two...and...ta-da!" byte for byte, "X forgot Stomping Tantrum...", and every line clear of the continue arrow. |
+| [`FrontierChooseThree.lua`](#frontierchoosethreelua) | fresh new game | The Battle Frontier's choose-three menu (Tower, level 50): a banned Mewtwo, an Egg and a Lv100 Lapras open only their summary, three different Pokemon confirm with TRUE and the order 1, 4, 6, two get "3 POKeMON are needed.", two Tauros get a message in its box, and B, Yes cancels. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -1329,6 +1379,20 @@ and TINYMUSHROOM are a house style, listed by `--report` and never failed.
 [`item_name_text_allowlist.tsv`](../reference/item_name_text_allowlist.tsv) excuses a pair with a
 reason, and a row whose pair is gone is reported as stale rather than failed, the same way
 `ScanInputChords.py` handles a fixed site.
+
+[`ValidateNameText.py`](../ValidateNameText.py) (stress pass 21, lane `wording`) does the same for
+the four other name tables: moves (`src/data/moves_info.h`), abilities (`src/data/abilities.h`),
+trainer classes (`gTrainerClasses` in `src/battle_main.c`) and species (`.speciesName`). It reads
+player text the way `ValidateItemNameText.py` does and fails a phrase with the same letters as a
+table name and other spaces, hyphens, periods or accents inside it (SOFTBOILED for Soft-Boiled,
+BIRDKEEPER for BIRD KEEPER, MR MIME for Mr. Mime). Letter case, punctuation at a phrase's ends and
+the gender signs are never failed; debug menus are not player text. `--report` lists every hit,
+and [`name_text_allowlist.tsv`](../reference/name_text_allowlist.tsv) excuses a pair with a reason
+(today the two easy chat ability words, whose screen pass 21 did not play). On master `9341f10df6`
+it fails seven spellings in ten lines; `TutorTextNamesTheMove.lua`, `ClassAndSpeciesNamesInText.lua`
+and `BugContestJudgingText.lua` show each one on the real screen. It also reads Bag pocket names
+against `gPocketNamesStringsTable` (`src/strings.c`): a capitalised "NAME POCKET" must name a pocket
+the Bag has, so Scott's BERRY POCKET fails (#1219, shown by `ScottBerryPocketText.lua`).
 
 [`ValidateMapEvents.py`](../ValidateMapEvents.py)'s `CROSS-REGION-STATE` check lists every flag or var
 id that scripts of two regions touch with at least one of them writing it: the pattern behind the
@@ -2936,6 +3000,12 @@ opens the menu again. Save must still lead and the contest's Bag move must be ke
 `Usm_SaveItems` wrote back only the icons the contest showed, so Save fell out of the order and
 returned at its default slot. Measured **9/9** fixed and **6/9** on the unfixed ROM.
 
+Since #1188 the contest menu offers Retire, which the field order lacks, so closing the contest menu
+adds it to the saved order at its default place, the end (`Usm_BuildMenuItems` adds every offered
+icon the saved order lacks); the field wheel skips it. Stress pass 21 lane `menus3` made the expected order include any icon the contest
+offers that the field order lacks, placed as `Usm_InsertSavedItem` places it. On `stress21/menus2`
+the old expectation measured 8/9 ("want={7,2,1,5,6,9} after={7,2,1,5,6,9,10}").
+
 ### `HoldBStaticEncounter.lua`
 
 Holding B at the start of a wild battle auto-runs, and B is also the overworld run button, so a
@@ -3395,6 +3465,15 @@ the suite opens the PokéNav from the Start menu with real input on Route 106, i
 in Pallet Town and reads the map option's sprite tile relative to the Condition option's (Hoenn
 0x000, Johto 0x1A0, Kanto 0x1C0); it screenshots the menu with its help line and the full and zoomed
 maps with their headers. Unfixed **10/12** (Johto and Kanto read 0x000), fixed **12/12**.
+
+Stress pass 21 (#1223): the map header names the map page (ORANGE IS. on the three island pages), so
+the option and its help line must too. The suite now also stands on One, Four and Six Island and
+reads the screen instead of the sprite tile: the map option shows exactly the letters of HOENN MAP,
+JOHTO MAP, KANTO MAP or ORANGE IS. (`pokenavlabels.lua`), the help line is exactly "Check the map of
+the HOENN region" (JOHTO, KANTO) or "Check the map of the ORANGE ISLANDS", the islands' name in
+their own dialogue, centred and drawn from the ROM's font (`glyphtext.lua`), and the map A opens is
+headed with the option's name. Unfixed **30/36** (on the three islands the option reads KANTO MAP and the help line names
+the KANTO region), fixed **36/36**.
 ### `LittleCupRules.lua`
 
 The Battle Net Little Cup room at the Hub 2F streak attendant, with real input. Each case builds a
@@ -3665,8 +3744,8 @@ the Story destination map still titled their three regional maps "Sevii 1-3", "S
 "Sevii 6-7". The suite writes Celio's quest state the way his scripts leave it (scene 4, scene 5,
 and scene 5 with Icefall Cave's back room done), so the optional Kanto objective pins Kindle Road,
 Four Island and Ruin Valley, and opens Story, its optional page and the map with real input.
-**Oracle:** with the map on screen, the title for that island map (`sTitles` indexed by its
-`enum RegionMapType`) names the Orange Islands and the island range, and never "Sevii"; each map is
+**Oracle:** with the map on screen, the title for that island map (`gRegionMapInfos`' title, indexed by
+its `enum RegionMapType`, the one the TOWN MAP prints) names the Orange Islands and the island range, and never "Sevii"; each map is
 screenshot. **Discrimination:** unfixed 6/9 (`title=Sevii 1-3`, `Sevii 4-5`, `Sevii 6-7`), fixed 9/9.
 ### `FrontierIneligibleText.lua`
 
@@ -4526,6 +4605,27 @@ WINOUT `0x0101`, WIN0H `0x00FF` and BG0HOFS 0 as the map loader set them, and ea
 must start a pop-up (watched from the warp itself, because `F.warpTo` idles past it). Measured
 **52/52** at the runner's default 07:00 in-game and at 22:00 in-game (`--rtc 1704164400`; the
 game clock runs five hours behind the RTC); no defect found.
+### `MapPopupBattleDexNavStart.lua`
+
+Stress pass 21, lane `textbox2`: what the `textbox` lane left unplayed. In each region a map-name
+pop-up is up when (1) a wild battle starts, (2) R starts a DexNav search and (3) Start opens the
+menu. For (1) and (2) the player is warped from the town straight onto the nearest grass of the
+route past the seam (Oldale to Route 103, New Bark to Route 29; Kanto uses Route 1's grass by the
+Pallet Town sign, as Route 10 has none near Lavender), so the pop-up starts on arrival with the
+player in the grass; a Lure doubles the odds and the arrival repeats until an encounter begins
+while the pop-up is up, then the battle is run from with real input (DOWN, RIGHT, A once "What will
+<mon> do?" prints). For (3) the player crosses the seam and presses Start once the banner is fully
+on screen. The menu's clock row was stripped from this game, so "the clock" is that blank corner.
+**Oracle:** the pop-up task is gone once the battle screen, the HUD or the menu is up; under the
+HUD, BG0 outside the HUD's rows equals the field's tilemap from before the pop-up (no banner tiles)
+and BG0 is not scrolled; the HUD frame is drawn; and once the field has control again the pop-up
+task is gone, WINOUT is `0x0101`, WIN0H `0x00FF` and BG0HOFS 0, and BG0 is the field's again. No
+defect found: **92/92** in about 20,400 frames (the count grows by one check per extra arrival a
+DexNav retry needs). **87/92** with the DexNav search's `HideMapNamePopUpWindow` call removed (the
+pop-up stays live under the HUD and the banner's rows 15 to 18 are left behind in Johto and Kanto).
+Removing the field's own call in `DoCB1_Overworld` changes nothing here: the battle resets the
+tasks and the Start menu hides the pop-up itself. `--case-name MapPopupBattleDexNavStart_hoenn` (or
+`_johto`, `_kanto`) runs one region.
 ### `BattleBgMoveAnims.lua`
 
 Coverage for #634's backgrounds under move animations, weather and terrain. Real battles across the
@@ -6933,7 +7033,11 @@ colours, and the sprite sheets, OBJ tiles, palette tags, sprites, affine matrice
 found (compared on turns where the rain and the fainted count did not change, since the weather icon
 and a fainted Pokemon's sprites come and go with them). Wild foes' Knock Off and Thief take nothing
 from the player (`B_TRAINERS_KNOCK_OFF_ITEMS` lets only trainers), so no icon shows; the trainers'
-do. No defect found: **249/249** on `74849422a4`. The test ROM's new check in `CreateSpriteAt`
+do. No defect found: **249/249** on `74849422a4`. Pass 21 made the count hold under any roll: it
+compares items by battler slot, so every battler has Battle Armor (a critical hit ignores the low
+Attack, and one could knock a foe out or make a Pokemon eat its Sitrus Berry, neither with an icon)
+and Steven's Pokemon knows only Splash (its Metal Claw handed a Sticky Barb back: two icons, no net
+change). `PW_BUI_SHIFT=<n>` idles n frames first to move every roll. The test ROM's new check in `CreateSpriteAt`
 (`src/sprite.c`) is compiled only with `TESTING` (`-DTESTING=$(TEST)`), so it cannot fire in the
 shipped ROM.
 
@@ -7634,6 +7738,11 @@ Discrimination: **16/18** on `6b56e26b4d` (ROM MD5 `7cf4cbf3fc83080be353547cbdbb
 chosen the winners! Are ready for this?" and, with the player second, "Placing second is the
 COOLTRAINER BELINDA" before "Placing second is" the player. **18/18** with the fix.
 
+Stress pass 21 (lane `wording`, #1208): Shaun's class in the placing lines must be spelled the way
+the trainer class table spells it, read with a real `buffertrainerclassname` (any Bug Catcher,
+RICK), and the winner's page is shot. Master `9341f10df6` scores **17/19** (both winner lines say
+BUGCATCHER SHAUN); **19/19** with the text fixed.
+
 ### `BugContestOutOfBalls.lua`
 
 Stress pass 15 (travel), #1084. The gate attendant's rules say "If you run out of SAFARI BALLS,
@@ -8322,8 +8431,8 @@ Instant text and writes bag slots and the wallet; every purchase and every line 
 real input, and both boards (the machine's and the girl's) open on the row the suite wants, so a
 pure-A mash with no directional press cannot slide onto a neighbouring row. **Machine:** a 1,000
 wallet A-mashed through the `ChooseNewDrink` loop must buy exactly five FRESH WATER at 200 and end
-at 0 with "Oops, not enough money!"; 199 buys nothing and keeps the 199; a full Items pocket at
-999,999 is refused with "There's no more room for stuff!" and the wallet untouched. **The girl**
+at 0 with "Not enough money..."; 199 buys nothing and keeps the 199; a full Items pocket at
+999,999 is refused with "The BAG is full..." and the wallet untouched (Hoenn's lines since pass 21). **The girl**
 is `MOVEMENT_TYPE_WANDER_AROUND` over x 3..7, y 3..5, so the suite reads her live object-event
 position each attempt, stands on a walkable neighbour and turns into her; a fixed approach tile
 walked onto her empty home tile and talked to nobody. **The bug it found:**
@@ -8662,6 +8771,14 @@ encounter run again. `PW_SNORLAX_SEED=<n>` reseeds the induction mash.
 Discriminates: on `bb98186946` (issue #1100) **23/25**, the two ROUTE 12 rows red, because the
 rematch branch cleared HnS's `FLAG_HIDE_VERMILION_SNORLAX`, a flag with no object and no reader.
 **27/27** with `JohtoHoF_RespawnSnorlax`.
+
+Stress pass 21, lane `triage-snorlax`: the lead was the debug party's level 100 WOBBUFFET, whose OT
+is not the player's. With no badges it napped or ignored orders on most turns, so each SNORLAX
+battle was won or lost by the RNG: one frame of idle before the A press loses it on the master ROM
+too, and pass 21's move box (one more frame to open on turn 5) lost it on the integrated tree. The
+lead is now a level 100 PORYGON-Z from `createmon` with its met level set to 1, which Gen 8
+obedience always obeys, and its only move is SWIFT, whose lowest roll knocks out a level 30
+SNORLAX. Both battles end on turn 1 under every idle shift tried (0, 1, 2, 3, 5, 8 and 13 frames).
 
 ### `HarborTicketLadder.lua`
 
@@ -9679,7 +9796,32 @@ loads the stopped-current layout. `b3f` pushes both B2F boulders into the B2F ho
 same chain one floor up. `continuesave` drops a boulder, saves, soft resets and Continues: the
 reveal and the missing boulder both survive, and control comes back on the same tile. `mash`
 hammers every button but the soft-reset chord through each push. `--env PW_SBD_SEED=<n>`,
-`--env PW_SBD_ONLY=<scenario>`. Measured **38/38** on `bb98186946`.
+`--env PW_SBD_ONLY=<scenario>`, `--env PW_SBD_RNG=<n>` (writes the game's RNG state at the start
+of each scenario, which moves every wild Pokemon). Measured **38/38** on `bb98186946`.
+
+Stress pass 21, lane `triage-seafoam`: the suite passed on master and failed on the pass's
+integrated tree with `b3f_right: push 1 (Left) moves the boulder -- nothing to push at (30,8)`.
+The game was right. A wild battle there ended 36 frames sooner, so the wild Pokemon wandered
+differently and the walker met one. A battle with a wandering wild Pokemon comes back with its
+encounter script waiting on `waitstate` (CONTEXT_WAITING) and the controls free. The suite's
+control test wanted SHUTDOWN, so `pushOnce` timed out after a push that had worked, and the retry
+found the boulder already gone. Master fails the same way at `PW_SBD_RNG=7`.
+
+Shifting the RNG then found more luck in the walker, each failure seen on both ROMs or traced to a
+correct game. `clearAt` could pick a hole as the tile to meet a wild Pokemon from, and the player
+fell to B4F (`0xDEADBEEF`). A battle that began after the last push kept the next warp's debug
+menu shut (`0x12345678`). The mash could leave the battle's action cursor on BAG, B moves it to
+RUN, and a Zubat's Mean Look made that "You can't escape!" forever (`4`, integrated ROM). The
+planner ignored elevation and planned across a level change with no stair (`6`, master). A wild
+Pokemon could walk up just as the "control after the drops" checks ran (`8`, integrated ROM).
+
+The fixes are in the walker only, and no check changed. `scriptDone` accepts WAITING with the
+controls unlocked. `planTo` carries the player's elevation. `clearAt` skips holes and ladders.
+`enter` fights any battle before it warps and tries a second time. `settle` steers the action
+cursor back to FIGHT and runs before the two "control after the drops" checks.
+Measured **38/38** on both the master ROM (`9341f10df6`) and the integrated
+ROM (`7fe2d5d08a`), by default and at `PW_SBD_RNG` 1 to 12, `0xDEADBEEF`, `0x12345678` and
+`0xCAFEF00D`.
 
 The suite discriminates: commenting out the `FlagClear` in `HandleBoulderFallThroughHole` and
 rebuilding turns the `b4f` scenario into 13/17 with the two reveal checks and both stopped-current
@@ -11449,7 +11591,10 @@ asserts no crash screen, Eggs byte for byte and the rest by personality, species
 may reorder moves) unless it deposits, and control back. About 34,000 frames. **169/169** on `stress19/eggs2`
 (game code equal to master `6d0560b0c8`). **Discrimination:** a build whose `ChangePage` turns an Egg's pages
 scores 35/52 (every path fails at its first Left). `PW_ESE_ONLY=<party|pc|daycare|daycare34>` runs one path,
-`PW_ESE_SEED=<n>` reseeds the mashes.
+`PW_ESE_SEED=<n>` reseeds the mashes. Since #1198 every Egg Info page it opens also reads the page's text
+window (bg 0 at (7,3), base block 277): the 48x16 pixel blocks beside Trainer (y 37) and Nature (y 53) must
+equal the Name row's "?????" block (y 5), the same string in the same colour. **176/190** on master
+(`9341f10df6`, both rows empty on all seven Egg pages) and **190/190** with the fix.
 
 ### `RematchOffersRegionTravel.lua`
 
@@ -12365,7 +12510,14 @@ paid can, one price is charged, the stack ends at 999 and control returns. That 
 extra can's message). **mash:** seeded mashes in a machine's menu at 999,999: some split of paid and
 free cans accounts for the money exactly. Coverage, no defect found: **132/132** (27,327 frames);
 a scratch build without the script's room check before the paid can failed 73/79 (the bonus phase
-stops at its first failure).
+stops at its first failure). **voice** (pass 21, lane `bagmart3`, issue #1234, the owner's "Hoenn's lines everywhere"): Lilycove,
+Goldenrod 6F and each of Celadon's three machine cells buy a FRESH WATER at 999,999, then are tried
+with no money and with a full Items pocket. The opening line is drawn before the money box reuses
+gStringVar4, so its message-window ink must equal Lilycove's; the line when the menu comes back, the
+can ("Clang!"), Exit, "Not enough money" and "The BAG is full" are read as text, and none of Kanto's
+own lines ("A vending machine! What does it have?", "popped out", "Oops", "no more room", "Not
+thirsty!") may appear. The edges and full phases expect Hoenn's lines at Celadon too. Fails
+**148/183** on `stress21/bagmart2` (29,411 frames), every failure at Celadon.
 
 ### `SaffronTeaGates.lua`
 
@@ -12747,3 +12899,907 @@ was the shown follower for all 2198 (south) or 2246 (east) frames from the team 
 and **38/46** on the frozen master ROM (the same four, plus the choice lost after the contest, #1166).
 Passes **46/46** with the fix (about 38,500 frames), where the gate removes a follower that is no party
 Pokemon right after `remove5mons`.
+
+### `DexStatsRegionalNumber.lua`
+
+Stress pass 21, lane `dexui` (#1183). In REGION DEX mode the list and the INFO page print the regional number
+with three digits ("No001 Chikorita") and the STATS page printed it with four ("No0001"). NATIONAL mode prints
+four on every page. Setup grants the Pokedex and the National Dex, writes seen and caught flags and picks the
+saved dex mode; the Pokedex, the list row, INFO, AREA and STATS are opened with real input in Pallet Town
+(Bulbasaur, Kanto #001), Cherrygrove City (Chikorita, Johto #001) and Slateport City (Treecko, Hoenn #001).
+Each page's number is read from its own window buffer: the columns holding the text colour are split at the
+columns holding none, so N, o and each digit are one run. NATIONAL mode must read four digits on both pages
+(the control that proves the split does not merge glyphs) and REGION DEX three on both. Measured **58/61** on
+the frozen master ROM (STATS reads four digits in all three regions) and **61/61** with the fix, where
+`PrintStatsScreen_NameGender` takes `PrintMonInfo`'s digit rule.
+
+### `DexStatsEvoMoveLevel.lua`
+
+Stress pass 21, lane `dexui2` (#1202). The STATS page's move box prints a move's learn level under "LVL". A
+move learned on evolving is stored at level 0, and the page printed "LVL 0"; the owner chose EVO for that
+slot. Setup grants the Pokedex and the National Dex, writes seen and caught flags and picks the saved dex mode;
+the Pokedex, the list row, INFO, AREA and STATS are opened with real input and the move cursor is moved with
+Down, in Pallet Town (Venusaur: Petal Blizzard at 0, Razor Leaf at 12), Cherrygrove City (Meganium: Petal
+Dance at 0, Synthesis at 12) and Slateport City (Sceptile: Leaf Blade at 0, Detect at 12), each in REGION DEX
+and NATIONAL mode. The slot is read from `WIN_STATS_MOVES_TOP`'s buffer, split into one run per glyph. The
+evolution move's slot must read three glyphs whose middle one is the LVL label's V pixel for pixel; the
+level 12 move must read two digits (the control that the split counts glyphs and that a real level keeps its
+number). The page's own egg and level-up move counts are checked against the learnsets
+(`level_up_learnsets/gen_9.h`), so a changed learnset fails loudly. Measured **79/91** on the frozen master
+ROM (the evolution slot reads one glyph, "0", in all six modes) and **91/91** with the fix, where
+`PrintStatsScreen_Moves_Top` prints EVO for a level of 0.
+
+### `DexNavInfoPanelRows.lua`
+
+Stress pass 21, lane `dexui2` (#1199). The DexNav screen's info panel had a SEARCH LEVEL row that read 0 for
+every species, because this build keeps `USE_DEXNAV_SEARCH_LEVELS` FALSE; the owner chose to take the row off.
+Setup warps by script to Route 102, Kanto Route 4 and Route 30, grants the Pokedex, the DexNav and its
+hidden-Pokemon detector and writes seen and caught flags. The DexNav screen opens from the Start menu and the
+D-pad moves the cursor onto a caught, a seen, an unseen and an empty land slot, a caught water slot and a caught
+hidden slot. **Oracle:** the BG1 tilemap in VRAM (no SEARCH LEVEL header tile in columns 20-29, the HIDDEN
+ABILITY header on row 10, CURRENT CHAIN on row 13, the bottom edge on row 16 with no pixel of the screen's
+near-black bottom line on rows 16-18, rows 17-19 the background tiles of column 19) and the info window's buffer (the hidden ability line at y 53 prints more than one glyph for a seen
+species, the chain at y 77 prints its own digits, and nothing is drawn from y 96 down). Measured **88/226** on
+the frozen master ROM (every slot fails the tilemap and text checks), **190/226** on a build that moved the
+rows up but kept the old bottom edge tiles (a black line under the panel), and **226/226** with the fix, where
+the build draws `gui_tilemap_no_search_level.bin` and skips the search-level print while
+`USE_DEXNAV_SEARCH_LEVELS` is FALSE.
+
+### `TutorTextNamesTheMove.lua`
+
+Stress pass 21, lane `wording` (#1207). A move tutor's lines and list rows must name the move the
+way `src/data/moves_info.h` does; the oracle is a real `buffermovename`, and every line of a scene
+that names the move must spell it that way (case aside) and none run together. Scenes, all real
+input: the Lounge 7 left tutor's list row 0, read out of `sScrollableMultichoice_ListMenuItem`, and
+the price box after picking it (NO, then B); the right tutor's row 8 the same way; the Mossdeep
+Dynamic Punch tutor (YES, the storage chooser, a one-move Mew learns it, his closing line); the
+Celadon Soft-Boiled tutor (YES, the party chooser); and Cerulean's girl with her Slowbro, talked to
+until her random command is the Sonic Boom one (before the S.S. Ticket she stands at the south
+exit, (27,31)). The party, region and Battle Points are setup. Master `9341f10df6` scores **28/40**
+(SOFTBOILED, THUNDERPUNCH, DYNAMICPUNCH twice, SOFTBOILED twice, SONICBOOM); **40/40** with the
+text spelled SOFT-BOILED, THUNDER PUNCH, DYNAMIC PUNCH and SONIC BOOM.
+
+### `ClassAndSpeciesNamesInText.lua`
+
+Stress pass 21, lane `wording` (#1208). A trainer's intro and a trader's lines must name the class
+and the Pokemon the way the game's tables do, compared with a real `buffertrainerclassname` and
+`bufferspeciesname`. Route 125: BIRD KEEPER PRESLEY spots the player on his island, his intro and
+the battle's lines naming him are read (the battle joins class and name with NBSP, read as a space),
+and a level 100 Jolteon wins with Thunderbolt (super effective on Tropius and Xatu, 100% accurate;
+the eight Hoenn badges are set so it obeys); the outcome must be a win and the field walkable.
+Blackthorn City: Emy, who wanders, is talked to from the tile below her before the trade (NO to
+her offer, which names "my Mr. Mime" through the buffer) and with
+`FLAG_BLACKTHORN_NPC_TRADE_COMPLETED` set. Master `9341f10df6` scores **18/20** (BIRDKEEPER, MR
+MIME); **20/20** with BIRD KEEPER and MR. MIME.
+
+### `ScottBerryPocketText.lua`
+
+Stress pass 21, lane `wording` (#1219). Scott's full-pocket line must name the Bag pocket the way
+the put-away line of the same gift does. Seven silver symbols set and the Berries pocket filled with
+46 other Berries, Scott is talked to by real input and his "pocket is full" line is read; the 46 are
+removed, he is talked to again, the Lansat Berry fits and the game's own obtain message names the
+pocket ("put away the Lansat Berry in the BERRIES POCKET"). Master `9341f10df6` scores **7/8**
+("Your BERRY POCKET seems to be stuffed."); **8/8** with BERRIES POCKET.
+
+### `TravelCenterName.lua`
+
+Stress pass 21, lane `mapscreens` (#1189). Fresh game in the Hub with one Johto badge (Johto's opening is
+complete, so its attendant offers regional travel), a debug party of one, the remembered Johto Center set to
+Mt. Silver's (47) and the Silver guard flag set so the preview offers it. Talking to the Johto attendant,
+choosing to keep the current party and paging the preview are real input; the suite reads the preview from
+`gStringVar4` and shoots each page, then cancels. **Oracle:** the line reads "Resume at MT. SILVER" then
+"POKeMON CENTER.", the name every map screen and the map name popup use. **Discrimination:** 5/6 on the frozen
+master ROM (`shown=MT SILVER`), 6/6 with the fix. `ValidateRegionalCenters.py` checks every other Center
+label against its map's region map section the same way (the three League Centers name their League).
+
+### `RegionMapCancelIconGone.lua`
+
+Stress pass 21, lane `mapscreens2` (#1191, owner's choice B). pokefirered draws a CANCEL button in the corner of
+its region map and A on it closes the map (`src/region_map.c` in pokefirered); this game draws its maps with the
+Emerald screens, which have no such control, so the button the Kanto and island art kept at cell (22,15) did
+nothing. The fix paints it out of the eight tilemaps that held it (`graphics/pokenav/region_map/map_kanto.bin`,
+the three `map_sevii_*.bin`, and their Pokedex area copies in `graphics/pokedex/`), with the sea tile around it.
+Fresh game; a debug Mew with Fly, every dex flag, badges, the PokeNav and a TOWN MAP registered to Select. The
+player stands in Pallet Town, One Island, Four Island and Six Island in turn and opens, with real input, the TOWN
+MAP, the Fly map, the PokeNav map zoomed out and then zoomed in on (22,12), three cells above it, the Story destination map (pinned by
+the Kanto main objective, or by Celio's quest state as `StoryMapIslandTitles.lua` sets it) and Tentacool's
+Pokedex area page. **Oracle:** every pixel of the button's box (map pixels x 173..186, y 117..130, through each
+screen's own scale and scroll; the area page draws the map 8 px lower) equals the pixel two cells to its right on
+the same screen row. The sea art is horizontal stripes, so that holds only where the box is sea. Box pixels under
+a screen's own name or info box are left out. The cursor is also shot on (22,15) on the TOWN MAP, the Fly map and
+the PokeNav map. `RegionMapIslandPlacesClear.lua` runs the same driver for #1182 (`PW_RMIP_ROW`).
+**Discrimination:** 71/96 on the frozen master ROM (all 24 box checks and the summary fail), 96/96 with the fix.
+
+### `RegionMapIslandPlacesClear.lua`
+
+Stress pass 21, lane `mapscreens2` (#1182, owner's choice C). The Orange Islands 1-3 and 4-5 pages drew their
+lowest places under the screens' boxes: Memorial Pillar under the TOWN MAP and Fly map name box and the PokeNav
+info box, Three Isle Port under the PokeNav info box. The fix draws both pages two rows higher: the art
+(`graphics/pokenav/region_map/map_sevii_123.bin`, `map_sevii_45.bin` and their Pokedex area copies), the layout
+tables (`src/data/region_map/region_map_layout_sevii123.h`, `_sevii45.h`) and the 21 section entries of those
+pages in `region_map_sections.json` (which place the player icon, the Fly icons and the Pokedex area markers).
+Heal locations are keyed by section, so Fly is unchanged. A thin wrapper over `RegionMapCancelIconGone.lua`
+(`PW_RMIP_ROW`), same setup. The player stands on One Island and on Four Island in turn. **Oracle,** with real
+input on each page: on the TOWN MAP, the Fly map and the PokeNav map zoomed out, the cursor visits all 420 cells;
+each place of the page is selected on its own cells, under its own name (`gRegionMapEntries`), with the cursor
+drawn on the cell and the place's art under it (a pixel of the cell's middle is not sea), and no cell of it lies
+under the screen's boxes (rectangles measured on the frozen ROM's screenshots); no other place is found. Every
+section entry of the page, and of the caves and paths drawn inside a place, lies on that place. The TOWN MAP
+opens on the player's town with the player icon on it, and each Fly icon stands on its town. Fly from town to
+town lands on each town's heal location, and the TOWN MAP opened there starts on that town. The Story map is
+opened for each objective pinned on the page (Celio's and Lostelle's quest states): the pin stands on a drawn
+cell of its place, clear of the title and hint bars, every place is drawn clear of those bars, and the player
+icon stands on the player's town. Tentacool's Pokedex area page draws the page where the TOWN MAP does: no pixel
+the TOWN MAP draws as land is sea there (the page is drawn 8 px lower). The cursor is shot on the page's lowest
+place on each screen, and zoomed in on the PokeNav. **Discrimination:** 337/341 on the frozen master ROM
+(Memorial Pillar under the TOWN MAP, Fly map and PokeNav boxes, Three Isle Port under the PokeNav info box),
+341/341 with the fix.
+
+### `RegionMapPageTitles.lua`
+
+Stress pass 21, lane `mapscreens3` (#1223, owner's choice 1, "Islands' own name"). The TOWN MAP and the PokeNav
+titled the three island map pages KANTO, the region the islands belong to, while the Story map named them. A thin
+wrapper over `RegionMapCancelIconGone.lua` (`PW_RMIP_ROW`), same setup. The player stands in Littleroot, Pallet,
+New Bark, One Island, Four Island and Six Island in turn and opens, with real input, the TOWN MAP, the Fly map
+(shot only: it has no title on any page) and the PokeNav map zoomed out and in. **Oracle:** the TOWN MAP's title
+window (`gWindows[1]`) is 10 tiles wide on the island pages and 7 on the others, its right edge at column 28, and
+the screen shows exactly the page's title centred in it, drawn from the ROM's font by `glyphtext.lua`. On an
+island page the frame is drawn in its left tile, the cursor visits every cell, and no place cell, no cursor drawn
+on one and not the player icon touches the box; on the Johto page the cursor on Ice Path and Dragon's Den clears
+the 7-tile box. The PokeNav header's first plate shows the white letters of the page's plate (ORANGE IS., KANTO
+MAP, JOHTO MAP, HOENN MAP), matched against masks of the four plates found anywhere near the header, in both
+views. **Discrimination:** 79/91 on the branch base (4436e7ecb4): the island pages' window width, title and both
+headers fail. 91/91 with the fix.
+
+### `StoryMapTitleCaps.lua`
+
+Stress pass 21, lane `mapscreens3` (#1223, owner's choice 2a, "ALL CAPS"). The Story destination map titled its
+pages Hoenn, Kanto, Johto and Orange Is. 1-3, 4-5, 6-7, and an objective with no pin Where / who, while the TOWN
+MAP and the PokeNav print capitals. Same driver. Story is opened with real input on a fresh game before any intro
+(Kanto not started: no pin, the details at once), on the Hoenn and Kanto main objectives, on Johto's League gate
+(all eight badges and league state 1, which pins Indigo Plateau) and on the Kanto optional objectives that pin
+Kindle Road, Four Island and Ruin Valley. **Oracle:** the title bar shows exactly the page's title at x 4 and the
+pinned section's name at x 96 (`sRegionMap` name codes), drawn from the ROM's font, on the map and on the details
+A opens; the title ends before x 96. Where the cursor or the player icon is drawn over the bar (the Route 119 cursor
+reaches its last three rows), its box is left out and named. **Discrimination:** 42/55 on the branch base: all
+13 title checks fail. 55/55 with the fix.
+
+### `StoryMapHintButtons.lua`
+
+Stress pass 21, lane `mapscreens3` (#1223, owner's choice 3, "Button pictures"). The Story destination map named
+its buttons "A:" and "B:" while the PokeNav draws the button pictures. Same driver and pages as
+`StoryMapTitleCaps.lua`. **Oracle:** the hint line shows exactly "(A) location details   (B) Story" on the map,
+"(A) map   (B) Story" on the details A opens and "(B) Story" on the details of an objective with no pin, the
+pictures blitted from `sKeypadIconTiles` and the words from the font; the map's line, the widest, ends inside the
+window. **Discrimination:** 36/49 on the branch base: all 13 hint checks fail. 49/49 with the fix.
+
+### `NamesInTextFit.lua`
+
+Stress pass 21, lane `textbox`. Field text with a name inside it, played with every name at its widest:
+the player is "MMMMMMM" (every naming-screen glyph is 6 px), the lead Pokemon (copied to a party of three
+for the Day Care) carries a twelve-M nickname, and text speed is Mid, so the field text printer prints
+one glyph per tick and the suite reads its `currentX`/`currentY` every frame. A line ends where the pen
+returns to the left edge; it waits on the arrow when its last consumed byte is `\p` or `\l`. **Oracle:** no
+line inks past 208 px (the 26-tile SwSh box), no waiting bottom-row line past 200 px (the 8 px arrow
+corner), each named target line is seen at the width `ValidateTextWidth.py` predicts, every prompt is
+shot, and control returns. The scenes are the lines that host check measures closest to the edge with
+these names. Kanto: Daisy's grooming in Pallet Town ("looks dreamily content", 200 px) and Oak's
+advice when the registered Bicycle is used indoors. Johto: Mom's savings at 999,999 with the female
+player, the Route 34 Day Care leave and take back (182 and 197 px), and Elm's advice. Hoenn: Birch's
+Pokedex talk with the female player ({RIVAL} is BRENDAN, 208 and 200 px), Dad's advice (192 px), Brendan
+at the Lavaridge Pokemon Center (207 and 205 px) and Scott in the Lilycove motel (205 px). Flags, vars,
+warps, the party and the registered Bicycle are setup; every line prints from its own script after a
+real talk, door or menu choice. `--case-name NamesInTextFit_kanto` (or `_johto`, `_hoenn`) runs one
+region. Passes **67/67** on the frozen master ROM in about 35,400 frames. **Discrimination:** a ROM copy
+with Daisy's line, Birch's line and the shared "there's a time and place" advice widened by a few pixels
+(spaces and narrow glyphs swapped for M, same byte count) scores **60/67**, and its shots show "researc"
+and "fo" cut under the arrow.
+
+### `CenterChanseyAcrossCounter.lua`
+
+Stress pass 21, lane `textbox` (#1195). The Chansey attendant (`EventScript_PkmnCenterChansey`) stands
+behind the counter at (8,2), so the player talks to it from (8,4) across the counter cell (8,3), which
+works only when that cell's metatile carries `MB_COUNTER`. The FRLG and Johto center counters carry it on
+every cell; the Emerald counter carried it only in front of the nurse. The suite warps to (8,4) in each
+of the 16 Hoenn centers (Oldale, Dewford, Lavaridge, Fallarbor, Verdanturf, Pacifidlog, Petalburg,
+Slateport, Mauville, Rustboro, Fortree, Lilycove, Mossdeep, Sootopolis, Ever Grande and the Battle
+Frontier), then Viridian, Cherrygrove and the Hub (14,12) as controls; the turn and A are real input.
+**Oracle:** the box opens with "CHANSEY: Chaan! Sii!" in `gStringVar4`, a sound effect player starts
+(the cry), and control comes back. Each center is shot. Measured **44/76** on the master ROM (every Hoenn
+center: no box, no cry; the three controls pass).
+
+### `TextBoxKindsRegions.lua`
+
+Stress pass 21, lane `textbox`. One of each field box kind in each region, played with real input after
+a warp: the nurse's Yes/No (answered Yes), the Pokemon Center Chansey's cry line, the PC's list (left
+with B), an NPC line, the Poke Mart greeting and its Buy/Sell/Quit list (left with B), the town sign,
+a ball on the ground (the fanfare and pocket line), in Viridian City, Cherrygrove City (Route 29's ball)
+and Oldale Town (Route 102's ball), plus the National Park's square sign, notice and trainer tips sign
+in Johto. Every page and every wait is shot, and every live window's rectangle is logged. **Oracle:**
+every box opens and hands control back, every page sits in the 26x4 SwSh message box at (2,15), and each
+choice box starts on its first entry, sits at the rectangle its region uses (the PC list at (1,1) 10x6
+and the shop list at (2,1) 4x6 everywhere; the Kanto nurse's pokefirered `multichoice` Yes/No at
+(20,9) 4x4, the Johto and Hoenn nurse's `yesnobox` at (21,9) 5x4) and ends above the message box's
+frame, so it never covers the question. `--case-name TextBoxKindsRegions_kanto` (or `_johto`,
+`_hoenn`) runs one region; `--env PW_TEXT_SPEED=0..3` and `--env PW_FRAME=0..19` replay the scenes at
+another text speed or window frame (played at Instant with frame 8 and at Slow with frame 20).
+
+Lane `textbox2` (#1203, the owner chose one box for every sign) adds the frame check and more signs.
+At every stop of a sign scene with a box up, the cells drawn around the message window (rows 14 and
+19, columns 0, 1, 28 and 29 of BG0: screen map entry, tile pixels and palette, read from VRAM) must
+equal those of the region's NPC line. The town sign is read stepped into and again with A, then with
+A and walked away from (Down while it prints): a Kanto sign closes with no button, as in pokefirered
+(Johto and Hoenn signs stay open, as in their source games; logged, not asserted). The ball after the
+sign, the three National Park signs and, in Kanto, Route 1's sign, the Viridian Pokemon Center sign
+(a metatile, no sign event), Saffron's first Trainer Tips (188 px, the widest line of any Kanto
+signpost; 3 page stops), the Celadon store's floor guide (6 pages, 5 stops) and the store
+receptionist after it are checked the same way; a multi-page sign must wait at each stop with the
+bouncing arrow (the 8x16 corner of window 0 changes within 20 frames). Last, the two scripts that
+asked for the sign frame with `signmsg`: the Pallet sign lady's copy of the Trainer Tips sign and the
+Pewter aide's Running Shoes help, each started by stepping on its trigger. Passes **198/198** in
+about 34,500 frames; **188/198** on the base ROM, where every Kanto sign, the two scripted lines and
+two National Park signs open the FRLG signpost frame. Frames to each scene's first stop are the same
+on both ROMs.
+
+### `ObtainItemLinesRegions.lua`
+
+Stress pass 21, lanes `textbox` (#1204, #1206), `textbox2` and `textbox3` (#1205). Getting an item, played with
+real input after a warp: a ball on the ground, a TM ball and a hidden item in each region (Viridian
+City, Route 24 TM45, Viridian Forest; Route 29, Olivine TM34, Union Cave B2F; Route 102, Route 115
+TM01, Route 104 and Route 113's hidden TM32), an NPC gift (the Route 1 Mart clerk's Potion,
+Cherrygrove's Mystic Water, Route 104's Chesto Berry), the TM and HM gifts (Route 32 TM05, Route 104
+TM09, Rustboro's HM01, the Celadon prize room's TM13 bought with coins given by setup, Route 16's
+HM02), the Kanto gifts that print their own line (`giveitem_msg`: the Route 12 gate girl's TM27,
+Brock's TM39 and the Cerulean grunt's TM28 with their defeat flags set by setup, Mr. Psychic's TM29;
+and the Celadon roof girl's TM16 for a Fresh Water given by setup), the Trainer Hill owner's prize
+(a Normal challenge started at the counter with real input after setup sets `FLAG_HOENN_CHAMPION`,
+the floors skipped by a warp to the roof; it runs last in Hoenn), Route 104's TM09 again with every
+TM pocket slot filled by setup, a Berry tree (Route 3, Route 29, Route 102, answered Yes) and, last,
+the Fuchsia Safari Zone counter (Yes, then 30 Safari Balls). Every text in `gStringVar4` is logged
+with every song that starts on a music player. **Oracle:** each scene plays its kind's fanfare (`MUS_OBTAIN_ITEM` for items and the
+Safari Balls, `MUS_OBTAIN_TMHM` for TMs, `MUS_OBTAIN_BERRY` for a tree); ends on "<player> put away the
+<item> in the <pocket> POCKET." ("in the BAG's BERRIES POCKET" for a tree), naming the item exactly as
+the found, obtained or picked line did, plural for two or more; names the pocket the Bag shows
+(`sPocketNamesStringsTable` in `swsh_item_menu.c`, in capitals); a TM on the ground or hidden names
+its move; a TM or HM gift through `giveitem` names its move too ("Obtained the TM05 Roar!", "Obtained
+the HM01 Cut!", "Obtained the TM13 Ice Beam!", "Obtained the HM02 Fly!", #1205); a gift with its own
+line names the TM and its move after the number, read exactly ("<player> received TM27 Return from
+the little girl.", "... received TM39 Rock Tomb from BROCK.", "... recovered TM28 Dig from the TEAM
+ROCKET GRUNT.", "... received TM29 Psychic from MR. PSYCHIC.", "... received a TM16 Light Screen from
+the little girl."), and the Trainer Hill prize, which prints the obtained line itself, reads "Obtained
+the TM11 Sunny Day!" with TM11 in the Bag; each TM or HM gift line gets its own `_line` screenshot
+once drawn, since it waits on the fanfare and not a button; with the TM pocket full the giver says
+the BAG is full, no obtained line prints and TM09 never arrives; and the item's description header
+(the Bag's lines reflowed by `ReformatItemDescription`, read from `gStringVar1` while the put-away
+line is up) has no doubled space and no space beside a line break. `--case-name
+ObtainItemLinesRegions_kanto` (or `_johto`, `_hoenn`) runs one region (Kanto also runs the Safari
+counter). Passes **265/265** with #1205 fixed in about 53,100 frames. **259/265** on the `textbox2`
+branch, which named the move in the shared line only: the five Kanto own-line gifts read "<player>
+received TM27 from the little girl." with no move, and the Trainer Hill prize reads "Obtained the
+TM11!". **210/214** before the shared-line change: the four TM and HM gift lines read "Obtained the
+TM05!" with no move (#1205). `ValidateItemNameText.py` checks every `giveitem_msg` and
+`msgreceiveditem` TM or HM line names the move `tms_hms.h` gives the item. The `textbox` lane's
+176-check version was **169/173** on the master ROM (#1204, #1206).
+
+### `BattleHudStress.lua`
+
+Stress pass 21, lane battlehud (UI consistency). Four parts, run in order in one case.
+
+**Pop-up.** The ability pop-up prints `<nickname>` and a possessive into `gStringVar1`
+(`BattleUI_BufferBattlerTextForAbilityPopUp`, `src/bw_battle_ui.c`) while it slides in. A Weezing lead
+with Neutralizing Gas and then a Gyarados lead with Intimidate are each sent out against a wild Gyarados,
+which answers with its own Intimidate. The suite reads `gStringVar1` every frame of the send-out and
+keeps every distinct value that starts with the species name and an apostrophe, and keeps every battle
+message. Every pop-up must read `<name>'s`, the possessive the battle text uses for the same name in the
+same scene ("The wild Gyarados's Attack fell!") and the one the source game's ability lines use for every
+name ("{B_SCR_ACTIVE_NAME_WITH_PREFIX}'s {B_SCR_ACTIVE_ABILITY}"). Measured **3/4** on the frozen master
+ROM (bc5b1fc2) for this part: both Gyarados pop-ups read "Gyarados'" beside "The wild Gyarados's Attack fell!".
+
+**Levels.** The post-battle "Your team grew stronger!" box (`DrawLevelUpSummaryWindow`,
+`src/battle_main.c`) prints each start level and an arrow at x 72 and the new level at x 96. A level 30
+Gyarados knocks out a level 60 wild Snorlax with one Quick Attack (the Snorlax's HP is set to 1 before the
+first command) while a level 5 Magikarp, which already knows Tackle and Flail, gets shared Exp. With the
+box waiting for a press, the suite reads `gLevelUpStartLevels` and the right-most glyph column left of the
+new level in each row of `B_WIN_LEVEL_UP_SUMMARY`'s pixel buffer: the two arrows must end in the same
+column, as the new levels start in one. Measured **4/5** on the frozen master ROM for this part: "30"
+plus its arrow ends at x 87 and "5" plus its arrow at x 82.
+
+**Move box.** `BattleUI_DisplayNormalMoveBox` (`src/bw_battle_ui.c`) gives a move name its own row
+when the name, the hint and the PP do not fit on one. A level 50 Weezing knows Thousand Arrows,
+Revelation Dance, Burning Jealousy and Stomping Tantrum; Stomping Tantrum (10 PP) with "10/10" needs
+two rows. The Weezing uses it on a level 5 wild Skarmory, which it cannot affect, and opens FIGHT again.
+The suite reads the left 72 pixels of the bottom-right move window (name, hint and box art; the PP is
+right of x 75 since #1218) both times: they must match row for row. Measured **10/13** on the frozen
+master ROM with the other two parts: with "9/10" the box falls back to one row, so rows 4 to 21 change.
+
+**Pairs.** A double-battle pair whose player has one Pokémon never walks up (`CheckTrainer`); talking to
+it runs the pair's not-enough-Pokémon text. Route 104's Gina and Mia use `Route104_Text_GinaNotEnoughMons`,
+which opens with "GINA:" as every Gina and Mia line does in pokeemerald. The Johto pairs from pokemonHnS
+(Ann and Anne, Thom and Kae, Duff and Eda, Amy and May, Meg and Peg, Lea and Pia) reuse that label, whose
+pokemonHnS copy has no speaker. With one Weezing, the suite warps beside Ann and Anne on Route 37, Duff
+and Eda on Route 47 and Gina and Mia on Route 104, steps up, presses A and reads `gStringVar4`: the two
+Johto lines must not contain "GINA", and Gina's must still start with it. Measured **2/4** for this part on
+the frozen master ROM: both Johto pairs say "GINA: Oh? Only one POKéMON?".
+
+Setup writes the party, every region's badges and the shared Exp toggle, starts the wild battles by
+script and warps to each pair. The intro, FIGHT, the move, RUN, the battle text, the step and the talk
+are real input.
+
+### `MoveCursorClearsText.lua`
+
+Stress pass 21, lane battlehud2 (UI consistency), #1218. The BW move cursor's four corner brackets pulse
+over the selected move box, three frames of 16 (`sBWBattleUI_CursorTemplate`, `src/data/bw_battle_ui.h`).
+`BattleUI_DisplayNormalMoveBox` (`src/bw_battle_ui.c`) gives a name its own row when the name, hint and PP
+do not fit on one; the owner chose to draw two-row names, their hint and their PP 4 pixels further in, clear
+of the corners, with the cursor still pulsing on every box.
+
+Every sample is one frame. The cursor's opaque pixels come from hardware OAM (the four 16x16 entries in the
+cursor sprite's palette, found by its callback `SpriteCB_BattleUICursor`) and OBJ VRAM; each box's text
+pixels are the window buffer's differences from `sBWBattleUI_MoveBoxGraphics` (the lower boxes' art sits one
+pixel higher, as the cursor's 23-pixel row step does). A sample fails when a cursor pixel lies on a text pixel
+of any box, or a text pixel lies on or beyond the left or right frame edge of its row. Each box is sampled for
+60 frames and must show all three cursor frames. The log counts text pixels on a frame line: the lower boxes'
+second-row shadow ends on their bottom edge (16 to 21 pixels each), a separate question for the owner.
+
+`MoveCursorClearsText` (the default case): a level 50 Weezing with Thousand Arrows, Revelation Dance,
+Parabolic Charge and Stomping Tantrum, four names that take two rows with full PP and a hint, against a level
+30 wild Skarmory whose moves are set to Disable alone. Every box in turn by the D-pad; Stomping Tantrum each
+turn until Disable lands on it; Parabolic Charge set to 0 PP; every box again; A on each of those two and its
+refusal text ("There's no PP left", "is disabled!"), then the box again; the move-info view (L) open and
+closed. `MoveCursorClearsTextDouble`: Weezing and a Snorlax against a wild Lunatone and Sableye, every box,
+then the target choice for Stomping Tantrum on both foes, where each box's hint is redrawn for the target
+(box 0 and box 3 change their text pixels with the target). Measured on the base branch (`stress21/battlehud`,
+f3122d9d): **48/60** and **23/31**, 9,901 and 6,737 covered pixels, every box covered in at least one frame
+(the brackets reach x 8 to 10 on the left and 101 to 103 on the right; two-row text spanned x 8 to 103). With
+the fix: **60/60** and **31/31**, text x 12 to 99, no covered pixel in 720 and 480 frames.
+
+Setup writes the party, every region's badges, the foe's moveset and the 0 PP, and starts the wild battles by
+script. FIGHT, the D-pad, A on a move, the refusal and battle text, L, B and RUN are real input. `PW_DUMP=1`
+logs each box's buffer, art and the difference map once.
+
+### `CatchSwapPcLine.lua`
+
+A wild catch with six in the party and Yes to "Add Pidgey to your party?" (stress pass 21, lane
+battlehud2): the second Bulbasaur is picked and sent to the PC, and the battle prints "<name> was sent to
+<owner> PC. It was placed in BOX "<box>."". The owner follows the region (`GetPcCreator`): Hoenn before
+and after `FLAG_SYS_PC_LANETTE`, Kanto before and after `FLAG_GOT_SS_TICKET`, Johto before and after
+`FLAG_SYS_PC_BILL`, each played in Littleroot, Pallet or New Bark Town. The line must name SOMEONE'S,
+LANETTE'S or BILL'S PC with the period inside the quotes, word for word as the line a declined catch prints
+(`CaptureLines.lua`), and the box must be the one the Bulbasaur is in. The swap line borrowed vanilla's
+unused "someone's", "LANETTE's" and "BILL's" and put the period after the quote. Measured **25/31** on the
+branch before the fix (every line check fails), **31/31** after.
+
+Setup gives six Bulbasaur through the debug menu, warps, sets the flag, adds a Master Ball and starts the
+battle by script. The throw, the nickname prompt and naming screen, "add to party?", the party pick and
+"send to the PC?" are real input.
+
+### `TownMapLookCloserLine.lua`
+
+Stress pass 21, lane `mapscreens4` (#1223, owner's choice 1, "Islands' own name"). The TOWN MAP item runs
+`EventScript_RegionMap`, which prints "<PLAYER> took a closer look at the {REGION} region map." before the map
+opens. On the Orange Islands {REGION} is KANTO, so the line named the KANTO region map and the map then opened
+titled ORANGE IS. 1-3. In Littleroot, Pallet, New Bark, One, Four and Six Island the suite uses the TOWN MAP from
+the Bag (Key Items, TOWN MAP, USE) with real input. **Oracle:** the field message box shows exactly the player's
+name and " took a closer look at the" over "HOENN region map." (KANTO, JOHTO) or, on the island pages, "ORANGE
+ISLANDS map.", the islands' name in their own dialogue, drawn from the ROM's font (`glyphtext.lua`); A then opens
+the TOWN MAP on the place's page (`sRegionMap` map type). The wall maps (`MB_REGION_MAP`) run the same script; a
+scan of the layouts finds none on the islands. **Discrimination:** 28/31 on the branch base: the three island lines
+fail. 31/31 with the fix.
+
+### `PyramidPeakStartMenuFloor.lua`
+
+Stress pass 21, lane `menus`. A Kanto champion (`frontier_champion.lua` setup) takes the real Lv. 50
+Battle Pyramid challenge at the lobby counter. On floor one the Start menu's info box must read
+"Floor 1". The floor counter is then seeded to 6 (setup: the six floors below already climbed) and the
+box must read "Floor 7"; the floor's stairs are walked with real steps (`pyramid_floor.lua`), and
+`BattlePyramid_WarpToNextFloor` adds one and warps to the summit, which is battle number 7. There the box
+must read "Peak", as pokeemerald's `sPyramidFloorNames` does. The text is read back from `gStringVar1`,
+which `Usm_ShowPyramidText` prints from, and each box is shot. Measured **31/32** on the frozen master
+ROM (the summit read "Floor 8").
+
+### `UsmLabelNames.lua`
+
+Stress pass 21, lane `menus`. In the hub with every icon unlocked, each icon of the graphical Start menu
+is selected with real D-pad presses, and the label `Usm_PrintIconLabel` draws for it
+(`sUsmMenuItems[icon].label`) is compared byte for byte with the classic menu's name for the same entry
+(`gText_MenuPokedex`, `gText_MenuBag`, `gText_MenuPokenav`, `gText_MenuDexNav`, `gText_MenuSave`,
+`gText_MenuOption`). Party, Trainer and Story are the graphical menu's own words and are logged only. The
+DexNav label is shot. Measured **8/9** on the frozen master ROM: the label read "Dexnav" beside "PokéNav".
+
+### `UsmReturnFadeInput.lua`
+
+Stress pass 21, lane `menus`. The Bag is opened from the graphical Start menu with real input; each round
+backs out with B, so the field reloads and the menu fades back in, and presses A once at one of 13 frame
+offsets after the menu reopens (0 to 120). Per frame the suite reads `gMain.callback2` and the mean
+brightness of `gPlttBufferFaded`'s BG colours. The field may hand over to the Bag only from a black frame;
+a press that does not open the Bag must leave the menu up and A must open the Bag once the fade is over; a
+press after the fade must open it at once. The classic menu creates its input task only after
+`WaitForWeatherFadeIn` (pokeemerald `src/field_screen_effect.c`, `Task_WaitForFadeShowStartMenu`).
+Measured **22/23** on the frozen master ROM: presses 6 to 20 frames in cut to the Bag from a field at
+brightness 4.1 to 18.1 (of 31), showing the banner wiped and the icons over the map for three frames.
+
+### `OptionsScrollArrows.lua`
+
+Stress pass 21, lane `menus`. Options is opened from the Start menu with real input. Two small boxes on
+the plain window fill, where the list's down arrow (centred on 216,136) and up arrow (216,24) sit, are
+read from the screen on every frame of a 64-frame bob cycle, counting pixels that differ from the window
+fill. On the first page the down box must be marked and the up box clear; after 15 real Down presses onto
+Cancel the up box must be marked and the down box clear. The visible OAM entries in the arrows' column and
+`REG_WININ`/`REG_WINOUT` are logged. Measured **6/8** on the frozen master ROM: the arrow sprites sat in
+OAM at (208,128) and (208,16), but WININ 0x000B and WINOUT 0x002B enable no OBJ layer, so neither arrow
+reached the screen.
+
+Lane `menus3` (#1229) added the page walk: from Cancel, real Up presses step back through all ten pages.
+On each page the list window is decoded from the BG0 tilemap, tiles and palette (a text pixel is opaque
+and differs in colour from the fill; the glyph shadow is the fill's own white), and the decode must match
+the screen. Each arrow is then decoded from OAM and OBJ VRAM on every frame of a 40-frame watch (the bob
+cycle is 32 frames), and no arrow pixel may land on a text pixel. Each page must also show exactly the
+arrows it needs. Measured **28/29** on `stress21/menus2` (74fb49cd39): the down arrow, centred on
+(216,136), covered the foot of "Area" at (210,131) on page 1 (Ride Music on the bottom row).
+
+### `BugContestStartMenuRetire.lua`
+
+Stress pass 21, lane `menus2`, the owner's decision on #1188. In the Bug-Catching Contest, entered through
+the south attendant with a chosen follower, Retire must be the last icon of the graphical Start menu and
+appear once, and the classic Start menu (opened by Start while the walked-into Relaxation Square sign's box
+is up) must list Retire just before Exit. Both ask "Would you like to end the contest?" with no speaker and
+the YES/NO box on YES. `no_catch`: from one savestate, the south attendant's YES and the Start menu's YES
+must print the same lines from "Ding-dong! The contest is over!" on (the forfeit), with the team and the
+follower back at the gate. `classic`: YES from the classic row ends the contest at the gate. `judged`: a
+real catch (the foe held at 1 HP asleep), then a Repel and a savestate; the attendant branch walks back to
+the exit and answers YES, the other retires from the Start menu; with the SFC32 state's four words held
+fixed from "Are you ready for this?" to the first placing in both, the judging lines, the prize, the team
+and the follower must match. `last_second`: NO must give the field back with contest mode and the timer on;
+the menu is opened again 120 frames before the 28,800-frame limit and the question answered after it has
+passed, then a savestate: NO gets "Time's up!" on the first step, YES ends the contest once with "The
+contest is over!" and never "Time's up!". About 71,000 frames. `PW_BCRETIRE_ONLY=<text>` runs the
+scenarios whose name contains it. Measured on the frozen master ROM, one scenario per run: no_catch 9/10,
+classic 9/10 (the classic list read Pokedex, Pokemon, Bag, the name, Story, Options, Exit), judged 11/12
+and last_second 8/9, each failing where Retire is looked for.
+
+Lane `menus3` matched NO to the Safari Zones' NO (`SafariZone_EventScript_RetirePrompt` ends `releaseall`,
+`initusm`), the reference the owner named on #1188. `classic` now answers NO first: the graphical Start
+menu must open again (as the classic Safari menu's NO opens it), a step back toward the open tile must not
+move the player, and B must close it; Retire is then chosen again from the classic menu and YES ends the
+contest. `last_second` checks the same on both of its NO answers; the clock keeps running, and the late NO
+gets "Time's up!" on the first step once the menu is closed. Measured on `stress21/menus2` (74fb49cd39,
+NO went straight back to the field): classic 14/16 and last_second 21/24, failing where the menu is looked
+for.
+
+### `SaveCardLabelCase.lua`
+
+Stress pass 21, lane `menus2`, the owner's decision on #1192: mixed case on the save window and the card
+front, matching the Continue panel. The eight label strings (`gText_SavingPlayer`, `gText_SavingBadges`,
+`gText_SavingPokedex`, `gText_SavingTime`, `gText_TrainerCardName`, `gText_TrainerCardMoney`,
+`gText_TrainerCardPokedex`, `gText_TrainerCardTime`) must read "Player", "Badges", "Pokédex", "Time",
+"Name: ", "Money", "Pokédex", "Time". Setup gives a seven-W name, 999:59, the eight Kanto badges, 999,999
+money and every Pokedex flag, and warps to Pallet Town; then real input opens the graphical Start menu's
+Save (the save window under "Would you like to save the game?"), its Trainer icon (the card front), and the
+classic Start menu, which Start opens while the town sign's box is up after walking into it, and its Save
+row. Each window's own pixel buffer is read (`gWindows[].tileData`, so the card art does not matter): on
+every row the label and the value are separate runs of ink more than 6 columns apart, the label starts at
+the left edge, every value ends on one column inside the window (x 111 in the save window, 127 on the
+card), the name ends before the trainer picture, and the label is drawn in mixed case: the share of its
+text-coloured columns that reach its top two text-coloured rows must be at most 0.65 (the capitals measure
+0.76 to 1.00, the mixed-case labels 0.14 to 0.38). About 8,200 frames. Measured on the frozen master ROM:
+33/48, failing the six capitals strings and the nine capitals labels on the three screens; the value
+columns were the same as with the fix.
+
+### `OptionsNicknamesOffOn.lua`
+
+Stress pass 21, lane `menus2`, the owner's decision on #1193: Off | On on every On/Off row of Options, with the
+saved settings untouched. Nicknames drew On | Off because each row draws its stored 0 on the left and
+`optionsNicknames` stores 0 for On; it now draws Off | On and lights On for 0. The Options window's pixel buffer
+(`gWindows[].tileData`) is read with the Auto Run row on the same page as the reference: Nicknames' left word must
+have the exact ink of Auto Run's Off and its right word that of Auto Run's On, and exactly one word may be red
+(the highlight) with the other green, the red one being the stored value. `fresh`: a new game stores On; Right,
+Left and Right with real input toggle the task's value and the highlight each time; B stores Off; a Master Ball
+catch (a script starts the wild battle, real input does the rest) asks no nickname; saved through the Start menu,
+reset and continued, it still stores Off with Off lit. `nicknames_on_master` and `nicknames_off_master`: the
+fixtures `fixtures/nicknames_on_master.srm` and `fixtures/nicknames_off_master.srm`, new games on the frozen master
+ROM (md5 `bc5b1fc29162be16972790d259f6c81f`) with Nicknames set in Options by real input and saved through the
+Start menu, are continued: each still stores its value, Options opens on it with its word lit, closing keeps it,
+and a catch asks for a nickname only with On. About 16,200 frames. Measured on the frozen master ROM: 44/51,
+failing only the seven Off | On reads.
+
+### `PyramidRetireNoKeepsMenu.lua`
+
+Stress pass 21, lane `menus3` (#1230). Six Pokémon given through the debug menu, then the real Lv. 50 Pyramid
+challenge at the lobby attendant with real input, to control on floor 1. Retire is picked from the graphical
+Start menu twice; the question ("Are you sure you want to quit your PYRAMID quest?", box on NO) is known to be
+up once it has printed, the YES/NO window exists and `sMenu` drives it (`sYesNoWindowId`, added to
+GenLuaSymbols: the save dialog's box has no task). NO is answered once with A and once with B. 150 frames
+later the field must still be up with no party screen, the Start menu must be open and the player held; B
+must close it, and the challenge must go on, on the floor with three Pokémon. The reopened menu's selected
+icon is logged. About 17,700 frames. Measured **14/19** before the fix (the Pyramid code is master's): A on NO
+opened the party screen, B on NO closed the reopened menu.
+
+Lane `menus4` (#1232): the reopened menu must select Retire, as the Safari Zones' and the contest's do (both
+suites now check it). The Retire callback reset the saved cursor, so the menu came back on Party. Measured
+**19/21** on `stress21/land` (`7fe2d5d08a`, selected=1 twice) and **21/21** with the fix.
+
+### `StartMenuSaveNoKeepsMenu.lua`
+
+Stress pass 21, lane `menus4` (#1232, the owner's option 2). NO or B at a question the graphical Start
+menu's Save or Rest asked closed the menu (`Task_SaveDialogHandleSave`'s `USM_SAVE_CANCELED` case unlocked
+the field), while Retire's NO and the classic menu's Save NO give the menu back. Now the cancel reopens the
+graphical menu a frame later (the deferred reopen #1230 added for the Pyramid's Retire, so the reopened menu
+does not read the A or B that answered) with the cursor on the item that asked: `UsmMenuCB_Save` no longer
+resets the saved cursor, and the save dialog clears it when it closes the menu for good. The flying refusal
+has its own `USM_SAVE_REFUSED` state and still closes the menu.
+
+Every answer is checked 150 frames later: the field is up, `sUsmMemory` is live with Save (or Rest)
+selected, `sLockFieldControls` is set, and `gSaveAttemptStatus` (a sentinel written before) and
+`gSaveCounter` show no save. Questions are read from `gStringVar4` once printed, with the YES/NO window up
+and `sMenu` driving it. Three runner rows: this file and two one-line wrappers that run it under their own
+case name, which picks the case:
+
+- `StartMenuSaveNoKeepsMenu` (default): the hub. NO with A and B at "Would you like to save the game?";
+  NO then walk; NO then Options from the reopened menu (B brings the menu back on Options); NO then Save
+  again and YES, the first save, which closes the menu, after which Start opens on the first icon; NO with A
+  and B at the overwrite question; six seeded A/B mashes from the moment Save is picked (stopped when the
+  field is free), each settling with B to a free field with the task count unchanged; then a soft reset,
+  NEW GAME over the file by real input, and A (the box starts on NO) and B at the different-file warning.
+  About 23,000 frames.
+- `StartMenuSaveNoRegions.lua`: Oldale Town, its Pokemon Center, Pallet Town, Viridian City's Pokemon Center,
+  Cherrygrove City and its Pokemon Center: B at the question, Save again from the reopened menu, YES and
+  YES, then a soft reset and Continue on the saved tile with control and a working menu. In Oldale Town the
+  Sky Charm flight's refusal ("Let's land somewhere safe before saving!") closes the menu and the next Start
+  opens on the first icon; in Pallet Town, Start over the town sign opens the classic menu, whose Save NO goes
+  back to that menu on SAVE (pokeemerald `src/start_menu.c` `SaveCallback`, `SAVE_CANCELED`), unchanged.
+  About 28,000 frames.
+- `StartMenuRestNoKeepsMenu.lua`: six Pokemon given by the debug menu, the real Lv. 50 Pyramid challenge to
+  floor 1, then NO with A and B at Rest's question, B at the overwrite question after it, and Rest again
+  with YES, which quits to the title; Continue resumes on the floor with three Pokemon. About 22,000 frames.
+
+Measured on `stress21/land` (`7fe2d5d08a`, before the change): hub 71/96, regions 56/86 and Rest 27/42,
+failing at every NO (the menu closed); with the change 101/101, 86/86 and 42/42. The reopened menu differs
+from one Start opens with the cursor moved to Save only in the selected icon's pulse.
+### `SummaryTitleLongNickname.lua`
+
+The summary's title bar prints the nickname at x=2 of its window and "Lv." at x=90, with the status badge
+sprite (left edge x=56) right before "Lv." when there is a status (#1197). A nickname is twelve letters,
+and twelve of the widest letters the naming screen offers ("m", "w") are 72 pixels in `FONT_SHORT_NARROW`,
+so the name ran under "Lv." and under the badge (#1181). The PC panel and the party menu already narrow a long name with
+`GetFontIdToFit`. Setup builds six Kangaskhan with `createmon` and writes each nickname (ten letters in the
+box header, the 11th and 12th in substruct 0) and status; the summary is opened from the Start menu's party
+and scrolled with Down by real input. For each the suite reads the title window's pixel buffer: without a
+status, no ink in columns 86 to 89; with one, no ink in columns 56 to 89 (under the badge); "Lv." drawn
+either way; an 11- or 12-letter name's ink still reaches column 36; and "Kanga" ends 24 px after it starts,
+the summary's own font. A name of symbols, which `FONT_SHORT_NARROWER` does not narrow, is `SymbolNicknameFit.lua`'s case.
+Measured **15/20** on
+master (`9341f10df6`, every long name overlaps) and **20/20** with the fix; **22/22** in the #1197 layout,
+which adds the level check under a badge.
+### `SummaryMemoMountainNames.lua`
+
+Every mountain's map section is named "MT. <NAME>" except Mt. Mortar's, which pokemonHnS shipped as "MT MORTAR"
+while the game's own NPC text and Crystal spell it "MT.MORTAR" (#1185). The memo page prints the section name
+for a Pokemon met there, as do the region map, the Fly map and the map name pop-up. Setup builds four
+Kangaskhan with `createmon` and writes each one's met location into substruct 3 (Mt. Mortar, the nine-bit
+Mt. Silver, Mt. Moon, Mt. Chimney); the summary is opened from the Start menu's party by real input, turned to
+the memo page with Right and scrolled with Down, and the encounter line is read from `gStringVar3`
+(`BufferMonEncounter`). Measured **7/8** on master (`Location: MT MORTAR`) and **8/8** with the fix.
+### `PartyMenuPictureSwapFrames.lua`
+
+The party menu draws the chosen Pokemon's picture and its shadow on the right. On each cursor move
+`UpdatePartyMonSprite` destroyed both sprites, decompressed the new picture twice and loaded the new palette
+into the slot the old sprite had just freed. The work runs past VBlank, and that VBlank still showed the old
+OAM and tiles with the new palette: one frame of the last Pokemon's shape in the next one's colours on every
+move (#1194). Setup builds six species with `createmon` (none with a palette-flash animation, which would
+change the palette on purpose); the party opens from the Start menu and the cursor walks down five and back
+up five by real input. For six frames after each press the suite reads the hardware: the picture's OAM
+entry (the one 64x64 sprite drawn normally at priority 1), a hash of its tiles in OBJ VRAM and of its
+palette in palette RAM. A frame whose palette changed while the tile number and tiles did not fails; each
+step must also end on new tiles and a new palette. Measured **6/7** on master (`9341f10df6`, a stale frame on
+all ten moves) and **7/7** with the fix.
+### `ForgetMoveWording.lua`
+
+Forgetting a move read two ways (#1196): battle level-up and evolution print `STRINGID_123POOF` and
+`STRINGID_PKMNFORGOTMOVE` ("One...two...and...ta-da!", "X forgot MOVE..."), while the Bag, the party menu,
+the Move Relearner and the field tutors printed Emerald's `gText_12PoofForgotMove` ("1, 2, and... ... ...
+Poof!", "X forgot how to use MOVE."). The owner chose the battle wording everywhere. Six cases, each set up
+with `createmon` and played by real input up to the forget-move screen, where the first move is picked:
+`battle` (a wild Rattata against a Bulbasaur one level from two new moves), `evo` (a Rare Candy from the
+Bag evolves Ivysaur, whose evolution move needs room), `bagcandy` (a Rare Candy from the Bag, the widest
+nickname and Stomping Tantrum, one of the widest move names), `bagtm` (TM06 from the TM pocket, the species
+name), `relearner` (Start on the summary's moves page) and `tutor` (the Verdanturf Fury Cutter tutor,
+through the storage chooser). A wrapper on `emu.frameadvance` decodes `gStringVar4` and
+`gDisplayedStringBattle` whenever they change. Oracles per case: the first paragraph reads
+"One...two...and...ta-da!", its raw bytes (`PAUSE` and `PLAY_SE` included) equal the battle case's own
+first paragraph, the next line reads "<name> forgot <move>..." (a later forget in the same flow keeps the
+wording), the first move was replaced, the party decodes and control returns; the battle must be won.
+Screenshots: both lines on every path. `PW_FMW_ONLY=<case>` runs one case (the raw comparison needs the
+battle case in the same run). Measured **40/53** on master (`9341f10df6`, every field path fails its wording
+checks; battle and evolution already pass) and **53/53** with the field string changed (17,418 frames).
+### `EggSummaryInfoRows.lua`
+
+An Egg's Info page printed "?????" beside Name and nothing beside Trainer and Nature (#1198); the owner chose
+the Name row's "?????" for both. `EggSummaryEntryPoints.lua` checks the rows on the party menu, a PC box and both
+Day Care pickers; this suite covers the two ways it does not reach. Setup: Lapras, a Togepi Egg from
+`giveegg` and a Pichu Egg with `BoxPokemon.isBadEgg` set (the summary treats a bad Egg as an Egg). By real
+input: the field party menu's SUMMARY on the Egg, Down to the bad Egg, then a wild Rattata's POKEMON menu,
+the Egg and SUMMARY, B back to the action menu and RUN. Oracles: the summary shows the Pokemon meant (its
+copy on the heap), the Info text window's 48x16 blocks beside Trainer (y 37) and Nature (y 53) equal the Name
+row's block (y 5) and that block has ink, the stored party is unchanged (the battle recalculates a bad Egg's
+stats, so only the BoxPokemon part is compared), and control returns. **16/22** on master (`9341f10df6`, both
+rows empty on all three pages) and **22/22** with the fix.
+### `SymbolNicknameFit.lua`
+
+The summary title and the PC info panel narrow a long nickname with `GetFontIdToFit` (`FONT_SHORT_NARROW`,
+then `FONT_SHORT_NARROWER`), but the narrower font narrows letters only: "?", "♂", "♀", "/", "…" and the
+quotes stay 6 px, so twelve of them stayed 72 px wide (the #1181 residual). On the summary title the name ran
+under "Lv." and the badge; on the PC panel its last letters were cut off at the 64 px window's edge and the
+gender mark landed on the level. The PC also placed the gender mark by the font that fits 56 px while it
+printed the name in the font that fits 58 px, so a name 57 or 58 px wide ("Squawkabilly") had the mark drawn
+over its last letters. Setup: five Kangaskhan (female) nicknamed "????????????", "??11??11??11" (symbols
+mixed with "1", which the small font draws wider), "Squawkabilly", "????????????" poisoned and "Kanga", with
+copies in box 1, at the Violet City PC. By real input: the Start menu's party, SUMMARY, Down through the
+five; then the PC's Move Pokemon, Start for the info panel, Right through the box. Oracles from the windows'
+own pixels: on the title the nickname's ink ends before the badge or before "Lv." (the first ink after an
+8-column gap), a twelve-character name spans 40 px or more and "Kanga" keeps the summary's font (25 px); on
+the PC panel a twelve-character name spans 40 px or more and the gender mark's left edge is 1 to 3 px right
+of the name's last ink, where the panel puts it after a name drawn in full. **35/42** on master
+(`9341f10df6`) and **46/46** with `GetNicknameFontIdToFit` (8,240 frames).
+### `SummaryTitleLevelStatus.lua`
+
+The summary title printed the nickname and then either "Lv." and the level or, with a status, the status
+badge in the level's place, so a poisoned Pokemon's level was not on the summary (#1197). The owner chose to
+keep the party rows and show both on the summary title. The title window now starts just right of the caught
+ball (screen x 104, 15 tiles), the badge sits right against "Lv.", "Lv." stays at screen x 194, and the
+nickname narrows (with `GetNicknameFontIdToFit`) only as far as it must to end before the badge, or before
+"Lv." without one. Setup: Kangaskhan (female) "mmmmmmmmmmmm" Lv.100, Tauros (male) "Tau" Lv.5, Kangaskhan
+"wwwwwwwwwwww" Lv.50, Tauros Lv.100, a reference Kangaskhan "mmmmmmmmmmmm" Lv.100 that never has a status,
+and a Togepi Egg; statuses, HP and Pokerus are raw writes. By real input: the Start menu's party opens the
+reference's summary; Down and Up walk the party with PSN, PAR, SLP and FRZ on slots 0 to 3; on the Egg the
+suite gives them BRN, FRB, Pokerus and a faint and Up walks back; Right turns to the stats page; then a wild
+Rattata's POKEMON menu opens the Egg's summary and Up walks the party again. Oracles from the title window's
+pixels and the sprites: with a status the 32x8 badge sprite shows that status, no title text runs under it,
+"Lv." and the level are drawn right of it with the same pixels as the reference of that level; without one,
+no badge and the level drawn; the nickname ends before the badge or "Lv." and starts where the others do, a
+twelve-letter one spans 40 px or more and the reference keeps the summary's font (72 px); the gender mark
+shows female or male (none for the Egg); the Egg's title starts where the nicknames start and its steps end
+before the gender mark. **118/152** on master (`9341f10df6`, the level is missing under every badge) and
+**163/163** with the layout (9,791 frames).
+
+### `BattlePartyEggMoves.lua`
+
+In battle the party menu shows the highlighted Pokemon's moves (name, type icon, PP) and its Ability on the right.
+For an Egg the Ability box stayed blank but the move slots listed the moves it will hatch with (#1228). Setup:
+Lapras (Surf, Ice Beam), a Togepi Egg from `giveegg` and Kangaskhan with four moves. By real input in a wild
+single, a wild double and a trainer single (`trainerbattle_no_intro_no_reveal`, Sawyer): POKEMON, the cursor on
+Lapras, Kangaskhan and the Egg. Each move slot is read from its BG1 window buffer: on the Egg all four must hold
+exactly the pixels of Lapras's unused third slot, and no type icon sprite may show in the move column; Lapras
+(two moves, two icons) and Kangaskhan (four) are the controls. A, A on the Egg must open its summary (the menu
+leads with Summary), B returns to the action menu with Lapras still out. The wild battles are left by RUN, the
+trainer battle by RUN's give-up Yes/No; control returns each time with the party's three members in place.
+**50/56** on master (`9341f10df6`, slots 1 and 2 hold Growl and Pound with two icons, in all three battles) and
+**56/56** with the fix.
+
+### `PartyTutorForgetWording.lua`
+
+The party menu prints the forget-a-move lines from its own function (`DisplayPartyMenuForgotMoveMessage`),
+which its TM and Rare Candy callbacks share with the party-menu move tutors (every Kanto tutor and Ilex
+Forest). `ForgetMoveWording.lua`'s tutor case uses the Hoenn storage chooser instead, so this path had no
+suite after #1196. The SwSh Bag teaches TMs and uses Rare Candy in its own party column: in a run of
+`ForgetMoveWording`'s bagcandy and bagtm cases the party menu's callback held the screen on no frame. Cases
+(`PW_PTFW_ONLY=battle|kantotutor`, default both): a wild level-up forget captured as the reference, then the
+Seismic Toss tutor by real input (talk, YES, the party menu, the forget-move screen) on a Mew named
+"mmmmmmmmmmmm" that knows Stomping Tantrum. Oracles: the first paragraph decodes to
+"One...two...and...ta-da!" and equals the battle's raw bytes, the next line is "mmmmmmmmmmmm forgot Stomping
+Tantrum...", Seismic Toss replaced the first move, the party decodes, control returns, and on every frame of
+the party menu the message window's text ends left of the continue arrow's 16-pixel column (measured against
+the box's fill colour). **17/20** on master (`9341f10df6`, "1, 2, and... ... ... Poof!") and **20/20** after
+#1196 (10,011 frames).
+
+### `FrontierChooseThree.lua`
+
+The Tower lobby opens the choose-three menu with `ChoosePartyForBattleFrontier` (special 248):
+`GetBattleEntryEligibility` keeps out an Egg, a Pokemon over the level cap and a species with
+`isFrontierBanned`. `ChooseHalfPartyForBattle` (special 42, the multi and e-Reader menu) sets
+`FACILITY_MULTI_OR_EREADER`, which bans nothing and has no level cap. Setup: Kangaskhan "mmmmmmmmmmmm",
+Mewtwo, a Togepi Egg, Tauros, Lapras Lv100 and Snorlax (all others Lv50), then VAR_FRONTIER_FACILITY = Tower,
+0x8004 = level 50 and 0x8005 = three. By real input, three passes. (1) A, A on Mewtwo, the Egg and Lapras
+opens the summary and picks nothing, and B, B comes back to choosing (the summary returns to the
+Summary/Cancel menu, as in Emerald). Kangaskhan, Tauros and Snorlax are then entered, and Start leaves
+with `gSpecialVar_Result` TRUE and the order 1, 4, 6. (2) With two entered, Start prints "3 POKeMON are
+needed." inside the message box (ink to x 112 of 224) and the menu stays. B, Yes cancels with FALSE and
+nothing picked. (3) Slot 5 is overwritten with a copy of Tauros. Three entered, Start keeps the menu with a
+message inside its box, and B, Yes cancels. **35/35** on this lane's ROM. With `PW_FC3_SPECIAL=42` (the
+ban-free menu) it fails at Mewtwo, which is entered (**4/15**).
+
+### `BattleBagMedicineTargets.lua`
+
+Stress pass 21, lane `bagmart` (coverage; pass 20 left `BagMenu_BattleApplyItem` unplayed). Party
+Pikachu (Tail Whip, Growl), Spearow, Mewtwo and Magikarp against wild Magikarp. Single: a Full Restore
+on the hurt, paralysed lead heals HP and status in the party and in `gBattleMons`; a Revive on the
+fainted Spearow (second column entry) brings it back at half HP and leaves the lead alone; after a Growl,
+an Ether on the second move restores that move's PP and not the first's; an Ether on the full first move
+is refused in the Bag ("It won't have any effect.") and kept. Double (Pikachu and Mewtwo out, Spearow
+fainted between them): Pikachu's Full Restore on the second entry heals Mewtwo, Mewtwo's Revive on the
+third entry revives Spearow, and Pikachu stays hurt. Each use takes one item and its battle text names
+the target. The party, HP, status and items are setup; the action menu, the Bag, the target, the move and
+every message are real input. Passes **43/43** on the frozen master ROM (about 9,000 frames after the
+savestate). Mutations: `itemMoveIndex` forced to 0 and `BagMenu_PartyIdFromSlot` returning the column
+slot instead of the battle order together score **31/43** (the Ether move checks and every double check
+fail).
+
+### `BagSortMenuPlacement.lua`
+
+Stress pass 21, lane `bagmart2`, issue #1200 (the owner chose option A: the sort menu opens above the
+description box and the prompt shows whole in the box). Every pocket is filled by the game's own debug
+fills; the Bag, the cursor and the sort menu are real input. With the cursor on the first row, mid-scroll
+(row 3) and on the last item (row 5) of each pocket, the suite reads the screen: the sort window's
+rectangle and its BG0 cells lie wholly above the description window; the description window's own pixels
+hold one line of ink, BG1 shows those tiles, and no BG0 cell over them is drawn; no BG0 cell over the
+selected row is drawn. B (and the Cancel entry in Items and Key Items) must leave BG0 blank and restore
+the item description byte for byte; a real sort by name in Key Items (last item) and Items ends on the
+list with BG0 blank. A pocket of one item answers "There's nothing to sort!" without a menu, and a pocket
+of two opens the menu on both rows. Fails **181/225** on the frozen master ROM (the menu at rows 15 to 18
+covers the prompt in every pocket and the selected last row), the 44 failures all placement checks.
+
+### `BagBerryViewMenuTiles.lua`
+
+Stress pass 21, lane `bagmart2`, issue #1211. The Berries pocket is filled by the game's own debug fill;
+the Bag, the pocket, Select (the flavor view) and both menus are real input. In the flavor view the box
+shows the flavor names and, under them, the berry info window (BG1, 13,18, 11x2: size and firmness). With
+the item menu (A) open the suite checks that BG1 shows the berry info window, that the window's buffer
+holds ink, and that its 22 tiles in VRAM equal its own pixel buffer. Fails **24/26** on the frozen master
+ROM: the window and the context menus both start at tile 475 on the shared character base, so every one of
+its tiles holds the menu's tiles under both menus. Since pass 21 (lane `bagmart3`, the owner's "hide the
+info, then restore") the sort menu's prompt replaces the flavor view, so with the sort menu open the window
+must be off BG1, and after B from either menu the same three checks must pass again: **31/31**, and
+**28/31** on `stress21/bagmart2`, where the sort menu left the window up and neither menu brought it back.
+
+### `CounterMenuExit.lua`
+
+Stress pass 21, lane `bagmart2`, issue #1216 (the owner chose "'Exit' everywhere"). The warps, 999,999
+money, 9,999 coins and the Coin Case are setup; each counter is opened by talking to it. Lilycove's vending
+machine is read first: the last row of its menu window's own pixels (the 64 pixels after the cursor) is the
+"Exit" reference. Mauville's TM clerk; Celadon's three prize clerks, coin desk and roof vending machine, and
+Cerulean's bike shop; Goldenrod's coin desk, prize Pokemon and TM clerks and the department store's 6F vending
+machine must each show that same row last. Each time the cursor then goes down to the last entry and A picks
+it: the menu closes, control comes back and money and coins are unchanged. Fails **101/105** on the frozen
+master ROM: the three Celadon prize clerks and the bike shop end with "No Thanks".
+
+### `ShopMapViewPalettes.lua`
+
+Stress pass 21, lane `bagmart2`, issue #1222. The warps and 999,999 money are setup; each Mart is opened by
+talking to the clerk and choosing Buy. At the counter the suite copies BG palette slots 0 to 12 from palette RAM.
+In the buy view it reads the BG1, BG2 and BG3 tilemaps from VRAM, takes the menu frame's tiles (0x3E3 and up, where
+`BuyMenuDecompressBgGraphics` puts them) apart from the redrawn map's, and checks that the two share no palette slot
+and that every slot the map uses still holds its field colours. B twice leaves the shop. Fails **23/25** on the
+frozen master ROM: Cherrygrove's menu frame takes slot 12, which the Johto Mart floor uses, and the floor turns yellow.
+
+### `BagInfoViewMenuReturn.lua`
+
+Stress pass 21, lane `bagmart3`, issue #1212 and the owner's choice for the sort prompt in the info views ("hide
+the info, then restore"). Setup is the game's own debug fills for every pocket, a sort by name in the plain
+pockets, and a party of Pikachu and Magikarp made by `createmon`; the Bag, Select, every menu and every answer
+are real input. For each pocket the suite first records what the box shows in each Select view, and in the
+description view with the sort menu open: BG1's cells over the box (palette and tile pixels from VRAM) and every
+displayed sprite over it (place, size, priority, tile pixels and colours from OAM, VRAM and palette RAM). Then,
+in every view, it opens the sort menu (Start) and the item menu (A) and leaves them by B, by the Cancel entry and
+by finishing the action: a sort (by Index in TMs and Berries, by Name elsewhere), Use and No to the teach
+question (TMs), Give and B from the party column, Toss with B on the amount, No and Yes (one thrown away), and
+Register (Key Items). With the sort menu open, and at the toss amount and toss question, the box must equal the
+description view's box at the same moment. While any menu, message or yes/no box is on BG0, no box sprite at
+BG0's priority or above may meet its frame. After the list comes back BG0 holds no window over the box, the box
+equals the view's record, and the next Select shows the next view's record. Berries use the Aspear Berry (sour),
+whose flavor mark sits where the item menu opens. `BagInfoViewMenuReturnBattle.lua` (case
+`BagInfoViewMenuReturnBattle`) starts a wild Magikarp battle by script and runs the TM and Berries pockets of the
+battle Bag with the sort menu, the item menu and a berry's Use (party column, then B). Fails **664/706** and
+**349/378** on the base branch `stress21/bagmart2`: the TM battle and contest info and the flavor marks stay up
+under the sort prompt (and the flavor view hides the toss prompts), the item menu's frame has the Aspear mark
+over it, and after any menu the contest text, flavor view and berry text come back as the plain description (the
+flavor mark left over it) while Select carries on from the old view.
+
+### `MomSavingsMoneyBox.lua`
+
+Stress pass 21, lane `bagmart3`, issue #1233 (the owner chose "Mom keeps the box up"). `FLAG_MOM_VISITED` and
+`FLAG_MOM_SAVINGS_OFFERED` are set by script and the wallet and account are written before each talk; Mom, her
+menus and the amount picker (D-pad, A, B) are real input. New Bark Town's Mom has the only savings script. The
+money box is the BG0 window at 1,1 (10x2): it is up when BG0's map shows its tiles, its look is its own pixel
+buffer, and VRAM must hold the same pixels. Every message is sampled just before it is advanced. A deposit, a
+withdrawal, a deposit of the whole wallet and a withdrawal that fills the wallet to 999,999: the box is up at the
+picker, stays up through her result line with different pixels from the picker's, equals the box the game draws
+fresh at the next picker (so it shows the new amount, 0 and 999,999 included), and is gone at her next line; her
+line names the amount moved, not the wallet the box prints through `STR_VAR_1`. B on the picker leaves no box at
+her menu line, and the refusals (empty wallet, empty account, full wallet, full account) show no box and open no
+picker. After every talk no window or box is left. Fails **61/65** on `stress21/bagmart2` (the box closed with
+the picker, before her line).
+
+### `HoennLeaderMugshots.lua`
+
+Stress pass 21, lane battlehud3 (UI consistency), #1226. `GetTrainerBattleTransition`
+(`src/battle_setup.c`) opens a trainer battle with `B_TRANSITION_MUGSHOT` when the trainer entry has a
+mugshot colour. The Kanto and Johto leaders have one and Emerald's leaders had none; the owner chose to give
+the Hoenn leaders one by the same rule, the colour of the Kanto or Johto leader of the same type: Roxanne
+green (Brock), Brawly yellow (Chuck), Wattson yellow (Lt. Surge), Flannery yellow (Blaine), Norman pink
+(Whitney), Winona blue (Falkner), Tate & Liza pink (Sabrina), Juan blue (Misty). Every entry of each leader
+in `src/data/trainers.party` has it: the first battle at both difficulties and the four rematches.
+
+For each leader in gym order the suite warps to the tile below the leader, faces up and presses A. It checks
+that the battle is the leader's own first one (`TRAINER_<LEADER>_1`), that `Task_BattleTransition` runs id
+12, that BG palette 15 holds the band palette `sOpponentMugshotsPals` gives for the leader's colour, that the
+leader's picture is in use and on screen when both pictures are in place (`Task_Mugshot` state 6), and that
+the battle is won (the trainer flag) and control returns. Tate & Liza are one trainer entry with one picture
+of both twins, and the band shows both. Shots: `<leader>_mugshot` at state 6, `<leader>_transition` 20
+frames into any other transition, `<leader>_battle`. Measured **25/49** on the branch before the change
+(the base transitions are the Poke Ball trail, and the blur for Brawly), **49/49** after.
+
+Setup gives a Snorlax and a Weezing by script and every badge, clears the hide flags of Wattson and Norman,
+sets Norman's gym to his battle just before his warp (the first four leaders' defeat scripts each add one to
+it), and warps by the debug menu. The talk, the intro text and the transition are real input; once the
+battle has begun the foes' HP is set to 0 and the outcome to a win.
+
+### `KantoCounterPriceColumns.lua`
+
+Stress pass 21, lane `bagmart4`, issues #1201 (the owner chose A3: "narrower columns, normal font at every Kanto
+counter") and #1220. The warps, 999,999 money, 9,999 coins and the Coin Case are setup; each counter is opened by
+talking to it. At the Celadon prize room's Pokemon, TM and held-item clerks, the Game Corner coin desk, the
+department store roof's vending machine and the Cerulean bike shop the suite reads the menu window's own pixel
+buffer row by row. Where a row's name stops and its price starts comes from the row's string in
+`sMultichoiceLists` (its `CLEAR_TO`, or its `¥` in Hoenn's coin list, which aligns with spaces), measured with
+the ROM's glyph widths. The normal font's capitals and digits start one pixel row higher than the small font's, so
+no name or price may start lower than the menu's last row, "Exit". Each name must end 3 px or more before its
+price, and the prices a menu places with `CLEAR_TO` must end in one column. The prize Pokemon and held-item menus
+must stay 18 tiles wide at column 11 with the coins box at 1,1. For the menu and every coins or money box: BG0
+shows all of its tiles and VRAM holds its own pixels; no two live BG0 windows share a VRAM tile; a box's frame
+shares no tile with the menu's or another box's frame and, where they sit in adjacent tile columns or rows, the
+drawn borders leave a blank pixel between them; and the box stays on screen, off the message box and the clerk.
+At the bike shop it then picks BIKE (the money box must stay at 1,8 under the clerk's answer and be gone after),
+and mashes A, B, Select, L and R (Up and Down only while her menu is open) for 300 presses, seed `PW_SEED`
+(default 2101): her menu must open, the box must stay up through her answers, and control must come back with no
+box left. Fails **251/279** on the branch before the change and on the frozen master ROM (every Kanto price in the
+small font, the coin desk entirely, the bike shop's menu frame on the money box's), **277/277** after.
+
+Measured after the change: the held-item rows MIRACLE SEED, MYSTIC WATER and YELLOW FLUTE end 6 px before their
+price; the coins box and the 18-tile prize menus are 2 px apart with the default frame. Hoenn's coin list, which
+Kanto's coin desk now shows, has no price column: its third row, "5,000 COINS ¥100,000", ends 12 px right of the
+other two. `PW_FRAME=<0-19>` sets the window frame first. With frames 1, 2, 3, 6, 7, 8, 9, 10, 11, 14, 16 and 18 the
+borders of windows in adjacent tile columns touch (0 px): the prize Pokemon, held-item and vending menus already on
+the branch before the change, and the TM menu too after it, now 18 tiles wide like the other two prize menus.
+
+### `BagTmBerrySortHolds.lua`
+
+Stress pass 21, lane `bagmart4`, a lead from lane `bagmart3`. The Bag's sort menu (Start in a pocket) offers Name,
+Amount and Index in the TMs and Berries pockets, but every list refresh (`UpdatePocketItemList` in
+`src/swsh_item_menu.c`) sorted those two pockets by index again, as Emerald's Bag, which has no sort menu, does. So
+the player's sort was undone the next time the Bag opened or an item was tossed; the other pockets keep the order
+the player chose. The game's own debug fills for Items, TMs and Berries are setup; the Bag, the sort menu, the item
+menu, the toss and the save are real input. TMs by Name must hold through scrolling 8 rows down and back, a pocket
+switch and back, and closing and reopening the Bag. Berries by Name must hold through tossing one berry (one fewer
+of that berry) and reopening; Berries by Amount must put the tossed stack (x998) last and hold through reopening;
+Berries by Index must give the pocket's first order back and keep it. Items by Name is the control. Then TMs by
+Name, a save, a soft reset and Continue: the saved TMs must be in name order and Items must keep theirs after the
+Bag opens, and the Bag must keep the TMs in name order (lane `bagmart5`, #1236). Before #1236 that last check was
+only logged. Fails **51/55** on the branch before the #1235 fix and on the frozen master ROM (the four "keeps it"
+checks after a reopen or a toss), **55/55** after it.
+
+Lane `bagmart5` (#1236, the owner chose to keep the choice in the save) adds three cases, each its own file and
+runner row, all driven by this file (the case name picks the case):
+
+- `BagTmBerrySortSaved.lua`: one berry tossed and Items by Name, then three rounds of a sort on each pocket by real
+  input, a save through the Start menu, a soft reset (A+B+Start+Select) and Continue. Round 1: TMs by Name (not
+  number order) with Berries by Amount (the tossed stack last). Round 2: TMs by Amount with Berries by Name (not
+  number order, the tossed stack not last); before the save the player takes the debug menu's first Pokemon and
+  crosses the World Transit gate into Kanto, and the Bag there must keep both orders. Round 3: both by Index, which
+  must give number order back. After each Continue the saved TMs must be as sorted before the Bag opens, and once it
+  opens TMs, Berries and Items must all keep their order.
+- `BagTmBerrySortMasterSave.lua`, row fixture `fixtures/v16_bag_sorted_master.srm`: a new game on the frozen master
+  ROM (md5 `bc5b1fc29162be16972790d259f6c81f`, save format 16) with the debug fills, then by real input TMs by
+  Name, one berry tossed and Berries by Amount, Items by Name, the Bag closed and the game saved through the Start
+  menu. SaveBlock2 bytes 0x96 and 0x97 are zero in it, as in every tracked fixture. Continued on this ROM: the
+  first Bag open must re-sort TMs and Berries and keep Items; sorting each by Index must change nothing (number
+  order); the game saves, resets and continues with the same items and the same orders; TMs by Name then holds
+  through another save, reset and Continue.
+- `BagTmBerrySortNewGame.lua`: TMs and Berries by Name, saved; after a soft reset the title menu's NEW GAME over
+  that save reaches the hub with no TMs or Berries, the debug fills run again and the Bag must show both pockets in
+  number order.
+
+On the branch before #1236 (md5 `3d26dc96df924227838bbb288521add9`): `BagTmBerrySortHolds` **56/57** (the Bag
+re-sorts the TMs by index after Continue), `BagTmBerrySortSaved` **66/70** (both pockets in rounds 1 and 2),
+`BagTmBerrySortMasterSave` **33/34** (the TMs by Name after the second Continue), `BagTmBerrySortNewGame` **24/24**
+(a reset cleared the old choice there). After it (md5 `636b2abb20853c759ac5f2f8e52da36e`): **57/57**, **70/70**,
+**34/34** and **24/24**. With New Game's clearing of the choice removed, `BagTmBerrySortNewGame` fails **22/24**:
+the new game's TMs and Berries come up in the old file's name order.

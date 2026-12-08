@@ -12,7 +12,8 @@ BugContest_EventScript_WhiteOut::
 @
 @ CB2_EndBugContestBattle runs this once the battle that used the last contest ball is over, as
 @ the attendant's rules promise ("If you run out of SAFARI BALLS, you're done.") and as Crystal
-@ does; the attendant runs it when the player answers YES to "Would you like to end the contest?".
+@ does; the attendant and the Start menu's Retire run it when the player answers YES to
+@ "Would you like to end the contest?".
 BugContest_EventScript_ContestIsOver::
 	lockall
 	playse SE_DING_DONG
@@ -27,6 +28,14 @@ BugContest_EventScript_PartyFull::
 	playse SE_DING_DONG
 	msgbox BugContest_Text_PartyFull, MSGBOX_DEFAULT
 	goto BugContest_EventScript_Concluded
+	end
+
+BugContest_EventScript_RetirePrompt::
+	lockall
+	msgbox BugContest_Text_WouldYouLikeToEnd, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, YES, BugContest_EventScript_ContestIsOver
+	releaseall
+	initusm
 	end
 
 BugContest_EventScript_TimesUp::
@@ -211,6 +220,10 @@ BugContest_Text_TimesUp:
 BugContest_Text_ContestIsOver:
 	.string "Ding-dong! The contest is over!$"
 
+BugContest_Text_WouldYouLikeToEnd:
+	.string "Would you like to end\n"
+	.string "the contest?$"
+
 BugContest_Text_PartyFull:
 	.string "Ding-dong! You can't carry any\n"
 	.string "more POKéMON!\p"
@@ -225,7 +238,7 @@ BugContest_Text_First1:
 	.string "BELINDA, who caught a wriggling\l"
 	.string "BUTTERFREE!$"
 BugContest_Text_First2:
-	.string "Placing second is the BUGCATCHER\n"
+	.string "Placing second is the BUG CATCHER\n"
 	.string "SHAUN, who caught a writhing\l"
 	.string "PINSIR!$"
 BugContest_Text_First3:
@@ -244,7 +257,7 @@ BugContest_Text_Second2:
 BugContest_Text_Second3:
 	.string "This Bug-Catching Contest Winner\n"
 	.string "is…\p"
-	.string "BUGCATCHER SHAUN, who caught a\n"
+	.string "BUG CATCHER SHAUN, who caught a\n"
 	.string "whopping PINSIR!$"
 
 
@@ -258,7 +271,7 @@ BugContest_Text_Third2:
 BugContest_Text_Third3:
 	.string "This Bug-Catching Contest Winner\n"
 	.string "is…\p"
-	.string "BUGCATCHER SHAUN, who caught a\n"
+	.string "BUG CATCHER SHAUN, who caught a\n"
 	.string "whopping PINSIR!$"
 
 BugContest_Text_TakePartInFuture:

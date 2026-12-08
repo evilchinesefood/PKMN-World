@@ -874,8 +874,8 @@ static const struct MenuAction MultichoiceList_BerryPlot[] =
 };
 
 static const struct MenuAction sMultichoiceList_BikeShop[] = {
-    {COMPOUND_STRING("BICYCLE{CLEAR_TO 73}{FONT_SMALL}¥1,000,000")},
-    {COMPOUND_STRING("No Thanks")}
+    {COMPOUND_STRING("BIKE{CLEAR_TO 73}¥1,000,000")},
+    {gText_Exit}
 };
 
 static const struct MenuAction sMultichoiceList_Eeveelutions[] = {
@@ -962,33 +962,31 @@ static const struct MenuAction sMultichoiceList_SeagallopVermilion[] = {
     {gText_Exit}
 };
 
-const u8 sText_NoThanks[] = _("No Thanks");
-
 static const struct MenuAction sMultichoiceList_GameCornerPokemonPrizes[] = {
-    {COMPOUND_STRING("ABRA{CLEAR_TO 85}{FONT_SMALL} 180 COINS")},
-    {COMPOUND_STRING("CLEFAIRY{CLEAR_TO 85}{FONT_SMALL} 500 COINS")},
-    {COMPOUND_STRING("DRATINI{CLEAR_TO 75}{FONT_SMALL} 2,800 COINS")},
-    {COMPOUND_STRING("SCYTHER{CLEAR_TO 75}{FONT_SMALL} 5,500 COINS")},
-    {COMPOUND_STRING("PORYGON{CLEAR_TO 75}{FONT_SMALL} 9,999 COINS")},
-    {sText_NoThanks}
+    {COMPOUND_STRING("ABRA{CLEAR_TO 83}180 COINS")},
+    {COMPOUND_STRING("CLEFAIRY{CLEAR_TO 83}500 COINS")},
+    {COMPOUND_STRING("DRATINI{CLEAR_TO 74}2,800 COINS")},
+    {COMPOUND_STRING("SCYTHER{CLEAR_TO 74}5,500 COINS")},
+    {COMPOUND_STRING("PORYGON{CLEAR_TO 74}9,999 COINS")},
+    {gText_Exit}
 };
 
 static const struct MenuAction sMultichoiceList_GameCornerTMPrizes[] = {
-    {COMPOUND_STRING("TM13{CLEAR_TO 72}{FONT_SMALL}4,000 COINS")},
-    {COMPOUND_STRING("TM23{CLEAR_TO 72}{FONT_SMALL}3,500 COINS")},
-    {COMPOUND_STRING("TM24{CLEAR_TO 72}{FONT_SMALL}4,000 COINS")},
-    {COMPOUND_STRING("TM30{CLEAR_TO 72}{FONT_SMALL}4,500 COINS")},
-    {COMPOUND_STRING("TM35{CLEAR_TO 72}{FONT_SMALL}4,000 COINS")},
-    {sText_NoThanks}
+    {COMPOUND_STRING("TM13{CLEAR_TO 72}4,000 COINS")},
+    {COMPOUND_STRING("TM23{CLEAR_TO 72}3,500 COINS")},
+    {COMPOUND_STRING("TM24{CLEAR_TO 72}4,000 COINS")},
+    {COMPOUND_STRING("TM30{CLEAR_TO 72}4,500 COINS")},
+    {COMPOUND_STRING("TM35{CLEAR_TO 72}4,000 COINS")},
+    {gText_Exit}
 };
 
 static const struct MenuAction sMultichoiceList_GameCornerBattleItemPrizes[] = {
-    {COMPOUND_STRING("SMOKE BALL{CLEAR_TO 90}{FONT_SMALL}800 COINS")},
-    {COMPOUND_STRING("MIRACLE SEED{CLEAR_TO 80}{FONT_SMALL}1,000 COINS")},
-    {COMPOUND_STRING("CHARCOAL{CLEAR_TO 80}{FONT_SMALL}1,000 COINS")},
-    {COMPOUND_STRING("MYSTIC WATER{CLEAR_TO 80}{FONT_SMALL}1,000 COINS")},
-    {COMPOUND_STRING("YELLOW FLUTE{CLEAR_TO 80}{FONT_SMALL}1,600 COINS")},
-    {sText_NoThanks}
+    {COMPOUND_STRING("SMOKE BALL{CLEAR_TO 83}800 COINS")},
+    {COMPOUND_STRING("MIRACLE SEED{CLEAR_TO 74}1,000 COINS")},
+    {COMPOUND_STRING("CHARCOAL{CLEAR_TO 74}1,000 COINS")},
+    {COMPOUND_STRING("MYSTIC WATER{CLEAR_TO 74}1,000 COINS")},
+    {COMPOUND_STRING("YELLOW FLUTE{CLEAR_TO 74}1,600 COINS")},
+    {gText_Exit}
 };
 
 static const struct MenuAction sMultichoiceList_DeptStoreElevator[] = {
@@ -1000,24 +998,10 @@ static const struct MenuAction sMultichoiceList_DeptStoreElevator[] = {
     {gText_Exit}
 };
 
-static const struct MenuAction sMultichoiceList_GameCornerCoinPurchaseCounter[] = {
-    {COMPOUND_STRING("{FONT_SMALL} 50 COINS{CLEAR_TO 69}¥1,000")},
-    {COMPOUND_STRING("{FONT_SMALL}500 COINS{CLEAR_TO 64}¥10,000")},
-    {COMPOUND_STRING("{FONT_SMALL}5,000 COINS{CLEAR_TO 58}¥100,000")},
-    {gText_Exit}
-};
-
 static const struct MenuAction sMultichoiceList_LinkedDirectUnion[] = {
     {COMPOUND_STRING("LINKED GAME PLAY")},
     {COMPOUND_STRING("DIRECT CORNER")},
     {COMPOUND_STRING("UNION ROOM")},
-    {gText_Exit}
-};
-
-static const struct MenuAction sMultichoiceList_CeladonVendingMachine[] = {
-    {COMPOUND_STRING("FRESH WATER{CLEAR_TO 87}{FONT_SMALL}¥200")},
-    {COMPOUND_STRING("SODA POP{CLEAR_TO 87}{FONT_SMALL}¥300")},
-    {COMPOUND_STRING("LEMONADE{CLEAR_TO 87}{FONT_SMALL}¥350")},
     {gText_Exit}
 };
 
@@ -1523,9 +1507,9 @@ static const struct MultichoiceListStruct sMultichoiceLists[] =
     [MULTI_GAME_CORNER_TMPRIZES]           = MULTICHOICE(sMultichoiceList_GameCornerTMPrizes),
     [MULTI_GAME_CORNER_BATTLE_ITEM_PRIZES] = MULTICHOICE(sMultichoiceList_GameCornerBattleItemPrizes),
     [MULTI_DEPT_STORE_ELEVATOR]            = MULTICHOICE(sMultichoiceList_DeptStoreElevator),
-    [MULTI_GAME_CORNER_COIN_PURCHASE_COUNTER] = MULTICHOICE(sMultichoiceList_GameCornerCoinPurchaseCounter),
+    [MULTI_GAME_CORNER_COIN_PURCHASE_COUNTER] = MULTICHOICE(MultichoiceList_GameCornerCoins),
     [MULTI_LINKED_DIRECT_UNION]         = MULTICHOICE(sMultichoiceList_LinkedDirectUnion),
-    [MULTI_CELADON_VENDING_MACHINE]           = MULTICHOICE(sMultichoiceList_CeladonVendingMachine),
+    [MULTI_CELADON_VENDING_MACHINE]           = MULTICHOICE(MultichoiceList_VendingMachine),
     [MULTI_THIRSTY_GIRL_FRESH_WATER]                   = MULTICHOICE(sMultichoiceList_ThirstyGirlFreshWater),
     [MULTI_THIRSTY_GIRL_SODA_POP]                      = MULTICHOICE(sMultichoiceList_ThirstyGirlSodaPop),
     [MULTI_THIRSTY_GIRL_FRESH_WATER_SODA_POP]          = MULTICHOICE(sMultichoiceList_ThirstyGirlFreshWaterSodaPop),

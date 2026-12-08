@@ -46,7 +46,9 @@
 #define TAG_ITEM_ICON_BASE 9110 // immune to time blending
 
 #define MAX_ITEMS_SHOWN 8
-#define SHOP_MENU_PALETTE_ID (gMapHeader.mapLayout->isFrlg ? 11 : 12)
+// A BG slot no metatile in the region's shop maps uses, since the buy view redraws the map beside the
+// menu. Johto's Mart floors use 12, so Johto takes 6, as pokemonHnS does.
+#define SHOP_MENU_PALETTE_ID (gMapHeader.mapLayout->isFrlg ? 11 : gMapHeader.mapLayout->isJohto ? 6 : 12)
 
 enum {
     WIN_BUY_SELL_QUIT,

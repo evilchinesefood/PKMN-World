@@ -262,6 +262,13 @@ Route104_Text_GinaNotEnoughMons:
 	.string "If there's only one POKéMON, it will\n"
 	.string "be lonesome. That's not nice.$"
 
+@ Gina's line without her name, as pokemonHnS words it for the Johto pairs that share it.
+Common_Text_PairNotEnoughMons:
+	.string "Oh? Only one POKéMON?\n"
+	.string "Then, we don't battle with you.\p"
+	.string "If there's only one POKéMON, it will\n"
+	.string "be lonesome. That's not nice.$"
+
 Route104_Text_MiaIntro:
 	.string "MIA: We are twins, so we battle\n"
 	.string "POKéMON together.$"
@@ -3893,7 +3900,7 @@ Route125_Text_IrisNotEnoughMons:
 	.string "anything like a 2-on-1 battle.$"
 
 Route125_Text_PresleyIntro:
-	.string "Why would a BIRDKEEPER like me\n"
+	.string "Why would a BIRD KEEPER like me\n"
 	.string "come out to the sea?$"
 
 Route125_Text_PresleyDefeat:

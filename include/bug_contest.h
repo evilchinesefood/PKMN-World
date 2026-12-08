@@ -10,6 +10,7 @@ struct Pokemon;
 void EnterBugContestMode(void);
 void ExitBugContestMode(void);
 bool8 BugContestCheckTimeLimit(void);
+void BugContestRetirePrompt(void);
 bool32 GetBugContestFlag(void);
 bool8 JudgeBugContestMon(void);
 bool8 TransferBugContestMon(void);
@@ -24,5 +25,6 @@ extern const u8 BugContest_EventScript_TimesUp[];
 extern const u8 BugContest_EventScript_ContestIsOver[];
 extern const u8 BugContest_EventScript_PartyFull[];
 extern const u8 BugContest_EventScript_WhiteOut[];
+extern const u8 BugContest_EventScript_RetirePrompt[];
 
 #endif // GUARD_BUG_CONTEST_H

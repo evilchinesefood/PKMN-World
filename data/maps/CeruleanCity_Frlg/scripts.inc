@@ -413,7 +413,7 @@ CeruleanCity_Text_OkayIllReturnStolenTM::
 	.string "I'll return the TM I stole.$"
 
 CeruleanCity_Text_RecoveredTM28FromGrunt::
-	.string "{PLAYER} recovered TM28 from\n"
+	.string "{PLAYER} recovered TM28 Dig from\n"
 	.string "the TEAM ROCKET GRUNT.$"
 
 CeruleanCity_Text_BetterGetMovingBye::
@@ -458,7 +458,7 @@ CeruleanCity_Text_PeopleHereWereRobbed::
 
 CeruleanCity_Text_SlowbroUseSonicboom::
 	.string "Okay! SLOWBRO!\n"
-	.string "Use SONICBOOM!$"
+	.string "Use SONIC BOOM!$"
 
 CeruleanCity_Text_SlowbroPayAttention::
 	.string "Come on, SLOWBRO, pay attention!$"

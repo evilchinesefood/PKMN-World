@@ -517,14 +517,14 @@ AzaleaTown_Gym_EventScript_Benny::
 	end
 
 AzaleaTown_Gym_EventScript_Amy::
-	trainerbattle_double TRAINER_AMY_AND_MAY, AzaleaTown_Gym_Text_TwinsAmyMay1Seen, AzaleaTown_Gym_Text_TwinsAmyMay1Beaten, Route104_Text_GinaNotEnoughMons
+	trainerbattle_double TRAINER_AMY_AND_MAY, AzaleaTown_Gym_Text_TwinsAmyMay1Seen, AzaleaTown_Gym_Text_TwinsAmyMay1Beaten, Common_Text_PairNotEnoughMons
 	special GetPlayerBigGuyGirlString
 	msgbox AzaleaTown_Gym_Text_TwinsAmyMay1After, MSGBOX_DEFAULT
 	release
 	end
 	
 AzaleaTown_Gym_EventScript_May::
-	trainerbattle_double TRAINER_AMY_AND_MAY, AzaleaTown_Gym_Text_TwinsAmyMay2Seen, AzaleaTown_Gym_Text_TwinsAmyMay2Beaten, Route104_Text_GinaNotEnoughMons
+	trainerbattle_double TRAINER_AMY_AND_MAY, AzaleaTown_Gym_Text_TwinsAmyMay2Seen, AzaleaTown_Gym_Text_TwinsAmyMay2Beaten, Common_Text_PairNotEnoughMons
 	special GetPlayerBigGuyGirlString
 	msgbox AzaleaTown_Gym_Text_TwinsAmyMay2After, MSGBOX_DEFAULT
 	release
@@ -720,11 +720,11 @@ AzaleaTown_Gym_Text_BugsyBeaten:
 	.string "BADGE.$"
 
 AzaleaTown_Gym_Text_ReceivedHiveBadge:
-	.string "{PLAYER} received HIVEBADGE.$"
+	.string "{PLAYER} received HIVE BADGE.$"
 
 AzaleaTown_Gym_Text_HiveBadgeSpeech:
 	.string "Do you know the benefits\n"
-	.string "of HIVEBADGE?\p"
+	.string "of HIVE BADGE?\p"
 	.string "If you have it, POKéMON up\n"
 	.string "to L30 will obey you,\l"
 	.string "even traded ones.\p"

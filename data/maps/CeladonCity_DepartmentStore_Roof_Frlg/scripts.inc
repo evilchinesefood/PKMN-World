@@ -153,8 +153,9 @@ CeladonCity_DepartmentStore_Roof_EventScript_GiveLemonade::
 	end
 
 CeladonCity_DepartmentStore_Roof_EventScript_GiveDrink::
-	bufferitemname STR_VAR_1, VAR_0x8008
-	bufferitemname STR_VAR_2, VAR_0x8009
+	bufferitemname STR_VAR_1, VAR_0x8009
+	copyvar VAR_0x8004, VAR_0x8009
+	special BufferTMHMMoveName
 	@ Ask for the TM's room BEFORE the can leaves the Bag. Taking the drink first meant a full
 	@ TM pocket swallowed it: the girl said "You don't have space for this!", the can was gone,
 	@ no TM arrived and the trade flag stayed clear, so that can bought nothing at all.
@@ -323,7 +324,7 @@ CeladonCity_DepartmentStore_Roof_Text_YayFreshWaterHaveThis::
 	.string "You can have this from me!$"
 
 Text_ReceivedItemFromLittleGirl::
-	.string "{PLAYER} received a {STR_VAR_2}\n"
+	.string "{PLAYER} received a {STR_VAR_1} {STR_VAR_2}\n"
 	.string "from the little girl.$"
 
 CeladonCity_DepartmentStore_Roof_Text_ExplainTM16::

@@ -480,7 +480,7 @@ is clean; keep it that way.
 | [`NamesInTextFit.lua`](#namesintextfitlua) | fresh new game | Field lines that print the player's name, the rival's name or a nickname, with the name at its widest ("MMMMMMM", a twelve-M nickname), fit the SwSh message box in Kanto, Johto and Hoenn: no line inks past 208 px and no line waiting on the arrow from the bottom row past 200 px, measured from the text printer at every glyph. |
 | [`CenterChanseyAcrossCounter.lua`](#centerchanseyacrosscounterlua) | fresh new game | The Chansey beside the nurse answers A across the counter (cry and "CHANSEY: Chaan! Sii!") in all 16 Hoenn Pokemon Centers, with Viridian, Cherrygrove and the Hub as controls. |
 | [`TextBoxKindsRegions.lua`](#textboxkindsregionslua) | fresh new game | The same field box kinds in Viridian, Cherrygrove and Oldale: the nurse's Yes/No, the Chansey's cry line, the PC list, an NPC line, the Mart greeting and list, a town sign (stepped into, read with A, walked away from), a ball on the ground, three National Park signs, and in Kanto a route sign, the Pokemon Center sign, the widest and the longest sign and the two scripted sign lines; every page in the 26x4 message box, every sign in the rounded box an NPC line uses (#1203), each choice box on its first entry, at its region's rectangle and clear of the message box. |
-| [`ObtainItemLinesRegions.lua`](#obtainitemlinesregionslua) | fresh new game | Getting an item in each region: a ball, a TM ball, a hidden item, an NPC gift and a Berry tree in Kanto, Johto and Hoenn, two TM gifts and the Kanto Safari counter; each plays its kind's fanfare and ends on the shared put-away line, with the item named as in the line before and the Bag's pocket name, under a single-spaced description header. A TM or HM gift, the Celadon prize TM included, reads "Obtained the TM05 Roar!"; a full TM pocket refuses the gift. |
+| [`ObtainItemLinesRegions.lua`](#obtainitemlinesregionslua) | fresh new game | Getting an item in each region: a ball, a TM ball, a hidden item, an NPC gift and a Berry tree in Kanto, Johto and Hoenn, two TM gifts and the Kanto Safari counter; each plays its kind's fanfare and ends on the shared put-away line, with the item named as in the line before and the Bag's pocket name, under a single-spaced description header. A TM or HM gift, the Celadon prize TM included, reads "Obtained the TM05 Roar!"; a Kanto gift with its own line (a gym leader, the Cerulean grunt, the Route 12 girl, Mr. Psychic, the Celadon roof girl) and the Trainer Hill prize name the move too; a full TM pocket refuses the gift. |
 | [`TownMapLookCloserLine.lua`](#townmaplookcloserlinelua) | fresh new game | The line the TOWN MAP prints before it opens names the page it opens (#1223): "took a closer look at the HOENN region map." (KANTO, JOHTO), and "the ORANGE ISLANDS map." on the three island pages. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
@@ -13061,30 +13061,43 @@ on both ROMs.
 
 ### `ObtainItemLinesRegions.lua`
 
-Stress pass 21, lanes `textbox` (#1204, #1206) and `textbox2` (#1205). Getting an item, played with
+Stress pass 21, lanes `textbox` (#1204, #1206), `textbox2` and `textbox3` (#1205). Getting an item, played with
 real input after a warp: a ball on the ground, a TM ball and a hidden item in each region (Viridian
 City, Route 24 TM45, Viridian Forest; Route 29, Olivine TM34, Union Cave B2F; Route 102, Route 115
 TM01, Route 104 and Route 113's hidden TM32), an NPC gift (the Route 1 Mart clerk's Potion,
 Cherrygrove's Mystic Water, Route 104's Chesto Berry), the TM and HM gifts (Route 32 TM05, Route 104
-TM09, Rustboro's HM01, the Celadon prize room's TM13 bought with coins given by setup), the Route 12
-gate girl's TM27 (`giveitem_msg`), Route 104's TM09 again with every TM pocket slot filled by setup,
-a Berry tree (Route 3, Route 29, Route 102, answered Yes) and, last, the Fuchsia Safari Zone counter
-(Yes, then 30 Safari Balls). Every text in `gStringVar4` is logged with every song that starts on a
-music player. **Oracle:** each scene plays its kind's fanfare (`MUS_OBTAIN_ITEM` for items and the
+TM09, Rustboro's HM01, the Celadon prize room's TM13 bought with coins given by setup, Route 16's
+HM02), the Kanto gifts that print their own line (`giveitem_msg`: the Route 12 gate girl's TM27,
+Brock's TM39 and the Cerulean grunt's TM28 with their defeat flags set by setup, Mr. Psychic's TM29;
+and the Celadon roof girl's TM16 for a Fresh Water given by setup), the Trainer Hill owner's prize
+(a Normal challenge started at the counter with real input after setup sets `FLAG_HOENN_CHAMPION`,
+the floors skipped by a warp to the roof; it runs last in Hoenn), Route 104's TM09 again with every
+TM pocket slot filled by setup, a Berry tree (Route 3, Route 29, Route 102, answered Yes) and, last,
+the Fuchsia Safari Zone counter (Yes, then 30 Safari Balls). Every text in `gStringVar4` is logged
+with every song that starts on a music player. **Oracle:** each scene plays its kind's fanfare (`MUS_OBTAIN_ITEM` for items and the
 Safari Balls, `MUS_OBTAIN_TMHM` for TMs, `MUS_OBTAIN_BERRY` for a tree); ends on "<player> put away the
 <item> in the <pocket> POCKET." ("in the BAG's BERRIES POCKET" for a tree), naming the item exactly as
 the found, obtained or picked line did, plural for two or more; names the pocket the Bag shows
 (`sPocketNamesStringsTable` in `swsh_item_menu.c`, in capitals); a TM on the ground or hidden names
 its move; a TM or HM gift through `giveitem` names its move too ("Obtained the TM05 Roar!", "Obtained
-the HM01 Cut!", "Obtained the TM13 Ice Beam!", #1205); the Route 12 gift keeps its own "<player>
-received TM27 from the little girl." line; with the TM pocket full the giver says the BAG is full, no
-obtained line prints and TM09 never arrives; and the item's description header (the Bag's lines
-reflowed by `ReformatItemDescription`, read from `gStringVar1` while the put-away line is up) has no
-doubled space and no space beside a line break. `--case-name ObtainItemLinesRegions_kanto` (or
-`_johto`, `_hoenn`) runs one region (Kanto also runs the Safari counter). Passes **214/214** with
-#1205 fixed in about 36,500 frames. **210/214** without the #1205 change: the four TM and HM
-gift lines read "Obtained the TM05!" with no move (#1205). The `textbox` lane's 176-check version
-was **169/173** on the master ROM (#1204, #1206).
+the HM01 Cut!", "Obtained the TM13 Ice Beam!", "Obtained the HM02 Fly!", #1205); a gift with its own
+line names the TM and its move after the number, read exactly ("<player> received TM27 Return from
+the little girl.", "... received TM39 Rock Tomb from BROCK.", "... recovered TM28 Dig from the TEAM
+ROCKET GRUNT.", "... received TM29 Psychic from MR. PSYCHIC.", "... received a TM16 Light Screen from
+the little girl."), and the Trainer Hill prize, which prints the obtained line itself, reads "Obtained
+the TM11 Sunny Day!" with TM11 in the Bag; each TM or HM gift line gets its own `_line` screenshot
+once drawn, since it waits on the fanfare and not a button; with the TM pocket full the giver says
+the BAG is full, no obtained line prints and TM09 never arrives; and the item's description header
+(the Bag's lines reflowed by `ReformatItemDescription`, read from `gStringVar1` while the put-away
+line is up) has no doubled space and no space beside a line break. `--case-name
+ObtainItemLinesRegions_kanto` (or `_johto`, `_hoenn`) runs one region (Kanto also runs the Safari
+counter). Passes **265/265** with #1205 fixed in about 53,100 frames. **259/265** on the `textbox2`
+branch, which named the move in the shared line only: the five Kanto own-line gifts read "<player>
+received TM27 from the little girl." with no move, and the Trainer Hill prize reads "Obtained the
+TM11!". **210/214** before the shared-line change: the four TM and HM gift lines read "Obtained the
+TM05!" with no move (#1205). `ValidateItemNameText.py` checks every `giveitem_msg` and
+`msgreceiveditem` TM or HM line names the move `tms_hms.h` gives the item. The `textbox` lane's
+176-check version was **169/173** on the master ROM (#1204, #1206).
 
 ### `BattleHudStress.lua`
 

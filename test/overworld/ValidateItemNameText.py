@@ -28,6 +28,12 @@ in its calls are player text too).
 
 A row in reference/item_name_text_allowlist.tsv excuses one (name, spelling) pair and says why. A
 row whose pair is gone is reported as stale, not failed, so it can be dropped after the fix lands.
+
+A TM or HM gift with its own line (`giveitem_msg` or `msgreceiveditem`) names the TM and then the
+move it teaches, "TOSH received TM27 Return from the little girl.", as the shared obtain line does
+(#1205). The move is the one include/constants/tms_hms.h gives the item, spelled as
+src/data/moves_info.h does, so a line typed with the wrong move, or left behind by a TM reshuffle,
+fails. No allowlist row excuses one.
 """
 from collections import defaultdict
 from pathlib import Path
@@ -167,6 +173,57 @@ def collect():
     return hits, spelled_right
 
 
+def tmhm_moves():
+    """ITEM_TMnn, ITEM_HMnn and ITEM_TM_<MOVE> -> (the item's ITEM_TM_<MOVE> key, the MOVE_ it teaches)."""
+    body = (ROOT / "include/constants/tms_hms.h").read_text(encoding="utf-8")
+    tm_part, hm_part = body.split("#define FOREACH_HM")
+    out = {}
+    for kind, part in (("TM", tm_part), ("HM", hm_part.split("#define")[0])):
+        for n, move in enumerate(re.findall(r"F\((\w+)\)", part), 1):
+            key = f"ITEM_{kind}_{move}"
+            out[f"ITEM_{kind}{n:02d}"] = out[key] = (key, f"MOVE_{move}")
+    return out
+
+
+def move_names():
+    out, current = {}, None
+    for line in (ROOT / "src/data/moves_info.h").read_text(encoding="utf-8", errors="replace").splitlines():
+        m = re.match(r"^\s*\[(MOVE_\w+)\]\s*=", line)
+        if m:
+            current = m.group(1)
+            continue
+        m = re.search(r'\.name = COMPOUND_STRING\("((?:[^"\\]|\\.)*)"\)', line)
+        if m and current and current not in out:
+            out[current] = m.group(1)
+    return out
+
+
+def tmhm_gift_lines():
+    """(path, lineno, label, wanted, text) for each TM or HM gift that prints its own line."""
+    gift = re.compile(r"^\s*(?:giveitem_msg|msgreceiveditem)\s+(\w+),\s*(ITEM_[TH]M\w*)\b", re.M)
+    machines, items, moves = tmhm_moves(), item_names(), move_names()
+    texts, calls = {}, []
+    for path in sorted((ROOT / "data").glob("**/*.inc")):
+        body = path.read_text(encoding="utf-8", errors="replace")
+        calls += [(path, body[:m.start()].count("\n") + 1, *m.groups()) for m in gift.finditer(body)]
+        label = None
+        for line in body.splitlines():
+            m = re.match(r"^(\w+)::", line)
+            if m:
+                label = m.group(1)
+                texts[label] = ""
+            elif DOT_STRING.match(line) and label:
+                texts[label] += DOT_STRING.match(line).group(1)
+            elif line.strip():
+                label = None
+    out = []
+    for path, lineno, label, item in calls:
+        key, move = machines[item]
+        text = re.sub(r"\\[nlp]", " ", texts.get(label, "")).replace("$", "")
+        out.append((str(path.relative_to(ROOT)), lineno, label, f"{items[key]} {moves[move]}", text))
+    return out
+
+
 def load_allowlist():
     if not ALLOWLIST.exists():
         return {}
@@ -201,14 +258,22 @@ def main():
     stale = sorted(k for k in allow if k not in used)
     for name, phrase in stale:
         print(f"stale allowlist row, {phrase!r} is gone: {name}\t{phrase}\t{allow[(name, phrase)]}")
+    gifts = tmhm_gift_lines()
+    unnamed = [g for g in gifts if g[3] not in g[4]]
+    for path, lineno, label, wanted, text in unnamed:
+        print(f"tm gift: {label} should name {wanted!r} but reads {text!r}\n    {path}:{lineno}")
     if bad:
         print(f"FAIL: {len(bad)} item names are spelled in text in a way the Bag never shows. "
               "Spell them the way src/data/items.h does, or add a row to "
               f"{ALLOWLIST.relative_to(ROOT)} saying why not.")
-        return 1
-    print(f"PASS: every item name in text matches src/data/items.h "
-          f"({len(spelled_right)} names spelled out, {len(allow)} allowlisted, {len(stale)} stale)")
-    return 0
+    else:
+        print(f"PASS: every item name in text matches src/data/items.h "
+              f"({len(spelled_right)} names spelled out, {len(allow)} allowlisted, {len(stale)} stale)")
+    if unnamed:
+        print(f"FAIL: {len(unnamed)} of {len(gifts)} TM and HM gift lines do not name the move the item teaches.")
+    else:
+        print(f"PASS: all {len(gifts)} TM and HM gift lines name the TM and its move")
+    return 1 if bad or unnamed else 0
 
 
 if __name__ == "__main__":

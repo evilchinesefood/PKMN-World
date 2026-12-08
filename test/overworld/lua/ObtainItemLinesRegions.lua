@@ -14,8 +14,11 @@
 --     chose "Obtained the TM05 Roar!"): the Route 32 and Route 104 TM gifts, the Rustboro HM01
 --     gift and the Celadon Game Corner's TM13 prize (a `giveitem VAR_TEMP_1` among item prizes).
 -- With every TM pocket slot taken, the Route 104 giver says the BAG is full and prints no obtained
--- line. Kanto's gym-style `giveitem_msg` gift (the Route 12 gate's TM27) keeps its own "received"
--- line; it is logged, with its put-away line checked.
+-- line. A Kanto gift that prints its own line names the TM and its move too, read exactly: a gym
+-- leader's `giveitem_msg` (Brock's TM39), the Cerulean grunt's "recovered", an NPC's (the Route 12
+-- gate girl's TM27, Mr. Psychic's TM29) and the Celadon roof girl's, which buffers the TM it trades
+-- for a drink. Kanto's HM gifts use the shared line (Route 16's HM02). The Trainer Hill owner's
+-- prize prints the obtained line itself, so its TM11 is checked too.
 --
 -- --case-name ObtainItemLinesRegions_kanto (or _johto, _hoenn) runs one region.
 local here = (debug.getinfo(1, "S").source:sub(2)):match("^(.*[/\\])") or ""
@@ -33,8 +36,10 @@ local SONG_NAMES = { [367] = "MUS_LEVEL_UP", [370] = "MUS_OBTAIN_ITEM", [372] = 
 -- The Bag's pocket names (swsh_item_menu.c), compared in capitals.
 local BAG = { items = "ITEMS", balls = "POKE BALLS", tms = "TMS & HMS", berries = "BERRIES", keys = "KEY ITEMS" }
 
-local ITEM_COIN_CASE, ITEM_TM01, ITEM_TM09, ITEM_TM65 = 718, 582, 590, 646
+local ITEM_COIN_CASE, ITEM_TM01, ITEM_TM09, ITEM_TM65, ITEM_FRESH_WATER = 718, 582, 590, 646, 35
 local POCKET_TM_HM = 2
+local TRAINER_TEAM_ROCKET_GRUNT_5, TRAINER_LEADER_BROCK = 1351, 1410
+local VAR_MAP_SCENE_CERULEAN_CITY_ROCKET, FLAG_HOENN_CHAMPION, ITEM_TM11 = 0xA056, 0xA4A, 592
 
 local function where() local x, y = F.pos(); return string.format("%d/%d (%d,%d)", F.grp(), F.mapn(), x, y) end
 local function hasControl()
@@ -71,6 +76,9 @@ local function warpXY(g, n, x, y)
 end
 local function additem(id, n) local b = { 0x44 }; le16(b, id); le16(b, n); b[#b + 1] = 0x02; runScript(b) end
 local function addcoins(n) local b = { 0xB4 }; le16(b, n); b[#b + 1] = 0x02; runScript(b) end
+local function setflag(id) local b = { 0x29 }; le16(b, id); b[#b + 1] = 0x02; runScript(b) end
+local function settrainerflag(id) local b = { 0x61 }; le16(b, id); b[#b + 1] = 0x02; runScript(b) end
+local function setvar(id, v) local b = { 0x16 }; le16(b, id); le16(b, v); b[#b + 1] = 0x02; runScript(b) end
 local function key16() return F.r32(F.sb2() + S.SaveBlock2.encryptionKey) & 0xFFFF end
 local function pocketPtr(p) return F.r32(S.gBagPockets + p * S.BagPocket.stride) end
 local function setSlot(p, slot, id, n) local a = pocketPtr(p) + slot * 4; F.w16(a, id); F.w16(a + 2, n ~ key16()) end
@@ -200,6 +208,15 @@ local function headerText()
   end
   return table.concat(s), doubled
 end
+local function playerName()
+  local t = {}
+  for i = 0, 7 do
+    local c = F.r8(F.sb2() + S.SaveBlock2.playerName + i)
+    if c == 0xFF then break end
+    t[#t + 1] = CH[c] or "?"
+  end
+  return table.concat(t)
+end
 local function songHeader(id) return F.r32(S.gSongTable + id * 8) end
 -- A fanfare starts on whichever player gSongTable gives it, so every player is watched.
 local PLAYERS = {}
@@ -230,6 +247,7 @@ local function scene(tag, start)
   local header = nil
   local lastText = ""
   local still, lastPtr, free, shots = 0, 0, 0, 0
+  local lineShot = {}
   for _ = 1, 20000 do
     if F.reportCrash(tag) or not started then break end
     if hasControl() then free = free + 1 else free = 0 end
@@ -261,6 +279,13 @@ local function scene(tag, start)
     if ptr == lastPtr then still = still + 1 else still = 0 end
     lastPtr = ptr
     local last = p and F.r8(ptr - 1) or 0
+    -- A TM or HM gift line waits on its fanfare, not a button, so it gets its own shot as soon as its
+    -- printer has drawn the end of the string (or is already freed).
+    if (not p or F.r8(ptr - 1) == 0xFF) and not lineShot[lastText] and lastText:find("[TH]M%d+") and not lastText:find("put away", 1, true)
+        and (lastText:find("^Obtained ") or lastText:find(" received ") or lastText:find(" recovered ")) then
+      lineShot[lastText] = true
+      shots = shots + 1; F.shot(string.format("%s_%02d_line", tag, shots))
+    end
     if p and (last == CHAR_PROMPT_CLEAR or last == CHAR_PROMPT_SCROLL) and still == 20 then
       shots = shots + 1; F.shot(string.format("%s_%02d", tag, shots))
       F.press("A", 2); still = 0
@@ -351,14 +376,34 @@ local function tmPocketFull(tag)
   for slot = 0, F.pocketCap(POCKET_TM_HM) - 1 do setSlot(POCKET_TM_HM, slot, 0, 0) end
 end
 
--- Kanto's gym-style gift (`giveitem_msg`, the Route 12 gate girl's TM27) prints its own line.
-local function tmGiftMsg(tag)
-  F.check(tag .. ": reach the map", warpXY(57, 1, 7, 7), where())
-  F.check(tag .. ": beside the giver", approach(1), where())
+-- A Kanto gift that prints its own line: "<player> " .. `line`, read exactly, then the put-away line
+-- naming `tm`. `setup` (flags only) runs before the warp.
+local function ownLine(tag, map, at, localId, tm, line, setup)
+  if setup then setup() end
+  F.check(tag .. ": reach the map", warpXY(map[1], map[2], at[1], at[2]), where())
+  if at[3] then F.face(at[3]); F.idle(20) else F.check(tag .. ": beside the giver", approach(localId), where()) end
+  F.idle(10)
   local texts = scene(tag, pressA)
-  local tm = find(texts, "received (TM27)")
-  F.check(tag .. ": a received line", tm ~= nil, table.concat(texts, " | "))
-  if tm then putAway(tag, texts, tm, "tms") end
+  local want = playerName() .. " " .. line
+  F.check(string.format("%s: the gift line reads \"%s\"", tag, want), has(texts, want), table.concat(texts, " | "))
+  putAway(tag, texts, tm, "tms")
+end
+
+-- The Trainer Hill owner's prize, which prints `gText_ObtainedTheItem` itself: a Normal challenge
+-- started at the counter (Yes, Normal, the save), the floors skipped by a warp to the roof, then the
+-- owner. Under 12 minutes in Normal mode the prize is TM11 (trainer_hill.c, GetPrizeItemId). It
+-- leaves a challenge running, so it runs last in Hoenn.
+local function trainerHill(tag)
+  setflag(FLAG_HOENN_CHAMPION)                                                  -- setup: the Hill opens
+  F.check(tag .. ": reach the counter", warpXY(26, 60, 9, 7), where())
+  local texts = scene(tag .. "_entry", function() F.press("Up", 20) end)
+  F.check(tag .. ": the challenge starts", find(texts, "(Get set)") ~= nil, table.concat(texts, " | "))
+  F.check(tag .. ": reach the roof", warpXY(26, 65, 15, 6), where())           -- setup: the floors
+  F.check(tag .. ": beside the owner", approach(1), where())
+  texts = scene(tag, pressA)
+  F.check(tag .. ": the prize line reads \"Obtained the TM11 Sunny Day!\"", has(texts, "Obtained the TM11 Sunny Day!"),
+    table.concat(texts, " | "))
+  F.check(tag .. ": TM11 arrived", qty(POCKET_TM_HM, ITEM_TM11) == 1, "tm11=" .. qty(POCKET_TM_HM, ITEM_TM11))
 end
 
 -- A Berry tree: Yes to "pick the <berries>?", then "picked the <n> <berries>." and the put-away
@@ -395,7 +440,20 @@ local REGIONS = {
     additem(ITEM_COIN_CASE, 1); addcoins(4000)                                   -- setup: the prize's price
     gift("k_prize_tm", { 44, 15 }, { 6, 4, "Up" }, 4, "tms", MUS_OBTAIN_TMHM,     -- Celadon prize room TM13
          "Obtained the TM13 Ice Beam!")
-    tmGiftMsg("k_tm_msg")                                                        -- Route 12 gate TM27
+    ownLine("k_tm_msg", { 57, 1 }, { 7, 7 }, 1, "TM27",                           -- Route 12 gate girl
+            "received TM27 Return from the little girl.")
+    ownLine("k_tm_leader", { 40, 2 }, { 6, 6, "Up" }, nil, "TM39",                 -- Pewter Gym, Brock
+            "received TM39 Rock Tomb from BROCK.", function() settrainerflag(TRAINER_LEADER_BROCK) end)
+    ownLine("k_tm_recovered", { 37, 3 }, { 33, 7, "Up" }, nil, "TM28",              -- Cerulean grunt
+            "recovered TM28 Dig from the TEAM ROCKET GRUNT.", function()
+              settrainerflag(TRAINER_TEAM_ROCKET_GRUNT_5); setvar(VAR_MAP_SCENE_CERULEAN_CITY_ROCKET, 1)
+            end)
+    ownLine("k_tm_psychic", { 48, 8 }, { 4, 6 }, 1, "TM29",                       -- Saffron, Mr. Psychic
+            "received TM29 Psychic from MR. PSYCHIC.")
+    ownLine("k_tm_roof", { 44, 5 }, { 14, 6 }, 2, "TM16",                          -- Celadon roof girl
+            "received a TM16 Light Screen from the little girl.", function() additem(ITEM_FRESH_WATER, 1) end)
+    gift("k_hm_gift", { 59, 0 }, { 4, 6 }, 1, "tms", MUS_OBTAIN_TMHM,              -- Route 16 house HM02
+         "Obtained the HM02 Fly!")
     berry("k_berry", { 37, 21, 66, 11, "Up" })                                    -- Route 3 Persim tree
   end,
   johto = function()
@@ -416,6 +474,7 @@ local REGIONS = {
     gift("h_tm_gift", { 0, 19 }, { 5, 28 }, 32, "tms", MUS_OBTAIN_TMHM, "Obtained the TM09 Bullet Seed!")
     gift("h_hm_gift", { 11, 11 }, { 7, 7 }, 1, "tms", MUS_OBTAIN_TMHM, "Obtained the HM01 Cut!") -- Rustboro
     berry("h_berry", { 0, 17, 24, 3, "Up" })                                      -- Route 102 Oran tree
+    trainerHill("h_tm_hill")                                                     -- Trainer Hill prize TM11
   end,
 }
 local ORDER = { "kanto", "johto", "hoenn" }

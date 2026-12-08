@@ -361,6 +361,7 @@ is clean; keep it that way.
 | [`BagInfoViewMenuReturn.lua`](#baginfoviewmenureturnlua) | fresh new game | Every Bag menu in every pocket and Select info view (TM views 1 to 3, Berry views 1 and 2, plain), closed by B, Cancel and finishing the action, in the field and (through `BagInfoViewMenuReturnBattle.lua`) in battle: the sort prompt replaces the info while the sort menu is open, no box sprite draws over a window, and the box comes back exactly as it was. |
 | [`MomSavingsMoneyBox.lua`](#momsavingsmoneyboxlua) | fresh new game | Mom's savings keeps the money box up through her result line showing the new amount while she names the amount moved (deposit, withdrawal, the wallet emptied, the wallet filled to 999,999) and closes it after; B on the picker and her four refusals leave no box. |
 | [`HoennLeaderMugshots.lua`](#hoennleadermugshotslua) | fresh new game | Each of the eight Hoenn gym leaders, talked to with A, opens their first battle with the mugshot in the colour of the Kanto or Johto leader of the same type (#1226), with the leader's picture in the band, and the battle is won. |
+| [`KantoCounterPriceColumns.lua`](#kantocounterpricecolumnslua) | fresh new game | Kanto's six price counters (three prize clerks, coin desk, roof vending machine, bike shop) at 999,999 money and 9,999 coins: every row in the normal font, each name 3 px or more before its price, one right-aligned price column per CLEAR_TO menu, and the coins or money box whole beside the menu (no shared frame tile or touching border, its own VRAM tiles); the bike shop's box stays up under the menu through the clerk's answer and a seeded mash. |
 | [`HofPcMixedRegions.lua`](#hofpcmixedregionslua) | fresh new game | The Hall of Fame PC viewer at a Johto PC (the Emerald viewer's Johto branch) and the Viridian PC, paging three records inducted in Hoenn, Johto and Kanto (two, three and six members, one an Egg): member and record steps, both ends, A off the oldest and B mid-way back to the PC menu. |
 | [`PokedexEmptyListEnds.lua`](#pokedexemptylistendslua) | fresh new game | REGION DEX with nothing seen from the region's dex is an empty list: the D-pad, A, LIST TOP and LIST BOTTOM must keep the cursor on row 0; with one row both ends land on it and open it. |
 | [`DayCareMailPc.lua`](#daycaremailpclua) | fresh new game | Route 117 (and, through `DayCareMailRoute34.lua` and `DayCareMailRoute5.lua`, the other two Day Cares): a Mail holder handed over and taken back keeps its letter byte for byte. `DayCareRefusalPc.lua`: Route 117's refusals while the PC holds Pokemon, a boxed Pokemon taken through the storage picker. |
@@ -13649,3 +13650,31 @@ Setup gives a Snorlax and a Weezing by script and every badge, clears the hide f
 sets Norman's gym to his battle just before his warp (the first four leaders' defeat scripts each add one to
 it), and warps by the debug menu. The talk, the intro text and the transition are real input; once the
 battle has begun the foes' HP is set to 0 and the outcome to a win.
+
+### `KantoCounterPriceColumns.lua`
+
+Stress pass 21, lane `bagmart4`, issues #1201 (the owner chose A3: "narrower columns, normal font at every Kanto
+counter") and #1220. The warps, 999,999 money, 9,999 coins and the Coin Case are setup; each counter is opened by
+talking to it. At the Celadon prize room's Pokemon, TM and held-item clerks, the Game Corner coin desk, the
+department store roof's vending machine and the Cerulean bike shop the suite reads the menu window's own pixel
+buffer row by row. Where a row's name stops and its price starts comes from the row's string in
+`sMultichoiceLists` (its `CLEAR_TO`, or its `¥` in Hoenn's coin list, which aligns with spaces), measured with
+the ROM's glyph widths. The normal font's capitals and digits start one pixel row higher than the small font's, so
+no name or price may start lower than the menu's last row, "Exit". Each name must end 3 px or more before its
+price, and the prices a menu places with `CLEAR_TO` must end in one column. The prize Pokemon and held-item menus
+must stay 18 tiles wide at column 11 with the coins box at 1,1. For the menu and every coins or money box: BG0
+shows all of its tiles and VRAM holds its own pixels; no two live BG0 windows share a VRAM tile; a box's frame
+shares no tile with the menu's or another box's frame and, where they sit in adjacent tile columns or rows, the
+drawn borders leave a blank pixel between them; and the box stays on screen, off the message box and the clerk.
+At the bike shop it then picks BIKE (the money box must stay at 1,8 under the clerk's answer and be gone after),
+and mashes A, B, Select, L and R (Up and Down only while her menu is open) for 300 presses, seed `PW_SEED`
+(default 2101): her menu must open, the box must stay up through her answers, and control must come back with no
+box left. Fails **251/279** on the branch before the change and on the frozen master ROM (every Kanto price in the
+small font, the coin desk entirely, the bike shop's menu frame on the money box's), **277/277** after.
+
+Measured after the change: the held-item rows MIRACLE SEED, MYSTIC WATER and YELLOW FLUTE end 6 px before their
+price; the coins box and the 18-tile prize menus are 2 px apart with the default frame. Hoenn's coin list, which
+Kanto's coin desk now shows, has no price column: its third row, "5,000 COINS ¥100,000", ends 12 px right of the
+other two. `PW_FRAME=<0-19>` sets the window frame first. With frames 1, 2, 3, 6, 7, 8, 9, 10, 11, 14, 16 and 18 the
+borders of windows in adjacent tile columns touch (0 px): the prize Pokemon, held-item and vending menus already on
+the branch before the change, and the TM menu too after it, now 18 tiles wide like the other two prize menus.

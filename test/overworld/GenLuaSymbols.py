@@ -187,6 +187,9 @@ WANT = [
     "gTrainerBattleParameter", "sKantoRematches", "sMatchCallState",
     "Task_InitVsSeekerAndCheckForTrainersOnScreen", "Task_VsSeeker_ShowResponseToPlayer",
     "EventScript_VsSeekerChargingDone",
+    # HoennLeaderMugshots.lua: the battle transition a trainer battle opens with, the mugshot's
+    # state, and the band palettes it picks by the trainer's mugshot colour.
+    "Task_BattleTransition", "Task_Mugshot", "sOpponentMugshotsPals",
     # MoneySinkEdges.lua: the Day Care withdrawal fee GetDaycareCostAndPrepareString leaves for
     # IsEnoughForCostInVar0x8005 and SubtractMoneyFromVar0x8005.
     "gSpecialVar_0x8005",

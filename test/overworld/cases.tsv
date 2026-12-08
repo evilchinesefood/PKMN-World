@@ -782,3 +782,4 @@ ShopMapViewPalettes	lua/ShopMapViewPalettes.lua	fresh	0	required
 BagInfoViewMenuReturn	lua/BagInfoViewMenuReturn.lua	fresh	0	required
 BagInfoViewMenuReturnBattle	lua/BagInfoViewMenuReturnBattle.lua	fresh	0	required
 MomSavingsMoneyBox	lua/MomSavingsMoneyBox.lua	fresh	0	required
+HoennLeaderMugshots	lua/HoennLeaderMugshots.lua	fresh	0	required

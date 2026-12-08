@@ -360,6 +360,7 @@ is clean; keep it that way.
 | [`ShopMapViewPalettes.lua`](#shopmapviewpaletteslua) | fresh new game | A Poke Mart's buy view in Hoenn (Oldale), Kanto (Pewter) and Johto (Cherrygrove): the menu frame's palette slot is one no map tile uses, and every slot the redrawn map uses holds the colours it had in the field. |
 | [`BagInfoViewMenuReturn.lua`](#baginfoviewmenureturnlua) | fresh new game | Every Bag menu in every pocket and Select info view (TM views 1 to 3, Berry views 1 and 2, plain), closed by B, Cancel and finishing the action, in the field and (through `BagInfoViewMenuReturnBattle.lua`) in battle: the sort prompt replaces the info while the sort menu is open, no box sprite draws over a window, and the box comes back exactly as it was. |
 | [`MomSavingsMoneyBox.lua`](#momsavingsmoneyboxlua) | fresh new game | Mom's savings keeps the money box up through her result line showing the new amount while she names the amount moved (deposit, withdrawal, the wallet emptied, the wallet filled to 999,999) and closes it after; B on the picker and her four refusals leave no box. |
+| [`HoennLeaderMugshots.lua`](#hoennleadermugshotslua) | fresh new game | Each of the eight Hoenn gym leaders, talked to with A, opens their first battle with the mugshot in the colour of the Kanto or Johto leader of the same type (#1226), with the leader's picture in the band, and the battle is won. |
 | [`HofPcMixedRegions.lua`](#hofpcmixedregionslua) | fresh new game | The Hall of Fame PC viewer at a Johto PC (the Emerald viewer's Johto branch) and the Viridian PC, paging three records inducted in Hoenn, Johto and Kanto (two, three and six members, one an Egg): member and record steps, both ends, A off the oldest and B mid-way back to the PC menu. |
 | [`PokedexEmptyListEnds.lua`](#pokedexemptylistendslua) | fresh new game | REGION DEX with nothing seen from the region's dex is an empty list: the D-pad, A, LIST TOP and LIST BOTTOM must keep the cursor on row 0; with one row both ends land on it and open it. |
 | [`DayCareMailPc.lua`](#daycaremailpclua) | fresh new game | Route 117 (and, through `DayCareMailRoute34.lua` and `DayCareMailRoute5.lua`, the other two Day Cares): a Mail holder handed over and taken back keeps its letter byte for byte. `DayCareRefusalPc.lua`: Route 117's refusals while the PC holds Pokemon, a boxed Pokemon taken through the storage picker. |
@@ -13624,3 +13625,27 @@ line names the amount moved, not the wallet the box prints through `STR_VAR_1`. 
 her menu line, and the refusals (empty wallet, empty account, full wallet, full account) show no box and open no
 picker. After every talk no window or box is left. Fails **61/65** on `stress21/bagmart2` (the box closed with
 the picker, before her line).
+
+### `HoennLeaderMugshots.lua`
+
+Stress pass 21, lane battlehud3 (UI consistency), #1226. `GetTrainerBattleTransition`
+(`src/battle_setup.c`) opens a trainer battle with `B_TRANSITION_MUGSHOT` when the trainer entry has a
+mugshot colour. The Kanto and Johto leaders have one and Emerald's leaders had none; the owner chose to give
+the Hoenn leaders one by the same rule, the colour of the Kanto or Johto leader of the same type: Roxanne
+green (Brock), Brawly yellow (Chuck), Wattson yellow (Lt. Surge), Flannery yellow (Blaine), Norman pink
+(Whitney), Winona blue (Falkner), Tate & Liza pink (Sabrina), Juan blue (Misty). Every entry of each leader
+in `src/data/trainers.party` has it: the first battle at both difficulties and the four rematches.
+
+For each leader in gym order the suite warps to the tile below the leader, faces up and presses A. It checks
+that the battle is the leader's own first one (`TRAINER_<LEADER>_1`), that `Task_BattleTransition` runs id
+12, that BG palette 15 holds the band palette `sOpponentMugshotsPals` gives for the leader's colour, that the
+leader's picture is in use and on screen when both pictures are in place (`Task_Mugshot` state 6), and that
+the battle is won (the trainer flag) and control returns. Tate & Liza are one trainer entry with one picture
+of both twins, and the band shows both. Shots: `<leader>_mugshot` at state 6, `<leader>_transition` 20
+frames into any other transition, `<leader>_battle`. Measured **25/49** on the branch before the change
+(the base transitions are the Poke Ball trail, and the blur for Brawly), **49/49** after.
+
+Setup gives a Snorlax and a Weezing by script and every badge, clears the hide flags of Wattson and Norman,
+sets Norman's gym to his battle just before his warp (the first four leaders' defeat scripts each add one to
+it), and warps by the debug menu. The talk, the intro text and the transition are real input; once the
+battle has begun the foes' HP is set to 0 and the outcome to a win.

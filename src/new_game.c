@@ -208,14 +208,17 @@ void NewGameInitData(void)
     // truck, so the Hoenn first-visit bedroom path must still run (issue #174).
     gSaveBlock2Ptr->saveVersion = SAVE_FORMAT_VERSION;
     // New Game over a loaded save keeps SaveBlock2 (options, by design), but these bytes belong
-    // to the old file: its campaign region, its first-visit intros and its follower choice. Left
-    // in place they skip the arrival scenes and route the hub as if the regions were visited.
+    // to the old file: its campaign region, its first-visit intros, its follower choice and its
+    // Bag sorts. Left in place they skip the arrival scenes and route the hub as if the regions
+    // were visited, and sort the new file's TMs and Berries the old way.
     gSaveBlock2Ptr->currentRegion = REGION_NONE;
     gSaveBlock2Ptr->kantoIntroDone = FALSE;
     gSaveBlock2Ptr->johtoIntroDone = FALSE;
     gSaveBlock2Ptr->hoennIntroDone = FALSE;
     gSaveBlock2Ptr->regionBitsUnused = 0;
     gSaveBlock2Ptr->followerSlot = 0;
+    gSaveBlock2Ptr->bagSortTmHm = 0;
+    gSaveBlock2Ptr->bagSortBerries = 0;
     gCurrentRegion = REGION_NONE;
     // Stamp the obstacle table hash NOW, not on the first load. ClearSav3() just zeroed it, and
     // the hash check only runs on load — so without this, every tree cut and rock smashed during

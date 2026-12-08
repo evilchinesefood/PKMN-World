@@ -1671,8 +1671,6 @@ static EWRAM_DATA struct ListBuffer2 *sListBuffer2 = 0;
 EWRAM_DATA u16 gSpecialVar_ItemId = 0;
 static EWRAM_DATA struct TempWallyBag *sTempWallyBag = 0;
 static EWRAM_DATA u8 *sMoveTypeIconsCache = NULL;
-// The sort the player last chose in each pocket, plus 1 (0: none yet). Not saved: a reset forgets it.
-static EWRAM_DATA u8 sPocketSortChoice[POCKETS_COUNT] = {0};
 #if SWSH_ITEM_MENU_ACTION_IN_BAG
 static EWRAM_DATA struct BagItemUseState *sBagItemUseState = NULL;
 static EWRAM_DATA struct BagMailGiveState *sBagMailGiveState = NULL;
@@ -2743,6 +2741,12 @@ static void Task_CloseBagMenu(u8 taskId)
     }
 }
 
+// A sort saved plus 1 in SaveBlock2; 0, none chosen yet, is number order.
+static enum BagSortOptions SavedPocketSort(u32 saved)
+{
+    return saved ? saved - 1 : SORT_BY_INDEX;
+}
+
 void UpdatePocketItemList(enum Pocket pocketId)
 {
     if (pocketId >= POCKETS_COUNT)
@@ -2752,8 +2756,10 @@ void UpdatePocketItemList(enum Pocket pocketId)
     switch (pocketId)
     {
     case POCKET_TM_HM:
+        SortItemsInBag(pocket, SavedPocketSort(gSaveBlock2Ptr->bagSortTmHm));
+        break;
     case POCKET_BERRIES:
-        SortItemsInBag(pocket, sPocketSortChoice[pocketId] ? sPocketSortChoice[pocketId] - 1 : SORT_BY_INDEX);
+        SortItemsInBag(pocket, SavedPocketSort(gSaveBlock2Ptr->bagSortBerries));
         break;
     default:
         CompactItemsInBagPocket(pocketId);
@@ -5202,7 +5208,10 @@ static void SortBagItems(u8 taskId)
     RemoveContextWindow();
 
     SortItemsInBag(&gBagPockets[gBagPosition.pocket], tSortType);
-    sPocketSortChoice[gBagPosition.pocket] = tSortType + 1;
+    if (gBagPosition.pocket == POCKET_TM_HM)
+        gSaveBlock2Ptr->bagSortTmHm = tSortType + 1;
+    else if (gBagPosition.pocket == POCKET_BERRIES)
+        gSaveBlock2Ptr->bagSortBerries = tSortType + 1;
     DestroyListMenuTask(data[0], scrollPos, cursorPos);
     UpdatePocketListPosition(gBagPosition.pocket);
     LoadBagItemListBuffers(gBagPosition.pocket);

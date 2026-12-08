@@ -788,3 +788,6 @@ StartMenuSaveNoRegions	lua/StartMenuSaveNoRegions.lua	fresh	0	required
 StartMenuRestNoKeepsMenu	lua/StartMenuRestNoKeepsMenu.lua	fresh	0	required
 KantoCounterPriceColumns	lua/KantoCounterPriceColumns.lua	fresh	0	required
 BagTmBerrySortHolds	lua/BagTmBerrySortHolds.lua	fresh	0	required
+BagTmBerrySortSaved	lua/BagTmBerrySortSaved.lua	fresh	0	required
+BagTmBerrySortMasterSave	lua/BagTmBerrySortMasterSave.lua	lua/fixtures/v16_bag_sorted_master.srm	0	required
+BagTmBerrySortNewGame	lua/BagTmBerrySortNewGame.lua	fresh	0	required

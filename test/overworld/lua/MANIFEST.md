@@ -363,7 +363,7 @@ is clean; keep it that way.
 | [`MomSavingsMoneyBox.lua`](#momsavingsmoneyboxlua) | fresh new game | Mom's savings keeps the money box up through her result line showing the new amount while she names the amount moved (deposit, withdrawal, the wallet emptied, the wallet filled to 999,999) and closes it after; B on the picker and her four refusals leave no box. |
 | [`HoennLeaderMugshots.lua`](#hoennleadermugshotslua) | fresh new game | Each of the eight Hoenn gym leaders, talked to with A, opens their first battle with the mugshot in the colour of the Kanto or Johto leader of the same type (#1226), with the leader's picture in the band, and the battle is won. |
 | [`KantoCounterPriceColumns.lua`](#kantocounterpricecolumnslua) | fresh new game | Kanto's six price counters (three prize clerks, coin desk, roof vending machine, bike shop) at 999,999 money and 9,999 coins: every row in the normal font, each name 3 px or more before its price, one right-aligned price column per CLEAR_TO menu, and the coins or money box whole beside the menu (no shared frame tile or touching border, its own VRAM tiles); the bike shop's box stays up under the menu through the clerk's answer and a seeded mash. |
-| [`BagTmBerrySortHolds.lua`](#bagtmberrysortholdslua) | fresh new game | A sort the player chose in the Bag's TMs or Berries pocket (Name, Amount, Index) holds through scrolling, a pocket switch, closing and reopening the Bag and tossing a berry, as Items by Name does; the order after a save and Continue is logged. |
+| [`BagTmBerrySortHolds.lua`](#bagtmberrysortholdslua) | fresh new game; `BagTmBerrySortMasterSave.lua` continues `fixtures/v16_bag_sorted_master.srm` | A sort the player chose in the Bag's TMs or Berries pocket (Name, Amount, Index) holds through scrolling, a pocket switch, closing and reopening the Bag and tossing a berry, as Items by Name does, and through a save, a reset and Continue. Through `BagTmBerrySortSaved.lua`, `BagTmBerrySortMasterSave.lua` and `BagTmBerrySortNewGame.lua`: each sort on each pocket survives Continue and a gate into Kanto; a save from the frozen master ROM shows number order and saves again; New Game over a sorted save starts in number order. |
 | [`HofPcMixedRegions.lua`](#hofpcmixedregionslua) | fresh new game | The Hall of Fame PC viewer at a Johto PC (the Emerald viewer's Johto branch) and the Viridian PC, paging three records inducted in Hoenn, Johto and Kanto (two, three and six members, one an Egg): member and record steps, both ends, A off the oldest and B mid-way back to the PC menu. |
 | [`PokedexEmptyListEnds.lua`](#pokedexemptylistendslua) | fresh new game | REGION DEX with nothing seen from the region's dex is an empty list: the D-pad, A, LIST TOP and LIST BOTTOM must keep the cursor on row 0; with one row both ends land on it and open it. |
 | [`DayCareMailPc.lua`](#daycaremailpclua) | fresh new game | Route 117 (and, through `DayCareMailRoute34.lua` and `DayCareMailRoute5.lua`, the other two Day Cares): a Mail holder handed over and taken back keeps its letter byte for byte. `DayCareRefusalPc.lua`: Route 117's refusals while the PC holds Pokemon, a boxed Pokemon taken through the storage picker. |
@@ -13735,7 +13735,32 @@ switch and back, and closing and reopening the Bag. Berries by Name must hold th
 of that berry) and reopening; Berries by Amount must put the tossed stack (x998) last and hold through reopening;
 Berries by Index must give the pocket's first order back and keep it. Items by Name is the control. Then TMs by
 Name, a save, a soft reset and Continue: the saved TMs must be in name order and Items must keep theirs after the
-Bag opens. Whether the TMs are still by name after the Bag opens is only logged: the choice is not stored in the
-save, so after a reset they are by index again (storing it needs the owner's decision). Fails **51/55** on the
-branch before the fix and on the frozen master ROM (the four "keeps it" checks after a reopen or a toss),
-**55/55** after (#1235). Keeping the choice across a reset is #1236.
+Bag opens, and the Bag must keep the TMs in name order (lane `bagmart5`, #1236). Before #1236 that last check was
+only logged. Fails **51/55** on the branch before the #1235 fix and on the frozen master ROM (the four "keeps it"
+checks after a reopen or a toss), **55/55** after it.
+
+Lane `bagmart5` (#1236, the owner chose to keep the choice in the save) adds three cases, each its own file and
+runner row, all driven by this file (the case name picks the case):
+
+- `BagTmBerrySortSaved.lua`: one berry tossed and Items by Name, then three rounds of a sort on each pocket by real
+  input, a save through the Start menu, a soft reset (A+B+Start+Select) and Continue. Round 1: TMs by Name (not
+  number order) with Berries by Amount (the tossed stack last). Round 2: TMs by Amount with Berries by Name (not
+  number order, the tossed stack not last); before the save the player takes the debug menu's first Pokemon and
+  crosses the World Transit gate into Kanto, and the Bag there must keep both orders. Round 3: both by Index, which
+  must give number order back. After each Continue the saved TMs must be as sorted before the Bag opens, and once it
+  opens TMs, Berries and Items must all keep their order.
+- `BagTmBerrySortMasterSave.lua`, row fixture `fixtures/v16_bag_sorted_master.srm`: a new game on the frozen master
+  ROM (md5 `bc5b1fc29162be16972790d259f6c81f`, save format 16) with the debug fills, then by real input TMs by
+  Name, one berry tossed and Berries by Amount, Items by Name, the Bag closed and the game saved through the Start
+  menu. SaveBlock2 bytes 0x96 and 0x97 are zero in it, as in every tracked fixture. Continued on this ROM: the
+  first Bag open must re-sort TMs and Berries and keep Items; sorting each by Index must change nothing (number
+  order); the game saves, resets and continues with the same items and the same orders; TMs by Name then holds
+  through another save, reset and Continue.
+- `BagTmBerrySortNewGame.lua`: TMs and Berries by Name, saved; after a soft reset the title menu's NEW GAME over
+  that save reaches the hub with no TMs or Berries, the debug fills run again and the Bag must show both pockets in
+  number order.
+
+On the branch before #1236 (md5 `3d26dc96df924227838bbb288521add9`): `BagTmBerrySortHolds` **56/57** (the Bag
+re-sorts the TMs by index after Continue), `BagTmBerrySortSaved` **66/70** (both pockets in rounds 1 and 2),
+`BagTmBerrySortMasterSave` **33/34** (the TMs by Name after the second Continue), `BagTmBerrySortNewGame` **24/24**
+(a reset cleared the old choice there).

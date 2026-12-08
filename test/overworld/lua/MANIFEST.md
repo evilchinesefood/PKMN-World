@@ -8768,6 +8768,14 @@ Discriminates: on `bb98186946` (issue #1100) **23/25**, the two ROUTE 12 rows re
 rematch branch cleared HnS's `FLAG_HIDE_VERMILION_SNORLAX`, a flag with no object and no reader.
 **27/27** with `JohtoHoF_RespawnSnorlax`.
 
+Stress pass 21, lane `triage-snorlax`: the lead was the debug party's level 100 WOBBUFFET, whose OT
+is not the player's. With no badges it napped or ignored orders on most turns, so each SNORLAX
+battle was won or lost by the RNG: one frame of idle before the A press loses it on the master ROM
+too, and pass 21's move box (one more frame to open on turn 5) lost it on the integrated tree. The
+lead is now a level 100 PORYGON-Z from `createmon` with its met level set to 1, which Gen 8
+obedience always obeys, and its only move is SWIFT, whose lowest roll knocks out a level 30
+SNORLAX. Both battles end on turn 1 under every idle shift tried (0, 1, 2, 3, 5, 8 and 13 frames).
+
 ### `HarborTicketLadder.lua`
 
 Stress pass 16, lane `endgame2`. The WORLD TRANSIT Harbor Master hands out the EON TICKET, the

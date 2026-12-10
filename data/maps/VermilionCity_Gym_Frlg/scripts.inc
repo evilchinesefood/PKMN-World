@@ -325,7 +325,9 @@ VermilionCity_Gym_Text_MakeRoomInYourBag::
 VermilionCity_Gym_Text_LtSurgeDefeat::
 	.string "Now that's a shocker!\p"
 	.string "You're the real deal, kid!\p"
-	.string "Fine, then, take the THUNDER BADGE!$"
+	.string "Fine, then, take the THUNDER BADGE!\p"
+	.string "{PLAYER} received the THUNDER BADGE\n"
+	.string "from LT. SURGE!{PAUSE_MUSIC}{PLAY_BGM}{MUS_OBTAIN_BADGE}{PAUSE 0xFE}{PAUSE 0x56}{RESUME_MUSIC}$"
 
 VermilionCity_Gym_Text_TuckerIntro::
 	.string "When I was in the Army, LT. SURGE\n"

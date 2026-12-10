@@ -105,7 +105,9 @@ CeladonCity_Gym_Text_ErikaDefeat::
 	.string "I concede defeat.\l"
 	.string "You are remarkably strong.\p"
 	.string "I must confer on you the\n"
-	.string "RAINBOW BADGE.$"
+	.string "RAINBOW BADGE.\p"
+	.string "{PLAYER} received the RAINBOW BADGE\n"
+	.string "from ERIKA!{PAUSE_MUSIC}{PLAY_BGM}{MUS_OBTAIN_BADGE}{PAUSE 0xFE}{PAUSE 0x56}{RESUME_MUSIC}$"
 
 CeladonCity_Gym_Text_ErikaPostBattle::
 	.string "You are cataloging POKéMON?\n"

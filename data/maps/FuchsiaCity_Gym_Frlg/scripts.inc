@@ -107,7 +107,9 @@ FuchsiaCity_Gym_Text_KogaDefeat::
 	.string "Humph!\n"
 	.string "You have proven your worth!\p"
 	.string "Here!\n"
-	.string "Take the SOUL BADGE!$"
+	.string "Take the SOUL BADGE!\p"
+	.string "{PLAYER} received the SOUL BADGE\n"
+	.string "from KOGA!{PAUSE_MUSIC}{PLAY_BGM}{MUS_OBTAIN_BADGE}{PAUSE 0xFE}{PAUSE 0x56}{RESUME_MUSIC}$"
 
 FuchsiaCity_Gym_Text_KogaPostBattle::
 	.string "When afflicted by TOXIC, a POKéMON\n"

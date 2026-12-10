@@ -111,7 +111,9 @@ SaffronCity_Gym_Text_SabrinaDefeat::
 	.string "I admit, I didn't work hard enough\n"
 	.string "to win.\p"
 	.string "Your victory has earned you the\n"
-	.string "MARSH BADGE.$"
+	.string "MARSH BADGE.\p"
+	.string "{PLAYER} received the MARSH BADGE\n"
+	.string "from SABRINA!{PAUSE_MUSIC}{PLAY_BGM}{MUS_OBTAIN_BADGE}{PAUSE 0xFE}{PAUSE 0x56}{RESUME_MUSIC}$"
 
 SaffronCity_Gym_Text_SabrinaPostBattle::
 	.string "Psychic power isn't something that\n"

@@ -258,6 +258,7 @@ enum {
 static bool32 IsPartyParkedForChallenge(void);
 static bool32 IsPartyOrderLocked(void);
 static bool32 CanSwitchWithL(void);
+static bool32 CanOpenBoxesFromPartyMenu(void);
 static EWRAM_DATA struct PartyMenuInternal *sPartyMenuInternal = NULL;
 EWRAM_DATA struct PartyMenu gPartyMenu = {0};
 static EWRAM_DATA struct PartyMenuBox *sPartyMenuBoxes = NULL;
@@ -298,6 +299,7 @@ static EWRAM_DATA u8 sSavedPartyMessageId = 0;
 static EWRAM_DATA TaskFunc sSavedPartyTask = NULL;
 static EWRAM_DATA MainCallback sSavedPartyExitCallback = NULL;
 static EWRAM_DATA u8 sSavedPartySlotId = 0;
+static EWRAM_DATA u8 sSavedMoveRelearnerState = 0;
 #endif
 
 
@@ -562,6 +564,7 @@ static void Task_PartyMenuWaitForFade(u8 taskId);
 static void Task_ChooseContestMon(u8 taskId);
 static void CB2_ChooseContestMon(void);
 static void Task_ChoosePartyMon(u8 taskId);
+static void Task_ChoosePartyMonForService(u8 taskId);
 static void Task_ChooseMonForMoveRelearner(u8);
 static void CB2_ChooseMonForMoveRelearner(void);
 static void Task_BattlePyramidChooseMonHeldItems(u8);
@@ -1930,6 +1933,9 @@ static void SavePartyMenuStateForPC(void)
     sSavedPartyMessageId = PARTY_MSG_NONE;
     sSavedPartyTask = Task_HandleChooseMonInput;
     sSavedPartyExitCallback = gPartyMenu.exitCallback;
+    // A summary opened in the boxes resets and cycles the relearner category (its moves page's L
+    // and R); a relearner's chooser must come back on the category its NPC set.
+    sSavedMoveRelearnerState = gMoveRelearnerState;
 }
 
 void CB2_ReopenPartyMenuFromPC(void)
@@ -1943,6 +1949,7 @@ void CB2_ReopenPartyMenuFromPC(void)
     if (sSavedPartySlotId > PARTY_SIZE)
         sSavedPartySlotId = 0;
     gPartyMenu.slotId = sSavedPartySlotId;
+    gMoveRelearnerState = sSavedMoveRelearnerState;
 
     InitPartyMenu(sSavedPartyMenuType, sSavedPartyLayout, sSavedPartyAction, TRUE, sSavedPartyMessageId, sSavedPartyTask, sSavedPartyExitCallback);
 }
@@ -2012,11 +2019,7 @@ void Task_HandleChooseMonInput(u8 taskId)
                 gTasks[taskId].func = Task_SlideMultiBattlePartyView;
             }
 #if SWSH_PARTY_MENU_PC_ACCESS
-            else if (gPartyMenu.action == PARTY_ACTION_CHOOSE_MON
-                    && gPartyMenu.layout == PARTY_LAYOUT_SINGLE
-                    && (gPartyMenu.menuType == PARTY_MENU_TYPE_FIELD
-                        || gPartyMenu.menuType == PARTY_MENU_TYPE_DAYCARE)
-                    && !IsPartyParkedForChallenge())
+            else if (CanOpenBoxesFromPartyMenu())
             {
                 PlaySE(SE_SELECT);
                 SavePartyMenuStateForPC();
@@ -3015,10 +3018,7 @@ static inline u8 GetButtonPromptType(void)
     if (sPartyMenuInternal != NULL && sPartyMenuInternal->chooseHalf == TRUE)
         return BUTTON_PROMPT_CONFIRM;
 
-    if (gPartyMenu.action == PARTY_ACTION_CHOOSE_MON
-        && gPartyMenu.layout == PARTY_LAYOUT_SINGLE
-        && (gPartyMenu.menuType == PARTY_MENU_TYPE_FIELD
-            || gPartyMenu.menuType == PARTY_MENU_TYPE_DAYCARE))
+    if (gPartyMenu.layout == PARTY_LAYOUT_SINGLE && (CanSwitchWithL() || CanOpenBoxesFromPartyMenu()))
         return BUTTON_PROMPT_BOXES;
 
     if (gPartyMenu.layout == PARTY_LAYOUT_MULTI_FULL)
@@ -3095,24 +3095,11 @@ static void ShowButtonPrompt(u8 type)
     case BUTTON_PROMPT_SWITCH:
     case BUTTON_PROMPT_BOXES:
         {
-            bool8 canShowSwitch = CanSwitchWithL();
-            bool8 canShowBoxes = FALSE;
-
-            if (SWSH_PARTY_MENU_PC_ACCESS
-                && gPartyMenu.action == PARTY_ACTION_CHOOSE_MON
-                && gPartyMenu.layout == PARTY_LAYOUT_SINGLE
-                && (gPartyMenu.menuType == PARTY_MENU_TYPE_FIELD
-                    || gPartyMenu.menuType == PARTY_MENU_TYPE_DAYCARE)
-                && !IsPartyParkedForChallenge())
-            {
-                canShowBoxes = TRUE;
-            }
-
             u8 drawList[2];
             u8 drawCount = 0;
-            if (canShowSwitch)
+            if (CanSwitchWithL())
                 drawList[drawCount++] = BUTTON_PROMPT_SWITCH;
-            if (canShowBoxes)
+            if (CanOpenBoxesFromPartyMenu())
                 drawList[drawCount++] = BUTTON_PROMPT_BOXES;
 
             if (drawCount == 0)
@@ -3957,6 +3944,28 @@ static bool32 CanSwitchWithL(void)
         || (actionsType == ACTIONS_NONE
             && !IsPartyOrderLocked()
             && GetMonData(&gParties[B_TRAINER_PLAYER][1], MON_DATA_SPECIES) != SPECIES_NONE);
+}
+
+// R opens the boxes from the party menus that pick a Pokemon on the field: the Start menu's, the
+// Day Care's and every service NPC's (relearners, tutors, deleters, Name Raters; issue #1265).
+// Leaving the boxes rebuilds the same menu (CB2_ReopenPartyMenuFromPC), so a boxed Pokemon is
+// served only after it is withdrawn into the party.
+static bool32 CanOpenBoxesFromPartyMenu(void)
+{
+    if (!SWSH_PARTY_MENU_PC_ACCESS || gPartyMenu.layout != PARTY_LAYOUT_SINGLE || IsPartyParkedForChallenge())
+        return FALSE;
+    switch (gPartyMenu.menuType)
+    {
+    case PARTY_MENU_TYPE_FIELD:
+        return gPartyMenu.action == PARTY_ACTION_CHOOSE_MON || gPartyMenu.action == PARTY_ACTION_MOVE_TUTOR;
+    case PARTY_MENU_TYPE_DAYCARE:
+        return gPartyMenu.action == PARTY_ACTION_CHOOSE_MON;
+    case PARTY_MENU_TYPE_MOVE_RELEARNER:
+    case PARTY_MENU_TYPE_SERVICE:
+        return TRUE;
+    default:
+        return FALSE;
+    }
 }
 
 static void CursorCb_Summary(u8 taskId)
@@ -10542,6 +10551,24 @@ static void Task_ChoosePartyMon(u8 taskId)
     {
         CleanupOverworldWindowsAndTilemaps();
         InitPartyMenu(PARTY_MENU_TYPE_CHOOSE_MON, PARTY_LAYOUT_SINGLE, PARTY_ACTION_CHOOSE_AND_CLOSE, FALSE, PARTY_MSG_CHOOSE_MON, Task_HandleChooseMonInput, BufferMonSelection);
+        DestroyTask(taskId);
+    }
+}
+
+// ChoosePartyMon for the Move Deleters and Name Raters: the same picker, with R Boxes.
+void ChoosePartyMonForService(void)
+{
+    LockPlayerFieldControls();
+    FadeScreen(FADE_TO_BLACK, 0);
+    CreateTask(Task_ChoosePartyMonForService, 10);
+}
+
+static void Task_ChoosePartyMonForService(u8 taskId)
+{
+    if (!gPaletteFade.active)
+    {
+        CleanupOverworldWindowsAndTilemaps();
+        InitPartyMenu(PARTY_MENU_TYPE_SERVICE, PARTY_LAYOUT_SINGLE, PARTY_ACTION_CHOOSE_AND_CLOSE, FALSE, PARTY_MSG_CHOOSE_MON, Task_HandleChooseMonInput, BufferMonSelection);
         DestroyTask(taskId);
     }
 }

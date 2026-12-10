@@ -2734,7 +2734,7 @@
 	goto_if_eq VAR_RESULT, NO, \declinedJmp
 	msgbox \monSelectMsg, MSGBOX_DEFAULT
 	setvar VAR_0x8005, \moveId
-	call MoveTutor_EventScript_OpenBox
+	call MoveTutor_EventScript_OpenPartyMenu
 	goto_if_eq VAR_RESULT, FALSE, \declinedJmp
 	goto \taughtJmp
 	.endm

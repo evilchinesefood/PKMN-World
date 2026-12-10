@@ -382,6 +382,8 @@ WANT = [
     "Task_BagMenu_HandleInput", "Task_ItemContext_MultipleRows", "Task_ContinueTaskAfterMessagePrints",
     # BagActionMenuReach.lua reads the open action menu's rows and tells the one-column menu apart.
     "gBagMenu", "Task_ItemContext_SingleRow",
+    # BagSortedBerryGiveCursor.lua waits for the Bag's party column to take input again after a Give or a Use.
+    "Task_BagMenu_PartyInput",
     # BagRegisterSlotPrompt.lua reads the key item wheel's D-pad slot prompt while it waits.
     "Task_RegisterUsingDpad", "gText_PressAnyDpadKey",
     # PokenavExitStress.lua leaves shadow sprites out of its count: they follow wandering NPCs.

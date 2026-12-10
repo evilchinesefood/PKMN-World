@@ -517,6 +517,7 @@ is clean; keep it that way.
 | [`PartyTutorForgetWording.lua`](#partytutorforgetwordinglua) | fresh new game | The party menu's own forget-a-move lines, through the Pewter Museum's Seismic Toss tutor on a Mew with a twelve-letter nickname: the battle's "One...two...and...ta-da!" byte for byte, "X forgot Stomping Tantrum...", and every line clear of the continue arrow. |
 | [`FrontierChooseThree.lua`](#frontierchoosethreelua) | fresh new game | The Battle Frontier's choose-three menu (Tower, level 50): a banned Mewtwo, an Egg and a Lv100 Lapras open only their summary, three different Pokemon confirm with TRUE and the order 1, 4, 6, two get "3 POKeMON are needed.", two Tauros get a message in its box, and B, Yes cancels. |
 | [`BagEmptyTmPocketBlend.lua`](#bagemptytmpocketblendlua) | fresh new game | An empty TM pocket, reached from the Poke Balls or the Berries side or opened straight from the field, fades no party Pokemon and stops on no crash screen, with Select and Start pressed in it; with TMs the fade comes on for a TM the party cannot learn. |
+| [`BagSortedBerryGiveCursor.lua`](#bagsortedberrygivecursorlua) | fresh new game | With the Berries pocket sorted by Amount, two Gives and a Use from the Bag's party column keep the list's cursor (and the column's item icon) on the berry being handed out, through each message and after B; by Name the cursor keeps its row. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -13979,3 +13980,21 @@ is walkable. **6/9** on the frozen master ROM (`3760b18d8c`, md5 `8121896d1815e4
 switch into the empty pocket sets the fade and stops on `SRC/ITEM.C:858: INVALID ITEM: 32771`; without the
 Berries fill the same switch fades Bulbasaur and does not stop. **31/31** with the fix (#1251), about 9,000
 frames.
+
+### `BagSortedBerryGiveCursor.lua`
+
+Stress pass 22, lane `teach`. A Give or a Use from the Bag leaves the party column open while the Bag still
+holds the item (`Task_BagMenu_PartyAfterItemUse` in `src/swsh_item_menu.c`) and refreshes the list, which since
+#1235 re-applies the player's sort to the Berries pocket. Sorted by Amount, the stack that lost a berry moves
+down, but the cursor kept its row number: the list highlighted and described another berry, and after the
+next refresh the column's item icon showed that other berry too, while every A gave the first one. Setup: the
+debug fill for Berries (x999 each) and three Bulbasaur with Tackle (`createmon`), the third at 1 HP. By real
+input: the Bag, Left twice to Berries, Start and Amount; Down twice (Belue Berry), A, Give, the column; A on
+the first Bulbasaur and A through the message; Down, A and the message for the second; B, Up, Down. Then the
+cursor to the Oran Berry, A, Use, Down twice, A and the message; B, Up, Down. Then Start and Name, A, Give on the hovered berry for the
+third Bulbasaur. Oracles: the berry the column hands out (`gSpecialVar_ItemId`), the berry under the list's
+cursor (`gBagPosition` scroll plus cursor, read against the pocket), what each Bulbasaur holds, the counts and
+the third Bulbasaur's HP; after each B, the berry's icon (the visible sprite at x2 102) at the height the Bag
+gives it when Up and Down bring the cursor back to that row; a screenshot after each message. **45/49** on the
+frozen master ROM (`3760b18d8c`, md5 `8121896d1815e4d41f0ed88e3a1f7c8d`): after each Give and the Use the cursor
+is on the berry that moved up (Bluk, then Pamtre) while Belue and Oran are handed out; by Name it passes.

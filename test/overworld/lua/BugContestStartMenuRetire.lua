@@ -2,7 +2,7 @@
 --
 -- The three Safari Zones offer Retire on the Start menu and the contest did not, so ending early meant
 -- walking back to an attendant at a gate. Retire now sits last on the contest's graphical Start menu
--- and just before Exit on the classic one (which Start opens while a walked-into sign's box is up). It
+-- and just before Exit on the classic one (the menu of a PW_GRAPHICAL_START_MENU FALSE build). It
 -- asks "Would you like to end the contest?" with no speaker. YES runs the attendants' own early end,
 -- so it must never say "Time's up!" and must judge exactly as they do. NO does what the Safari Zones'
 -- NO does: the graphical Start menu opens again, the player cannot walk under it, and B closes it.
@@ -12,9 +12,10 @@
 --   no_catch    - Retire is the last icon and appears once; YES with no catch must read the same lines
 --                 as the south attendant's YES from the same savestate ("The contest is over!", the
 --                 forfeit), with the team and the chosen follower back at the gate.
---   classic     - the classic Start menu lists Retire just before Exit. NO opens the graphical Start
---                 menu again, as the classic Safari menu's NO does; Retire chosen again, YES ends the
---                 contest at the gate.
+--   classic     - Start on the walked-into Relaxation Square sign's box opens the graphical menu with
+--                 Retire last, as in the field (#1246). The classic Start menu, opened as the link rooms
+--                 open it, lists Retire just before Exit. NO opens the graphical Start menu again, as
+--                 the classic Safari menu's NO does; Retire chosen again, YES ends the contest at the gate.
 --   judged      - a real catch, then a savestate: one branch retires at the south attendant, the other
 --                 from the Start menu. From "The contest is over!" on, both must print the same lines,
 --                 give the same prize, return the same team, and the chosen follower walks again.
@@ -395,16 +396,28 @@ local function noReopensMenu(tag, cur, free)
   return sel
 end
 
--- From below the Relaxation Square sign: walk into it, press Start while its box is up, check the
--- classic menu lists Retire just before Exit, and choose Retire.
+-- From below the Relaxation Square sign: walk into it and press Start while its box is up, which opens
+-- the field's graphical menu with Retire last (#1246); close it, open the classic menu as the link rooms
+-- open it, check it lists Retire just before Exit, and choose Retire.
 local function chooseClassicRetire(tag)
-  F.w8(S.sNumStartMenuActions, 0)
   F.press("Up", 6)
   local sign = false
   for _ = 1, 120 do if F.r8(S.gMsgBoxIsCancelable) ~= 0 then sign = true; break end; F.idle(1) end
   if not F.check(tag .. ": walking into the sign opens its box", sign) then return end
   F.idle(30)
   F.press("Start", 2)
+  local st = nil
+  for _ = 1, 240 do st = usm(); if st then break end; F.idle(1) end
+  F.idle(30)
+  F.shot(tag .. "_sign_start")
+  F.check(tag .. ": Start on the sign's box opens the graphical Start menu with Retire last, as in the field",
+    st ~= nil and st.items[#st.items] == USM_ICO_RETIRE, st and ("items=" .. table.concat(st.items, ",")) or "no graphical menu")
+  for _ = 1, 10 do
+    if not usm() and hasControl() then break end
+    F.press("B", 3); F.idle(30)
+  end
+  F.w8(S.sNumStartMenuActions, 0)
+  if not F.check(tag .. ": the classic Start menu opens as in a link room", F.openClassicStartMenu()) then return end
   local n = 0
   for _ = 1, 240 do n = F.r8(S.sNumStartMenuActions); if n > 0 then break end; F.idle(1) end
   F.idle(60)

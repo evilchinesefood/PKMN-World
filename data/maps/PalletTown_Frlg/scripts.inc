@@ -431,10 +431,11 @@ PalletTown_EventScript_TownSign::
 	msgbox PalletTown_Text_TownSign, MSGBOX_SIGN
 	end
 
+@ The var is set before the message: walking away or Start closes a Kanto sign by replacing its script.
 PalletTown_EventScript_TrainerTips::
 	lockall
-	msgbox PalletTown_Text_PressStartToOpenMenu
 	setvar VAR_MAP_SCENE_PALLET_TOWN_SIGN_LADY, 1
+	msgbox PalletTown_Text_PressStartToOpenMenu
 	releaseall
 	end
 

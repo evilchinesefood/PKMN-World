@@ -99,8 +99,10 @@ static void Task_ShowRankings(u8 taskId)
         ClearWindowTilemap(tWindowId);
         RemoveWindow(tWindowId);
         DestroyTask(taskId);
+        // The script still has to run releaseall and end, which unfreeze the player and then unlock
+        // the field. Unlocking here gave the field one frame with the player still frozen mid-step
+        // on a signpost, and the walk-into-sign check read the board again, forever (#1244).
         ScriptContext_Enable();
-        UnlockPlayerFieldControls();
         tState = 0;
         return;
     }

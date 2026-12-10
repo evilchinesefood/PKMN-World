@@ -285,7 +285,7 @@ is clean; keep it that way.
 | [`PokenavCityZoomKey.lua`](#pokenavcityzoomkeylua) | fresh new game | The zoomed PokeNav map's city panel in Hoenn, Johto, Kanto and Sevii: the animated city-map key may only be on screen when a city picture is actually drawn behind it. |
 | [`PokenavMapHubZoom.lua`](#pokenavmaphubzoomlua) | fresh new game | The PokeNav map opened in the World Transit hub, where the section is off every region map: the map is frozen and unzoomable, no player icon, the help bar offers no zoom, and B, the heap and the sprite count come back; Slateport is the zoomable control. |
 | [`ResetTransitStress.lua`](#resettransitstresslua) | fresh new game | Save then soft reset inside a transition, under a seeded button mash: Escape Rope, Dig, Teleport, a door warp, a stair warp, a wild battle's opening, and each of the hub attendants' crossings to Kanto, Johto and Hoenn; the post-league save in all three regions; a reset at three points of the Johto and Kanto Hall of Fame, holding the chord through the induction's own save; a whiteout's respawn; and the Johto league badge gate across a reset. |
-| [`CeladonRoofDrinkTrade.lua`](#celadonroofdrinktradelua) | fresh new game | The Celadon dept. store roof: the vending machine's repeat loop and its money and full-pocket edges, and the thirsty girl's drink-for-TM trade with the TM pocket full, where the can used to be taken before the TM's room was checked. |
+| [`CeladonRoofDrinkTrade.lua`](#celadonroofdrinktradelua) | fresh new game | The Celadon dept. store roof: the vending machine's repeat loop (each can put away, the bonus roll held on a miss) and its money and full-pocket edges, and the thirsty girl's drink-for-TM trade with the TM pocket full, where the can used to be taken before the TM's room was checked. |
 | [`Route43Toll.lua`](#route43tolllua) | fresh new game | The Route 43 gate while Mahogany's Rocket plot runs: the toll at 2,000, 300, 0, 499 and the money cap, a second pass charged again, and the gate after the Rockets leave, where the policeman's TM must not set its flag without reaching the Bag. |
 | [`CeladonPrizeRoomEdges.lua`](#celadonprizeroomedgeslua) | fresh new game | The Celadon Game Corner prize room's two item clerks at their coin and pocket edges: no Coin Case, one coin short, exact price, a TM already owned, and a full TM Case or Items pocket. |
 | [`HiddenItemPocketEdges.lua`](#hiddenitempocketedgeslua) | fresh new game | Hidden items dug into the two one-stack pockets: the SS Anne kitchen berries against a full Berry Pouch, a 999 stack and a 998 stack, and Route 113's hidden TM against a full TM Case. |
@@ -362,7 +362,7 @@ is clean; keep it that way.
 | [`BagInfoViewMenuReturn.lua`](#baginfoviewmenureturnlua) | fresh new game | Every Bag menu in every pocket and Select info view (TM views 1 to 3, Berry views 1 and 2, plain), closed by B, Cancel and finishing the action, in the field and (through `BagInfoViewMenuReturnBattle.lua`) in battle: the sort prompt replaces the info while the sort menu is open, no box sprite draws over a window, and the box comes back exactly as it was. |
 | [`MomSavingsMoneyBox.lua`](#momsavingsmoneyboxlua) | fresh new game | Mom's savings keeps the money box up through her result line showing the new amount while she names the amount moved (deposit, withdrawal, the wallet emptied, the wallet filled to 999,999) and closes it after; B on the picker and her four refusals leave no box. |
 | [`HoennLeaderMugshots.lua`](#hoennleadermugshotslua) | fresh new game | Each of the eight Hoenn gym leaders, talked to with A, opens their first battle with the mugshot in the colour of the Kanto or Johto leader of the same type (#1226), with the leader's picture in the band, and the battle is won. |
-| [`KantoCounterPriceColumns.lua`](#kantocounterpricecolumnslua) | fresh new game | Kanto's six price counters (three prize clerks, coin desk, roof vending machine, bike shop) at 999,999 money and 9,999 coins: every row in the normal font, each name 3 px or more before its price, one right-aligned price column per CLEAR_TO menu, and the coins or money box whole beside the menu (no shared frame tile or touching border, its own VRAM tiles); the bike shop's box stays up under the menu through the clerk's answer and a seeded mash. |
+| [`KantoCounterPriceColumns.lua`](#kantocounterpricecolumnslua) | fresh new game | Kanto's six price counters (three prize clerks, coin desk, roof vending machine, bike shop) and Mauville's and Goldenrod's coin desks at 999,999 money and 9,999 coins: every row in the normal font, each name 3 px or more before its price, one right-aligned price column per CLEAR_TO menu, the coin list's names in one column and its prices in one, and the coins or money box whole beside the menu (no shared frame tile or touching border, its own VRAM tiles); the bike shop's box stays up under the menu through the clerk's answer and a seeded mash. |
 | [`BagTmBerrySortHolds.lua`](#bagtmberrysortholdslua) | fresh new game; `BagTmBerrySortMasterSave.lua` continues `fixtures/v16_bag_sorted_master.srm` | A sort the player chose in the Bag's TMs or Berries pocket (Name, Amount, Index) holds through scrolling, a pocket switch, closing and reopening the Bag and tossing a berry, as Items by Name does, and through a save, a reset and Continue. Through `BagTmBerrySortSaved.lua`, `BagTmBerrySortMasterSave.lua` and `BagTmBerrySortNewGame.lua`: each sort on each pocket survives Continue and a gate into Kanto; a save from the frozen master ROM shows number order and saves again; New Game over a sorted save starts in number order. |
 | [`HofPcMixedRegions.lua`](#hofpcmixedregionslua) | fresh new game | The Hall of Fame PC viewer at a Johto PC (the Emerald viewer's Johto branch) and the Viridian PC, paging three records inducted in Hoenn, Johto and Kanto (two, three and six members, one an Egg): member and record steps, both ends, A off the oldest and B mid-way back to the PC menu. |
 | [`PokedexEmptyListEnds.lua`](#pokedexemptylistendslua) | fresh new game | REGION DEX with nothing seen from the region's dex is an empty list: the D-pad, A, LIST TOP and LIST BOTTOM must keep the cursor on row 0; with one row both ends land on it and open it. |
@@ -474,7 +474,7 @@ is clean; keep it that way.
 | [`LinkDesksCenterExit.lua`](#linkdesksnopartnerlua) | fresh new game | Leaving a Hoenn, a Kanto and a Johto Pokemon Center after a cancelled terminal visit, as its own row. |
 | [`WideMapPast127.lua`](#widemappast127lua) | fresh new game | Cells past 127 on the maps wider or taller than 127: the `warp` script command lands on each, the Route 22 north gate entered from Route 23 stores the escape warp (8,153), Dig, the Escape Rope, Teleport and a whiteout in and around the gate and the wide maps, save and Continue on eight wide maps, and the gate's door back out to (8,153). |
 | [`KurtCraftConserves.lua`](#kurtcraftconserveslua) | fresh new game | Kurt's BALL making from berries: a picked tree, bulk, a near-full stack, mashes, soft resets mid-craft and the GS Ball hand-off; berries spent always equal BALLS gained, in fives. |
-| [`VendingMachineEdges.lua`](#vendingmachineedgeslua) | fresh new game | Every vending machine (Goldenrod 2F/4F/6F/7F, Lilycove, Celadon) at 0, one short, exact and 999,999, with a full pocket, the bonus can with a full pocket, mashes, and every machine speaking Hoenn's lines. |
+| [`VendingMachineEdges.lua`](#vendingmachineedgeslua) | fresh new game | Every vending machine (Goldenrod 2F/4F/6F/7F, Lilycove, Celadon) at 0, one short, exact and 999,999, with a full pocket, the bonus can with a full pocket, mashes, every machine speaking Hoenn's lines, and, with the RNG held, every machine's bonus cans and put-away lines. |
 | [`SaffronTeaGates.lua`](#saffronteagateslua) | fresh new game | The four Saffron gate guards on foot: all twelve trigger tiles refuse without TEA, take it once with TEA, open every gate, and the Tea woman's hand-out including a stranded champion save. |
 | [`LilycoveClearOutSale.lua`](#lilycoveclearoutsalelua) | fresh new game | Lilycove's rooftop clear-out sale from the TV countdown to the till: the woman appears only on the aired sale day, the man's two lines, exact-price buys and mashes in her shop. |
 | [`AlphPuzzleResetContinue.lua`](#alphpuzzleresetcontinuelua) | fresh new game | Ruins of Alph puzzles left half done, soft reset with a tile in hand, reset during the floor drop, mashed through the drop, and saved and continued before the puzzle, on B1F after the drop and below the opened hole. |
@@ -484,7 +484,7 @@ is clean; keep it that way.
 | [`AlphChamberExits.lua`](#alphchamberexitslua) | fresh new game | Leaving the Ruins of Alph chambers and B1F by Escape Rope and Dig, the Sky Charm refused indoors, and the HUB PASS from a chamber. |
 | [`EscapeWarpAcrossRegions.lua`](#escapewarpacrossregionslua) | fresh new game | An escape warp left in Kanto by a World Transit crossing: Marine Cave reached by Dive after resuming Hoenn at a Center, then the Escape Rope, Dig, a save and Continue, and the weather running out in the cave; and in Johto, Teleport, a whiteout and the Hall of Fame before the first cave door replaces the warp. |
 | [`DexStatsRegionalNumber.lua`](#dexstatsregionalnumberlua) | fresh new game | The Pokedex STATS page prints an entry's number with the INFO page's digits: three for a regional number in REGION DEX, four in NATIONAL mode, in Kanto, Johto and Hoenn. |
-| [`DexStatsEvoMoveLevel.lua`](#dexstatsevomovelevellua) | fresh new game | The Pokedex STATS page prints EVO, not 0, in the LVL slot of a move learned on evolving, and a level-up move keeps its number, in REGION DEX and NATIONAL mode in Kanto, Johto and Hoenn. |
+| [`DexStatsEvoMoveLevel.lua`](#dexstatsevomovelevellua) | fresh new game | The Pokedex STATS page prints the page's own --- (as for egg and tutor moves), not 0 or EVO, in the LVL slot of a move learned on evolving, and a level-up move keeps its number, in REGION DEX and NATIONAL mode in Kanto, Johto and Hoenn. |
 | [`DexNavInfoPanelRows.lua`](#dexnavinfopanelrowslua) | fresh new game | The DexNav screen's info panel reads SPECIES, TYPE, HIDDEN ABILITY and CURRENT CHAIN with no SEARCH LEVEL row (search levels are off), and ends on the background, for a caught, seen, unseen, empty, water and hidden slot in Hoenn, Kanto and Johto. |
 | [`TravelCenterName.lua`](#travelcenternamelua) | fresh new game | The World Transit Hub's regional travel preview names a remembered Center (Mt. Silver's) the way the region map names its place, "MT. SILVER". |
 | [`RegionMapCancelIconGone.lua`](#regionmapcancelicongonelua) | fresh new game | FireRed's CANCEL button is gone from the Kanto map and the three Orange Islands maps (#1191): its cell is sea on the TOWN MAP, the Fly map, the PokeNav map zoomed out and in, the Story destination map and the Pokedex area page, opened by real input from Pallet Town, One, Four and Six Island. |
@@ -495,12 +495,17 @@ is clean; keep it that way.
 | [`NamesInTextFit.lua`](#namesintextfitlua) | fresh new game | Field lines that print the player's name, the rival's name or a nickname, with the name at its widest ("MMMMMMM", a twelve-M nickname), fit the SwSh message box in Kanto, Johto and Hoenn: no line inks past 208 px and no line waiting on the arrow from the bottom row past 200 px, measured from the text printer at every glyph. |
 | [`CenterChanseyAcrossCounter.lua`](#centerchanseyacrosscounterlua) | fresh new game | The Chansey beside the nurse answers A across the counter (cry and "CHANSEY: Chaan! Sii!") in all 16 Hoenn Pokemon Centers, with Viridian, Cherrygrove and the Hub as controls. |
 | [`TextBoxKindsRegions.lua`](#textboxkindsregionslua) | fresh new game | The same field box kinds in Viridian, Cherrygrove and Oldale: the nurse's Yes/No, the Chansey's cry line, the PC list, an NPC line, the Mart greeting and list, a town sign (stepped into, read with A, walked away from), a ball on the ground, three National Park signs, and in Kanto a route sign, the Pokemon Center sign, the widest and the longest sign and the two scripted sign lines; every page in the 26x4 message box, every sign in the rounded box an NPC line uses (#1203), each choice box on its first entry, at its region's rectangle and clear of the message box. |
+| [`SignWalkAwayRegions.lua`](#signwalkawayregionslua) | fresh new game | Hoenn and Johto signs work like Kanto's (#1244): read with A they close on Down, Left, Right and Start (Up keeps them open), holding Up into one reads it, from a bike, on a second page and (Route 110) while surfing; every sign script that does more than print closes early with the same flags and vars as a full read; Ice Path's Yes/No and the Berry Crush board keep their own boxes; a TV, two PCs, a shelf, a vending machine, a hidden item, a berry tree and a Mart clerk stay open on Down in both regions. |
+| [`StartFromSignMenu.lua`](#startfromsignmenulua) | fresh new game | Start on a sign's box opens the same Start menu as Start in the field (#1246): the Viridian sign read with A and walked into, the Oldale and Cherrygrove signs read with A; the same kind of menu with the same entries, FLAG_OPENED_START_MENU set, and B back to the field. |
+| [`SignSideNoCancel.lua`](#signsidenocancellua) | fresh new game | A north-only sign faced from its side leaves the next script uncancelable (#1247): A at Oldale's Mart sign from the east opens nothing and leaves `gMsgBoxIsCancelable` clear, and Down during the Mart employee's first line leaves it up, so he walks the player to the Mart and gives the Potion. |
+| [`PalletTrainerTipsWalkAway.lua`](#pallettrainertipswalkawaylua) | fresh new game | Closing Pallet Town's Trainer Tips sign early counts as reading it (#1248): read from its side and paged to the end, closed with Down, or closed with Start, the sign lady then says "Signs are useful, aren't they?". |
 | [`ObtainItemLinesRegions.lua`](#obtainitemlinesregionslua) | fresh new game | Getting an item in each region: a ball, a TM ball, a hidden item, an NPC gift and a Berry tree in Kanto, Johto and Hoenn, two TM gifts and the Kanto Safari counter; each plays its kind's fanfare and ends on the shared put-away line, with the item named as in the line before and the Bag's pocket name, under a single-spaced description header. A TM or HM gift, the Celadon prize TM included, reads "Obtained the TM05 Roar!"; a Kanto gift with its own line (a gym leader, the Cerulean grunt, the Route 12 girl, Mr. Psychic, the Celadon roof girl) and the Trainer Hill prize name the move too; a full TM pocket refuses the gift. |
 | [`TownMapLookCloserLine.lua`](#townmaplookcloserlinelua) | fresh new game | The line the TOWN MAP prints before it opens names the page it opens (#1223): "took a closer look at the HOENN region map." (KANTO, JOHTO), and "the ORANGE ISLANDS map." on the three island pages. |
 | [`PyramidPeakStartMenuFloor.lua`](#pyramidpeakstartmenufloorlua) | fresh new game | The graphical Start menu's Battle Pyramid box names Floor 1 and Floor 7 on a floor and the Peak on the summit, reached by the real stairs script, as the classic menu does. |
 | [`UsmLabelNames.lua`](#usmlabelnameslua) | fresh new game | Every graphical Start menu label that has a classic menu name (Pokédex, Bag, PokéNav, DexNav, Save, Options), selected with real input, is spelled byte for byte as the classic menu spells it. |
 | [`UsmReturnFadeInput.lua`](#usmreturnfadeinputlua) | fresh new game | A pressed on the graphical Start menu at a sweep of frames while it fades back in after the Bag: no screen takes over from a half-lit field, a press during the fade leaves the menu open and working, and a press after it opens the Bag. |
 | [`OptionsScrollArrows.lua`](#optionsscrollarrowslua) | fresh new game | The Options list scrolls 16 rows through a 7-row window: on the first page the down scroll arrow is drawn below the list and on the last page the up arrow above it, read from the screen over a full bob cycle; on every page neither arrow covers a pixel of a label or value in any frame of its bob. |
+| [`ScrollMultichoiceArrows.lua`](#scrollmultichoicearrowslua) | fresh new game | Every scrolling script list (ShowScrollableMultichoice), opened from its NPC or sign in Kanto, Hoenn and the Battle Frontier plus the Fan Club's rating list: on every row of every list, in every frame of the bob, neither scroll arrow covers a pixel of row text, each row shows the arrows it needs, and the arrows stay at the window's edges and on the screen. |
 | [`SummaryTitleLongNickname.lua`](#summarytitlelongnicknamelua) | fresh new game | The summary title bar with twelve-letter nicknames of the widest letters, at level 5 and 100 and under a status badge: the name stays clear of "Lv." and the badge, is drawn in full, and a short name keeps the summary's font. |
 | [`SummaryMemoMountainNames.lua`](#summarymemomountainnameslua) | fresh new game | The summary memo page names each mountain a Pokemon was met on the same way: MT. MORTAR, MT. SILVER, MT. MOON and MT. CHIMNEY. |
 | [`PartyMenuPictureSwapFrames.lua`](#partymenupictureswapframeslua) | fresh new game | Moving the party menu cursor through six species: no frame shows the last Pokemon's picture in the next one's colours, read from OAM, OBJ VRAM and palette RAM. |
@@ -3474,6 +3479,13 @@ the HOENN region" (JOHTO, KANTO) or "Check the map of the ORANGE ISLANDS", the i
 their own dialogue, centred and drawn from the ROM's font (`glyphtext.lua`), and the map A opens is
 headed with the option's name. Unfixed **30/36** (on the three islands the option reads KANTO MAP and the help line names
 the KANTO region), fixed **36/36**.
+
+Issues 22 (#1241): the four map help lines end with a period, as the PokeNav's other help lines and
+pokeemerald's "Check the map of the HOENN region." do. "Check the map of the ORANGE ISLANDS." is 195 px
+and its window 192 px; a window one tile wider either covers part of the device outline's ring
+(centred) or sits 4 px off centre (widened to the right), so the islands' line reads "Check the ORANGE
+ISLANDS map." (159 px). The suite reads exactly those lines. Master **30/36** (the six help lines),
+fixed **36/36**.
 ### `LittleCupRules.lua`
 
 The Battle Net Little Cup room at the Hub 2F streak attendant, with real input. Each case builds a
@@ -5838,6 +5850,11 @@ line), fixed 116/116. The doorstep, maniac and berry man checks also measured 92
 tamper control that empties `ShowPokemonJumpRecords` leaves the Mossdeep board's script waiting and
 fails 114/116.
 
+Lane `signs2` (#1244): the Johto gym signs are signposts now, so stepping onto the tile in front of one
+reads it. Each gym case checks that box (it must name the town and hand control back), then reads the
+sign with A as before. **116/120** on the frozen master ROM (the four walk-ups read nothing), **120/120**
+after. Before this change the A read raced the walk-in box and the Blackthorn case failed.
+
 ### `TrainerTowerLobby.lua`
 
 The Sevii Trainer Tower lobby, closed for renovations. Its time board ran `ShowTrainerHillRecords`
@@ -6101,6 +6118,13 @@ and 15 and a sign reloads them, so each comparison uses a snapshot taken after t
 Run it again with `--rtc` at night: palette 13 is outside `PALETTES_MAP`, so the HUD keeps its colours
 under the tint. Against the parent ROM the frame, tile and palette 13 checks fail (118/157 on Hoenn).
 `PW_DNH_ONLY=<text>` picks routes.
+
+Lane `signs2` (#1244): a search bails ("not found nearby") when its random tile pick fails, which at
+Route 29's start tile happens on most tries; the six tries rode on whatever the frames before R left in
+the RNG, and once Johto's sign read by walking into it shifted those frames, all six tries of
+`johto_route29_f13_w8` bailed (426/427). Each try now holds the SFC32 state to a fixed seed first, so the
+tries are the same on every ROM: **450/450** on the frozen master ROM and on the branch, with the same
+retries.
 
 ### `HofKantoFrames.lua`
 
@@ -6890,7 +6914,11 @@ must mark exactly the cells it ran over, pointing its way, with every other cell
 untouched, across two saves and Continues, and all are gone once it is herded home. Sprout Tower 3F
 and Johto Route 23: the painting, each statue from every open side and the signs read as written.
 
-Measured **378/378**. `PW_SIGNS_ONLY=<section>` runs one of `hoenn`, `feeders`, `kanto`, `johto`,
+Measured **378/378**. Lane `signs2` (#1244): the Johto Safari trail board and the Johto Route 23 sign
+are signposts now, so turning up into them reads them; `johto` and `johto23` check that and read the pages
+from that box (the A read had lost the first page). **380/382** on the frozen master ROM, **392/392**
+after (the harvest rounds check whichever Berry Forest sites have regrown, so the total moves with the
+RNG). `PW_SIGNS_ONLY=<section>` runs one of `hoenn`, `feeders`, `kanto`, `johto`,
 `harvest`, `salon`, `shoal`, `silph`, `route23`, `castform`, `contest`, `beacon`, `union`, `ilex`,
 `sprout`, `johto23`; `PW_SIGNS_ROUNDS` sets the regrowth rounds (default 4).
 
@@ -8443,6 +8471,10 @@ the can gone, no TM16 in the bag and `FLAG_GOT_TM16_FROM_THIRSTY_GIRL` still cle
 bought nothing. The two lines are now swapped. The no-regression half frees one TM slot and trades
 the same can for TM16 (one can spent, TM16 in the pocket, flag set, LIGHT SCREEN explained).
 Measured **30/32** unfixed, the two failures being the can counts, and **32/32** fixed (#1097).
+Issues 22, lane `counters` (#1243): the machine now runs Lilycove's script, so `vend_buy` holds
+gRngValue on a state whose first 64 rolls miss (no free can, any build) and checks that each of the
+five cans is put away in the ITEMS POCKET. **32/33** on the frozen master ROM (`ddc5c18f`, no put-away
+line), **33/33** with the fix.
 
 ### `Route43Toll.lua`
 
@@ -12498,8 +12530,8 @@ berries for five BALLS failed 55/64.
 ### `VendingMachineEdges.lua`
 
 Stress pass 20, lane `kurtvend`. Goldenrod's department store has machines on 2F, 4F, 6F and 7F that
-run Lilycove's script (data/maps/LilycoveCity_DepartmentStoreRooftop/scripts.inc); Celadon's roof has
-its own. `MoneySinkEdges.lua` drives Lilycove's machine with a comfortable wallet only. Setup warps
+run Lilycove's script (data/maps/LilycoveCity_DepartmentStoreRooftop/scripts.inc); Celadon's roof had
+its own until issues 22 (#1243), and now runs Lilycove's too. `MoneySinkEdges.lua` drives Lilycove's machine with a comfortable wallet only. Setup warps
 below a machine and writes the wallet and the Items pocket; every talk, row and answer is real input.
 **look:** every Goldenrod machine cell opens the vending menu. **edges:** at Goldenrod 6F, Lilycove
 and Celadon, each drink at 0, one short and exact; 999,999 buys one of each for exactly 850.
@@ -12517,7 +12549,19 @@ gStringVar4, so its message-window ink must equal Lilycove's; the line when the 
 can ("Clang!"), Exit, "Not enough money" and "The BAG is full" are read as text, and none of Kanto's
 own lines ("A vending machine! What does it have?", "popped out", "Oops", "no more room", "Not
 thirsty!") may appear. The edges and full phases expect Hoenn's lines at Celadon too. Fails
-**148/183** on `stress21/bagmart2` (29,411 frames), every failure at Celadon.
+**148/183** on `stress21/bagmart2` (29,411 frames), every failure at Celadon. **rolls** (issues 22,
+lane `counters`, #1243, the owner's "add both"): Lilycove, Goldenrod 6F and each of Celadon's three
+machine cells sell one FRESH WATER with gRngValue written on every frame from the menu pick until the
+menu comes back. The machine's `random 64` reads the second Random() of its frame (VBlank's
+AdvanceRandom is the first; measured, one call per frame otherwise). The state 0,0,0,0 makes the
+first four Random() % 64 zero, so both rolls land: "Clang! A can of Fresh Water dropped down.", the
+put-away line, "Score! An extra can...", put away, the second extra can, put away, then the menu,
+three cans for 200. A state whose first 64 rolls are not zero gives one can, put away, and the menu.
+With the last Items slot holding 998 FRESH WATER the first bonus can finds no room ("The BAG is
+full", one put-away line, no extra can), and with 997 the second does (one extra can, two put-away
+lines). The held rolls make the outcome the same on every run. Fails **185/200** on the frozen master
+ROM (`ddc5c18f`, 29,209 frames), every failure at Celadon's three cells; **191/191** with the fix
+(37,959 frames). The check count moves with the luck of the older `bonus` phase, which rolls for real.
 
 ### `SaffronTeaGates.lua`
 
@@ -12623,7 +12667,9 @@ sign and the Mystery Stone Panel Chamber sign; the Ho-Oh panel and a statue in t
 Unown text on B1F's wall. Each line must say what its script says and must not repeat a word across
 a line break. Text speed is set to instant so each screenshot holds a whole page. Scientist2 said
 "drawn on / on the walls" (as pokemonHnS does; Crystal reads "drawn on the walls"); the line now
-reads as Crystal's (#1168). **Discrimination:** master 32/34, fixed 34/34.
+reads as Crystal's (#1168). **Discrimination:** master 32/34, fixed 34/34. Lane `signs2` (#1244): the
+three outside signs are signposts now, so turning up into one reads it; the suite checks that box opened,
+closes it, then reads with A. **34/37** on the frozen master ROM, **37/37** after.
 
 ### `AlphChamberWallsRewardRooms.lua`
 
@@ -12915,19 +12961,22 @@ the frozen master ROM (STATS reads four digits in all three regions) and **61/61
 
 ### `DexStatsEvoMoveLevel.lua`
 
-Stress pass 21, lane `dexui2` (#1202). The STATS page's move box prints a move's learn level under "LVL". A
-move learned on evolving is stored at level 0, and the page printed "LVL 0"; the owner chose EVO for that
-slot. Setup grants the Pokedex and the National Dex, writes seen and caught flags and picks the saved dex mode;
-the Pokedex, the list row, INFO, AREA and STATS are opened with real input and the move cursor is moved with
-Down, in Pallet Town (Venusaur: Petal Blizzard at 0, Razor Leaf at 12), Cherrygrove City (Meganium: Petal
-Dance at 0, Synthesis at 12) and Slateport City (Sceptile: Leaf Blade at 0, Detect at 12), each in REGION DEX
-and NATIONAL mode. The slot is read from `WIN_STATS_MOVES_TOP`'s buffer, split into one run per glyph. The
-evolution move's slot must read three glyphs whose middle one is the LVL label's V pixel for pixel; the
-level 12 move must read two digits (the control that the split counts glyphs and that a real level keeps its
-number). The page's own egg and level-up move counts are checked against the learnsets
-(`level_up_learnsets/gen_9.h`), so a changed learnset fails loudly. Measured **79/91** on the frozen master
-ROM (the evolution slot reads one glyph, "0", in all six modes) and **91/91** with the fix, where
-`PrintStatsScreen_Moves_Top` prints EVO for a level of 0.
+Stress pass 21, lane `dexui2` (#1202), rewritten in issues 22, lane `dexnav2` (#1238). The STATS page's move
+box prints a move's learn level under "LVL". A move learned on evolving is stored at level 0, and the page
+printed "LVL 0"; pass 21 printed EVO, which reads close to "EV0" in the small font, and the owner then chose
+three dashes: the same `---` the page prints for egg and tutor moves. Setup grants the Pokedex and the National
+Dex, writes seen and caught flags and picks the saved dex mode; the Pokedex, the list row, INFO, AREA and STATS
+are opened with real input and the move cursor is moved with Down, in Pallet Town (Venusaur: Petal Blizzard at
+0, Razor Leaf at 12, Swords Dance last of 56), Cherrygrove City (Meganium: Petal Dance at 0, Synthesis at 12,
+Swords Dance last of 54) and Slateport City (Sceptile: Leaf Blade at 0, Detect at 12, Thunder Punch last of 71),
+each in REGION DEX and NATIONAL mode. The slot is read from `WIN_STATS_MOVES_TOP`'s buffer. The evolution
+move's slot, under the LVL label, must hold the last move's slot pixel for pixel (text and shadow, same
+columns); that last move is a tutor move, printed `---` with no label, and must be a dash line (text on one
+row). Controls: the LVL label reads three glyphs and the level 12 move two digits. The page's egg, level-up and
+total move counts are checked against the learnsets (`level_up_learnsets/gen_9.h` and the generated
+`teachable_learnsets.h`), so a changed learnset fails loudly. Measured **91/97** on the frozen master ROM
+(the evolution slot prints EVO in all six modes) and **97/97** with the fix, where `PrintStatsScreen_Moves_Top`
+copies `gText_ThreeDashes` for a level of 0.
 
 ### `DexNavInfoPanelRows.lua`
 
@@ -13128,18 +13177,19 @@ Lane `textbox2` (#1203, the owner chose one box for every sign) adds the frame c
 At every stop of a sign scene with a box up, the cells drawn around the message window (rows 14 and
 19, columns 0, 1, 28 and 29 of BG0: screen map entry, tile pixels and palette, read from VRAM) must
 equal those of the region's NPC line. The town sign is read stepped into and again with A, then with
-A and walked away from (Down while it prints): a Kanto sign closes with no button, as in pokefirered
-(Johto and Hoenn signs stay open, as in their source games; logged, not asserted). The ball after the
+A and walked away from (Down while it prints): a Kanto sign closes with no button, as in pokefirered,
+and since #1244 the Johto and Hoenn town signs close the same way (asserted in all three regions). The ball after the
 sign, the three National Park signs and, in Kanto, Route 1's sign, the Viridian Pokemon Center sign
 (a metatile, no sign event), Saffron's first Trainer Tips (188 px, the widest line of any Kanto
 signpost; 3 page stops), the Celadon store's floor guide (6 pages, 5 stops) and the store
 receptionist after it are checked the same way; a multi-page sign must wait at each stop with the
 bouncing arrow (the 8x16 corner of window 0 changes within 20 frames). Last, the two scripts that
-asked for the sign frame with `signmsg`: the Pallet sign lady's copy of the Trainer Tips sign and the
+asked for the sign frame with the old `signmsg`: the Pallet sign lady's copy of the Trainer Tips sign and the
 Pewter aide's Running Shoes help, each started by stepping on its trigger. Passes **198/198** in
 about 34,500 frames; **188/198** on the base ROM, where every Kanto sign, the two scripted lines and
 two National Park signs open the FRLG signpost frame. Frames to each scene's first stop are the same
-on both ROMs.
+on both ROMs. Lane `signs2` (#1244) asserts the walk-away in Johto and Hoenn too: **198/200** on the
+frozen master ROM (the Cherrygrove and Oldale signs stay open on Down), **200/200** after.
 
 ### `ObtainItemLinesRegions.lua`
 
@@ -13337,6 +13387,27 @@ cycle is 32 frames), and no arrow pixel may land on a text pixel. Each page must
 arrows it needs. Measured **28/29** on `stress21/menus2` (74fb49cd39): the down arrow, centred on
 (216,136), covered the foot of "Area" at (210,131) on page 1 (Ride Music on the bottom row).
 
+### `ScrollMultichoiceArrows.lua`
+
+Issues 22, lane `badgebattle` (#1242). `ScrollableMultichoice_UpdateScrollArrows` (`src/field_specials.c`) places the
+arrow pair of every list `ShowScrollableMultichoice` opens. The arrows bob 2 px, and at the end of each bob the up
+arrow covered the first visible row's capitals (the Cerulean badge explainer's MARSH BADGE) and the down arrow the
+last visible row's baseline, or the descenders of the Fan Club's "pts". The suite opens eleven lists the way a player
+does: the Cerulean badge explainer and the Silph Co. elevator panel (Kanto), the Verdanturf Battle Tent rules board
+and the Route 113 glass worker (Hoenn, the worker with a Soot Sack and ash set up), the Frontier reception gate's
+facility guide, three Exchange Service Corner clerks and both Lounge 7 move tutors. The Fan Club's rating list is
+started at `LilycoveCity_PokemonTrainerFanClub_EventScript_RateTrainer`, because reaching it by play takes a TV
+interview and an Easy Chat phrase; its own script opens the list. Real Down presses walk the cursor through every
+row. On each row the window is decoded from the BG0 tilemap, tiles and palette (a text pixel is opaque and not the
+window fill; the glyph shadow counts as text) and the decode must match the screen; each arrow is then decoded from
+OAM and OBJ VRAM on every frame of a 40-frame watch, and no arrow pixel may land on a text pixel. Each row must show
+the arrows the list's scroll offset (`gScrollableMultichoice_ScrollOffset`) needs, each arrow's nearest ink row must
+sit within a tile outside the window's edge (4 px inside at most), and at most the up arrow's 2-pixel tip may leave the
+screen. B must give the field back. Measured **79/90** on the frozen master ROM (md5 `ddc5c18fd521b8d4399ea73eb2edda02`):
+the text check fails on ten lists and in the summary; the vitamin clerk's arrow column falls between name and price.
+**90/90** after the fix (the up arrow 1 px higher, the down arrow 3 px lower). The Slateport berry powder clerk's list
+(berry powder cannot be earned) and the unused S.S. Tidal list share the code and are not played.
+
 ### `BugContestStartMenuRetire.lua`
 
 Stress pass 21, lane `menus2`, the owner's decision on #1188. In the Bug-Catching Contest, entered through
@@ -13366,6 +13437,12 @@ gets "Time's up!" on the first step once the menu is closed. Measured on `stress
 NO went straight back to the field): classic 14/16 and last_second 21/24, failing where the menu is looked
 for.
 
+Lane `signs2` (#1246): Start on the walked-into Relaxation Square sign's box now opens the graphical Start
+menu with Retire last, as in the field, and `classic` checks that before each Retire; the classic menu is
+then opened as the link rooms open it (`F.openClassicStartMenu`, debug side), so its Retire row is still
+played. `classic` alone: **24/26** on the frozen master ROM (both sign checks; the classic list opened),
+**26/26** after.
+
 ### `SaveCardLabelCase.lua`
 
 Stress pass 21, lane `menus2`, the owner's decision on #1192: mixed case on the save window and the card
@@ -13384,6 +13461,11 @@ text-coloured columns that reach its top two text-coloured rows must be at most 
 0.76 to 1.00, the mixed-case labels 0.14 to 0.38). About 8,200 frames. Measured on the frozen master ROM:
 33/48, failing the six capitals strings and the nine capitals labels on the three screens; the value
 columns were the same as with the fix.
+
+Lane `signs2` (#1246): Start on the walked-into sign's box now opens the graphical Start menu, as Start in
+the field does, and `classic_save` checks that; the classic menu is then opened as the link rooms open it
+(`F.openClassicStartMenu`, debug side) and its Save row is read as before. **50/51** on the frozen master ROM
+(the sign's Start opens the classic menu), **51/51** after.
 
 ### `OptionsNicknamesOffOn.lua`
 
@@ -13445,9 +13527,11 @@ case name, which picks the case:
   Cherrygrove City and its Pokemon Center: B at the question, Save again from the reopened menu, YES and
   YES, then a soft reset and Continue on the saved tile with control and a working menu. In Oldale Town the
   Sky Charm flight's refusal ("Let's land somewhere safe before saving!") closes the menu and the next Start
-  opens on the first icon; in Pallet Town, Start over the town sign opens the classic menu, whose Save NO goes
-  back to that menu on SAVE (pokeemerald `src/start_menu.c` `SaveCallback`, `SAVE_CANCELED`), unchanged.
-  About 28,000 frames.
+  opens on the first icon; in Pallet Town, Start over the walked-into town sign opens the graphical menu, as
+  in the field (#1246, lane `signs2`; **87/88** on the frozen master ROM, where it opened the classic menu,
+  **88/88** after), and the classic menu, opened as the link rooms open it (`F.openClassicStartMenu`), takes
+  Save's NO back to itself on SAVE (pokeemerald `src/start_menu.c` `SaveCallback`, `SAVE_CANCELED`),
+  unchanged. About 28,000 frames.
 - `StartMenuRestNoKeepsMenu.lua`: six Pokemon given by the debug menu, the real Lv. 50 Pyramid challenge to
   floor 1, then NO with A and B at Rest's question, B at the overwrite question after it, and Rest again
   with YES, which quits to the title; Continue resumes on the floor with three Pokemon. About 22,000 frames.
@@ -13760,6 +13844,16 @@ other two. `PW_FRAME=<0-19>` sets the window frame first. With frames 1, 2, 3, 6
 borders of windows in adjacent tile columns touch (0 px): the prize Pokemon, held-item and vending menus already on
 the branch before the change, and the TM menu too after it, now 18 tiles wide like the other two prize menus.
 
+Issues 22, lane `counters` (#1239): the coin list (`MultichoiceList_GameCornerCoins`, shared by Mauville, Goldenrod
+and Celadon) places its prices with `CLEAR_TO` 77, 71 and 65, so each row is 110 px, the widest a 15-tile menu
+allows, as the Kanto prize lists are 134 px in 18 tiles. The suite also opens Mauville's and Goldenrod's coin desks,
+and at all three coin desks the names must start in one column and the prices end in one, read from the ink. Every
+desk opens the 15-tile menu at column 14 with the money box 8 px and the coins box 8 px away; "5,000 COINS" ends 5 px
+before "¥100,000" (3 px before). The Celadon roof's vending menu now opens at column 15 like Lilycove's and
+Goldenrod's (#1243; it was at 13), 8 px from the money box (2 px before). **384/393** on the frozen master ROM
+(`ddc5c18f`; the first row's name starts 6 px right and the third row's price ends 12 px right, in all three
+regions), **393/393** with the fix.
+
 ### `BagTmBerrySortHolds.lua`
 
 Stress pass 21, lane `bagmart4`, a lead from lane `bagmart3`. The Bag's sort menu (Start in a pocket) offers Name,
@@ -13803,3 +13897,68 @@ re-sorts the TMs by index after Continue), `BagTmBerrySortSaved` **66/70** (both
 (a reset cleared the old choice there). After it (md5 `636b2abb20853c759ac5f2f8e52da36e`): **57/57**, **70/70**,
 **34/34** and **24/24**. With New Game's clearing of the choice removed, `BagTmBerrySortNewGame` fails **22/24**:
 the new game's TMs and Berries come up in the old file's name order.
+
+### `SignWalkAwayRegions.lua`
+
+Stress pass 22, lane `signs2` (#1244; the owner chose to tag the sign tiles). The Hoenn and Johto sign
+metatiles carry MB_SIGNPOST, written by `SignMetatiles.py`, so their signs work like Kanto's. In Oldale
+Town and Cherrygrove City the town sign is read with A, then Down, Left and Right each close it with no
+A or B, Up (the way the player faces) leaves it open, and Start closes it and opens a Start menu;
+holding Up into it reads it, and from a bike (the Mach Bike in Hoenn, the Bicycle in Johto) it reads
+and closes the same way. Route 110's vandalized sign (Hoenn) and Azalea Town's well sign (Johto) close
+on Down on their second page, and Route 110's sign is read from the water while surfing and closes on
+Down; no Johto sign stands beside surfable water. Every Hoenn and Johto sign script that does more
+than print (the check-first Hoenn signs, the Goldenrod store directories, the Underground salon
+notice, the Olivine departures board, the Johto Safari trail board, New Bark's and Olivine's signs)
+and the five signs this change tags first is read to the end, the save's flag and var bytes are put
+back, and it is read again and closed with Down. **Oracle:** the flags and vars equal the full read's,
+the box is released (`gMsgBoxIsCancelable` clear) and the player walks off. The Ice Path B1F sign
+closes on its first page with no skip warp; at its Yes/No, Down moves the cursor and the box stays.
+The Berry Crush rankings board (Slateport, read with A and walked into, and Cerulean's in Kanto) keeps
+its window on Down and, once A closes it, stays closed for 120 frames: with the tags but without the
+`Task_ShowRankings` change, walking into the Slateport board opens it again on every close and the
+field never comes back. Negatives, in both regions: a TV, a Pokemon Center PC, a house PC, a shelf, a
+vending machine, a hidden item, a berry tree and a Mart clerk across the counter open with A and stay
+open on Down. `--env PW_SIGNS_ONLY=<text>` plays only the scenes whose tag contains it. Measured
+**146/217** on the frozen master ROM (every Hoenn and Johto walk-away, Start, walk-in and early
+close; the National Park square sign, a FRLG tile, already closed), **217/217** after, in about 51,000
+frames.
+
+### `StartFromSignMenu.lua`
+
+Stress pass 22, lane `signs2` (#1246). Start pressed while a sign's text is up closed the sign and
+opened the old list menu through `Task_OpenStartMenu`, while Start in the field opens the graphical
+menu and sets FLAG_OPENED_START_MENU. At the town signs of Viridian City, Oldale Town and Cherrygrove
+City, Start in the field (facing the sign, no box) opens a menu that is recorded (graphical or list,
+with its entries) and closed with B; then the sign is read with A, and in Kanto also walked into, and
+Start pressed while it prints. **Oracle:** the sign's box is gone, the menu is the field's kind with the
+same entries, FLAG_OPENED_START_MENU (cleared first) is set, and B closes it back to the field. The
+comparison is with whatever the field opens, so the suite holds with `PW_GRAPHICAL_START_MENU` on or
+off. Measured **17/25** on the frozen master ROM (Kanto opens the list menu; Hoenn and Johto signs do
+not close) and on the #1244 branch before the fix (all four open the list menu), **25/25** after.
+
+### `SignSideNoCancel.lua`
+
+Stress pass 22, lane `signs2` (#1247). `GetInteractedBackgroundEventScript` armed the sign walk-away for any
+bg event on a signpost tile before checking the event's facing, so A at a north-only sign from its side ran
+no script and left `gMsgBoxIsCancelable` set for the next one. In Oldale Town the Mart sign is first read
+from below and closed with Down (the tag still works). Then, with FLAG_RECEIVED_POTION_OLDALE cleared (so
+the Mart employee waits at (13,14)), the player faces the sign from (17,6) and presses A: nothing opens and
+the walk-away must stay unarmed. The player walks to (13,15), talks to the employee and presses Down 40
+frames into his first line. **Oracle:** the line stays up, and paged on with B, the employee walks the
+player to the Mart and gives the Potion (FLAG_RECEIVED_POTION_OLDALE). On the #1244 branch without the
+change (8bb1d8575b...): **6/9**, the flag set, the employee's line cut off with FLAG_TEMP_1 set, no
+Potion; **9/9** with it, in about 8,500 frames. Latent on the frozen master ROM, where no north-only sign
+sits on a signpost tile: **8/9**, failing only the Mart sign's walk-away (Hoenn signs did not close on Down).
+
+### `PalletTrainerTipsWalkAway.lua`
+
+Stress pass 22, lane `signs2` (#1248). `PalletTown_EventScript_TrainerTips` set
+`VAR_MAP_SCENE_PALLET_TOWN_SIGN_LADY` to 1 after its message, so a walk-away or Start close (which replaces
+the script with `EventScript_CancelMessageBox`) skipped it, as in pokefirered. Each case puts the sign lady
+back in front of the sign (the var at 0, FLAG_PALLET_LADY_NOT_BLOCKING_SIGN clear, a warp so the map script
+places her at (5,15)), reads the sign with A from (4,14), and then `full` pages it to the end, `down` presses
+Down and `start` presses Start while it prints (B closes the Start menu that opens). The box must close each
+time. The player steps to (4,15) and talks to her. **Oracle:** she says "Signs are useful, aren't they?",
+her line once the sign has been read. **11/13** on the frozen master ROM and on the branch before the fix
+(`down` and `start` get "Hmm... Is that right..."), **13/13** after.

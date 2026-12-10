@@ -10,9 +10,9 @@
 -- Every value must stay in its column with the widest content: a seven-W name, 999:59 played, all
 -- eight badges, the largest money and the whole Pokedex caught. Setup writes those to the save and
 -- puts the player in Pallet Town; every screen is then opened with real input: the graphical Start
--- menu's Save and Trainer icons, and the classic Start menu that Start opens while the box of a sign
--- the player walked into is up, then its Save row. (Littleroot's signs are not signposts, so walking
--- into them opens nothing.)
+-- menu's Save and Trainer icons, and the classic Start menu's Save row. Start on the box of a sign
+-- the player walked into used to open the classic menu; since #1246 it opens the graphical one, which
+-- is checked, and the classic menu is opened as the link rooms open it (debug side).
 --
 -- Each label is checked twice: its string as the game stores it, and the pixels the window holds.
 -- The window's own pixel buffer (gWindows[].tileData) is read, so the card art behind the text does
@@ -253,13 +253,22 @@ local function classicSave()
   if not F.check(tag .. ": walked below the town sign", F.route({ { 6, 10 }, { 10, 10 }, { 10, 12 }, { 9, 12 } }, tag .. "_walk"), where()) then
     return
   end
-  F.w8(S.sNumStartMenuActions, 0)
   F.press("Up", 6)
   local sign = false
   for _ = 1, 120 do if F.r8(S.gMsgBoxIsCancelable) ~= 0 then sign = true; break end; F.idle(1) end
   if not F.check(tag .. ": walking into the sign opens its box", sign) then F.shot(tag .. "_no_sign"); return end
   F.idle(30)
+  -- Start on the sign's box opens the field's graphical menu (#1246); the classic menu is then
+  -- opened as the link rooms open it.
   F.press("Start", 2)
+  local graphical = false
+  for _ = 1, 240 do if F.r32(S.sUsmMemory) ~= 0 then graphical = true; break end; F.idle(1) end
+  F.idle(40)
+  F.shot(tag .. "_sign_start")
+  F.check(tag .. ": Start on the sign's box opens the graphical Start menu, as in the field", graphical)
+  F.check(tag .. ": B gives the field back", backToField(), where())
+  F.w8(S.sNumStartMenuActions, 0)
+  F.check(tag .. ": the classic Start menu opens as in a link room", F.openClassicStartMenu())
   local n = 0
   for _ = 1, 240 do n = F.r8(S.sNumStartMenuActions); if n > 0 then break end; F.idle(1) end
   F.idle(40)

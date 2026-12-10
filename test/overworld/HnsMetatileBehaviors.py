@@ -9,6 +9,7 @@ defines, becomes MB_NORMAL; NO_EQUIVALENT names the rest.
 
 A Johto tileset is one whose u16 (Emerald-format) attributes only `layout_version: johto`
 layouts use. Those are the HnS imports; a tileset Hoenn also uses keeps this tree's numbering.
+MB_SIGNPOST (HnS's MB_UNUSED_1D) is deliberate on the sign metatiles SignMetatiles.py writes (#1244).
 
     HnsMetatileBehaviors.py                 check: no Johto tileset holds a value that means
                                             something else in HnS and that the translation
@@ -30,6 +31,7 @@ import re
 import struct
 import sys
 
+import SignMetatiles
 import ValidateOwMonPlacements as maps
 
 HNS_HEADER = "test/overworld/reference/HnsMetatileBehaviors.h"
@@ -69,6 +71,8 @@ class Translation:
                 self.remap[value] = ours[target]
         changed = {v for v, t in self.remap.items() if t != v}
         self.foreign = (changed | (set(range(256)) - set(self.remap))) - set(self.remap.values())
+        self.signpost = ours["MB_SIGNPOST"]
+        self.signs = SignMetatiles.tagged_tiles()
 
     def hns_name(self, value):
         return "/".join(self.hns.get(value, ["(none)"]))
@@ -76,11 +80,12 @@ class Translation:
     def our_name(self, value):
         return self.ours.get(value, "(none)")
 
-    def foreign_values(self, blob):
+    def foreign_values(self, rel, blob):
         hits = collections.defaultdict(list)
         for i, attr in enumerate(values(blob)):
-            if attr & BEHAVIOR_MASK in self.foreign:
-                hits[attr & BEHAVIOR_MASK].append(i)
+            beh = attr & BEHAVIOR_MASK
+            if beh in self.foreign and not (beh == self.signpost and (rel, i) in self.signs):
+                hits[beh].append(i)
         return hits
 
     def translate(self, blob):
@@ -128,7 +133,7 @@ def check(tr):
     tilesets, _ = johto_tilesets()
     bad = []
     for name, rel in sorted(tilesets.items()):
-        for beh, found in sorted(tr.foreign_values(read_blob(os.path.join(maps.ROOT, rel))).items()):
+        for beh, found in sorted(tr.foreign_values(rel, read_blob(os.path.join(maps.ROOT, rel))).items()):
             bad.append(f"{name} ({rel}): {beh:#04x} means {tr.hns_name(beh)} in HnS and "
                        f"{tr.our_name(beh)} here, metatiles {ids(found, 12)}")
     if bad:
@@ -161,7 +166,7 @@ def convert(tr, hns_root):
             with open(path, "wb") as f:
                 f.write(out)
             written.append(name)
-        elif current == out or not tr.foreign_values(current):
+        elif current == out or not tr.foreign_values(rel, current):
             kept += 1
         else:
             problems.append(f"{name}: {rel} was edited after import and still holds HnS numbers; "

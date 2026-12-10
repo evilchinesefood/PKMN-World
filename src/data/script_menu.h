@@ -339,9 +339,9 @@ static const struct MenuAction MultichoiceList_GameCornerTMs[] =
 
 static const struct MenuAction MultichoiceList_GameCornerCoins[] =
 {
-    {COMPOUND_STRING("  50 COINS    ¥1,000")},
-    {COMPOUND_STRING("500 COINS  ¥10,000")},
-    {COMPOUND_STRING("5,000 COINS ¥100,000")},
+    {COMPOUND_STRING("50 COINS{CLEAR_TO 77}¥1,000")},
+    {COMPOUND_STRING("500 COINS{CLEAR_TO 71}¥10,000")},
+    {COMPOUND_STRING("5,000 COINS{CLEAR_TO 65}¥100,000")},
     {gText_Exit},
 };
 
@@ -1509,7 +1509,6 @@ static const struct MultichoiceListStruct sMultichoiceLists[] =
     [MULTI_DEPT_STORE_ELEVATOR]            = MULTICHOICE(sMultichoiceList_DeptStoreElevator),
     [MULTI_GAME_CORNER_COIN_PURCHASE_COUNTER] = MULTICHOICE(MultichoiceList_GameCornerCoins),
     [MULTI_LINKED_DIRECT_UNION]         = MULTICHOICE(sMultichoiceList_LinkedDirectUnion),
-    [MULTI_CELADON_VENDING_MACHINE]           = MULTICHOICE(MultichoiceList_VendingMachine),
     [MULTI_THIRSTY_GIRL_FRESH_WATER]                   = MULTICHOICE(sMultichoiceList_ThirstyGirlFreshWater),
     [MULTI_THIRSTY_GIRL_SODA_POP]                      = MULTICHOICE(sMultichoiceList_ThirstyGirlSodaPop),
     [MULTI_THIRSTY_GIRL_FRESH_WATER_SODA_POP]          = MULTICHOICE(sMultichoiceList_ThirstyGirlFreshWaterSodaPop),

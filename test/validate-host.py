@@ -33,6 +33,7 @@ CHECKS = (
     ("ValidateTilesetAnimBounds.py",),
     ("ValidateTilesetPalettes.py",),
     ("HnsMetatileBehaviors.py",),
+    ("SignMetatiles.py",),
     ("AuditHnsPortSymbols.py",),
     ("AuditHnsPortSymbols.py", "--source", "frlg"),
     ("SavePatch.py", "--check"),

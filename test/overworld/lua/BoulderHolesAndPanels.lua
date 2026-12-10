@@ -132,6 +132,16 @@ local DELTA = { Up = { 0, -1 }, Down = { 0, 1 }, Left = { -1, 0 }, Right = { 1, 
 -- one tile of walking. A Strength push is not a walk: PushBoulder_Move walks the player in place
 -- while the boulder moves, so the push and the step into the vacated tile are two presses.
 local function walkStep(dir)
+  -- Turning up beside a signpost reads it (#1244), as the Ice Path B1F sign by the ladder does.
+  -- Pressing away closes that box; the step is then walked.
+  if locked() and F.r8(S.gMsgBoxIsCancelable) ~= 0 then
+    for _ = 1, 120 do
+      joypad.set({ [dir] = true }); emu.frameadvance()
+      if not locked() then break end
+    end
+    joypad.set({}); F.idle(4)
+    F.L("    closed a sign read by walking in, with " .. dir)
+  end
   local x0, y0 = F.pos()
   for _ = 1, 40 do
     joypad.set({ [dir] = true }); emu.frameadvance()

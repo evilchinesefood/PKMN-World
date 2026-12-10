@@ -616,12 +616,6 @@ ALLOWLIST = {
         "check and charge are both keyed on VAR_TEMP_1 == 0 (200)",
     ("data/maps/LilycoveCity_DepartmentStoreRooftop/scripts.inc", "LilycoveCity_DepartmentStoreRooftop_EventScript_RemoveMoneySodaPop", "removemoney", "300"):
         "check and charge are both keyed on VAR_TEMP_1 == 1 (300)",
-    ("data/maps/CeladonCity_DepartmentStore_Roof_Frlg/scripts.inc", "CeladonCity_DepartmentStore_Roof_EventScript_RemoveMoneyFreshWater", "removemoney", "200"):
-        "check and charge are both keyed on VAR_TEMP_1 == 0 (200)",
-    ("data/maps/CeladonCity_DepartmentStore_Roof_Frlg/scripts.inc", "CeladonCity_DepartmentStore_Roof_EventScript_RemoveMoneySodaPop", "removemoney", "300"):
-        "check and charge are both keyed on VAR_TEMP_1 == 1 (300)",
-    ("data/maps/CeladonCity_DepartmentStore_Roof_Frlg/scripts.inc", "CeladonCity_DepartmentStore_Roof_EventScript_RemoveMoneyLemonade", "removemoney", "350"):
-        "check and charge are both keyed on VAR_TEMP_1 == 2 (350)",
     ("data/maps/Gate_Route43/scripts.inc", "Gate_Route43_Rocket_EventScript_ShakedownBroke", "removemoney", "500"):
         "HGSS shakedown: a player short of the toll hands over all they have (RemoveMoney floors at 0); Route43Toll.lua covers it",
     # Deferred: the reward waits for the player.

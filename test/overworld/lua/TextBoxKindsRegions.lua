@@ -10,7 +10,7 @@
 -- Every sign opens the rounded box an NPC line uses (#1203): the frame drawn around the message
 -- window, read back from VRAM, matches the region's NPC line for each town sign, the National Park's
 -- three signs, and in Kanto a sign read with A, a route sign, the Pokemon Center sign, the longest
--- sign and the six-page Celadon store sign. Walking away still closes a Kanto sign.
+-- sign and the six-page Celadon store sign. Walking away closes the town sign in every region (#1244).
 --
 -- The registered row runs all three regions at Mid text speed with the first window frame.
 -- --case-name TextBoxKindsRegions_kanto (or _johto, _hoenn) runs one region; PW_TEXT_SPEED (0-3) and
@@ -416,9 +416,8 @@ local function region(name)
   sameBox(t .. "_sign", scene(t .. "_sign", pressA), npc)
   sameBox(t .. "_sign_a", scene(t .. "_sign_a", readWithA), npc, "read with A, opens")
   local open, closed = walkAway(t .. "_walkaway")
-  if name == "kanto" then
-    F.check(t .. "_walkaway: pressing Down closes a Kanto sign", open and closed, where())
-  end
+  F.check(t .. "_walkaway: pressing Down closes a " .. name:sub(1, 1):upper() .. name:sub(2) .. " sign", open and closed,
+    where())
   at(t .. "_ball", R.ballMap[1], R.ballMap[2], R.ball[1], R.ball[2], "Up")
   sameBox(t .. "_ball", scene(t .. "_ball", pressA), npc, "the next box after the sign")
   for _, sg in ipairs(R.signs or {}) do
@@ -433,7 +432,7 @@ local function region(name)
     sameBox(t .. "_npc_after", scene(t .. "_npc_after", pressA), npc, "the next NPC after a sign")
   end
   if name == "kanto" then
-    -- The two scripts that asked for the sign frame with `signmsg`: the Pallet sign lady's copy of
+    -- The two scripts that asked for the sign frame with the old `signmsg`: the Pallet lady's copy of
     -- the Trainer Tips sign (FLAG_PALLET_LADY_NOT_BLOCKING_SIGN set, FLAG_OPENED_START_MENU clear,
     -- stepped into at (13,2)) and the Pewter aide's Running Shoes help (FLAG_HIDE_PEWTER_CITY_
     -- RUNNING_SHOES_GUY clear, VAR_MAP_SCENE_PEWTER_CITY 1, stepped into at (46,22)).

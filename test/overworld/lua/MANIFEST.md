@@ -5842,6 +5842,11 @@ line), fixed 116/116. The doorstep, maniac and berry man checks also measured 92
 tamper control that empties `ShowPokemonJumpRecords` leaves the Mossdeep board's script waiting and
 fails 114/116.
 
+Lane `signs2` (#1244): the Johto gym signs are signposts now, so stepping onto the tile in front of one
+reads it. Each gym case checks that box (it must name the town and hand control back), then reads the
+sign with A as before. **116/120** on the frozen master ROM (the four walk-ups read nothing), **120/120**
+after. Before this change the A read raced the walk-in box and the Blackthorn case failed.
+
 ### `TrainerTowerLobby.lua`
 
 The Sevii Trainer Tower lobby, closed for renovations. Its time board ran `ShowTrainerHillRecords`
@@ -6105,6 +6110,13 @@ and 15 and a sign reloads them, so each comparison uses a snapshot taken after t
 Run it again with `--rtc` at night: palette 13 is outside `PALETTES_MAP`, so the HUD keeps its colours
 under the tint. Against the parent ROM the frame, tile and palette 13 checks fail (118/157 on Hoenn).
 `PW_DNH_ONLY=<text>` picks routes.
+
+Lane `signs2` (#1244): a search bails ("not found nearby") when its random tile pick fails, which at
+Route 29's start tile happens on most tries; the six tries rode on whatever the frames before R left in
+the RNG, and once Johto's sign read by walking into it shifted those frames, all six tries of
+`johto_route29_f13_w8` bailed (426/427). Each try now holds the SFC32 state to a fixed seed first, so the
+tries are the same on every ROM: **450/450** on the frozen master ROM and on the branch, with the same
+retries.
 
 ### `HofKantoFrames.lua`
 
@@ -6894,7 +6906,11 @@ must mark exactly the cells it ran over, pointing its way, with every other cell
 untouched, across two saves and Continues, and all are gone once it is herded home. Sprout Tower 3F
 and Johto Route 23: the painting, each statue from every open side and the signs read as written.
 
-Measured **378/378**. `PW_SIGNS_ONLY=<section>` runs one of `hoenn`, `feeders`, `kanto`, `johto`,
+Measured **378/378**. Lane `signs2` (#1244): the Johto Safari trail board and the Johto Route 23 sign
+are signposts now, so turning up into them reads them; `johto` and `johto23` check that and read the pages
+from that box (the A read had lost the first page). **380/382** on the frozen master ROM, **392/392**
+after (the harvest rounds check whichever Berry Forest sites have regrown, so the total moves with the
+RNG). `PW_SIGNS_ONLY=<section>` runs one of `hoenn`, `feeders`, `kanto`, `johto`,
 `harvest`, `salon`, `shoal`, `silph`, `route23`, `castform`, `contest`, `beacon`, `union`, `ilex`,
 `sprout`, `johto23`; `PW_SIGNS_ROUNDS` sets the regrowth rounds (default 4).
 
@@ -12627,7 +12643,9 @@ sign and the Mystery Stone Panel Chamber sign; the Ho-Oh panel and a statue in t
 Unown text on B1F's wall. Each line must say what its script says and must not repeat a word across
 a line break. Text speed is set to instant so each screenshot holds a whole page. Scientist2 said
 "drawn on / on the walls" (as pokemonHnS does; Crystal reads "drawn on the walls"); the line now
-reads as Crystal's (#1168). **Discrimination:** master 32/34, fixed 34/34.
+reads as Crystal's (#1168). **Discrimination:** master 32/34, fixed 34/34. Lane `signs2` (#1244): the
+three outside signs are signposts now, so turning up into one reads it; the suite checks that box opened,
+closes it, then reads with A. **34/37** on the frozen master ROM, **37/37** after.
 
 ### `AlphChamberWallsRewardRooms.lua`
 

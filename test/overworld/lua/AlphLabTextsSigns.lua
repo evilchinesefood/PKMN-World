@@ -4,9 +4,10 @@
 -- researcher speaks at each stage of his regenerator: idle with no fossil, the hand-in of an Old
 -- Amber (YES), and while it works. Outside, the main sign, the research center sign and the
 -- Mystery Stone Panel Chamber sign read; in the chambers the Ho-Oh panel and a statue; on B1F the
--- Unown text on the wall. Every line shown must say what the script says and must not repeat a
--- word across a line break (Scientist2's "drawn on / on the walls" did, as pokemonHnS does; the
--- Crystal line it came from reads "drawn on the walls").
+-- Unown text on the wall. The three outside signs are signposts since #1244, so turning up into one
+-- reads it; that box is checked and closed before A. Every line shown must say what the script says
+-- and must not repeat a word across a line break (Scientist2's "drawn on / on the walls" did, as
+-- pokemonHnS does; the Crystal line it came from reads "drawn on the walls").
 --
 -- Run via test/overworld/mgba-run.sh test/overworld/lua/AlphLabTextsSigns.lua
 
@@ -131,9 +132,14 @@ local function talkTo(t, localId, btn, shot)
   end
   return ""
 end
-local function sign(tag, t, x, y, want)
+-- Facing a signpost means holding Up into it, which reads it (#1244); `walkIn` checks that the box
+-- opened and closes it. The sign is then read with A.
+local function sign(tag, t, x, y, want, walkIn)
   if not F.check(tag .. ": stand before it", warp(t, x, y + 1), where()) then return end
   F.face("Up")
+  F.idle(10)
+  if walkIn then F.check(tag .. ": holding Up into it reads it", not hasControl(), where()) end
+  awaitControl()
   local text = read("B", tag)
   said(tag, text, want)
 end
@@ -155,9 +161,9 @@ F.run(function()
     said("researcher_working", talkTo(LAB, FOSSIL_SCIENTIST), "it takes")
   end
 
-  sign("sign_main", OUTSIDE, 31, 24, "RUINS OF ALPH")
-  sign("sign_research", OUTSIDE, 37, 16, "RESEARCH CENTER")
-  sign("sign_chamber", OUTSIDE, 30, 11, "MYSTERY STONE PANEL CHAMBER")
+  sign("sign_main", OUTSIDE, 31, 24, "RUINS OF ALPH", true)
+  sign("sign_research", OUTSIDE, 37, 16, "RESEARCH CENTER", true)
+  sign("sign_chamber", OUTSIDE, 30, 11, "MYSTERY STONE PANEL CHAMBER", true)
   sign("panel_hooh", CHAMBERS, 4, 4, "rainbow")
   sign("statue", CHAMBERS, 3, 5, "replica of an ancient")
   sign("unown_text", B1F, 14, 7, "UNOWN text")

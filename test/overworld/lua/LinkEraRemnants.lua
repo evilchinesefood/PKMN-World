@@ -3,7 +3,8 @@
 -- Johto gym signs: the floor tile in front of the Olivine, Cianwood, Mahogany and Blackthorn gym
 -- signs carried the Cable Club's MB_CABLE_BOX_RESULTS_1 behaviour, so pressing A at it opened the
 -- LINK BATTLE RESULTS table. The player walks up to the tile (facing it) and presses A, then steps
--- onto it and reads the sign behind it as the positive control.
+-- onto it, which reads the sign behind it (a signpost since #1244), and reads it again with A as the
+-- positive control.
 -- Frontier Maniac (Battle Frontier Lounge 2): his daily rotation names one Battle Tower mode or
 -- facility per day. Each day here is a real UpdatePerDay on map load (VAR_DAYS one behind the
 -- clock), then the player talks to him. No day may send the player to the sealed LINK MULTI
@@ -166,6 +167,17 @@ local function gymSign(t)
     lacks(heard(), "BATTLE RESULTS", "WIN", "LOSE", "DRAW"), heard())
   F.L(string.format("%s: floor tile ran a script=%s", tag, tostring(ran)))
   F.check(tag .. ": stepped onto the floor tile", F.step("Up"))
+  -- Arriving below a signpost reads it since #1244: that box is read first, then the sign with A.
+  Seen.all, Seen.last = {}, nil
+  reseed(tag .. "_walkin")
+  local walked = false
+  for _ = 1, 30 do
+    if not hasControl() then walked = true; break end
+    frame()
+  end
+  local backW = walked and mashOut(tag .. "_walkin")
+  F.check(tag .. ": walking up to the gym sign reads it and hands control back",
+    walked and backW and has(heard(), t.sign), heard())
   local _, back2 = pressA(tag .. "_sign")
   F.check(tag .. ": the gym sign reads and hands control back", back2 and has(heard(), t.sign), heard())
   F.check(tag .. ": the field is walkable", walkable(tag))

@@ -516,6 +516,7 @@ is clean; keep it that way.
 | [`BattlePartyEggMoves.lua`](#battlepartyeggmoveslua) | fresh new game | The battle party menu on an Egg in a wild single, a wild double and a trainer single: its four move slots empty and no type icon (Lapras and Kangaskhan as controls), A, A opening its summary, and nobody switched in. |
 | [`PartyTutorForgetWording.lua`](#partytutorforgetwordinglua) | fresh new game | The party menu's own forget-a-move lines, through the Pewter Museum's Seismic Toss tutor on a Mew with a twelve-letter nickname: the battle's "One...two...and...ta-da!" byte for byte, "X forgot Stomping Tantrum...", and every line clear of the continue arrow. |
 | [`FrontierChooseThree.lua`](#frontierchoosethreelua) | fresh new game | The Battle Frontier's choose-three menu (Tower, level 50): a banned Mewtwo, an Egg and a Lv100 Lapras open only their summary, three different Pokemon confirm with TRUE and the order 1, 4, 6, two get "3 POKeMON are needed.", two Tauros get a message in its box, and B, Yes cancels. |
+| [`PyramidSummitHeldItems.lua`](#pyramidsummithelditemslua) | fresh new game | A won Battle Pyramid with the Battle Bag full: the lobby's HELD ITEM list names each Pokémon's item when chosen, Take, Toss, the BATTLE BAG toss and Exit with an item still held all play through to the lobby. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -13962,3 +13963,20 @@ Down and `start` presses Start while it prints (B closes the Start menu that ope
 time. The player steps to (4,15) and talks to her. **Oracle:** she says "Signs are useful, aren't they?",
 her line once the sign has been read. **11/13** on the frozen master ROM and on the branch before the fix
 (`down` and `start` get "Hmm... Is that right..."), **13/13** after.
+
+### `PyramidSummitHeldItems.lua`
+
+Stress pass 22, lane `frontier` (#1263). A won Battle Pyramid challenge with the Battle Bag full makes the
+lobby offer BATTLE BAG / HELD ITEM / Exit. The SwSh party menu dropped pokeemerald's
+`DisplayPartyMenuStdMessage(PARTY_MSG_ALREADY_HOLDING_ONE)` from `CreateSelectionWindow`'s HELD ITEM branch,
+so choosing a Pokémon there opened Take / Toss / Cancel without naming its item. The suite gives six
+Pokémon, takes the Lv. 50 challenge and, on floor 1, gives each entrant an item with the Battle Bag's Give
+(Hyper Potion, Ether, Dire Hit). Setup then fills the bag to ten slots with `additem` (the item ball's call)
+and sets the floor number to the last floor. The walk to the stairs, the battles, the summit attendant and
+the lobby script are real input. In the list: Take with the bag full, Toss the Hyper Potion, toss a Potion
+from the BATTLE BAG, Take the Ether into the freed slot, try Take on the Dire Hit, Exit (refused), Toss the
+Dire Hit, Exit. **Oracle:** each time a holding Pokémon is chosen, a window shaped like
+`sAlreadyHoldingOneMsgWindowTemplate` is up and `gStringVar4` reads "... is already holding|one <item>.";
+the takes, tosses, refusal and the final lobby (six Pokémon, the ten-slot bag kept) match pokeemerald.
+**22/27** on the frozen master ROM (the five "names its" checks), in about 63,000 frames.
+

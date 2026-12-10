@@ -355,7 +355,7 @@ cases[#cases + 1] = { group = "kanto", name = "kanto_daisy", run = function()
   advice("kanto_advice", {})
 end }
 
--- Johto, New Bark Town: Mom holds the most the account allows. "MOM: I'm holding ¥999999 for you."
+-- Johto, New Bark Town: Mom holds the most the account allows. "MOM: I'm holding ¥999,999 for you."
 cases[#cases + 1] = { group = "johto", name = "johto_mom", run = function()
   F.check("johto_mom: warp into the New Bark house", F.warpTo(0, 7, 6, 0, 0, 3, 0, 0, 0, 76, 3, "momhouse"))
   identity(FEMALE)

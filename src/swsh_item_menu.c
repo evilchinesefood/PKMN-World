@@ -4154,7 +4154,7 @@ static void DisplaySellItemPriceAndConfirm(u8 taskId)
 {
     s16 *data = gTasks[taskId].data;
 
-    ConvertIntToDecimalStringN(gStringVar1, GetItemSellPrice(gSpecialVar_ItemId) * tItemCount, STR_CONV_MODE_LEFT_ALIGN, MAX_MONEY_DIGITS);
+    ConvertUIntToDecimalStringWithCommas(gStringVar1, GetItemSellPrice(gSpecialVar_ItemId) * tItemCount);
     StringExpandPlaceholders(gStringVar4, gText_ICanPayVar1);
     DisplayItemMessage(taskId, FONT_NORMAL, gStringVar4, AskSellItems);
 }
@@ -4221,7 +4221,7 @@ static void ConfirmSell(u8 taskId)
     s16 *data = gTasks[taskId].data;
 
     CopyItemName(gSpecialVar_ItemId, gStringVar2);
-    ConvertIntToDecimalStringN(gStringVar1, GetItemSellPrice(gSpecialVar_ItemId) * tItemCount, STR_CONV_MODE_LEFT_ALIGN, MAX_MONEY_DIGITS);
+    ConvertUIntToDecimalStringWithCommas(gStringVar1, GetItemSellPrice(gSpecialVar_ItemId) * tItemCount);
     StringExpandPlaceholders(gStringVar4, gText_TurnedOverVar1ForVar2);
     DisplayItemMessage(taskId, FONT_NORMAL, gStringVar4, SellItem);
 }
@@ -4620,7 +4620,7 @@ static void PrintSellPrice(u16 itemId, int qty)
     else
     {
         u32 total = GetItemSellPrice(itemId) * qty;
-        ConvertIntToDecimalStringN(gStringVar1, total, STR_CONV_MODE_LEFT_ALIGN, MAX_MONEY_DIGITS);
+        ConvertUIntToDecimalStringWithCommas(gStringVar1, total);
     }
     StringExpandPlaceholders(gStringVar4, gText_PokedollarVar1);
     BagMenu_Print(windowId, FONT_NORMAL, gStringVar4,
@@ -4678,7 +4678,7 @@ static void PrintQuantity(u8 windowId, s16 quantity)
 
 static void PrintMoney(u8 windowId)
 {
-    ConvertIntToDecimalStringN(gStringVar1, GetMoney(&gSaveBlock1Ptr->money), STR_CONV_MODE_LEFT_ALIGN, MAX_MONEY_DIGITS);
+    ConvertUIntToDecimalStringWithCommas(gStringVar1, GetMoney(&gSaveBlock1Ptr->money));
     StringExpandPlaceholders(gStringVar4, gText_PokedollarVar1);
     FillWindowPixelBuffer(windowId, PIXEL_FILL(0));
     BagMenu_Print(windowId, FONT_NARROW, gStringVar4, GetStringRightAlignXOffset(FONT_NARROW, gStringVar4, 64), 0, 0, 0, TEXT_SKIP_DRAW, COLORID_HOVER_NAME);

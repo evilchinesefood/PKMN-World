@@ -538,6 +538,7 @@ is clean; keep it that way.
 | [`OutfitPickerLaterLine.lua`](#outfitpickerlaterlinelua) | fresh new game | The outfit picker says "Change later at World Transit." in the new-game intro and leaves that row blank at the World Transit wardrobe, also after a colour change redraws it (#1269). |
 | [`FollowChoiceHiddenPlaces.lua`](#followchoicehiddenplaceslua) | fresh new game | The party menu's Follow where a follower walks unusually or not at all: on a Battle Pyramid floor (the lead walks once the player steps, the chosen Pokemon walks, and still walks in the lobby after Retire), in Fortree Gym (no follower, the choice walks outside), on the Mach Bike, while surfing and in the Safari Zone. |
 | [`TrainerHillRun.lua`](#trainerhillrunlua) | fresh new game | Trainer Hill played to the roof twice with real input: the counter's questions (save, INFO, NO, B on the mode menu), the timer sign against the timer, leaving mid-run, the Expert prize "TM31 Brick Break" and its record, the elevator, the Time Board, and a Normal run at the largest time (59 min. 59.99 sec., Great Ball, no record). |
+| [`CounterAmountCommas.lua`](#counteramountcommaslua) | fresh new game | One mart counter in each region, played by real input with 999,999 in the wallet: the money box, every price in the list column, the price box and the clerk's "That will be" line print amounts of 1,000 or more with a comma (#1267). |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -14458,3 +14459,17 @@ the floors' ledges, spin and slide arrows and slippery floor as the game moves t
 shot, the prize line as it finishes printing (it shows only for the fanfare). **39/39** (about 48,000
 frames). Mutation: the prize line without the TM's move name (`GiveChallengePrize`) scores **38/39**.
 
+
+### `CounterAmountCommas.lua`
+
+Stress pass 22, lane `commas` (#1267, the owner's choice: commas everywhere from 1,000, slot CREDIT
+digits unchanged). With 999,999 in the wallet the player is warped in front of one mart clerk in each
+region (Lilycove 2F right clerk, Celadon 4F, Goldenrod 2F) and, with real input, talks, opens BUY and
+asks for one item priced 1,000 or more, then answers NO, so nothing is spent. The money box, the eight rows of the list column (on the
+first page and again at the row bought), the price box and the clerk's line are read: the boxes and the
+column as window pixels, where the amount is the rightmost run of glyphs in the foreground colour and a
+comma is a glyph at most 3 px wide sitting low on the line; the line as decoded `gStringVar4`, whose
+quoted price must also equal the item's price. **Oracle**: Emerald's own coin desk prints "50 COINS
+¥1,000" beside a line that says "¥1000", and the owner chose one style. **21/39** on the frozen master
+ROM (all six money box, column, price box and line checks fail in each region: "Y999999", "Y2500"),
+**39/39** after, about 7,000 frames.

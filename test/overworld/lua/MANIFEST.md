@@ -2285,6 +2285,16 @@ mashed Select mid-flight must not leave the player airborne or on an unlandable 
 and the D-pad through the crossing, checking the party survives and control returns. Run them alone
 with `PW_SPAM_ONLY=p14_`. No defect found: **9/9** on `fee167dd`.
 
+Stress pass 22 (`triage-skymash`): the forced landing pressed Select, A and Up on fixed frames, so
+it only worked when the mash ended on the field. On the pass 22 integration tree an in-battle Bag
+opened on the empty TM pocket finished its setup one frame sooner (7c4ab7825c skips the party fade
+there), so the double battle mash's later keys shifted and the Bag remembered another pocket. The
+flight mash then ended airborne inside the Bag on an empty pocket, where those keys do nothing; at
+`PW_SPAM_BASE` 1, 3 and 4 master ends airborne inside the Pokedex the same way. The landing now
+backs out with B until the field has control, presses Select, and on "You can't land here!" flies
+one tile along a widening square spiral and tries again. It puts the Sky Charm back alone on Select
+first if the mash registered another key item.
+
 ### `OakPokeBallsFullPocket.lua`
 
 Oak's five POKé BALLS when the 16-slot POKé BALLS pocket is full. A player who starts Kanto after

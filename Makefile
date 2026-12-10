@@ -437,6 +437,11 @@ check: $(TESTELF)
 # Headbutt trees read as Indigo Plateau signs. It fails on any HnS-only value in a Johto tileset;
 # `--convert <pokemonHnS>` translates an import by name.
 #
+# SignMetatiles.py derives the Hoenn and Johto sign metatiles from the map events and keeps
+# MB_SIGNPOST on exactly those (#1244): the walk-away close, the Start close and reading a sign by
+# walking into it all key on that behaviour. It also fails on a sign script that changes state after
+# its message, which a walk-away close would skip. `--write` regenerates the tags.
+#
 # ValidateRegionText.py reads every string a Johto map can reach, through shared Hoenn scripts too,
 # and fails on a Hoenn place name: Goldenrod's coin clerk ran Mauville's script and greeted
 # "This is MAUVILLE GAME CORNER." while everything else stayed green.

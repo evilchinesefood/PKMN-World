@@ -151,9 +151,16 @@ end
 -- A bail prints a message box, which reloads the message box tiles and palette 15, so the caller
 -- skips the untouched-windows comparison after a retry.
 local retried = false
+-- A search picks its tile at random and bails ("not found nearby") when the pick fails, which near
+-- Route 29's west edge happens on most tries. Each try holds the SFC32 state (include/random.h) to a
+-- fixed seed, so the tries are the same on every ROM whatever the frames before them consumed.
+local function seedRng(i)
+  for k, v in ipairs({ 0x1234ABCD + i, 0x0BADF00D, 0x5EED5EED, 7 + i }) do F.w32(S.gRngValue + (k - 1) * 4, v) end
+end
 local function startSearch(tag)
   retried = false
   for i = 1, 6 do
+    seedRng(i)
     F.press("R", 2)
     for _ = 1, 60 do if searching() then return true end; F.idle(1) end
     retried = true

@@ -89,6 +89,7 @@ static bool8 UpdatePoisonStepCounter(void);
 static bool32 TrySetUpWalkIntoSignpostScript(struct MapPosition *position, u32 metatileBehavior, enum Direction playerDirection);
 static void SetMsgSignPostAndVarFacing(enum Direction playerDirection);
 static void SetUpWalkIntoSignScript(const u8 *script, enum Direction playerDirection);
+static void OpenFieldStartMenu(void);
 static u32 GetFacingSignpostType(u16 metatileBehvaior, enum Direction direction);
 static const u8 *GetSignpostScriptAtMapPosition(struct MapPosition *position);
 
@@ -255,13 +256,7 @@ int ProcessPlayerFieldInput(struct FieldInput *input)
         return TRUE;
     if (input->pressedStartButton)
     {
-        FlagSet(FLAG_OPENED_START_MENU);
-        PlaySE(SE_WIN_OPEN);
-#if PW_GRAPHICAL_START_MENU
-        Usm_InitStartMenu();
-#else
-        ShowStartMenu();
-#endif
+        OpenFieldStartMenu();
         return TRUE;
     }
 
@@ -461,14 +456,11 @@ static const u8 *GetInteractedBackgroundEventScript(struct MapPosition *position
     if (bgEvent->bgUnion.script == NULL)
         return EventScript_TestSignpostMsg;
 
-    if (GetFacingSignpostType(metatileBehavior, direction) != NOT_SIGNPOST)
-        SetMsgSignPostAndVarFacing(direction);
-
     switch (bgEvent->kind)
     {
     case BG_EVENT_PLAYER_FACING_ANY:
     default:
-        return bgEvent->bgUnion.script;
+        break;
     case BG_EVENT_PLAYER_FACING_NORTH:
         if (direction != DIR_NORTH)
             return NULL;
@@ -506,6 +498,10 @@ static const u8 *GetInteractedBackgroundEventScript(struct MapPosition *position
         return NULL;
     }
 
+    // Arm the sign walk-away only for a script that runs: a sign faced from a side its event
+    // ignores runs nothing, so no release would clear gMsgBoxIsCancelable before the next script.
+    if (GetFacingSignpostType(metatileBehavior, direction) != NOT_SIGNPOST)
+        SetMsgSignPostAndVarFacing(direction);
     return bgEvent->bgUnion.script;
 }
 
@@ -1434,13 +1430,24 @@ static const u8 *GetSignpostScriptAtMapPosition(struct MapPosition *position)
     return EventScript_TestSignpostMsg;
 }
 
+// Start in the field, and Start that closed a sign's box (Task_OpenStartMenu), open the same menu.
+static void OpenFieldStartMenu(void)
+{
+    FlagSet(FLAG_OPENED_START_MENU);
+    PlaySE(SE_WIN_OPEN);
+#if PW_GRAPHICAL_START_MENU
+    Usm_InitStartMenu();
+#else
+    ShowStartMenu();
+#endif
+}
+
 static void Task_OpenStartMenu(u8 taskId)
 {
     if (ArePlayerFieldControlsLocked())
         return;
 
-    PlaySE(SE_WIN_OPEN);
-    ShowStartMenu();
+    OpenFieldStartMenu();
     DestroyTask(taskId);
 }
 

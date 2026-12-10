@@ -495,6 +495,10 @@ is clean; keep it that way.
 | [`NamesInTextFit.lua`](#namesintextfitlua) | fresh new game | Field lines that print the player's name, the rival's name or a nickname, with the name at its widest ("MMMMMMM", a twelve-M nickname), fit the SwSh message box in Kanto, Johto and Hoenn: no line inks past 208 px and no line waiting on the arrow from the bottom row past 200 px, measured from the text printer at every glyph. |
 | [`CenterChanseyAcrossCounter.lua`](#centerchanseyacrosscounterlua) | fresh new game | The Chansey beside the nurse answers A across the counter (cry and "CHANSEY: Chaan! Sii!") in all 16 Hoenn Pokemon Centers, with Viridian, Cherrygrove and the Hub as controls. |
 | [`TextBoxKindsRegions.lua`](#textboxkindsregionslua) | fresh new game | The same field box kinds in Viridian, Cherrygrove and Oldale: the nurse's Yes/No, the Chansey's cry line, the PC list, an NPC line, the Mart greeting and list, a town sign (stepped into, read with A, walked away from), a ball on the ground, three National Park signs, and in Kanto a route sign, the Pokemon Center sign, the widest and the longest sign and the two scripted sign lines; every page in the 26x4 message box, every sign in the rounded box an NPC line uses (#1203), each choice box on its first entry, at its region's rectangle and clear of the message box. |
+| [`SignWalkAwayRegions.lua`](#signwalkawayregionslua) | fresh new game | Hoenn and Johto signs work like Kanto's (#1244): read with A they close on Down, Left, Right and Start (Up keeps them open), holding Up into one reads it, from a bike, on a second page and (Route 110) while surfing; every sign script that does more than print closes early with the same flags and vars as a full read; Ice Path's Yes/No and the Berry Crush board keep their own boxes; a TV, two PCs, a shelf, a vending machine, a hidden item, a berry tree and a Mart clerk stay open on Down in both regions. |
+| [`StartFromSignMenu.lua`](#startfromsignmenulua) | fresh new game | Start on a sign's box opens the same Start menu as Start in the field (#1246): the Viridian sign read with A and walked into, the Oldale and Cherrygrove signs read with A; the same kind of menu with the same entries, FLAG_OPENED_START_MENU set, and B back to the field. |
+| [`SignSideNoCancel.lua`](#signsidenocancellua) | fresh new game | A north-only sign faced from its side leaves the next script uncancelable (#1247): A at Oldale's Mart sign from the east opens nothing and leaves `gMsgBoxIsCancelable` clear, and Down during the Mart employee's first line leaves it up, so he walks the player to the Mart and gives the Potion. |
+| [`PalletTrainerTipsWalkAway.lua`](#pallettrainertipswalkawaylua) | fresh new game | Closing Pallet Town's Trainer Tips sign early counts as reading it (#1248): read from its side and paged to the end, closed with Down, or closed with Start, the sign lady then says "Signs are useful, aren't they?". |
 | [`ObtainItemLinesRegions.lua`](#obtainitemlinesregionslua) | fresh new game | Getting an item in each region: a ball, a TM ball, a hidden item, an NPC gift and a Berry tree in Kanto, Johto and Hoenn, two TM gifts and the Kanto Safari counter; each plays its kind's fanfare and ends on the shared put-away line, with the item named as in the line before and the Bag's pocket name, under a single-spaced description header. A TM or HM gift, the Celadon prize TM included, reads "Obtained the TM05 Roar!"; a Kanto gift with its own line (a gym leader, the Cerulean grunt, the Route 12 girl, Mr. Psychic, the Celadon roof girl) and the Trainer Hill prize name the move too; a full TM pocket refuses the gift. |
 | [`TownMapLookCloserLine.lua`](#townmaplookcloserlinelua) | fresh new game | The line the TOWN MAP prints before it opens names the page it opens (#1223): "took a closer look at the HOENN region map." (KANTO, JOHTO), and "the ORANGE ISLANDS map." on the three island pages. |
 | [`PyramidPeakStartMenuFloor.lua`](#pyramidpeakstartmenufloorlua) | fresh new game | The graphical Start menu's Battle Pyramid box names Floor 1 and Floor 7 on a floor and the Peak on the summit, reached by the real stairs script, as the classic menu does. |
@@ -5846,6 +5850,11 @@ line), fixed 116/116. The doorstep, maniac and berry man checks also measured 92
 tamper control that empties `ShowPokemonJumpRecords` leaves the Mossdeep board's script waiting and
 fails 114/116.
 
+Lane `signs2` (#1244): the Johto gym signs are signposts now, so stepping onto the tile in front of one
+reads it. Each gym case checks that box (it must name the town and hand control back), then reads the
+sign with A as before. **116/120** on the frozen master ROM (the four walk-ups read nothing), **120/120**
+after. Before this change the A read raced the walk-in box and the Blackthorn case failed.
+
 ### `TrainerTowerLobby.lua`
 
 The Sevii Trainer Tower lobby, closed for renovations. Its time board ran `ShowTrainerHillRecords`
@@ -6109,6 +6118,13 @@ and 15 and a sign reloads them, so each comparison uses a snapshot taken after t
 Run it again with `--rtc` at night: palette 13 is outside `PALETTES_MAP`, so the HUD keeps its colours
 under the tint. Against the parent ROM the frame, tile and palette 13 checks fail (118/157 on Hoenn).
 `PW_DNH_ONLY=<text>` picks routes.
+
+Lane `signs2` (#1244): a search bails ("not found nearby") when its random tile pick fails, which at
+Route 29's start tile happens on most tries; the six tries rode on whatever the frames before R left in
+the RNG, and once Johto's sign read by walking into it shifted those frames, all six tries of
+`johto_route29_f13_w8` bailed (426/427). Each try now holds the SFC32 state to a fixed seed first, so the
+tries are the same on every ROM: **450/450** on the frozen master ROM and on the branch, with the same
+retries.
 
 ### `HofKantoFrames.lua`
 
@@ -6898,7 +6914,11 @@ must mark exactly the cells it ran over, pointing its way, with every other cell
 untouched, across two saves and Continues, and all are gone once it is herded home. Sprout Tower 3F
 and Johto Route 23: the painting, each statue from every open side and the signs read as written.
 
-Measured **378/378**. `PW_SIGNS_ONLY=<section>` runs one of `hoenn`, `feeders`, `kanto`, `johto`,
+Measured **378/378**. Lane `signs2` (#1244): the Johto Safari trail board and the Johto Route 23 sign
+are signposts now, so turning up into them reads them; `johto` and `johto23` check that and read the pages
+from that box (the A read had lost the first page). **380/382** on the frozen master ROM, **392/392**
+after (the harvest rounds check whichever Berry Forest sites have regrown, so the total moves with the
+RNG). `PW_SIGNS_ONLY=<section>` runs one of `hoenn`, `feeders`, `kanto`, `johto`,
 `harvest`, `salon`, `shoal`, `silph`, `route23`, `castform`, `contest`, `beacon`, `union`, `ilex`,
 `sprout`, `johto23`; `PW_SIGNS_ROUNDS` sets the regrowth rounds (default 4).
 
@@ -12647,7 +12667,9 @@ sign and the Mystery Stone Panel Chamber sign; the Ho-Oh panel and a statue in t
 Unown text on B1F's wall. Each line must say what its script says and must not repeat a word across
 a line break. Text speed is set to instant so each screenshot holds a whole page. Scientist2 said
 "drawn on / on the walls" (as pokemonHnS does; Crystal reads "drawn on the walls"); the line now
-reads as Crystal's (#1168). **Discrimination:** master 32/34, fixed 34/34.
+reads as Crystal's (#1168). **Discrimination:** master 32/34, fixed 34/34. Lane `signs2` (#1244): the
+three outside signs are signposts now, so turning up into one reads it; the suite checks that box opened,
+closes it, then reads with A. **34/37** on the frozen master ROM, **37/37** after.
 
 ### `AlphChamberWallsRewardRooms.lua`
 
@@ -13155,8 +13177,8 @@ Lane `textbox2` (#1203, the owner chose one box for every sign) adds the frame c
 At every stop of a sign scene with a box up, the cells drawn around the message window (rows 14 and
 19, columns 0, 1, 28 and 29 of BG0: screen map entry, tile pixels and palette, read from VRAM) must
 equal those of the region's NPC line. The town sign is read stepped into and again with A, then with
-A and walked away from (Down while it prints): a Kanto sign closes with no button, as in pokefirered
-(Johto and Hoenn signs stay open, as in their source games; logged, not asserted). The ball after the
+A and walked away from (Down while it prints): a Kanto sign closes with no button, as in pokefirered,
+and since #1244 the Johto and Hoenn town signs close the same way (asserted in all three regions). The ball after the
 sign, the three National Park signs and, in Kanto, Route 1's sign, the Viridian Pokemon Center sign
 (a metatile, no sign event), Saffron's first Trainer Tips (188 px, the widest line of any Kanto
 signpost; 3 page stops), the Celadon store's floor guide (6 pages, 5 stops) and the store
@@ -13166,7 +13188,8 @@ asked for the sign frame with the old `signmsg`: the Pallet sign lady's copy of 
 Pewter aide's Running Shoes help, each started by stepping on its trigger. Passes **198/198** in
 about 34,500 frames; **188/198** on the base ROM, where every Kanto sign, the two scripted lines and
 two National Park signs open the FRLG signpost frame. Frames to each scene's first stop are the same
-on both ROMs.
+on both ROMs. Lane `signs2` (#1244) asserts the walk-away in Johto and Hoenn too: **198/200** on the
+frozen master ROM (the Cherrygrove and Oldale signs stay open on Down), **200/200** after.
 
 ### `ObtainItemLinesRegions.lua`
 
@@ -13414,6 +13437,12 @@ gets "Time's up!" on the first step once the menu is closed. Measured on `stress
 NO went straight back to the field): classic 14/16 and last_second 21/24, failing where the menu is looked
 for.
 
+Lane `signs2` (#1246): Start on the walked-into Relaxation Square sign's box now opens the graphical Start
+menu with Retire last, as in the field, and `classic` checks that before each Retire; the classic menu is
+then opened as the link rooms open it (`F.openClassicStartMenu`, debug side), so its Retire row is still
+played. `classic` alone: **24/26** on the frozen master ROM (both sign checks; the classic list opened),
+**26/26** after.
+
 ### `SaveCardLabelCase.lua`
 
 Stress pass 21, lane `menus2`, the owner's decision on #1192: mixed case on the save window and the card
@@ -13432,6 +13461,11 @@ text-coloured columns that reach its top two text-coloured rows must be at most 
 0.76 to 1.00, the mixed-case labels 0.14 to 0.38). About 8,200 frames. Measured on the frozen master ROM:
 33/48, failing the six capitals strings and the nine capitals labels on the three screens; the value
 columns were the same as with the fix.
+
+Lane `signs2` (#1246): Start on the walked-into sign's box now opens the graphical Start menu, as Start in
+the field does, and `classic_save` checks that; the classic menu is then opened as the link rooms open it
+(`F.openClassicStartMenu`, debug side) and its Save row is read as before. **50/51** on the frozen master ROM
+(the sign's Start opens the classic menu), **51/51** after.
 
 ### `OptionsNicknamesOffOn.lua`
 
@@ -13493,9 +13527,11 @@ case name, which picks the case:
   Cherrygrove City and its Pokemon Center: B at the question, Save again from the reopened menu, YES and
   YES, then a soft reset and Continue on the saved tile with control and a working menu. In Oldale Town the
   Sky Charm flight's refusal ("Let's land somewhere safe before saving!") closes the menu and the next Start
-  opens on the first icon; in Pallet Town, Start over the town sign opens the classic menu, whose Save NO goes
-  back to that menu on SAVE (pokeemerald `src/start_menu.c` `SaveCallback`, `SAVE_CANCELED`), unchanged.
-  About 28,000 frames.
+  opens on the first icon; in Pallet Town, Start over the walked-into town sign opens the graphical menu, as
+  in the field (#1246, lane `signs2`; **87/88** on the frozen master ROM, where it opened the classic menu,
+  **88/88** after), and the classic menu, opened as the link rooms open it (`F.openClassicStartMenu`), takes
+  Save's NO back to itself on SAVE (pokeemerald `src/start_menu.c` `SaveCallback`, `SAVE_CANCELED`),
+  unchanged. About 28,000 frames.
 - `StartMenuRestNoKeepsMenu.lua`: six Pokemon given by the debug menu, the real Lv. 50 Pyramid challenge to
   floor 1, then NO with A and B at Rest's question, B at the overwrite question after it, and Rest again
   with YES, which quits to the title; Continue resumes on the floor with three Pokemon. About 22,000 frames.
@@ -13861,3 +13897,68 @@ re-sorts the TMs by index after Continue), `BagTmBerrySortSaved` **66/70** (both
 (a reset cleared the old choice there). After it (md5 `636b2abb20853c759ac5f2f8e52da36e`): **57/57**, **70/70**,
 **34/34** and **24/24**. With New Game's clearing of the choice removed, `BagTmBerrySortNewGame` fails **22/24**:
 the new game's TMs and Berries come up in the old file's name order.
+
+### `SignWalkAwayRegions.lua`
+
+Stress pass 22, lane `signs2` (#1244; the owner chose to tag the sign tiles). The Hoenn and Johto sign
+metatiles carry MB_SIGNPOST, written by `SignMetatiles.py`, so their signs work like Kanto's. In Oldale
+Town and Cherrygrove City the town sign is read with A, then Down, Left and Right each close it with no
+A or B, Up (the way the player faces) leaves it open, and Start closes it and opens a Start menu;
+holding Up into it reads it, and from a bike (the Mach Bike in Hoenn, the Bicycle in Johto) it reads
+and closes the same way. Route 110's vandalized sign (Hoenn) and Azalea Town's well sign (Johto) close
+on Down on their second page, and Route 110's sign is read from the water while surfing and closes on
+Down; no Johto sign stands beside surfable water. Every Hoenn and Johto sign script that does more
+than print (the check-first Hoenn signs, the Goldenrod store directories, the Underground salon
+notice, the Olivine departures board, the Johto Safari trail board, New Bark's and Olivine's signs)
+and the five signs this change tags first is read to the end, the save's flag and var bytes are put
+back, and it is read again and closed with Down. **Oracle:** the flags and vars equal the full read's,
+the box is released (`gMsgBoxIsCancelable` clear) and the player walks off. The Ice Path B1F sign
+closes on its first page with no skip warp; at its Yes/No, Down moves the cursor and the box stays.
+The Berry Crush rankings board (Slateport, read with A and walked into, and Cerulean's in Kanto) keeps
+its window on Down and, once A closes it, stays closed for 120 frames: with the tags but without the
+`Task_ShowRankings` change, walking into the Slateport board opens it again on every close and the
+field never comes back. Negatives, in both regions: a TV, a Pokemon Center PC, a house PC, a shelf, a
+vending machine, a hidden item, a berry tree and a Mart clerk across the counter open with A and stay
+open on Down. `--env PW_SIGNS_ONLY=<text>` plays only the scenes whose tag contains it. Measured
+**146/217** on the frozen master ROM (every Hoenn and Johto walk-away, Start, walk-in and early
+close; the National Park square sign, a FRLG tile, already closed), **217/217** after, in about 51,000
+frames.
+
+### `StartFromSignMenu.lua`
+
+Stress pass 22, lane `signs2` (#1246). Start pressed while a sign's text is up closed the sign and
+opened the old list menu through `Task_OpenStartMenu`, while Start in the field opens the graphical
+menu and sets FLAG_OPENED_START_MENU. At the town signs of Viridian City, Oldale Town and Cherrygrove
+City, Start in the field (facing the sign, no box) opens a menu that is recorded (graphical or list,
+with its entries) and closed with B; then the sign is read with A, and in Kanto also walked into, and
+Start pressed while it prints. **Oracle:** the sign's box is gone, the menu is the field's kind with the
+same entries, FLAG_OPENED_START_MENU (cleared first) is set, and B closes it back to the field. The
+comparison is with whatever the field opens, so the suite holds with `PW_GRAPHICAL_START_MENU` on or
+off. Measured **17/25** on the frozen master ROM (Kanto opens the list menu; Hoenn and Johto signs do
+not close) and on the #1244 branch before the fix (all four open the list menu), **25/25** after.
+
+### `SignSideNoCancel.lua`
+
+Stress pass 22, lane `signs2` (#1247). `GetInteractedBackgroundEventScript` armed the sign walk-away for any
+bg event on a signpost tile before checking the event's facing, so A at a north-only sign from its side ran
+no script and left `gMsgBoxIsCancelable` set for the next one. In Oldale Town the Mart sign is first read
+from below and closed with Down (the tag still works). Then, with FLAG_RECEIVED_POTION_OLDALE cleared (so
+the Mart employee waits at (13,14)), the player faces the sign from (17,6) and presses A: nothing opens and
+the walk-away must stay unarmed. The player walks to (13,15), talks to the employee and presses Down 40
+frames into his first line. **Oracle:** the line stays up, and paged on with B, the employee walks the
+player to the Mart and gives the Potion (FLAG_RECEIVED_POTION_OLDALE). On the #1244 branch without the
+change (8bb1d8575b...): **6/9**, the flag set, the employee's line cut off with FLAG_TEMP_1 set, no
+Potion; **9/9** with it, in about 8,500 frames. Latent on the frozen master ROM, where no north-only sign
+sits on a signpost tile: **8/9**, failing only the Mart sign's walk-away (Hoenn signs did not close on Down).
+
+### `PalletTrainerTipsWalkAway.lua`
+
+Stress pass 22, lane `signs2` (#1248). `PalletTown_EventScript_TrainerTips` set
+`VAR_MAP_SCENE_PALLET_TOWN_SIGN_LADY` to 1 after its message, so a walk-away or Start close (which replaces
+the script with `EventScript_CancelMessageBox`) skipped it, as in pokefirered. Each case puts the sign lady
+back in front of the sign (the var at 0, FLAG_PALLET_LADY_NOT_BLOCKING_SIGN clear, a warp so the map script
+places her at (5,15)), reads the sign with A from (4,14), and then `full` pages it to the end, `down` presses
+Down and `start` presses Start while it prints (B closes the Start menu that opens). The box must close each
+time. The player steps to (4,15) and talks to her. **Oracle:** she says "Signs are useful, aren't they?",
+her line once the sign has been read. **11/13** on the frozen master ROM and on the branch before the fix
+(`down` and `start` get "Hmm... Is that right..."), **13/13** after.

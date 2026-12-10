@@ -117,6 +117,11 @@ local C = (function()
     F.L("  " .. tag .. ": " .. table.concat(seen, " // "))
     return seen
   end
+  -- True once a box opened by walking into a signpost is up (within 20 frames of the turn).
+  function C.walkedIn()
+    for _ = 1, 20 do if not C.free() then return true end; F.idle(1) end
+    return false
+  end
   function C.clock()
     return F.rs16(S.gLocalTime + S.Time.days), F.rs8(S.gLocalTime + S.Time.hours), F.rs8(S.gLocalTime + S.Time.minutes)
   end
@@ -505,7 +510,10 @@ function SECTIONS.johto()
   for _ = 1, 30 do F.step("Up"); if F.mapn() ~= 4 then break end end
   F.check("johto: the entrance trail leads to the central area", F.grp() == 96 and F.mapn() == 6, C.where())
   C.swarp(96, 6, 20, 28); F.step("Right"); F.face("Up")
-  local t = C.readAll("johto_pages", true)
+  -- Turning up into a Johto signpost reads it since #1244; the pages are read from that box.
+  local walked = C.walkedIn()
+  F.check("johto: holding Up into the trail board reads it", walked, C.where())
+  local t = C.readAll("johto_pages", true, nil, walked)
   F.check("johto: three pages, both side trails open in a session", #t == 3 and t[2]:find("WEST: WEST AREA") and t[3]:find("EAST: EAST AREA"), table.concat(t, " // "))
   board("johto", { 100, 10, 1 })
   lastStep("johto_decline", "Left", false, 0, 96, 2)
@@ -650,7 +658,9 @@ function SECTIONS.johto23()
   setRegion(REGION_JOHTO)
   local G, M = 99, 11
   standBy(G, M, 19, 21, "below")
-  local t = C.readAll("johto23_sign", true)
+  local walked = C.walkedIn()
+  F.check("johto23: holding Up into the sign reads it", walked, C.where())
+  local t = C.readAll("johto23_sign", true, nil, walked)
   F.check("johto23: the sign points to Indigo Plateau", #t == 1 and t[1]:find("INDIGO PLATEAU|Follow the cliff path north.", 1, true) ~= nil, last(t))
   F.check("johto23: the cliff path leads north to the gate row", F.route({ { 21, 22 }, { 21, 11 }, { 10, 11 }, { 10, 1 } }, "johto23_path"), C.where())
   for _ = 1, 6 do F.step("Up"); if F.mapn() ~= M then break end end

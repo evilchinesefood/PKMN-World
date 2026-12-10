@@ -540,6 +540,7 @@ is clean; keep it that way.
 | [`TrainerHillRun.lua`](#trainerhillrunlua) | fresh new game | Trainer Hill played to the roof twice with real input: the counter's questions (save, INFO, NO, B on the mode menu), the timer sign against the timer, leaving mid-run, the Expert prize "TM31 Brick Break" and its record, the elevator, the Time Board, and a Normal run at the largest time (59 min. 59.99 sec., Great Ball, no record). |
 | [`CounterAmountCommas.lua`](#counteramountcommaslua) | fresh new game | One mart counter in each region, played by real input with 999,999 in the wallet: the money box, every price in the list column, the price box and the clerk's "That will be" line print amounts of 1,000 or more with a comma (#1267). |
 | [`BattleTypeIconsWhole.lua`](#battletypeiconswholelua) | fresh new game | The type icons on the BW health boxes (#1266): in a wild single, a wild double through the target cursor, a crowded double (12-letter names, four status badges, HP numbers) and a trainer single, every icon is drawn whole and its middle sits on its box's HP bar middle. |
+| [`BagVitaminStatNames.lua`](#bagvitaminstatnameslua) | fresh new game | The six vitamins and the six EV-lowering Berries used from the Bag by real input, and HP Up with no effect: each line names the stat as the battle does (HP, Attack, Defense, Speed, Sp. Atk, Sp. Def), the EVs move the right way and one item is spent (#1283). |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -14576,3 +14577,20 @@ bar's row in the box comes from the earlier screens). The control: the same scre
 find none of them. The wild battles are won by Swift against foes at 1 HP; the foes only Splash.
 **38/87** on master (`3760b18d8c`, every one of the 49 icons fails to be whole) and **136/136** with the change.
 The same placement left 2 px (foe) and 1 px (player) below the bar's middle fails all 49 middle checks (**87/136**).
+
+### `BagVitaminStatNames.lua`
+
+Stress pass 22, lane `choices3` (#1283, the owner's choice B). The vitamin line ("PKMN's base STAT / stat
+was raised.") and the EV-lowering Berry lines ("PKMN turned friendly. / The base STAT fell!") take the stat
+name from the battle's `gStatNamesTable` instead of Emerald's capitals (`gText_HP3`, `gText_Speed2` and the
+rest), so they match the item descriptions, the battle and the summary. The party is a Kangaskhan with no
+EVs, a Venusaur with 252 HP EVs and a Kangaskhan with 50 EVs in each stat; five of each item are in the Bag.
+Each use is real input (Start, Bag, the item, Use, the Pokemon in the Bag's party column, A through every
+box). The line is caught in `gStringVar4` while its box is up (the Bag reuses the buffer for the quantity
+window afterwards), the box is shot once the printer stands still, and the stat's EVs and the item count
+are read back; HP Up on the Venusaur must print "It won't have any effect." and spend nothing. The Bag's
+full-pocket swap line keeps its capitals (option B only). **18/28** on `stress22/land` e41ac16743 (the ten
+capitalised names; HP reads the same both ways), **28/28** after. The party menu's copies of the switch
+(`GetMedicineItemEffectMessage`, `ItemEffectToStatString` in `src/swsh_party_menu.c`) were changed the same
+way but are not played: a vitamin or Berry reaches them only from a registered key item or the Battle
+Pyramid's Bag, and neither can hold one.

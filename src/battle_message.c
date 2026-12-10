@@ -907,7 +907,6 @@ const u8 *const gBattleStringsTable[STRINGID_COUNT] =
     [STRINGID_STICKYWEBDISAPPEAREDFROMYOU]          = COMPOUND_STRING("The sticky web has disappeared from the ground around you!"),
     [STRINGID_VICTORYCATCH]                         = COMPOUND_STRING("{B_DEF_NAME_WITH_PREFIX} is beaten!\nThrow a Poké Ball?"),
     [STRINGID_VICTORYCATCHNOBALLS]                  = COMPOUND_STRING("You have no Poké Balls to throw!\p"),
-    [STRINGID_VICTORYCATCHNOROOM]                   = COMPOUND_STRING("There's no room for another Pokémon!\p"),
 };
 
 const u16 gTrainerUsedItemStringIds[] =

@@ -6407,7 +6407,7 @@ BattleScript_VictoryCatchNoBalls:
 	goto BattleScript_VictoryCatchEnd
 
 BattleScript_VictoryCatchNoRoom:
-	printstring STRINGID_VICTORYCATCHNOROOM
+	printstring STRINGID_BOXISFULL
 	waitmessage B_WAIT_TIME_LONG
 	goto BattleScript_VictoryCatchEnd
 

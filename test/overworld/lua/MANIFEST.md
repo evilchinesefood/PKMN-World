@@ -6613,7 +6613,8 @@ Stress pass 22, lane `hubmenus`, #1287: with no room the Victory Catch said "The
 Pokémon!", a line no source game has, where a Safari Ball with no room says "The BOX is full! You can't
 catch any more!" (`STRINGID_BOXISFULL`) and the Bag says "The BOX is full.". The `no_room` case now wants
 the battle's line and shoots it (`no_room_line`); the decoder keeps apostrophes. **470/471** on this
-branch before the fix.
+branch before the fix, **471/471** after, where `BattleScript_VictoryCatchNoRoom` prints
+`STRINGID_BOXISFULL` and `STRINGID_VICTORYCATCHNOROOM` is gone.
 
 ### `PichuChaseStress.lua`
 

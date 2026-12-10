@@ -539,6 +539,7 @@ is clean; keep it that way.
 | [`FollowChoiceHiddenPlaces.lua`](#followchoicehiddenplaceslua) | fresh new game | The party menu's Follow where a follower walks unusually or not at all: on a Battle Pyramid floor (the lead walks once the player steps, the chosen Pokemon walks, and still walks in the lobby after Retire), in Fortree Gym (no follower, the choice walks outside), on the Mach Bike, while surfing and in the Safari Zone. |
 | [`TrainerHillRun.lua`](#trainerhillrunlua) | fresh new game | Trainer Hill played to the roof twice with real input: the counter's questions (save, INFO, NO, B on the mode menu), the timer sign against the timer, leaving mid-run, the Expert prize "TM31 Brick Break" and its record, the elevator, the Time Board, and a Normal run at the largest time (59 min. 59.99 sec., Great Ball, no record). |
 | [`CounterAmountCommas.lua`](#counteramountcommaslua) | fresh new game | One mart counter in each region, played by real input with 999,999 in the wallet: the money box, every price in the list column, the price box and the clerk's "That will be" line print amounts of 1,000 or more with a comma (#1267). |
+| [`BattleTypeIconsWhole.lua`](#battletypeiconswholelua) | fresh new game | The type icons on the BW health boxes (#1266): in a wild single, a wild double through the target cursor, a crowded double (12-letter names, four status badges, HP numbers) and a trainer single, every icon is drawn whole and its middle sits on its box's HP bar middle. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -14547,3 +14548,22 @@ slot 0. `PW_SCB_ONLY=hoenn|kanto|johto` runs one region. **111/209** on the froz
 opened the storage boxes; L started a Switch in every service chooser; no cue outside the Day Cares),
 **291/291** after. Without restoring `gMoveRelearnerState` on the way back from the boxes, the three
 relearners opened on TM moves (288/291). Under 150,000 frames.
+
+### `BattleTypeIconsWhole.lua`
+
+With the BW battle UI the move menu's type icons kept the classic places, which lie under the BW health boxes
+(#1266): on master each icon is hidden or shows as a sliver. They now sit side by side on each box's arrow tip,
+foe and player, each icon's middle on the middle of that box's HP bar, drawn from copies of the icon sheets
+closed on all four sides. By real input (battles started by script, then the menus, moves, target cursor and
+Start pressed): a wild single at its most crowded (Venusaur "Flowerpowers", poisoned, against a paralysed
+Magikarp "Splashmaster", the foe's HP percentage on), a wild double (Venusaur and Arcanine against Pidgey and
+Magikarp: the left move menu, the target cursor, the right move menu), the same double with 12-letter names,
+four status badges and the HP numbers shown by Start, and a trainer single (Sawyer, left by RUN's give-up).
+On every screen each type icon sprite is cut out of the screenshot and must equal all 96 pixels of the picture
+its own OBJ tiles and palette draw (one row either way is tried, since the active box bounces between the
+sprite read and the frame shown), and its middle row must equal the middle of its box's HP bar, found on the
+same screen by the bar's outline colour (where Start put the double's HP numbers over the player's bar, the
+bar's row in the box comes from the earlier screens). The control: the same screen with the icons hidden must
+find none of them. The wild battles are won by Swift against foes at 1 HP; the foes only Splash.
+**38/87** on master (`3760b18d8c`, every one of the 49 icons fails to be whole) and **136/136** with the change.
+The same placement left 2 px (foe) and 1 px (player) below the bar's middle fails all 49 middle checks (**87/136**).

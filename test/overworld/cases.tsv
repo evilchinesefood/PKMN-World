@@ -833,3 +833,4 @@ FollowChoiceHiddenPlaces	lua/FollowChoiceHiddenPlaces.lua	fresh	0	required
 TrainerHillRun	lua/TrainerHillRun.lua	fresh	0	required
 CounterAmountCommas	lua/CounterAmountCommas.lua	fresh	0	required
 ServiceChooserBoxes	lua/ServiceChooserBoxes.lua	fresh	0	required
+BattleTypeIconsWhole	lua/BattleTypeIconsWhole.lua	fresh	0	required

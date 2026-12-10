@@ -3299,6 +3299,10 @@ R and presses A on FIGHT 0 to 12 frames later, then B back. The in-use sprite co
 selection must equal a plain A's, and the action menu's count must return to its baseline each
 round. Measured **7/7** on master and **6/7** with `0829014ec0`'s `bw_battle_ui.c` hunk reverted
 (at 0 and 1 frames an extra ball icon stayed up in move selection).
+On a classic battle UI build (`BW_BATTLE_UI FALSE`) the upstream icon task `Task_BounceBall`
+(`src/battle_interface.c`) has the same race (#1276): **6/7**, at 6 frames a Great Ball floated over the
+field in move selection (`moves=19`, baseline 18) and came back without its R window (`back=15`, 16);
+**7/7** once the task stops when the menu is gone. Run it on such a build by passing its ROM.
 ### `UsmDarkPopupIcons.lua`
 
 The graphical Start menu opened in a dark place while the map-name pop-up is still up must show its
@@ -4688,6 +4692,10 @@ Kanto's second throws BAIT with no case opened and its third throws a ROCK; Joht
 second opens the Pokeblock case (B returns to the menu) and their third creeps closer. BALL and RUN
 match across regions, Johto's labels match Hoenn's, and Kanto's middle two differ.
 **Discrimination:** unfixed 27/29 (Kanto's middle labels are Hoenn's), fixed 29/29.
+The suite also holds on a classic battle UI build (`BW_BATTLE_UI FALSE`, which prints the menus as
+text, `src/battle_controller_safari.c`): there Kanto's text menu read BALL BAIT / ROCK RUN in capitals
+against the mixed case of every other menu (#1275), **27/29** (BALL and RUN differ from Johto's), and
+**29/29** with "Ball Bait / Rock Run". Run it on such a build by passing its ROM (the .elf beside it).
 ### `SpinTileFollowerMenu.lua`
 
 A Start menu opened on the frame a spin tile stops the player, with a Pokemon following, froze the

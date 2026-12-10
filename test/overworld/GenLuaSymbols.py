@@ -201,6 +201,9 @@ WANT = [
     # Retire label, the sign box's Start flag, and the RNG held fixed while the judge rolls.
     "sCurrentStartMenuActions", "sNumStartMenuActions", "sStartMenuCursorPos", "sStartMenuItems",
     "gText_MenuRetire", "gMsgBoxIsCancelable", "gRngValue",
+    # SignWalkAwayRegions.lua: the classic Start menu's task (a Start menu opened from a sign's box),
+    # and the Berry Crush rankings board's window task.
+    "StartMenuTask", "Task_ShowRankings",
     # PyramidRetireNoKeepsMenu.lua: the save dialog's YES/NO box has no task, so the suite knows it
     # is up when sMenu runs the YES/NO window.
     "sYesNoWindowId",

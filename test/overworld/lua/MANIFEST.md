@@ -495,6 +495,7 @@ is clean; keep it that way.
 | [`NamesInTextFit.lua`](#namesintextfitlua) | fresh new game | Field lines that print the player's name, the rival's name or a nickname, with the name at its widest ("MMMMMMM", a twelve-M nickname), fit the SwSh message box in Kanto, Johto and Hoenn: no line inks past 208 px and no line waiting on the arrow from the bottom row past 200 px, measured from the text printer at every glyph. |
 | [`CenterChanseyAcrossCounter.lua`](#centerchanseyacrosscounterlua) | fresh new game | The Chansey beside the nurse answers A across the counter (cry and "CHANSEY: Chaan! Sii!") in all 16 Hoenn Pokemon Centers, with Viridian, Cherrygrove and the Hub as controls. |
 | [`TextBoxKindsRegions.lua`](#textboxkindsregionslua) | fresh new game | The same field box kinds in Viridian, Cherrygrove and Oldale: the nurse's Yes/No, the Chansey's cry line, the PC list, an NPC line, the Mart greeting and list, a town sign (stepped into, read with A, walked away from), a ball on the ground, three National Park signs, and in Kanto a route sign, the Pokemon Center sign, the widest and the longest sign and the two scripted sign lines; every page in the 26x4 message box, every sign in the rounded box an NPC line uses (#1203), each choice box on its first entry, at its region's rectangle and clear of the message box. |
+| [`SignWalkAwayRegions.lua`](#signwalkawayregionslua) | fresh new game | Hoenn and Johto signs work like Kanto's (#1244): read with A they close on Down, Left, Right and Start (Up keeps them open), holding Up into one reads it, from a bike, on a second page and (Route 110) while surfing; every sign script that does more than print closes early with the same flags and vars as a full read; Ice Path's Yes/No and the Berry Crush board keep their own boxes; a TV, two PCs, a shelf, a vending machine, a hidden item, a berry tree and a Mart clerk stay open on Down in both regions. |
 | [`ObtainItemLinesRegions.lua`](#obtainitemlinesregionslua) | fresh new game | Getting an item in each region: a ball, a TM ball, a hidden item, an NPC gift and a Berry tree in Kanto, Johto and Hoenn, two TM gifts and the Kanto Safari counter; each plays its kind's fanfare and ends on the shared put-away line, with the item named as in the line before and the Bag's pocket name, under a single-spaced description header. A TM or HM gift, the Celadon prize TM included, reads "Obtained the TM05 Roar!"; a Kanto gift with its own line (a gym leader, the Cerulean grunt, the Route 12 girl, Mr. Psychic, the Celadon roof girl) and the Trainer Hill prize name the move too; a full TM pocket refuses the gift. |
 | [`TownMapLookCloserLine.lua`](#townmaplookcloserlinelua) | fresh new game | The line the TOWN MAP prints before it opens names the page it opens (#1223): "took a closer look at the HOENN region map." (KANTO, JOHTO), and "the ORANGE ISLANDS map." on the three island pages. |
 | [`PyramidPeakStartMenuFloor.lua`](#pyramidpeakstartmenufloorlua) | fresh new game | The graphical Start menu's Battle Pyramid box names Floor 1 and Floor 7 on a floor and the Peak on the summit, reached by the real stairs script, as the classic menu does. |
@@ -13128,8 +13129,8 @@ Lane `textbox2` (#1203, the owner chose one box for every sign) adds the frame c
 At every stop of a sign scene with a box up, the cells drawn around the message window (rows 14 and
 19, columns 0, 1, 28 and 29 of BG0: screen map entry, tile pixels and palette, read from VRAM) must
 equal those of the region's NPC line. The town sign is read stepped into and again with A, then with
-A and walked away from (Down while it prints): a Kanto sign closes with no button, as in pokefirered
-(Johto and Hoenn signs stay open, as in their source games; logged, not asserted). The ball after the
+A and walked away from (Down while it prints): a Kanto sign closes with no button, as in pokefirered,
+and since #1244 the Johto and Hoenn town signs close the same way (asserted in all three regions). The ball after the
 sign, the three National Park signs and, in Kanto, Route 1's sign, the Viridian Pokemon Center sign
 (a metatile, no sign event), Saffron's first Trainer Tips (188 px, the widest line of any Kanto
 signpost; 3 page stops), the Celadon store's floor guide (6 pages, 5 stops) and the store
@@ -13139,7 +13140,8 @@ asked for the sign frame with the old `signmsg`: the Pallet sign lady's copy of 
 Pewter aide's Running Shoes help, each started by stepping on its trigger. Passes **198/198** in
 about 34,500 frames; **188/198** on the base ROM, where every Kanto sign, the two scripted lines and
 two National Park signs open the FRLG signpost frame. Frames to each scene's first stop are the same
-on both ROMs.
+on both ROMs. Lane `signs2` (#1244) asserts the walk-away in Johto and Hoenn too: **198/200** on the
+frozen master ROM (the Cherrygrove and Oldale signs stay open on Down), **200/200** after.
 
 ### `ObtainItemLinesRegions.lua`
 
@@ -13803,3 +13805,29 @@ re-sorts the TMs by index after Continue), `BagTmBerrySortSaved` **66/70** (both
 (a reset cleared the old choice there). After it (md5 `636b2abb20853c759ac5f2f8e52da36e`): **57/57**, **70/70**,
 **34/34** and **24/24**. With New Game's clearing of the choice removed, `BagTmBerrySortNewGame` fails **22/24**:
 the new game's TMs and Berries come up in the old file's name order.
+
+### `SignWalkAwayRegions.lua`
+
+Stress pass 22, lane `signs2` (#1244; the owner chose to tag the sign tiles). The Hoenn and Johto sign
+metatiles carry MB_SIGNPOST, written by `SignMetatiles.py`, so their signs work like Kanto's. In Oldale
+Town and Cherrygrove City the town sign is read with A, then Down, Left and Right each close it with no
+A or B, Up (the way the player faces) leaves it open, and Start closes it and opens a Start menu;
+holding Up into it reads it, and from a bike (the Mach Bike in Hoenn, the Bicycle in Johto) it reads
+and closes the same way. Route 110's vandalized sign (Hoenn) and Azalea Town's well sign (Johto) close
+on Down on their second page, and Route 110's sign is read from the water while surfing and closes on
+Down; no Johto sign stands beside surfable water. Every Hoenn and Johto sign script that does more
+than print (the check-first Hoenn signs, the Goldenrod store directories, the Underground salon
+notice, the Olivine departures board, the Johto Safari trail board, New Bark's and Olivine's signs)
+and the five signs this change tags first is read to the end, the save's flag and var bytes are put
+back, and it is read again and closed with Down. **Oracle:** the flags and vars equal the full read's,
+the box is released (`gMsgBoxIsCancelable` clear) and the player walks off. The Ice Path B1F sign
+closes on its first page with no skip warp; at its Yes/No, Down moves the cursor and the box stays.
+The Berry Crush rankings board (Slateport, read with A and walked into, and Cerulean's in Kanto) keeps
+its window on Down and, once A closes it, stays closed for 120 frames: with the tags but without the
+`Task_ShowRankings` change, walking into the Slateport board opens it again on every close and the
+field never comes back. Negatives, in both regions: a TV, a Pokemon Center PC, a house PC, a shelf, a
+vending machine, a hidden item, a berry tree and a Mart clerk across the counter open with A and stay
+open on Down. `--env PW_SIGNS_ONLY=<text>` plays only the scenes whose tag contains it. Measured
+**146/217** on the frozen master ROM (every Hoenn and Johto walk-away, Start, walk-in and early
+close; the National Park square sign, a FRLG tile, already closed), **217/217** after, in about 51,000
+frames.

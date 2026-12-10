@@ -15,7 +15,10 @@
 --     sprite of the chosen gender and control back;
 --   * an arrival on a map that shows its name (Vermilion City) runs the pop-up to full screen and
 --     out again in the map's own section; an indoor arrival shows none;
---   * SELECT with the Hub Pass asks first, resting on NO, and YES brings the player back to the hub.
+--   * SELECT with the Hub Pass warns that the trip is one-way, then asks "Warp to the WORLD
+--     TRANSIT hub?" on the last page, so the YES/NO (resting on NO) opens under the question: the
+--     message box then shows exactly that line, drawn from the ROM's font (glyphtext.lua). YES
+--     brings the player back to the hub.
 --
 -- Knobs (runner --env): PW_HTG_ONLY=<text> runs the gates whose tag contains it.
 -- Run via test/overworld/mgba-run.sh test/overworld/lua/HubTravelGenders.lua <rom>
@@ -24,6 +27,7 @@ local here = (debug.getinfo(1, "S").source:sub(2)):match("^(.*[/\\])") or ""
 package.path = here .. "?.lua;" .. package.path
 local S = require("symbols")
 local F = require("lib").new(S, "HubTravelGenders")
+local G = require("glyphtext").new(F, S)
 
 local HUB_GROUP = 100
 local CONTEXT_RUNNING = 0
@@ -102,6 +106,38 @@ local function decode(addr, max)
     else out[#out + 1] = string.format("<%02X>", c) end
   end
   return table.concat(out)
+end
+
+-- The printed message split at its last page break (\p, 0xFB): the text before it and the last
+-- page, which is what the box holds once the printer is done.
+local function lastPage(addr)
+  local cut = 0
+  for i = 0, 399 do
+    local c = F.r8(addr + i)
+    if c == 0xFF then break end
+    if c == 0xFB then cut = i + 1 end
+  end
+  return cut > 0 and decode(addr, cut) or "", decode(addr + cut)
+end
+
+local QUESTION = "Warp to the WORLD TRANSIT hub?"
+local function encode(text)
+  local codes = {}
+  for ch in text:gmatch(".") do
+    local b = ch:byte()
+    codes[#codes + 1] = ch == " " and 0x00 or ch == "?" and 0xAC
+      or (b >= 65 and b <= 90) and 0xBB + b - 65 or (b >= 97 and b <= 122) and 0xD5 + b - 97 or error("encode " .. ch)
+  end
+  return codes
+end
+
+-- The field message box (window 0) shows exactly `codes` as one line from its top left, in the
+-- normal font, and nothing else.
+local function boxShowsOnly(codes)
+  local w = S.gWindows + 0 * S.Window.stride
+  local ox, oy = F.r8(w + S.Window.tilemapLeft) * 8, F.r8(w + S.Window.tilemapTop) * 8
+  return G.matches(client.screenshotImage(), ox, oy, F.r8(w + S.Window.width) * 8, F.r8(w + S.Window.height) * 8,
+    { { font = "normal", x = 0, y = 1, codes = codes } })
 end
 
 local function avatar() return F.r8(S.gPlayerAvatar) end
@@ -377,15 +413,15 @@ local function gate(gender, region, post)
   end
   F.check(tag .. ": control at the arrival", awaitControl(900))
   F.shot(tag .. "_arrival")
-  -- Home with SELECT: the Hub Pass asks first, resting on NO (item_use.c: the warp is one-way).
+  -- Home with SELECT: the Hub Pass warns, then asks, resting on NO (item_use.c: the warp is one-way).
   F.w16(F.sb1() + S.SaveBlock1.registeredItem, ITEM_HUB_RETURN)
   F.w8(S.gStringVar4, 0xFF)
   F.press("Select", 2)
-  -- The confirm is a message first and the YES/NO after it (DisplayItemMessageOnField), so wait
-  -- for the message to finish before reading the box.
+  -- The confirm is a message first and the YES/NO after it (DisplayItemMessageOnField): wait for
+  -- the message (its whole text is in gStringVar4 from the first page), then read the box.
   local asked, cur = false, nil
   for _ = 1, 300 do
-    if decode(S.gStringVar4):find("Warp to the WORLD TRANSIT hub?", 1, true) then break end
+    if decode(S.gStringVar4):find("one-way trip", 1, true) then break end
     F.idle(1)
   end
   -- The confirm runs over two pages and a scroll (sText_HubPassConfirm): A turns them, then the
@@ -407,6 +443,12 @@ local function gate(gender, region, post)
   F.shot(tag .. "_hubpass_yesno")
   F.check(tag .. ": the Hub Pass asks before it warps, with NO selected", asked and cur == 1,
     decode(S.gStringVar4) .. " cursor " .. tostring(cur))
+  local before, last = lastPage(S.gStringVar4)
+  F.check(tag .. ": the one-way warning prints before the question's page",
+    before:find("one-way trip", 1, true) ~= nil, "before: " .. before .. " | last page: " .. last)
+  local shown, why = boxShowsOnly(encode(QUESTION))
+  F.check(tag .. ": the YES/NO opens under \"" .. QUESTION .. "\", alone in the box",
+    asked and shown, (why or "") .. " | last page: " .. last)
   F.press("Up", 2); F.idle(12)
   F.press("A", 2)
   -- "<player> used the Hub Pass." waits for a press.

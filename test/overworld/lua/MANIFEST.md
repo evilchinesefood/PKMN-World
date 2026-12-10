@@ -14102,8 +14102,13 @@ while no team is remembered and on "Use regional team" once one is. NO or Cancel
 hub with control. YES (Standard arrival after the badges) lands in the region's bedroom before the badges
 (Brendan's or May's house by gender in Hoenn) and at its transit point after (Vermilion City, the Goldenrod
 train station, Slateport's harbor), with the player sprite of the chosen gender; Vermilion runs its pop-up
-to full screen and out in its own section, the indoor arrivals show none. The Hub Pass asks first, resting
-on NO, and YES brings the player back to the hub. **158/158** on the frozen master ROM (`3760b18d8c`), in
+to full screen and out in its own section, the indoor arrivals show none. The Hub Pass warns that the trip
+is one-way, then asks "Warp to the WORLD TRANSIT hub?" on its last page (#1272, owner's option 1): when the
+YES/NO opens, resting on NO, the message box holds exactly that line, matched pixel for pixel against the
+ROM's font (`glyphtext.lua`), and YES brings the player back to the hub. Stress pass 22 lane `hubmenus`
+added the two order checks: **158/182** on the `stress22/land` base (`54dcbee720`; all 24 misses are the
+order checks, the box shows "re-enter through the hub gates, / not back here." under the YES/NO). Before
+them: **158/158** on the frozen master ROM (`3760b18d8c`), in
 about 130 seconds. With `ShowMapNamePopup` patched to return at once: **150/152** (both Vermilion arrivals).
 `PW_HTG_ONLY=<text>` runs the gates whose tag contains it.
 

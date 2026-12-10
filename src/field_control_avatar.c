@@ -89,6 +89,7 @@ static bool8 UpdatePoisonStepCounter(void);
 static bool32 TrySetUpWalkIntoSignpostScript(struct MapPosition *position, u32 metatileBehavior, enum Direction playerDirection);
 static void SetMsgSignPostAndVarFacing(enum Direction playerDirection);
 static void SetUpWalkIntoSignScript(const u8 *script, enum Direction playerDirection);
+static void OpenFieldStartMenu(void);
 static u32 GetFacingSignpostType(u16 metatileBehvaior, enum Direction direction);
 static const u8 *GetSignpostScriptAtMapPosition(struct MapPosition *position);
 
@@ -255,13 +256,7 @@ int ProcessPlayerFieldInput(struct FieldInput *input)
         return TRUE;
     if (input->pressedStartButton)
     {
-        FlagSet(FLAG_OPENED_START_MENU);
-        PlaySE(SE_WIN_OPEN);
-#if PW_GRAPHICAL_START_MENU
-        Usm_InitStartMenu();
-#else
-        ShowStartMenu();
-#endif
+        OpenFieldStartMenu();
         return TRUE;
     }
 
@@ -1434,13 +1429,24 @@ static const u8 *GetSignpostScriptAtMapPosition(struct MapPosition *position)
     return EventScript_TestSignpostMsg;
 }
 
+// Start in the field, and Start that closed a sign's box (Task_OpenStartMenu), open the same menu.
+static void OpenFieldStartMenu(void)
+{
+    FlagSet(FLAG_OPENED_START_MENU);
+    PlaySE(SE_WIN_OPEN);
+#if PW_GRAPHICAL_START_MENU
+    Usm_InitStartMenu();
+#else
+    ShowStartMenu();
+#endif
+}
+
 static void Task_OpenStartMenu(u8 taskId)
 {
     if (ArePlayerFieldControlsLocked())
         return;
 
-    PlaySE(SE_WIN_OPEN);
-    ShowStartMenu();
+    OpenFieldStartMenu();
     DestroyTask(taskId);
 }
 

@@ -16,7 +16,7 @@
 -- skip(x, y), if given, leaves out the screen pixels it is true for (a sprite drawn over the window).
 local M = {}
 
-local CHARMAP = { [" "] = 0x00, ["."] = 0xAD, ["-"] = 0xAE, ["/"] = 0xBA, [":"] = 0xF0, ["'"] = 0xB4, [","] = 0xB8 }
+local CHARMAP = { [" "] = 0x00, ["!"] = 0xAB, ["."] = 0xAD, ["-"] = 0xAE, ["/"] = 0xBA, [":"] = 0xF0, ["'"] = 0xB4, [","] = 0xB8 }
 for i = 0, 25 do CHARMAP[string.char(65 + i)] = 0xBB + i; CHARMAP[string.char(97 + i)] = 0xD5 + i end
 for i = 0, 9 do CHARMAP[string.char(48 + i)] = 0xA1 + i end
 -- {A}, {B} and {U} stand for the {A_BUTTON}, {B_BUTTON} and {DPAD_UPDOWN} keypad icons (src/text.c

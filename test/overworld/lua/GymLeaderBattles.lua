@@ -13,7 +13,11 @@
 --     battle code gives for that badge (GetAttackerObedienceForAction: 10 more per badge, all with
 --     the eighth) and name the TM's move in the gift line (#1205);
 --   * in a rematch, break the pages of its lines only at the end of a sentence, and in Kanto concede
---     the loss (#1274: the eight Kanto rematch defeat lines claimed the leader had won).
+--     the loss (#1274: the eight Kanto rematch defeat lines claimed the leader had won);
+--   * in Kanto, play the badge fanfare on the first win and let the victory music play on after it,
+--     and, Brock to Blaine, hand the badge over with Brock's page "PLAYER received the X BADGE /
+--     from LEADER!" (#1279, the owner's choice B), drawn whole in the battle box with the player's
+--     seven-letter name. A rematch hands over no badge.
 -- Whitney cries until her gym's lass speaks to her, and Clair sends the player to the Dragon's Den
 -- for her badge: the suite sets the state those scenes leave and talks again. Clair's badge is given
 -- in the Den's shrine, so her first win checks no badge line. After the Hoenn championship Norman
@@ -27,6 +31,7 @@ package.path = here .. "?.lua;" .. package.path
 local S = require("symbols")
 local CASE = os.getenv("PW_CASE_NAME") or "GymLeaderBattles"
 local F = require("lib").new(S, CASE)
+local G = require("glyphtext").new(F, S)
 
 local REGION = CASE:find("Johto") and "johto" or CASE:find("Hoenn") and "hoenn" or "kanto"
 
@@ -102,6 +107,17 @@ local KANTO_REMATCH_LOSS = {
   giovanni = "Fwahaha! Even GIOVANNI / is no match for you!",
 }
 
+-- The Kanto leaders whose defeat text hands the badge over with Brock's received page, and the name
+-- that page gives them. Giovanni plays the fanfare after "here is the EARTH BADGE!" instead.
+local KANTO_GIVER = { brock = "BROCK", misty = "MISTY", lt_surge = "LT. SURGE", erika = "ERIKA", koga = "KOGA",
+  sabrina = "SABRINA", blaine = "BLAINE" }
+-- Seven letters as wide as any on the naming keyboard in the battle box's font (6 px each).
+local PLAYER_NAME = "MMMMMMM"
+-- The battle box (B_WIN_MSG): its screen pixel, size, and the text's x and two line tops.
+local BOX_X, BOX_Y, BOX_W, BOX_H, TEXT_X, LINE1_Y, LINE2_Y = 16, 120, 208, 32, 0, 1, 17
+local MUS_OBTAIN_BADGE = 369
+local MUSICPLAYER_STATUS_PAUSE = 0x80000000
+
 local CH = {}
 for i = 0, 9 do CH[0xA1 + i] = string.char(48 + i) end
 for i = 0, 25 do CH[0xBB + i] = string.char(65 + i); CH[0xD5 + i] = string.char(97 + i) end
@@ -166,6 +182,22 @@ local function printer()
   local p = F.r32(S.sFirstTextPrinter)
   if p < 0x02000000 or p >= 0x02040000 then return nil end
   return p
+end
+-- The badge fanfare is playing on whichever player gSongTable gives it (a finished song keeps its
+-- header, so the player must also have a live track).
+local function badgeFanfare()
+  local header = F.r32(S.gSongTable + MUS_OBTAIN_BADGE * 8)
+  for _, p in ipairs({ S.gMPlayInfo_BGM, S.gMPlayInfo_SE1, S.gMPlayInfo_SE2, S.gMPlayInfo_SE3 }) do
+    local st = F.r32(p + 4)
+    if F.r32(p) == header and (st & 0xFFFF) ~= 0 and (st & MUSICPLAYER_STATUS_PAUSE) == 0 then return true end
+  end
+  return false
+end
+local function bgmPaused() return (F.r32(S.gMPlayInfo_BGM + 4) & MUSICPLAYER_STATUS_PAUSE) ~= 0 end
+local function setPlayerName(s)
+  local a = F.sb2() + S.SaveBlock2.playerName
+  for i = 1, 7 do F.w8(a + i - 1, 0xBB + s:byte(i) - 65) end
+  F.w8(a + 7, 0xFF)
 end
 local function task(func)
   for i = 0, S.Task.count - 1 do
@@ -303,8 +335,12 @@ local function talk(tag, l, lines, r)
       if t ~= lastB and #t > 0 then
         lastB = t; lines[#lines + 1] = { "battle", t }; F.L("  " .. tag .. " battle: " .. t)
         if t:find("^You defeated ") then r.won = true end
+        if t:find("^You got %$") then r.prizeBgmPaused = bgmPaused() end
         if r.won then shotAt = f + 40 end
       end
+      -- The page that starts the fanfare has printed by then and stays up while it plays.
+      if r.won and not r.fanfareAt and badgeFanfare() then r.fanfareAt = f end
+      if r.fanfareAt == f - 30 then r.fanfareImg = client.screenshotImage(); F.shot(tag .. "_fanfare") end
       -- The battle expands the trainer's lines into gStringVar4 too: that is not a field box.
       lastF = decode(S.gStringVar4, 400)
     else
@@ -371,8 +407,36 @@ local function check(l, index, lines, r, gained, rematch)
     local loss = won and lines[won + 1] and lines[won + 1][1] == "battle" and strip(lines[won + 1][2]) or nil
     if REGION == "kanto" then
       F.check(tag .. ": the leader concedes the rematch", loss == KANTO_REMATCH_LOSS[l[1]], tostring(loss))
+      local _, again = find(lines, "received the %u+ BADGE")
+      F.check(tag .. ": the rematch hands over no badge", again == nil and r.fanfareAt == nil, tostring(again))
     end
     return
+  end
+  if REGION == "kanto" then
+    F.check(tag .. ": the badge fanfare plays", r.fanfareAt ~= nil, "no fanfare after the win")
+    F.check(tag .. ": the victory music plays on after the fanfare", r.prizeBgmPaused == false,
+      "BGM paused at the prize line: " .. tostring(r.prizeBgmPaused))
+    local giver = KANTO_GIVER[l[1]]
+    if giver then
+      local line1, line2 = PLAYER_NAME .. " received the " .. l[8] .. " BADGE", "from " .. giver .. "!"
+      local page
+      local defeat = won and lines[won + 1] and strip(lines[won + 1][2]) or ""
+      for p in (defeat .. " || "):gmatch("(.-) || ") do
+        if p == line1 .. " / " .. line2 then page = p end
+      end
+      F.check(tag .. ": the defeat text hands the badge over with a received page", page ~= nil,
+        "no page reads " .. line1 .. " / " .. line2)
+      local w = G.width("normal", line1)
+      local ok, why = false, "no fanfare to shoot"
+      if r.fanfareImg then
+        ok, why = G.matches(r.fanfareImg, BOX_X, BOX_Y, BOX_W, BOX_H, {
+          { font = "normal", x = TEXT_X, y = LINE1_Y, text = line1 },
+          { font = "normal", x = TEXT_X, y = LINE2_Y, text = line2 },
+        })
+      end
+      F.check(tag .. ": the received page fits the battle box whole", w <= BOX_W - TEXT_X and ok,
+        string.format("line 1 is %d of %d px; %s", w, BOX_W - TEXT_X, why or "the box shows both lines"))
+    end
   end
   if l[8] then
     local name = l[8] .. " BADGE"
@@ -411,6 +475,7 @@ F.run(function()
   if not F.boot(100) then F.check("boot to the hub", false); F.finish(); return end
   local o = F.sb2() + S.SaveBlock2.optionsU16
   F.w16(o, (F.r16(o) & ~7) | 2)
+  setPlayerName(PLAYER_NAME)
   F.idle(40)
   clearParty()
   for _, species in ipairs({ SPECIES_SNORLAX, SPECIES_WEEZING }) do

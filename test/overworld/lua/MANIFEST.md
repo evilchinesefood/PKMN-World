@@ -501,6 +501,7 @@ is clean; keep it that way.
 | [`UsmLabelNames.lua`](#usmlabelnameslua) | fresh new game | Every graphical Start menu label that has a classic menu name (Pokédex, Bag, PokéNav, DexNav, Save, Options), selected with real input, is spelled byte for byte as the classic menu spells it. |
 | [`UsmReturnFadeInput.lua`](#usmreturnfadeinputlua) | fresh new game | A pressed on the graphical Start menu at a sweep of frames while it fades back in after the Bag: no screen takes over from a half-lit field, a press during the fade leaves the menu open and working, and a press after it opens the Bag. |
 | [`OptionsScrollArrows.lua`](#optionsscrollarrowslua) | fresh new game | The Options list scrolls 16 rows through a 7-row window: on the first page the down scroll arrow is drawn below the list and on the last page the up arrow above it, read from the screen over a full bob cycle; on every page neither arrow covers a pixel of a label or value in any frame of its bob. |
+| [`ScrollMultichoiceArrows.lua`](#scrollmultichoicearrowslua) | fresh new game | Every scrolling script list (ShowScrollableMultichoice), opened from its NPC or sign in Kanto, Hoenn and the Battle Frontier plus the Fan Club's rating list: on every row of every list, in every frame of the bob, neither scroll arrow covers a pixel of row text, each row shows the arrows it needs, and the arrows stay at the window's edges and on the screen. |
 | [`SummaryTitleLongNickname.lua`](#summarytitlelongnicknamelua) | fresh new game | The summary title bar with twelve-letter nicknames of the widest letters, at level 5 and 100 and under a status badge: the name stays clear of "Lv." and the badge, is drawn in full, and a short name keeps the summary's font. |
 | [`SummaryMemoMountainNames.lua`](#summarymemomountainnameslua) | fresh new game | The summary memo page names each mountain a Pokemon was met on the same way: MT. MORTAR, MT. SILVER, MT. MOON and MT. CHIMNEY. |
 | [`PartyMenuPictureSwapFrames.lua`](#partymenupictureswapframeslua) | fresh new game | Moving the party menu cursor through six species: no frame shows the last Pokemon's picture in the next one's colours, read from OAM, OBJ VRAM and palette RAM. |
@@ -13336,6 +13337,27 @@ the screen. Each arrow is then decoded from OAM and OBJ VRAM on every frame of a
 cycle is 32 frames), and no arrow pixel may land on a text pixel. Each page must also show exactly the
 arrows it needs. Measured **28/29** on `stress21/menus2` (74fb49cd39): the down arrow, centred on
 (216,136), covered the foot of "Area" at (210,131) on page 1 (Ride Music on the bottom row).
+
+### `ScrollMultichoiceArrows.lua`
+
+Issues 22, lane `badgebattle` (#1242). `ScrollableMultichoice_UpdateScrollArrows` (`src/field_specials.c`) places the
+arrow pair of every list `ShowScrollableMultichoice` opens. The arrows bob 2 px, and at the end of each bob the up
+arrow covered the first visible row's capitals (the Cerulean badge explainer's MARSH BADGE) and the down arrow the
+last visible row's baseline, or the descenders of the Fan Club's "pts". The suite opens eleven lists the way a player
+does: the Cerulean badge explainer and the Silph Co. elevator panel (Kanto), the Verdanturf Battle Tent rules board
+and the Route 113 glass worker (Hoenn, the worker with a Soot Sack and ash set up), the Frontier reception gate's
+facility guide, three Exchange Service Corner clerks and both Lounge 7 move tutors. The Fan Club's rating list is
+started at `LilycoveCity_PokemonTrainerFanClub_EventScript_RateTrainer`, because reaching it by play takes a TV
+interview and an Easy Chat phrase; its own script opens the list. Real Down presses walk the cursor through every
+row. On each row the window is decoded from the BG0 tilemap, tiles and palette (a text pixel is opaque and not the
+window fill; the glyph shadow counts as text) and the decode must match the screen; each arrow is then decoded from
+OAM and OBJ VRAM on every frame of a 40-frame watch, and no arrow pixel may land on a text pixel. Each row must show
+the arrows the list's scroll offset (`gScrollableMultichoice_ScrollOffset`) needs, each arrow's nearest ink row must
+sit within a tile outside the window's edge (4 px inside at most), and at most the up arrow's 2-pixel tip may leave the
+screen. B must give the field back. Measured **79/90** on the frozen master ROM (md5 `ddc5c18fd521b8d4399ea73eb2edda02`):
+the text check fails on ten lists and in the summary; the vitamin clerk's arrow column falls between name and price.
+**90/90** after the fix (the up arrow 1 px higher, the down arrow 3 px lower). The Slateport berry powder clerk's list
+(berry powder cannot be earned) and the unused S.S. Tidal list share the code and are not played.
 
 ### `BugContestStartMenuRetire.lua`
 

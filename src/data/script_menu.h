@@ -339,9 +339,9 @@ static const struct MenuAction MultichoiceList_GameCornerTMs[] =
 
 static const struct MenuAction MultichoiceList_GameCornerCoins[] =
 {
-    {COMPOUND_STRING("  50 COINS    ¥1,000")},
-    {COMPOUND_STRING("500 COINS  ¥10,000")},
-    {COMPOUND_STRING("5,000 COINS ¥100,000")},
+    {COMPOUND_STRING("50 COINS{CLEAR_TO 77}¥1,000")},
+    {COMPOUND_STRING("500 COINS{CLEAR_TO 71}¥10,000")},
+    {COMPOUND_STRING("5,000 COINS{CLEAR_TO 65}¥100,000")},
     {gText_Exit},
 };
 

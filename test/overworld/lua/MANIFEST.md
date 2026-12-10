@@ -362,7 +362,7 @@ is clean; keep it that way.
 | [`BagInfoViewMenuReturn.lua`](#baginfoviewmenureturnlua) | fresh new game | Every Bag menu in every pocket and Select info view (TM views 1 to 3, Berry views 1 and 2, plain), closed by B, Cancel and finishing the action, in the field and (through `BagInfoViewMenuReturnBattle.lua`) in battle: the sort prompt replaces the info while the sort menu is open, no box sprite draws over a window, and the box comes back exactly as it was. |
 | [`MomSavingsMoneyBox.lua`](#momsavingsmoneyboxlua) | fresh new game | Mom's savings keeps the money box up through her result line showing the new amount while she names the amount moved (deposit, withdrawal, the wallet emptied, the wallet filled to 999,999) and closes it after; B on the picker and her four refusals leave no box. |
 | [`HoennLeaderMugshots.lua`](#hoennleadermugshotslua) | fresh new game | Each of the eight Hoenn gym leaders, talked to with A, opens their first battle with the mugshot in the colour of the Kanto or Johto leader of the same type (#1226), with the leader's picture in the band, and the battle is won. |
-| [`KantoCounterPriceColumns.lua`](#kantocounterpricecolumnslua) | fresh new game | Kanto's six price counters (three prize clerks, coin desk, roof vending machine, bike shop) at 999,999 money and 9,999 coins: every row in the normal font, each name 3 px or more before its price, one right-aligned price column per CLEAR_TO menu, and the coins or money box whole beside the menu (no shared frame tile or touching border, its own VRAM tiles); the bike shop's box stays up under the menu through the clerk's answer and a seeded mash. |
+| [`KantoCounterPriceColumns.lua`](#kantocounterpricecolumnslua) | fresh new game | Kanto's six price counters (three prize clerks, coin desk, roof vending machine, bike shop) and Mauville's and Goldenrod's coin desks at 999,999 money and 9,999 coins: every row in the normal font, each name 3 px or more before its price, one right-aligned price column per CLEAR_TO menu, the coin list's names in one column and its prices in one, and the coins or money box whole beside the menu (no shared frame tile or touching border, its own VRAM tiles); the bike shop's box stays up under the menu through the clerk's answer and a seeded mash. |
 | [`BagTmBerrySortHolds.lua`](#bagtmberrysortholdslua) | fresh new game; `BagTmBerrySortMasterSave.lua` continues `fixtures/v16_bag_sorted_master.srm` | A sort the player chose in the Bag's TMs or Berries pocket (Name, Amount, Index) holds through scrolling, a pocket switch, closing and reopening the Bag and tossing a berry, as Items by Name does, and through a save, a reset and Continue. Through `BagTmBerrySortSaved.lua`, `BagTmBerrySortMasterSave.lua` and `BagTmBerrySortNewGame.lua`: each sort on each pocket survives Continue and a gate into Kanto; a save from the frozen master ROM shows number order and saves again; New Game over a sorted save starts in number order. |
 | [`HofPcMixedRegions.lua`](#hofpcmixedregionslua) | fresh new game | The Hall of Fame PC viewer at a Johto PC (the Emerald viewer's Johto branch) and the Viridian PC, paging three records inducted in Hoenn, Johto and Kanto (two, three and six members, one an Egg): member and record steps, both ends, A off the oldest and B mid-way back to the PC menu. |
 | [`PokedexEmptyListEnds.lua`](#pokedexemptylistendslua) | fresh new game | REGION DEX with nothing seen from the region's dex is an empty list: the D-pad, A, LIST TOP and LIST BOTTOM must keep the cursor on row 0; with one row both ends land on it and open it. |
@@ -13775,6 +13775,16 @@ Kanto's coin desk now shows, has no price column: its third row, "5,000 COINS ¥
 other two. `PW_FRAME=<0-19>` sets the window frame first. With frames 1, 2, 3, 6, 7, 8, 9, 10, 11, 14, 16 and 18 the
 borders of windows in adjacent tile columns touch (0 px): the prize Pokemon, held-item and vending menus already on
 the branch before the change, and the TM menu too after it, now 18 tiles wide like the other two prize menus.
+
+Issues 22, lane `counters` (#1239): the coin list (`MultichoiceList_GameCornerCoins`, shared by Mauville, Goldenrod
+and Celadon) places its prices with `CLEAR_TO` 77, 71 and 65, so each row is 110 px, the widest a 15-tile menu
+allows, as the Kanto prize lists are 134 px in 18 tiles. The suite also opens Mauville's and Goldenrod's coin desks,
+and at all three coin desks the names must start in one column and the prices end in one, read from the ink. Every
+desk opens the 15-tile menu at column 14 with the money box 8 px and the coins box 8 px away; "5,000 COINS" ends 5 px
+before "¥100,000" (3 px before). The Celadon roof's vending menu now opens at column 15 like Lilycove's and
+Goldenrod's (#1243; it was at 13), 8 px from the money box (2 px before). **384/393** on the frozen master ROM
+(`ddc5c18f`; the first row's name starts 6 px right and the third row's price ends 12 px right, in all three
+regions), **393/393** with the fix.
 
 ### `BagTmBerrySortHolds.lua`
 

@@ -1786,16 +1786,6 @@
 	.byte SCR_OP_UNLOADHELP
 	.endm
 
-	@ After using this command, all standard message boxes will use the signpost frame.
-	.macro signmsg
-	.byte SCR_OP_SIGNMSG
-	.endm
-
-	@ Ends the effects of signmsg, returning message box frames to normal.
-	.macro normalmsg
-	.byte SCR_OP_NORMALMSG
-	.endm
-
 	@ Used only in FireRed/LeafGreen, does nothing in Emerald.
 	.macro comparehiddenvar a:req, value:req
 	.byte SCR_OP_COMPAREHIDDENVAR

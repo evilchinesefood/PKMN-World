@@ -13135,7 +13135,7 @@ sign, the three National Park signs and, in Kanto, Route 1's sign, the Viridian 
 signpost; 3 page stops), the Celadon store's floor guide (6 pages, 5 stops) and the store
 receptionist after it are checked the same way; a multi-page sign must wait at each stop with the
 bouncing arrow (the 8x16 corner of window 0 changes within 20 frames). Last, the two scripts that
-asked for the sign frame with `signmsg`: the Pallet sign lady's copy of the Trainer Tips sign and the
+asked for the sign frame with the old `signmsg`: the Pallet sign lady's copy of the Trainer Tips sign and the
 Pewter aide's Running Shoes help, each started by stepping on its trigger. Passes **198/198** in
 about 34,500 frames; **188/198** on the base ROM, where every Kanto sign, the two scripted lines and
 two National Park signs open the FRLG signpost frame. Frames to each scene's first stop are the same

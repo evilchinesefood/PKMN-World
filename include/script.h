@@ -74,7 +74,6 @@ void SetMovingNpcId(u16 npcId);
 // translation units must call this. See the comment on the definition.
 void SetScriptedWildBattleIsDouble(bool32 isDouble);
 
-extern u8 gMsgIsSignPost;
 extern u8 gMsgBoxIsCancelable;
 
 /* Script effects analysis.

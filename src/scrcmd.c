@@ -66,25 +66,6 @@
 #include "constants/event_objects.h"
 #include "constants/map_types.h"
 #include "constants/party_menu.h"
-// Recovered after the #120 merge: resolving the POKEVIAL conflict as "ours" dropped these two
-// upstream additions, which data/script_cmd_table.inc still references -- it failed at LINK,
-// not compile, so nothing pointed at scrcmd.c.
-bool8 ScrCmd_signmsg(struct ScriptContext *ctx)
-{
-    Script_RequestEffects(SCREFF_V1);
-
-    gMsgIsSignPost = TRUE;
-    return FALSE;
-}
-
-bool8 ScrCmd_normalmsg(struct ScriptContext *ctx)
-{
-    Script_RequestEffects(SCREFF_V1);
-
-    gMsgIsSignPost = FALSE;
-    return FALSE;
-}
-
 typedef u16 (*SpecialFunc)(void);
 typedef void (*NativeFunc)(struct ScriptContext *ctx);
 

@@ -799,3 +799,6 @@ PalletTrainerTipsWalkAway	lua/PalletTrainerTipsWalkAway.lua	fresh	0	required
 GymLeaderBattles	lua/GymLeaderBattles.lua	fresh	0	required
 GymLeaderBattlesJohto	lua/GymLeaderBattlesJohto.lua	fresh	0	required
 GymLeaderBattlesHoenn	lua/GymLeaderBattlesHoenn.lua	fresh	0	required
+LeagueMugshots	lua/LeagueMugshots.lua	fresh	0	required
+LeagueMugshotsJohto	lua/LeagueMugshotsJohto.lua	fresh	0	required
+LeagueMugshotsHoenn	lua/LeagueMugshotsHoenn.lua	fresh	0	required

@@ -517,6 +517,7 @@ is clean; keep it that way.
 | [`PartyTutorForgetWording.lua`](#partytutorforgetwordinglua) | fresh new game | The party menu's own forget-a-move lines, through the Pewter Museum's Seismic Toss tutor on a Mew with a twelve-letter nickname: the battle's "One...two...and...ta-da!" byte for byte, "X forgot Stomping Tantrum...", and every line clear of the continue arrow. |
 | [`FrontierChooseThree.lua`](#frontierchoosethreelua) | fresh new game | The Battle Frontier's choose-three menu (Tower, level 50): a banned Mewtwo, an Egg and a Lv100 Lapras open only their summary, three different Pokemon confirm with TRUE and the order 1, 4, 6, two get "3 POKeMON are needed.", two Tauros get a message in its box, and B, Yes cancels. |
 | [`GymLeaderBattles.lua`](#gymleaderbattleslua) | fresh new game | Every gym leader in Kanto (and, through `GymLeaderBattlesJohto.lua` and `GymLeaderBattlesHoenn.lua`, Johto and Hoenn), first win and Hard champion rematch with real input: the mugshot in the entry's colour, the prize line's money, the spaced badge name, the obedience level the battle uses, the TM line naming its move, rematch pages broken only at a sentence's end, and the Kanto leaders conceding a lost rematch (#1274). |
+| [`LeagueMugshots.lua`](#leaguemugshotslua) | fresh new game | Each Elite Four member and Champion in Kanto (and, through `LeagueMugshotsJohto.lua` and `LeagueMugshotsHoenn.lua`, Johto and Hoenn) opens with the mugshot in the entry's colour, first run and Hard rematch after the Hall of Fame, which must reach the title and set the championship. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -13989,3 +13990,18 @@ and talking again; Clair's badge is given in the shrine and is not checked here.
 championship Norman waits by the entrance (`PetalburgCity_Gym_OnTransition`), where his rematch is played.
 **Kanto 144/153** on the frozen master ROM (eight defeat lines and Koga's page), **153/153** after; Johto
 143/143 and Hoenn 145/145 on both.
+
+### `LeagueMugshots.lua`
+
+Stress pass 22, lane `leaders`. Each region's Elite Four and Champion open their battle with the mugshot,
+on the first run and on the rematch after the Hall of Fame. One row per region: `LeagueMugshots` (Kanto),
+`LeagueMugshotsJohto.lua` and `LeagueMugshotsHoenn.lua`, which only load this file. A warp puts the player at
+each room's entrance (the Johto Koga room by its warp 1); the walk to the member (steps up until blocked,
+then A) and the battle are real input, and each battle is ended as a win. Each member's battle must be its
+own (Normal difficulty first, Hard on the rematch), open with transition 12 in the trainer entry's colour
+(BG palette 15 against `sOpponentMugshotsPals`) with the picture on screen, and give the field back. The
+Champion's win plays the region's Hall of Fame, which must reach the title screen and leave the region's
+championship set; the file is then continued from the title and the League played again on the rematch
+teams (Kanto 1712-1718, Johto 1087-1095, Hoenn's own entries at Hard). **63/63** per row on the frozen
+master ROM; with Lorelei's `Mugshot` line removed from `src/data/trainers_frlg.party` the Kanto row fails
+lorelei's band and transition checks (60/63).

@@ -14393,3 +14393,13 @@ in the intro and "A: Apply  B: Cancel" at the wardrobe, drawn from the ROM's fon
 the boxes; the row under it (window y 132 to the window's bottom) shows exactly "Change later at World Transit." in
 the intro and is one flat colour at the wardrobe, before and after the redraw. **8/10** on the parent build
 (`origin/stress22/land`, ink at (17,144) on both wardrobe reads), **10/10** after.
+
+### `MoveInfoHelpingHand.lua`
+
+Stress pass 22, lane `names`. A level 100 Lapras whose moves are Helping Hand and Tackle meets a wild
+Rattata; FIGHT, L on each move (the move info box), B and RUN are real input. The box's text is read from
+`gDisplayedStringBattle` once it has printed. **Oracle**: Helping Hand's description read "Boosts the power
+of ally / recipient's moves."; pokeemerald and the Johto hack both say "Boosts the power of the / recipient's
+moves." (`src/data/text/move_descriptions.h:1081`). Tackle's box is the control: its tail must match its own
+unchanged description, so a check that passes on any text fails. **7/8** on the land ROM (only the Helping
+Hand line fails), **8/8** after.

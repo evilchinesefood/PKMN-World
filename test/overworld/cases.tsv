@@ -826,3 +826,4 @@ FrontierResultsLabelCase	lua/FrontierResultsLabelCase.lua	fresh	0	required
 SpecialChecklistPlaceCaps	lua/SpecialChecklistPlaceCaps.lua	fresh	0	required
 StoryTrackerHintButtons	lua/StoryTrackerHintButtons.lua	fresh	0	required
 OutfitPickerLaterLine	lua/OutfitPickerLaterLine.lua	fresh	0	required
+MoveInfoHelpingHand	lua/MoveInfoHelpingHand.lua	fresh	0	required

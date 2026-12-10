@@ -199,13 +199,15 @@ local function inkSpan(w, r, x0, x1)
   return first, last, top
 end
 
-local function checkRows(tag, menu, task)
+-- `aligned`: the menu's names must start in one column and its prices end in one column, read from the
+-- ink whether the rows place them with CLEAR_TO or with spaces (#1239, the coin desks).
+local function checkRows(tag, menu, task, aligned)
   local id = F.r16(task + S.Task.data + 7 * 2)
   local list = F.r32(S.sMultichoiceLists + id * 8)
   local count = F.r8(S.sMultichoiceLists + id * 8 + 4)
   local _, _, exitTop = inkSpan(menu, count - 1, 8, menu.w * 8 - 1)
   F.check(tag .. ": the last row holds text", exitTop ~= nil)
-  local column, priced = nil, 0
+  local column, nameColumn, priced = nil, nil, 0
   for r = 0, count - 1 do
     local row = parseRow(F.r32(list + r * 8))
     if row then
@@ -219,9 +221,13 @@ local function checkRows(tag, menu, task)
         F.check(tag .. " row " .. r .. ": the price is normal font", exitTop and pt <= exitTop, "top " .. pt .. " vs Exit " .. tostring(exitTop))
         F.check(tag .. " row " .. r .. ": the name ends " .. MIN_GAP .. " px or more before the price",
                 pf - nl - 1 >= MIN_GAP, (pf - nl - 1) .. " px")
-        if row.column then
+        if row.column or aligned then
           column = column or pl
           F.check(tag .. " row " .. r .. ": the price ends in the menu's price column", pl == column, pl .. " vs " .. column)
+        end
+        if aligned then
+          nameColumn = nameColumn or nf
+          F.check(tag .. " row " .. r .. ": the name starts in the menu's name column", nf == nameColumn, nf .. " vs " .. nameColumn)
         end
       end
     end
@@ -283,7 +289,7 @@ local function visit(tag, face, want)
   end
   F.check(tag .. ": the menu frame is on screen", frame(menu).l >= 0 and frame(menu).r <= 29)
   checkWhole(tag, "menu", menu)
-  checkRows(tag, menu, menuTask())
+  checkRows(tag, menu, menuTask(), want.aligned)
 
   -- No two live BG0 windows share a VRAM tile.
   local live = liveWindows()
@@ -373,7 +379,7 @@ F.run(function()
   visit("held-item prizes", "Up", { coins = true, coinsAt = { 1, 1 }, w = 18, left = 11 })
   F.check("warp: Celadon Game Corner", warp(44, 14, "celgc")); F.idle(60)
   F.check("walk: coin desk", walk({ { 9, 12 }, { 9, 5 }, { 6, 5 }, { 6, 4 } }))
-  visit("coin desk", "Up", { coins = true, money = true })
+  visit("coin desk", "Up", { coins = true, money = true, aligned = true })
   F.check("warp: Celadon roof", warp(44, 5, "celroof")); F.idle(60)
   F.check("walk: vending machine", walk({ { 10, 6 }, { 10, 4 } }))
   visit("vending", "Up", { money = true })
@@ -382,6 +388,14 @@ F.run(function()
   visit("bike shop", "Right", { money = true })
   bikeAnswer()
   bikeMash()
+
+  -- #1239: Mauville's and Goldenrod's coin desks show the same coin list as Celadon's.
+  F.check("warp: Mauville Game Corner", warp(10, 3, "mauvgc")); F.idle(60)
+  F.check("walk: Mauville coin desk", walk({ { 11, 5 }, { 11, 4 } }))
+  visit("Mauville coin desk", "Up", { coins = true, money = true, aligned = true })
+  F.check("warp: Goldenrod Game Corner", warp(84, 12, "goldgc")); F.idle(60)
+  F.check("walk: Goldenrod coin desk", walk({ { 3, 11 }, { 3, 5 }, { 3, 4 } }))
+  visit("Goldenrod coin desk", "Up", { coins = true, money = true, aligned = true })
 
   F.check("money and coins unchanged", money() == 999999 and coins() == 9999, money() .. " " .. coins())
   F.check("no crash screen", not F.reportCrash("end"))

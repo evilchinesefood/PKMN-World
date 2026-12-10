@@ -285,7 +285,7 @@ is clean; keep it that way.
 | [`PokenavCityZoomKey.lua`](#pokenavcityzoomkeylua) | fresh new game | The zoomed PokeNav map's city panel in Hoenn, Johto, Kanto and Sevii: the animated city-map key may only be on screen when a city picture is actually drawn behind it. |
 | [`PokenavMapHubZoom.lua`](#pokenavmaphubzoomlua) | fresh new game | The PokeNav map opened in the World Transit hub, where the section is off every region map: the map is frozen and unzoomable, no player icon, the help bar offers no zoom, and B, the heap and the sprite count come back; Slateport is the zoomable control. |
 | [`ResetTransitStress.lua`](#resettransitstresslua) | fresh new game | Save then soft reset inside a transition, under a seeded button mash: Escape Rope, Dig, Teleport, a door warp, a stair warp, a wild battle's opening, and each of the hub attendants' crossings to Kanto, Johto and Hoenn; the post-league save in all three regions; a reset at three points of the Johto and Kanto Hall of Fame, holding the chord through the induction's own save; a whiteout's respawn; and the Johto league badge gate across a reset. |
-| [`CeladonRoofDrinkTrade.lua`](#celadonroofdrinktradelua) | fresh new game | The Celadon dept. store roof: the vending machine's repeat loop and its money and full-pocket edges, and the thirsty girl's drink-for-TM trade with the TM pocket full, where the can used to be taken before the TM's room was checked. |
+| [`CeladonRoofDrinkTrade.lua`](#celadonroofdrinktradelua) | fresh new game | The Celadon dept. store roof: the vending machine's repeat loop (each can put away, the bonus roll held on a miss) and its money and full-pocket edges, and the thirsty girl's drink-for-TM trade with the TM pocket full, where the can used to be taken before the TM's room was checked. |
 | [`Route43Toll.lua`](#route43tolllua) | fresh new game | The Route 43 gate while Mahogany's Rocket plot runs: the toll at 2,000, 300, 0, 499 and the money cap, a second pass charged again, and the gate after the Rockets leave, where the policeman's TM must not set its flag without reaching the Bag. |
 | [`CeladonPrizeRoomEdges.lua`](#celadonprizeroomedgeslua) | fresh new game | The Celadon Game Corner prize room's two item clerks at their coin and pocket edges: no Coin Case, one coin short, exact price, a TM already owned, and a full TM Case or Items pocket. |
 | [`HiddenItemPocketEdges.lua`](#hiddenitempocketedgeslua) | fresh new game | Hidden items dug into the two one-stack pockets: the SS Anne kitchen berries against a full Berry Pouch, a 999 stack and a 998 stack, and Route 113's hidden TM against a full TM Case. |
@@ -362,7 +362,7 @@ is clean; keep it that way.
 | [`BagInfoViewMenuReturn.lua`](#baginfoviewmenureturnlua) | fresh new game | Every Bag menu in every pocket and Select info view (TM views 1 to 3, Berry views 1 and 2, plain), closed by B, Cancel and finishing the action, in the field and (through `BagInfoViewMenuReturnBattle.lua`) in battle: the sort prompt replaces the info while the sort menu is open, no box sprite draws over a window, and the box comes back exactly as it was. |
 | [`MomSavingsMoneyBox.lua`](#momsavingsmoneyboxlua) | fresh new game | Mom's savings keeps the money box up through her result line showing the new amount while she names the amount moved (deposit, withdrawal, the wallet emptied, the wallet filled to 999,999) and closes it after; B on the picker and her four refusals leave no box. |
 | [`HoennLeaderMugshots.lua`](#hoennleadermugshotslua) | fresh new game | Each of the eight Hoenn gym leaders, talked to with A, opens their first battle with the mugshot in the colour of the Kanto or Johto leader of the same type (#1226), with the leader's picture in the band, and the battle is won. |
-| [`KantoCounterPriceColumns.lua`](#kantocounterpricecolumnslua) | fresh new game | Kanto's six price counters (three prize clerks, coin desk, roof vending machine, bike shop) at 999,999 money and 9,999 coins: every row in the normal font, each name 3 px or more before its price, one right-aligned price column per CLEAR_TO menu, and the coins or money box whole beside the menu (no shared frame tile or touching border, its own VRAM tiles); the bike shop's box stays up under the menu through the clerk's answer and a seeded mash. |
+| [`KantoCounterPriceColumns.lua`](#kantocounterpricecolumnslua) | fresh new game | Kanto's six price counters (three prize clerks, coin desk, roof vending machine, bike shop) and Mauville's and Goldenrod's coin desks at 999,999 money and 9,999 coins: every row in the normal font, each name 3 px or more before its price, one right-aligned price column per CLEAR_TO menu, the coin list's names in one column and its prices in one, and the coins or money box whole beside the menu (no shared frame tile or touching border, its own VRAM tiles); the bike shop's box stays up under the menu through the clerk's answer and a seeded mash. |
 | [`BagTmBerrySortHolds.lua`](#bagtmberrysortholdslua) | fresh new game; `BagTmBerrySortMasterSave.lua` continues `fixtures/v16_bag_sorted_master.srm` | A sort the player chose in the Bag's TMs or Berries pocket (Name, Amount, Index) holds through scrolling, a pocket switch, closing and reopening the Bag and tossing a berry, as Items by Name does, and through a save, a reset and Continue. Through `BagTmBerrySortSaved.lua`, `BagTmBerrySortMasterSave.lua` and `BagTmBerrySortNewGame.lua`: each sort on each pocket survives Continue and a gate into Kanto; a save from the frozen master ROM shows number order and saves again; New Game over a sorted save starts in number order. |
 | [`HofPcMixedRegions.lua`](#hofpcmixedregionslua) | fresh new game | The Hall of Fame PC viewer at a Johto PC (the Emerald viewer's Johto branch) and the Viridian PC, paging three records inducted in Hoenn, Johto and Kanto (two, three and six members, one an Egg): member and record steps, both ends, A off the oldest and B mid-way back to the PC menu. |
 | [`PokedexEmptyListEnds.lua`](#pokedexemptylistendslua) | fresh new game | REGION DEX with nothing seen from the region's dex is an empty list: the D-pad, A, LIST TOP and LIST BOTTOM must keep the cursor on row 0; with one row both ends land on it and open it. |
@@ -474,7 +474,7 @@ is clean; keep it that way.
 | [`LinkDesksCenterExit.lua`](#linkdesksnopartnerlua) | fresh new game | Leaving a Hoenn, a Kanto and a Johto Pokemon Center after a cancelled terminal visit, as its own row. |
 | [`WideMapPast127.lua`](#widemappast127lua) | fresh new game | Cells past 127 on the maps wider or taller than 127: the `warp` script command lands on each, the Route 22 north gate entered from Route 23 stores the escape warp (8,153), Dig, the Escape Rope, Teleport and a whiteout in and around the gate and the wide maps, save and Continue on eight wide maps, and the gate's door back out to (8,153). |
 | [`KurtCraftConserves.lua`](#kurtcraftconserveslua) | fresh new game | Kurt's BALL making from berries: a picked tree, bulk, a near-full stack, mashes, soft resets mid-craft and the GS Ball hand-off; berries spent always equal BALLS gained, in fives. |
-| [`VendingMachineEdges.lua`](#vendingmachineedgeslua) | fresh new game | Every vending machine (Goldenrod 2F/4F/6F/7F, Lilycove, Celadon) at 0, one short, exact and 999,999, with a full pocket, the bonus can with a full pocket, mashes, and every machine speaking Hoenn's lines. |
+| [`VendingMachineEdges.lua`](#vendingmachineedgeslua) | fresh new game | Every vending machine (Goldenrod 2F/4F/6F/7F, Lilycove, Celadon) at 0, one short, exact and 999,999, with a full pocket, the bonus can with a full pocket, mashes, every machine speaking Hoenn's lines, and, with the RNG held, every machine's bonus cans and put-away lines. |
 | [`SaffronTeaGates.lua`](#saffronteagateslua) | fresh new game | The four Saffron gate guards on foot: all twelve trigger tiles refuse without TEA, take it once with TEA, open every gate, and the Tea woman's hand-out including a stranded champion save. |
 | [`LilycoveClearOutSale.lua`](#lilycoveclearoutsalelua) | fresh new game | Lilycove's rooftop clear-out sale from the TV countdown to the till: the woman appears only on the aired sale day, the man's two lines, exact-price buys and mashes in her shop. |
 | [`AlphPuzzleResetContinue.lua`](#alphpuzzleresetcontinuelua) | fresh new game | Ruins of Alph puzzles left half done, soft reset with a tile in hand, reset during the floor drop, mashed through the drop, and saved and continued before the puzzle, on B1F after the drop and below the opened hole. |
@@ -8450,6 +8450,10 @@ the can gone, no TM16 in the bag and `FLAG_GOT_TM16_FROM_THIRSTY_GIRL` still cle
 bought nothing. The two lines are now swapped. The no-regression half frees one TM slot and trades
 the same can for TM16 (one can spent, TM16 in the pocket, flag set, LIGHT SCREEN explained).
 Measured **30/32** unfixed, the two failures being the can counts, and **32/32** fixed (#1097).
+Issues 22, lane `counters` (#1243): the machine now runs Lilycove's script, so `vend_buy` holds
+gRngValue on a state whose first 64 rolls miss (no free can, any build) and checks that each of the
+five cans is put away in the ITEMS POCKET. **32/33** on the frozen master ROM (`ddc5c18f`, no put-away
+line), **33/33** with the fix.
 
 ### `Route43Toll.lua`
 
@@ -12505,8 +12509,8 @@ berries for five BALLS failed 55/64.
 ### `VendingMachineEdges.lua`
 
 Stress pass 20, lane `kurtvend`. Goldenrod's department store has machines on 2F, 4F, 6F and 7F that
-run Lilycove's script (data/maps/LilycoveCity_DepartmentStoreRooftop/scripts.inc); Celadon's roof has
-its own. `MoneySinkEdges.lua` drives Lilycove's machine with a comfortable wallet only. Setup warps
+run Lilycove's script (data/maps/LilycoveCity_DepartmentStoreRooftop/scripts.inc); Celadon's roof had
+its own until issues 22 (#1243), and now runs Lilycove's too. `MoneySinkEdges.lua` drives Lilycove's machine with a comfortable wallet only. Setup warps
 below a machine and writes the wallet and the Items pocket; every talk, row and answer is real input.
 **look:** every Goldenrod machine cell opens the vending menu. **edges:** at Goldenrod 6F, Lilycove
 and Celadon, each drink at 0, one short and exact; 999,999 buys one of each for exactly 850.
@@ -12524,7 +12528,19 @@ gStringVar4, so its message-window ink must equal Lilycove's; the line when the 
 can ("Clang!"), Exit, "Not enough money" and "The BAG is full" are read as text, and none of Kanto's
 own lines ("A vending machine! What does it have?", "popped out", "Oops", "no more room", "Not
 thirsty!") may appear. The edges and full phases expect Hoenn's lines at Celadon too. Fails
-**148/183** on `stress21/bagmart2` (29,411 frames), every failure at Celadon.
+**148/183** on `stress21/bagmart2` (29,411 frames), every failure at Celadon. **rolls** (issues 22,
+lane `counters`, #1243, the owner's "add both"): Lilycove, Goldenrod 6F and each of Celadon's three
+machine cells sell one FRESH WATER with gRngValue written on every frame from the menu pick until the
+menu comes back. The machine's `random 64` reads the second Random() of its frame (VBlank's
+AdvanceRandom is the first; measured, one call per frame otherwise). The state 0,0,0,0 makes the
+first four Random() % 64 zero, so both rolls land: "Clang! A can of Fresh Water dropped down.", the
+put-away line, "Score! An extra can...", put away, the second extra can, put away, then the menu,
+three cans for 200. A state whose first 64 rolls are not zero gives one can, put away, and the menu.
+With the last Items slot holding 998 FRESH WATER the first bonus can finds no room ("The BAG is
+full", one put-away line, no extra can), and with 997 the second does (one extra can, two put-away
+lines). The held rolls make the outcome the same on every run. Fails **185/200** on the frozen master
+ROM (`ddc5c18f`, 29,209 frames), every failure at Celadon's three cells; **191/191** with the fix
+(37,959 frames). The check count moves with the luck of the older `bonus` phase, which rolls for real.
 
 ### `SaffronTeaGates.lua`
 
@@ -13766,6 +13782,16 @@ Kanto's coin desk now shows, has no price column: its third row, "5,000 COINS ¥
 other two. `PW_FRAME=<0-19>` sets the window frame first. With frames 1, 2, 3, 6, 7, 8, 9, 10, 11, 14, 16 and 18 the
 borders of windows in adjacent tile columns touch (0 px): the prize Pokemon, held-item and vending menus already on
 the branch before the change, and the TM menu too after it, now 18 tiles wide like the other two prize menus.
+
+Issues 22, lane `counters` (#1239): the coin list (`MultichoiceList_GameCornerCoins`, shared by Mauville, Goldenrod
+and Celadon) places its prices with `CLEAR_TO` 77, 71 and 65, so each row is 110 px, the widest a 15-tile menu
+allows, as the Kanto prize lists are 134 px in 18 tiles. The suite also opens Mauville's and Goldenrod's coin desks,
+and at all three coin desks the names must start in one column and the prices end in one, read from the ink. Every
+desk opens the 15-tile menu at column 14 with the money box 8 px and the coins box 8 px away; "5,000 COINS" ends 5 px
+before "¥100,000" (3 px before). The Celadon roof's vending menu now opens at column 15 like Lilycove's and
+Goldenrod's (#1243; it was at 13), 8 px from the money box (2 px before). **384/393** on the frozen master ROM
+(`ddc5c18f`; the first row's name starts 6 px right and the third row's price ends 12 px right, in all three
+regions), **393/393** with the fix.
 
 ### `BagTmBerrySortHolds.lua`
 

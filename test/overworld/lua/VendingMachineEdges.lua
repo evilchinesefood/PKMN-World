@@ -2,11 +2,11 @@
 --
 -- Stress pass 20, lane `kurtvend`. Goldenrod's department store has machines on 2F, 4F, 6F and 7F
 -- that run Lilycove's script (data/maps/LilycoveCity_DepartmentStoreRooftop/scripts.inc), which
--- `MoneySinkEdges` only drives on Lilycove's roof; Celadon's roof has its own. Setup warps beside a
--- machine and writes the wallet and bag slots; every talk, menu row and answer is real input.
+-- `MoneySinkEdges` only drives on Lilycove's roof; Celadon's roof runs it too since #1243. Setup warps
+-- beside a machine and writes the wallet and bag slots; every talk, menu row and answer is real input.
 --
 --   look   Every Goldenrod machine cell, talked to from below: it opens the vending menu.
---   edges  At each machine kind (Goldenrod 6F, Lilycove, Celadon) and each drink: 0, one short and
+--   edges  At each machine (Goldenrod 6F, Lilycove, Celadon) and each drink: 0, one short and
 --          exact; then 999,999 buys one of each drink for exactly its price.
 --   full   A full Items pocket of other items, and a full pocket whose drink stack is at 999: no
 --          sale, the wallet untouched.
@@ -19,6 +19,12 @@
 --          the money box reuses gStringVar4, so it is compared by the message window's ink with
 --          Lilycove's; the line when the menu comes back, the can, Exit, no money and a full Bag are
 --          read as text, and none of Kanto's own vending lines may appear.
+--   rolls  Issues 22, lane `counters`, #1243 (the owner chose "add both"): Lilycove, Goldenrod 6F and every
+--          Celadon machine cell drop the bonus can and say where each can went. One FRESH WATER is bought
+--          at each with gRngValue held, on every frame from the menu pick until the menu comes back, at
+--          a state whose rolls land (both bonus cans: three cans for 200) or miss (one can); then with
+--          the pocket full after the paid can, or after the first bonus can: "The BAG is full", one
+--          price charged, the stack at 999, control back.
 --
 -- `PW_VM_ONLY=<text>` runs matching phases, `PW_VM_SEEDS=<n>` sets the mash count.
 -- Run: test/overworld/mgba-run.sh test/overworld/lua/VendingMachineEdges.lua
@@ -46,18 +52,26 @@ local GOLDENROD = {
   { tag = "goldenrod 6F", g = 84, m = 9, cells = { { 12, 6 }, { 13, 6 }, { 15, 6 } } },
   { tag = "goldenrod 7F", g = 84, m = 10, cells = { { 10, 6 }, { 12, 6 } } },
 }
+-- Every machine runs Lilycove's script (#1243: Celadon's too, so it can drop free cans).
 local MACHINES = {
-  { tag = "goldenrod", g = 84, m = 9, at = { 13, 6 }, kind = "lilycove" },
-  { tag = "lilycove", g = 13, m = 21, at = { 9, 2 }, kind = "lilycove" },
-  { tag = "celadon", g = 44, m = 5, at = { 11, 4 }, kind = "celadon" },
+  { tag = "goldenrod", g = 84, m = 9, at = { 13, 6 } },
+  { tag = "lilycove", g = 13, m = 21, at = { 9, 2 } },
+  { tag = "celadon", g = 44, m = 5, at = { 11, 4 } },
 }
 -- Every machine says Hoenn's lines (pass 21: Celadon's used to say "Oops, not enough money!" and
 -- "There's no more room for stuff!").
-local BROKE = { lilycove = "Not enough money", celadon = "Not enough money" }
-local NOROOM = { lilycove = "BAG is full", celadon = "BAG is full" }
+local BROKE, NOROOM = "Not enough money", "BAG is full"
 local CELADON_CELLS = { { 10, 4 }, { 11, 4 }, { 12, 4 } }
 local OPENING = "It's a VENDING MACHINE. Which drink would you like"   -- text() reads "?" as a space
 local KANTO_LINES = { "A vending machine", "What does it have", "popped out", "Oops", "no more room", "Not thirsty" }
+local CLANG = "Clang! A can of Fresh Water dropped down."
+local EXTRA = "Clang! Score! An extra can of Fresh Water dropped down!"
+local PUT_AWAY = "put away the Fresh Water in the ITEMS POCKET."
+-- gRngValue's four words (include/random.h struct Sfc32State). The machine's `random 64` reads the
+-- second Random() after a frame starts (VBlank's AdvanceRandom is the first). HIT's first four
+-- Random() % 64 are 0 (outputs 0, 1, 2, 12); MISS's first 64 are not 0.
+local RNG_HIT = { 0, 0, 0, 0 }
+local RNG_MISS = { 0xBAAFF794, 0x851EF58C, 0x5DDB2769, 0xF50AE547 }
 
 local function instantText()
   local a = F.sb2() + S.SaveBlock2.optionsU16
@@ -226,6 +240,56 @@ local function noKantoLines(tag, said)
   F.check(tag .. ": none of Kanto's own vending lines", #found == 0, table.concat(found, ", "))
 end
 
+-- Talk to the machine above, pick FRESH WATER (the menu opens on it) and page with A, frame by frame,
+-- writing `st` into gRngValue on every frame until the menu comes back or the script ends; then Exit.
+-- Returns the lines, whether the menu came back, and whether control returned. With `shots`, each new
+-- line is shot on the frame before the next A press.
+local function holdRng(st) for k = 1, 4 do F.w32(S.gRngValue + (k - 1) * 4, st[k]) end end
+local function vendHeld(tag, st, shots)
+  F.face("Up"); F.press("A", 2)
+  for _ = 1, 300 do if multichoiceLive() then break end F.idle(1) end
+  F.idle(10)
+  local lines, last, pending = {}, nil, false
+  local function note() local t = text(); if t ~= last then lines[#lines + 1] = t; last = t; pending = true end end
+  local picked, back = false, false
+  for f = 0, 3000 do
+    holdRng(st)
+    note()
+    if shots and pending and f % 12 == 11 then pending = false; F.shot(shots .. "_" .. #lines) end
+    local live = multichoiceLive()
+    if not live then picked = true elseif picked then back = true; break end
+    if picked and scriptDone() then break end
+    joypad.set((f % 12 < 2) and { A = true } or {})
+    emu.frameadvance()
+  end
+  joypad.set({})
+  if back then
+    F.idle(10)
+    for _ = 1, 8 do if F.mcur() == EXIT_ROW then break end F.press("Down", 2); F.idle(10) end
+    F.press("A", 2); F.idle(20)
+    for _ = 1, 60 do note(); if scriptDone() then break end F.press("A", 2); F.idle(12) end
+  end
+  local said = table.concat(lines, " | ")
+  F.L("  " .. tag .. ": " .. said)
+  return lines, back, settle()
+end
+-- The lines from the first can up to the menu's line, joined; a put-away line (it starts with the
+-- player's name) reads as PUT_AWAY.
+local function afterCan(lines)
+  local out, on = {}, false
+  for _, l in ipairs(lines) do
+    if l:find("Clang!", 1, true) then on = true end
+    if on and l:find(OPENING, 1, true) then break end
+    if on then out[#out + 1] = l:find(PUT_AWAY, 1, true) and PUT_AWAY or l end
+  end
+  return table.concat(out, " | ")
+end
+local function count_(lines, needle)
+  local n = 0
+  for _, l in ipairs(lines) do if l:find(needle, 1, true) then n = n + 1 end end
+  return n
+end
+
 local function phase(name, body)
   if ONLY and not name:find(ONLY, 1, true) then return end
   F.L("== " .. name .. " ==")
@@ -268,7 +332,7 @@ F.run(function()
             local bought = quantity(d.item) - before
             if wallet < d.price then
               F.check(tag .. ": refused, wallet and bag unchanged", bought == 0 and F.money() == wallet
-                and said:find(BROKE[mc.kind], 1, true) ~= nil and ok, string.format("bought=%d money=%d %s", bought, F.money(), said))
+                and said:find(BROKE, 1, true) ~= nil and ok, string.format("bought=%d money=%d %s", bought, F.money(), said))
             else
               F.check(tag .. ": one paid can, wallet 0", bought >= 1 and F.money() == 0
                 and said:find(d.bag, 1, true) ~= nil and ok, string.format("bought=%d money=%d %s", bought, F.money(), said))
@@ -295,11 +359,11 @@ F.run(function()
         local sig = otherSig()
         local said, _, ok = vend(mc.tag .. " full", { 0 })
         F.check(mc.tag .. " full pocket: refused, wallet and bag unchanged", F.money() == 999999 and quantity(35) == 0
-          and otherSig() == sig and said:find(NOROOM[mc.kind], 1, true) ~= nil and ok, said)
+          and otherSig() == sig and said:find(NOROOM, 1, true) ~= nil and ok, said)
         fillItems(1); setSlot(cap - 1, 35, 999)
         said, _, ok = vend(mc.tag .. " stack999", { 0 })
         F.check(mc.tag .. " full pocket, FRESH WATER at 999: refused", F.money() == 999999 and quantity(35) == 999
-          and said:find(NOROOM[mc.kind], 1, true) ~= nil and ok, said)
+          and said:find(NOROOM, 1, true) ~= nil and ok, said)
       end
     end
   end)
@@ -395,13 +459,13 @@ F.run(function()
         local tag = string.format("mash %s seed %X", mc.tag, seed)
         local spent = 999999 - F.money()
         local w, s, l = quantity(35), quantity(36), quantity(37)
-        -- A paid can may bring up to two free ones (Lilycove), so some split of each drink's cans
-        -- into paid and free must account for the money exactly.
+        -- A paid can may bring up to two free ones, so some split of each drink's cans into paid
+        -- and free must account for the money exactly.
         local explained = false
         for a = (w + 2) // 3, w do
           for b = (s + 2) // 3, s do
             for c = (l + 2) // 3, l do
-              if 200 * a + 300 * b + 350 * c == spent and (mc.kind == "lilycove" or (a == w and b == s and c == l)) then explained = true end
+              if 200 * a + 300 * b + 350 * c == spent then explained = true end
             end
           end
         end
@@ -445,6 +509,55 @@ F.run(function()
         said, menus, ok = vendVoice(sp.tag .. " full", { 0 })
         F.check(sp.tag .. ": a full Bag says \"The BAG is full\"", said:find("The BAG is full", 1, true) ~= nil and F.money() == 999999 and ok, said)
         noKantoLines(sp.tag .. " full", said)
+        clearItems()
+      end
+    end
+  end)
+
+  phase("rolls", function()
+    local spots = { { tag = "lilycove", g = 13, m = 21, at = { 9, 2 } }, { tag = "goldenrod 6F", g = 84, m = 9, at = { 13, 6 } } }
+    for _, c in ipairs(CELADON_CELLS) do
+      spots[#spots + 1] = { tag = string.format("celadon (%d,%d)", c[1], c[2] - 1), g = 44, m = 5, at = c }
+    end
+    local cap = F.pocketCap(POCKET_ITEMS)
+    for _, sp in ipairs(spots) do
+      if F.check(sp.tag .. " rolls: below the machine", warp(sp.g, sp.m, sp.at[1], sp.at[2])) then
+        -- Both rolls land: the paid can and two free ones, each put away.
+        clearItems(); setMoney(999999)
+        local shots = (sp.tag == "lilycove" or sp.tag == "celadon (11,3)") and (sp.tag:gsub("[ ,()]", "_")) .. "_hit" or nil
+        local lines, back, ok = vendHeld(sp.tag .. " hit", RNG_HIT, shots)
+        local seq = afterCan(lines)
+        local want = table.concat({ CLANG, PUT_AWAY, EXTRA, PUT_AWAY, EXTRA, PUT_AWAY }, " | ")
+        F.check(sp.tag .. " hit: three cans for one price", quantity(35) == 3 and 999999 - F.money() == 200,
+          string.format("water=%d spent=%d", quantity(35), 999999 - F.money()))
+        F.check(sp.tag .. " hit: the can, two extra cans, each put away, in order", seq == want, seq)
+        F.check(sp.tag .. " hit: the menu comes back, then control", back and ok)
+
+        -- The roll misses: one paid can, put away, and the menu again.
+        clearItems(); setMoney(999999)
+        lines, back, ok = vendHeld(sp.tag .. " miss", RNG_MISS)
+        seq = afterCan(lines)
+        F.check(sp.tag .. " miss: one can for one price", quantity(35) == 1 and 999999 - F.money() == 200,
+          string.format("water=%d spent=%d", quantity(35), 999999 - F.money()))
+        F.check(sp.tag .. " miss: the can, put away, no extra can", seq == CLANG .. " | " .. PUT_AWAY, seq)
+        F.check(sp.tag .. " miss: the menu comes back, then control", back and ok)
+
+        -- Full after the paid can (998 -> 999): the first bonus can finds no room.
+        fillItems(1); setSlot(cap - 1, 35, 998); setMoney(999999)
+        local sig = otherSig()
+        lines, back, ok = vendHeld(sp.tag .. " full after paid", RNG_HIT)
+        F.check(sp.tag .. " full after paid: one price, the stack at 999, the bag-full line, no extra can, control",
+          999999 - F.money() == 200 and quantity(35) == 999 and otherSig() == sig and count_(lines, NOROOM) == 1
+          and count_(lines, "extra can") == 0 and count_(lines, PUT_AWAY) == 1 and not back and ok,
+          string.format("spent=%d water=%d %s", 999999 - F.money(), quantity(35), table.concat(lines, " | ")))
+
+        -- Full after the first bonus can (997 -> 999): the second finds no room.
+        fillItems(1); setSlot(cap - 1, 35, 997); setMoney(999999)
+        lines, back, ok = vendHeld(sp.tag .. " full after extra", RNG_HIT)
+        F.check(sp.tag .. " full after extra: one price, the stack at 999, one extra can, the bag-full line, control",
+          999999 - F.money() == 200 and quantity(35) == 999 and otherSig() == sig and count_(lines, NOROOM) == 1
+          and count_(lines, "extra can") == 1 and count_(lines, PUT_AWAY) == 2 and not back and ok,
+          string.format("spent=%d water=%d %s", 999999 - F.money(), quantity(35), table.concat(lines, " | ")))
         clearItems()
       end
     end

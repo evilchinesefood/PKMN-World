@@ -272,7 +272,7 @@ local function decode(addr, max)
     elseif b >= 187 and b <= 212 then t[#t + 1] = string.char(65 + b - 187)
     elseif b >= 213 and b <= 238 then t[#t + 1] = string.char(97 + b - 213)
     elseif b == 0 or b == 254 or b == 250 or b == 251 then t[#t + 1] = " "
-    elseif b == 0xAB then t[#t + 1] = "!" elseif b == 0xAC then t[#t + 1] = "?"
+    elseif b == 0xAB then t[#t + 1] = "!" elseif b == 0xAC then t[#t + 1] = "?" elseif b == 0xB4 then t[#t + 1] = "'"
     elseif b == 0x1B then t[#t + 1] = "e" end
   end
   return table.concat(t)
@@ -331,6 +331,7 @@ end
 --   nick, swap     -> answers to the nickname and send-to-box prompts (swap = party slot or nil)
 --   pageKey        -> key that pages battle text (default B)
 --   mash           -> seed: random keys everywhere after the offer first shows
+--   shotText       -> needles; the first battle line holding one is shot once it has printed
 local MASH = { "A", "B", "Start", "Select", "L", "R", "Up", "Down", "Left", "Right", "A", "B", "A" }
 local function drive(o)
   local r = { texts = {}, offerSeen = false, offers = 0, bagVisits = 0, nickPrompt = false, swapPrompt = false,
@@ -365,6 +366,9 @@ local function drive(o)
         lastText = t
         r.texts[#r.texts + 1] = t
         if t:find("is beaten", 1, true) then r.offerSeen = true end
+        for _, needle in ipairs(o.shotText or {}) do
+          if not r.textShot and t:find(needle, 1, true) then r.textShot = true; F.idle(60); F.shot(o.tag .. "_line") end
+        end
       end
       r.flagInBattle = r.flagInBattle or flagGet(FLAG_VICTORY_CATCH)
     end
@@ -645,9 +649,13 @@ F.run(function()
       F.check("no_balls: told there are no Balls, no offer", sawText(r, "no Pok") and not r.offerSeen and r.bagVisits == 0)
     end })
   -- 6. Full party and full boxes.
+  -- The line is the battle's own one for a Ball with no room (STRINGID_BOXISFULL, the Safari Ball's).
   visit({ tag = "no_room", party = FULL, boxesFull = true, move = swift, offer = "yes", want = "WON",
+    shotText = { "BOX is full", "no room" },
     check = function(r)
-      F.check("no_room: told there is no room, no offer", sawText(r, "no room") and not r.offerSeen and r.bagVisits == 0)
+      F.check("no_room: told the BOX is full, as a Ball is in battle, no offer",
+        sawText(r, "The BOX is full! You can't catch any more!") and not r.offerSeen and r.bagVisits == 0,
+        table.concat(r.texts, " | "):sub(-300))
     end })
   -- 7. Yes, then back out of the Ball pocket: nothing spent, it faints.
   visit({ tag = "bag_back", party = { ACE }, move = swift, offer = "yes", bag = { "B" }, want = "WON",

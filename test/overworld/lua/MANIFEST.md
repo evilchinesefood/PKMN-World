@@ -6609,6 +6609,12 @@ on `stress12/land` at `b0d2b7761d` these cases fail 16 checks, 455/471 (no recoi
 Ball is thrown, the Lapras caught by a lone Pokemon at 10 HP where declining draws the battle);
 fixed, **471/471**.
 
+Stress pass 22, lane `hubmenus`, #1287: with no room the Victory Catch said "There's no room for another
+Pokémon!", a line no source game has, where a Safari Ball with no room says "The BOX is full! You can't
+catch any more!" (`STRINGID_BOXISFULL`) and the Bag says "The BOX is full.". The `no_room` case now wants
+the battle's line and shoots it (`no_room_line`); the decoder keeps apostrophes. **470/471** on this
+branch before the fix.
+
 ### `PichuChaseStress.lua`
 
 The spiky-eared Pichu of Viridian Forest. Setup gives the party, Master Balls and the caught-Celebi

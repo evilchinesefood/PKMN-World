@@ -26,6 +26,7 @@ PalletTown_PlayersHouse_2F_FirstWarpIn::
 @ regions' bedrooms.
 PalletTown_PlayersHouse_2F_EventScript_WallClock::
 	lockall
+	call PlayersHouse_2F_EventScript_PlayerClockColours
 	goto_if_set FLAG_SET_WALL_CLOCK, PlayersHouse_2F_EventScript_CheckWallClock
 	msgbox PlayersHouse_2F_Text_ClockIsStopped, MSGBOX_DEFAULT
 	call PlayersHouse_2F_EventScript_SetWallClock

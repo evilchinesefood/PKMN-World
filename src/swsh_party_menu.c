@@ -257,6 +257,7 @@ enum {
 // EWRAM vars
 static bool32 IsPartyParkedForChallenge(void);
 static bool32 IsPartyOrderLocked(void);
+static bool32 CanSwitchWithL(void);
 static EWRAM_DATA struct PartyMenuInternal *sPartyMenuInternal = NULL;
 EWRAM_DATA struct PartyMenu gPartyMenu = {0};
 static EWRAM_DATA struct PartyMenuBox *sPartyMenuBoxes = NULL;
@@ -1979,24 +1980,11 @@ void Task_HandleChooseMonInput(u8 taskId)
             }
             break;
         case L_BUTTON: // Switch mon
-        {
-            struct Pokemon *mon = &gParties[B_TRAINER_PLAYER][gPartyMenu.slotId];
-            u8 actionsType = GetPartyMenuActionsType(mon);
-
             if (gPartyMenu.action == PARTY_ACTION_SWITCH)
-            {
                 HandleChooseMonSelection(taskId, slotPtr);
-                break;
-            }
-            if (actionsType == ACTIONS_SWITCH
-                || (actionsType == ACTIONS_NONE
-                    && !IsPartyOrderLocked()
-                    && GetMonData(&gParties[B_TRAINER_PLAYER][1], MON_DATA_SPECIES) != SPECIES_NONE))
-            {
+            else if (CanSwitchWithL())
                 CursorCb_Switch(taskId);
-            }
             break;
-        }
         case R_BUTTON:
             if (gPartyMenu.layout == PARTY_LAYOUT_MULTI_FULL || gPartyMenu.layout == PARTY_LAYOUT_MULTI_FULL_PARTNER)
             {
@@ -3107,20 +3095,8 @@ static void ShowButtonPrompt(u8 type)
     case BUTTON_PROMPT_SWITCH:
     case BUTTON_PROMPT_BOXES:
         {
-            struct Pokemon *mon = &gParties[B_TRAINER_PLAYER][gPartyMenu.slotId];
-            bool8 canShowSwitch = FALSE;
+            bool8 canShowSwitch = CanSwitchWithL();
             bool8 canShowBoxes = FALSE;
-            u8 actionsType = GetPartyMenuActionsType(mon);
-            if (actionsType == ACTIONS_SWITCH)
-            {
-                canShowSwitch = TRUE;
-            }
-            else if (actionsType == ACTIONS_NONE
-                     && !IsPartyOrderLocked()
-                     && GetMonData(&gParties[B_TRAINER_PLAYER][1], MON_DATA_SPECIES) != SPECIES_NONE)
-            {
-                canShowSwitch = TRUE;
-            }
 
             if (SWSH_PARTY_MENU_PC_ACCESS
                 && gPartyMenu.action == PARTY_ACTION_CHOOSE_MON
@@ -3966,6 +3942,21 @@ static bool32 IsPartyParkedForChallenge(void)
 static bool32 IsPartyOrderLocked(void)
 {
     return InBattlePike() || GetBugContestFlag();
+}
+
+// L reorders the party only from the plain choose-a-Pokemon action: a Switch ends on that action
+// (FinishTwoMonAction), so from a tutor's, a relearner's or any choose-and-close menu it left the
+// player in the Start menu's party menu, its HP bars and field actions, with the service waiting.
+static bool32 CanSwitchWithL(void)
+{
+    u8 actionsType = GetPartyMenuActionsType(&gParties[B_TRAINER_PLAYER][gPartyMenu.slotId]);
+
+    if (gPartyMenu.action != PARTY_ACTION_CHOOSE_MON)
+        return FALSE;
+    return actionsType == ACTIONS_SWITCH
+        || (actionsType == ACTIONS_NONE
+            && !IsPartyOrderLocked()
+            && GetMonData(&gParties[B_TRAINER_PLAYER][1], MON_DATA_SPECIES) != SPECIES_NONE);
 }
 
 static void CursorCb_Summary(u8 taskId)

@@ -532,6 +532,7 @@ is clean; keep it that way.
 | [`GymLeaderBattles.lua`](#gymleaderbattleslua) | fresh new game | Every gym leader in Kanto (and, through `GymLeaderBattlesJohto.lua` and `GymLeaderBattlesHoenn.lua`, Johto and Hoenn), first win and Hard champion rematch with real input: the mugshot in the entry's colour, the prize line's money, the spaced badge name, the obedience level the battle uses, the TM line naming its move, rematch pages broken only at a sentence's end, and the Kanto leaders conceding a lost rematch (#1274). |
 | [`LeagueMugshots.lua`](#leaguemugshotslua) | fresh new game | Each Elite Four member and Champion in Kanto (and, through `LeagueMugshotsJohto.lua` and `LeagueMugshotsHoenn.lua`, Johto and Hoenn) opens with the mugshot in the entry's colour, first run and Hard rematch after the Hall of Fame, which must reach the title and set the championship. |
 | [`HofLongNickname.lua`](#hoflongnicknamelua) | fresh new game | Each region's Hall of Fame, played to the title with a team of 12-letter nicknames and an Egg, shows the first member's nickname "Squawkabilly" in full (#1277). |
+| [`FollowChoiceHiddenPlaces.lua`](#followchoicehiddenplaceslua) | fresh new game | The party menu's Follow where a follower walks unusually or not at all: on a Battle Pyramid floor (the lead walks once the player steps, the chosen Pokemon walks, and still walks in the lobby after Retire), in Fortree Gym (no follower, the choice walks outside), on the Mach Bike, while surfing and in the Safari Zone. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -14329,3 +14330,24 @@ pixels (`gWindows[0].tileData`) are compared with "Squawkabilly" (66 px, so ever
 drawn right-aligned at x 128, with the four columns to its left blank. **Oracle**: Kanto's screen
 (`src/hall_of_fame_frlg.c`) copied only 10 letters, FRLG's old name length, and showed "Squawkabil/Lapras".
 **12/13** on the frozen master ROM (Kanto 362 pixels differ; Hoenn and Johto 0), **13/13** after.
+
+### `FollowChoiceHiddenPlaces.lua`
+
+Stress pass 22, lane `facilities`. A lead from the frontier lane said no follower shows on Battle Pyramid
+floors while Follow still says "X will walk with you!". Played, the lead is wrong: the follower spawns
+hidden under the player on arrival (the trap `DebugParty.lua` records) and the lane's screenshot was taken
+before the first step. Six debug-given Pokemon (Ivysaur, Charmeleon, Wartortle, Raichu, Bayleef,
+Marshtomp). **pyramid**: the real Lv. 50 challenge with three entrants; on the first floor one step out and
+back shows the lead walking; Follow on Charmeleon says "Charmeleon will walk with you!" and Charmeleon
+walks; Retire (Start, Retire, YES) ends in the lobby with Charmeleon walking and `followerSlot` naming its
+slot in the real party. The floor's trainers are marked beaten and `sWildEncountersDisabled` is set before
+the steps, so the random floor cannot start a battle. **gym**: Fortree Gym sets `FLAG_TEMP_HIDE_FOLLOWER`;
+no follower, Follow is offered and names the Pokemon, and it walks once the player leaves by the door.
+**bike**: on the Mach Bike (registered, Select) no follower shows; Follow on the bike, then Select again
+shows the chosen one. **surf**: Route 41's water (warp 4 lands surfing); Follow while surfing keeps the
+choice with the follower hidden. **safari**: the chosen Pokemon walks in the Safari Zone; Follow on it again
+says "Your lead Pokemon will walk with you again." and the lead walks. The message is read from
+`gStringVar4`, the follower from the object table (`flags1` bit 5 is invisible). `--env PW_CASE=<text>`
+runs the parts whose name contains the text. **32/32** (about 29,000 frames). Mutation: Follow withheld on
+Pyramid floors (`IsPartyOrderLocked` also true in the Pyramid) scores **29/32**.
+

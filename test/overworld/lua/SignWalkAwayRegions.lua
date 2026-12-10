@@ -48,7 +48,9 @@ local function avatar() return F.r8(S.gPlayerAvatar) end
 local function playerObj() return S.gObjectEvents + F.r8(S.gPlayerAvatar + 5) * S.ObjectEvent.stride end
 local function facing() return F.r8(playerObj() + S.ObjectEvent.facing) & 0xF end
 local function cancelable() return F.r8(S.gMsgBoxIsCancelable) ~= 0 end
-local function startMenuOpen() return F.r32(S.sUsmState) ~= 0 or F.taskLive(S.StartMenuTask) end
+local function startMenuOpen()
+  return F.r32(S.sUsmMemory) ~= 0 or F.taskLive(S.StartMenuTask) or F.taskLive(S.Task_ShowStartMenu)
+end
 local function state()
   return string.format("%s avatar=%02X lock=%d ctx=%d cancelable=%s", where(), avatar(), F.r8(S.sLockFieldControls),
     F.r8(S.sGlobalScriptContextStatus), tostring(cancelable()))

@@ -502,6 +502,8 @@ is clean; keep it that way.
 | [`PalletTrainerTipsWalkAway.lua`](#pallettrainertipswalkawaylua) | fresh new game | Closing Pallet Town's Trainer Tips sign early counts as reading it (#1248): read from its side and paged to the end, closed with Down, or closed with Start, the sign lady then says "Signs are useful, aren't they?". |
 | [`MainMenuFadeInBackground.lua`](#mainmenufadeinbackgroundlua) | fresh boot, then a new game | The main menu fades in on its World background, never on a flat purple field: from the title with no save and with a save, and back from Options; then Options and Continue still work. |
 | [`WallClockPlayerColours.lua`](#wallclockplayercolourslua) | five fresh new games | The Kanto and Johto bedroom clock wears the player's colours (blue boy, pink girl) when it is set and when it is looked at again; Hoenn's boy in Brendan's house is the control. |
+| [`DexCryPageNameFits.lua`](#dexcrypagenamefitslua) | fresh new game | The Pokedex CRY page keeps a long species name off the VU meter's frame: Dudunsparce takes a narrower font, Kangaskhan (the widest name that fits) keeps FONT_NORMAL, and the frame beside both matches Feraligatr's page. |
+| [`PokenavMonListRows.lua`](#pokenavmonlistrowslua) | fresh new game | The PokeNav's RIBBONS list and a CONDITION search list show each row's own Pokemon: four party Pokemon sorted by ribbons and by Cool read in order on the screen, and the second row opens the ribbon summary and the condition graph of the Pokemon it names. |
 | [`ObtainItemLinesRegions.lua`](#obtainitemlinesregionslua) | fresh new game | Getting an item in each region: a ball, a TM ball, a hidden item, an NPC gift and a Berry tree in Kanto, Johto and Hoenn, two TM gifts and the Kanto Safari counter; each plays its kind's fanfare and ends on the shared put-away line, with the item named as in the line before and the Bag's pocket name, under a single-spaced description header. A TM or HM gift, the Celadon prize TM included, reads "Obtained the TM05 Roar!"; a Kanto gift with its own line (a gym leader, the Cerulean grunt, the Route 12 girl, Mr. Psychic, the Celadon roof girl) and the Trainer Hill prize name the move too; a full TM pocket refuses the gift. |
 | [`TownMapLookCloserLine.lua`](#townmaplookcloserlinelua) | fresh new game | The line the TOWN MAP prints before it opens names the page it opens (#1223): "took a closer look at the HOENN region map." (KANTO, JOHTO), and "the ORANGE ISLANDS map." on the three island pages. |
 | [`PyramidPeakStartMenuFloor.lua`](#pyramidpeakstartmenufloorlua) | fresh new game | The graphical Start menu's Battle Pyramid box names Floor 1 and Floor 7 on a floor and the Peak on the summit, reached by the real stairs script, as the classic menu does. |
@@ -14206,3 +14208,32 @@ Down, B, Store. **Oracle:** `sCursorArea`/`sCursorPosition` after each Summary, 
 personality exactly once where it should be, the nickname's twelve letters and the Potion kept in the
 box, the Egg flag, the letter still linked, every Pokemon decrypting, and the field back. **26/26** on
 the frozen master ROM `3760b18d8c`; no defect found.
+
+### `DexCryPageNameFits.lua`
+
+Stress pass 22, lane `navdex`. `PrintCryScreenSpeciesName` printed every name at x 82 in `FONT_NORMAL`, and
+the VU meter's black frame line is screen column 143, so Dudunsparce (65 px, the one compiled-in name wider
+than the 61 px between them) ran its last letter and shadow over the frame. Setup warps to Cherrygrove City,
+grants the Pokedex and the National Dex, writes seen and caught flags and saves NATIONAL as the mode the
+Pokedex opens in; the Start menu, the list cursor, the entry and the page turns to CRY are real input.
+**Oracle:** the screen. Columns 143-147 beside the name line (y 47-64) must match Feraligatr's page, the
+control, whose name ends at x 135; Kangaskhan (60 px) must still reach the end of its `FONT_NORMAL` width
+(x 141), so a name that fits is drawn as before; Dudunsparce's name must reach at least x 127. Measured
+**22/23** on the frozen master ROM (the frame at (143, 56) holds the "e"'s shadow) and **23/23** with the
+fix, where the name is printed with `GetFontIdToFit(str, FONT_NORMAL, 0, 143 - left)`.
+
+### `PokenavMonListRows.lua`
+
+Stress pass 22, lane `navdex`. The RIBBONS list and the CONDITION search results are arrays of 4-byte
+`PokenavMonListItem`, but both handed the list widget `sizeof(struct PokenavListItem)` as the row stride.
+That union also holds `PokenavMatchCallEntry`, 8 bytes since MAPSEC was widened to u16, so row n drew entry
+2n: the second row named the third Pokemon, rows past half the list were blank `Lv0` or Bad Egg lines read
+from past the list, and A on a row opened the Pokemon it should have named. Setup gives the party Pikachu,
+Bulbasaur, Charmander and Squirtle with 1, 4, 2 and 3 ribbons and Cool 10, 40, 20 and 30 and warps to
+Slateport City; the Start menu, the PokeNav menus, RIBBONS, CONDITION > SEARCH > COOL and the row choice are
+real input. **Oracle:** the screen, through the ROM's font (`glyphtext.lua`). On each list the first row's
+60 px name field gives the text origin and must read Bulbasaur; rows 2-4, 16 px apart, must read Squirtle,
+Charmander and Pikachu; Down and A on the second row must open the ribbon summary or the condition graph
+with Squirtle's name drawn on it. Measured **19/25** on the frozen master ROM (both lists read Bulbasaur,
+Charmander, then a blank or Bad Egg row twice) and **25/25** with the fix, which passes
+`sizeof(struct PokenavMonListItem)` in both templates.

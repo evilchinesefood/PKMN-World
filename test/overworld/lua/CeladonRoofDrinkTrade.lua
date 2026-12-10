@@ -26,6 +26,9 @@ local FLAG_GOT_TM16_FROM_THIRSTY_GIRL = 3286
 local MACHINE = { 11, 4 }       -- stand below the middle vending-machine sign, face Up
 local GIRL_HOME = { 5, 4 }      -- the wandering girl's home tile
 local GIRL_SPOT = { 5, 3 }      -- unused fallback park tile, north of her home
+-- A gRngValue state (include/random.h struct Sfc32State) whose first 64 Random() % 64 are not 0, so
+-- the machine's 1-in-64 bonus can never drops while it is held (#1243).
+local RNG_MISS = { 0xBAAFF794, 0x851EF58C, 0x5DDB2769, 0xF50AE547 }
 
 local function key16() return F.r32(F.sb2() + S.SaveBlock2.encryptionKey) & 0xFFFF end
 local function pocketPtr(p) return F.r32(S.gBagPockets + p * S.BagPocket.stride) end
@@ -80,12 +83,14 @@ local function decode(addr, max)
   return table.concat(out)
 end
 -- A-only driver: no directional press can slide a multichoice row, and both boards here open on
--- the row this suite wants (FRESH WATER).
-local function interact(tag, budget)
+-- the row this suite wants (FRESH WATER). `hold`, when given, is written into gRngValue's four words
+-- on every frame.
+local function interact(tag, budget, hold)
   F.w8(S.gStringVar4, 0xFF)
   local seen, last = {}, nil
   F.press("A", 2)
   for i = 1, (budget or 900) do
+    if hold then for k = 1, 4 do F.w32(S.gRngValue + (k - 1) * 4, hold[k]) end end
     local t = decode(S.gStringVar4)
     if t ~= last and t ~= "" then seen[#seen + 1] = t; last = t; F.L("  " .. tag .. ": " .. t) end
     if i > 40 and hasControl() then break end
@@ -163,13 +168,16 @@ F.run(function()
   F.w32(S.gCurrentRegion, REGION_KANTO)
   F.w8(F.sb2() + S.SaveBlock2.currentRegion, REGION_KANTO)
 
-  -- 1. The machine's repeat loop: five cans at 200 each empty a 1,000 wallet exactly.
+  -- 1. The machine's repeat loop: five cans at 200 each empty a 1,000 wallet exactly, each put away
+  --    (#1243). The bonus roll is held on a miss, so no free can drops.
   clearPocket(POCKET_ITEMS)
   clearPocket(POCKET_TM_HM)
   setMoney(1000)
   F.check("stand at the vending machine", atMachine(), where())
-  local said = interact("vend_buy")
+  local said = interact("vend_buy", 1500, RNG_MISS)
   F.check("vend_buy: five cans dropped down", said:find("Clang! A can of Fresh Water dropped down", 1, true) ~= nil, said)
+  local _, putAway = said:gsub("put away the Fresh Water in the ITEMS POCKET", "")
+  F.check("vend_buy: each can is put away in the ITEMS POCKET", putAway == 5, putAway .. " put-away lines")
   F.check("vend_buy: the bag holds 5 FRESH WATER", qty(POCKET_ITEMS, ITEM_FRESH_WATER) == 5,
     string.format("fresh water=%d", qty(POCKET_ITEMS, ITEM_FRESH_WATER)))
   F.check("vend_buy: 1,000 bought exactly five and left 0", F.money() == 0, "money=" .. F.money())

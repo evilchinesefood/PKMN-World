@@ -13998,3 +13998,5 @@ the third Bulbasaur's HP; after each B, the berry's icon (the visible sprite at 
 gives it when Up and Down bring the cursor back to that row; a screenshot after each message. **45/49** on the
 frozen master ROM (`3760b18d8c`, md5 `8121896d1815e4d41f0ed88e3a1f7c8d`): after each Give and the Use the cursor
 is on the berry that moved up (Bluk, then Pamtre) while Belue and Oran are handed out; by Name it passes.
+**49/49** with the fix (#1255), about 9,600 frames; with the fix but without its icon line, B leaves the icon on
+the old row (**47/49**).

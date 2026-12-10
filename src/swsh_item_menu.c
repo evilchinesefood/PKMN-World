@@ -6509,8 +6509,25 @@ static void BagMenu_RefreshItemList(u8 taskId)
     DestroyListMenuTask(tListTaskId, scrollPos, cursorPos);
     UpdatePocketItemList(gBagPosition.pocket);
     UpdatePocketListPosition(gBagPosition.pocket);
+
+    // A sort by amount moves the stack that was just used: keep the cursor on it, on the same row if it can.
+    u32 total = gBagMenu->numItemStacks[gBagPosition.pocket];
+    u32 shown = gBagMenu->numShownItems[gBagPosition.pocket];
+    u32 maxScroll = total > shown ? total - shown : 0;
+    for (u32 i = 0; i < total && GetBagItemId(gBagPosition.pocket, *scrollPos + *cursorPos) != gSpecialVar_ItemId; i++)
+    {
+        if (GetBagItemId(gBagPosition.pocket, i) == gSpecialVar_ItemId)
+        {
+            *scrollPos = min(i - min(*cursorPos, i), maxScroll);
+            *cursorPos = i - *scrollPos;
+            break;
+        }
+    }
+
     LoadBagItemListBuffers(gBagPosition.pocket);
     tListTaskId = ListMenuInit(&gMultiuseListMenuTemplate, *scrollPos, *cursorPos);
+    // Closing the party column puts the item icon back beside the cursor's row.
+    tPartySavedIconY = Q_24_8_TO_INT(gComfyAnims[sCursorAnimId].config.to + 0x80);
     ScheduleBgCopyTilemapToVram(1);
 }
 

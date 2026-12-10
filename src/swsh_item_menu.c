@@ -2418,7 +2418,9 @@ static void BagMenu_MoveCursorCallback(s32 itemIndex, bool8 onInit, struct ListM
     sHoveredItemIndex = itemIndex;
     RefreshItemListColors(list);
 #if SWSH_ITEM_MENU_ACTION_IN_BAG
-    if (gBagPosition.pocket == POCKET_TM_HM)
+    // An empty pocket's list has no rows, so itemIndex is a stale row of another list.
+    if (gBagPosition.pocket == POCKET_TM_HM
+     && gBagMenu->numItemStacks[gBagPosition.pocket] != (u8)(!gBagMenu->hideCloseBagText))
         BagMenu_UpdateTMHMPartyBlend(itemIndex);
 #endif
 

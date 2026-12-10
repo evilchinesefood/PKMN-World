@@ -13977,4 +13977,5 @@ register BLDCNT at 0 (the fade writes `BLDCNT_TGT2_ALL`, 0x3F00) in the empty po
 filled pocket on Focus Punch, which Bulbasaur cannot learn, with BLDCNT at 0x3F00; control returns and the field
 is walkable. **6/9** on the frozen master ROM (`3760b18d8c`, md5 `8121896d1815e4d41f0ed88e3a1f7c8d`): the first
 switch into the empty pocket sets the fade and stops on `SRC/ITEM.C:858: INVALID ITEM: 32771`; without the
-Berries fill the same switch fades Bulbasaur and does not stop.
+Berries fill the same switch fades Bulbasaur and does not stop. **31/31** with the fix (#1251), about 9,000
+frames.

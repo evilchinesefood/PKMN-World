@@ -340,7 +340,11 @@ return function(F, S)
     local b = grid.beh(v & 0x3FF)
     if not s and b == JUMP[d] then
       local lx, ly = tx + DX[d], ty + DY[d]
-      if occ[lx .. ',' .. ly] then return nil end
+      -- A hop lands on an object's cell: GetLedgeJumpDirection never looks at objects (as in
+      -- pokeemerald), and the player walks off it again (Route 39's night Magnemite under Derek's
+      -- pocket, route39_pocket_hop.lua). Objects are tables here; a cell held as `true` (a warp or
+      -- trigger kept out of the plan, a solid boulder) still refuses the hop.
+      if occ[lx .. ',' .. ly] == true then return nil end
       local lv = grid.get(lx, ly)
       if not lv then return nil end
       local le = lv >> 12
@@ -1478,7 +1482,7 @@ return function(F, S)
         or (CLEARS_ITEM[o.gfx] and N.clearItems)
       if (o.flag == 0 or not N.flag(o.flag)) and not clearable then
         local at = mem and mem.objs and mem.objs[o.localId] or o
-        occ[at.x .. ',' .. at.y] = (o.script == P.EventScript_Whirlpool) and o or true
+        occ[at.x .. ',' .. at.y] = o
       end
     end
     local path = bfs(grid, sx, sy, e, false, function(x, y) return goal(x, y) end, { occ = occ, max = 12000 })
@@ -1593,7 +1597,7 @@ return function(F, S)
         or (CLEARS_ITEM[o.gfx] and N.clearItems)
       if (o.flag == 0 or not N.flag(o.flag)) and not clearable then
         local at = mem and mem.objs and mem.objs[o.localId] or o
-        occ[at.x .. ',' .. at.y] = (o.script == P.EventScript_Whirlpool) and o or true
+        occ[at.x .. ',' .. at.y] = o
       end
     end
     local saved = N.canSurf

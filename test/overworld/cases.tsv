@@ -835,3 +835,4 @@ CounterAmountCommas	lua/CounterAmountCommas.lua	fresh	0	required
 ServiceChooserBoxes	lua/ServiceChooserBoxes.lua	fresh	0	required
 BattleTypeIconsWhole	lua/BattleTypeIconsWhole.lua	fresh	0	required
 BagVitaminStatNames	lua/BagVitaminStatNames.lua	fresh	0	required
+FrontierLevelLabelCase	lua/FrontierLevelLabelCase.lua	fresh	0	required

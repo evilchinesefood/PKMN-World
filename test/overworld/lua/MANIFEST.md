@@ -541,6 +541,7 @@ is clean; keep it that way.
 | [`CounterAmountCommas.lua`](#counteramountcommaslua) | fresh new game | One mart counter in each region, played by real input with 999,999 in the wallet: the money box, every price in the list column, the price box and the clerk's "That will be" line print amounts of 1,000 or more with a comma (#1267). |
 | [`BattleTypeIconsWhole.lua`](#battletypeiconswholelua) | fresh new game | The type icons on the BW health boxes (#1266): in a wild single, a wild double through the target cursor, a crowded double (12-letter names, four status badges, HP numbers) and a trainer single, every icon is drawn whole and its middle sits on its box's HP bar middle. |
 | [`BagVitaminStatNames.lua`](#bagvitaminstatnameslua) | fresh new game | The six vitamins and the six EV-lowering Berries used from the Bag by real input, and HP Up with no effect: each line names the stat as the battle does (HP, Attack, Defense, Speed, Sp. Atk, Sp. Def), the EVs move the right way and one item is spent (#1283). |
+| [`FrontierLevelLabelCase.lua`](#frontierlevellabelcaselua) | fresh new game | The Battle Frontier's level menus (seven attendants, the Pyramid fortune teller, the Apprentice) and the Ranking Hall's page titles read "Lv. 50" and "Open Level" in mixed case, and the Apprentice's thanks repeats the level as the menu wrote it (#1288). |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -14614,3 +14615,21 @@ capitalised names; HP reads the same both ways), **28/28** after. The party menu
 (`GetMedicineItemEffectMessage`, `ItemEffectToStatString` in `src/swsh_party_menu.c`) were changed the same
 way but are not played: a vitamin or Berry reaches them only from a registered key item or the Battle
 Pyramid's Bag, and neither can hold one.
+
+### `FrontierLevelLabelCase.lua`
+
+Stress pass 22, lane `choices3` (#1288; the owner chose mixed case after #1271 made the lobby results boards
+"Lv. 50" and "Open Lv."). A new game, real input throughout. **apprentice**: his id is set to 0 (whose thanks
+line opens with the level he was given) before the warp into the Battle Tower lobby; Yes to teaching, then
+his level menu (`Task_ChooseAnswer`, which has no symbol: it is up while menu.c's window exists, and A is
+pressed only on a page that has stood still for 30 frames, since A in the frame the question finishes would
+answer it), Lv. 50 picked, and the thanks line read from `gStringVar4`. **lobbies**: the attendants of the
+Tower (singles), Dome, Palace, Arena, Factory, Pike and Pyramid, Challenge on the first menu, then the level
+menu, cancelled with B; the Pyramid's fortune teller asks with the same menu. **hall**: both pages of the
+Ranking Hall's Tower singles board. **rules**: the Reception Gate's rules guide topic list is opened and
+shot, not checked (its other topics are capitals; it keeps its own copies). **Oracle**: each menu's window
+pixels (`gWindows[sMenu.windowId]`) row by row, from x 8 at y 1 + 16 per row, against the text drawn from
+the ROM's font (`glyphtext.lua`); the hall title on screen from x 128 of its window to the right edge, the
+level right-aligned. **52/64** on `stress22/land` e41ac16743 (the nine menus, the thanks line "LV. 50?" and
+both hall titles), **64/64** after. About 32,000 frames. Read, not played: the Bravo Trainer TV line, which
+keeps "LV. 50" / "OPEN LEVEL" in its running capitals sentence.

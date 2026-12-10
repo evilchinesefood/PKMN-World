@@ -532,6 +532,10 @@ is clean; keep it that way.
 | [`GymLeaderBattles.lua`](#gymleaderbattleslua) | fresh new game | Every gym leader in Kanto (and, through `GymLeaderBattlesJohto.lua` and `GymLeaderBattlesHoenn.lua`, Johto and Hoenn), first win and Hard champion rematch with real input: the mugshot in the entry's colour, the prize line's money, the spaced badge name, the obedience level the battle uses, the TM line naming its move, rematch pages broken only at a sentence's end, and the Kanto leaders conceding a lost rematch (#1274). |
 | [`LeagueMugshots.lua`](#leaguemugshotslua) | fresh new game | Each Elite Four member and Champion in Kanto (and, through `LeagueMugshotsJohto.lua` and `LeagueMugshotsHoenn.lua`, Johto and Hoenn) opens with the mugshot in the entry's colour, first run and Hard rematch after the Hall of Fame, which must reach the title and set the championship. |
 | [`HofLongNickname.lua`](#hoflongnicknamelua) | fresh new game | Each region's Hall of Fame, played to the title with a team of 12-letter nicknames and an Egg, shows the first member's nickname "Squawkabilly" in full (#1277). |
+| [`FrontierResultsLabelCase.lua`](#frontierresultslabelcaselua) | fresh new game | All 13 Battle Frontier lobby results boards, read with A with every streak running and with none, label in mixed case: Lv. 50 / Open Lv., Current or Prev., Record, Total, each clear of the value beside it (#1271). |
+| [`SpecialChecklistPlaceCaps.lua`](#specialchecklistplacecapslua) | fresh new game | The Special Pokemon checklist's seven detail pages, opened from the Pokedex START menu and turned with Right, name the place in capitals with the detail kept (KANTO: ROUTE 19 shore), each on one row (#1256). |
+| [`StoryTrackerHintButtons.lua`](#storytrackerhintbuttonslua) | fresh new game | The Story tracker, opened from the Start menu, draws the button pictures in both hint lines and titles its overview rows and detail pages KANTO, JOHTO and HOENN, on every page of all three regions (#1270). |
+| [`OutfitPickerLaterLine.lua`](#outfitpickerlaterlinelua) | fresh new game | The outfit picker says "Change later at World Transit." in the new-game intro and leaves that row blank at the World Transit wardrobe, also after a colour change redraws it (#1269). |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -14339,3 +14343,53 @@ pixels (`gWindows[0].tileData`) are compared with "Squawkabilly" (66 px, so ever
 drawn right-aligned at x 128, with the four columns to its left blank. **Oracle**: Kanto's screen
 (`src/hall_of_fame_frlg.c`) copied only 10 letters, FRLG's old name length, and showed "Squawkabil/Lapras".
 **12/13** on the frozen master ROM (Kanto 362 pixels differ; Hoenn and Johto 0), **13/13** after.
+
+### `FrontierResultsLabelCase.lua`
+
+Stress pass 22, lane `labels` (#1271, the owner's choice C). The player's name is seven letters (WWWWWWW) and
+every streak, record, total and rental count is 9999 (`SaveBlock2.frontier`, offsets probed by the boards
+showing 9999 in every value). Each of the 13 lobby results boards (Tower singles, doubles, multis and link
+multis; Dome and Palace singles and doubles; Arena; Factory singles and doubles; Pike; Pyramid) is reached by
+a warp to its lobby and a walk (a blocked leg waits for the lobby's wandering NPCs and tries again), then read
+with A twice: with `winStreakActiveFlags` all set and all clear. **Oracle**: each label box, from the label's x
+in `src/frontier_util.c` to the column before the value or the next label on its row, 15 rows tall, shows
+exactly the label drawn from the ROM's font (`glyphtext.lua`): Lv. 50 and Open Lv. for the halves, Current or
+Prev., Record and Total for the rows. The first Record row is the open signal. B closes each board and the
+player must walk. Emerald writes LV. 50, OPEN LV., CURRENT and PREV. in capitals; this game had already made
+Record mixed case, so every board read CURRENT above Record.
+**129/233** on the parent build (`origin/stress22/land`; the 104 failures are Lv. 50, Open Lv., Current and Prev. on
+all 26 reads, while every Record and Total passes), **233/233** after.
+
+### `SpecialChecklistPlaceCaps.lua`
+
+Stress pass 22, lane `labels` (#1256, the owner's choice B). The checklist is opened from the Pokedex START menu
+with real input (Start, Special Pokemon), A opens the first entry's details and Right turns to each of the other
+six. **Oracle**: the place line's box, x 8 to 231 and y 74 down to the hint at y 102, shows exactly the place on
+one row drawn from the ROM's font (`glyphtext.lua`): KANTO: PALLET TOWN, KANTO: ROUTE 19 shore, JOHTO: GOLDENROD
+CITY, KANTO: VERMILION CITY Fan Club, JOHTO: AZALEA TOWN charcoal kiln, KANTO: CELADON CITY, JOHTO: OLIVINE CITY
+waterfront. A line that wrapped to a second row or ran past x 231 fails too. With the old mixed-case strings in
+the oracle the parent build scores 17/17, so the box and the font are placed right. **10/17** on the parent
+build (`origin/stress22/land`, all seven place lines differ), **17/17** after.
+
+### `StoryTrackerHintButtons.lua`
+
+Stress pass 22, lane `labels` (#1270, the owner's choice B). A fresh game opens Story from the Start menu with real
+input; for each region the cursor is moved with Down, A opens its details, Right turns to pages 2 and 3, and B goes
+back. **Oracle**: each line's box, from its x to the window's right edge, shows exactly that text drawn from the
+ROM's font and keypad icons (`glyphtext.lua`, which now also draws `{DPAD_UPDOWN}` and the D-pad icons' colour 4
+arrow marks): the overview hint "{DPAD_UPDOWN} region   {A_BUTTON} details   {B_BUTTON} back", the detail hint
+"{A_BUTTON} Show destination on map   {B_BUTTON} back", the overview row titles "KANTO  0/8", "JOHTO  0/8" and
+"HOENN  0/8" (to the status column at x 88) and the detail titles "KANTO - page 1/3" to "HOENN - page 3/3". With
+the old strings in the oracle the parent build scores 40/40, so every box is placed right. **18/40** on the parent
+build (`origin/stress22/land`), **40/40** after.
+
+### `OutfitPickerLaterLine.lua`
+
+Stress pass 22, lane `labels` (#1269, the owner's choice 1). From power-on, A and Start pulses take a new game
+through the intro until `Task_OutfitPicker` runs; the picker is read, and the boot then confirms the first outfit
+and reaches the hub. The player walks to the wardrobe at (7,7), A opens the picker, Down picks the next colour
+(which redraws the window) and B closes it. **Oracle**: the help line's box (window y 119) shows exactly "A: Confirm"
+in the intro and "A: Apply  B: Cancel" at the wardrobe, drawn from the ROM's font (`glyphtext.lua`), which places
+the boxes; the row under it (window y 132 to the window's bottom) shows exactly "Change later at World Transit." in
+the intro and is one flat colour at the wardrobe, before and after the redraw. **8/10** on the parent build
+(`origin/stress22/land`, ink at (17,144) on both wardrobe reads), **10/10** after.

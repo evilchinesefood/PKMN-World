@@ -12936,7 +12936,8 @@ columns); that last move is a tutor move, printed `---` with no label, and must 
 row). Controls: the LVL label reads three glyphs and the level 12 move two digits. The page's egg, level-up and
 total move counts are checked against the learnsets (`level_up_learnsets/gen_9.h` and the generated
 `teachable_learnsets.h`), so a changed learnset fails loudly. Measured **91/97** on the frozen master ROM
-(the evolution slot prints EVO in all six modes).
+(the evolution slot prints EVO in all six modes) and **97/97** with the fix, where `PrintStatsScreen_Moves_Top`
+copies `gText_ThreeDashes` for a level of 0.
 
 ### `DexNavInfoPanelRows.lua`
 

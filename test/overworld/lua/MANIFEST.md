@@ -14034,3 +14034,49 @@ takes the region's gate, sets the bedroom clock with Yes and talks to it again. 
 `gPlttBufferUnfaded` BG palette 0 while `CB2_WallClock` runs equal `gWallClockMale_Pal` for the boy and
 `gWallClockFemale_Pal` for the girl, on setting and on looking again; Hoenn's boy stays blue. **39/43** on the
 frozen master ROM (Kanto boy pink twice, Johto boy pink on setting, Johto girl blue on looking again).
+
+### `FieldPopupArrivals.lua`
+
+Stress pass 22, lane `fieldui`. The map-name pop-up on the arrivals `MapPopupStress` does not walk, by real
+input after a debug setup (a Mew with FLY, SURF and DIVE, the tools, every badge, visited towns, a
+registered Mach Bike): surfing across a seam and back in each region (Pallet Town to Route 21 North, New
+Bark Town to Route 27, Route 124 to Route 126), the Mach Bike thrashed across the New Bark Town and Route 29
+seam eight times, diving at Route 124 and emerging with B, and FLY from the party menu to another town in
+Hoenn, Johto and Kanto. **Oracle:** for each arrival the pop-up task starts, BG0HOFS reaches 0 (the banner
+is shot there), the task ends by itself, and WINOUT, WIN0H and BG0HOFS are back to 0x0101, 0x00FF and 0; a
+FLY lands in the section that was picked. **84/84** on the frozen master ROM (`3760b18d8c`), in about 31
+seconds. With `ShowMapNamePopup` patched to return at once (ROM and ELF copies): **60/84**.
+`PW_FPA_ONLY=<text>` runs the cases whose tag contains it.
+
+### `FieldMovePromptsRegions.lua`
+
+Stress pass 22, lane `fieldui`. The overworld prompts of Cut, Rock Smash, Strength, Surf and Waterfall in
+Hoenn, Kanto and Johto, Dive and surfacing in Hoenn, Headbutt and Whirlpool in Johto, all opened with A (B
+to surface) in front of the obstacle. States per obstacle: `locked` (the other two regions hold all their
+badges, this one none, no tool item, a Mew that can use the move), `tool` (no badge anywhere, the move's
+tool item in the Bag), `nomon` (this region's badges, a lone Magikarp) and `ready` (this region's badges,
+the Mew leading; answered NO, then YES). **Oracle:** each line read from gStringVar4 matches the script's
+own text: the refusal with no question and no YES/NO box (silent for a locked Surf or Dive, and for Surf
+with no Pokemon, as in pokeemerald), the question with a YES/NO box at the same window (21,9 5x4) and the
+cursor on YES in every region, NO leaving the obstacle in place and YES printing the used line and doing
+the move. The Whirlpool carries a lone Magikarp, as pokemonHnS gates it on the badge alone
+(`data/scripts/field_move_scripts.inc:479-481` there). **331/331** on the frozen master ROM, in about 45
+seconds. With every tool-gated move's `isUnlockedFunc` in `gFieldMoveInfo` pointed at Teleport's
+(always TRUE) in ROM and ELF copies: **314/331**, every `locked` state failing.
+`PW_FMP_ONLY=<text>` runs the obstacles whose tag contains it.
+
+### `HubTravelGenders.lua`
+
+Stress pass 22, lane `fieldui`. WORLD TRANSIT's Kanto, Johto and Hoenn gates as the boy and as the girl,
+before and after each region's first three badges (Slateport visited), each followed by the Hub Pass home
+with SELECT. Debug setup sets gender, badges and a lead for the regional menus; every talk, answer, page and
+SELECT is real input. **Oracle:** before the badges the question ends "Travel to <REGION>?" with the YES/NO
+window at 21,9 5x4 and the cursor on YES; after them the team menu opens at 1,1, on "Keep current party"
+while no team is remembered and on "Use regional team" once one is. NO or Cancel leaves the player in the
+hub with control. YES (Standard arrival after the badges) lands in the region's bedroom before the badges
+(Brendan's or May's house by gender in Hoenn) and at its transit point after (Vermilion City, the Goldenrod
+train station, Slateport's harbor), with the player sprite of the chosen gender; Vermilion runs its pop-up
+to full screen and out in its own section, the indoor arrivals show none. The Hub Pass asks first, resting
+on NO, and YES brings the player back to the hub. **158/158** on the frozen master ROM (`3760b18d8c`), in
+about 130 seconds. With `ShowMapNamePopup` patched to return at once: **150/152** (both Vermilion arrivals).
+`PW_HTG_ONLY=<text>` runs the gates whose tag contains it.

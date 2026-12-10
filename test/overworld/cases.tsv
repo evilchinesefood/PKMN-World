@@ -791,6 +791,7 @@ BagTmBerrySortHolds	lua/BagTmBerrySortHolds.lua	fresh	0	required
 BagTmBerrySortSaved	lua/BagTmBerrySortSaved.lua	fresh	0	required
 BagTmBerrySortMasterSave	lua/BagTmBerrySortMasterSave.lua	lua/fixtures/v16_bag_sorted_master.srm	0	required
 BagTmBerrySortNewGame	lua/BagTmBerrySortNewGame.lua	fresh	0	required
+BattleBagSortSaved	lua/BattleBagSortSaved.lua	fresh	0	required
 ScrollMultichoiceArrows	lua/ScrollMultichoiceArrows.lua	fresh	0	required
 SignWalkAwayRegions	lua/SignWalkAwayRegions.lua	fresh	0	required
 StartFromSignMenu	lua/StartFromSignMenu.lua	fresh	0	required
@@ -807,3 +808,4 @@ HubTravelGenders	lua/HubTravelGenders.lua	fresh	0	required
 BagEmptyTmPocketBlend	lua/BagEmptyTmPocketBlend.lua	fresh	0	required
 BagSortedBerryGiveCursor	lua/BagSortedBerryGiveCursor.lua	fresh	0	required
 RelearnerPromptWording	lua/RelearnerPromptWording.lua	fresh	0	required
+MegaTriggerChoice	lua/MegaTriggerChoice.lua	fresh	0	required

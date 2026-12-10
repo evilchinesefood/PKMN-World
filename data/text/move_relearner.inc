@@ -3,7 +3,7 @@ MoveRelearner_Text_WouldLearnNewMoves:
 	.string "Would you like to learn new moves?$"
 
 MoveRelearner_Text_LevelUpMoves:
-	.string "Level Up Moves$"
+	.string "Level-up Moves$"
 
 MoveRelearner_Text_EggMoves:
 	.string "Egg Moves$"
@@ -36,7 +36,7 @@ MoveRelearner_Text_CantTeachMoveToPkmn:
 	.string "I can teach that Pokémon.$"
 
 MoveRelearner_Text_LevelUpMoveLWR::
-	.string "level up move$"
+	.string "level-up move$"
 
 MoveRelearner_Text_EggMoveLWR::
 	.string "egg move$"

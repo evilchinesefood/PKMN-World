@@ -273,7 +273,7 @@ local function reminderCase()
     encode(1, m)
     F.L("  before " .. describe(1))
     F.dbg(); F.sel(2); F.sel(0); F.idle(60)                              -- Party: Move Relearner script
-    tap("A", 60); tap("A", 60); tap("A", 60); F.idle(60)                  -- Level Up Moves, choose
+    tap("A", 60); tap("A", 60); tap("A", 60); F.idle(60)                  -- Level-up Moves, choose
     tap("Left", 30); tap("A", 60); tap("A", 120); tap("A", 150)           -- party slot 1, Select
     F.shot("reminder_list")
     tap("A", 60)                                                         -- the first row

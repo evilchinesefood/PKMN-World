@@ -14014,3 +14014,4 @@ also read from `sRelearnTypes`, because the header and the prompt can pass throu
 Oracle: each prompt reads "Teach which <c> move to Charizard?" where <c> is the header's word for the category,
 compared without case; a screenshot per category. **20/21** on the frozen master ROM (`3760b18d8c`, md5
 `8121896d1815e4d41f0ed88e3a1f7c8d`): "Teach which level up move to Charizard?" under "Level-up moves".
+**21/21** with the fix (#1260), about 9,100 frames.

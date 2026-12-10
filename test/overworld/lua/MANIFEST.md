@@ -516,6 +516,7 @@ is clean; keep it that way.
 | [`BattlePartyEggMoves.lua`](#battlepartyeggmoveslua) | fresh new game | The battle party menu on an Egg in a wild single, a wild double and a trainer single: its four move slots empty and no type icon (Lapras and Kangaskhan as controls), A, A opening its summary, and nobody switched in. |
 | [`PartyTutorForgetWording.lua`](#partytutorforgetwordinglua) | fresh new game | The party menu's own forget-a-move lines, through the Pewter Museum's Seismic Toss tutor on a Mew with a twelve-letter nickname: the battle's "One...two...and...ta-da!" byte for byte, "X forgot Stomping Tantrum...", and every line clear of the continue arrow. |
 | [`FrontierChooseThree.lua`](#frontierchoosethreelua) | fresh new game | The Battle Frontier's choose-three menu (Tower, level 50): a banned Mewtwo, an Egg and a Lv100 Lapras open only their summary, three different Pokemon confirm with TRUE and the order 1, 4, 6, two get "3 POKeMON are needed.", two Tauros get a message in its box, and B, Yes cancels. |
+| [`BagEmptyTmPocketBlend.lua`](#bagemptytmpocketblendlua) | fresh new game | An empty TM pocket, reached from the Poke Balls or the Berries side or opened straight from the field, fades no party Pokemon and stops on no crash screen, with Select and Start pressed in it; with TMs the fade comes on for a TM the party cannot learn. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -13962,3 +13963,18 @@ Down and `start` presses Start while it prints (B closes the Start menu that ope
 time. The player steps to (4,15) and talks to her. **Oracle:** she says "Signs are useful, aren't they?",
 her line once the sign has been read. **11/13** on the frozen master ROM and on the branch before the fix
 (`down` and `start` get "Hmm... Is that right..."), **13/13** after.
+
+### `BagEmptyTmPocketBlend.lua`
+
+Stress pass 22, lane `teach`. In the TM pocket the Bag fades the party icons of the Pokemon that cannot learn the
+hovered TM (`BagMenu_UpdateTMHMPartyBlend` in `src/swsh_item_menu.c`). The list's cursor callback ran that fade
+for an empty TM pocket too, where `ListMenuInit` passes the first row of whatever the list buffer last held, and
+read that number as a TM pocket slot. Setup: the debug fill for Berries, then Bulbasaur with four moves and
+Magikarp with one (`createmon`), no TMs. By real input: Start, the Bag (it opens on Items), Right to the Poke
+Balls and Right to the TMs; Select there, and Start, whose "There's nothing to sort!" A closes; close and reopen on the TM pocket; Left and back, Right and
+back; then the debug fill for TMs and the Bag again. Oracles: no crash screen, the TM pocket open, and the blend
+register BLDCNT at 0 (the fade writes `BLDCNT_TGT2_ALL`, 0x3F00) in the empty pocket each time; the control is the
+filled pocket on Focus Punch, which Bulbasaur cannot learn, with BLDCNT at 0x3F00; control returns and the field
+is walkable. **6/9** on the frozen master ROM (`3760b18d8c`, md5 `8121896d1815e4d41f0ed88e3a1f7c8d`): the first
+switch into the empty pocket sets the fade and stops on `SRC/ITEM.C:858: INVALID ITEM: 32771`; without the
+Berries fill the same switch fades Bulbasaur and does not stop.

@@ -4525,6 +4525,7 @@ static void PrintInfoSubMenuText(u8 windowId, const u8 *str, u8 left, u8 top)
 
 static u8 PrintCryScreenSpeciesName(u8 windowId, u16 num, u8 left, u8 top)
 {
+    u8 color[3] = {TEXT_COLOR_TRANSPARENT, TEXT_DYNAMIC_COLOR_6, TEXT_COLOR_LIGHT_GRAY};
     u8 str[POKEMON_NAME_LENGTH + 1];
     u8 i;
 
@@ -4542,7 +4543,10 @@ static u8 PrintCryScreenSpeciesName(u8 windowId, u16 num, u8 left, u8 top)
             str[i] = CHAR_HYPHEN;
         break;
     }
-    PrintInfoSubMenuText(windowId, str, left, top);
+    // The VU meter's frame line is screen column 143, so a name too wide for FONT_NORMAL there
+    // (Dudunsparce) takes a narrower font instead of running over it.
+    AddTextPrinterParameterized4(windowId, GetFontIdToFit(str, FONT_NORMAL, 0, 143 - left), left, top, 0, 0,
+                                 color, TEXT_SKIP_DRAW, str);
     return i;
 }
 

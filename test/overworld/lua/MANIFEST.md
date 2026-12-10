@@ -12167,8 +12167,9 @@ then NO; and a full party with one free box slot (the debug menu's Fill PC Boxes
 it and a second DexNav battle whose ball is refused, then RETIRE. **Oracle:** `BATTLE_TYPE_SAFARI` at
 the first action prompt; RUN and a flight keep every ball; a catch spends Safari Balls, joins the
 party or the PC and leaves the Bag's ten Poke Balls; "Time's up!" comes instead of the battle and ends
-the search; "You've run out of SAFARI BALLS" and the continue offer follow the last ball; "The Box is
-full!" refuses the ball; each exit leaves the player at the entrance with no Safari game, no DexNav
+the search; "You've run out of SAFARI BALLS" and the continue offer follow the last ball; "The BOX is
+full! You can't catch any more!" refuses the ball (the whole line, capital BOX as the Bag says it,
+since pass 22: #1261; **177/180** on master `3760b18d8c`, which printed "The Box is full!"); each exit leaves the player at the entrance with no Safari game, no DexNav
 search, the party's members and the Bag's Poke Balls unchanged and a walkable field. Measured
 **180/180** with the fix, **71/86** without it (every DexNav battle fails the Safari check); about
 101,000 frames.

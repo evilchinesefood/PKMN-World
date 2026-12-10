@@ -365,7 +365,7 @@ is clean; keep it that way.
 | [`HoennLeaderMugshots.lua`](#hoennleadermugshotslua) | fresh new game | Each of the eight Hoenn gym leaders, talked to with A, opens their first battle with the mugshot in the colour of the Kanto or Johto leader of the same type (#1226), with the leader's picture in the band, and the battle is won. |
 | [`KantoCounterPriceColumns.lua`](#kantocounterpricecolumnslua) | fresh new game | Kanto's six price counters (three prize clerks, coin desk, roof vending machine, bike shop) and Mauville's and Goldenrod's coin desks at 999,999 money and 9,999 coins: every row in the normal font, each name 3 px or more before its price, one right-aligned price column per CLEAR_TO menu, the coin list's names in one column and its prices in one, and the coins or money box whole beside the menu (no shared frame tile or touching border, its own VRAM tiles); the bike shop's box stays up under the menu through the clerk's answer and a seeded mash. |
 | [`BagTmBerrySortHolds.lua`](#bagtmberrysortholdslua) | fresh new game; `BagTmBerrySortMasterSave.lua` continues `fixtures/v16_bag_sorted_master.srm` | A sort the player chose in the Bag's TMs or Berries pocket (Name, Amount, Index) holds through scrolling, a pocket switch, closing and reopening the Bag and tossing a berry, as Items by Name does, and through a save, a reset and Continue. Through `BagTmBerrySortSaved.lua`, `BagTmBerrySortMasterSave.lua` and `BagTmBerrySortNewGame.lua`: each sort on each pocket survives Continue and a gate into Kanto; a save from the frozen master ROM shows number order and saves again; New Game over a sorted save starts in number order. |
-| [`HofPcMixedRegions.lua`](#hofpcmixedregionslua) | fresh new game | The Hall of Fame PC viewer at a Johto PC (the Emerald viewer's Johto branch) and the Viridian PC, paging three records inducted in Hoenn, Johto and Kanto (two, three and six members, one an Egg): member and record steps, both ends, A off the oldest and B mid-way back to the PC menu. |
+| [`HofPcMixedRegions.lua`](#hofpcmixedregionslua) | fresh new game | The Hall of Fame PC viewer at a Johto PC (the Emerald viewer's Johto branch), the Viridian PC and the Oldale PC, paging three records inducted in Hoenn, Johto and Kanto (two, three and six members, one an Egg): member and record steps, both ends, A off the oldest and B mid-way back to the PC menu, and the record number left-aligned in the top bar at one, two and three digits (#1278). |
 | [`PokedexEmptyListEnds.lua`](#pokedexemptylistendslua) | fresh new game | REGION DEX with nothing seen from the region's dex is an empty list: the D-pad, A, LIST TOP and LIST BOTTOM must keep the cursor on row 0; with one row both ends land on it and open it. |
 | [`DayCareMailPc.lua`](#daycaremailpclua) | fresh new game | Route 117 (and, through `DayCareMailRoute34.lua` and `DayCareMailRoute5.lua`, the other two Day Cares): a Mail holder handed over and taken back keeps its letter byte for byte. `DayCareRefusalPc.lua`: Route 117's refusals while the PC holds Pokemon, a boxed Pokemon withdrawn through the picker's R Boxes and handed over. |
 | [`RecallFullPcEggs.lua`](#recallfullpceggslua) | fresh new game | Gate recall into every PC box full with a full party, Eggs and a Mail holder: both previews list Eggs without their species, the exact six-for-six swap keeps every Pokemon, Egg and letter, and a short recall is refused with keep-current still crossing. |
@@ -8275,6 +8275,16 @@ Down must stop on the last member and Up on the first; A must step to the next o
 the oldest, hand back to the PC menu; a second Cherrygrove pass leaves with B on the middle record.
 The field must come back with control and the party intact. Measured **67/67** on `ee860dcc43`; no
 defect found.
+
+Stress pass 22, lane `choices3` (#1278, the owner's choice B): every record's page must show its number
+left-aligned in the top bar, "HALL OF FAME No. 3", in the Emerald viewer as in FireRed's. The bar (x 4,
+y 1, FONT_NORMAL) is compared with the label drawn from the ROM's font (`glyphtext.lua`), from the screen's
+left edge to 4 px past the label (the first member's picture reaches into the bar from x 114 on the
+six-member page). After the Kanto pass the induction count (`GAME_STAT_ENTERED_HOF`) is set to 100; a second
+Cherrygrove pass (B on the middle record) and a pass at the Oldale PC, the Emerald viewer's Hoenn branch,
+then page records 100, 99 and 98, so one, two and three digit numbers are read. **91/97** on `stress22/land`
+e41ac16743 (Johto's 3, 2, 1 and the 99 and 98 pages read "No.   3" and "No.  99"; three digits read the
+same both ways), **97/97** after.
 
 ### `PokedexEmptyListEnds.lua`
 

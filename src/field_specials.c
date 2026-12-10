@@ -3008,10 +3008,12 @@ static void ScrollableMultichoice_UpdateScrollArrows(u8 taskId)
     {
         u32 y0 = (8 * (task->tTop - 1));
 
+        // The arrows bob 2 px. The up arrow stays above the first row's capitals and the down arrow
+        // below the last row's descenders, the lowest pixel a row's text can reach.
         template.firstX = (task->tWidth / 2) * 8 + 12 + (task->tLeft - 1) * 8;
-        template.firstY = 8 + y0;
+        template.firstY = 7 + y0;
         template.secondX = (task->tWidth / 2) * 8 + 12 + (task->tLeft - 1) * 8;
-        template.secondY = task->tHeight * 8 + 10 + y0;
+        template.secondY = task->tHeight * 8 + 13 + y0;
         template.fullyUpThreshold = 0;
         template.fullyDownThreshold = task->tNumItems - task->tMaxItemsOnScreen;
         task->tScrollArrowId = AddScrollIndicatorArrowPair(&template, &gScrollableMultichoice_ScrollOffset);

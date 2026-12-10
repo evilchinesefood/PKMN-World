@@ -797,3 +797,4 @@ StartFromSignMenu	lua/StartFromSignMenu.lua	fresh	0	required
 SignSideNoCancel	lua/SignSideNoCancel.lua	fresh	0	required
 PalletTrainerTipsWalkAway	lua/PalletTrainerTipsWalkAway.lua	fresh	0	required
 StorageContinueLine	lua/StorageContinueLine.lua	fresh	0	required
+StorageSummaryThenStore	lua/StorageSummaryThenStore.lua	fresh	0	required

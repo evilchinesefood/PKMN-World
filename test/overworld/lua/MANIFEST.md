@@ -13979,3 +13979,19 @@ input (Oldale also Withdraw and Move Items), presses B in the box, answers Yes (
 presses B again and answers No (the box must close). **Oracle:** the line in `sStorage->messageText`,
 found by its first word since the offset is not exported, reads "Continue PC operations?". **16/21** on the
 frozen master ROM `3760b18d8c` (all five lines say P.C.), **21/21** after.
+
+### `StorageSummaryThenStore.lua`
+
+Stress pass 22, lane `pcstorage`: pass 21's lead, read but not played, of a deposit or withdraw made right
+after the Summary opened from the PC. The Summary moves its own cursor (Down steps to the next Pokemon),
+and the storage screen must come back on the Pokemon it last showed, so the Store or Withdraw that
+follows acts on that one. Setup gives four Lv. 10 Bulbasaur (debug Give Pokemon) and an Egg
+(`giveegg`); the first gets a twelve-letter nickname, poison and a Potion, the second Orange Mail linked
+to mailbox slot 0; Box 1 is emptied. At the Oldale PC, real input: `move` (Move Pokemon) opens the
+Summary on the first Bulbasaur and goes Down to the Mail holder, B, Store ("Please remove the mail.",
+it stays); Summary and Store on the first Bulbasaur, then on the Egg; Summary on Box 1's first slot,
+Down to the Egg, B, Withdraw. `deposit` (Deposit Pokemon) opens the Summary on the first party slot,
+Down, B, Store. **Oracle:** `sCursorArea`/`sCursorPosition` after each Summary, each Pokemon found by
+personality exactly once where it should be, the nickname's twelve letters and the Potion kept in the
+box, the Egg flag, the letter still linked, every Pokemon decrypting, and the field back. **26/26** on
+the frozen master ROM `3760b18d8c`; no defect found.

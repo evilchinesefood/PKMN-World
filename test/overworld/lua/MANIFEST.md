@@ -516,6 +516,7 @@ is clean; keep it that way.
 | [`BattlePartyEggMoves.lua`](#battlepartyeggmoveslua) | fresh new game | The battle party menu on an Egg in a wild single, a wild double and a trainer single: its four move slots empty and no type icon (Lapras and Kangaskhan as controls), A, A opening its summary, and nobody switched in. |
 | [`PartyTutorForgetWording.lua`](#partytutorforgetwordinglua) | fresh new game | The party menu's own forget-a-move lines, through the Pewter Museum's Seismic Toss tutor on a Mew with a twelve-letter nickname: the battle's "One...two...and...ta-da!" byte for byte, "X forgot Stomping Tantrum...", and every line clear of the continue arrow. |
 | [`FrontierChooseThree.lua`](#frontierchoosethreelua) | fresh new game | The Battle Frontier's choose-three menu (Tower, level 50): a banned Mewtwo, an Egg and a Lv100 Lapras open only their summary, three different Pokemon confirm with TRUE and the order 1, 4, 6, two get "3 POKeMON are needed.", two Tauros get a message in its box, and B, Yes cancels. |
+| [`MartTmConfirmNamesMove.lua`](#marttmconfirmnamesmovelua) | fresh new game | Every row of the five TM marts (Lilycove 4F, the Slateport Power TM clerk, Celadon 2F, Goldenrod 5F, the World Transit hub) asks "You wanted TMnn <move>?", naming the move as every other TM line does; NO takes nothing and YES buys the first row for its quoted price. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -13962,3 +13963,18 @@ Down and `start` presses Start while it prints (B closes the Start menu that ope
 time. The player steps to (4,15) and talks to her. **Oracle:** she says "Signs are useful, aren't they?",
 her line once the sign has been read. **11/13** on the frozen master ROM and on the branch before the fix
 (`down` and `start` get "Hmm... Is that right..."), **13/13** after.
+
+### `MartTmConfirmNamesMove.lua`
+
+Stress pass 22, lane `shops`. A Poke Mart that sells TMs asked "You wanted TM38?\nThat'll be ¥5500. Will that be
+okay?" and nothing else on its buy screen named the move: the list row is the item name and the description is
+the move's effect. A found or hidden TM, an NPC's TM gift (#1205), the Game Corner prize clerks and the Bag's TM
+pocket all name it, and FireRed's own TM mart printed it above the description. TMs are key items here
+(`I_REUSABLE_TMS`), so they take the importance branch of `Task_BuyMenu`'s choice and print
+`gText_YouWantedVar1ThatllBeVar2`. Setup is a coordinate warp, ¥999,999, an empty TM pocket and, for the
+Slateport clerk, his hide flag cleared (the Route 111 Secret Power gift clears it); the clerk, Buy, the list,
+YES and NO are real input. Every row of Lilycove 4F (8), Slateport (2), Celadon 2F (6), Goldenrod 5F (8) and
+the hub vendor (16) is chosen and answered NO. **Oracle:** the confirmation in `gStringVar4` reads "You wanted
+TMnn <move>?" with the price on the second line, NO leaves the money and the TM pocket alone, and YES on the
+first row takes its quoted price and puts that TM in the Bag. Each row is shot. **75/115** on the frozen master
+ROM (all 40 rows say only "TMnn"), about 9,200 frames.

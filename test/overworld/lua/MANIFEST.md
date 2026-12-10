@@ -14107,7 +14107,8 @@ is one-way, then asks "Warp to the WORLD TRANSIT hub?" on its last page (#1272, 
 YES/NO opens, resting on NO, the message box holds exactly that line, matched pixel for pixel against the
 ROM's font (`glyphtext.lua`), and YES brings the player back to the hub. Stress pass 22 lane `hubmenus`
 added the two order checks: **158/182** on the `stress22/land` base (`54dcbee720`; all 24 misses are the
-order checks, the box shows "re-enter through the hub gates, / not back here." under the YES/NO). Before
+order checks, the box shows "re-enter through the hub gates, / not back here." under the YES/NO) and
+**182/182** with the question moved last in `sText_HubPassConfirm`, in about 30 seconds. Before
 them: **158/158** on the frozen master ROM (`3760b18d8c`), in
 about 130 seconds. With `ShowMapNamePopup` patched to return at once: **150/152** (both Vermilion arrivals).
 `PW_HTG_ONLY=<text>` runs the gates whose tag contains it.

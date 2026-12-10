@@ -208,6 +208,9 @@ WANT = [
     # SignWalkAwayRegions.lua, StartFromSignMenu.lua: the classic Start menu's tasks (StartMenuTask
     # draws it, then hands over to Task_ShowStartMenu), and the Berry Crush rankings board's task.
     "StartMenuTask", "Task_ShowStartMenu", "Task_ShowRankings",
+    # ClassicStartMenuContexts.lua: the classic menu is taking input (not a save or Retire question),
+    # which rows the box shows, and the box itself.
+    "gMenuCallback", "HandleStartMenuInput", "sStartMenuScrollOffset", "sStartMenuWindowId",
     # PyramidRetireNoKeepsMenu.lua: the save dialog's YES/NO box has no task, so the suite knows it
     # is up when sMenu runs the YES/NO window.
     "sYesNoWindowId",

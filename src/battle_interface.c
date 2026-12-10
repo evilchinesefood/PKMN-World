@@ -3250,6 +3250,13 @@ static void Task_BounceBall(u8 taskId)
         if (!sprite->sMoving)
         {
             DestroyLastUsedBallGfx(sprite);
+            // The menu was hidden this frame, so the old icon took its hide with it. A new icon
+            // would stay up with no window; TryRestoreLastUsedBall adds both back with the menu.
+            if (!gLastUsedBallMenuPresent)
+            {
+                DestroyTask(taskId);
+                return;
+            }
             task->sState++;
         }  // Passthrough
     case 2: //Create New Icon

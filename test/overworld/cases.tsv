@@ -813,3 +813,5 @@ StorageContinueLine	lua/StorageContinueLine.lua	fresh	0	required
 StorageSummaryThenStore	lua/StorageSummaryThenStore.lua	fresh	0	required
 DexCryPageNameFits	lua/DexCryPageNameFits.lua	fresh	0	required
 PokenavMonListRows	lua/PokenavMonListRows.lua	fresh	0	required
+ClassicStartMenuContexts	lua/ClassicStartMenuContexts.lua	fresh	0	required
+ClassicStartMenuPyramid	lua/ClassicStartMenuPyramid.lua	fresh	0	required

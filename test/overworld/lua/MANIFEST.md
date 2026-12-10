@@ -504,6 +504,7 @@ is clean; keep it that way.
 | [`WallClockPlayerColours.lua`](#wallclockplayercolourslua) | five fresh new games | The Kanto and Johto bedroom clock wears the player's colours (blue boy, pink girl) when it is set and when it is looked at again; Hoenn's boy in Brendan's house is the control. |
 | [`DexCryPageNameFits.lua`](#dexcrypagenamefitslua) | fresh new game | The Pokedex CRY page keeps a long species name off the VU meter's frame: Dudunsparce takes a narrower font, Kangaskhan (the widest name that fits) keeps FONT_NORMAL, and the frame beside both matches Feraligatr's page. |
 | [`PokenavMonListRows.lua`](#pokenavmonlistrowslua) | fresh new game | The PokeNav's RIBBONS list and a CONDITION search list show each row's own Pokemon: four party Pokemon sorted by ribbons and by Cool read in order on the screen, and the second row opens the ribbon summary and the condition graph of the Pokemon it names. |
+| [`ClassicStartMenuContexts.lua`](#classicstartmenucontextslua) | fresh new game | The classic list Start menu (the menu of a `PW_GRAPHICAL_START_MENU FALSE` build, and of the link rooms) in each context: rows in order, the box height, the cursor's row always drawn while the 10-row lists scroll, Save and the Pyramid's Rest and Retire answered NO give the menu back with the cursor kept, Save in flight refused. `ClassicStartMenuPyramid.lua` plays floor one of the real Pyramid challenge. |
 | [`ObtainItemLinesRegions.lua`](#obtainitemlinesregionslua) | fresh new game | Getting an item in each region: a ball, a TM ball, a hidden item, an NPC gift and a Berry tree in Kanto, Johto and Hoenn, two TM gifts and the Kanto Safari counter; each plays its kind's fanfare and ends on the shared put-away line, with the item named as in the line before and the Bag's pocket name, under a single-spaced description header. A TM or HM gift, the Celadon prize TM included, reads "Obtained the TM05 Roar!"; a Kanto gift with its own line (a gym leader, the Cerulean grunt, the Route 12 girl, Mr. Psychic, the Celadon roof girl) and the Trainer Hill prize name the move too; a full TM pocket refuses the gift. |
 | [`TownMapLookCloserLine.lua`](#townmaplookcloserlinelua) | fresh new game | The line the TOWN MAP prints before it opens names the page it opens (#1223): "took a closer look at the HOENN region map." (KANTO, JOHTO), and "the ORANGE ISLANDS map." on the three island pages. |
 | [`PyramidPeakStartMenuFloor.lua`](#pyramidpeakstartmenufloorlua) | fresh new game | The graphical Start menu's Battle Pyramid box names Floor 1 and Floor 7 on a floor and the Peak on the summit, reached by the real stairs script, as the classic menu does. |
@@ -3310,6 +3311,10 @@ R and presses A on FIGHT 0 to 12 frames later, then B back. The in-use sprite co
 selection must equal a plain A's, and the action menu's count must return to its baseline each
 round. Measured **7/7** on master and **6/7** with `0829014ec0`'s `bw_battle_ui.c` hunk reverted
 (at 0 and 1 frames an extra ball icon stayed up in move selection).
+On a classic battle UI build (`BW_BATTLE_UI FALSE`) the upstream icon task `Task_BounceBall`
+(`src/battle_interface.c`) has the same race (#1276): **6/7**, at 6 frames a Great Ball floated over the
+field in move selection (`moves=19`, baseline 18) and came back without its R window (`back=15`, 16);
+**7/7** once the task stops when the menu is gone. Run it on such a build by passing its ROM.
 ### `UsmDarkPopupIcons.lua`
 
 The graphical Start menu opened in a dark place while the map-name pop-up is still up must show its
@@ -4702,6 +4707,10 @@ Kanto's second throws BAIT with no case opened and its third throws a ROCK; Joht
 second opens the Pokeblock case (B returns to the menu) and their third creeps closer. BALL and RUN
 match across regions, Johto's labels match Hoenn's, and Kanto's middle two differ.
 **Discrimination:** unfixed 27/29 (Kanto's middle labels are Hoenn's), fixed 29/29.
+The suite also holds on a classic battle UI build (`BW_BATTLE_UI FALSE`, which prints the menus as
+text, `src/battle_controller_safari.c`): there Kanto's text menu read BALL BAIT / ROCK RUN in capitals
+against the mixed case of every other menu (#1275), **27/29** (BALL and RUN differ from Johto's), and
+**29/29** with "Ball Bait / Rock Run". Run it on such a build by passing its ROM (the .elf beside it).
 ### `SpinTileFollowerMenu.lua`
 
 A Start menu opened on the frame a spin tile stops the player, with a Pokemon following, froze the
@@ -14237,3 +14246,31 @@ Charmander and Pikachu; Down and A on the second row must open the ribbon summar
 with Squirtle's name drawn on it. Measured **19/25** on the frozen master ROM (both lists read Bulbasaur,
 Charmander, then a blank or Bad Egg row twice) and **25/25** with the fix, which passes
 `sizeof(struct PokenavMonListItem)` in both templates.
+
+### `ClassicStartMenuContexts.lua`
+
+Stress pass 22, lane `altbuild`. The classic list Start menu of `src/start_menu.c`, which a ROM built with
+`PW_GRAPHICAL_START_MENU FALSE` (`include/config/start_menu.h`) opens on Start everywhere and the default
+build opens only in the link rooms. The suite reads the build from the symbol table (`sUsmState` is absent
+when the graphical menu is compiled out): on a classic build it opens the menu with Start, on the default
+build it reaches the same menu the way the link rooms do (`F.openClassicStartMenu`), so the sweep keeps the
+classic code covered. Contexts: the hub with no Pokemon, with a party but no Pokedex, and with every entry
+(10 rows); a 7-letter name of W and of M; Petalburg, Pallet and New Bark; in flight on the Sky Charm; the
+three Safari Zones; the Bug-Catching Contest; the Battle Tower lobby. **Oracle** per context: the rows in
+order (`sCurrentStartMenuActions`), a box of `min(rows, 8) * 2 + 2` tiles, and the cursor's row inside the
+eight drawn rows (`sStartMenuScrollOffset`) at every step of a walk down through every row and back up past
+the top. Save answered NO with A and with B returns to `HandleStartMenuInput` with the cursor on Save; Save
+in flight prints the refusal and gives the menu back. On a classic build only: Options and Story return
+to the open menu with the cursor kept, and a Safari Zone's or the contest's Retire answered NO ends the
+prompt script and hands the field back with no menu, as in pokeemerald, pokefirered and pokemonHnS
+(`data/scripts/safari_zone.inc`); the graphical build reopens its own menu there (`initusm`).
+
+`ClassicStartMenuPyramid.lua` (the same driver, picked by the case name) gives six distinct Pokemon, takes
+the real Lv. 50 Battle Pyramid challenge and, on floor one, checks the Pyramid's rows and its Floor box,
+then Rest (a two-page question, box on YES) and Retire (box on NO) answered NO with A and with B: the menu
+comes back with the cursor kept, and the challenge goes on with three Pokemon.
+
+Measured **125/125** and **40/40** on the frozen master ROM, **173/173** and **40/40** on a classic build of
+the same tree. A classic build whose save dialog closes the menu on NO fails **170/173** and **38/40**. To
+run it on a classic build, set `PW_GRAPHICAL_START_MENU FALSE`, build, and pass that ROM (its `.elf`
+beside it); `PW_CSM_ONLY=<text>` plays only the contexts whose tag contains the text.

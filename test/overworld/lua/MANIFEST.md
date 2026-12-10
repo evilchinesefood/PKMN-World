@@ -14128,7 +14128,8 @@ same party; A on the resting row lands at the region's standard arrival, or in t
 Kanto only: the saved Vermilion Center made unsafe by the city's pending exit scene (`VAR_MAP_SCENE_VERMILION_CITY`
 2, written), where the line says "The remembered CENTER is not safe" and the menu rests on "Standard arrival"
 too; B and Cancel only. **93/104** on the `stress22/land` base (`54dcbee720`; the eleven misses are "rests on
-Standard arrival" with no eligible CENTER, cursor 0), in about 10 seconds.
+Standard arrival" with no eligible CENTER, cursor 0) and **104/104** with the arrival menu's default picked from
+the preview just shown (`RegionalTravel_ScrResumeCenterShown`), in about 10 seconds.
 
 ### `BagEmptyTmPocketBlend.lua`
 

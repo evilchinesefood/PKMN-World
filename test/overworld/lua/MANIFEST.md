@@ -280,6 +280,7 @@ is clean; keep it that way.
 | [`OldSaveNewWalls.lua`](#oldsavenewwallslua) | eight saves from the parent ROM (loaded by the suite) | A save made before #870 on a cell that is a wall on this ROM (the Goldenrod Game Corner's Voltorb Flip table, TwoIsland, both Safari Zones, Johto Route 23), resumed by Continue: the player stands on an open tile and walks out along a path the live map grid allows. |
 | [`DunsparceTunnelVein.lua`](#dunsparcetunnelveinlua) | fresh new game | The gold vein in the dug-out Dunsparce Tunnel read from both open sides before and after the Nugget behind its boulder is found, after a revisit and after a save, soft reset and Continue; without the National Pokedex the vein's cell is solid rock. |
 | [`RelearnerCategorySwitch.lua`](#relearnercategoryswitchlua) | fresh new game | Select switching categories in the summary's Move Relearner: the cycle skips an empty TM category, a switch from the bottom row, teaching a TM and a Tutor move then switching, B on and after the Select frame, the forget-move screen, and a seeded mash at Instant text. |
+| [`RelearnerPromptWording.lua`](#relearnerpromptwordinglua) | fresh new game | In each of the Move Relearner's four categories the prompt under the list names the category as the header does ("Level-up moves" over "Teach which level-up move to ...?"). |
 | [`TownMapScreenStress.lua`](#townmapscreenstresslua) | fresh new game | The TOWN MAP key item's screen in the Hub, Hoenn, Johto, Kanto and the Sevii Islands: the right region map, every one of the 28x15 cells swept for a map section from another region, all four corners, the title window per region, the cursor drawn whole with its dark outline, a button mash and the heap. |
 | [`PokeRiderFlyFrees.lua`](#pokeriderflyfreeslua-manual) | fresh new game, ROM built with `OW_FLAG_POKE_RIDER` on | Manual. R-to-Fly from the TOWN MAP and the PokeNav map: each fades out and frees its screen (handler and `gPokenavResources` back to NULL), lands in the chosen town, and leaves the heap as the field had it. |
 | [`PokenavCityZoomKey.lua`](#pokenavcityzoomkeylua) | fresh new game | The zoomed PokeNav map's city panel in Hoenn, Johto, Kanto and Sevii: the animated city-map key may only be on screen when a city picture is actually drawn behind it. |
@@ -521,6 +522,8 @@ is clean; keep it that way.
 | [`MartTmConfirmNamesMove.lua`](#marttmconfirmnamesmovelua) | fresh new game | Every row of the five TM marts (Lilycove 4F, the Slateport Power TM clerk, Celadon 2F, Goldenrod 5F, the World Transit hub) asks "You wanted TMnn <move>?", naming the move as every other TM line does; NO takes nothing and YES buys the first row for its quoted price. |
 | [`PyramidSummitHeldItems.lua`](#pyramidsummithelditemslua) | fresh new game | A won Battle Pyramid with the Battle Bag full: the lobby's HELD ITEM list names each Pokémon's item when chosen, Take, Toss, the BATTLE BAG toss and Exit with an item still held all play through to the lobby. |
 | [`PyramidBagMedicinePath.lua`](#pyramidbagmedicinepathlua) | fresh new game | The Battle Bag on a Pyramid floor: USE on a healthy and a hurt Pokémon, GIVE, GIVE to a holder (switch), TOSS of three, then Party, Trainer, Quests and Options from the floor's Start menu each come back to the floor. |
+| [`BagEmptyTmPocketBlend.lua`](#bagemptytmpocketblendlua) | fresh new game | An empty TM pocket, reached from the Poke Balls or the Berries side or opened straight from the field, fades no party Pokemon and stops on no crash screen, with Select and Start pressed in it; with TMs the fade comes on for a TM the party cannot learn. |
+| [`BagSortedBerryGiveCursor.lua`](#bagsortedberrygivecursorlua) | fresh new game | With the Berries pocket sorted by Amount, two Gives and a Use from the Bag's party column keep the list's cursor (and the column's item icon) on the berry being handed out, through each message and after B; by Name the cursor keeps its row. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -14080,3 +14083,53 @@ to full screen and out in its own section, the indoor arrivals show none. The Hu
 on NO, and YES brings the player back to the hub. **158/158** on the frozen master ROM (`3760b18d8c`), in
 about 130 seconds. With `ShowMapNamePopup` patched to return at once: **150/152** (both Vermilion arrivals).
 `PW_HTG_ONLY=<text>` runs the gates whose tag contains it.
+
+### `BagEmptyTmPocketBlend.lua`
+
+Stress pass 22, lane `teach`. In the TM pocket the Bag fades the party icons of the Pokemon that cannot learn the
+hovered TM (`BagMenu_UpdateTMHMPartyBlend` in `src/swsh_item_menu.c`). The list's cursor callback ran that fade
+for an empty TM pocket too, where `ListMenuInit` passes the first row of whatever the list buffer last held, and
+read that number as a TM pocket slot. Setup: the debug fill for Berries, then Bulbasaur with four moves and
+Magikarp with one (`createmon`), no TMs. By real input: Start, the Bag (it opens on Items), Right to the Poke
+Balls and Right to the TMs; Select there, and Start, whose "There's nothing to sort!" A closes; close and reopen on the TM pocket; Left and back, Right and
+back; then the debug fill for TMs and the Bag again. Oracles: no crash screen, the TM pocket open, and the blend
+register BLDCNT at 0 (the fade writes `BLDCNT_TGT2_ALL`, 0x3F00) in the empty pocket each time; the control is the
+filled pocket on Focus Punch, which Bulbasaur cannot learn, with BLDCNT at 0x3F00; control returns and the field
+is walkable. **6/9** on the frozen master ROM (`3760b18d8c`, md5 `8121896d1815e4d41f0ed88e3a1f7c8d`): the first
+switch into the empty pocket sets the fade and stops on `SRC/ITEM.C:858: INVALID ITEM: 32771`; without the
+Berries fill the same switch fades Bulbasaur and does not stop. **31/31** with the fix (#1251), about 9,000
+frames.
+
+### `BagSortedBerryGiveCursor.lua`
+
+Stress pass 22, lane `teach`. A Give or a Use from the Bag leaves the party column open while the Bag still
+holds the item (`Task_BagMenu_PartyAfterItemUse` in `src/swsh_item_menu.c`) and refreshes the list, which since
+#1235 re-applies the player's sort to the Berries pocket. Sorted by Amount, the stack that lost a berry moves
+down, but the cursor kept its row number: the list highlighted and described another berry, and after the
+next refresh the column's item icon showed that other berry too, while every A gave the first one. Setup: the
+debug fill for Berries (x999 each) and three Bulbasaur with Tackle (`createmon`), the third at 1 HP. By real
+input: the Bag, Left twice to Berries, Start and Amount; Down twice (Belue Berry), A, Give, the column; A on
+the first Bulbasaur and A through the message; Down, A and the message for the second; B, Up, Down. Then the
+cursor to the Oran Berry, A, Use, Down twice, A and the message; B, Up, Down. Then Start and Name, A, Give on the hovered berry for the
+third Bulbasaur. Oracles: the berry the column hands out (`gSpecialVar_ItemId`), the berry under the list's
+cursor (`gBagPosition` scroll plus cursor, read against the pocket), what each Bulbasaur holds, the counts and
+the third Bulbasaur's HP; after each B, the berry's icon (the visible sprite at x2 102) at the height the Bag
+gives it when Up and Down bring the cursor back to that row; a screenshot after each message. **45/49** on the
+frozen master ROM (`3760b18d8c`, md5 `8121896d1815e4d41f0ed88e3a1f7c8d`): after each Give and the Use the cursor
+is on the berry that moved up (Bluk, then Pamtre) while Belue and Oran are handed out; by Name it passes.
+**49/49** with the fix (#1255), about 9,600 frames; with the fix but without its icon line, B leaves the icon on
+the old row (**47/49**).
+
+### `RelearnerPromptWording.lua`
+
+Stress pass 22, lane `teach`. The relearner's header is the category label from `sRelearnTypes`
+(`src/move_relearner.c`) plus " moves"; the prompt under the list is `gText_TeachWhichMoveToPkmn` with the
+category's text from `data/text/move_relearner.inc`. Setup: a level 50 Charizard with three moves and TM Dragon
+Claw in the Bag (`createmon`, `additem`), so all four categories have moves. By real input: Start, the party,
+the summary, Right twice to the moves page, Start into the relearner, Select through Level-up, Egg, TM and
+Tutor, then B and Yes out. `gStringVar4` is decoded on every frame for the header and the prompt; the label is
+also read from `sRelearnTypes`, because the header and the prompt can pass through `gStringVar4` in one frame.
+Oracle: each prompt reads "Teach which <c> move to Charizard?" where <c> is the header's word for the category,
+compared without case; a screenshot per category. **20/21** on the frozen master ROM (`3760b18d8c`, md5
+`8121896d1815e4d41f0ed88e3a1f7c8d`): "Teach which level up move to Charizard?" under "Level-up moves".
+**21/21** with the fix (#1260), about 9,100 frames.

@@ -13992,3 +13992,19 @@ the move. The Whirlpool carries a lone Magikarp, as pokemonHnS gates it on the b
 seconds. With every tool-gated move's `isUnlockedFunc` in `gFieldMoveInfo` pointed at Teleport's
 (always TRUE) in ROM and ELF copies: **314/331**, every `locked` state failing.
 `PW_FMP_ONLY=<text>` runs the obstacles whose tag contains it.
+
+### `HubTravelGenders.lua`
+
+Stress pass 22, lane `fieldui`. WORLD TRANSIT's Kanto, Johto and Hoenn gates as the boy and as the girl,
+before and after each region's first three badges (Slateport visited), each followed by the Hub Pass home
+with SELECT. Debug setup sets gender, badges and a lead for the regional menus; every talk, answer, page and
+SELECT is real input. **Oracle:** before the badges the question ends "Travel to <REGION>?" with the YES/NO
+window at 21,9 5x4 and the cursor on YES; after them the team menu opens at 1,1, on "Keep current party"
+while no team is remembered and on "Use regional team" once one is. NO or Cancel leaves the player in the
+hub with control. YES (Standard arrival after the badges) lands in the region's bedroom before the badges
+(Brendan's or May's house by gender in Hoenn) and at its transit point after (Vermilion City, the Goldenrod
+train station, Slateport's harbor), with the player sprite of the chosen gender; Vermilion runs its pop-up
+to full screen and out in its own section, the indoor arrivals show none. The Hub Pass asks first, resting
+on NO, and YES brings the player back to the hub. **158/158** on the frozen master ROM (`3760b18d8c`), in
+about 130 seconds. With `ShowMapNamePopup` patched to return at once: **150/152** (both Vermilion arrivals).
+`PW_HTG_ONLY=<text>` runs the gates whose tag contains it.

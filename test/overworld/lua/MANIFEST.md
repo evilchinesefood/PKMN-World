@@ -535,6 +535,7 @@ is clean; keep it that way.
 | [`FrontierResultsLabelCase.lua`](#frontierresultslabelcaselua) | fresh new game | All 13 Battle Frontier lobby results boards, read with A with every streak running and with none, label in mixed case: Lv. 50 / Open Lv., Current or Prev., Record, Total, each clear of the value beside it (#1271). |
 | [`SpecialChecklistPlaceCaps.lua`](#specialchecklistplacecapslua) | fresh new game | The Special Pokemon checklist's seven detail pages, opened from the Pokedex START menu and turned with Right, name the place in capitals with the detail kept (KANTO: ROUTE 19 shore), each on one row (#1256). |
 | [`StoryTrackerHintButtons.lua`](#storytrackerhintbuttonslua) | fresh new game | The Story tracker, opened from the Start menu, draws the button pictures in both hint lines and titles its overview rows and detail pages KANTO, JOHTO and HOENN, on every page of all three regions (#1270). |
+| [`OutfitPickerLaterLine.lua`](#outfitpickerlaterlinelua) | fresh new game | The outfit picker says "Change later at World Transit." in the new-game intro and leaves that row blank at the World Transit wardrobe, also after a colour change redraws it (#1269). |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -14371,3 +14372,14 @@ arrow marks): the overview hint "{DPAD_UPDOWN} region   {A_BUTTON} details   {B_
 "HOENN  0/8" (to the status column at x 88) and the detail titles "KANTO - page 1/3" to "HOENN - page 3/3". With
 the old strings in the oracle the parent build scores 40/40, so every box is placed right. **18/40** on the parent
 build (`origin/stress22/land`), **40/40** after.
+
+### `OutfitPickerLaterLine.lua`
+
+Stress pass 22, lane `labels` (#1269, the owner's choice 1). From power-on, A and Start pulses take a new game
+through the intro until `Task_OutfitPicker` runs; the picker is read, and the boot then confirms the first outfit
+and reaches the hub. The player walks to the wardrobe at (7,7), A opens the picker, Down picks the next colour
+(which redraws the window) and B closes it. **Oracle**: the help line's box (window y 119) shows exactly "A: Confirm"
+in the intro and "A: Apply  B: Cancel" at the wardrobe, drawn from the ROM's font (`glyphtext.lua`), which places
+the boxes; the row under it (window y 132 to the window's bottom) shows exactly "Change later at World Transit." in
+the intro and is one flat colour at the wardrobe, before and after the redraw. **8/10** on the parent build
+(`origin/stress22/land`, ink at (17,144) on both wardrobe reads), **10/10** after.

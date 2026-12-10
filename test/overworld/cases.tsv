@@ -825,3 +825,4 @@ HofLongNickname	lua/HofLongNickname.lua	fresh	0	required
 FrontierResultsLabelCase	lua/FrontierResultsLabelCase.lua	fresh	0	required
 SpecialChecklistPlaceCaps	lua/SpecialChecklistPlaceCaps.lua	fresh	0	required
 StoryTrackerHintButtons	lua/StoryTrackerHintButtons.lua	fresh	0	required
+OutfitPickerLaterLine	lua/OutfitPickerLaterLine.lua	fresh	0	required

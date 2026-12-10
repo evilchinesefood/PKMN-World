@@ -84,7 +84,7 @@ end
 -- The open Start menu: "graphical" or "list" with its entries, or nil.
 local function menu()
   local p = F.r32(S.sUsmState)
-  if F.r32(S.sUsmMemory) ~= 0 and p >= 0x02000000 and p < 0x02040000 then
+  if S.sUsmMemory ~= 0 and F.r32(S.sUsmMemory) ~= 0 and p >= 0x02000000 and p < 0x02040000 then
     local n, ids = F.r8(p + 23), {}
     for i = 0, n - 1 do ids[#ids + 1] = F.r8(p + 11 + i) end
     return "graphical " .. table.concat(ids, ",")

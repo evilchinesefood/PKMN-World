@@ -796,3 +796,6 @@ SignWalkAwayRegions	lua/SignWalkAwayRegions.lua	fresh	0	required
 StartFromSignMenu	lua/StartFromSignMenu.lua	fresh	0	required
 SignSideNoCancel	lua/SignSideNoCancel.lua	fresh	0	required
 PalletTrainerTipsWalkAway	lua/PalletTrainerTipsWalkAway.lua	fresh	0	required
+GymLeaderBattles	lua/GymLeaderBattles.lua	fresh	0	required
+GymLeaderBattlesJohto	lua/GymLeaderBattlesJohto.lua	fresh	0	required
+GymLeaderBattlesHoenn	lua/GymLeaderBattlesHoenn.lua	fresh	0	required

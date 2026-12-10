@@ -516,6 +516,7 @@ is clean; keep it that way.
 | [`BattlePartyEggMoves.lua`](#battlepartyeggmoveslua) | fresh new game | The battle party menu on an Egg in a wild single, a wild double and a trainer single: its four move slots empty and no type icon (Lapras and Kangaskhan as controls), A, A opening its summary, and nobody switched in. |
 | [`PartyTutorForgetWording.lua`](#partytutorforgetwordinglua) | fresh new game | The party menu's own forget-a-move lines, through the Pewter Museum's Seismic Toss tutor on a Mew with a twelve-letter nickname: the battle's "One...two...and...ta-da!" byte for byte, "X forgot Stomping Tantrum...", and every line clear of the continue arrow. |
 | [`FrontierChooseThree.lua`](#frontierchoosethreelua) | fresh new game | The Battle Frontier's choose-three menu (Tower, level 50): a banned Mewtwo, an Egg and a Lv100 Lapras open only their summary, three different Pokemon confirm with TRUE and the order 1, 4, 6, two get "3 POKeMON are needed.", two Tauros get a message in its box, and B, Yes cancels. |
+| [`GymLeaderBattles.lua`](#gymleaderbattleslua) | fresh new game | Every gym leader in Kanto (and, through `GymLeaderBattlesJohto.lua` and `GymLeaderBattlesHoenn.lua`, Johto and Hoenn), first win and Hard champion rematch with real input: the mugshot in the entry's colour, the prize line's money, the spaced badge name, the obedience level the battle uses, the TM line naming its move, rematch pages broken only at a sentence's end, and the Kanto leaders conceding a lost rematch (#1274). |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -13962,3 +13963,29 @@ Down and `start` presses Start while it prints (B closes the Start menu that ope
 time. The player steps to (4,15) and talks to her. **Oracle:** she says "Signs are useful, aren't they?",
 her line once the sign has been read. **11/13** on the frozen master ROM and on the branch before the fix
 (`down` and `start` get "Hmm... Is that right..."), **13/13** after.
+
+### `GymLeaderBattles.lua`
+
+Stress pass 22, lane `leaders` (#1274). Every gym leader of the three regions, first win and champion
+rematch, played with real input: a warp to the tile below the leader, A, the battle won with one Bite (the
+foe's leads are held at 1 HP and its bench is spent; the player's level 100 Snorlax and Weezing stay at full
+HP and obey through each region's eighth badge) and every box after it paged. Every battle line
+(`gDisplayedStringBattle`) and field line (`gStringVar4`) is logged in order, and each box after the win is
+shot. One row per region: `GymLeaderBattles` (Kanto), `GymLeaderBattlesJohto.lua` and
+`GymLeaderBattlesHoenn.lua`, which only load this file. After each first win the region's championship is
+set for the rematch (Hard) and cleared again.
+
+Each battle must be the leader's own (Johto's later leaders pick a team by gym order) at Normal difficulty,
+Hard in a rematch; open with transition 12 in the trainer entry's colour (BG palette 15 against
+`sOpponentMugshotsPals`) with the picture on screen; and pay the money the "You got $N for winning!" line
+names. A first win must name the badge with its words spaced, state the obedience level
+`GetAttackerObedienceForAction` uses for that badge (20 for the first, 10 more for each after it, every level
+with the eighth) and name the TM's move in the gift line (#1205). A rematch must break its pages only at a
+sentence's end, and a Kanto leader must concede. **Oracle** for #1274: the eight Kanto `_Text_RematchDefeat`
+lines (`trainerbattle_no_intro`'s defeat text, printed when the player wins) were victory lines ("Hah! I
+washed you right out to sea!"), and Koga's offer broke a page after "The CHAMPION". Whitney's badge (after
+her gym's lass speaks) and Clair's TM (after the Dragon's Den) come from setting the state those scenes leave
+and talking again; Clair's badge is given in the shrine and is not checked here. After the Hoenn
+championship Norman waits by the entrance (`PetalburgCity_Gym_OnTransition`), where his rematch is played.
+**Kanto 144/153** on the frozen master ROM (eight defeat lines and Koga's page), **153/153** after; Johto
+143/143 and Hoenn 145/145 on both.

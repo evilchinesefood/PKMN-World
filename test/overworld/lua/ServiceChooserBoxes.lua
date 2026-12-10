@@ -35,6 +35,7 @@ local DAYCARE_MON = 140
 -- Party menu types and actions (include/party_menu.h, include/constants/party_menu.h).
 local TYPE_FIELD, TYPE_DAYCARE, TYPE_RELEARNER, TYPE_SERVICE = 0, 6, 7, 14
 local ACT_CHOOSE_MON, ACT_SWITCH, ACT_CHOOSE_AND_CLOSE, ACT_MOVE_TUTOR = 0, 8, 11, 12
+local RELEARN_LEVEL_UP = 0 -- MOVE_RELEARNER_LEVEL_UP_MOVES
 
 -- ---- memory -------------------------------------------------------------------------------------
 local function where() local x, y = F.pos(); return string.format("%d/%d (%d,%d)", F.grp(), F.mapn(), x, y) end
@@ -293,6 +294,7 @@ end
 
 -- ---- the chooser --------------------------------------------------------------------------------
 local REF_CUE
+local seenRelearnState
 local function steerParty(target)
   for _ = 1, 8 do
     if pickerSlot() == target then return true end
@@ -378,6 +380,21 @@ local function chooser(tag, svc, after)
   F.check(tag .. ": R opens the boxes", storageUp(), string.format("cb2=%08X %s", F.cb2(), pickerText()))
   if not storageUp() then return nil end
   F.shot(tag .. "_boxes")
+  if after == "withdraw" and svc.relearner then
+    -- The boxed Mew's summary first: its moves page's R turns the relearner category to the next one
+    -- (Mew has tutor moves), as a player browsing it would. The relearner must still teach level-up
+    -- moves for its fee.
+    steerBox(0); tap("A", 40); tap("Down", 24); tap("A", 90)
+    local turned = false
+    for _ = 1, 4 do
+      tap("Right", 40); tap("R", 40)
+      if F.r8(S.gMoveRelearnerState) ~= RELEARN_LEVEL_UP then turned = true; break end
+    end
+    F.shot(tag .. "_summary_category")
+    F.check(tag .. ": in the boxes the summary's R turned the relearner category", turned, "state=" .. F.r8(S.gMoveRelearnerState))
+    for _ = 1, 4 do if storageUp() then break end; tap("B", 90) end
+    F.check(tag .. ": B from the summary returns to the boxes", storageUp(), "")
+  end
   if after == "withdraw" then
     steerBox(0); tap("A", 40); tap("Down", 24); tap("Down", 24)
     F.shot(tag .. "_withdraw")
@@ -464,6 +481,7 @@ local function talk(tag, face, steps, svc)
       relearnDone = true
       local s = take("relearn")
       F.idle(60)
+      seenRelearnState = F.r8(S.gMoveRelearnerState)
       F.shot(string.format("%s_%d_relearner", tag, #seen))
       for _, key in ipairs(s and s.relearn or { "B" }) do tap(key, 40) end
       page = true
@@ -512,7 +530,7 @@ local function talk(tag, face, steps, svc)
 end
 
 -- ---- the services -------------------------------------------------------------------------------
-local RELEARNER = { what = "relearner, ABLE marks", ty = TYPE_RELEARNER, act = ACT_CHOOSE_AND_CLOSE }
+local RELEARNER = { what = "relearner, ABLE marks", ty = TYPE_RELEARNER, act = ACT_CHOOSE_AND_CLOSE, relearner = true }
 local DELETER = { what = "plain chooser", ty = TYPE_SERVICE, act = ACT_CHOOSE_AND_CLOSE }
 local TUTOR = { what = "tutor, ABLE marks", ty = TYPE_FIELD, act = ACT_MOVE_TUTOR, egg = true }
 local DAYCARE = { what = "Day Care, Store / Summary / Cancel", ty = TYPE_DAYCARE, act = ACT_CHOOSE_MON, store = true }
@@ -539,9 +557,11 @@ local function relearnerSection(tag, place, fee)
   F.check(tag .. ": control returns after the cancel", hasControl(), where())
   -- Withdraw the boxed Mew and teach it.
   resetParty(); resetBox(true)
-  fee0, before = itemQty(fee), snapshot()
+  fee0, before, seenRelearnState = itemQty(fee), snapshot(), nil
   ev, said = talk(tag, place[5], { { yes = true }, { chooser = "withdraw" }, { relearn = { "A" } }, { move = 0 } }, RELEARNER)
   F.check(tag .. ": offer, chooser, relearner and move list came up", ev == "yes,chooser,relearn,move", ev .. " / " .. said)
+  F.check(tag .. ": the relearner opened on level-up moves after the summary", seenRelearnState == RELEARN_LEVEL_UP,
+    "state=" .. tostring(seenRelearnState))
   local m = served(tag, before)
   F.check(tag .. ": the withdrawn Mew learned a move over Psychic", m.moves[1] ~= MOVE.PSYCHIC and m.moves[1] ~= 0
     and m.moves[2] == MOVE.POUND and m.moves[3] == MOVE.MEGA_PUNCH and m.moves[4] == MOVE.METRONOME, describeAt(slotAddr(4)))

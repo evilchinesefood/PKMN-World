@@ -14345,8 +14345,11 @@ Route 34 Day Care's; L changes nothing; R opens the boxes; Withdraw brings the b
 B returns to the same chooser with the cue redrawn. Then the withdrawn Mew is served: a move learned or
 deleted, the name typed, or the Mew stored. The other party slots stay byte for byte, exactly one fee is
 taken (Heart Scale, Big Mushroom or 16 BP), and control returns. Edges: a tutor refuses the Egg in place;
-a relearner cancelled after a trip to the boxes takes no fee; the Fuchsia deleter with a full party
+at each relearner the boxed Mew's summary is opened in the boxes and its moves page's R turns the
+relearner category, yet the relearner must open on level-up moves; a relearner cancelled after a trip
+to the boxes takes no fee; the Fuchsia deleter with a full party
 cannot withdraw and backs out with nothing changed; the Goldenrod rater with empty boxes renames party
-slot 0. `PW_SCB_ONLY=hoenn|kanto|johto` runs one region. **111/206** on the frozen master ROM (Hoenn
+slot 0. `PW_SCB_ONLY=hoenn|kanto|johto` runs one region. **111/209** on the frozen master ROM (Hoenn
 opened the storage boxes; L started a Switch in every service chooser; no cue outside the Day Cares),
-**282/282** after. Under 150,000 frames.
+**291/291** after. Without restoring `gMoveRelearnerState` on the way back from the boxes, the three
+relearners opened on TM moves (288/291). Under 150,000 frames.

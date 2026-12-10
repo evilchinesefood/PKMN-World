@@ -532,6 +532,7 @@ is clean; keep it that way.
 | [`GymLeaderBattles.lua`](#gymleaderbattleslua) | fresh new game | Every gym leader in Kanto (and, through `GymLeaderBattlesJohto.lua` and `GymLeaderBattlesHoenn.lua`, Johto and Hoenn), first win and Hard champion rematch with real input: the mugshot in the entry's colour, the prize line's money, the spaced badge name, the obedience level the battle uses, the TM line naming its move, rematch pages broken only at a sentence's end, and the Kanto leaders conceding a lost rematch (#1274). |
 | [`LeagueMugshots.lua`](#leaguemugshotslua) | fresh new game | Each Elite Four member and Champion in Kanto (and, through `LeagueMugshotsJohto.lua` and `LeagueMugshotsHoenn.lua`, Johto and Hoenn) opens with the mugshot in the entry's colour, first run and Hard rematch after the Hall of Fame, which must reach the title and set the championship. |
 | [`HofLongNickname.lua`](#hoflongnicknamelua) | fresh new game | Each region's Hall of Fame, played to the title with a team of 12-letter nicknames and an Egg, shows the first member's nickname "Squawkabilly" in full (#1277). |
+| [`CounterAmountCommas.lua`](#counteramountcommaslua) | fresh new game | One mart counter in each region, played by real input with 999,999 in the wallet: the money box, every price in the list column, the price box and the clerk's "That will be" line print amounts of 1,000 or more with a comma (#1267). |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -14329,3 +14330,17 @@ pixels (`gWindows[0].tileData`) are compared with "Squawkabilly" (66 px, so ever
 drawn right-aligned at x 128, with the four columns to its left blank. **Oracle**: Kanto's screen
 (`src/hall_of_fame_frlg.c`) copied only 10 letters, FRLG's old name length, and showed "Squawkabil/Lapras".
 **12/13** on the frozen master ROM (Kanto 362 pixels differ; Hoenn and Johto 0), **13/13** after.
+
+### `CounterAmountCommas.lua`
+
+Stress pass 22, lane `commas` (#1267, the owner's choice: commas everywhere from 1,000, slot CREDIT
+digits unchanged). With 999,999 in the wallet the player is warped in front of one mart clerk in each
+region (Lilycove 2F right clerk, Celadon 4F, Goldenrod 2F) and, with real input, talks, opens BUY and
+asks for one item priced 1,000 or more, then answers NO, so nothing is spent. The money box, the eight rows of the list column (on the
+first page and again at the row bought), the price box and the clerk's line are read: the boxes and the
+column as window pixels, where the amount is the rightmost run of glyphs in the foreground colour and a
+comma is a glyph at most 3 px wide sitting low on the line; the line as decoded `gStringVar4`, whose
+quoted price must also equal the item's price. **Oracle**: Emerald's own coin desk prints "50 COINS
+¥1,000" beside a line that says "¥1000", and the owner chose one style. **21/39** on the frozen master
+ROM (all six money box, column, price box and line checks fail in each region: "Y999999", "Y2500"),
+**39/39** after, about 7,000 frames.

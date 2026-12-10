@@ -10,7 +10,7 @@
 --
 -- Setup is the game's own debug fills for Items, TMs and Berries (and the debug menu's Pokemon for a gate
 -- crossing); the Bag, the sort menu, the item menu, the toss, the save, the reset and Continue or New Game at
--- the title menu are real input. One file, four cases, each with its own runner row (the case name picks it):
+-- the title menu are real input. One file, five cases, each with its own runner row (the case name picks it):
 --   BagTmBerrySortHolds       TMs by Name holds through scrolling, a pocket switch and reopening the Bag;
 --                             Berries by Name through a toss and reopening; Berries by Amount and by Index
 --                             through reopening; Items by Name is the control. Then TMs by Name, a save, a
@@ -24,6 +24,8 @@
 --                             saves again and continues; a sort then holds through the next save.
 --   BagTmBerrySortNewGame     TMs and Berries sorted by Name and saved; after a reset, New Game over that
 --                             save fills the pockets again, and the Bag shows them in number order.
+--   BattleBagSortSaved        A field sort saved and continued shows in the battle Bag, the first Bag opened;
+--                             a sort made in the battle Bag holds there, after the battle and through Continue.
 
 local S = require("symbols")
 local CASE = os.getenv("PW_CASE_NAME") or BAG_SORT_CASE or "BagTmBerrySortHolds"
@@ -443,11 +445,129 @@ local function newGame()
   end
 end
 
+-- ---- BattleBagSortSaved -----------------------------------------------------------------------------------
+-- The battle Bag is the same SwSh Bag opened from the battle's action menu (`CB2_BagMenuFromBattle`).
+local SCRIPT_BUF = S.gStringVar4 + 960
+local function runScript(bytes)
+  for i, b in ipairs(bytes) do F.w8(SCRIPT_BUF + i - 1, b) end
+  F.w8(S.sGlobalScriptContext, 0)
+  F.w8(S.sGlobalScriptContext + 1, 1)
+  F.w32(S.sGlobalScriptContext + 4, 0)
+  F.w32(S.sGlobalScriptContext + S.ScriptCtx.scriptPtr, SCRIPT_BUF)
+  F.w8(S.sGlobalScriptContextStatus, CONTEXT_RUNNING)
+  F.idle(30)
+end
+local function inBattle() return F.cb2() == (S.BattleMainCB2 & ~1) end
+local function actionMenu()
+  if not inBattle() or fading() then return false end
+  local fn = F.r32(S.gBattlerControllerFuncs) & ~1
+  for _, a in ipairs(S.ActionInputFunctions) do if fn == (a & ~1) then return true end end
+  return false
+end
+-- A party Pokemon (createmon, one move), then a wild level 2 Magikarp (setwildbattle, dowildbattle).
+local function startWild()
+  local fn = S.ScrCmd_createmon | 1
+  runScript({ 0x23, fn & 255, (fn >> 8) & 255, (fn >> 16) & 255, fn >> 24, 0, 6, 151, 0, 60, 0,
+    0, 0, 2, 0, 33, 0, 0x02 })
+  runScript({ 0xB6, 129, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0xB7, 0x02 })
+  for i = 1, 3000 do
+    if actionMenu() then F.idle(20); return true end
+    if F.reportCrash("battle start") then return false end
+    if i % 20 == 0 then F.press("B", 2) else F.idle(1) end
+  end
+  return false
+end
+local function actionCursor(target)
+  for _ = 1, 6 do
+    local c = F.r8(S.gActionSelectionCursor)
+    if c == target then return true end
+    if (c & 1) ~= (target & 1) then k((target & 1) == 1 and "Right" or "Left", 1, 12)
+    else k((target & 2) == 2 and "Down" or "Up", 1, 12) end
+  end
+  return F.r8(S.gActionSelectionCursor) == target
+end
+local function openBattleBag()
+  if not actionMenu() or not actionCursor(1) then return false end
+  k("A", 1, 4)
+  return waitFor(function() return inBag() and onList() end, 900)
+end
+local function closeBattleBag()
+  for _ = 1, 20 do
+    if actionMenu() then F.idle(20); return true end
+    if inBag() and onList() then F.press("B", 2) end
+    F.idle(30)
+  end
+  return actionMenu()
+end
+local function runFromBattle()
+  if not actionMenu() or not actionCursor(3) then return false end
+  k("A", 1, 20)
+  for _ = 1, 600 do
+    if freeOnField() then return true end
+    F.press("B", 2); F.idle(10)
+  end
+  return freeOnField()
+end
+
+local function battleBag()
+  debugAction({ 1, 1, 5 }, "fill TMs and HMs")
+  debugAction({ 1, 1, 6 }, "fill Berries")
+  if not F.check("the Bag opens", openBag()) then return end
+  local first = { [TMS] = order(TMS), [BERRIES] = order(BERRIES) }
+  goPocket(BERRIES)
+  local tossed = slot(BERRIES, 0)
+  tossOne("Berries toss")
+  -- A sort made in the field Bag, saved, then the battle Bag is the first Bag opened after Continue.
+  goPocket(TMS); sortBy(NAME, "field: TMs by Name")
+  local tmsNamed = order(TMS)
+  F.check("field: TMs by Name differ from number order", tmsNamed ~= first[TMS])
+  goPocket(BERRIES); sortBy(NAME, "field: Berries by Name")
+  local berriesNamed = order(BERRIES)
+  F.check("field: the Bag closes", closeBag())
+  F.check("field: the game saves", save())
+  if not resetAndContinue("field sort") then return end
+  if not F.check("after Continue: a wild battle reaches the action menu", startWild()) then return end
+  if not F.check("after Continue: the battle Bag opens", openBattleBag()) then return end
+  F.check("battle Bag: TMs are still by Name", order(TMS) == tmsNamed, order(TMS):sub(1, 40))
+  F.check("battle Bag: Berries are still by Name", order(BERRIES) == berriesNamed, order(BERRIES):sub(1, 40))
+  if F.check("battle Bag: the TMs pocket opens", goPocket(TMS)) then F.shot("battle_tms_by_name") end
+
+  -- A sort made in the battle Bag holds in battle, after the battle, and through a save and Continue.
+  sortBy(INDEX, "battle Bag: TMs by Index")
+  F.check("battle Bag: TMs by Index give number order back", order(TMS) == first[TMS], order(TMS):sub(1, 40))
+  goPocket(BERRIES); sortBy(AMOUNT, "battle Bag: Berries by Amount")
+  local berriesAmount = order(BERRIES)
+  F.check("battle Bag: Berries by Amount put the tossed berry last", berriesAmount:match("(%d+)$") == tostring(tossed),
+    berriesAmount:sub(-20))
+  F.shot("battle_berries_by_amount")
+  F.check("battle Bag: B returns to the action menu", closeBattleBag())
+  if F.check("battle Bag: it opens again", openBattleBag()) then
+    F.check("battle Bag again: TMs keep number order", order(TMS) == first[TMS], order(TMS):sub(1, 40))
+    F.check("battle Bag again: Berries keep the Amount order", order(BERRIES) == berriesAmount, order(BERRIES):sub(1, 40))
+    closeBattleBag()
+  end
+  if not F.check("the battle is left by RUN", runFromBattle()) then return end
+  if F.check("after the battle: the field Bag opens", openBag()) then
+    F.check("after the battle: TMs keep number order", order(TMS) == first[TMS], order(TMS):sub(1, 40))
+    F.check("after the battle: Berries keep the Amount order", order(BERRIES) == berriesAmount, order(BERRIES):sub(1, 40))
+    F.check("after the battle: the Bag closes", closeBag())
+  end
+  F.check("after the battle: the game saves", save())
+  if resetAndContinue("battle sort") and F.check("after the second Continue: the Bag opens", openBag()) then
+    F.check("after the second Continue: TMs keep number order", order(TMS) == first[TMS], order(TMS):sub(1, 40))
+    F.check("after the second Continue: Berries keep the Amount order", order(BERRIES) == berriesAmount,
+      order(BERRIES):sub(1, 40))
+    goPocket(BERRIES); F.shot("field_berries_after_continue")
+    closeBag()
+  end
+end
+
 local CASES = {
   BagTmBerrySortHolds = sortHolds,
   BagTmBerrySortSaved = sortSaved,
   BagTmBerrySortMasterSave = masterSave,
   BagTmBerrySortNewGame = newGame,
+  BattleBagSortSaved = battleBag,
 }
 
 F.run(function()

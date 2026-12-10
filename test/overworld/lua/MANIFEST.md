@@ -516,6 +516,8 @@ is clean; keep it that way.
 | [`BattlePartyEggMoves.lua`](#battlepartyeggmoveslua) | fresh new game | The battle party menu on an Egg in a wild single, a wild double and a trainer single: its four move slots empty and no type icon (Lapras and Kangaskhan as controls), A, A opening its summary, and nobody switched in. |
 | [`PartyTutorForgetWording.lua`](#partytutorforgetwordinglua) | fresh new game | The party menu's own forget-a-move lines, through the Pewter Museum's Seismic Toss tutor on a Mew with a twelve-letter nickname: the battle's "One...two...and...ta-da!" byte for byte, "X forgot Stomping Tantrum...", and every line clear of the continue arrow. |
 | [`FrontierChooseThree.lua`](#frontierchoosethreelua) | fresh new game | The Battle Frontier's choose-three menu (Tower, level 50): a banned Mewtwo, an Egg and a Lv100 Lapras open only their summary, three different Pokemon confirm with TRUE and the order 1, 4, 6, two get "3 POKeMON are needed.", two Tauros get a message in its box, and B, Yes cancels. |
+| [`MegaTriggerChoice.lua`](#megatriggerchoicelua) | fresh new game | The BW move menu's Mega trigger: up and dark when the move menu opens, lit and darkened by Start, gone at the action menu and dark again after B; a move picked dark is no Mega Evolution, a lit one is; none after the Mega Evolution, none without the Mega Ring (Dynamax Band and Tera Orb in the Bag); in a wild double the partner gets no trigger once the first Pokemon will Mega Evolve, and taking that choice back gives the trigger to the partner. |
+| [`BattleBagSortSaved.lua`](#battlebagsortsavedlua) | fresh new game | Driven by `BagTmBerrySortHolds.lua`: TMs and Berries sorted by Name in the field Bag, saved and continued, show by Name in the first Bag opened, the battle Bag; a sort made in the battle Bag (TMs by Index, Berries by Amount) holds at the next battle Bag open, in the field Bag after the battle and through a second save and Continue. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -13962,3 +13964,41 @@ Down and `start` presses Start while it prints (B closes the Start menu that ope
 time. The player steps to (4,15) and talks to her. **Oracle:** she says "Signs are useful, aren't they?",
 her line once the sign has been read. **11/13** on the frozen master ROM and on the branch before the fix
 (`down` and `start` get "Hmm... Is that right..."), **13/13** after.
+
+### `MegaTriggerChoice.lua`
+
+Stress pass 22, lane `gimmicks`. The only gimmick a player can use in this game is Mega Evolution: the Mega Ring comes
+from the hub Director, Z-Moves need the Z-Power Ring, which no map gives, and Dynamax and Tera are switched off
+(`B_FLAG_DYNAMAX_BATTLE` and `B_FLAG_TERA_ORB_CHARGED` are 0). No suite played the Mega trigger in battle. The
+trigger is the sprite made from `sBWBattleUI_GimmickTriggerTemplate` (`BattleUI_CreateGimmickTriggerSprite`): it is
+shown while its data[1] (`sGT_Hide`) is 0 and lit while its animation is 1 (`ChangeGimmickTriggerSprite` with
+`gimmick.playerSelect`); whether a Pokemon Mega Evolved is its battle species after the turn. Setup is a party made
+by `createmon` (Venusaur holding Venusaurite with Synthesis first, Charizard holding Charizardite X with Swords
+Dance first), the Mega Ring, Dynamax Band and Tera Orb given or taken by script, and wild battles from
+`setwildbattle` + `dowildbattle` with the foes on Splash; FIGHT, Start, B, the moves and every turn are real input.
+Singles: the trigger is up and dark when the move menu opens, Start lights it, darkens it and lights it again, B
+hides it at the action menu and it comes back dark, a move picked then is no Mega Evolution, next turn Start and a
+move make Mega Venusaur with its line, and the turn after there is no trigger and Start lights nothing. No ring
+(Dynamax Band and Tera Orb in the Bag): no trigger, and Start and a move change nothing. Doubles: the left Pokemon
+lights the trigger and picks a move, the right one has no trigger and Start lights nothing, only the left one Mega
+Evolves, and neither has a trigger next turn. Cancel: after the left Pokemon lights it and picks, B from the right
+Pokemon's move menu and action menu takes the choice back; the left Pokemon's trigger comes back dark, it picks
+without it, and the right Pokemon gets the trigger, lights it and becomes Mega Charizard X alone. **73/73** on the
+frozen master ROM (md5 `8121896d1815e4d41f0ed88e3a1f7c8d`, 27,927 frames). With the partner's pending Mega
+Evolution taken out of `HasTrainerUsedGimmick` (`src/battle_gimmick.c`, a throwaway build), **69/73**: the right
+Pokemon gets a trigger, lights it and Mega Evolves in the same turn as the left one.
+
+### `BattleBagSortSaved.lua`
+
+Stress pass 22, lane `gimmicks`, a lead from pass 21 (#1235, #1236). One more case of `BagTmBerrySortHolds.lua`, as
+its own file and runner row (the case name picks it). The battle Bag is the same SwSh Bag opened from the action
+menu, and no suite opened it after a sort was saved. The game's own debug fills for TMs and Berries are setup, and
+the party Pokemon (`createmon`) and the wild Lv. 2 Magikarp (`setwildbattle` + `dowildbattle`) are made by script;
+the Bags, the sort menu, the toss, the save, the soft reset, Continue, BAG and RUN are real input. One berry is
+tossed, TMs and Berries are sorted by Name in the field Bag and the game is saved, reset and continued; the first
+Bag opened after Continue is the battle Bag, and it must show both pockets by Name. In it TMs by Index must give
+number order back and Berries by Amount must put the tossed stack last; both must hold when the battle Bag opens
+again, in the field Bag after RUN, and after a second save, reset and Continue. **46/46** on the frozen master ROM
+(15,114 frames). With TMs and Berries re-sorted by index whenever the Bag is the battle Bag (a throwaway build),
+**43/46** (the field sort by Name in the battle Bag, and the Amount order when it opens again), while
+`BagTmBerrySortHolds` passes **57/57** on the same build.

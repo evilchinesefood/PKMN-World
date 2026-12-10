@@ -99,6 +99,8 @@ WANT = [
     # tell "the box is up and waiting for A" apart from "the box never appeared", since the whole
     # thing is drawn straight to VRAM and leaves no other observable.
     "gLevelUpStartLevels", "sLevelUpSummaryState",
+    # MegaTriggerChoice.lua finds the BW move menu's gimmick trigger sprite by its template.
+    "sBWBattleUI_GimmickTriggerTemplate",
     # CatchSummaryStress.lua: the caught battler's sprite slot, the battle struct (boxedLevelUp),
     # the ball's target, and the catch commands, found through the command table so a suite can
     # tell the nickname prompt from the full-party swap prompt.
@@ -563,6 +565,7 @@ OPTIONAL = {
     "sUsmMenuItems",  # PW_GRAPHICAL_START_MENU
     "gFieldEffectObjectPicTable_SmallLight",  # absent before the street-lamp light existed
     "sDroppedRecordBytes",  # absent before Frontier recordings counted overflow
+    "sBWBattleUI_GimmickTriggerTemplate",  # BW_BATTLE_UI
 }
 
 # Struct offsets are ABI-fixed (they only change if the struct changes, which is a source edit,
@@ -601,10 +604,11 @@ OFFSETS_LUA = """  -- struct offsets (ABI-fixed; verify with an offsetof probe i
                                                             -- of the u16 at 0, size is bits 0-17 of
                                                             -- the u32 at 4. Walk `next` from gHeap
                                                             -- until it returns to the start.
-  Sprite       = { stride = 68, inUse = 0x3E, count = 64, template = 0x14, animNum = 0x2A },
+  Sprite       = { stride = 68, inUse = 0x3E, count = 64, template = 0x14, animNum = 0x2A, data = 0x2E },
                                                             -- inUse is BIT 0 of the u16 at 0x3E
                                                             -- (struct Sprite's first bitfield),
                                                             -- invisible is BIT 2 of it.
+                                                            -- data is s16 data[8], from 0x2E.
                                                             -- gSprites is [MAX_SPRITES + 1]; only
                                                             -- 0..63 are real, index 64 is the
                                                             -- sentinel CreateSprite* returns on

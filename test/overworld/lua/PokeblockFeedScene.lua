@@ -8,6 +8,9 @@
 -- the condition results and come back to the case. Mashed feeds (A, B and Start) must end the same
 -- way. Feeding past the sheen cap must be refused with "won't eat anymore" and keep the block.
 -- Screenshots of the background, the toss, the results and the case are left for review.
+-- Zigzagoon carries the 12-letter nickname "MMMMMMMMMMMM". On the condition screen the name line puts
+-- the gender symbol at x 60 (EXT_CTRL_CODE_SKIP 60), so the nickname must fit left of it: the name
+-- window's pixels may hold no name color in columns 57 to 62.
 local here = (debug.getinfo(1, "S").source:sub(2)):match("^(.*[/\\])") or ""
 package.path = here .. "?.lua;" .. package.path
 local S = require("symbols")
@@ -89,6 +92,59 @@ local function awaitCb(name, budget)
 end
 
 -- A seeded mash of A, B and Start. PW_PB_SEED=<n> reseeds it.
+-- A party Pokemon's nickname: ten letters in the box header, the 11th and 12th in substruct 0.
+local function words(a)
+  local key = F.r32(a) ~ F.r32(a + 4)
+  local w, o = {}, {}
+  for i = 0, 11 do w[i] = F.r32(a + 32 + i * 4) ~ key end
+  for i = 0, 3 do o[i] = F.r8(S.sSubstructOffsets + i * 24 + F.r32(a) % 24) * 3 end
+  return w, o
+end
+local function writeAll(a, w)
+  local key = F.r32(a) ~ F.r32(a + 4)
+  local sum = 0
+  for i = 0, 11 do
+    F.w32(a + 32 + i * 4, w[i] ~ key)
+    sum = sum + (w[i] & 0xFFFF) + (w[i] >> 16)
+  end
+  F.w16(a + 28, sum & 0xFFFF)
+end
+local function setNickname(slot, name)
+  local a = S.gParties + slot * S.Pokemon.size
+  local t = {}
+  for k = 1, #name do t[k] = 0xBB + name:byte(k) - 65 end -- capitals
+  for k = 0, 9 do F.w8(a + 8 + k, t[k + 1] or 0xFF) end
+  local w, o = words(a)
+  w[o[0] + 1] = (w[o[0] + 1] & ~(0xFF << 21)) | ((t[11] or 0xFF) << 21)
+  w[o[0] + 2] = (w[o[0] + 2] & ~(0xFF << 22)) | ((t[12] or 0xFF) << 22)
+  writeAll(a, w)
+end
+
+-- The condition screen's name window (use_pokeblock.c WIN_NAME, window 0) after its text is drawn.
+-- The nickname is TEXT_COLOR_BLUE on LIGHT_BLUE (8, 9), the gender symbol red or green (4 to 7).
+local TEXT_COLOR_BLUE, TEXT_COLOR_LIGHT_BLUE = 8, 9
+local NAME_FIT, GENDER_X = 57, 60
+local function nameWindow()
+  local tiles, width = F.r32(S.gWindows + 8), F.r8(S.gWindows + 3)
+  local function px(x, y)
+    local b = F.r8(tiles + ((y // 8) * width + x // 8) * 32 + (y % 8) * 4 + (x % 8) // 2)
+    return x % 2 == 0 and (b & 0xF) or (b >> 4)
+  end
+  local r = { name = 0, gap = 0, gender = 0 }
+  for y = 1, 16 do
+    for x = 0, GENDER_X + 10 do
+      local c = px(x, y)
+      if c == TEXT_COLOR_BLUE or c == TEXT_COLOR_LIGHT_BLUE then
+        if x < NAME_FIT then r.name = r.name + 1 elseif x <= GENDER_X + 2 then r.gap = r.gap + 1 end
+      elseif c >= 4 and c <= 7 and x >= GENDER_X then
+        r.gender = r.gender + 1
+      end
+    end
+  end
+  return r
+end
+local nameLine
+
 local seed = tonumber(os.getenv("PW_PB_SEED") or "") or 7
 local function rnd(n) seed = (seed * 1103515245 + 12345) % 2147483648; return seed % n end
 local MASH = { "A", "B", "Start" }
@@ -105,6 +161,7 @@ local function feed(tag, row, monRow, mash)
   F.press("A", 2)                     -- USE
   if not awaitCb("CB2_UsePokeblockMenu", 600) then F.L("  " .. tag .. ": USE did not open the party"); return seen end
   F.idle(40)
+  if not nameLine then nameLine = nameWindow(); F.shot(shotTag .. "_condition") end
   for _ = 1, monRow do F.press("Down", 2); F.idle(20) end
   F.press("A", 2); F.idle(40)         -- the Pokemon: YES/NO, or "won't eat"
   if F.cb2() == S.CB2_UsePokeblockMenu then F.shot(shotTag .. "_ask") end
@@ -169,6 +226,7 @@ F.run(function()
   giveMon(SPECIES_ZIGZAGOON, 20, { MOVE_TACKLE })
   giveMon(SPECIES_TORCHIC, 20, { MOVE_TACKLE })
   addItem(ITEM_POKEBLOCK_CASE, 1)
+  setNickname(0, "MMMMMMMMMMMM")
   F.check("setup: two Pokemon and the Pokeblock Case", F.r8(S.gPartiesCount) == 2 and F.itemCount(ITEM_POKEBLOCK_CASE) == 1)
   -- color, spicy, dry, sweet, bitter, sour, feel
   local RED = { 1, 20, 0, 0, 0, 0, 10 }
@@ -182,6 +240,12 @@ F.run(function()
   for _ = 1, 300 do if hasControl() then break end F.idle(1) end
 
   feedCase("red to Zigzagoon", 0, 0, RED, false)
+  F.check("condition screen: the nickname and the gender symbol are drawn",
+    nameLine ~= nil and nameLine.name > 0 and nameLine.gender > 0,
+    nameLine and string.format("name px %d gender px %d", nameLine.name, nameLine.gender) or "never opened")
+  F.check("condition screen: the 12-letter nickname ends before the gender symbol",
+    nameLine ~= nil and nameLine.gap == 0,
+    nameLine and string.format("%d name px in columns %d-%d", nameLine.gap, NAME_FIT, GENDER_X + 2) or "never opened")
   -- The case keeps its order with the fed block gone, so BLUE is on row 0 now.
   feedCase("blue to Torchic, mashed", 0, 1, BLUE, true)
   feedCase("gold to Zigzagoon, mashed", 0, 0, GOLD, true)

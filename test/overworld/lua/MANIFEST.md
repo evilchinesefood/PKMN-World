@@ -4851,7 +4851,11 @@ substruct), show the condition results and return to the case and the field. The
 takes Zigzagoon's sheen to 255, and a fourth must get "It won't eat anymore..." with no scene and the
 block kept. Screenshots of the background, the toss, the results and the case are kept; the
 background matches the pre-#634 assets byte for byte (`feeding_bg.pal` differs only in line
-endings). `PW_PB_SEED=<n>` reseeds the mash. Coverage; no defect found: **30/30**.
+endings). `PW_PB_SEED=<n>` reseeds the mash. Zigzagoon carries the 12-letter nickname
+"MMMMMMMMMMMM". On the first condition screen the name window's pixels (`gWindows[0].tileData`) must
+show the nickname and the gender symbol, with no name color (text colors 8 and 9) in columns 57 to 62:
+the name line skips to x 60 for the symbol, so the nickname has to fit 57 px. Master drew all twelve
+letters at full width and put the symbol over the 11th (#1284): **31/32**, fixed **32/32**.
 
 ### `BlenderFullCase.lua`
 

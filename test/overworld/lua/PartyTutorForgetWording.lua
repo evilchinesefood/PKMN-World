@@ -1,8 +1,8 @@
 -- The party menu's own forget-a-move lines are the battle's, byte for byte (stress pass 21).
 --
 -- #1196 made every screen print the battle engine's two forget lines ("One...two...and...ta-da!",
--- then "X forgot MOVE..."). ForgetMoveWording reads them on six paths; its tutor case is the Hoenn
--- storage chooser. The party menu prints them from its own function (DisplayPartyMenuForgotMoveMessage),
+-- then "X forgot MOVE..."). ForgetMoveWording reads them on six paths; its tutor case was the Hoenn
+-- storage chooser until #1265 moved every tutor to the party menu. The party menu prints them from its own function (DisplayPartyMenuForgotMoveMessage),
 -- which its TM and Rare Candy callbacks share with the party-menu move tutors (every Kanto tutor and
 -- Ilex Forest). The SwSh Bag teaches TMs and uses Rare Candy in its own party column, so in play the
 -- party menu's lines are reached only through those tutors.

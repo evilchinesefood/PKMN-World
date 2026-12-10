@@ -233,21 +233,46 @@ end
 local function summaryLive() return F.taskLive(S.Task_HandleReplaceMoveInput) end
 local function chooserLive() return F.taskLive(S.Task_PokeStorageMain) or F.taskLive(S.Task_HandleChooseMonInput) end
 
--- Keys that pick party slot `slot` in each chooser. The storage chooser opens on the box; Left
--- lands on party slot 1, Up reaches slot 0, Down the later slots, A opens the action list and A
--- selects. The party menu opens on slot 0; Down walks the list and A chooses.
+-- Keys that pick party slot `slot` in the party menu chooser: it opens on slot 0, Down walks the
+-- list and A chooses.
 local function pickKeys(chooser, slot)
   local k = {}
-  if chooser == "storage" then
-    k[#k + 1] = "Left"
-    if slot == 0 then k[#k + 1] = "Up" else for _ = 2, slot do k[#k + 1] = "Down" end end
-    k[#k + 1] = "A"; k[#k + 1] = "A"
-  else
-    for _ = 1, slot do k[#k + 1] = "Down" end
-    k[#k + 1] = "A"
-  end
+  for _ = 1, slot do k[#k + 1] = "Down" end
+  k[#k + 1] = "A"
   return k
 end
+
+-- Bring the Mew in box 1, slot 1 into the party through the chooser's R Boxes and pick it: R opens
+-- the boxes, the cursor goes to that slot, A, Down, Down and A withdraw it, B returns to the same
+-- chooser, and the Mew is party slot 4 behind the four in the party. The cursors are steered by
+-- reading them, so a press eaten by a fade cannot shift the pick.
+local function tap(b, n) F.press(b, 2); F.idle(n or 40) end
+local function pickerUp() return F.taskLive(S.Task_HandleChooseMonInput) end
+local function storageUp() return F.taskLive(S.Task_PokeStorageMain) end
+local function withdrawAndPick()
+  tap("R", 30)
+  for _ = 1, 600 do F.idle(1); if storageUp() then break end end
+  F.idle(60)
+  for _ = 1, 10 do
+    local area, pos = F.r8(S.sCursorArea), F.rs8(S.sCursorPosition)
+    if area == 0 and pos == 0 then break end
+    tap((area ~= 0 or pos < 0) and "Right" or "Left", 30)
+  end
+  tap("A", 40); tap("Down", 24); tap("Down", 24); tap("A", 120)
+  for _ = 1, 4 do
+    if pickerUp() then break end
+    F.press("B", 2)
+    for _ = 1, 400 do F.idle(1); if pickerUp() then F.idle(60); break end end
+  end
+  for _ = 1, 8 do
+    local at = F.rs8(S.gPartyMenu + 9)
+    if at == 4 then break end
+    tap(at < 4 and "Down" or "Up", 30)
+  end
+  tap("A", 40)
+end
+local WITHDRAW_AND_PICK = { pick = 4, fn = withdrawAndPick }
+local function dropSlot4() for off = 0, MON - 4, 4 do F.w32(slotAddr(4) + off, 0) end; F.w8(S.gPartiesCount, 4) end
 
 -- Talk to the NPC in front and play the flow. `steps` lists what the player does, in order, at
 -- each Yes/No box a script opens, each Pokemon chooser and each move list:
@@ -330,7 +355,8 @@ local function talk(face, steps, tag, shots)
       local s = take("pick")
       F.idle(60)
       F.shot(string.format("%s_%d_chooser", tag, #seen))
-      if s and s.pick then keys(pickKeys(s.chooser, s.pick), 40)
+      if s and s.fn then s.fn()
+      elseif s and s.pick then keys(pickKeys(s.chooser, s.pick), 40)
       elseif s then keys(s.keys, s.gap or 40)
       else keys({ "B", "B" }, 40) end
       page = s and s.page or false
@@ -378,7 +404,7 @@ local function resetParty()
 end
 
 local DELETERS = {
-  { tag = "lilycove", region = REGION_HOENN, g = 13, n = 11, x = 4, y = 5, chooser = "storage" },
+  { tag = "lilycove", region = REGION_HOENN, g = 13, n = 11, x = 4, y = 5, chooser = "party", box = true },
   { tag = "fuchsia", region = REGION_KANTO, g = 45, n = 6, x = 4, y = 5, chooser = "party" },
   { tag = "blackthorn", region = REGION_JOHTO, g = 94, n = 3, x = 4, y = 5, chooser = "party" },
 }
@@ -431,7 +457,7 @@ F.run(function()
   -- a move?" box belongs to the learning task, not a script yes/no, so the A that pages the text
   -- answers it YES.
   local TUTORS = {
-    { tag = "tutor_hoenn", region = REGION_HOENN, g = 6, n = 4, x = 9, y = 6, face = "Right", chooser = "storage",
+    { tag = "tutor_hoenn", region = REGION_HOENN, g = 6, n = 4, x = 9, y = 6, face = "Right", chooser = "party",
       move = MOVE.FURY_CUTTER, name = "Fury Cutter at Verdanturf" },
     { tag = "tutor_kanto", region = REGION_KANTO, g = 40, n = 0, x = 25, y = 7, face = "Right", chooser = "party",
       move = MOVE.SEISMIC_TOSS, name = "Seismic Toss at the Pewter Museum" },
@@ -461,7 +487,7 @@ F.run(function()
   setMoves(0, { MOVE.PSYCHIC, MOVE.POUND, MOVE.MEGA_PUNCH, MOVE.METRONOME }, { 16, 35, 20, 0 }, 0x03)
   if F.check("tutor_mauville: stand before the Rollout tutor", warpToCoords(REGION_HOENN, 0, 2, 12, 7, "tutor_mauville")) then
     local before = snapshot()
-    local ev = talk("Right", { { yes = true }, pick("storage", 0), { move = 3 } }, "tutor_mauville")
+    local ev = talk("Right", { { yes = true }, { pick = 0, chooser = "party", page = true }, { move = 3 } }, "tutor_mauville")
     local after = snapshot()
     local m = after[0]
     F.check("tutor_mauville: offer, chooser and move list came up", ev == "yes,pick,move", ev)
@@ -472,18 +498,21 @@ F.run(function()
     F.check("tutor_mauville: control returns", hasControl())
   end
 
-  -- The same lesson for a Mew in a PC box, picked straight from the storage chooser.
+  -- The same lesson for a Mew in a PC box, withdrawn through the chooser's R Boxes (#1265).
   resetParty()
   putInBox(0)
   setMovesAt(boxAddr(), { MOVE.PSYCHIC, MOVE.POUND, MOVE.MEGA_PUNCH, MOVE.METRONOME }, { 16, 35, 20, 10 }, 0x03)
   if F.check("tutor_box: stand before the Verdanturf Fury Cutter tutor", warpToCoords(REGION_HOENN, 6, 4, 9, 6, "tutor_box")) then
     local before = snapshot()
-    local ev = talk("Right", { { yes = true }, { keys = { "A", "A" } }, { move = 0 } }, "tutor_box")
-    local m = decode(boxAddr())
+    local ev = talk("Right", { { yes = true }, { pick = 4, fn = withdrawAndPick, page = true }, { move = 0 } }, "tutor_box")
+    local m = decode(slotAddr(4))
     F.check("tutor_box: offer, chooser and move list came up", ev == "yes,pick,move", ev)
-    F.check("tutor_box: Fury Cutter replaced Psychic in the boxed Mew", m.moves[1] == MOVE.FURY_CUTTER and m.moves[2] == MOVE.POUND
-      and m.moves[3] == MOVE.MEGA_PUNCH and m.moves[4] == MOVE.METRONOME and m.checksumOk, describeAt(boxAddr()))
-    F.check("tutor_box: Fury Cutter has its full 20 PP and no PP Ups", m.pp[1] == 20 and m.ppBonuses == 0, describeAt(boxAddr()))
+    F.check("tutor_box: the boxed Mew was withdrawn to party slot 4", F.r8(S.gPartiesCount) == 5 and F.r32(boxAddr()) == 0,
+      "party=" .. F.r8(S.gPartiesCount))
+    F.check("tutor_box: Fury Cutter replaced Psychic in the withdrawn Mew", m.moves[1] == MOVE.FURY_CUTTER and m.moves[2] == MOVE.POUND
+      and m.moves[3] == MOVE.MEGA_PUNCH and m.moves[4] == MOVE.METRONOME and m.checksumOk, describeAt(slotAddr(4)))
+    F.check("tutor_box: Fury Cutter has its full 20 PP and no PP Ups", m.pp[1] == 20 and m.ppBonuses == 0, describeAt(slotAddr(4)))
+    dropSlot4()
     checkIntact("tutor_box", before, snapshot())
     F.check("tutor_box: control returns", hasControl())
   end
@@ -544,18 +573,20 @@ F.run(function()
       F.check(t .. ": Surf, an HM, can be deleted", ev == "yes,pick,move,yes" and said:find("forgotten Surf") ~= nil
         and m.moves[1] == MOVE.MEGA_PUNCH
         and m.moves[2] == MOVE.METRONOME and m.moves[3] == 0 and m.pp[1] == 20 and m.pp[2] == 10 and m.ppBonuses == 0x03, describe(1))
-      if dl.chooser == "storage" then
-        -- A Mew in the PC: the storage chooser opens on box 1, slot 1.
+      if dl.box then
+        -- A Mew in the PC, withdrawn through the chooser's R Boxes (#1265).
         resetParty()
         putInBox(1)
         setMovesAt(boxAddr(), { MOVE.SURF, MOVE.POUND, MOVE.MEGA_PUNCH, MOVE.METRONOME }, { 16, 30, 20, 10 }, 0x39)
         local partyBefore = snapshot()
-        ev, said = talk("Up", { { yes = true }, { keys = { "A", "A" } }, { move = 1 }, { yes = true } }, t .. "_box")
-        m = decode(boxAddr())
-        F.check(t .. ": a boxed Mew forgets Pound", ev == "yes,pick,move,yes" and said:find("forgotten Pound") ~= nil, ev .. " / " .. said)
-        F.check(t .. ": the boxed Mew's moves, PP and PP Ups moved up", m.moves[1] == MOVE.SURF and m.moves[2] == MOVE.MEGA_PUNCH
+        ev, said = talk("Up", { { yes = true }, WITHDRAW_AND_PICK, { move = 1 }, { yes = true } }, t .. "_box")
+        m = decode(slotAddr(4))
+        F.check(t .. ": a boxed Mew, withdrawn, forgets Pound", ev == "yes,pick,move,yes" and said:find("forgotten Pound") ~= nil
+          and F.r8(S.gPartiesCount) == 5 and F.r32(boxAddr()) == 0, ev .. " / " .. said)
+        F.check(t .. ": the withdrawn Mew's moves, PP and PP Ups moved up", m.moves[1] == MOVE.SURF and m.moves[2] == MOVE.MEGA_PUNCH
           and m.moves[3] == MOVE.METRONOME and m.moves[4] == 0 and m.pp[1] == 16 and m.pp[2] == 20 and m.pp[3] == 10
-          and m.pp[4] == 0 and m.ppBonuses == 0x0D and m.checksumOk, describeAt(boxAddr()))
+          and m.pp[4] == 0 and m.ppBonuses == 0x0D and m.checksumOk, describeAt(slotAddr(4)))
+        dropSlot4()
         checkIntact(t .. "_box", partyBefore, snapshot())
         clearBox()
       end
@@ -567,7 +598,7 @@ F.run(function()
   -- (three PP Ups) for its fee. The new move must arrive with its full PP, the slot's PP Ups cleared,
   -- and exactly one fee taken.
   local RELEARNERS = {
-    { tag = "relearn_fallarbor", region = REGION_HOENN, g = 5, n = 5, x = 4, y = 5, chooser = "storage", fee = ITEM_HEART_SCALE },
+    { tag = "relearn_fallarbor", region = REGION_HOENN, g = 5, n = 5, x = 4, y = 5, chooser = "party", fee = ITEM_HEART_SCALE },
     { tag = "relearn_twoisland", region = REGION_KANTO, g = 65, n = 1, x = 7, y = 6, chooser = "party", fee = ITEM_BIG_MUSHROOM },
     { tag = "relearn_blackthorn", region = REGION_JOHTO, g = 94, n = 3, x = 7, y = 5, chooser = "party", fee = ITEM_HEART_SCALE },
   }
@@ -604,7 +635,7 @@ F.run(function()
   local typeTwelve = { "A", 60 }
   for _ = 2, 12 do typeTwelve[#typeTwelve + 1] = "A" end
   local RATERS = {
-    { tag = "rater_slateport", region = REGION_HOENN, g = 9, n = 5, x = 7, y = 6, chooser = "storage", refuse = "magnificent" },
+    { tag = "rater_slateport", region = REGION_HOENN, g = 9, n = 5, x = 7, y = 6, chooser = "party", refuse = "magnificent" },
     { tag = "rater_lavender", region = REGION_KANTO, g = 42, n = 4, x = 4, y = 5, chooser = "party", refuse = "truly impeccable" },
     { tag = "rater_goldenrod", region = REGION_JOHTO, g = 84, n = 14, x = 4, y = 5, chooser = "party" },
   }

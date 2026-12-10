@@ -1041,6 +1041,12 @@ static void Task_BuyMenu(u8 taskId)
                 if (sMartInfo.martType == MART_TYPE_NORMAL)
                 {
                     CopyItemName(itemId, gStringVar1);
+                    // A TM names its move, as a found TM, a TM gift and the prize counters do (#1205).
+                    if (GetItemPocket(itemId) == POCKET_TM_HM)
+                    {
+                        StringAppend(gStringVar1, gText_Space);
+                        StringAppend(gStringVar1, GetMoveName(ItemIdToBattleMoveId(itemId)));
+                    }
                     if (GetItemImportance(itemId))
                     {
                         ConvertIntToDecimalStringN(gStringVar2, sShopData->totalCost, STR_CONV_MODE_LEFT_ALIGN, 6);

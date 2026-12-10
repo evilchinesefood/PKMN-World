@@ -1205,7 +1205,7 @@ static void PrintMoneyOnCard(void)
     else
         AddTextPrinterParameterized3(WIN_CARD_TEXT, FONT_NORMAL, 16, 57, sTrainerCardTextColors, TEXT_SKIP_DRAW, gText_TrainerCardMoney);
 
-    ConvertIntToDecimalStringN(gStringVar1, sData->trainerCard.money, STR_CONV_MODE_LEFT_ALIGN, MAX_MONEY_DIGITS);
+    ConvertUIntToDecimalStringWithCommas(gStringVar1, sData->trainerCard.money);
     StringExpandPlaceholders(gStringVar4, gText_PokedollarVar1);
     if (!sData->isHoenn)
     {
@@ -1550,7 +1550,7 @@ static void BufferBattleFacilityStats(void)
     case CARD_TYPE_EMERALD:
         if (sData->trainerCard.frontierBP)
         {
-            ConvertIntToDecimalStringN(gStringVar1, sData->trainerCard.frontierBP, STR_CONV_MODE_RIGHT_ALIGN, 5);
+            ConvertUIntToDecimalStringWithCommas(gStringVar1, sData->trainerCard.frontierBP);
             StringExpandPlaceholders(sData->textBattleFacilityStat, gText_NumBP);
         }
         break;

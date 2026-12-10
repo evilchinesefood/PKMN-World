@@ -3146,7 +3146,9 @@ void UpdateBattlePointsWindow(void)
 {
     u8 string[32];
     u32 x;
-    StringCopy(ConvertIntToDecimalStringN(string, gSaveBlock2Ptr->frontier.battlePoints, STR_CONV_MODE_RIGHT_ALIGN, 4), gText_BP);
+    StringCopy(ConvertUIntToDecimalStringWithCommas(string, gSaveBlock2Ptr->frontier.battlePoints), gText_BP);
+    // The box is redrawn in place when the amount changes, so clear what a longer amount drew.
+    FillWindowPixelBuffer(sBattlePointsWindowId, PIXEL_FILL(1));
     x = GetStringRightAlignXOffset(FONT_NORMAL, string, 48);
     AddTextPrinterParameterized(sBattlePointsWindowId, FONT_NORMAL, string, x, 1, 0, NULL);
 }

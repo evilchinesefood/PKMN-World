@@ -374,6 +374,7 @@ class Values:
             "box": [g * box for g in typed],
             "nickname": self.kinds["species"] + [g * mon for g in typed],
             "number": [enc("65535")],
+            "amount": [enc("999,999")],  # an amount with its commas, up to the money cap
         })
         c = lambda n: enc(cstrings[f"gText_ExpandedPlaceholder_{n}"])
         fixed = {
@@ -396,6 +397,11 @@ class Values:
     def number(self, arg, setvars):
         values = [v for v in ([arg] if NUMBER.match(arg) else sorted(setvars.get(arg, ()))) if NUMBER.match(v)]
         return [self.charmap.encode(str(int(v, 0))) for v in values] or self.kinds["number"]
+
+    def amount(self, arg, setvars):
+        """bufferamountstring: the number with a comma between groups of three digits."""
+        values = [v for v in ([arg] if NUMBER.match(arg) else sorted(setvars.get(arg, ()))) if NUMBER.match(v)]
+        return [self.charmap.encode(f"{int(v, 0):,}") for v in values] or self.kinds["amount"]
 
     def text_of(self, label):
         if label in self.messages:
@@ -564,6 +570,8 @@ def add_script_uses(messages, values):
                 strvars[args[0]] = values.named(BUFFERS[cmd], args[1] if len(args) > 1 else "", setvars)
             elif cmd == "buffernumberstring" and len(args) > 1:
                 strvars[args[0]] = values.number(args[1], setvars)
+            elif cmd == "bufferamountstring" and len(args) > 1:
+                strvars[args[0]] = values.amount(args[1], setvars)
             elif cmd == "bufferstring" and len(args) > 1:
                 strvars[args[0]] = values.text_of(args[1]) or values.kinds["nickname"]
             elif cmd.startswith("buffer") and args and args[0].startswith("STR_VAR_"):
@@ -626,6 +634,7 @@ EXPAND_INTO_VAR4 = re.compile(r"StringExpandPlaceholders\s*\(\s*gStringVar4\s*,\
 # How the C around a print site fills a buffer. Anything else is left empty; see the note below.
 C_BUFFER_FILLS = (
     ("number", re.compile(r"ConvertIntToDecimalString\w*\s*\(\s*gStringVar(\d)")),
+    ("amount", re.compile(r"ConvertUIntToDecimalStringWithCommas\s*\(\s*gStringVar(\d)")),
     ("item", re.compile(r"(?:CopyItemName\w*|GetItemName)\s*\([^;]*\bgStringVar(\d)")),
 )
 

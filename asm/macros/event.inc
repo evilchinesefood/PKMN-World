@@ -1286,6 +1286,14 @@
 	.2byte \input
 	.endm
 
+	@ Like buffernumberstring, for an amount of money, coins or BP: a comma goes between groups of
+	@ three digits (1,000), as the money and coins boxes print it.
+	.macro bufferamountstring stringVarId:req, input:req
+	callnative ScrCmd_bufferamountstring, requests_effects=1
+	stringvar \stringVarId
+	.2byte \input
+	.endm
+
 	@ Writes the given standard string (STDSTRING_*) to the specified buffer. Invalid std string ids are not handled.
 	.macro bufferstdstring stringVarId:req, index:req
 	.byte SCR_OP_BUFFERSTDSTRING

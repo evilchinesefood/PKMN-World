@@ -57,7 +57,7 @@ void MomSavings_BufferBalance(void)
 {
     u32 balance = MomSavings_GetBalance();
 
-    ConvertIntToDecimalStringN(gStringVar1, balance, STR_CONV_MODE_LEFT_ALIGN, 6);
+    ConvertUIntToDecimalStringWithCommas(gStringVar1, balance);
     gSpecialVar_Result = (balance != 0);
 }
 
@@ -110,7 +110,7 @@ static void PrintAmount(u8 taskId)
 
 static void CloseAmountInput(u8 taskId, bool32 moved)
 {
-    ConvertIntToDecimalStringN(gStringVar2, sAmount, STR_CONV_MODE_LEFT_ALIGN, NUM_AMOUNT_DIGITS);
+    ConvertUIntToDecimalStringWithCommas(gStringVar2, sAmount);
     gSpecialVar_Result = moved;
     ClearToTransparentAndRemoveWindow(gTasks[taskId].tWindowId);
     DestroyTask(taskId);

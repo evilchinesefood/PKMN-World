@@ -16,9 +16,11 @@ void PrintCoinsString(u32 coinAmount)
 {
     u32 xAlign;
 
-    ConvertIntToDecimalStringN(gStringVar1, coinAmount, STR_CONV_MODE_RIGHT_ALIGN, MAX_COIN_DIGITS);
+    ConvertUIntToDecimalStringWithCommas(gStringVar1, coinAmount);
     StringExpandPlaceholders(gStringVar4, gText_Coins);
 
+    // The box is redrawn in place when the amount changes, so clear what a longer amount drew.
+    FillWindowPixelBuffer(sCoinsWindowId, PIXEL_FILL(1));
     xAlign = GetStringRightAlignXOffset(FONT_NORMAL, gStringVar4, 0x40);
     AddTextPrinterParameterized(sCoinsWindowId, FONT_NORMAL, gStringVar4, xAlign, 1, 0, NULL);
 }

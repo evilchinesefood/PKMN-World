@@ -174,7 +174,8 @@ local function playMart(mart)
     local up = waitTask(S.Task_CallYesOrNoCallback, 120)
     local text = decode(S.gStringVar4)
     local first, second = text:match("^(.-)\\n(.*)$")
-    local price = second and tonumber(second:match("^That'll be Y(%d+)%. Will that be okay%?$"))
+    local quoted = second and second:match("^That'll be Y([%d,]+)%. Will that be okay%?$")
+    local price = quoted and tonumber((quoted:gsub(",", "")))
     if row == 1 then firstPrice = price end
     F.shot(string.format("%s_row%02d", tag:gsub("[^%w]+", "_"), row))
     local ok = up and first == want and price ~= nil

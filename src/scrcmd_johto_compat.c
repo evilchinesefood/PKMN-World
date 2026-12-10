@@ -618,7 +618,7 @@ void LakeOfRage_AppraiseMagikarp(struct ScriptContext *ctx)
         u32 space = MAX_MONEY - min(balance, MAX_MONEY);
         if (space < price)
         {
-            ConvertIntToDecimalStringN(gStringVar1, space, STR_CONV_MODE_LEFT_ALIGN, MAX_MONEY_DIGITS);
+            ConvertUIntToDecimalStringWithCommas(gStringVar1, space);
             gSpecialVar_Result = MON_OFFER_WALLET_LIMIT;
         }
     }

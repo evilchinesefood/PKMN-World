@@ -4862,8 +4862,14 @@ the Bag, the blending (A taps) and the "blend another?" prompt are real input. W
 script must refuse before the blender starts ("Oh, but wait a second here... Your POKeBLOCK CASE is
 full"): no Berry taken, the case unchanged. With 39 one blend must take exactly one Berry and put the
 new block in the last slot, and blending again must print "Your POKeBLOCK CASE is full." and return to
-the field. With 38 two blends must take two Berries and fill the case. Coverage; no defect found:
-**14/14**.
+the field. With 38 two blends must take two Berries and fill the case. The frames are read out of VRAM
+through BG0CNT once their palette has finished fading in: every BG0 cell drawn with the dialogue frame
+palette (15) must point at a tile of `gMessageBox_Gfx`, and every cell drawn with the window frame
+palette (13) at a tile of the selected Options frame (`sWindowFrames`). The start message, shown before
+the Bag opens, is the control. After the Bag the ranking window's frame and the message box frame must
+pass too. Master drew both from the Bag's leftover VRAM, because the blender loaded its frame art
+through window 0 before creating its own windows and the SwSh Bag's window 0 is on BG1 (#1282). Master
+**15/17**, fixed **17/17**.
 
 ### `DaycareFullWithdraw.lua`
 

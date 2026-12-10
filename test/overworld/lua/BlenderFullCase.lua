@@ -6,6 +6,10 @@
 -- input. With 40 Pokeblocks the blender must refuse before it starts: no Berry taken, the case
 -- unchanged. With 39, one blend must take exactly one Berry and fill the case; asking to blend
 -- again must say the case is full and end without taking another Berry or losing the block.
+-- Every blend starts from the Bag. The blender's frames are read out of VRAM: BG0 cells drawn with
+-- the dialogue frame palette must show tiles of gMessageBox_Gfx, and cells drawn with the window frame
+-- palette tiles of the selected Options frame, both before the Bag (the start message) and after it
+-- (the ranking and every later message).
 -- PW_BLEND_TRACE=1 screenshots the run.
 local here = (debug.getinfo(1, "S").source:sub(2)):match("^(.*[/\\])") or ""
 package.path = here .. "?.lua;" .. package.path
@@ -90,6 +94,74 @@ local function trace(tag) if TRACE then tn = tn + 1; F.shot(string.format("%s_%0
 local function berries() return qty(ITEM_CHERI_BERRY) + qty(ITEM_PECHA_BERRY) end
 local function cb(name) return S[name] and F.cb2() == S[name] end
 
+-- Frame art. The blender draws its message box frame with palette 15 and the ranking window's frame
+-- with palette 13 (CB2_LoadBerryBlender, PrintBlendingRanking). A frame cell is right when the tile
+-- it points at, read through BG0CNT's character base, matches a tile of the art it was loaded from.
+local MSG_FRAME_PAL, WINDOW_FRAME_PAL = 15, 13
+local MSG_FRAME_TILES, WINDOW_FRAME_TILES = 25, 9
+local function tileBytes(addr)
+  local t = {}
+  for i = 0, 7 do t[#t + 1] = string.format("%08X", F.r32(addr + i * 4)) end
+  return table.concat(t)
+end
+local function artTiles(pal)
+  local base, n = S.gMessageBox_Gfx, MSG_FRAME_TILES
+  if pal == WINDOW_FRAME_PAL then
+    local frameType = (F.r16(F.sb2() + S.SaveBlock2.optionsU16) >> 3) & 31
+    base, n = F.r32(S.sWindowFrames + frameType * 8), WINDOW_FRAME_TILES
+  end
+  local set = {}
+  for i = 0, n - 1 do set[tileBytes(base + i * 32)] = true end
+  return set
+end
+local function frameCells(pal)
+  local cnt = F.r16(0x04000008)
+  local chars = 0x06000000 + ((cnt >> 2) & 3) * 0x4000
+  local map = 0x06000000 + ((cnt >> 8) & 31) * 0x800
+  local art = artTiles(pal)
+  local n, bad = 0, 0
+  for y = 0, 19 do
+    for x = 0, 29 do
+      local e = F.r16(map + (y * 32 + x) * 2)
+      if (e >> 12) == pal and (e & 0x3FF) ~= 0 then
+        n = n + 1
+        if not art[tileBytes(chars + (e & 0x3FF) * 32)] then bad = bad + 1 end
+      end
+    end
+  end
+  return n, bad
+end
+-- On screen: BG0 is enabled and the palette is not mid-fade (palette RAM holds the unfaded colors).
+local function frameShown(pal)
+  if F.r16(0x04000000) & 0x0100 == 0 then return false end
+  for c = 0, 15 do
+    if F.r16(0x05000000 + (pal * 16 + c) * 2) ~= F.r16(S.gPlttBufferUnfaded + (pal * 16 + c) * 2) then return false end
+  end
+  return true
+end
+-- The first settled look at each phase's frames: a palette's cells must be on screen for 8 frames.
+local frames, framesSeen = {}, {}
+local function inspectFrames(phase)
+  for _, pal in ipairs({ MSG_FRAME_PAL, WINDOW_FRAME_PAL }) do
+    local key = phase .. "_" .. pal
+    if not frames[key] and frameShown(pal) then
+      local n, bad = frameCells(pal)
+      if n > 0 then
+        framesSeen[key] = (framesSeen[key] or 0) + 1
+        if framesSeen[key] == 8 then
+          frames[key] = { n = n, bad = bad }
+          F.shot(key == phase .. "_" .. MSG_FRAME_PAL and phase .. "_message_frame" or phase .. "_window_frame")
+        end
+      end
+    end
+  end
+end
+local function checkFrames(label, phase, pal)
+  local r = frames[phase .. "_" .. pal]
+  F.check(label, r ~= nil and r.bad == 0,
+    r and string.format("%d of %d frame cells not from the art", r.bad, r.n) or "frame never on screen")
+end
+
 -- Talk to the blender and answer every prompt with A (YES). Returns "bag" once the Berry Bag is
 -- up, or "field" if the talk ended on the field without the blender starting.
 local function talk(tag)
@@ -100,6 +172,7 @@ local function talk(tag)
     if not F.ow() then
       for k = 1, 1500 do
         if F.cb2() == S.CB2_BagMenuRun then F.idle(40); return "bag" end
+        if cb("CB2_LoadBerryBlender") then inspectFrames(tag .. "_start") end
         if k % 30 == 0 then F.press("A", 2) else F.idle(1) end
       end
       return string.format("other %08X", F.cb2())
@@ -134,6 +207,7 @@ local function blendFromBag(tag, row)
     else
       if i % 25 == 0 then F.press("A", 2) else F.idle(1) end
       if cb("CB2_CheckPlayAgainLocal") and shots < 6 and i % 50 == 0 then shots = shots + 1; F.shot(tag .. "_again") end
+      if cb("CB2_EndBlenderGame") or cb("CB2_CheckPlayAgainLocal") then inspectFrames(tag) end
     end
     if i % 600 == 0 and F.reportCrash(tag) then break end
   end
@@ -174,6 +248,9 @@ F.run(function()
     F.check("one slot left: the new block is in the last slot", F.r8(pbAddr(39)) ~= 0,
       string.format("color %d", F.r8(pbAddr(39))))
     F.check("one slot left: control returns on the field", awaitControl(900), where())
+    checkFrames("before the Bag: the start message's frame is message box art", "one_left_start", MSG_FRAME_PAL)
+    checkFrames("after the Bag: the ranking window's frame is the Options frame art", "one_left", WINDOW_FRAME_PAL)
+    checkFrames("after the Bag: the message box frame is message box art", "one_left", MSG_FRAME_PAL)
   end
 
   -- 38 Pokeblocks: two blends, then the case is full.

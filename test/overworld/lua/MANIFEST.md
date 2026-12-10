@@ -14258,7 +14258,8 @@ non-zero colours) centred in the 8-pixel band above the list window and within t
 on the list window's own text pixels and none shared with the box title bar's arrows; the left arrow
 hidden on page 1 and the right on page 4; B closes the list. **474/582** on this branch before the fix
 (every shown arrow sits on the middle row, and the left one covers the cursor on the middle row of pages
-2 to 4 in all three PCs).
+2 to 4 in all three PCs), **582/582** after, where `AddWallpaperMenu` creates the pair at y 36, x 176
+and 224. Across all 60 shots no pixel differs between the two builds outside the arrows.
 
 ### `DexCryPageNameFits.lua`
 

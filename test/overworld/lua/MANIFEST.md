@@ -499,6 +499,7 @@ is clean; keep it that way.
 | [`StartFromSignMenu.lua`](#startfromsignmenulua) | fresh new game | Start on a sign's box opens the same Start menu as Start in the field (#1246): the Viridian sign read with A and walked into, the Oldale and Cherrygrove signs read with A; the same kind of menu with the same entries, FLAG_OPENED_START_MENU set, and B back to the field. |
 | [`SignSideNoCancel.lua`](#signsidenocancellua) | fresh new game | A north-only sign faced from its side leaves the next script uncancelable (#1247): A at Oldale's Mart sign from the east opens nothing and leaves `gMsgBoxIsCancelable` clear, and Down during the Mart employee's first line leaves it up, so he walks the player to the Mart and gives the Potion. |
 | [`PalletTrainerTipsWalkAway.lua`](#pallettrainertipswalkawaylua) | fresh new game | Closing Pallet Town's Trainer Tips sign early counts as reading it (#1248): read from its side and paged to the end, closed with Down, or closed with Start, the sign lady then says "Signs are useful, aren't they?". |
+| [`MainMenuFadeInBackground.lua`](#mainmenufadeinbackgroundlua) | fresh boot, then a new game | The main menu fades in on its World background, never on a flat purple field: from the title with no save and with a save, and back from Options; then Options and Continue still work. |
 | [`ObtainItemLinesRegions.lua`](#obtainitemlinesregionslua) | fresh new game | Getting an item in each region: a ball, a TM ball, a hidden item, an NPC gift and a Berry tree in Kanto, Johto and Hoenn, two TM gifts and the Kanto Safari counter; each plays its kind's fanfare and ends on the shared put-away line, with the item named as in the line before and the Bag's pocket name, under a single-spaced description header. A TM or HM gift, the Celadon prize TM included, reads "Obtained the TM05 Roar!"; a Kanto gift with its own line (a gym leader, the Cerulean grunt, the Route 12 girl, Mr. Psychic, the Celadon roof girl) and the Trainer Hill prize name the move too; a full TM pocket refuses the gift. |
 | [`TownMapLookCloserLine.lua`](#townmaplookcloserlinelua) | fresh new game | The line the TOWN MAP prints before it opens names the page it opens (#1223): "took a closer look at the HOENN region map." (KANTO, JOHTO), and "the ORANGE ISLANDS map." on the three island pages. |
 | [`PyramidPeakStartMenuFloor.lua`](#pyramidpeakstartmenufloorlua) | fresh new game | The graphical Start menu's Battle Pyramid box names Floor 1 and Floor 7 on a floor and the Peak on the summit, reached by the real stairs script, as the classic menu does. |
@@ -13962,3 +13963,15 @@ Down and `start` presses Start while it prints (B closes the Start menu that ope
 time. The player steps to (4,15) and talks to her. **Oracle:** she says "Signs are useful, aren't they?",
 her line once the sign has been read. **11/13** on the frozen master ROM and on the branch before the fix
 (`down` and `start` get "Hmm... Is that right..."), **13/13** after.
+
+### `MainMenuFadeInBackground.lua`
+
+Stress pass 22, lane `newgame`. The World theme drew the main menu's background on BG3, but `InitMainMenu`
+still cleared `WINOUT` for the fade, so the fade showed only the backdrop of Emerald's old menu
+(139,148,255) and then cut to the bare pattern. The suite opens the menu three ways (Start on the title with
+no save, B on the Options screen, Start on the title after a hub save) and reads every frame from the press
+until `Task_HandleMainMenuInput` runs off the screen on a 30x20 grid. **Oracle:** no frame has 90% of its
+samples purple (blue at least 40 above red; the World screens are grey, white and red), and at least half the
+frames of the menu's own fade (`CB2_MainMenu`, `gPaletteFade` active) show more than one colour, the
+pattern. Then Options opens, Continue lands on the saved tile and the field is walkable. **17/23** on the
+frozen master ROM (16 purple frames and 0 pattern frames on each way in), **23/23** after the fix (#1252).

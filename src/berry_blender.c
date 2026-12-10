@@ -1053,9 +1053,10 @@ static void CB2_LoadBerryBlender(void)
         InitBgsFromTemplates(1, sBgTemplates, ARRAY_COUNT(sBgTemplates));
         SetBgTilemapBuffer(1, sBerryBlender->tilemapBuffers[0]);
         SetBgTilemapBuffer(2, sBerryBlender->tilemapBuffers[1]);
+        // The frame loaders find the BG through window 0, so it must be the blender's own window.
+        InitBerryBlenderWindows();
         LoadUserWindowBorderGfx(0, 1, BG_PLTT_ID(13));
         LoadMessageBoxGfx(0, BLENDER_DLG_WINDOW_BASE_TILE_NUM, BG_PLTT_ID(15));
-        InitBerryBlenderWindows();
 
         sBerryBlender->mainState++;
         sBerryBlender->maxProgressBarValue = 0;
@@ -1506,9 +1507,9 @@ static void InitBlenderBgs(void)
 
     SetBgTilemapBuffer(1, sBerryBlender->tilemapBuffers[0]);
     SetBgTilemapBuffer(2, sBerryBlender->tilemapBuffers[1]);
+    InitBerryBlenderWindows();
     LoadUserWindowBorderGfx(0, 1, BG_PLTT_ID(13));
     LoadMessageBoxGfx(0, BLENDER_DLG_WINDOW_BASE_TILE_NUM, BG_PLTT_ID(15));
-    InitBerryBlenderWindows();
 
     sBerryBlender->unk0 = 0;
     sBerryBlender->speed = 0;

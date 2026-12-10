@@ -950,6 +950,8 @@ static u8 *GetConditionMenuMonString(u8 *dst, u16 boxId, u16 monId)
     for (str = dst; *str != EOS; str++)
         ;
 
+    str = WrapFontIdToFit(dst, str, FONT_NORMAL, 57);
+
     *(str++) = EXT_CTRL_CODE_BEGIN;
     *(str++) = EXT_CTRL_CODE_SKIP;
     *(str++) = 60;

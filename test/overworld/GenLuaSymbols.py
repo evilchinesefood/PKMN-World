@@ -133,6 +133,9 @@ WANT = [
     # and the Berry Blender by their main callbacks.
     "CB2_PokeblockMenu", "CB2_UsePokeblockMenu", "CB2_PokeblockFeed", "CB2_PlayBlender",
     "CB2_CheckPlayAgainLocal", "CB2_EndBlenderGame",
+    # BlenderFullCase.lua compares the blender's frames in VRAM with the message box art, during
+    # the start message (CB2_LoadBerryBlender) and after the Bag.
+    "CB2_LoadBerryBlender", "gMessageBox_Gfx",
     "gParties", "gPartiesCount", "gCurrentRegion",
     "gPokemonStoragePtr", "sWarpDestination", "sSubstructOffsets",
     "gBagPockets", "sMartInfo",

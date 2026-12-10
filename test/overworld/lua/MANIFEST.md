@@ -4865,7 +4865,11 @@ substruct), show the condition results and return to the case and the field. The
 takes Zigzagoon's sheen to 255, and a fourth must get "It won't eat anymore..." with no scene and the
 block kept. Screenshots of the background, the toss, the results and the case are kept; the
 background matches the pre-#634 assets byte for byte (`feeding_bg.pal` differs only in line
-endings). `PW_PB_SEED=<n>` reseeds the mash. Coverage; no defect found: **30/30**.
+endings). `PW_PB_SEED=<n>` reseeds the mash. Zigzagoon carries the 12-letter nickname
+"MMMMMMMMMMMM". On the first condition screen the name window's pixels (`gWindows[0].tileData`) must
+show the nickname and the gender symbol, with no name color (text colors 8 and 9) in columns 57 to 62:
+the name line skips to x 60 for the symbol, so the nickname has to fit 57 px. Master drew all twelve
+letters at full width and put the symbol over the 11th (#1284): **31/32**, fixed **32/32**.
 
 ### `BlenderFullCase.lua`
 
@@ -4876,8 +4880,14 @@ the Bag, the blending (A taps) and the "blend another?" prompt are real input. W
 script must refuse before the blender starts ("Oh, but wait a second here... Your POKeBLOCK CASE is
 full"): no Berry taken, the case unchanged. With 39 one blend must take exactly one Berry and put the
 new block in the last slot, and blending again must print "Your POKeBLOCK CASE is full." and return to
-the field. With 38 two blends must take two Berries and fill the case. Coverage; no defect found:
-**14/14**.
+the field. With 38 two blends must take two Berries and fill the case. The frames are read out of VRAM
+through BG0CNT once their palette has finished fading in: every BG0 cell drawn with the dialogue frame
+palette (15) must point at a tile of `gMessageBox_Gfx`, and every cell drawn with the window frame
+palette (13) at a tile of the selected Options frame (`sWindowFrames`). The start message, shown before
+the Bag opens, is the control. After the Bag the ranking window's frame and the message box frame must
+pass too. Master drew both from the Bag's leftover VRAM, because the blender loaded its frame art
+through window 0 before creating its own windows and the SwSh Bag's window 0 is on BG1 (#1282). Master
+**15/17**, fixed **17/17**.
 
 ### `DaycareFullWithdraw.lua`
 

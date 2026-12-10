@@ -14329,3 +14329,24 @@ pixels (`gWindows[0].tileData`) are compared with "Squawkabilly" (66 px, so ever
 drawn right-aligned at x 128, with the four columns to its left blank. **Oracle**: Kanto's screen
 (`src/hall_of_fame_frlg.c`) copied only 10 letters, FRLG's old name length, and showed "Squawkabil/Lapras".
 **12/13** on the frozen master ROM (Kanto 362 pixels differ; Hoenn and Johto 0), **13/13** after.
+
+### `ServiceChooserBoxes.lua`
+
+Stress pass 22, lane `services` (#1265, #1280). Every service NPC that asks for a Pokemon, in all three
+regions, opens the party menu with the Day Care's R Boxes cue: the Fallarbor, Two Island and Blackthorn
+Move Relearners, the Lilycove, Fuchsia and Blackthorn Move Deleters, the Slateport, Lavender and Goldenrod
+Name Raters, the Verdanturf, Pewter and Ilex field tutors, the Battle Frontier's left tutor and the Route
+117, Four Island and Route 34 Day Cares. Setup is debug only: four Mew and an Egg in the party, a fifth
+Mew in box 1, fee items, Battle Points and warps. Everything else is real input at Instant text. In each
+chooser: it is the party menu and not the storage boxes; its menu type and action are the service's own
+(relearner 7 and the tutors' `PARTY_ACTION_MOVE_TUTOR` keep their ABLE marks; deleters and raters use
+`PARTY_MENU_TYPE_SERVICE`; the Day Care keeps Store / Summary / Cancel); the cue window's pixels equal the
+Route 34 Day Care's; L changes nothing; R opens the boxes; Withdraw brings the boxed Mew to party slot 4;
+B returns to the same chooser with the cue redrawn. Then the withdrawn Mew is served: a move learned or
+deleted, the name typed, or the Mew stored. The other party slots stay byte for byte, exactly one fee is
+taken (Heart Scale, Big Mushroom or 16 BP), and control returns. Edges: a tutor refuses the Egg in place;
+a relearner cancelled after a trip to the boxes takes no fee; the Fuchsia deleter with a full party
+cannot withdraw and backs out with nothing changed; the Goldenrod rater with empty boxes renames party
+slot 0. `PW_SCB_ONLY=hoenn|kanto|johto` runs one region. **111/206** on the frozen master ROM (Hoenn
+opened the storage boxes; L started a Switch in every service chooser; no cue outside the Day Cares),
+**282/282** after. Under 150,000 frames.

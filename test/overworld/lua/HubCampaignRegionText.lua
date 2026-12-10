@@ -358,7 +358,7 @@ local function playRegion(r)
   if F.check(r.tag .. ": walked to the hub PC", F.route({ { 16, 6 }, { 9, 6 }, { 9, 7 }, { 8, 7 }, { 8, 8 }, { 6, 8 },
       { 6, 12 }, { 17, 12 }, { 17, 10 } }, r.tag .. "_pcwalk")) then
     local line = pcOwnerLine(r.tag .. "_in_hub")
-    F.check(r.tag .. "_in_hub: the storage PC is " .. r.owner .. "'s", line:find(r.owner .. "'s PC", 1, true) ~= nil, line)
+    F.check(r.tag .. "_in_hub: the storage PC is " .. r.owner .. "'S", line:find(r.owner .. "'S PC", 1, true) ~= nil, line)
   end
 
   if r.frontier then
@@ -385,7 +385,7 @@ local function playRegion(r)
             warpScript(FRONTIER_PC[1], FRONTIER_PC[2], 10, 2)) then
           awaitControl("frontier_pc_arrive")
           local line = pcOwnerLine(r.tag .. "_frontier")
-          F.check(r.tag .. "_frontier: the storage PC is " .. r.owner .. "'s", line:find(r.owner .. "'s PC", 1, true) ~= nil, line)
+          F.check(r.tag .. "_frontier: the storage PC is " .. r.owner .. "'S", line:find(r.owner .. "'S PC", 1, true) ~= nil, line)
         end
       end
     end

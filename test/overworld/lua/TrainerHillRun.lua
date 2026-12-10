@@ -13,6 +13,10 @@
 --   slow     A Normal challenge with the timer at its largest value: the sign reads 59 min. 59.99
 --            sec., the prize is the slowest one and the time is no record.
 --
+-- The mode menu and the Time Board write the mode names, the board's title and its "Time cleared"
+-- in mixed case, like Exit and Yes / No / Info (#1285, the owner's choice B): the menu's window and
+-- the board's window are compared, row by row, with the strings drawn from the ROM's font.
+--
 -- Setup uses the debug menu (party), flag and save writes (the champion flag; the floors' trainers
 -- count as beaten so a step cannot start a tag battle; the slow run's timer) and nothing else; every
 -- step, door, stair, question and sign is real input.
@@ -23,6 +27,7 @@ local here = (debug.getinfo(1, "S").source:sub(2)):match("^(.*[/\\])") or ""
 package.path = here .. "?.lua;" .. package.path
 local S = require("symbols")
 local F = require("lib").new(S, os.getenv("PW_CASE_NAME") or "TrainerHillRun")
+local G = require("glyphtext").new(F, S)
 
 local HILL = 26
 local ENTRANCE, ROOF, ELEVATOR = 60, 65, 54
@@ -88,6 +93,56 @@ local function scriptMenuActive()
   return false
 end
 local function menuMax() return F.rs8(S.sMenu + S.Menu.maxCursorPos) end
+
+-- A window's own pixels (4bpp tiles, row-major), so text over a striped background or under a
+-- sprite can be compared: getPixel gives the colour index.
+local function windowImage(id)
+  local w = S.gWindows + id * S.Window.stride
+  local tiles, width = F.r32(w + 8), F.r8(w + S.Window.width)
+  return { getPixel = function(_, x, y)
+    local b = F.r8(tiles + ((y // 8) * width + x // 8) * 32 + (y % 8) * 4 + (x % 8) // 2)
+    return (x % 2 == 0) and (b & 0xF) or (b >> 4)
+  end }, width * 8
+end
+local MODE_ROWS = { "Normal Tag Match", "Variety Tag Match", "Unique Tag Match", "Expert Tag Match", "Exit" }
+-- The mode menu (multichoice; Task_HandleMultichoiceInput keeps its window in data[6]): each row's
+-- text from x 8 (after the cursor) at y 1 + 16 per row, nothing else to the window's edge.
+local function modeMenuRows()
+  local id
+  for i = 0, S.Task.count - 1 do
+    local a = S.gTasks + i * S.Task.stride
+    if F.r8(a + S.Task.isActive) ~= 0 and (F.r32(a + S.Task.func) & ~1) == (S.Task_HandleMultichoiceInput & ~1) then
+      id = F.r16(a + S.Task.data + 2 * 6)
+    end
+  end
+  if not id then return false, "no multichoice window" end
+  local img, width = windowImage(id)
+  for i, text in ipairs(MODE_ROWS) do
+    local ok, why = G.matches(img, 8, 16 * (i - 1), width - 8, 16, { { font = "normal", x = 0, y = 1, text = text } })
+    if not ok then return false, text .. ": " .. why end
+  end
+  return true, "every row matches"
+end
+-- The Time Board (window 0, PrintOnTrainerHillRecordsWindow): the title centred in 208 px at y 2;
+-- each mode's name at x 0, y 18 + 32 per mode; under it the time line right-aligned, whose label is
+-- checked ("MM min. SS.FF sec." is always the same width: digits and the padding are 6 px).
+local BOARD_W = 0xD0
+local function boardShows()
+  local img = windowImage(0)
+  local ok, why = G.matches(img, 0, 2, BOARD_W, 15,
+    { { font = "normal", x = (BOARD_W - G.width("normal", "Time Board")) // 2, y = 0, text = "Time Board" } })
+  if not ok then return false, "title: " .. why end
+  local label = "Time cleared "
+  local lineX = BOARD_W - G.width("normal", label) - G.width("normal", "00 min. 00.00 sec.")
+  for i = 1, 4 do
+    local y = 18 + 32 * (i - 1)
+    ok, why = G.matches(img, 0, y, BOARD_W, 15, { { font = "normal", x = 0, y = 0, text = MODE_ROWS[i] } })
+    if not ok then return false, MODE_ROWS[i] .. ": " .. why end
+    ok, why = G.matches(img, lineX, y + 15, G.width("normal", label), 15, { { font = "normal", x = 0, y = 0, text = label } })
+    if not ok then return false, MODE_ROWS[i] .. "'s time label: " .. why end
+  end
+  return true, "the title, the four names and their time labels match"
+end
 
 -- Play a script to its end. Every page is shot as its printer stops (the prize line shows only for
 -- the fanfare, so the shot cannot wait for a button prompt); every menu is answered by
@@ -327,7 +382,7 @@ local function toCounter(tag, plan)
   return drive(tag, function(t, mx)
     if mx == 1 then return 0 end                         -- the save questions: YES
     if mx == 2 then ci = ci + 1; return plan.challenge[ci] or 1 end
-    if mx == 4 then return plan.mode end
+    if mx == 4 then plan.rows = plan.rows or { modeMenuRows() }; return plan.mode end
     return "B"
   end, 8000)
 end
@@ -385,7 +440,10 @@ F.run(function()
   F.check("entry: NO says please visit again", saw(lines, "Please do visit us again!"))
   F.check("entry: NO sends the player back below the counter", at(ENTRANCE, 9, 7) and hasControl(), where())
 
-  lines = toCounter("visit2", { challenge = { 0 }, mode = "B" })
+  local plan2 = { challenge = { 0 }, mode = "B" }
+  lines = toCounter("visit2", plan2)
+  local rowsOk, rowsWhy = table.unpack(plan2.rows or { false, "no mode menu" })
+  F.check("entry: the mode menu lists the four tag matches and Exit in mixed case", rowsOk, rowsWhy)
   F.check("entry: saved once, the second visit does not ask again", not saw(lines, "please save"))
   F.check("entry: B on the mode menu cancels", saw(lines, "Please do visit us again!") and at(ENTRANCE, 9, 7), where())
   F.check("entry: no challenge after cancelling", hillActive() == 0, "active=" .. hillActive())
@@ -461,6 +519,7 @@ F.run(function()
   waitFor(function() return F.cb2() ~= (S.CB2_Overworld & ~1) end, 200)
   F.idle(120)
   F.shot("board_fast")
+  F.check("climb: the Time Board writes its title, the modes and Time cleared in mixed case", boardShows())
   F.press("B", 2)
   waitFor(hasControl, 600); F.idle(20)
   F.check("climb: the Time Board closes back to the counter", hasControl() and F.mapn() == ENTRANCE, where())

@@ -537,7 +537,7 @@ is clean; keep it that way.
 | [`StoryTrackerHintButtons.lua`](#storytrackerhintbuttonslua) | fresh new game | The Story tracker, opened from the Start menu, draws the button pictures in both hint lines and titles its overview rows and detail pages KANTO, JOHTO and HOENN, on every page of all three regions (#1270). |
 | [`OutfitPickerLaterLine.lua`](#outfitpickerlaterlinelua) | fresh new game | The outfit picker says "Change later at World Transit." in the new-game intro and leaves that row blank at the World Transit wardrobe, also after a colour change redraws it (#1269). |
 | [`FollowChoiceHiddenPlaces.lua`](#followchoicehiddenplaceslua) | fresh new game | The party menu's Follow where a follower walks unusually or not at all: on a Battle Pyramid floor (the lead walks once the player steps, the chosen Pokemon walks, and still walks in the lobby after Retire), in Fortree Gym (no follower, the choice walks outside), on the Mach Bike, while surfing and in the Safari Zone. |
-| [`TrainerHillRun.lua`](#trainerhillrunlua) | fresh new game | Trainer Hill played to the roof twice with real input: the counter's questions (save, INFO, NO, B on the mode menu), the timer sign against the timer, leaving mid-run, the Expert prize "TM31 Brick Break" and its record, the elevator, the Time Board, and a Normal run at the largest time (59 min. 59.99 sec., Great Ball, no record). |
+| [`TrainerHillRun.lua`](#trainerhillrunlua) | fresh new game | Trainer Hill played to the roof twice with real input: the counter's questions (save, INFO, NO, B on the mode menu), the timer sign against the timer, leaving mid-run, the Expert prize "TM31 Brick Break" and its record, the elevator, the Time Board, and a Normal run at the largest time (59 min. 59.99 sec., Great Ball, no record), and the mode menu and Time Board in mixed case (#1285). |
 | [`CounterAmountCommas.lua`](#counteramountcommaslua) | fresh new game | One mart counter in each region, played by real input with 999,999 in the wallet: the money box, every price in the list column, the price box and the clerk's "That will be" line print amounts of 1,000 or more with a comma (#1267). |
 | [`BattleTypeIconsWhole.lua`](#battletypeiconswholelua) | fresh new game | The type icons on the BW health boxes (#1266): in a wild single, a wild double through the target cursor, a crowded double (12-letter names, four status badges, HP numbers) and a trainer single, every icon is drawn whole and its middle sits on its box's HP bar middle. |
 | [`BagVitaminStatNames.lua`](#bagvitaminstatnameslua) | fresh new game | The six vitamins and the six EV-lowering Berries used from the Bag by real input, and HP Up with no effect: each line names the stat as the battle does (HP, Attack, Defense, Speed, Sp. Atk, Sp. Def), the EVs move the right way and one item is spent (#1283). |
@@ -14529,6 +14529,16 @@ are marked beaten (`frontier.trainerFlags`) so a step cannot start a tag battle;
 the floors' ledges, spin and slide arrows and slippery floor as the game moves the player. Every page is
 shot, the prize line as it finishes printing (it shows only for the fanfare). **39/39** (about 48,000
 frames). Mutation: the prize line without the TM's move name (`GiveChallengePrize`) scores **38/39**.
+
+Stress pass 22, lane `choices3` (#1285, the owner's choice B): the mode menu and the Time Board write the
+mode names, the board's title and "Time cleared" in mixed case, like Exit and Yes / No / Info. On the second
+visit's mode menu the multichoice window (`Task_HandleMultichoiceInput`'s data[6]) is compared row by row,
+from x 8 at y 1 + 16 per row, with "Normal Tag Match", "Variety Tag Match", "Unique Tag Match", "Expert Tag
+Match" and "Exit" drawn from the ROM's font (`glyphtext.lua`); after the climb the board's window 0 is
+compared the same way: "Time Board" centred in 208 px at y 2, each mode's name at x 0, y 18 + 32 per mode,
+and the label of each right-aligned time line ("MM min. SS.FF sec." is a fixed width). Both read the
+window's own pixels, since the board's text sits on a striped background. **39/41** on `stress22/land`
+e41ac16743 (both new checks: the capitals), **41/41** after.
 
 
 ### `CounterAmountCommas.lua`

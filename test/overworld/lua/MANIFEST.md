@@ -4923,7 +4923,10 @@ slot and leaves the Bag empty; a key item is refused with "Important items can't
 PC!"; a Potion against 150 used PC slots is refused with "There's no room to store items." and
 stays in the Bag. SORT keeps every stack and its own count and closes the holes. PC quantities are
 stored in the clear (only the Bag XORs them), so each move is read straight out of the save block.
-Measured **60/60** on `bb98186946`; no defect found.
+Measured **60/60** on `bb98186946`; no defect found. Stress pass 22, lane `pcstorage` (#1268): SORT's
+"The items were sorted." must still be up 120 frames later, waiting for a press, and A must bring the
+storage menu back. **62/62**; **60/62** on master `3760b18d8c`, where the line had no
+`{PAUSE_UNTIL_PRESS}` and the storage menu wrote its help line over it as soon as it printed.
 
 ### `BattleBgFrostGrass.lua`
 

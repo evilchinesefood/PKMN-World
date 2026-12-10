@@ -498,6 +498,7 @@ is clean; keep it that way.
 | [`SignWalkAwayRegions.lua`](#signwalkawayregionslua) | fresh new game | Hoenn and Johto signs work like Kanto's (#1244): read with A they close on Down, Left, Right and Start (Up keeps them open), holding Up into one reads it, from a bike, on a second page and (Route 110) while surfing; every sign script that does more than print closes early with the same flags and vars as a full read; Ice Path's Yes/No and the Berry Crush board keep their own boxes; a TV, two PCs, a shelf, a vending machine, a hidden item, a berry tree and a Mart clerk stay open on Down in both regions. |
 | [`StartFromSignMenu.lua`](#startfromsignmenulua) | fresh new game | Start on a sign's box opens the same Start menu as Start in the field (#1246): the Viridian sign read with A and walked into, the Oldale and Cherrygrove signs read with A; the same kind of menu with the same entries, FLAG_OPENED_START_MENU set, and B back to the field. |
 | [`SignSideNoCancel.lua`](#signsidenocancellua) | fresh new game | A north-only sign faced from its side leaves the next script uncancelable (#1247): A at Oldale's Mart sign from the east opens nothing and leaves `gMsgBoxIsCancelable` clear, and Down during the Mart employee's first line leaves it up, so he walks the player to the Mart and gives the Potion. |
+| [`PalletTrainerTipsWalkAway.lua`](#pallettrainertipswalkawaylua) | fresh new game | Closing Pallet Town's Trainer Tips sign early counts as reading it (#1248): read from its side and paged to the end, closed with Down, or closed with Start, the sign lady then says "Signs are useful, aren't they?". |
 | [`ObtainItemLinesRegions.lua`](#obtainitemlinesregionslua) | fresh new game | Getting an item in each region: a ball, a TM ball, a hidden item, an NPC gift and a Berry tree in Kanto, Johto and Hoenn, two TM gifts and the Kanto Safari counter; each plays its kind's fanfare and ends on the shared put-away line, with the item named as in the line before and the Bag's pocket name, under a single-spaced description header. A TM or HM gift, the Celadon prize TM included, reads "Obtained the TM05 Roar!"; a Kanto gift with its own line (a gym leader, the Cerulean grunt, the Route 12 girl, Mr. Psychic, the Celadon roof girl) and the Trainer Hill prize name the move too; a full TM pocket refuses the gift. |
 | [`TownMapLookCloserLine.lua`](#townmaplookcloserlinelua) | fresh new game | The line the TOWN MAP prints before it opens names the page it opens (#1223): "took a closer look at the HOENN region map." (KANTO, JOHTO), and "the ORANGE ISLANDS map." on the three island pages. |
 | [`PyramidPeakStartMenuFloor.lua`](#pyramidpeakstartmenufloorlua) | fresh new game | The graphical Start menu's Battle Pyramid box names Floor 1 and Floor 7 on a floor and the Peak on the summit, reached by the real stairs script, as the classic menu does. |
@@ -13873,3 +13874,15 @@ player to the Mart and gives the Potion (FLAG_RECEIVED_POTION_OLDALE). On the #1
 change (8bb1d8575b...): **6/9**, the flag set, the employee's line cut off with FLAG_TEMP_1 set, no
 Potion; **9/9** with it, in about 8,500 frames. Latent on the frozen master ROM, where no north-only sign
 sits on a signpost tile: **8/9**, failing only the Mart sign's walk-away (Hoenn signs did not close on Down).
+
+### `PalletTrainerTipsWalkAway.lua`
+
+Stress pass 22, lane `signs2` (#1248). `PalletTown_EventScript_TrainerTips` set
+`VAR_MAP_SCENE_PALLET_TOWN_SIGN_LADY` to 1 after its message, so a walk-away or Start close (which replaces
+the script with `EventScript_CancelMessageBox`) skipped it, as in pokefirered. Each case puts the sign lady
+back in front of the sign (the var at 0, FLAG_PALLET_LADY_NOT_BLOCKING_SIGN clear, a warp so the map script
+places her at (5,15)), reads the sign with A from (4,14), and then `full` pages it to the end, `down` presses
+Down and `start` presses Start while it prints (B closes the Start menu that opens). The box must close each
+time. The player steps to (4,15) and talks to her. **Oracle:** she says "Signs are useful, aren't they?",
+her line once the sign has been read. **11/13** on the frozen master ROM and on the branch before the fix
+(`down` and `start` get "Hmm... Is that right..."), **13/13** after.

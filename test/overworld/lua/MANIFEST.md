@@ -497,6 +497,7 @@ is clean; keep it that way.
 | [`TextBoxKindsRegions.lua`](#textboxkindsregionslua) | fresh new game | The same field box kinds in Viridian, Cherrygrove and Oldale: the nurse's Yes/No, the Chansey's cry line, the PC list, an NPC line, the Mart greeting and list, a town sign (stepped into, read with A, walked away from), a ball on the ground, three National Park signs, and in Kanto a route sign, the Pokemon Center sign, the widest and the longest sign and the two scripted sign lines; every page in the 26x4 message box, every sign in the rounded box an NPC line uses (#1203), each choice box on its first entry, at its region's rectangle and clear of the message box. |
 | [`SignWalkAwayRegions.lua`](#signwalkawayregionslua) | fresh new game | Hoenn and Johto signs work like Kanto's (#1244): read with A they close on Down, Left, Right and Start (Up keeps them open), holding Up into one reads it, from a bike, on a second page and (Route 110) while surfing; every sign script that does more than print closes early with the same flags and vars as a full read; Ice Path's Yes/No and the Berry Crush board keep their own boxes; a TV, two PCs, a shelf, a vending machine, a hidden item, a berry tree and a Mart clerk stay open on Down in both regions. |
 | [`StartFromSignMenu.lua`](#startfromsignmenulua) | fresh new game | Start on a sign's box opens the same Start menu as Start in the field (#1246): the Viridian sign read with A and walked into, the Oldale and Cherrygrove signs read with A; the same kind of menu with the same entries, FLAG_OPENED_START_MENU set, and B back to the field. |
+| [`SignSideNoCancel.lua`](#signsidenocancellua) | fresh new game | A north-only sign faced from its side leaves the next script uncancelable (#1247): A at Oldale's Mart sign from the east opens nothing and leaves `gMsgBoxIsCancelable` clear, and Down during the Mart employee's first line leaves it up, so he walks the player to the Mart and gives the Potion. |
 | [`ObtainItemLinesRegions.lua`](#obtainitemlinesregionslua) | fresh new game | Getting an item in each region: a ball, a TM ball, a hidden item, an NPC gift and a Berry tree in Kanto, Johto and Hoenn, two TM gifts and the Kanto Safari counter; each plays its kind's fanfare and ends on the shared put-away line, with the item named as in the line before and the Bag's pocket name, under a single-spaced description header. A TM or HM gift, the Celadon prize TM included, reads "Obtained the TM05 Roar!"; a Kanto gift with its own line (a gym leader, the Cerulean grunt, the Route 12 girl, Mr. Psychic, the Celadon roof girl) and the Trainer Hill prize name the move too; a full TM pocket refuses the gift. |
 | [`TownMapLookCloserLine.lua`](#townmaplookcloserlinelua) | fresh new game | The line the TOWN MAP prints before it opens names the page it opens (#1223): "took a closer look at the HOENN region map." (KANTO, JOHTO), and "the ORANGE ISLANDS map." on the three island pages. |
 | [`PyramidPeakStartMenuFloor.lua`](#pyramidpeakstartmenufloorlua) | fresh new game | The graphical Start menu's Battle Pyramid box names Floor 1 and Floor 7 on a floor and the Peak on the summit, reached by the real stairs script, as the classic menu does. |
@@ -13858,3 +13859,17 @@ same entries, FLAG_OPENED_START_MENU (cleared first) is set, and B closes it bac
 comparison is with whatever the field opens, so the suite holds with `PW_GRAPHICAL_START_MENU` on or
 off. Measured **17/25** on the frozen master ROM (Kanto opens the list menu; Hoenn and Johto signs do
 not close) and on the #1244 branch before the fix (all four open the list menu), **25/25** after.
+
+### `SignSideNoCancel.lua`
+
+Stress pass 22, lane `signs2` (#1247). `GetInteractedBackgroundEventScript` armed the sign walk-away for any
+bg event on a signpost tile before checking the event's facing, so A at a north-only sign from its side ran
+no script and left `gMsgBoxIsCancelable` set for the next one. In Oldale Town the Mart sign is first read
+from below and closed with Down (the tag still works). Then, with FLAG_RECEIVED_POTION_OLDALE cleared (so
+the Mart employee waits at (13,14)), the player faces the sign from (17,6) and presses A: nothing opens and
+the walk-away must stay unarmed. The player walks to (13,15), talks to the employee and presses Down 40
+frames into his first line. **Oracle:** the line stays up, and paged on with B, the employee walks the
+player to the Mart and gives the Potion (FLAG_RECEIVED_POTION_OLDALE). On the #1244 branch without the
+change (8bb1d8575b...): **6/9**, the flag set, the employee's line cut off with FLAG_TEMP_1 set, no
+Potion; **9/9** with it, in about 8,500 frames. Latent on the frozen master ROM, where no north-only sign
+sits on a signpost tile: **8/9**, failing only the Mart sign's walk-away (Hoenn signs did not close on Down).

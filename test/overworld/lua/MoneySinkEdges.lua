@@ -286,14 +286,12 @@ local function goTo(sink)
   return true
 end
 
--- The deposit picker is the SwSh storage screen with the cursor in box slot 1: Left lands on
--- party slot 2, Up and Down move along the party, A opens the menu and A picks SELECT.
+-- The deposit picker is the Day Care's party menu with the cursor on slot 0 (Route 117's storage
+-- screen went with #1265): Down walks the party, A opens Store / Summary / Cancel and A stores.
 local function depositPick(target, shotTag)
   F.idle(200)
   if F.ow() then F.shot(shotTag .. "_no_picker"); return false end
-  F.press("Left", 2); F.idle(40)
-  if target == 0 then F.press("Up", 2); F.idle(40) end
-  for _ = 2, target do F.press("Down", 2); F.idle(40) end
+  for _ = 1, target do F.press("Down", 2); F.idle(40) end
   F.shot(shotTag .. "_deposit_pick")
   F.press("A", 2); F.idle(40)
   F.shot(shotTag .. "_deposit_menu")
@@ -313,8 +311,9 @@ end
 
 -- A Day Care counter. `slot()` is the DaycareMon the withdrawal empties; `quote` is the prompt
 -- that shows the fee (GetDaycareCostAndPrepareString has just filled VAR_0x8005 and STR_VAR_2).
--- prepare() deposits through the real deposit script and picker (the last party slot, and with
--- d.second a second Pokemon after "raise one more?" Yes), walks until the fee model asks enough,
+-- prepare() deposits through the real deposit script and picker (party slot 0, the Rattata longest
+-- out of a Day Care, since a withdrawn one rejoins at the end; with d.second the last slot and then
+-- a second Pokemon after "raise one more?" Yes), walks until the fee model asks enough,
 -- then asks the fee once and declines, so every wallet case is priced by the game.
 local function dayCare(d)
   local sink = d
@@ -350,7 +349,7 @@ local function dayCare(d)
     if not ok then F.L("  " .. err); return false end
     F.press("A", 2)
     converse({ answers = { "yes" }, stop = leftField })
-    if not depositPick(n - 1, shotTag) then return false end
+    if not depositPick(d.second and n - 1 or 0, shotTag) then return false end
     if d.second then
       converse({ answers = { "yes" }, stop = leftField })
       if not depositPick(partyCount() - 1, shotTag .. "_2") then return false end

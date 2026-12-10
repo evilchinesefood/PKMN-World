@@ -166,13 +166,6 @@ MoveTutor_EventScript_OpenPartyMenu::
 	faceplayer
 	return
 
-MoveTutor_EventScript_OpenBox::
-	chooseboxmon SELECT_PC_MON_MOVE_TUTOR
-	waitstate
-	lock
-	faceplayer
-	return
-
 MoveTutor_AfterChooseBoxMon::
 	waitstate
 	special CanTeachMoveBoxMon

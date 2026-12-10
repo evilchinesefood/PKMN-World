@@ -6,7 +6,7 @@
 -- learned", closed the relearner and the script took the Heart Scale for nothing.
 --
 -- With real input from inside the house the suite talks to the relearner, says YES, picks the lead
--- Wobbuffet in the storage chooser, picks the first move and answers NO; then picks it again and
+-- Wobbuffet in the party chooser, picks the first move and answers NO; then picks it again and
 -- presses B; then gives up from the list. The relearner must stay open after each decline, the
 -- Heart Scale must stay in the bag and the Pokemon must be unchanged. Setup gives the debug party
 -- and one Heart Scale (an additem script, the way the game gives items) and warps into the house.
@@ -142,8 +142,8 @@ F.run(function()
   F.shot("chooser")
   F.check("the YES opens the Pokemon chooser", chooser)
 
-  -- Party column: Left lands on slot 1, Up on the Wobbuffet; A opens Select, A selects it.
-  for _, k in ipairs({ "Left", "Up", "A", "A" }) do F.press(k, 2); F.idle(45) end
+  -- The party chooser opens on the lead Wobbuffet; A picks it.
+  F.press("A", 2); F.idle(45)
   waitFor(F.ow, 400)
   local opened = false
   for _ = 1, 60 do

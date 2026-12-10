@@ -424,7 +424,7 @@ CASES.relearner = function()
   F.check("relearner: control returns", backToField("relearner"))
 end
 
--- A field move tutor (Verdanturf, Fury Cutter): storage chooser, then the field message box.
+-- A field move tutor (Verdanturf, Fury Cutter): the party chooser (#1265), which prints the lesson.
 local function d(n) return (n // 100) % 10, (n // 10) % 10, n % 10 end
 local function warpToCoords(grp, map, x, y)
   for _ = 1, 4 do
@@ -456,7 +456,7 @@ CASES.tutor = function()
     if not chose and not F.ow() and not onForgetScreen() then
       chose = true
       F.idle(120); F.shot("tutor_chooser")
-      for _, k in ipairs({ "Left", "Up", "A", "A" }) do F.press(k, 2); F.idle(45) end
+      F.press("A", 2); F.idle(45)                   -- the chooser opens on the lead
       return true
     end
     return false

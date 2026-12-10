@@ -286,7 +286,7 @@ end
 
 -- ---- scripted relearners ----------------------------------------------------------------------
 local HOUSES = {
-  { name = "fallarbor", region = REGION_HOENN, group = 5, map = 5, x = 4, y = 5, item = ITEM_HEART_SCALE, give = 6, storage = true },
+  { name = "fallarbor", region = REGION_HOENN, group = 5, map = 5, x = 4, y = 5, item = ITEM_HEART_SCALE, give = 6 },
   { name = "blackthorn", region = REGION_JOHTO, group = 94, map = 3, x = 7, y = 5, item = ITEM_HEART_SCALE, give = 6 },
   { name = "two_island", region = REGION_KANTO, group = 65, map = 1, x = 7, y = 6, item = ITEM_TINY_MUSHROOM, give = 12 },
 }
@@ -300,11 +300,7 @@ local function enterScriptRelearner(h)
   end
   F.idle(120)
   if not chooser then return false end
-  if h.storage then
-    for _, k in ipairs({ "Left", "Up", "A", "A" }) do F.press(k, 2); F.idle(45) end
-  else
-    F.press("A", 2)
-  end
+  F.press("A", 2)
   for _ = 1, 600 do
     if F.cb2() == S.CB2_MoveRelearnerMain and taskIs(S.Task_MoveRelearner_HandleInput) then F.idle(30); return true end
     if F.ow() then F.press("A", 2); F.idle(20) else F.idle(5) end

@@ -17,8 +17,7 @@ BlackthornCity_MoveDeletersHouse_EventScript_MoveDeleter::
 
 BlackthornCity_MoveDeletersHouse_EventScript_ChooseMonAndMoveToForget::
 	msgbox BlackthornCity_MoveDeletersHouse_Text_WhichMonShouldForget, MSGBOX_DEFAULT
-	special ChoosePartyMon
-	waitstate
+	special ChoosePartyMonForService
 	goto_if_eq VAR_0x8004, PARTY_NOTHING_CHOSEN, BlackthornCity_MoveDeletersHouse_EventScript_ComeAgain
 	special IsSelectedMonEgg
 	goto_if_eq VAR_RESULT, TRUE, BlackthornCity_MoveDeletersHouse_EventScript_EggCantForgetMoves

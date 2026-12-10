@@ -367,7 +367,7 @@ is clean; keep it that way.
 | [`BagTmBerrySortHolds.lua`](#bagtmberrysortholdslua) | fresh new game; `BagTmBerrySortMasterSave.lua` continues `fixtures/v16_bag_sorted_master.srm` | A sort the player chose in the Bag's TMs or Berries pocket (Name, Amount, Index) holds through scrolling, a pocket switch, closing and reopening the Bag and tossing a berry, as Items by Name does, and through a save, a reset and Continue. Through `BagTmBerrySortSaved.lua`, `BagTmBerrySortMasterSave.lua` and `BagTmBerrySortNewGame.lua`: each sort on each pocket survives Continue and a gate into Kanto; a save from the frozen master ROM shows number order and saves again; New Game over a sorted save starts in number order. |
 | [`HofPcMixedRegions.lua`](#hofpcmixedregionslua) | fresh new game | The Hall of Fame PC viewer at a Johto PC (the Emerald viewer's Johto branch) and the Viridian PC, paging three records inducted in Hoenn, Johto and Kanto (two, three and six members, one an Egg): member and record steps, both ends, A off the oldest and B mid-way back to the PC menu. |
 | [`PokedexEmptyListEnds.lua`](#pokedexemptylistendslua) | fresh new game | REGION DEX with nothing seen from the region's dex is an empty list: the D-pad, A, LIST TOP and LIST BOTTOM must keep the cursor on row 0; with one row both ends land on it and open it. |
-| [`DayCareMailPc.lua`](#daycaremailpclua) | fresh new game | Route 117 (and, through `DayCareMailRoute34.lua` and `DayCareMailRoute5.lua`, the other two Day Cares): a Mail holder handed over and taken back keeps its letter byte for byte. `DayCareRefusalPc.lua`: Route 117's refusals while the PC holds Pokemon, a boxed Pokemon taken through the storage picker. |
+| [`DayCareMailPc.lua`](#daycaremailpclua) | fresh new game | Route 117 (and, through `DayCareMailRoute34.lua` and `DayCareMailRoute5.lua`, the other two Day Cares): a Mail holder handed over and taken back keeps its letter byte for byte. `DayCareRefusalPc.lua`: Route 117's refusals while the PC holds Pokemon, a boxed Pokemon withdrawn through the picker's R Boxes and handed over. |
 | [`RecallFullPcEggs.lua`](#recallfullpceggslua) | fresh new game | Gate recall into every PC box full with a full party, Eggs and a Mail holder: both previews list Eggs without their species, the exact six-for-six swap keeps every Pokemon, Egg and letter, and a short recall is refused with keep-current still crossing. |
 | [`BagAfterTmMenu.lua`](#bagaftertmmenulua) | fresh new game | After the TM/HM pocket's USE/CANCEL menu: REGISTER in the same Bag visit and SELECT mounting the bike (twice), then the battle Bag opening on the TM pocket with its one-row CANCEL menu and a Potion used on the lead. |
 | [`BagTmMenuPcDeposit.lua`](#bagtmmenupcdepositlua) | fresh new game | The TM/HM pocket's USE/CANCEL menu over the longest list the game can draw (all 58 machines, loaded by the game's own fill) on the first, middle and last row, every other pocket's menu straight after it, and the Bag the PC's ITEM STORAGE opens, where a TM and an HM are both refused as important items. |
@@ -1681,7 +1681,11 @@ window). The log lists the screens (CB2) each case passed through. `PW_ITS_ONLY=
 matching cases. Passed **199/199**. Against a build from before `eed10e7a7d` the contest case
 stopped on the `overworld.c` "no object event template for localId 255" assert screen (**8/11** for
 that case alone); that defect was fixed on master while this suite was written. No Instant-specific
-defect was found.
+defect was found. Stress pass 22 (`services`): the field-move cases now run under a Repel with a
+level 100 lead and both Safari "continue" cases mash A only. Once #1265 changed the Name Rater
+presses, the seeded mash rolled a Granite Cave rock-smash battle. That battle is not scripted, so
+the field came back with the Rock Smash script parked at its waitstate, as in pokeemerald, and the
+suite never saw control. The Kanto "continue" also got a B on its Yes/No and walked out. **200/200**.
 
 ### `StartOptionsStateStress.lua`
 
@@ -3692,7 +3696,7 @@ relearner script runs `Special_HasMoveToRelearn` first, which leaves `VAR_RESULT
 `LearnMove`'s No/B branch at the confirmation prompt (`src/chooseboxmon.c`) returned without
 clearing it, so the relearner closed as if a move was learned and the script printed "handed over
 one HEART SCALE" and removed it. With real input in the Fallarbor relearner's house the suite says
-YES, picks the debug Wobbuffet in the storage chooser, answers NO (cursor-verified) and then B at the
+YES, picks the debug Wobbuffet in the party chooser, answers NO (cursor-verified) and then B at the
 prompt for Safeguard, and gives up from the list. The list must stay open after each decline, the
 Heart Scale must stay in the bag and the Wobbuffet's bytes must not change. Measured **9/13** on the
 unfixed ROM, **13/13** with the fix.
@@ -4136,7 +4140,7 @@ line. Every tutor in all three regions is now reusable; `ValidateConfigRules.py`
 one-time tutor line or a flag that a lesson sets and the offer tests. The suite gives two level 5
 Mew, sets the region to Hoenn, stands before the Verdanturf Pokemon Center Fury Cutter tutor and
 asks him twice with real input, answering YES to every Yes/No box and picking the other Mew in the
-storage chooser the second time. **Oracle:** each visit raises exactly one Yes/No box before the
+party chooser (the storage chooser before #1265) the second time. **Oracle:** each visit raises exactly one Yes/No box before the
 chooser opens, and both Mew learn Fury Cutter. **Discrimination:** unfixed 6/10 (`boxes=2` on the
 first visit; on the second no box, no chooser and the second Mew never learns), fixed 10/10.
 ### `MartEvoStock.lua`
@@ -4580,7 +4584,7 @@ status `0x800001FF` and the run stopped at **11/15**.
 The Battle Frontier move tutors must take Battle Points exactly when a move is learned. #628 made
 every tutor reusable; the Lounge 7 tutors already were, but no suite drove their payment. With real
 input at the left tutor (Soft-Boiled, 16 BP) the suite tries one point short (refused before the
-chooser), exactly 16 with B in the storage chooser, a Magikarp that cannot learn it, a four-move Mew
+chooser), exactly 16 with B in the party chooser, a Magikarp that cannot learn it, a four-move Mew
 that declines to forget a move, a one-move Mew that learns it (16 BP taken, once), and a second visit
 at 0 BP. Every way out but the lesson must leave the balance alone. Battle Points are written to
 `SaveBlock2` at the `frontier.battlePoints` offset from an `offsetof` probe (3768), which the suite
@@ -4895,7 +4899,7 @@ through window 0 before creating its own windows and the SwSh Bag's window 0 is 
 ### `DaycareFullWithdraw.lua`
 
 Day Care withdrawal with a full party and a full PC at Route 117, Route 5, Four Island and Route 34.
-Each Day Care takes a real deposit through its own script and the storage picker (two Pidgey and a
+Each Day Care takes a real deposit through its own script and its party picker (two Pidgey and a
 Rattata, since Hoenn's lady refuses to leave one battler). Then the party is filled to six, debug Fill
 PC Boxes Fast fills all 420 box slots and the wallet holds 50,000. Asking for the Rattata back must
 give the no-room line with no money taken, the Rattata still in the Day Care, the party and the PC
@@ -6009,10 +6013,10 @@ Blackthorn Move Deleters, the Fallarbor, Two Island and Blackthorn Move Relearne
 Lavender and Goldenrod Name Raters. Mew comes from the debug Give menu with its moves, PP, PP Ups, OT
 and nickname written into the party or a PC box; fees come from an additem script. **Tutors** teach
 into a full moveset over a Psychic with three PP Ups (16 PP), over a Metronome with no PP left, and
-for a boxed Mew picked in the storage chooser; **relearners** over the same Psychic. **Deleters:** NO at
+for a boxed Mew withdrawn through the party chooser's R Boxes and picked; **relearners** over the same Psychic. **Deleters:** NO at
 the offer, B in the chooser, an Egg, a one-move Mew, B mashed on the move list, NO at the final
 question, deleting the second move, deleting Surf (an HM: all three source games and
-`P_CAN_FORGET_HIDDEN_MOVE` allow it), and in Lilycove a boxed Mew. **Name Raters:** the Egg, NO to a
+`P_CAN_FORGET_HIDDEN_MOVE` allow it), and in Lilycove a boxed Mew, withdrawn the same way. **Name Raters:** the Egg, NO to a
 better name, a twelve-letter nickname, an empty one, and a Mew traded in from another OT, which
 Slateport and Lavender refuse and Goldenrod offers to rename (pokemonHnS commented that check out).
 **Oracle:** the new move has its base PP and that slot's PP Ups are cleared; a deleted move's
@@ -6144,7 +6148,7 @@ list (5fac7e7f4d). `SummaryRelearnPrompts.lua` walks each prompt once from the s
 suite holds the rule on every frame (`monitor()`, called from its own frame stepper) while seeded
 streams of A, B, Start, Select, L, R and the D-pad run through the list, the teach prompt, the
 replacement and stop-learning prompts, the give-up prompt and the forget-move summary, from the
-summary relearner and from the scripted relearners in Fallarbor (storage chooser), Blackthorn and Two
+summary relearner and from the scripted relearners in Fallarbor, Blackthorn and Two
 Island (party chooser), talking to them again after each lesson until six visits. Oracle, read from
 the relearner's main task: no visible heart on the battle page in any state; none while the give-up
 task runs or `LearnMove` waits on `PROMPT_BEFORE_LEARNING_2`, `ASK_REPLACEMENT_3` or
@@ -7957,7 +7961,7 @@ tells the fix apart. `PW_OLD14_CASE=<text>` runs matching fixtures.
 Stress pass 15, lane `life`: Day Care and breeding in every region, which no suite drove end to end.
 One case plays five scenarios in turn. **Route 117, Four Island and Route 34:** a
 female and a male Pikachu (the male knows FAKE OUT, a Pichu Egg move) go in through the lady's own
-picker (the storage screen at Route 117, the party menu elsewhere), with a Flame Body Slugma and a
+party picker (Route 117's was the storage screen before #1265), with a Flame Body Slugma and a
 Rattata left in the party and $0. In care the female must learn FAKE OUT (Gen 8 transfer); the man
 must name both and give a verdict; real steps must produce an Egg; the lady must send the player to
 her husband, who must stand on his Egg spot. With six in the party the Egg is refused and kept; with
@@ -7985,7 +7989,7 @@ screen opens empty, so the name is kept and the rater says it "looks no differen
 Backspaces then OK, and twelve A presses on W. The first letter flips the keyboard to lower case, so
 the name is `Wwwwwwwwwwww`, two of its letters stored in substruct 0; it must read back from RAM
 with a valid checksum, be spoken back, and be quoted on a second visit. Slateport also renames a
-Pokemon in box 1 through the storage picker. Goldenrod offers to rename another trainer's Pokemon
+Pokemon in box 1, withdrawn through the party picker's R Boxes. Goldenrod offers to rename another trainer's Pokemon
 (pokemonHnS comments out the OT check); Slateport and Lavender praise its name and leave it alone.
 Measured **73/73** on `6b56e26b4d`; no defect found. `--env PW_NR_REGION=<slateport|goldenrod|lavender>`
 runs one rater.
@@ -8290,16 +8294,16 @@ frame budget: `DayCareMailPc.lua` plays Route 117, and the thin `DayCareMailRout
 `DayCareMailRoute5.lua` and `DayCareRefusalPc.lua` run the same driver, which picks the case from
 the case name. The Mail cases: a Rattata holds Orange Mail
 (its letter in mailbox slot 0, linked the way `GiveMailToMonByItemId` leaves it) and a Zubat holds
-Harbor Mail in slot 1. The Rattata goes in through each Day Care's own picker (the storage screen at
-Route 117, the party menu at Route 34 and Route 5). Its letter must move into the Day Care's mail
+Harbor Mail in slot 1. The Rattata goes in through each Day Care's own party picker (Route 117's was the storage screen
+before #1265). Its letter must move into the Day Care's mail
 record byte for byte, slot 0 must free, the Rattata in care must hold nothing and the Zubat must
 keep its letter. After 120 real steps a paid withdrawal must return it holding the Orange Mail,
 linked to a party mailbox slot with the same letter, with the Day Care record clear and exactly two
-letters left. `DayCareRefusalPc`: Route 117's lady picks from the storage screen. Her first check
+letters left. `DayCareRefusalPc`: Route 117's lady picks from the party menu, whose R opens the boxes. Her first check
 counts only the party, so one party Pokemon and one boxed gets "you have just one", as in
 pokeemerald-expansion's script. Her second check counts the PC too, so two healthy party Pokemon
-and the boxed one open the picker, and the boxed Pikachu must be taken with its box slot emptied and
-the party unchanged. With the second party Pokemon fainted and the PC empty, the healthy one must be
+and the boxed one open the picker, and the boxed Pikachu, withdrawn through R Boxes and stored, must
+be taken with its box slot emptied and the party back as it was. With the second party Pokemon fainted and the PC empty, the healthy one must be
 refused ("what will you battle with?"). Measured **17/17** for each mail case and **12/12** for the
 refusals on `ee860dcc43`; no defect found.
 
@@ -11672,8 +11676,7 @@ The SwSh summary screen opened on an Egg from every place that reaches one, by r
 setup (party of Lapras, a Togepi Egg, a Pichu Egg and Marill, with copies of Egg, Lapras, Egg in box 1). From
 the party menu, the PC's Move Pokemon box, the Route 34 Day Care's party picker (an Egg's only action there is
 SUMMARY) and the boxes that R opens from that picker (`SWSH_PARTY_MENU_PC_ACCESS`), the suite opens the Egg's
-summary; on the Route 117 Day Care's box picker (`chooseboxmon SELECT_PC_MON_DAYCARE`) an Egg is greyed and A on
-it opens nothing, so the Egg's summary is reached with Up from boxed Lapras's. On each, Left, Right, L, R, A and
+summary; the Route 117 Day Care runs the same party-picker path (its box picker went with #1265). On each, Left, Right, L, R, A and
 START keep the Egg on its Info page; Up and Down on Info reach the other Egg and the Pokemon (the party list
 wraps, a box list does not, as in pokeemerald's `AdvanceStorageMonIndex`); Up and Down on a Skills page never
 land on an Egg; a seeded mash of every button but B, START and SELECT (a dev build's SELECT opens the sprite
@@ -13066,7 +13069,7 @@ way `src/data/moves_info.h` does; the oracle is a real `buffermovename`, and eve
 that names the move must spell it that way (case aside) and none run together. Scenes, all real
 input: the Lounge 7 left tutor's list row 0, read out of `sScrollableMultichoice_ListMenuItem`, and
 the price box after picking it (NO, then B); the right tutor's row 8 the same way; the Mossdeep
-Dynamic Punch tutor (YES, the storage chooser, a one-move Mew learns it, his closing line); the
+Dynamic Punch tutor (YES, the party chooser, a one-move Mew learns it, his closing line); the
 Celadon Soft-Boiled tutor (YES, the party chooser); and Cerulean's girl with her Slowbro, talked to
 until her random command is the Sonic Boom one (before the S.S. Ticket she stands at the south
 exit, (27,31)). The party, region and Battle Points are setup. Master `9341f10df6` scores **28/40**
@@ -13652,7 +13655,7 @@ with `createmon` and played by real input up to the forget-move screen, where th
 Bag evolves Ivysaur, whose evolution move needs room), `bagcandy` (a Rare Candy from the Bag, the widest
 nickname and Stomping Tantrum, one of the widest move names), `bagtm` (TM06 from the TM pocket, the species
 name), `relearner` (Start on the summary's moves page) and `tutor` (the Verdanturf Fury Cutter tutor,
-through the storage chooser). A wrapper on `emu.frameadvance` decodes `gStringVar4` and
+through the party chooser). A wrapper on `emu.frameadvance` decodes `gStringVar4` and
 `gDisplayedStringBattle` whenever they change. Oracles per case: the first paragraph reads
 "One...two...and...ta-da!", its raw bytes (`PAUSE` and `PLAY_SE` included) equal the battle case's own
 first paragraph, the next line reads "<name> forgot <move>..." (a later forget in the same flow keeps the
@@ -13728,8 +13731,8 @@ trainer battle by RUN's give-up Yes/No; control returns each time with the party
 
 The party menu prints the forget-a-move lines from its own function (`DisplayPartyMenuForgotMoveMessage`),
 which its TM and Rare Candy callbacks share with the party-menu move tutors (every Kanto tutor and Ilex
-Forest). `ForgetMoveWording.lua`'s tutor case uses the Hoenn storage chooser instead, so this path had no
-suite after #1196. The SwSh Bag teaches TMs and uses Rare Candy in its own party column: in a run of
+Forest). `ForgetMoveWording.lua`'s tutor case used the Hoenn storage chooser instead, so this path had no
+suite after #1196 (since #1265 it is the party menu too). The SwSh Bag teaches TMs and uses Rare Candy in its own party column: in a run of
 `ForgetMoveWording`'s bagcandy and bagtm cases the party menu's callback held the screen on no frame. Cases
 (`PW_PTFW_ONLY=battle|kantotutor`, default both): a wild level-up forget captured as the reference, then the
 Seismic Toss tutor by real input (talk, YES, the party menu, the forget-move screen) on a Mew named
@@ -14520,3 +14523,27 @@ quoted price must also equal the item's price. **Oracle**: Emerald's own coin de
 ¥1,000" beside a line that says "¥1000", and the owner chose one style. **21/39** on the frozen master
 ROM (all six money box, column, price box and line checks fail in each region: "Y999999", "Y2500"),
 **39/39** after, about 7,000 frames.
+
+### `ServiceChooserBoxes.lua`
+
+Stress pass 22, lane `services` (#1265, #1280). Every service NPC that asks for a Pokemon, in all three
+regions, opens the party menu with the Day Care's R Boxes cue: the Fallarbor, Two Island and Blackthorn
+Move Relearners, the Lilycove, Fuchsia and Blackthorn Move Deleters, the Slateport, Lavender and Goldenrod
+Name Raters, the Verdanturf, Pewter and Ilex field tutors, the Battle Frontier's left tutor and the Route
+117, Four Island and Route 34 Day Cares. Setup is debug only: four Mew and an Egg in the party, a fifth
+Mew in box 1, fee items, Battle Points and warps. Everything else is real input at Instant text. In each
+chooser: it is the party menu and not the storage boxes; its menu type and action are the service's own
+(relearner 7 and the tutors' `PARTY_ACTION_MOVE_TUTOR` keep their ABLE marks; deleters and raters use
+`PARTY_MENU_TYPE_SERVICE`; the Day Care keeps Store / Summary / Cancel); the cue window's pixels equal the
+Route 34 Day Care's; L changes nothing; R opens the boxes; Withdraw brings the boxed Mew to party slot 4;
+B returns to the same chooser with the cue redrawn. Then the withdrawn Mew is served: a move learned or
+deleted, the name typed, or the Mew stored. The other party slots stay byte for byte, exactly one fee is
+taken (Heart Scale, Big Mushroom or 16 BP), and control returns. Edges: a tutor refuses the Egg in place;
+at each relearner the boxed Mew's summary is opened in the boxes and its moves page's R turns the
+relearner category, yet the relearner must open on level-up moves; a relearner cancelled after a trip
+to the boxes takes no fee; the Fuchsia deleter with a full party
+cannot withdraw and backs out with nothing changed; the Goldenrod rater with empty boxes renames party
+slot 0. `PW_SCB_ONLY=hoenn|kanto|johto` runs one region. **111/209** on the frozen master ROM (Hoenn
+opened the storage boxes; L started a Switch in every service chooser; no cue outside the Day Cares),
+**291/291** after. Without restoring `gMoveRelearnerState` on the way back from the boxes, the three
+relearners opened on TM moves (288/291). Under 150,000 frames.

@@ -1,6 +1,5 @@
 -- The SwSh summary screen opened on an Egg from every place that reaches one: the party menu, a PC
--- box, the Day Care pickers of Route 117 and Route 34, and the boxes that R opens from the Route 34
--- picker.
+-- box, the Day Care pickers of Route 117 and Route 34, and the boxes that R opens from them.
 --
 -- An Egg's summary has the Info page only: Left, Right, L and R keep it there, A offers no title and
 -- START no rename. Up and Down on the Info page step through every member, Eggs included (the party
@@ -11,14 +10,11 @@
 --
 --   party:     Start, party, the Togepi Egg, SUMMARY; back on the party menu at the member last shown.
 --   pc:        the Violet City PC, Move Pokemon, the boxed Egg, SUMMARY; back in the box.
---   daycare:   Route 117 asks with the box picker (`chooseboxmon SELECT_PC_MON_DAYCARE`). An Egg is
---              greyed and A on it opens nothing, before and after a summary, so its summary is
---              reached with Up from boxed Lapras's. B cancels with nothing taken; Select deposits
---              Lapras from the box, never an Egg.
---   daycare34: Route 34 asks with the party picker, where an Egg's only action is SUMMARY. B cancels;
---              A on Marill deposits it. Then R opens the boxes from the picker, the boxed Egg's
---              summary is viewed there, and leaving the boxes reopens the Day Care picker, which
---              still deposits Marill.
+--   daycare, daycare34: Route 117 and Route 34 ask with the party picker (Route 117's box picker
+--              went with #1265), where an Egg's only action is SUMMARY. B cancels; A on Marill
+--              deposits it. Then R opens the boxes from the picker, the boxed Egg's summary is
+--              viewed there, and leaving the boxes reopens the Day Care picker, which still
+--              deposits Marill.
 --
 -- Which member the summary shows, its page and its own index fields are read from the summary's
 -- heap struct, found by its copy of the Pokemon, never from the screen. Every path asserts no crash
@@ -449,7 +445,6 @@ end
 local PARTY_MENU_TYPE_DAYCARE = 6
 local CURSOR_AREA_IN_BOX = 0
 local function yesNoUp() return findTask(S.Task_HandleYesNoInput) ~= nil end
-local function menuOpen() return findTask(S.Task_OnSelectedMon) ~= nil end
 local function pickerType() return F.r8(S.gPartyMenu + 8) & 0xF end
 local function pickerSlot() return F.rs8(S.gPartyMenu + 9) end
 local function cursor() return F.r8(S.sCursorArea), F.rs8(S.sCursorPosition) end
@@ -552,38 +547,6 @@ local function eggSummaryFromPicker(tag)
   return true
 end
 
--- The box picker (Route 117 asks with `chooseboxmon SELECT_PC_MON_DAYCARE`): an Egg is greyed and A
--- on it opens nothing, so its summary is reached from Lapras's summary with Up and Down.
-local function eggSummaryFromBoxPicker(tag)
-  LIST = BOX
-  F.L("  " .. tag .. ": box picker opens with " .. cursorText())
-  F.shot(tag:gsub("%W", "_") .. "_box_picker")
-  if not F.check(tag .. ": the cursor reaches the boxed Togepi Egg", steerBox(0), cursorText()) then return false end
-  tap("A", 40)
-  F.check(tag .. ": A on an Egg in the Day Care's box picker opens nothing", storageUp() and not menuOpen(), cursorText())
-  if menuOpen() then tap("B", 40) end
-  if not F.check(tag .. ": the cursor reaches Lapras", steerBox(1), cursorText()) then return false end
-  tap("A", 40)
-  F.shot(tag:gsub("%W", "_") .. "_lapras_actions")
-  if not F.check(tag .. ": A on Lapras opens its menu", menuOpen()) then return false end
-  tap("Down", 24); tap("A", 30)
-  if not F.check(tag .. ": SUMMARY opens on the boxed Lapras", awaitSummary(boxSlot(1)) and shown() == 1 and not shownIsEgg(),
-    string.format("shown=%d", shown())) then F.shot(tag:gsub("%W", "_") .. "_no_summary"); return false end
-  tap("Up", 90)
-  if not F.check(tag .. ": Up on Lapras's Info page shows the boxed Togepi Egg", shown() == 0 and shownIsEgg(), "shown=" .. shown()) then return false end
-  if not eggPages(tag, 0, 2, 1, 900) then return false end
-  local last = shown()
-  if not F.check(tag .. ": B returns to the box picker", leaveSummary(storageUp), string.format("cb2=%08X", F.cb2())) then return false end
-  local _, pos = cursor()
-  F.check(tag .. ": the box cursor is on the Pokemon last shown", pos == last and F.r8(S.gLastViewedMonIndex) == last, cursorText() .. " last=" .. last)
-  steerBox(0)
-  tap("A", 40)
-  F.check(tag .. ": A on the Egg after the summary still opens nothing", storageUp() and not menuOpen(), cursorText())
-  if menuOpen() then tap("B", 40) end
-  F.shot(tag:gsub("%W", "_") .. "_box_picker_after")
-  return true
-end
-
 -- Out of a box screen: B (and B again on the "continue?" prompt) until `back()`.
 local function leaveBoxes(back)
   for _ = 1, 4 do
@@ -595,12 +558,12 @@ local function leaveBoxes(back)
 end
 
 local DAYCARES = {
-  { tag = "daycare", region = REGION_HOENN, g = 22, n = 0, x = 2, y = 3, face = "Up", box = true },
+  { tag = "daycare", region = REGION_HOENN, g = 22, n = 0, x = 2, y = 3, face = "Up" },
   { tag = "daycare34", region = REGION_JOHTO, g = 81, n = 5, x = 3, y = 7, face = "Down" },
 }
 local function dayCareSection(d)
   local tag = d.tag
-  local up = d.box and storageUp or pickerUp
+  local up = pickerUp
   setTextSpeed(TEXT_MID)
   setRegion(d.region)
   if not F.check(tag .. ": reached the Day Care counter", warp(d.g, d.n, d.x, d.y), where()) then return end
@@ -611,7 +574,7 @@ local function dayCareSection(d)
   F.face(d.face)
   local viewed
   local back = converse(tag .. " cancel", { "yes", "no" }, up, function()
-    if d.box then viewed = eggSummaryFromBoxPicker(tag .. " cancel") else viewed = eggSummaryFromPicker(tag .. " cancel") end
+    viewed = eggSummaryFromPicker(tag .. " cancel")
     leaveBoxes(function() return F.ow() end)
   end)
   F.check(tag .. " cancel: the Egg's summary was viewed from the picker", viewed == true)
@@ -619,17 +582,12 @@ local function dayCareSection(d)
   do local c = changes(before, snapshot()); F.check(tag .. " cancel: nothing went into the Day Care", c == "", c) end
   F.shot(tag .. "_cancel_after")
 
-  -- View the Egg, come back, then deposit: Marill from the party picker, Lapras from the box.
-  local chosen = d.box and BOX[1] or PARTY[3]
+  -- View the Egg, come back, then deposit Marill from the party picker.
+  local chosen = PARTY[3]
   F.face(d.face)
   back = converse(tag .. " deposit", { "yes", "no" }, up, function()
-    if d.box then
-      viewed = eggSummaryFromBoxPicker(tag .. " deposit")
-      steerBox(1)
-    else
-      viewed = eggSummaryFromPicker(tag .. " deposit")
-      steerParty(3)
-    end
+    viewed = eggSummaryFromPicker(tag .. " deposit")
+    steerParty(3)
     F.shot(tag .. "_deposit_on_choice")
     tap("A", 40); tap("A", 60)
   end)
@@ -638,18 +596,12 @@ local function dayCareSection(d)
   local dc0 = F.r32(dcMon(0))
   F.check(tag .. " deposit: the chosen Pokemon went into the Day Care, not an Egg", dc0 == chosen and info(dcMon(0)).ok and not info(dcMon(0)).egg,
     string.format("dc0=%s chosen=%08X", describe(dcMon(0)), chosen))
-  if d.box then
-    F.check(tag .. " deposit: Lapras left the box, both boxed Eggs stayed", info(boxSlot(1)).species == 0 and info(boxSlot(0)).egg and info(boxSlot(2)).egg
-      and partyCount() == 4, describe(boxSlot(0)) .. " / " .. describe(boxSlot(1)) .. " / " .. describe(boxSlot(2)) .. " count=" .. partyCount())
-  else
-    F.check(tag .. " deposit: the party keeps Lapras and both Eggs", partyCount() == 3 and info(slot(0)).pid == PARTY[0]
-      and info(slot(1)).pid == PARTY[1] and info(slot(2)).pid == PARTY[2] and info(slot(1)).egg and info(slot(2)).egg,
-      describe(slot(0)) .. " / " .. describe(slot(1)) .. " / " .. describe(slot(2)) .. " count=" .. partyCount())
-  end
+  F.check(tag .. " deposit: the party keeps Lapras and both Eggs", partyCount() == 3 and info(slot(0)).pid == PARTY[0]
+    and info(slot(1)).pid == PARTY[1] and info(slot(2)).pid == PARTY[2] and info(slot(1)).egg and info(slot(2)).egg,
+    describe(slot(0)) .. " / " .. describe(slot(1)) .. " / " .. describe(slot(2)) .. " count=" .. partyCount())
   noCrash(tag .. " field")
   for o = 0, 2 * DAYCARE_MON - 4, 4 do F.w32(dcMon(0) + o, 0) end
 
-  if d.box then return end
   -- R in the party picker opens the boxes (SWSH_PARTY_MENU_PC_ACCESS). View the boxed Egg there,
   -- leave the boxes back to the Day Care picker and deposit Marill.
   if not F.check(tag .. " boxes: party rebuilt", buildParty() and boxOk(), describe(slot(1))) then return end

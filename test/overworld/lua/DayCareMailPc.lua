@@ -3,19 +3,18 @@
 --
 -- Mail (cases DayCareMailPc for Route 117, DayCareMailRoute34, DayCareMailRoute5): a Rattata holds Orange
 -- Mail, its letter in mailbox slot 0 the way GiveMailToMonByItemId leaves it. It goes in through
--- each Day Care's own picker (the storage screen at Route 117, the party menu at Route 34 and
--- Route 5). The letter must move into the Day Care's mail record byte for byte, the mailbox slot
+-- each Day Care's own picker (the party menu at all three since #1265). The letter must move into the Day Care's mail record byte for byte, the mailbox slot
 -- must free and the Rattata must hold nothing. Taken back with a paid withdrawal, it must hold the
 -- Orange Mail again, linked to a mailbox slot holding the same letter, and the Day Care's mail
 -- record must clear. A second Mail holder stays in the party throughout and keeps its own letter.
 --
--- Refusals (case DayCareRefusalPc): Route 117's lady picks from the storage screen, so the PC's
--- Pokemon are on offer. Her first check counts only the party: with one Pokemon in the party and
--- one in a box she says "you have just one", as pokeemerald-expansion's script does. Her second
+-- Refusals (case DayCareRefusalPc): Route 117's lady picks from the party menu, whose R Boxes puts
+-- the PC's Pokemon on offer. Her first check counts only the party: with one Pokemon in the party
+-- and one in a box she says "you have just one", as pokeemerald-expansion's script does. Her second
 -- check counts the PC as well, so with two healthy party Pokemon and the boxed one the picker opens;
--- the boxed Pokemon must be taken, emptying its box slot and leaving the party as it was. Then with
--- the second party Pokemon fainted and the PC empty, the healthy one must be refused ("what will you
--- battle with?").
+-- the boxed Pokemon, withdrawn through R Boxes and stored, must be taken, emptying its box slot and
+-- leaving the party as it was. Then with the second party Pokemon fainted and the PC empty, the
+-- healthy one must be refused ("what will you battle with?").
 --
 -- Every scenario checks for a crash screen, control, a walkable field, party checksums and money.
 -- Setup (party, Mail, box, money, warps) is by script; every talk, answer and pick is real input.
@@ -51,6 +50,36 @@ local MAX_EGG_STEPS, MAX_HATCH_STEPS = 3000, 1700
 local PICHU_CYCLES = 10
 
 -- ---- RAM ------------------------------------------------------------------------------------
+-- R Boxes from a party picker (#1265): R opens the boxes, the cursor is steered to box 1 slot 1 by
+-- reading it, A, Down, Down and A withdraw that Pokemon, B returns to the picker, and the picker's
+-- cursor is steered to party slot `target`. Reading the cursors keeps a press eaten by a fade from
+-- shifting the pick.
+local function withdrawThroughBoxes(target, shotTag)
+  F.press("R", 2)
+  for _ = 1, 600 do F.idle(1); if F.taskLive(S.Task_PokeStorageMain) then break end end
+  F.idle(60)
+  for _ = 1, 10 do
+    local area, pos = F.r8(S.sCursorArea), F.rs8(S.sCursorPosition)
+    if area == 0 and pos == 0 then break end
+    F.press((area ~= 0 or pos < 0) and "Right" or "Left", 2); F.idle(30)
+  end
+  F.press("A", 2); F.idle(40)
+  F.press("Down", 2); F.idle(24); F.press("Down", 2); F.idle(24)
+  F.shot(shotTag .. "_box_withdraw")
+  F.press("A", 2); F.idle(120)
+  for _ = 1, 4 do
+    if F.taskLive(S.Task_HandleChooseMonInput) then break end
+    F.press("B", 2)
+    for _ = 1, 400 do F.idle(1); if F.taskLive(S.Task_HandleChooseMonInput) then F.idle(60); break end end
+  end
+  for _ = 1, 8 do
+    local at = F.rs8(S.gPartyMenu + 9)
+    if at == target then break end
+    F.press(at < target and "Down" or "Up", 2); F.idle(30)
+  end
+  F.shot(shotTag .. "_picker_withdrawn")
+end
+
 local function key32() return F.r32(F.sb2() + S.SaveBlock2.encryptionKey) end
 local function setMoney(v) F.w32(F.sb1() + S.SaveBlock1.money, v ~ key32()) end
 local function flag(id, on)
@@ -223,7 +252,7 @@ end
 
 -- ---- driving a conversation -------------------------------------------------------------------
 -- Advance the script with A, answering each Yes/No from o.answers in order ("yes"/"no"; missing is
--- B), level-menu rows by number, and handing the party/storage picker to o.picker. Every distinct
+-- B), level-menu rows by number, and handing the party picker to o.picker. Every distinct
 -- gStringVar4 is collected in o.said. Returns whether control came back.
 local function converse(o)
   local answers = o.answers or {}
@@ -289,21 +318,12 @@ local function saidHas(o, s) return saidAll(o):upper():find(s:upper(), 1, true) 
 
 -- The picker: wait for the screen, then choose the lead with A and confirm with A. The chosen
 -- Pokemon is always party slot 0 (the order puts the next one to hand over in front).
-local function makePicker(tag, storage)
+local function makePicker(tag)
   return function()
     for _ = 1, 240 do F.idle(1); if not F.ow() then break end end
     F.idle(150)
     F.shot(tag .. "_picker")
-    -- The Route 117 picker is the storage screen with the cursor in the box; the others are the
-    -- party menu with the cursor on the lead.
-    if storage then
-      F.press("Left", 2); F.idle(30)
-      for _ = 1, 8 do
-        if F.rs8(S.sCursorArea) == 1 and F.rs8(S.sCursorPosition) == 0 then break end
-        F.press("Up", 2); F.idle(20)
-      end
-      F.shot(tag .. "_picker_lead")
-    end
+    -- Every picker is the party menu with the cursor on the lead.
     F.press("A", 2); F.idle(50)
     F.shot(tag .. "_picker_menu")
     F.press("A", 2)
@@ -367,7 +387,7 @@ end
 -- an Egg, and the facing; exit: the arrival tile on the outside map after leaving the room.
 local REGIONS = {
   route117 = {
-    tag = "route117", place = "ROUTE 117", storage = true, inside = { 22, 0 }, lady = { 2, 3, "Up" }, paceRow = { 1, 9, 4 },
+    tag = "route117", place = "ROUTE 117", inside = { 22, 0 }, lady = { 2, 3, "Up" }, paceRow = { 1, 9, 4 },
     outside = { 0, 32 }, manId = 3, man = { 47, 5, "Up" }, eggMan = { 47, 6 }, eggTalk = { 47, 7, "Up" },
     mapsec = 32,
   },
@@ -453,9 +473,9 @@ local function usedMailSlots()
 end
 
 local DC = {
-  route117 = { region = REGIONS.route117, dc = function() return dcMon(0) end, picker = function(tag) return makePicker(tag, true) end },
-  route34 = { region = REGIONS.route34, dc = function() return dcMon(0) end, picker = function(tag) return makePicker(tag, false) end },
-  route5 = { region = { tag = "route5", inside = { 51, 0 }, lady = { 4, 5, "Up" } }, dc = route5Mon, picker = function(tag) return makePicker(tag, false) end, single = true },
+  route117 = { region = REGIONS.route117, dc = function() return dcMon(0) end, picker = function(tag) return makePicker(tag) end },
+  route34 = { region = REGIONS.route34, dc = function() return dcMon(0) end, picker = function(tag) return makePicker(tag) end },
+  route5 = { region = { tag = "route5", inside = { 51, 0 }, lady = { 4, 5, "Up" } }, dc = route5Mon, picker = function(tag) return makePicker(tag) end, single = true },
 }
 
 local function mailCase(name)
@@ -544,14 +564,15 @@ local function refusalCase()
   F.check(tag .. ": nothing moved", F.r32(dcMon(0)) == 0 and boxPid(0) == boxedPid and partyCount() == 1 and F.r32(slot(0)) == rPid)
 
   -- Two healthy party Pokemon: her second check counts the PC too (three alive), so the picker
-  -- opens on the box, and the boxed Pikachu is taken with the party left as it was.
+  -- opens; R Boxes, Withdraw and B bring the boxed Pikachu in as party slot 2, Store hands it
+  -- over, and the party is left as it was.
   createMon(1, SPECIES_SLUGMA, 20, MON_MALE, 1, { MOVE_TACKLE })
   local sPid = F.r32(slot(1))
   local function boxPicker()
     for _ = 1, 240 do F.idle(1); if not F.ow() then break end end
     F.idle(150)
     F.shot(tag .. "_box_picker")
-    F.L(string.format("  %s box picker: area=%d pos=%d", tag, F.rs8(S.sCursorArea), F.rs8(S.sCursorPosition)))
+    withdrawThroughBoxes(2, tag)
     F.press("A", 2); F.idle(50)
     F.shot(tag .. "_box_picker_menu")
     F.press("A", 2)
@@ -571,7 +592,7 @@ local function refusalCase()
   -- The Slugma faints and the PC is empty: the healthy Rattata is the last one able to battle.
   F.w16(slot(1) + S.Pokemon.hp, 0)
   F.face(r.lady[3])
-  local lead = { tag = tag .. " lead", answers = { "yes", "yes" }, picker = makePicker(tag .. "_lead", true) }
+  local lead = { tag = tag .. " lead", answers = { "yes", "yes" }, picker = makePicker(tag .. "_lead") }
   back = talk(lead)
   F.L("  " .. tag .. " lead said: " .. saidAll(lead))
   F.check(tag .. ": the last healthy Pokemon is refused", back and saidHas(lead, "battle with"), saidAll(lead))

@@ -16,7 +16,7 @@
 -- Route 5's single-slot Day Care: a Rattata is handed over, the man must report the levels it
 -- gained, refuse the fee with 0 money and a full party, and give it back when paid.
 --
--- Pairs (Route 117): a Ditto in a PC box is handed over through the storage picker with a female
+-- Pairs (Route 117): a Ditto in a PC box, withdrawn through the picker's R Boxes, is handed over with a female
 -- Charmander from another trainer. The box slot must empty, the man must say the two "seem to get
 -- along", the walk must produce a Charmander Egg (not a Ditto), and the Ditto must come back to the
 -- party with its stats rebuilt. Then that Charmander and a male Pikachu, which share no Egg group:
@@ -237,7 +237,7 @@ end
 
 -- ---- driving a conversation -------------------------------------------------------------------
 -- Advance the script with A, answering each Yes/No from o.answers in order ("yes"/"no"; missing is
--- B), level-menu rows by number, and handing the party/storage picker to o.picker. Every distinct
+-- B), level-menu rows by number, and handing the party picker to o.picker. Every distinct
 -- gStringVar4 is collected in o.said. Returns whether control came back.
 local function converse(o)
   local answers = o.answers or {}
@@ -301,23 +301,45 @@ end
 local function saidAll(o) return table.concat(o.said or {}, " | ") end
 local function saidHas(o, s) return saidAll(o):upper():find(s:upper(), 1, true) ~= nil end
 
+-- R Boxes from a party picker (#1265): R opens the boxes, the cursor is steered to box 1 slot 1 by
+-- reading it, A, Down, Down and A withdraw that Pokemon, B returns to the picker, and the picker's
+-- cursor is steered to party slot `target`. Reading the cursors keeps a press eaten by a fade from
+-- shifting the pick.
+local function withdrawThroughBoxes(target, shotTag)
+  F.press("R", 2)
+  for _ = 1, 600 do F.idle(1); if F.taskLive(S.Task_PokeStorageMain) then break end end
+  F.idle(60)
+  for _ = 1, 10 do
+    local area, pos = F.r8(S.sCursorArea), F.rs8(S.sCursorPosition)
+    if area == 0 and pos == 0 then break end
+    F.press((area ~= 0 or pos < 0) and "Right" or "Left", 2); F.idle(30)
+  end
+  F.press("A", 2); F.idle(40)
+  F.press("Down", 2); F.idle(24); F.press("Down", 2); F.idle(24)
+  F.shot(shotTag .. "_box_withdraw")
+  F.press("A", 2); F.idle(120)
+  for _ = 1, 4 do
+    if F.taskLive(S.Task_HandleChooseMonInput) then break end
+    F.press("B", 2)
+    for _ = 1, 400 do F.idle(1); if F.taskLive(S.Task_HandleChooseMonInput) then F.idle(60); break end end
+  end
+  for _ = 1, 8 do
+    local at = F.rs8(S.gPartyMenu + 9)
+    if at == target then break end
+    F.press(at < target and "Down" or "Up", 2); F.idle(30)
+  end
+  F.shot(shotTag .. "_picker_withdrawn")
+end
+
 -- The picker: wait for the screen, then choose the lead with A and confirm with A. The chosen
 -- Pokemon is always party slot 0 (the order puts the next one to hand over in front).
-local function makePicker(tag, storage)
+local function makePicker(tag)
   return function()
     for _ = 1, 240 do F.idle(1); if not F.ow() then break end end
     F.idle(150)
     F.shot(tag .. "_picker")
-    -- The Route 117 picker is the storage screen with the cursor in the box; the others are the
-    -- party menu with the cursor on the lead.
-    if storage then
-      F.press("Left", 2); F.idle(30)
-      for _ = 1, 8 do
-        if F.rs8(S.sCursorArea) == 1 and F.rs8(S.sCursorPosition) == 0 then break end
-        F.press("Up", 2); F.idle(20)
-      end
-      F.shot(tag .. "_picker_lead")
-    end
+    -- Every picker is the party menu with the cursor on the lead (#1265 took Route 117's storage
+    -- screen away).
     F.press("A", 2); F.idle(50)
     F.shot(tag .. "_picker_menu")
     F.press("A", 2)
@@ -381,7 +403,7 @@ end
 -- an Egg, and the facing; exit: the arrival tile on the outside map after leaving the room.
 local REGIONS = {
   route117 = {
-    tag = "route117", place = "ROUTE 117", storage = true, inside = { 22, 0 }, lady = { 2, 3, "Up" }, paceRow = { 1, 9, 4 },
+    tag = "route117", place = "ROUTE 117", inside = { 22, 0 }, lady = { 2, 3, "Up" }, paceRow = { 1, 9, 4 },
     outside = { 0, 32 }, manId = 3, man = { 47, 5, "Up" }, eggMan = { 47, 6 }, eggTalk = { 47, 7, "Up" },
     mapsec = 32,
   },
@@ -437,7 +459,7 @@ local function twoSlot(r)
   -- Hand both Pikachu over: YES, picker (lead), "raise one more?" YES, picker (new lead), then the
   -- third offer is declined.
   if not goInside(r, tag) then return end
-  local dep = { tag = tag .. " deposit", answers = { "yes", "yes", "no" }, picker = makePicker(tag .. "_dep", r.storage) }
+  local dep = { tag = tag .. " deposit", answers = { "yes", "yes", "no" }, picker = makePicker(tag .. "_dep") }
   local back = talk(dep)
   F.L("  " .. tag .. " deposit said: " .. saidAll(dep))
   F.check(tag .. ": control returns after the deposits", back and fieldFree(), where())
@@ -583,7 +605,7 @@ local function twoSlot(r)
   walkable(tag .. " end")
 end
 
--- Pairs at Route 117: a Ditto handed over from a PC box (the storage picker reaches the boxes) with
+-- Pairs at Route 117: a Ditto handed over from a PC box (the picker's R Boxes reaches it) with
 -- a female Charmander from another trainer; then a Pikachu and that Charmander, which share no Egg
 -- group.
 local SPECIES_CHARMANDER, SPECIES_DITTO = 4, 132
@@ -619,16 +641,17 @@ local function pairs117()
     fmt(boxInfo(boxSlot(0))) .. " / " .. fmt(boxInfo(slot(0))))
   setMoney(100000)
 
-  -- First pick: the cursor opens on box slot 1, the Ditto. Second pick: the party lead.
+  -- First pick: R opens the boxes on box slot 1, the Ditto; Withdraw and B bring it in as party
+  -- slot 3 and Store hands it over. Second pick: the party lead.
   local picks = 0
-  local partyPick = makePicker(tag .. "_dep2", true)
+  local partyPick = makePicker(tag .. "_dep2")
   local function picker()
     picks = picks + 1
     if picks > 1 then return partyPick() end
     for _ = 1, 240 do F.idle(1); if not F.ow() then break end end
     F.idle(150)
-    F.shot(tag .. "_picker_box")
-    F.L(string.format("  %s box picker: area=%d pos=%d", tag, F.rs8(S.sCursorArea), F.rs8(S.sCursorPosition)))
+    F.shot(tag .. "_picker")
+    withdrawThroughBoxes(3, tag)
     F.press("A", 2); F.idle(50)
     F.press("A", 2)
     for _ = 1, 600 do F.idle(2); if F.ow() then break end end

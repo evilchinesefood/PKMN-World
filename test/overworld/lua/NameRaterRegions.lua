@@ -1,11 +1,10 @@
--- The Name Raters of all three regions, played with real input: Slateport (Hoenn, the storage
--- picker that also reaches the PC boxes), Goldenrod (Johto) and Lavender Town (Kanto, the party
--- menu). At each: NO to the first question, YES then backing out of the picker, an Egg, a Pokemon
+-- The Name Raters of all three regions, played with real input: Slateport (Hoenn), Goldenrod
+-- (Johto) and Lavender Town (Kanto), each through the party menu with R Boxes (#1265). At each: NO to the first question, YES then backing out of the picker, an Egg, a Pokemon
 -- with another trainer's ID, YES then NO to a new name, YES and OK on the unchanged name (the "no
 -- different" line), YES and an emptied name (kept), and YES with twelve letters typed on the naming
 -- keyboard (the full nickname, two of its letters stored in the encrypted substruct). The new name
 -- must read back from RAM with a valid checksum, be spoken back by the rater, and a second visit
--- must quote it. At Slateport a Pokemon in a PC box is renamed too.
+-- must quote it. At Slateport a Pokemon in a PC box, withdrawn through R Boxes, is renamed too.
 --
 -- Goldenrod rates another trainer's Pokemon (HnS comments out the OT check); Slateport and Lavender
 -- must praise its name and leave it alone.
@@ -33,6 +32,36 @@ local FLAG_SYS_POKEMON_GET, FLAG_SYS_B_DASH = 0x948, 0x9A8
 local CHAR_W, CHAR_w, EOS = 0xD1, 0xEB, 0xFF
 
 -- ---- RAM ------------------------------------------------------------------------------------
+-- R Boxes from a party picker (#1265): R opens the boxes, the cursor is steered to box 1 slot 1 by
+-- reading it, A, Down, Down and A withdraw that Pokemon, B returns to the picker, and the picker's
+-- cursor is steered to party slot `target`. Reading the cursors keeps a press eaten by a fade from
+-- shifting the pick.
+local function withdrawThroughBoxes(target, shotTag)
+  F.press("R", 2)
+  for _ = 1, 600 do F.idle(1); if F.taskLive(S.Task_PokeStorageMain) then break end end
+  F.idle(60)
+  for _ = 1, 10 do
+    local area, pos = F.r8(S.sCursorArea), F.rs8(S.sCursorPosition)
+    if area == 0 and pos == 0 then break end
+    F.press((area ~= 0 or pos < 0) and "Right" or "Left", 2); F.idle(30)
+  end
+  F.press("A", 2); F.idle(40)
+  F.press("Down", 2); F.idle(24); F.press("Down", 2); F.idle(24)
+  F.shot(shotTag .. "_box_withdraw")
+  F.press("A", 2); F.idle(120)
+  for _ = 1, 4 do
+    if F.taskLive(S.Task_HandleChooseMonInput) then break end
+    F.press("B", 2)
+    for _ = 1, 400 do F.idle(1); if F.taskLive(S.Task_HandleChooseMonInput) then F.idle(60); break end end
+  end
+  for _ = 1, 8 do
+    local at = F.rs8(S.gPartyMenu + 9)
+    if at == target then break end
+    F.press(at < target and "Down" or "Up", 2); F.idle(30)
+  end
+  F.shot(shotTag .. "_picker_withdrawn")
+end
+
 local function key32() return F.r32(F.sb2() + S.SaveBlock2.encryptionKey) end
 local function setMoney(v) F.w32(F.sb1() + S.SaveBlock1.money, v ~ key32()) end
 local function flag(id, on)
@@ -283,26 +312,21 @@ local function backToField()
   for _ = 1, 900 do F.idle(2); if F.ow() then break end end
   F.idle(30)
 end
--- Choose party slot 0: the storage picker opens on the box, so step Left into the party first.
-local function pickLead(tag, storage)
+-- Choose party slot 0: the party menu opens on it.
+local function pickLead(tag)
   return function()
     waitScreen(tag .. "_picker")
-    if storage then
-      F.press("Left", 2); F.idle(30)
-      for _ = 1, 8 do
-        if F.rs8(S.sCursorArea) == 1 and F.rs8(S.sCursorPosition) == 0 then break end
-        F.press("Up", 2); F.idle(20)
-      end
-    end
     F.press("A", 2); F.idle(50)
     F.press("A", 2)
     backToField()
   end
 end
-local function pickBox(tag)
+-- R Boxes, Withdraw on box 1 slot 1 and B bring that Pokemon in behind the `n` in the party;
+-- then it is chosen.
+local function pickBox(tag, n)
   return function()
     waitScreen(tag .. "_picker_box")
-    F.L(string.format("  %s box cursor area=%d pos=%d", tag, F.rs8(S.sCursorArea), F.rs8(S.sCursorPosition)))
+    withdrawThroughBoxes(n, tag)
     F.press("A", 2); F.idle(50)
     F.press("A", 2)
     backToField()
@@ -337,7 +361,7 @@ end
 local function clearKeys(n) local t = {}; for i = 1, n do t[i] = "B" end; return t end
 
 local REGIONS = {
-  slateport = { tag = "slateport", map = { 9, 5 }, talk = { 7, 6 }, storage = true, refusesTraded = true, offer = "better name", fine = "magnificent" },
+  slateport = { tag = "slateport", map = { 9, 5 }, talk = { 7, 6 }, box = true, refusesTraded = true, offer = "better name", fine = "magnificent" },
   goldenrod = { tag = "goldenrod", map = { 84, 14 }, talk = { 4, 5 }, refusesTraded = false, offer = "better name" },
   lavender = { tag = "lavender", map = { 42, 4 }, talk = { 4, 5 }, refusesTraded = true, offer = "nicer name", fine = "truly impeccable" },
 }
@@ -370,16 +394,16 @@ local function region(r)
   if not o then return end
   F.check(tag .. ": NO at the first question ends politely", saidHas(o, "visit again"), saidAll(o))
 
-  o = visit(r, tag .. " cancel", { "yes" }, { pickCancel(tag .. "_cancel", r.storage) })
+  o = visit(r, tag .. " cancel", { "yes" }, { pickCancel(tag .. "_cancel") })
   F.check(tag .. ": backing out of the picker ends politely", o and saidHas(o, "visit again"), o and saidAll(o))
   F.check(tag .. ": nothing was renamed by backing out", hex(nickname(own())) == ownName, hex(nickname(own())))
 
   lead(eggPid)
-  o = visit(r, tag .. " egg", { "yes" }, { pickLead(tag .. "_egg", r.storage) })
+  o = visit(r, tag .. " egg", { "yes" }, { pickLead(tag .. "_egg") })
   F.check(tag .. ": an Egg is merely an Egg", o and saidHas(o, "merely an EGG"), o and saidAll(o))
 
   lead(tradedPid)
-  o = visit(r, tag .. " traded", { "yes", "no" }, { pickLead(tag .. "_traded", r.storage) })
+  o = visit(r, tag .. " traded", { "yes", "no" }, { pickLead(tag .. "_traded") })
   if r.refusesTraded then
     F.check(tag .. ": another trainer's Pokemon has a fine name and no offer", o and saidHas(o, r.fine) and not saidHas(o, r.offer), o and saidAll(o))
   else
@@ -389,15 +413,15 @@ local function region(r)
   F.check(tag .. ": the traded Pokemon keeps its name", ti and hex(nickname(slot(ti))) == tradedName, ti and hex(nickname(slot(ti))))
 
   lead(ownPid)
-  o = visit(r, tag .. " decline", { "yes", "no" }, { pickLead(tag .. "_decline", r.storage) })
+  o = visit(r, tag .. " decline", { "yes", "no" }, { pickLead(tag .. "_decline") })
   F.check(tag .. ": NO to a better name keeps the name", o and saidHas(o, r.offer) and saidHas(o, "visit again") and hex(nickname(own())) == ownName,
     o and (saidAll(o) .. " name=" .. hex(nickname(own()))))
 
-  o = visit(r, tag .. " same", { "yes", "yes" }, { pickLead(tag .. "_same", r.storage), naming(tag .. "_same", {}) })
+  o = visit(r, tag .. " same", { "yes", "yes" }, { pickLead(tag .. "_same"), naming(tag .. "_same", {}) })
   F.check(tag .. ": OK on the unchanged name is 'no different'", o and saidHas(o, "no different") and hex(nickname(own())) == ownName,
     o and (saidAll(o) .. " name=" .. hex(nickname(own()))))
 
-  o = visit(r, tag .. " empty", { "yes", "yes" }, { pickLead(tag .. "_empty", r.storage), naming(tag .. "_empty", clearKeys(14)) })
+  o = visit(r, tag .. " empty", { "yes", "yes" }, { pickLead(tag .. "_empty"), naming(tag .. "_empty", clearKeys(14)) })
   F.check(tag .. ": an emptied name keeps the old one", o and saidHas(o, "no different") and hex(nickname(own())) == ownName,
     o and (saidAll(o) .. " name=" .. hex(nickname(own()))))
 
@@ -407,7 +431,7 @@ local function region(r)
   for _ = 1, 3 do keys[#keys + 1] = "Down" end
   for _ = 1, 3 do keys[#keys + 1] = "Right" end
   for _ = 1, 12 do keys[#keys + 1] = "A" end
-  o = visit(r, tag .. " rename", { "yes", "yes" }, { pickLead(tag .. "_rename", r.storage), naming(tag .. "_rename", keys) })
+  o = visit(r, tag .. " rename", { "yes", "yes" }, { pickLead(tag .. "_rename"), naming(tag .. "_rename", keys) })
   local wantT = { CHAR_W }
   for _ = 1, 11 do wantT[#wantT + 1] = CHAR_w end
   local want = hex(wantT)
@@ -415,11 +439,11 @@ local function region(r)
   F.check(tag .. ": the twelve letters are the new nickname, the checksum holds", mine and hex(nickname(mine)) == want and boxInfo(mine).sum,
     mine and hex(nickname(mine)))
   F.check(tag .. ": the rater announces the new name", o and saidHas(o, "known as Wwwwwwwwwwww!") and saidHas(o, "better name than before"), o and saidAll(o))
-  o = visit(r, tag .. " again", { "yes", "no" }, { pickLead(tag .. "_again", r.storage) })
+  o = visit(r, tag .. " again", { "yes", "no" }, { pickLead(tag .. "_again") })
   F.check(tag .. ": a second visit quotes the twelve-letter name", o and saidHas(o, "Wwwwwwwwwwww, is it?"), o and saidAll(o))
 
-  if r.storage then
-    -- A Pokemon in box 1, slot 1, renamed through the storage picker.
+  if r.box then
+    -- A Pokemon in box 1, slot 1, withdrawn through R Boxes and renamed.
     createMon(partyCount(), SPECIES_RATTATA, 7, MON_MALE, nil, { MOVE_TACKLE })
     local n = partyCount() - 1
     F.w8(storageBase(), 0)
@@ -430,13 +454,14 @@ local function region(r)
     for _ = 1, 3 do bkeys[#bkeys + 1] = "Down" end
     for _ = 1, 3 do bkeys[#bkeys + 1] = "Right" end
     for _ = 1, 2 do bkeys[#bkeys + 1] = "A" end
-    o = visit(r, tag .. " box", { "yes", "yes" }, { pickBox(tag .. "_box"), naming(tag .. "_box", bkeys) })
-    local bi = boxInfo(boxSlot(0))
-    F.check(tag .. ": the boxed Pokemon is renamed Ww in its box, checksum holds",
-      F.r32(boxSlot(0)) == boxPid and hex(nickname(boxSlot(0))) == hex({ CHAR_W, CHAR_w }) and bi.sum,
-      hex(nickname(boxSlot(0))) .. " " .. fmt(bi))
+    o = visit(r, tag .. " box", { "yes", "yes" }, { pickBox(tag .. "_box", n), naming(tag .. "_box", bkeys) })
+    local bi = boxInfo(slot(n))
+    F.check(tag .. ": the boxed Pokemon, withdrawn to the party, is renamed Ww, checksum holds",
+      F.r32(slot(n)) == boxPid and F.r32(boxSlot(0)) == 0 and hex(nickname(slot(n))) == hex({ CHAR_W, CHAR_w }) and bi.sum,
+      hex(nickname(slot(n))) .. " " .. fmt(bi))
     F.check(tag .. ": the rater names the boxed Pokemon", o and saidHas(o, "known as Ww!"), o and saidAll(o))
-    F.check(tag .. ": the party is untouched by the box rename", hex(nickname(own())) == want and partyCount() == 3, hex(nickname(own())))
+    F.check(tag .. ": the rest of the party is untouched by the box rename", hex(nickname(own())) == want and partyCount() == n + 1,
+      hex(nickname(own())))
   end
   F.check(tag .. ": party checksums hold", partyValid(), "")
   F.check(tag .. ": no crash", not F.crashScreen())

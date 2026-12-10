@@ -517,6 +517,7 @@ is clean; keep it that way.
 | [`PartyTutorForgetWording.lua`](#partytutorforgetwordinglua) | fresh new game | The party menu's own forget-a-move lines, through the Pewter Museum's Seismic Toss tutor on a Mew with a twelve-letter nickname: the battle's "One...two...and...ta-da!" byte for byte, "X forgot Stomping Tantrum...", and every line clear of the continue arrow. |
 | [`FrontierChooseThree.lua`](#frontierchoosethreelua) | fresh new game | The Battle Frontier's choose-three menu (Tower, level 50): a banned Mewtwo, an Egg and a Lv100 Lapras open only their summary, three different Pokemon confirm with TRUE and the order 1, 4, 6, two get "3 POKeMON are needed.", two Tauros get a message in its box, and B, Yes cancels. |
 | [`PyramidSummitHeldItems.lua`](#pyramidsummithelditemslua) | fresh new game | A won Battle Pyramid with the Battle Bag full: the lobby's HELD ITEM list names each Pokémon's item when chosen, Take, Toss, the BATTLE BAG toss and Exit with an item still held all play through to the lobby. |
+| [`PyramidBagMedicinePath.lua`](#pyramidbagmedicinepathlua) | fresh new game | The Battle Bag on a Pyramid floor: USE on a healthy and a hurt Pokémon, GIVE, GIVE to a holder (switch), TOSS of three, then Party, Trainer, Quests and Options from the floor's Start menu each come back to the floor. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -13979,4 +13980,15 @@ Dire Hit, Exit. **Oracle:** each time a holding Pokémon is chosen, a window sha
 `sAlreadyHoldingOneMsgWindowTemplate` is up and `gStringVar4` reads "... is already holding|one <item>.";
 the takes, tosses, refusal and the final lobby (six Pokémon, the ten-slot bag kept) match pokeemerald.
 **22/27** on the frozen master ROM (the five "names its" checks), in about 63,000 frames.
+
+### `PyramidBagMedicinePath.lua`
+
+Stress pass 22, lane `frontier`; no defect found. The Battle Bag's field use on Pyramid floor 1 with real
+input, after the real Lv. 50 challenge. Setup lowers the lead's HP to 10 and adds a Dire Hit and five Full
+Heals with `additem` (an item ball's call). **Oracle:** the bag starts with the challenge's Hyper Potion and
+Ether; USE on a full-HP Pokémon keeps the potion; USE on the lead heals it by 71 ("... HP was restored by 71
+point(s).") and uses the potion up; GIVE hands over the Ether; GIVE of the Dire Hit asks "is already holding
+one Ether" and YES swaps the two; TOSS of three Full Heals asks and throws away three. Party, Trainer, Quests
+and Options each open from the floor's Start menu and B brings back the floor in control (Bag, Rest and
+Retire have their own suites). **20/20** on the frozen master ROM, in about 26,000 frames.
 

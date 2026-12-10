@@ -3474,6 +3474,13 @@ the HOENN region" (JOHTO, KANTO) or "Check the map of the ORANGE ISLANDS", the i
 their own dialogue, centred and drawn from the ROM's font (`glyphtext.lua`), and the map A opens is
 headed with the option's name. Unfixed **30/36** (on the three islands the option reads KANTO MAP and the help line names
 the KANTO region), fixed **36/36**.
+
+Issues 22 (#1241): the four map help lines end with a period, as the PokeNav's other help lines and
+pokeemerald's "Check the map of the HOENN region." do. "Check the map of the ORANGE ISLANDS." is 195 px
+and its window 192 px; a window one tile wider either covers part of the device outline's ring
+(centred) or sits 4 px off centre (widened to the right), so the islands' line reads "Check the ORANGE
+ISLANDS map." (159 px). The suite reads exactly those lines. Master **30/36** (the six help lines),
+fixed **36/36**.
 ### `LittleCupRules.lua`
 
 The Battle Net Little Cup room at the Hub 2F streak attendant, with real input. Each case builds a

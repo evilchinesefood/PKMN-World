@@ -5,9 +5,11 @@
 -- from the Start menu with real input and reads the screen:
 -- * the map option, the menu's first row, shows exactly the letters of the page's name (HOENN MAP,
 --   JOHTO MAP, KANTO MAP, ORANGE IS.) and no other name's (pokenavlabels.lua);
--- * the help line under the menu is exactly "Check the map of the <REGION> region" or, on the
---   islands, "Check the map of the ORANGE ISLANDS", as the islands' own dialogue names them, centred
---   in its window and drawn from the ROM's font (glyphtext.lua);
+-- * the help line under the menu is exactly "Check the map of the <REGION> region." or, on the
+--   islands, "Check the ORANGE ISLANDS map.", as the islands' own dialogue names them, centred
+--   in its window and drawn from the ROM's font (glyphtext.lua). It ends with a period like the
+--   menu's other help lines (#1241); "Check the map of the ORANGE ISLANDS." is 195 px and its
+--   window 192, so the islands' line is worded to fit;
 -- * A opens the map, whose header shows the same name as the option.
 -- Screenshots: the menu with its help line, the map as it opens (zoomed in if the last map was) and the
 -- map after A toggles the zoom.
@@ -24,14 +26,14 @@ local L = require("pokenavlabels")
 local FLAG_SYS_POKENAV_GET = 0x94A
 local VAR_FOUR_ISLAND = 0xA000 + 0x5F -- 1: past the rival's first scene on Four Island
 local USM_ICO_POKENAV = 3
-local ISLANDS_HELP = "Check the map of the ORANGE ISLANDS"
+local ISLANDS_HELP = "Check the ORANGE ISLANDS map."
 local REGIONS = {
   { name = "hoenn", warp = { 0, 0, 0, 0, 2, 1 }, map = { 0, 21 }, label = "HOENN MAP",
-    help = "Check the map of the HOENN region" },
+    help = "Check the map of the HOENN region." },
   { name = "johto", warp = { 0, 8, 3, 0, 0, 0 }, map = { 83, 0 }, label = "JOHTO MAP",
-    help = "Check the map of the JOHTO region" },
+    help = "Check the map of the JOHTO region." },
   { name = "kanto", warp = { 0, 3, 7, 0, 0, 0 }, map = { 37, 0 }, label = "KANTO MAP",
-    help = "Check the map of the KANTO region" },
+    help = "Check the map of the KANTO region." },
   { name = "one island", warp = { 0, 3, 7, 0, 1, 2 }, map = { 37, 12 }, label = "ORANGE IS.", help = ISLANDS_HELP },
   { name = "four island", warp = { 0, 3, 7, 0, 1, 5 }, map = { 37, 15 }, label = "ORANGE IS.", help = ISLANDS_HELP },
   { name = "six island", warp = { 0, 3, 7, 0, 1, 8 }, map = { 37, 18 }, label = "ORANGE IS.", help = ISLANDS_HELP },

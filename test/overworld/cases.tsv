@@ -805,6 +805,7 @@ WallClockPlayerColours	lua/WallClockPlayerColours.lua	fresh	0	required
 FieldPopupArrivals	lua/FieldPopupArrivals.lua	fresh	0	required
 FieldMovePromptsRegions	lua/FieldMovePromptsRegions.lua	fresh	0	required
 HubTravelGenders	lua/HubTravelGenders.lua	fresh	0	required
+HubArrivalMenuDefault	lua/HubArrivalMenuDefault.lua	fresh	0	required
 BagEmptyTmPocketBlend	lua/BagEmptyTmPocketBlend.lua	fresh	0	required
 BagSortedBerryGiveCursor	lua/BagSortedBerryGiveCursor.lua	fresh	0	required
 RelearnerPromptWording	lua/RelearnerPromptWording.lua	fresh	0	required

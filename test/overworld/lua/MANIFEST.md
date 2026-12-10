@@ -14113,6 +14113,23 @@ them: **158/158** on the frozen master ROM (`3760b18d8c`), in
 about 130 seconds. With `ShowMapNamePopup` patched to return at once: **150/152** (both Vermilion arrivals).
 `PW_HTG_ONLY=<text>` runs the gates whose tag contains it.
 
+### `HubArrivalMenuDefault.lua`
+
+Stress pass 22, lane `hubmenus` (#1273, owner's option 1). WORLD TRANSIT's arrival menu ("Resume at CENTER",
+"Standard arrival", Cancel) at the Kanto, Johto and Hoenn gates, first with no CENTER saved for the region and
+then with one saved. Debug setup sets each region's first three badges, Slateport visited and a Mew lead, and
+warps below the attendant; the CENTER is recorded the way the game records it, by loading the region's Center
+map (`RegionalTravel_RecordCenterEntry`) through a debug warp into Vermilion, Goldenrod or Slateport's Center.
+Every talk, menu answer and the Hub Pass home are real input; menus are answered by walking the read cursor to
+the row. **Oracle**, per gate and state: the arrival menu opens under "No eligible CENTER visit is saved." and
+rests on "Standard arrival" with none saved, under "Resume at <PLACE> POKeMON CENTER." and on "Resume at
+CENTER" with one saved; B and Cancel close the talk with the player on the same hub tile, with control and the
+same party; A on the resting row lands at the region's standard arrival, or in that Center. A third state, at
+Kanto only: the saved Vermilion Center made unsafe by the city's pending exit scene (`VAR_MAP_SCENE_VERMILION_CITY`
+2, written), where the line says "The remembered CENTER is not safe" and the menu rests on "Standard arrival"
+too; B and Cancel only. **93/104** on the `stress22/land` base (`54dcbee720`; the eleven misses are "rests on
+Standard arrival" with no eligible CENTER, cursor 0), in about 10 seconds.
+
 ### `BagEmptyTmPocketBlend.lua`
 
 Stress pass 22, lane `teach`. In the TM pocket the Bag fades the party icons of the Pokemon that cannot learn the

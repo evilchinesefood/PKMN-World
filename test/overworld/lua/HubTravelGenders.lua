@@ -314,7 +314,8 @@ local function menuWindow()
 end
 
 -- Talk to the attendant and drive the conversation. `picks` is the list of answers for the menus
--- in the order they open: each is { kind = "multi"|"yesno", keys = {...} }; a menu with no pick
+-- in the order they open: each is { kind = "multi"|"yesno", keys = {...} } or { kind = "multi",
+-- row = n }, whose cursor is walked to row n by reading it before A; a menu with no pick
 -- left is cancelled with B. Messages are paged with B. Returns the lines, the menus seen (kind,
 -- window, cursor at opening) and stops at control or when the map changes.
 local function converse(tag, picks, stopAt)
@@ -334,7 +335,14 @@ local function converse(tag, picks, stopAt)
       menus[#menus + 1] = { kind = kind, win = win, cur = F.mcur() }
       F.shot(tag .. "_" .. #menus .. kind)
       local pick = picks[k]; k = k + 1
-      if pick and pick.kind == kind then
+      if pick and pick.kind == kind and pick.row then
+        for _ = 1, 6 do
+          local c = F.mcur()
+          if c == pick.row then break end
+          F.press(c < pick.row and "Down" or "Up", 2); F.idle(8)
+        end
+        F.press("A", 2); F.idle(8)
+      elseif pick and pick.kind == kind then
         for _, key in ipairs(pick.keys) do F.press(key, 2); F.idle(8) end
       else
         F.press("B", 2)
@@ -386,7 +394,7 @@ local function gate(gender, region, post)
   F.check(tag .. ": facing the attendant again", faceDir("Up"))
   local picks = post and {
     { kind = "multi", keys = { "A" } },              -- the default team choice
-    { kind = "multi", keys = { "Down", "A" } },      -- Standard arrival
+    { kind = "multi", row = 1 },                     -- Standard arrival, wherever the menu rests
     { kind = "yesno", keys = { "A" } },              -- Travel with this team and destination?
   } or { { kind = "yesno", keys = { "A" } } }
   lines, menus = converse(tag .. "_yes", picks, want)

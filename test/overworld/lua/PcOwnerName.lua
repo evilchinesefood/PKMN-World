@@ -14,9 +14,10 @@
 -- arrival) and, for the Sea Cottage, sets the flags the cell separator cutscene leaves. At each PC
 -- the suite opens the menu with real input, reads "Accessed ...'s PC." from gStringVar4, and
 -- fingerprints the menu's first row from the window's tile data: every name must keep one
--- fingerprint, and names must differ. The gift line is read from gStringVar4 (Celadon Eevee) and
--- the catch line from the battle text (Master Ball on a wild Pidgey, declining the party swap),
--- both with a full party.
+-- fingerprint, and names must differ. The access line must spell the owner as the menu row does
+-- (BILL'S, LANETTE'S); it read "BILL's" and "LANETTE's" before #1254. The gift line is read from
+-- gStringVar4 (Celadon Eevee) and the catch line from the battle text (Master Ball on a wild
+-- Pidgey, declining the party swap), both with a full party.
 --
 -- Run: test/overworld/mgba-run.sh test/overworld/lua/PcOwnerName.lua
 
@@ -209,12 +210,16 @@ local function usePc(pc, tag)
   if owner and fp then
     prints[#prints + 1] = { tag = tag, owner = owner, fp = fp }
   end
-  return owner
+  return owner, line
 end
 
+-- The access line spells the owner the way the menu row, the gift line and the catch line do:
+-- SOMEONE'S, LANETTE'S and BILL'S, capital S.
 local function expectPc(pc, want, tag)
-  local got = usePc(pc, tag)
+  local got, line = usePc(pc, tag)
   F.check(string.format("%s: the PC is %s'S PC", tag, want), got == want, "access line names " .. tostring(got))
+  F.check(string.format("%s: the access line reads \"Accessed %s'S PC.\"", tag, want),
+    line == "Accessed " .. want .. "'S PC.", "line '" .. tostring(line) .. "'")
 end
 
 local function inBattle() return F.cb2() == (S.BattleMainCB2 & ~1) end

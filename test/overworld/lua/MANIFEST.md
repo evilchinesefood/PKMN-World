@@ -3952,7 +3952,10 @@ row is fingerprinted from the window tile data; each name must keep one fingerpr
 party, the Celadon Eevee gift line (`gStringVar4`) and a Master Ball catch of a wild Pidgey (battle
 text) must name Bill's PC. Measured **28/28**, and **21/28** before the fix: Johto said SOMEONE'S
 PC after Bill, Kanto's Bill set Lanette's flag so Hoenn said LANETTE'S PC, the Kanto gift said
-LANETTE'S PC, and the Johto access line said LANETTE's while its menu row said BILL'S.
+LANETTE'S PC, and the Johto access line said LANETTE's while its menu row said BILL'S. Each visit
+also checks the access line's spelling against the menu row: "Accessed BILL'S PC." and "Accessed
+LANETTE'S PC.", capital S (#1254). **37/37**; **32/37** on master `3760b18d8c`, where the five
+visits after an owner unlock read "BILL's" and "LANETTE's".
 ### `FrontierFacilityStress.lua`
 
 Full Lv. 50 singles challenges at the Battle Arena, Palace and Dome with real input, on the shared

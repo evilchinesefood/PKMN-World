@@ -341,6 +341,31 @@ function M.new(S, name, opts)
     return false
   end
 
+  -- Debug setup: open the classic list Start menu the way the link rooms do (src/overworld.c,
+  -- InitLinkRoomStartMenuScript: ShowStartMenu with the field locked). Since #1246, Start opens the
+  -- field's own menu everywhere, so with PW_GRAPHICAL_START_MENU on this is how a suite reaches the
+  -- classic menu outside a link room. The menu is then driven with real input; closing it unlocks the
+  -- field as usual. Returns true once the menu's task is live.
+  function self.openClassicStartMenu()
+    local buf = S.gStringVar4 + 960
+    local a = S.ShowStartMenu | 1
+    local b = { 0x23, a & 0xFF, (a >> 8) & 0xFF, (a >> 16) & 0xFF, (a >> 24) & 0xFF, 0x02 }   -- callnative ShowStartMenu; end
+    for i, v in ipairs(b) do w8(buf + i - 1, v) end
+    w8(S.sLockFieldControls, 1)
+    w8(S.sGlobalScriptContext, 0); w8(S.sGlobalScriptContext + 1, 1); w32(S.sGlobalScriptContext + 4, 0)
+    w32(S.sGlobalScriptContext + S.ScriptCtx.scriptPtr, buf)
+    w8(S.sGlobalScriptContextStatus, 0)
+    for _ = 1, 30 do
+      idle(1)
+      if r8(S.sGlobalScriptContextStatus) == 2 then w8(S.sLockFieldControls, 1); break end
+    end
+    for _ = 1, 60 do
+      if self.taskLive(S.Task_ShowStartMenu) then return true end
+      idle(1)
+    end
+    return false
+  end
+
   -- screenshots: names embed the step so a shorter rerun can't overwrite a longer run's shots
   local function shot(n)
     self.shotn = self.shotn + 1

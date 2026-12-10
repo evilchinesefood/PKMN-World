@@ -13369,6 +13369,12 @@ gets "Time's up!" on the first step once the menu is closed. Measured on `stress
 NO went straight back to the field): classic 14/16 and last_second 21/24, failing where the menu is looked
 for.
 
+Lane `signs2` (#1246): Start on the walked-into Relaxation Square sign's box now opens the graphical Start
+menu with Retire last, as in the field, and `classic` checks that before each Retire; the classic menu is
+then opened as the link rooms open it (`F.openClassicStartMenu`, debug side), so its Retire row is still
+played. `classic` alone: **24/26** on the frozen master ROM (both sign checks; the classic list opened),
+**26/26** after.
+
 ### `SaveCardLabelCase.lua`
 
 Stress pass 21, lane `menus2`, the owner's decision on #1192: mixed case on the save window and the card
@@ -13387,6 +13393,11 @@ text-coloured columns that reach its top two text-coloured rows must be at most 
 0.76 to 1.00, the mixed-case labels 0.14 to 0.38). About 8,200 frames. Measured on the frozen master ROM:
 33/48, failing the six capitals strings and the nine capitals labels on the three screens; the value
 columns were the same as with the fix.
+
+Lane `signs2` (#1246): Start on the walked-into sign's box now opens the graphical Start menu, as Start in
+the field does, and `classic_save` checks that; the classic menu is then opened as the link rooms open it
+(`F.openClassicStartMenu`, debug side) and its Save row is read as before. **50/51** on the frozen master ROM
+(the sign's Start opens the classic menu), **51/51** after.
 
 ### `OptionsNicknamesOffOn.lua`
 
@@ -13448,9 +13459,11 @@ case name, which picks the case:
   Cherrygrove City and its Pokemon Center: B at the question, Save again from the reopened menu, YES and
   YES, then a soft reset and Continue on the saved tile with control and a working menu. In Oldale Town the
   Sky Charm flight's refusal ("Let's land somewhere safe before saving!") closes the menu and the next Start
-  opens on the first icon; in Pallet Town, Start over the town sign opens the classic menu, whose Save NO goes
-  back to that menu on SAVE (pokeemerald `src/start_menu.c` `SaveCallback`, `SAVE_CANCELED`), unchanged.
-  About 28,000 frames.
+  opens on the first icon; in Pallet Town, Start over the walked-into town sign opens the graphical menu, as
+  in the field (#1246, lane `signs2`; **87/88** on the frozen master ROM, where it opened the classic menu,
+  **88/88** after), and the classic menu, opened as the link rooms open it (`F.openClassicStartMenu`), takes
+  Save's NO back to itself on SAVE (pokeemerald `src/start_menu.c` `SaveCallback`, `SAVE_CANCELED`),
+  unchanged. About 28,000 frames.
 - `StartMenuRestNoKeepsMenu.lua`: six Pokemon given by the debug menu, the real Lv. 50 Pyramid challenge to
   floor 1, then NO with A and B at Rest's question, B at the overwrite question after it, and Rest again
   with YES, which quits to the title; Continue resumes on the floor with three Pokemon. About 22,000 frames.

@@ -12,8 +12,9 @@
 --   StartMenuSaveNoRegions    Hoenn, Kanto and Johto, outdoors and in a Pokemon Center: B at the
 --                             question, then Save again, YES, YES, a soft reset and Continue on the same
 --                             tile. In Oldale Town also the flying refusal, which closes the menu; in
---                             Pallet Town the classic Start menu's Save NO (Start while a sign's box is
---                             up; the classic menu comes back on SAVE, as pokeemerald's SaveCallback does).
+--                             Pallet Town Start while a walked-into sign's box is up opens the graphical
+--                             menu (#1246), and the classic Start menu's Save NO, the classic menu opened
+--                             as a link room opens it, comes back on SAVE, as pokeemerald's SaveCallback does.
 --   StartMenuRestNoKeepsMenu  a real Lv. 50 Battle Pyramid challenge: NO with A and B at Rest's
 --                             question, B at the overwrite question after it, then Rest again and YES,
 --                             which quits to the title; Continue resumes on the floor.
@@ -375,12 +376,12 @@ local function setRegion(r)
   F.w8(F.sb2() + S.SaveBlock2.currentRegion, r)
 end
 
--- Start while Pallet Town's sign is up (a sign read by walking into it) opens the classic menu; its
--- Save NO goes back to the classic menu on SAVE (pokeemerald start_menu.c SaveCallback, SAVE_CANCELED).
+-- Start while Pallet Town's sign is up (a sign read by walking into it) opens the graphical menu, as
+-- Start in the field does (#1246). The classic menu, opened as the link rooms open it, takes Save's
+-- NO back to itself on SAVE (pokeemerald start_menu.c SaveCallback, SAVE_CANCELED).
 local function classicSaveNo()
   local tag = "classic"
   F.check(tag .. ": walked below the town sign", F.route({ { 6, 10 }, { 10, 10 }, { 10, 12 }, { 9, 12 } }, "sign"), where())
-  F.w8(S.sNumStartMenuActions, 0)
   local sign = false
   for _ = 1, 3 do
     F.press("Up", 6)
@@ -389,6 +390,15 @@ local function classicSaveNo()
   end
   F.idle(40)
   F.press("Start", 2)
+  local graphical = false
+  for _ = 1, 240 do if usm() then graphical = true; break end; F.idle(1) end
+  F.idle(40)
+  F.shot(tag .. "_sign_start")
+  F.check(tag .. ": Start over the sign opens the graphical Start menu, as in the field", sign and graphical,
+    string.format("sign=%s graphical=%s", tostring(sign), tostring(graphical)))
+  for _ = 1, 8 do if hasControl() and not usm() then break end; F.press("B", 2); F.idle(30) end
+  F.w8(S.sNumStartMenuActions, 0)
+  F.check(tag .. ": the classic menu opens as in a link room", F.openClassicStartMenu(), where())
   local n = 0
   for _ = 1, 240 do n = F.r8(S.sNumStartMenuActions); if n > 0 then break end; F.idle(1) end
   F.idle(40)
@@ -396,8 +406,8 @@ local function classicSaveNo()
   for i = 0, n - 1 do
     if F.r32(S.sStartMenuItems + F.r8(S.sCurrentStartMenuActions + i) * 8) == S.gText_MenuSave then saveAt = i end
   end
-  if not F.check(tag .. ": Start over the sign opens the classic menu with SAVE", sign and saveAt ~= nil,
-    string.format("sign=%s rows=%d save=%s", tostring(sign), n, tostring(saveAt))) then closeMenu(); return end
+  if not F.check(tag .. ": the classic menu lists SAVE", saveAt ~= nil,
+    string.format("rows=%d save=%s", n, tostring(saveAt))) then closeMenu(); return end
   for _ = 1, 12 do if F.r8(S.sStartMenuCursorPos) == saveAt then break end; F.press("Down", 2); F.idle(12) end
   F.w8(S.gStringVar4, 0xFF)
   F.w16(S.gSaveAttemptStatus, SENTINEL)

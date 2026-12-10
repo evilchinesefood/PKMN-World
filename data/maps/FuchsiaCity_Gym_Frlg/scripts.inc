@@ -262,13 +262,13 @@ FuchsiaCity_Gym_EventScript_RematchDecline::
 	end
 
 FuchsiaCity_Gym_Text_RematchAsk::
-	.string "Fwahaha! The CHAMPION\p"
-	.string "seeks the ninja's way?\n"
+	.string "Fwahaha! The CHAMPION\n"
+	.string "seeks the ninja's way?\p"
 	.string "Then face my poison!$"
 
 FuchsiaCity_Gym_Text_RematchDefeat::
-	.string "The ninja's poison\n"
-	.string "reigns supreme!$"
+	.string "Fwahaha! My poison\n"
+	.string "falls short once more!$"
 
 FuchsiaCity_Gym_Text_RematchPost::
 	.string "You pierced every\n"

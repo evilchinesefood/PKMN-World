@@ -277,8 +277,8 @@ SaffronCity_Gym_Text_RematchAsk::
 	.string "another duel. Shall we?$"
 
 SaffronCity_Gym_Text_RematchDefeat::
-	.string "As I foresaw…\n"
-	.string "Your mind yields to mine.$"
+	.string "This I did not foresee…\n"
+	.string "My mind yields to yours.$"
 
 SaffronCity_Gym_Text_RematchPost::
 	.string "You defied my every\n"

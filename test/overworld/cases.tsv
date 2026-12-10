@@ -815,3 +815,10 @@ DexCryPageNameFits	lua/DexCryPageNameFits.lua	fresh	0	required
 PokenavMonListRows	lua/PokenavMonListRows.lua	fresh	0	required
 ClassicStartMenuContexts	lua/ClassicStartMenuContexts.lua	fresh	0	required
 ClassicStartMenuPyramid	lua/ClassicStartMenuPyramid.lua	fresh	0	required
+GymLeaderBattles	lua/GymLeaderBattles.lua	fresh	0	required
+GymLeaderBattlesJohto	lua/GymLeaderBattlesJohto.lua	fresh	0	required
+GymLeaderBattlesHoenn	lua/GymLeaderBattlesHoenn.lua	fresh	0	required
+LeagueMugshots	lua/LeagueMugshots.lua	fresh	0	required
+LeagueMugshotsJohto	lua/LeagueMugshotsJohto.lua	fresh	0	required
+LeagueMugshotsHoenn	lua/LeagueMugshotsHoenn.lua	fresh	0	required
+HofLongNickname	lua/HofLongNickname.lua	fresh	0	required

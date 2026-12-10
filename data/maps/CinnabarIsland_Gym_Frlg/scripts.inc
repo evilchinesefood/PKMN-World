@@ -921,8 +921,8 @@ CinnabarIsland_Gym_Text_RematchAsk::
 	.string "once more?$"
 
 CinnabarIsland_Gym_Text_RematchDefeat::
-	.string "Booyah! Burnt to a\n"
-	.string "crisp!$"
+	.string "Booyah! I'm the one\n"
+	.string "burnt to a crisp!$"
 
 CinnabarIsland_Gym_Text_RematchPost::
 	.string "Yeeouch! You doused\n"

@@ -183,7 +183,7 @@ CeruleanCity_Gym_Text_RematchAsk::
 	.string "a second time?$"
 
 CeruleanCity_Gym_Text_RematchDefeat::
-	.string "Hah! I washed you right\n"
+	.string "Hah! You washed me right\n"
 	.string "out to sea!$"
 
 CeruleanCity_Gym_Text_RematchPost::

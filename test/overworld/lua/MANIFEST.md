@@ -13979,7 +13979,7 @@ from the BATTLE BAG, Take the Ether into the freed slot, try Take on the Dire Hi
 Dire Hit, Exit. **Oracle:** each time a holding Pokémon is chosen, a window shaped like
 `sAlreadyHoldingOneMsgWindowTemplate` is up and `gStringVar4` reads "... is already holding|one <item>.";
 the takes, tosses, refusal and the final lobby (six Pokémon, the ten-slot bag kept) match pokeemerald.
-**22/27** on the frozen master ROM (the five "names its" checks), in about 63,000 frames.
+**23/28** on the frozen master ROM (the five "names its" checks fail) and **28/28** with the fix, in about 64,000 frames. Choosing a Pokémon and pressing B must also close the window and the line.
 
 ### `PyramidBagMedicinePath.lua`
 

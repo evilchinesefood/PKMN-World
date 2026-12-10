@@ -3564,7 +3564,7 @@ static void PartyMenuRemoveWindow(u8 *ptr)
     }
 }
 
-void UNUSED DisplayPartyMenuStdMessage(u32 stringId)
+void DisplayPartyMenuStdMessage(u32 stringId)
 {
     u8 *windowPtr = &sPartyMenuInternal->windowId[1];
 
@@ -3891,6 +3891,7 @@ static bool8 CreateSelectionWindow(u8 taskId)
             SetPartyMonSelectionActions(gParties[B_TRAINER_PLAYER], gPartyMenu.slotId, GetPartyMenuActionsType(mon));
             DisplaySelectionWindow(SELECTWINDOW_ITEM);
             CopyItemName(item, gStringVar2);
+            DisplayPartyMenuStdMessage(PARTY_MSG_ALREADY_HOLDING_ONE);
         }
         else
         {

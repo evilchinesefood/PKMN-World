@@ -18,7 +18,7 @@ static const struct SpecialPokemonEntry sSpecialPokemon[] =
         .collectedFlag = FLAG_SPECIAL_COLLECTED_CLASSIC_CAP,
         .unlockedFlag = FLAG_SPECIAL_UNLOCKED_CLASSIC_CAP,
         .name = COMPOUND_STRING("Classic Cap Pikachu"),
-        .location = COMPOUND_STRING("Kanto: Pallet Town"),
+        .location = COMPOUND_STRING("KANTO: PALLET TOWN"),
         .hint = COMPOUND_STRING("Talk to the trainer outside\nOAK's lab for a welcome gift."),
     },
     [SPECIAL_POKEMON_SURFBOARD] =
@@ -28,7 +28,7 @@ static const struct SpecialPokemonEntry sSpecialPokemon[] =
         .collectedFlag = FLAG_SPECIAL_COLLECTED_SURFBOARD,
         .unlockedFlag = FLAG_SPECIAL_UNLOCKED_SURFBOARD,
         .name = COMPOUND_STRING("Surfboard Pikachu"),
-        .location = COMPOUND_STRING("Kanto: Route 19 shore"),
+        .location = COMPOUND_STRING("KANTO: ROUTE 19 shore"),
         .hint = COMPOUND_STRING("Talk to the surfer south of\nFUCHSIA, then catch PIKACHU."),
     },
     [SPECIAL_POKEMON_BALLOONS] =
@@ -38,7 +38,7 @@ static const struct SpecialPokemonEntry sSpecialPokemon[] =
         .collectedFlag = FLAG_SPECIAL_COLLECTED_BALLOONS,
         .unlockedFlag = FLAG_SPECIAL_UNLOCKED_BALLOONS,
         .name = COMPOUND_STRING("Balloon Pikachu"),
-        .location = COMPOUND_STRING("Johto: Goldenrod City"),
+        .location = COMPOUND_STRING("JOHTO: GOLDENROD CITY"),
         .hint = COMPOUND_STRING("Meet the balloon seller\noutside the department store."),
     },
     [SPECIAL_POKEMON_SQUAD] =
@@ -48,7 +48,7 @@ static const struct SpecialPokemonEntry sSpecialPokemon[] =
         .collectedFlag = FLAG_SPECIAL_COLLECTED_SQUAD,
         .unlockedFlag = FLAG_SPECIAL_UNLOCKED_SQUAD,
         .name = COMPOUND_STRING("Squad Squirtle"),
-        .location = COMPOUND_STRING("Kanto: Vermilion Fan Club"),
+        .location = COMPOUND_STRING("KANTO: VERMILION CITY Fan Club"),
         .hint = COMPOUND_STRING("Ask the organizer to help.\nFind both nearby SQUIRTLE,\nthen return to the Fan Club."),
     },
     [SPECIAL_POKEMON_FIREFIGHTER] =
@@ -58,7 +58,7 @@ static const struct SpecialPokemonEntry sSpecialPokemon[] =
         .collectedFlag = FLAG_SPECIAL_COLLECTED_FIREFIGHTER,
         .unlockedFlag = FLAG_SPECIAL_UNLOCKED_FIREFIGHTER,
         .name = COMPOUND_STRING("Firefighter Squirtle"),
-        .location = COMPOUND_STRING("Johto: Azalea Charcoal Kiln"),
+        .location = COMPOUND_STRING("JOHTO: AZALEA TOWN charcoal kiln"),
         .hint = COMPOUND_STRING("Speak to the kiln helper.\nGet water from the helper by\nSLOWPOKE WELL, then return."),
     },
     [SPECIAL_POKEMON_FLOWER_CROWN] =
@@ -68,7 +68,7 @@ static const struct SpecialPokemonEntry sSpecialPokemon[] =
         .collectedFlag = FLAG_SPECIAL_COLLECTED_FLOWER_CROWN,
         .unlockedFlag = FLAG_SPECIAL_UNLOCKED_FLOWER_CROWN,
         .name = COMPOUND_STRING("Flower Crown Eevee"),
-        .location = COMPOUND_STRING("Kanto: Celadon City"),
+        .location = COMPOUND_STRING("KANTO: CELADON CITY"),
         .hint = COMPOUND_STRING("Help the florist. Deliver to\nboth nearby residents, then\nreturn for your EEVEE."),
     },
     [SPECIAL_POKEMON_PIRATE] =
@@ -78,7 +78,7 @@ static const struct SpecialPokemonEntry sSpecialPokemon[] =
         .collectedFlag = FLAG_SPECIAL_COLLECTED_PIRATE,
         .unlockedFlag = FLAG_SPECIAL_UNLOCKED_PIRATE,
         .name = COMPOUND_STRING("Pirate Totodile"),
-        .location = COMPOUND_STRING("Johto: Olivine waterfront"),
+        .location = COMPOUND_STRING("JOHTO: OLIVINE CITY waterfront"),
         .hint = COMPOUND_STRING("Meet the waterfront sailor,\nthen catch TOTODILE outside\nthe ship terminal."),
     },
 };

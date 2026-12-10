@@ -280,6 +280,7 @@ is clean; keep it that way.
 | [`OldSaveNewWalls.lua`](#oldsavenewwallslua) | eight saves from the parent ROM (loaded by the suite) | A save made before #870 on a cell that is a wall on this ROM (the Goldenrod Game Corner's Voltorb Flip table, TwoIsland, both Safari Zones, Johto Route 23), resumed by Continue: the player stands on an open tile and walks out along a path the live map grid allows. |
 | [`DunsparceTunnelVein.lua`](#dunsparcetunnelveinlua) | fresh new game | The gold vein in the dug-out Dunsparce Tunnel read from both open sides before and after the Nugget behind its boulder is found, after a revisit and after a save, soft reset and Continue; without the National Pokedex the vein's cell is solid rock. |
 | [`RelearnerCategorySwitch.lua`](#relearnercategoryswitchlua) | fresh new game | Select switching categories in the summary's Move Relearner: the cycle skips an empty TM category, a switch from the bottom row, teaching a TM and a Tutor move then switching, B on and after the Select frame, the forget-move screen, and a seeded mash at Instant text. |
+| [`RelearnerPromptWording.lua`](#relearnerpromptwordinglua) | fresh new game | In each of the Move Relearner's four categories the prompt under the list names the category as the header does ("Level-up moves" over "Teach which level-up move to ...?"). |
 | [`TownMapScreenStress.lua`](#townmapscreenstresslua) | fresh new game | The TOWN MAP key item's screen in the Hub, Hoenn, Johto, Kanto and the Sevii Islands: the right region map, every one of the 28x15 cells swept for a map section from another region, all four corners, the title window per region, the cursor drawn whole with its dark outline, a button mash and the heap. |
 | [`PokeRiderFlyFrees.lua`](#pokeriderflyfreeslua-manual) | fresh new game, ROM built with `OW_FLAG_POKE_RIDER` on | Manual. R-to-Fly from the TOWN MAP and the PokeNav map: each fades out and frees its screen (handler and `gPokenavResources` back to NULL), lands in the chosen town, and leaves the heap as the field had it. |
 | [`PokenavCityZoomKey.lua`](#pokenavcityzoomkeylua) | fresh new game | The zoomed PokeNav map's city panel in Hoenn, Johto, Kanto and Sevii: the animated city-map key may only be on screen when a city picture is actually drawn behind it. |
@@ -14000,3 +14001,16 @@ frozen master ROM (`3760b18d8c`, md5 `8121896d1815e4d41f0ed88e3a1f7c8d`): after 
 is on the berry that moved up (Bluk, then Pamtre) while Belue and Oran are handed out; by Name it passes.
 **49/49** with the fix (#1255), about 9,600 frames; with the fix but without its icon line, B leaves the icon on
 the old row (**47/49**).
+
+### `RelearnerPromptWording.lua`
+
+Stress pass 22, lane `teach`. The relearner's header is the category label from `sRelearnTypes`
+(`src/move_relearner.c`) plus " moves"; the prompt under the list is `gText_TeachWhichMoveToPkmn` with the
+category's text from `data/text/move_relearner.inc`. Setup: a level 50 Charizard with three moves and TM Dragon
+Claw in the Bag (`createmon`, `additem`), so all four categories have moves. By real input: Start, the party,
+the summary, Right twice to the moves page, Start into the relearner, Select through Level-up, Egg, TM and
+Tutor, then B and Yes out. `gStringVar4` is decoded on every frame for the header and the prompt; the label is
+also read from `sRelearnTypes`, because the header and the prompt can pass through `gStringVar4` in one frame.
+Oracle: each prompt reads "Teach which <c> move to Charizard?" where <c> is the header's word for the category,
+compared without case; a screenshot per category. **20/21** on the frozen master ROM (`3760b18d8c`, md5
+`8121896d1815e4d41f0ed88e3a1f7c8d`): "Teach which level up move to Charizard?" under "Level-up moves".

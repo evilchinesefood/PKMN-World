@@ -166,6 +166,8 @@ WANT = [
     "sMoveRelearnerStruct", "sMoveRelearnerScrollState",
     "Task_MoveRelearner_HandleInput", "Task_MoveRelearner_Giveup_Answer", "Task_MoveRelearner_LearnMove", "gRelearnMode",
     "gMoveRelearnerState",
+    # RelearnerPromptWording.lua reads the category label the relearner's header is drawn from.
+    "sRelearnTypes",
     # HatchMetLocation.lua counts the turns an OHKO takes to see a traded Pokemon disobey.
     "gBattleTurnCounter",
     # ResortGorgeousRequest.lua reads a requested species' enabled bit, base form and dex number.

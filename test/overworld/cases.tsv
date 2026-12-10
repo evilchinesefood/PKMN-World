@@ -798,3 +798,4 @@ SignSideNoCancel	lua/SignSideNoCancel.lua	fresh	0	required
 PalletTrainerTipsWalkAway	lua/PalletTrainerTipsWalkAway.lua	fresh	0	required
 BagEmptyTmPocketBlend	lua/BagEmptyTmPocketBlend.lua	fresh	0	required
 BagSortedBerryGiveCursor	lua/BagSortedBerryGiveCursor.lua	fresh	0	required
+RelearnerPromptWording	lua/RelearnerPromptWording.lua	fresh	0	required

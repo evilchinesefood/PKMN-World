@@ -1061,7 +1061,9 @@ played the same way. The Bug Contest Pinsir (object 15, WALK_UP_AND_DOWN, range 
 the one-cell pocket (35,42) four steps after it spawns: the suite enters a real contest at the gate,
 finds the pocket held, walks out of view so the Pinsir despawns, comes back and finds it held again.
 `ValidatePinTraps.py` checks every back-and-forth walker from the map data. No defect found:
-**35/35** on `80d128869c`.
+**35/35** on `80d128869c`. Pass 22's campaign B reached the pocket at 03:16 and failed there, so
+the campaign walker now plans a hop onto an object's cell; `johto-playthrough/route39_pocket_hop.lua`
+plays it from a `j_theater_surf` checkpoint (7/9 on the old walker, 9/9 fixed).
 
 ### `RedGyarados.lua`
 

@@ -533,6 +533,7 @@ is clean; keep it that way.
 | [`LeagueMugshots.lua`](#leaguemugshotslua) | fresh new game | Each Elite Four member and Champion in Kanto (and, through `LeagueMugshotsJohto.lua` and `LeagueMugshotsHoenn.lua`, Johto and Hoenn) opens with the mugshot in the entry's colour, first run and Hard rematch after the Hall of Fame, which must reach the title and set the championship. |
 | [`HofLongNickname.lua`](#hoflongnicknamelua) | fresh new game | Each region's Hall of Fame, played to the title with a team of 12-letter nicknames and an Egg, shows the first member's nickname "Squawkabilly" in full (#1277). |
 | [`FollowChoiceHiddenPlaces.lua`](#followchoicehiddenplaceslua) | fresh new game | The party menu's Follow where a follower walks unusually or not at all: on a Battle Pyramid floor (the lead walks once the player steps, the chosen Pokemon walks, and still walks in the lobby after Retire), in Fortree Gym (no follower, the choice walks outside), on the Mach Bike, while surfing and in the Safari Zone. |
+| [`TrainerHillRun.lua`](#trainerhillrunlua) | fresh new game | Trainer Hill played to the roof twice with real input: the counter's questions (save, INFO, NO, B on the mode menu), the timer sign against the timer, leaving mid-run, the Expert prize "TM31 Brick Break" and its record, the elevator, the Time Board, and a Normal run at the largest time (59 min. 59.99 sec., Great Ball, no record). |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -14350,4 +14351,26 @@ says "Your lead Pokemon will walk with you again." and the lead walks. The messa
 `gStringVar4`, the follower from the object table (`flags1` bit 5 is invisible). `--env PW_CASE=<text>`
 runs the parts whose name contains the text. **32/32** (about 29,000 frames). Mutation: Follow withheld on
 Pyramid floors (`IsPartyOrderLocked` also true in the Pyramid) scores **29/32**.
+
+### `TrainerHillRun.lua`
+
+Stress pass 22, lane `facilities`; the first wave read the Trainer Hill but its walk to the counter
+failed. The player is a new Hoenn champion (flag) with two debug-given Pokemon. **entry**: the entry
+trigger at (9,6) is stepped on three times. The first visit asks to save (YES), INFO explains the Time
+Attack, NO says "Please do visit us again!" and walks the player back to (9,7); the second visit does not
+ask to save again and B on the mode menu cancels with no challenge; the third starts Expert ("Go!"),
+`VAR_TRAINER_HILL_IS_ACTIVE` 1 and the mode bits 3. **timer**: 1F's timer sign (14,1) prints the minutes
+and seconds of `SaveBlock1.trainerHill.timer`, found through `gTrainerHillVBlankCounter` (every map load
+moves the save blocks and clears that pointer; a Trainer Hill map's ON_RESUME sets it again, so the suite
+reads it fresh). **leave**: back down the 1F stairs is no loss, the attendant says "I hope you give it
+your best.", and the front door to Route 111 ends the challenge. **climb**: a new Expert challenge walked up
+all four floors to the roof; the owner's prize line reads "Obtained the TM31 Brick Break!", the fast time is
+a new record, the elevator returns the player behind the counter and the Time Board closes back to the
+field. **slow**: after the roof the attendant says "Thank you for playing!" (a finished challenge stays
+active until Route 111, as in pokeemerald); a Normal challenge with the timer set to its largest value on
+1F reads "59 min. 59.99 sec.", the prize is a Great Ball and the time is no record. The floors' trainers
+are marked beaten (`frontier.trainerFlags`) so a step cannot start a tag battle; the path search follows
+the floors' ledges, spin and slide arrows and slippery floor as the game moves the player. Every page is
+shot, the prize line as it finishes printing (it shows only for the fanfare). **39/39** (about 48,000
+frames). Mutation: the prize line without the TM's move name (`GiveChallengePrize`) scores **38/39**.
 

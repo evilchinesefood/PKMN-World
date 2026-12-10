@@ -4363,10 +4363,12 @@ static void DoTVShowBravoTrainerBattleTower(void)
     case BRAVOTOWER_STATE_NEW_RECORD:
         // The TV show states a "new record" was achieved as long as all the battles in the challenge were attempted,
         // regardless of any previous records or whether the final battle was won or lost.
+        // The show's sentence is in capitals ("Bravo, TRAINER!"), so it keeps its own copies of
+        // the menus' "Lv. 50" and "Open Level".
         if (show->bravoTrainerTower.btLevel == FRONTIER_MAX_LEVEL_50)
-            StringCopy(gStringVar1, gText_Lv50);
+            StringCopy(gStringVar1, COMPOUND_STRING("LV. 50"));
         else
-            StringCopy(gStringVar1, gText_OpenLevel);
+            StringCopy(gStringVar1, COMPOUND_STRING("OPEN LEVEL"));
         ConvertIntToDecimalString(1, show->bravoTrainerTower.numFights);
         if (show->bravoTrainerTower.wonTheChallenge == TRUE)
             sTVShowState = BRAVOTOWER_STATE_WON;

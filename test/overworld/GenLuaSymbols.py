@@ -482,6 +482,8 @@ WANT = [
     "ItemStorage_HandleErrorMessageInput", "Task_ChooseHowManyToDeposit", "WaitDepositErrorMessage",
     # PCStorageMashStress.lua: PC storage screen tasks, read to leave the PC from any of them.
     "Task_PokeStorageMain", "Task_OnSelectedMon", "Task_OnBPressed", "Task_CloseBoxWhileHoldingItem",
+    # StorageWallpaperPageArrows.lua: a list's scroll or page arrow is the sprite with this callback.
+    "SpriteCallback_ScrollIndicatorArrow",
     # InstantTextStress.lua starts these shared scripts the way their bg events do.
     "EventScript_PC", "EventScript_AccessHallOfFame", "EventScript_TV", "EventScript_UseFlash",
     # StartOptionsStateStress.lua: the runtime state of a DexNav search, a fishing chain, the
@@ -614,11 +616,13 @@ OFFSETS_LUA = """  -- struct offsets (ABI-fixed; verify with an offsetof probe i
                                                             -- of the u16 at 0, size is bits 0-17 of
                                                             -- the u32 at 4. Walk `next` from gHeap
                                                             -- until it returns to the start.
-  Sprite       = { stride = 68, inUse = 0x3E, count = 64, template = 0x14, animNum = 0x2A, data = 0x2E },
+  Sprite       = { stride = 68, inUse = 0x3E, count = 64, template = 0x14, animNum = 0x2A, data = 0x2E,
+                   callback = 0x1C, x = 0x20, y = 0x22 },
                                                             -- inUse is BIT 0 of the u16 at 0x3E
                                                             -- (struct Sprite's first bitfield),
                                                             -- invisible is BIT 2 of it.
                                                             -- data is s16 data[8], from 0x2E.
+                                                            -- x and y are s16; the OAM is at 0.
                                                             -- gSprites is [MAX_SPRITES + 1]; only
                                                             -- 0..63 are real, index 64 is the
                                                             -- sentinel CreateSprite* returns on

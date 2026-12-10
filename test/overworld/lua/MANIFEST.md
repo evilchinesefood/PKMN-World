@@ -14245,6 +14245,21 @@ personality exactly once where it should be, the nickname's twelve letters and t
 box, the Egg flag, the letter still linked, every Pokemon decrypting, and the field back. **26/26** on
 the frozen master ROM `3760b18d8c`; no defect found.
 
+### `StorageWallpaperPageArrows.lua`
+
+Stress pass 22, lane `hubmenus`, issue #1259 (owner's option B). The wallpaper list's page arrows were
+created at y 80, the list's middle row, at x 168 and 232, so on pages 2 to 4 the left arrow covered the
+cursor on the middle item. The owner chose the list frame's top border (x 176 and 224, y 36). Setup is a
+script warp in front of the Hoenn, Kanto and Johto Pokemon Center PCs and Instant text; the PC, the box
+title, Wallpaper, every row on every page (Down) and the page turns (Right) are real input. **Oracle:**
+on each page and row, over one whole 32-frame bounce of the arrows: the selector arrow's ink and shadow
+pixels left of the selected item (glyphtext.lua); each shown page arrow's drawn pixels (its OAM tiles'
+non-zero colours) centred in the 8-pixel band above the list window and within the frame's width, none
+on the list window's own text pixels and none shared with the box title bar's arrows; the left arrow
+hidden on page 1 and the right on page 4; B closes the list. **474/582** on this branch before the fix
+(every shown arrow sits on the middle row, and the left one covers the cursor on the middle row of pages
+2 to 4 in all three PCs).
+
 ### `DexCryPageNameFits.lua`
 
 Stress pass 22, lane `navdex`. `PrintCryScreenSpeciesName` printed every name at x 82 in `FONT_NORMAL`, and

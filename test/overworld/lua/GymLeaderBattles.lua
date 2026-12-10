@@ -276,7 +276,7 @@ end
 -- difficulty, transition, band and picture. Boxes after the win are shot when they wait.
 local function talk(tag, l, lines, r)
   local lastB, lastF = "", ""
-  local still, lastPtr, calm = 0, 0, 0
+  local still, lastPtr, calm, shotAt = 0, 0, 0, nil
   F.w8(S.gStringVar4, 0xFF); F.w8(S.gDisplayedStringBattle, 0xFF)
   F.face("Up"); F.press("A", 2)
   for f = 1, 30000 do
@@ -303,13 +303,20 @@ local function talk(tag, l, lines, r)
       if t ~= lastB and #t > 0 then
         lastB = t; lines[#lines + 1] = { "battle", t }; F.L("  " .. tag .. " battle: " .. t)
         if t:find("^You defeated ") then r.won = true end
+        if r.won then shotAt = f + 40 end
       end
       -- The battle expands the trainer's lines into gStringVar4 too: that is not a field box.
       lastF = decode(S.gStringVar4, 400)
     else
       local t = decode(S.gStringVar4, 400)
-      if t ~= lastF and #t > 0 then lastF = t; lines[#lines + 1] = { "field", t }; F.L("  " .. tag .. " field: " .. t) end
+      if t ~= lastF and #t > 0 then
+        lastF = t; lines[#lines + 1] = { "field", t }; F.L("  " .. tag .. " field: " .. t)
+        if r.won then shotAt = f + 40 end
+      end
     end
+    -- Each new line after the win is shot once it has printed (a line waiting on a fanfare has no
+    -- prompt to wait on), and each page that waits for a button is shot too.
+    if shotAt == f then r.shots = (r.shots or 0) + 1; F.shot(string.format("%s_%02d", tag, r.shots)) end
     calm = hasControl() and calm + 1 or 0
     if calm >= 45 then break end
     local p = printer()

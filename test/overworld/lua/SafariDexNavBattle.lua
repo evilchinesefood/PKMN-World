@@ -536,7 +536,8 @@ local function scFull(z, bag)
   local before = balls()
   local outcome = fight(tag .. "2", function(turn) return turn == 1 and ACT_BALL or ACT_RUN end)
   F.L(string.format("  %s second: outcome=%d balls %d->%d said: %s", tag, outcome, before, balls(), seenText()))
-  F.check(tag .. ": with full boxes the ball is refused and none is spent", saw("Box is full") ~= nil
+  -- The whole line, BOX in capitals as in the Bag's refusal and the transfer lines (#1261).
+  F.check(tag .. ": with full boxes the ball is refused and none is spent", saw("The BOX is full! You can't catch any more!") ~= nil
     and balls() == before and outcome == B_OUTCOME_RAN, string.format("outcome=%d balls=%d", outcome, balls()))
   stillPlaying(z, tag .. "2", before, sig)
   retire(z)

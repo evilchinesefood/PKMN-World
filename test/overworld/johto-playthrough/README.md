@@ -318,6 +318,11 @@ Each one was found in play, confirmed against the source, fixed, and re-played.
 
 ## Not bugs, recorded so nobody chases them again
 
+- Route 39's pocket (29,40) at night does not trap the player. Derek walks in place on (28,40) once
+  he is home, and the night Magnemite stands on the ledge landing (29,42), but a ledge hop never
+  checks the landing for objects, so Down hops onto the Magnemite's cell. Pass 22's campaign B
+  reached the pocket at night and gave up there because the planner refused that hop.
+  `route39_pocket_hop.lua` plays the pocket from a `j_theater_surf` checkpoint (`--resume-dir`).
 - Ice Path B3F's ladder to B4F, (14,8), is at elevation 3 with an elevation-4 ledge right below it,
   so it is reached only along row 8 from the ice slide up column 9. The planner once let warp goals
   skip the elevation check and stood on the ledge pushing north forever (`ice_path_ladder.lua`).

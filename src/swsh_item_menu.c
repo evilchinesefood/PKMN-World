@@ -2418,7 +2418,9 @@ static void BagMenu_MoveCursorCallback(s32 itemIndex, bool8 onInit, struct ListM
     sHoveredItemIndex = itemIndex;
     RefreshItemListColors(list);
 #if SWSH_ITEM_MENU_ACTION_IN_BAG
-    if (gBagPosition.pocket == POCKET_TM_HM)
+    // An empty pocket's list has no rows, so itemIndex is a stale row of another list.
+    if (gBagPosition.pocket == POCKET_TM_HM
+     && gBagMenu->numItemStacks[gBagPosition.pocket] != (u8)(!gBagMenu->hideCloseBagText))
         BagMenu_UpdateTMHMPartyBlend(itemIndex);
 #endif
 
@@ -4152,7 +4154,7 @@ static void DisplaySellItemPriceAndConfirm(u8 taskId)
 {
     s16 *data = gTasks[taskId].data;
 
-    ConvertIntToDecimalStringN(gStringVar1, GetItemSellPrice(gSpecialVar_ItemId) * tItemCount, STR_CONV_MODE_LEFT_ALIGN, MAX_MONEY_DIGITS);
+    ConvertUIntToDecimalStringWithCommas(gStringVar1, GetItemSellPrice(gSpecialVar_ItemId) * tItemCount);
     StringExpandPlaceholders(gStringVar4, gText_ICanPayVar1);
     DisplayItemMessage(taskId, FONT_NORMAL, gStringVar4, AskSellItems);
 }
@@ -4219,7 +4221,7 @@ static void ConfirmSell(u8 taskId)
     s16 *data = gTasks[taskId].data;
 
     CopyItemName(gSpecialVar_ItemId, gStringVar2);
-    ConvertIntToDecimalStringN(gStringVar1, GetItemSellPrice(gSpecialVar_ItemId) * tItemCount, STR_CONV_MODE_LEFT_ALIGN, MAX_MONEY_DIGITS);
+    ConvertUIntToDecimalStringWithCommas(gStringVar1, GetItemSellPrice(gSpecialVar_ItemId) * tItemCount);
     StringExpandPlaceholders(gStringVar4, gText_TurnedOverVar1ForVar2);
     DisplayItemMessage(taskId, FONT_NORMAL, gStringVar4, SellItem);
 }
@@ -4618,7 +4620,7 @@ static void PrintSellPrice(u16 itemId, int qty)
     else
     {
         u32 total = GetItemSellPrice(itemId) * qty;
-        ConvertIntToDecimalStringN(gStringVar1, total, STR_CONV_MODE_LEFT_ALIGN, MAX_MONEY_DIGITS);
+        ConvertUIntToDecimalStringWithCommas(gStringVar1, total);
     }
     StringExpandPlaceholders(gStringVar4, gText_PokedollarVar1);
     BagMenu_Print(windowId, FONT_NORMAL, gStringVar4,
@@ -4676,7 +4678,7 @@ static void PrintQuantity(u8 windowId, s16 quantity)
 
 static void PrintMoney(u8 windowId)
 {
-    ConvertIntToDecimalStringN(gStringVar1, GetMoney(&gSaveBlock1Ptr->money), STR_CONV_MODE_LEFT_ALIGN, MAX_MONEY_DIGITS);
+    ConvertUIntToDecimalStringWithCommas(gStringVar1, GetMoney(&gSaveBlock1Ptr->money));
     StringExpandPlaceholders(gStringVar4, gText_PokedollarVar1);
     FillWindowPixelBuffer(windowId, PIXEL_FILL(0));
     BagMenu_Print(windowId, FONT_NARROW, gStringVar4, GetStringRightAlignXOffset(FONT_NARROW, gStringVar4, 64), 0, 0, 0, TEXT_SKIP_DRAW, COLORID_HOVER_NAME);
@@ -6507,8 +6509,25 @@ static void BagMenu_RefreshItemList(u8 taskId)
     DestroyListMenuTask(tListTaskId, scrollPos, cursorPos);
     UpdatePocketItemList(gBagPosition.pocket);
     UpdatePocketListPosition(gBagPosition.pocket);
+
+    // A sort by amount moves the stack that was just used: keep the cursor on it, on the same row if it can.
+    u32 total = gBagMenu->numItemStacks[gBagPosition.pocket];
+    u32 shown = gBagMenu->numShownItems[gBagPosition.pocket];
+    u32 maxScroll = total > shown ? total - shown : 0;
+    for (u32 i = 0; i < total && GetBagItemId(gBagPosition.pocket, *scrollPos + *cursorPos) != gSpecialVar_ItemId; i++)
+    {
+        if (GetBagItemId(gBagPosition.pocket, i) == gSpecialVar_ItemId)
+        {
+            *scrollPos = min(i - min(*cursorPos, i), maxScroll);
+            *cursorPos = i - *scrollPos;
+            break;
+        }
+    }
+
     LoadBagItemListBuffers(gBagPosition.pocket);
     tListTaskId = ListMenuInit(&gMultiuseListMenuTemplate, *scrollPos, *cursorPos);
+    // Closing the party column puts the item icon back beside the cursor's row.
+    tPartySavedIconY = Q_24_8_TO_INT(gComfyAnims[sCursorAnimId].config.to + 0x80);
     ScheduleBgCopyTilemapToVram(1);
 }
 
@@ -6843,22 +6862,22 @@ static void BagMenu_GetEVStatName(enum ItemEffectType effectType, u8 *dest)
     switch (effectType)
     {
     case ITEM_EFFECT_HP_EV:
-        StringCopy(dest, gText_HP3);
+        StringCopy(dest, gStatNamesTable[STAT_HP]);
         break;
     case ITEM_EFFECT_ATK_EV:
-        StringCopy(dest, gText_Attack3);
+        StringCopy(dest, gStatNamesTable[STAT_ATK]);
         break;
     case ITEM_EFFECT_DEF_EV:
-        StringCopy(dest, gText_Defense3);
+        StringCopy(dest, gStatNamesTable[STAT_DEF]);
         break;
     case ITEM_EFFECT_SPEED_EV:
-        StringCopy(dest, gText_Speed2);
+        StringCopy(dest, gStatNamesTable[STAT_SPEED]);
         break;
     case ITEM_EFFECT_SPATK_EV:
-        StringCopy(dest, gText_SpAtk3);
+        StringCopy(dest, gStatNamesTable[STAT_SPATK]);
         break;
     case ITEM_EFFECT_SPDEF_EV:
-        StringCopy(dest, gText_SpDef3);
+        StringCopy(dest, gStatNamesTable[STAT_SPDEF]);
         break;
     default:
         break;

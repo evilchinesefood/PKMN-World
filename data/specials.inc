@@ -721,3 +721,4 @@ gSpecials::
 	def_special MomSavings_OpenDepositInput, waitstate=1
 	def_special MomSavings_OpenWithdrawInput, waitstate=1
 	def_special GetWadeBerryOfTheDay
+	def_special ChoosePartyMonForService, waitstate=1

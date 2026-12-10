@@ -155,6 +155,20 @@ local function pump(pred, key, frames, every)
 end
 
 local function tap(k, n) F.press(k, 2); F.idle(n or 12) end
+-- GBA charset to ASCII, enough for the PC's own lines.
+local function textAt(a)
+  local out = {}
+  for i = 0, 99 do
+    local c = F.r8(a + i)
+    if c == 0xFF then break end
+    if c >= 0xBB and c <= 0xD4 then out[#out + 1] = string.char(65 + c - 0xBB)
+    elseif c >= 0xD5 and c <= 0xEE then out[#out + 1] = string.char(97 + c - 0xD5)
+    elseif c == 0x00 or c == 0xFE then out[#out + 1] = " "
+    elseif c == 0xAD then out[#out + 1] = "."
+    end
+  end
+  return table.concat(out)
+end
 
 -- ---- driving the PC ---------------------------------------------------------------------------
 
@@ -442,6 +456,13 @@ F.run(function()
     if not F.check("sort the pc: the storage menu opens", ok, tostring(err)) then return end
     F.idle(120)
     F.shot("sorted")
+    -- "The items were sorted." stays up until a press (#1268): before, the storage menu came
+    -- straight back as soon as the line printed and wrote its own help line over it.
+    F.check("sort the pc: the sorted line waits for a press",
+      findTask(S.Task_ContinueTaskAfterMessagePrints) ~= nil and not storageMenuUp()
+        and textAt(S.gStringVar4) == "The items were sorted.", state() .. " text='" .. textAt(S.gStringVar4) .. "'")
+    tap("A", 40)
+    F.check("sort the pc: A brings the storage menu back", pump(storageMenuUp, nil, 200), state())
     local kept = true
     for _, s in ipairs(seeded) do
       if pcTotal(s[1]) ~= s[2] then kept = false end

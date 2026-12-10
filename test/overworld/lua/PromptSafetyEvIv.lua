@@ -478,7 +478,7 @@ local function testHubPass()
   useSelectedKeyItem()
 
   -- Field path: bag fades out, FieldCB_UseItemOnField, then
-  -- "Warp to the WORLD TRANSIT hub?\pThis is a one-way trip..."
+  -- "This is a one-way trip...\pWarp to the WORLD TRANSIT hub?" (#1272)
   -- Then DisplayYesNoMenuWithDefault(1). Do not A-mash past the YES/NO.
   for _ = 1, 80 do
     if F.ow() then break end

@@ -2,6 +2,7 @@
 #include "money.h"
 #include "graphics.h"
 #include "event_data.h"
+#include "international_string_util.h"
 #include "palette.h"
 #include "string_util.h"
 #include "text.h"
@@ -132,30 +133,20 @@ void PrintMoneyAmountInMoneyBox(u8 windowId, int amount, u8 speed)
     PrintMoneyAmount(windowId, CalculateMoneyTextHorizontalPosition(amount), 1, amount, speed);
 }
 
-static u32 CalculateLeadingSpacesForMoney(u32 numDigits)
-{
-    u32 leadingSpaces = CountDigits(INT_MAX) - StringLength(gStringVar1);
-    return (numDigits > 8) ? leadingSpaces : leadingSpaces - 2;
-}
+// The amount ends at the right edge of a slot nine FONT_NORMAL digits wide that starts at x.
+#define MONEY_SLOT_WIDTH 54
 
 void PrintMoneyAmount(u8 windowId, u8 x, u8 y, int amount, u8 speed)
 {
-    u8 *txtPtr = gStringVar4;
-    u32 numDigits = CountDigits(amount);
-    u32 maxDigits = (numDigits > 6) ? MAX_MONEY_DIGITS: 6;
-    u32 leadingSpaces;
+    u8 *end;
 
-    ConvertIntToDecimalStringN(gStringVar1, amount, STR_CONV_MODE_LEFT_ALIGN, maxDigits);
+    ConvertUIntToDecimalStringWithCommas(gStringVar1, amount);
+    end = StringExpandPlaceholders(gStringVar4, gText_PokedollarVar1);
+    PrependFontIdToFit(gStringVar4, end, FONT_NORMAL, MONEY_SLOT_WIDTH);
 
-    leadingSpaces = CalculateLeadingSpacesForMoney(numDigits);
-
-    while (leadingSpaces-- > 0)
-        *(txtPtr++) = CHAR_SPACER;
-
-    StringExpandPlaceholders(txtPtr, gText_PokedollarVar1);
-
-    if (numDigits > 8)
-        PrependFontIdToFit(gStringVar4, txtPtr + 1 + numDigits, FONT_NORMAL, 54);
+    // The box is redrawn in place when the amount changes, so clear what a longer amount drew.
+    FillWindowPixelRect(windowId, PIXEL_FILL(1), x, y, MONEY_SLOT_WIDTH, 16);
+    x += GetStringRightAlignXOffset(FONT_NORMAL, gStringVar4, MONEY_SLOT_WIDTH);
     AddTextPrinterParameterized(windowId, FONT_NORMAL, gStringVar4, x, y, speed, NULL);
 }
 

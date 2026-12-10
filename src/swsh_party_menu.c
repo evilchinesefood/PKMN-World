@@ -257,6 +257,8 @@ enum {
 // EWRAM vars
 static bool32 IsPartyParkedForChallenge(void);
 static bool32 IsPartyOrderLocked(void);
+static bool32 CanSwitchWithL(void);
+static bool32 CanOpenBoxesFromPartyMenu(void);
 static EWRAM_DATA struct PartyMenuInternal *sPartyMenuInternal = NULL;
 EWRAM_DATA struct PartyMenu gPartyMenu = {0};
 static EWRAM_DATA struct PartyMenuBox *sPartyMenuBoxes = NULL;
@@ -297,6 +299,7 @@ static EWRAM_DATA u8 sSavedPartyMessageId = 0;
 static EWRAM_DATA TaskFunc sSavedPartyTask = NULL;
 static EWRAM_DATA MainCallback sSavedPartyExitCallback = NULL;
 static EWRAM_DATA u8 sSavedPartySlotId = 0;
+static EWRAM_DATA u8 sSavedMoveRelearnerState = 0;
 #endif
 
 
@@ -561,6 +564,7 @@ static void Task_PartyMenuWaitForFade(u8 taskId);
 static void Task_ChooseContestMon(u8 taskId);
 static void CB2_ChooseContestMon(void);
 static void Task_ChoosePartyMon(u8 taskId);
+static void Task_ChoosePartyMonForService(u8 taskId);
 static void Task_ChooseMonForMoveRelearner(u8);
 static void CB2_ChooseMonForMoveRelearner(void);
 static void Task_BattlePyramidChooseMonHeldItems(u8);
@@ -1929,6 +1933,9 @@ static void SavePartyMenuStateForPC(void)
     sSavedPartyMessageId = PARTY_MSG_NONE;
     sSavedPartyTask = Task_HandleChooseMonInput;
     sSavedPartyExitCallback = gPartyMenu.exitCallback;
+    // A summary opened in the boxes resets and cycles the relearner category (its moves page's L
+    // and R); a relearner's chooser must come back on the category its NPC set.
+    sSavedMoveRelearnerState = gMoveRelearnerState;
 }
 
 void CB2_ReopenPartyMenuFromPC(void)
@@ -1942,6 +1949,7 @@ void CB2_ReopenPartyMenuFromPC(void)
     if (sSavedPartySlotId > PARTY_SIZE)
         sSavedPartySlotId = 0;
     gPartyMenu.slotId = sSavedPartySlotId;
+    gMoveRelearnerState = sSavedMoveRelearnerState;
 
     InitPartyMenu(sSavedPartyMenuType, sSavedPartyLayout, sSavedPartyAction, TRUE, sSavedPartyMessageId, sSavedPartyTask, sSavedPartyExitCallback);
 }
@@ -1979,24 +1987,11 @@ void Task_HandleChooseMonInput(u8 taskId)
             }
             break;
         case L_BUTTON: // Switch mon
-        {
-            struct Pokemon *mon = &gParties[B_TRAINER_PLAYER][gPartyMenu.slotId];
-            u8 actionsType = GetPartyMenuActionsType(mon);
-
             if (gPartyMenu.action == PARTY_ACTION_SWITCH)
-            {
                 HandleChooseMonSelection(taskId, slotPtr);
-                break;
-            }
-            if (actionsType == ACTIONS_SWITCH
-                || (actionsType == ACTIONS_NONE
-                    && !IsPartyOrderLocked()
-                    && GetMonData(&gParties[B_TRAINER_PLAYER][1], MON_DATA_SPECIES) != SPECIES_NONE))
-            {
+            else if (CanSwitchWithL())
                 CursorCb_Switch(taskId);
-            }
             break;
-        }
         case R_BUTTON:
             if (gPartyMenu.layout == PARTY_LAYOUT_MULTI_FULL || gPartyMenu.layout == PARTY_LAYOUT_MULTI_FULL_PARTNER)
             {
@@ -2024,11 +2019,7 @@ void Task_HandleChooseMonInput(u8 taskId)
                 gTasks[taskId].func = Task_SlideMultiBattlePartyView;
             }
 #if SWSH_PARTY_MENU_PC_ACCESS
-            else if (gPartyMenu.action == PARTY_ACTION_CHOOSE_MON
-                    && gPartyMenu.layout == PARTY_LAYOUT_SINGLE
-                    && (gPartyMenu.menuType == PARTY_MENU_TYPE_FIELD
-                        || gPartyMenu.menuType == PARTY_MENU_TYPE_DAYCARE)
-                    && !IsPartyParkedForChallenge())
+            else if (CanOpenBoxesFromPartyMenu())
             {
                 PlaySE(SE_SELECT);
                 SavePartyMenuStateForPC();
@@ -3027,10 +3018,7 @@ static inline u8 GetButtonPromptType(void)
     if (sPartyMenuInternal != NULL && sPartyMenuInternal->chooseHalf == TRUE)
         return BUTTON_PROMPT_CONFIRM;
 
-    if (gPartyMenu.action == PARTY_ACTION_CHOOSE_MON
-        && gPartyMenu.layout == PARTY_LAYOUT_SINGLE
-        && (gPartyMenu.menuType == PARTY_MENU_TYPE_FIELD
-            || gPartyMenu.menuType == PARTY_MENU_TYPE_DAYCARE))
+    if (gPartyMenu.layout == PARTY_LAYOUT_SINGLE && (CanSwitchWithL() || CanOpenBoxesFromPartyMenu()))
         return BUTTON_PROMPT_BOXES;
 
     if (gPartyMenu.layout == PARTY_LAYOUT_MULTI_FULL)
@@ -3107,36 +3095,11 @@ static void ShowButtonPrompt(u8 type)
     case BUTTON_PROMPT_SWITCH:
     case BUTTON_PROMPT_BOXES:
         {
-            struct Pokemon *mon = &gParties[B_TRAINER_PLAYER][gPartyMenu.slotId];
-            bool8 canShowSwitch = FALSE;
-            bool8 canShowBoxes = FALSE;
-            u8 actionsType = GetPartyMenuActionsType(mon);
-            if (actionsType == ACTIONS_SWITCH)
-            {
-                canShowSwitch = TRUE;
-            }
-            else if (actionsType == ACTIONS_NONE
-                     && !IsPartyOrderLocked()
-                     && GetMonData(&gParties[B_TRAINER_PLAYER][1], MON_DATA_SPECIES) != SPECIES_NONE)
-            {
-                canShowSwitch = TRUE;
-            }
-
-            if (SWSH_PARTY_MENU_PC_ACCESS
-                && gPartyMenu.action == PARTY_ACTION_CHOOSE_MON
-                && gPartyMenu.layout == PARTY_LAYOUT_SINGLE
-                && (gPartyMenu.menuType == PARTY_MENU_TYPE_FIELD
-                    || gPartyMenu.menuType == PARTY_MENU_TYPE_DAYCARE)
-                && !IsPartyParkedForChallenge())
-            {
-                canShowBoxes = TRUE;
-            }
-
             u8 drawList[2];
             u8 drawCount = 0;
-            if (canShowSwitch)
+            if (CanSwitchWithL())
                 drawList[drawCount++] = BUTTON_PROMPT_SWITCH;
-            if (canShowBoxes)
+            if (CanOpenBoxesFromPartyMenu())
                 drawList[drawCount++] = BUTTON_PROMPT_BOXES;
 
             if (drawCount == 0)
@@ -3564,7 +3527,7 @@ static void PartyMenuRemoveWindow(u8 *ptr)
     }
 }
 
-void UNUSED DisplayPartyMenuStdMessage(u32 stringId)
+void DisplayPartyMenuStdMessage(u32 stringId)
 {
     u8 *windowPtr = &sPartyMenuInternal->windowId[1];
 
@@ -3891,6 +3854,7 @@ static bool8 CreateSelectionWindow(u8 taskId)
             SetPartyMonSelectionActions(gParties[B_TRAINER_PLAYER], gPartyMenu.slotId, GetPartyMenuActionsType(mon));
             DisplaySelectionWindow(SELECTWINDOW_ITEM);
             CopyItemName(item, gStringVar2);
+            DisplayPartyMenuStdMessage(PARTY_MSG_ALREADY_HOLDING_ONE);
         }
         else
         {
@@ -3965,6 +3929,43 @@ static bool32 IsPartyParkedForChallenge(void)
 static bool32 IsPartyOrderLocked(void)
 {
     return InBattlePike() || GetBugContestFlag();
+}
+
+// L reorders the party only from the plain choose-a-Pokemon action: a Switch ends on that action
+// (FinishTwoMonAction), so from a tutor's, a relearner's or any choose-and-close menu it left the
+// player in the Start menu's party menu, its HP bars and field actions, with the service waiting.
+static bool32 CanSwitchWithL(void)
+{
+    u8 actionsType = GetPartyMenuActionsType(&gParties[B_TRAINER_PLAYER][gPartyMenu.slotId]);
+
+    if (gPartyMenu.action != PARTY_ACTION_CHOOSE_MON)
+        return FALSE;
+    return actionsType == ACTIONS_SWITCH
+        || (actionsType == ACTIONS_NONE
+            && !IsPartyOrderLocked()
+            && GetMonData(&gParties[B_TRAINER_PLAYER][1], MON_DATA_SPECIES) != SPECIES_NONE);
+}
+
+// R opens the boxes from the party menus that pick a Pokemon on the field: the Start menu's, the
+// Day Care's and every service NPC's (relearners, tutors, deleters, Name Raters; issue #1265).
+// Leaving the boxes rebuilds the same menu (CB2_ReopenPartyMenuFromPC), so a boxed Pokemon is
+// served only after it is withdrawn into the party.
+static bool32 CanOpenBoxesFromPartyMenu(void)
+{
+    if (!SWSH_PARTY_MENU_PC_ACCESS || gPartyMenu.layout != PARTY_LAYOUT_SINGLE || IsPartyParkedForChallenge())
+        return FALSE;
+    switch (gPartyMenu.menuType)
+    {
+    case PARTY_MENU_TYPE_FIELD:
+        return gPartyMenu.action == PARTY_ACTION_CHOOSE_MON || gPartyMenu.action == PARTY_ACTION_MOVE_TUTOR;
+    case PARTY_MENU_TYPE_DAYCARE:
+        return gPartyMenu.action == PARTY_ACTION_CHOOSE_MON;
+    case PARTY_MENU_TYPE_MOVE_RELEARNER:
+    case PARTY_MENU_TYPE_SERVICE:
+        return TRUE;
+    default:
+        return FALSE;
+    }
 }
 
 static void CursorCb_Summary(u8 taskId)
@@ -6734,27 +6735,27 @@ static void GetMedicineItemEffectMessage(enum Item item, u32 statusCured)
         StringExpandPlaceholders(gStringVar4, gText_PkmnBecameHealthy);
         break;
     case ITEM_EFFECT_HP_EV:
-        StringCopy(gStringVar2, gText_HP3);
+        StringCopy(gStringVar2, gStatNamesTable[STAT_HP]);
         StringExpandPlaceholders(gStringVar4, gText_PkmnBaseVar2StatIncreased);
         break;
     case ITEM_EFFECT_ATK_EV:
-        StringCopy(gStringVar2, gText_Attack3);
+        StringCopy(gStringVar2, gStatNamesTable[STAT_ATK]);
         StringExpandPlaceholders(gStringVar4, gText_PkmnBaseVar2StatIncreased);
         break;
     case ITEM_EFFECT_DEF_EV:
-        StringCopy(gStringVar2, gText_Defense3);
+        StringCopy(gStringVar2, gStatNamesTable[STAT_DEF]);
         StringExpandPlaceholders(gStringVar4, gText_PkmnBaseVar2StatIncreased);
         break;
     case ITEM_EFFECT_SPEED_EV:
-        StringCopy(gStringVar2, gText_Speed2);
+        StringCopy(gStringVar2, gStatNamesTable[STAT_SPEED]);
         StringExpandPlaceholders(gStringVar4, gText_PkmnBaseVar2StatIncreased);
         break;
     case ITEM_EFFECT_SPATK_EV:
-        StringCopy(gStringVar2, gText_SpAtk3);
+        StringCopy(gStringVar2, gStatNamesTable[STAT_SPATK]);
         StringExpandPlaceholders(gStringVar4, gText_PkmnBaseVar2StatIncreased);
         break;
     case ITEM_EFFECT_SPDEF_EV:
-        StringCopy(gStringVar2, gText_SpDef3);
+        StringCopy(gStringVar2, gStatNamesTable[STAT_SPDEF]);
         StringExpandPlaceholders(gStringVar4, gText_PkmnBaseVar2StatIncreased);
         break;
     case ITEM_EFFECT_PP_UP:
@@ -7313,22 +7314,22 @@ static void ItemEffectToStatString(u8 effectType, u8 *dest)
     switch (effectType)
     {
     case ITEM_EFFECT_HP_EV:
-        StringCopy(dest, gText_HP3);
+        StringCopy(dest, gStatNamesTable[STAT_HP]);
         break;
     case ITEM_EFFECT_ATK_EV:
-        StringCopy(dest, gText_Attack3);
+        StringCopy(dest, gStatNamesTable[STAT_ATK]);
         break;
     case ITEM_EFFECT_DEF_EV:
-        StringCopy(dest, gText_Defense3);
+        StringCopy(dest, gStatNamesTable[STAT_DEF]);
         break;
     case ITEM_EFFECT_SPEED_EV:
-        StringCopy(dest, gText_Speed2);
+        StringCopy(dest, gStatNamesTable[STAT_SPEED]);
         break;
     case ITEM_EFFECT_SPATK_EV:
-        StringCopy(dest, gText_SpAtk3);
+        StringCopy(dest, gStatNamesTable[STAT_SPATK]);
         break;
     case ITEM_EFFECT_SPDEF_EV:
-        StringCopy(dest, gText_SpDef3);
+        StringCopy(dest, gStatNamesTable[STAT_SPDEF]);
         break;
     }
 }
@@ -10550,6 +10551,24 @@ static void Task_ChoosePartyMon(u8 taskId)
     {
         CleanupOverworldWindowsAndTilemaps();
         InitPartyMenu(PARTY_MENU_TYPE_CHOOSE_MON, PARTY_LAYOUT_SINGLE, PARTY_ACTION_CHOOSE_AND_CLOSE, FALSE, PARTY_MSG_CHOOSE_MON, Task_HandleChooseMonInput, BufferMonSelection);
+        DestroyTask(taskId);
+    }
+}
+
+// ChoosePartyMon for the Move Deleters and Name Raters: the same picker, with R Boxes.
+void ChoosePartyMonForService(void)
+{
+    LockPlayerFieldControls();
+    FadeScreen(FADE_TO_BLACK, 0);
+    CreateTask(Task_ChoosePartyMonForService, 10);
+}
+
+static void Task_ChoosePartyMonForService(u8 taskId)
+{
+    if (!gPaletteFade.active)
+    {
+        CleanupOverworldWindowsAndTilemaps();
+        InitPartyMenu(PARTY_MENU_TYPE_SERVICE, PARTY_LAYOUT_SINGLE, PARTY_ACTION_CHOOSE_AND_CLOSE, FALSE, PARTY_MSG_CHOOSE_MON, Task_HandleChooseMonInput, BufferMonSelection);
         DestroyTask(taskId);
     }
 }

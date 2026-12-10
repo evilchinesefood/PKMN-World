@@ -1,7 +1,7 @@
 -- The Battle Frontier move tutors must take Battle Points exactly when a move is learned.
 --
 -- The Lounge 7 tutors (Hoenn) price each move in BP, check the balance after the "That will be N
--- Battle Points" Yes, then open the storage chooser and charge only if the lesson succeeds. Every
+-- Battle Points" Yes, then open the party chooser and charge only if the lesson succeeds. Every
 -- way out of the lesson has to leave the balance alone. With real input at the left tutor (Soft-
 -- Boiled, 16 BP) the suite tries: one point short, exactly enough but B in the chooser, a Magikarp
 -- that cannot learn it, a Mew with four moves that declines to forget one, then a Mew with three moves
@@ -95,8 +95,8 @@ local function knows(i, move)
   return false
 end
 
--- Chooser keys per party slot: Left lands on party slot 1, Up/Down from there.
-local SLOT_KEYS = { [0] = { "Left", "Up" }, [1] = { "Left" }, [2] = { "Left", "Down" } }
+-- Chooser keys per party slot: the party menu opens on slot 0.
+local SLOT_KEYS = { [0] = {}, [1] = { "Down" }, [2] = { "Down", "Down" } }
 
 -- One visit: talk, pick Soft-Boiled (row 0) and say YES; then in the chooser either press B
 -- (slot = nil) or pick `slot` and answer every Yes/No inside the lesson with `lessonAnswer`.

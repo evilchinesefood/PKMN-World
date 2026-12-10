@@ -427,7 +427,7 @@ local function warpXY(g, m, x, y, tag)
   return false
 end
 
--- Talk to the Slateport rater, YES twice, pick party slot 0 in the storage picker, then run `keys`
+-- Talk to the Slateport rater, YES twice, pick party slot 0 in the party picker, then run `keys`
 -- on the naming screen. Returns everything said.
 local function rater(tag, onKeyboard)
   if not warpXY(9, 5, 7, 6, tag) then return "" end
@@ -445,16 +445,11 @@ local function rater(tag, onKeyboard)
     elseif not F.ow() and picked then
       F.idle(1)                                        -- the picker closing, the keyboard loading
     elseif not F.ow() then
-      -- The storage picker: party slot 0, once; the keyboard loads after it.
+      -- The party picker opens on slot 0: A picks it, once; the keyboard loads after it.
       picked = true
       for _ = 1, 240 do F.idle(1); if not F.ow() then break end end
       F.idle(150)
-      F.press("Left", 2); F.idle(30)
-      for _ = 1, 8 do
-        if F.rs8(S.sCursorArea) == 1 and F.rs8(S.sCursorPosition) == 0 then break end
-        F.press("Up", 2); F.idle(20)
-      end
-      F.press("A", 2); F.idle(50); F.press("A", 2)
+      F.press("A", 2)
       for _ = 1, 900 do F.idle(2); if F.ow() or cb2() == S.CB2_NamingScreen then break end end
     elseif yesNoUp() then
       F.idle(10); yes = yes + 1

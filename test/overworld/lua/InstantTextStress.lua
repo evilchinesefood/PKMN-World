@@ -32,6 +32,7 @@ local MOVE_CUT, MOVE_STRENGTH, MOVE_FLASH, MOVE_ROCK_SMASH, MOVE_SURF, MOVE_WATE
 local SPECIES_MACHOP, SPECIES_LAPRAS, SPECIES_PIDGEY, SPECIES_SCYTHER = 66, 131, 16, 123
 local REGION_JOHTO = 2
 local VAR_BUG_CONTEST_STATE = 0xA080 + 0x0E
+local VAR_REPEL_STEP_COUNT = 0x4021
 local BUG_CONTEST_LIMIT = 60 * 60 * 8
 
 local function vblank() return F.r32(S.gMain + MAIN_VBLANK_COUNTER1) end
@@ -118,6 +119,7 @@ local AB = { { "A", 7 }, { "B", 3 } }
 local A_HEAVY = { { "A", 9 }, { "B", 1 } }
 local B_HEAVY = { { "A", 4 }, { "B", 6 } }
 local B_ONLY = { { "B", 1 } }
+local A_ONLY = { { "A", 1 } }
 local NAMING = { { "A", 6 }, { "B", 2 }, { "Start", 2 } }
 local MENU = { { "A", 5 }, { "B", 4 }, { "Down", 1 } }
 
@@ -302,6 +304,14 @@ F.run(function()
   giveMon(SPECIES_LAPRAS, 50, { MOVE_SURF, MOVE_WATERFALL })
   for _, it in ipairs({ ITEM_CUT_TOOL, ITEM_SURF_TOOL, ITEM_ROCK_SMASH_TOOL, ITEM_STRENGTH_TOOL, ITEM_WATERFALL_TOOL }) do addItem(it, 1) end
   F.check("field move party", F.r8(S.gPartiesCount) >= 3, "party=" .. F.r8(S.gPartiesCount))
+  -- A smashed rock can start a wild battle. It is not a scripted battle, so the field comes back
+  -- with the Rock Smash script still parked at its waitstate (vanilla does the same) and the
+  -- context never reads as shut down, which this suite counts as control. A Repel with a lead
+  -- above every rock table keeps these cases on their text; whether one rolls depends on the RNG.
+  local REPEL_VAR = F.sb1() + S.SaveBlock1.vars + (VAR_REPEL_STEP_COUNT - 0x4000) * 2
+  F.w16(REPEL_VAR, 250)
+  local leadLevel = F.r8(S.gParties + S.Pokemon.level)
+  F.check("field move lead outlevels the rock tables under the Repel", leadLevel > 40, "lead level=" .. leadLevel)
   case("Cut, Hoenn (Route 104)", talk(0, 19, 34, 22, "Right"), A_HEAVY)
   case("Cut, Johto (Ilex Forest)", talk(80, 3, 32, 41, "Up"), A_HEAVY)
   case("Cut, Kanto (Cerulean)", talk(37, 3, 26, 33, "Up"), A_HEAVY)
@@ -315,6 +325,7 @@ F.run(function()
     F.check("Strength boulder pushes after the Instant prompt", ok, d)
   end
   case("Strength, Hoenn (Fiery Path)", talk(24, 14, 10, 16, "Up"), A_HEAVY)
+  F.w16(REPEL_VAR, 0)
 
   -- Safari Zone PA: the last step's "time's up" announcement and the walk back to the gate
   local function lastSafariStep(gate, zone)
@@ -328,13 +339,14 @@ F.run(function()
       return false
     end
   end
-  -- A pays 500 to continue (the zone again), B declines and walks out to the gate.
-  case("Hoenn Safari Zone time's up, continue", lastSafariStep({ 23, 0, 9, 6 }, { 26, 3, 32, 33 }), A_HEAVY, 9000, { 26, 3 })
+  -- A pays 500 to continue (the zone again), B declines and walks out to the gate. Each side mashes
+  -- one key only: one B in an A-heavy mix landing on the Yes/No turns "continue" into "decline".
+  case("Hoenn Safari Zone time's up, continue", lastSafariStep({ 23, 0, 9, 6 }, { 26, 3, 32, 33 }), A_ONLY, 9000, { 26, 3 })
   if wanted("Hoenn Safari Zone time's up, continue") then
     F.check("Hoenn Safari: paying to continue refills the steps", F.r16(S.gSafariZoneStepCounter) > 0, "steps=" .. F.r16(S.gSafariZoneStepCounter))
   end
   case("Hoenn Safari Zone time's up, decline", lastSafariStep({ 23, 0, 9, 6 }, { 26, 3, 32, 33 }), B_ONLY, 9000, { 23, 0 })
-  case("Kanto Safari Zone time's up, continue", lastSafariStep({ 45, 0, 4, 4 }, { 35, 63, 26, 30 }), A_HEAVY, 9000, { 35, 63 })
+  case("Kanto Safari Zone time's up, continue", lastSafariStep({ 45, 0, 4, 4 }, { 35, 63, 26, 30 }), A_ONLY, 9000, { 35, 63 })
   case("Kanto Safari Zone time's up, decline", lastSafariStep({ 45, 0, 4, 4 }, { 35, 63, 26, 30 }), B_ONLY, 9000, { 45, 0 })
 
   -- Bug-Catching Contest: entry, a catch, then the time limit, judging and the prize

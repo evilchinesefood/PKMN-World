@@ -52,6 +52,12 @@ LittlerootTown_MaysHouse_2F_EventScript_WallClock::
 	goto PlayersHouse_2F_EventScript_WallClock
 	end
 
+@ Kanto and Johto give either player the same bedroom, so its clock takes the player's own colours.
+PlayersHouse_2F_EventScript_PlayerClockColours::
+	checkplayergender
+	copyvar VAR_0x8004, VAR_RESULT
+	return
+
 PlayersHouse_2F_EventScript_WallClock::
 	goto_if_set FLAG_SET_WALL_CLOCK, PlayersHouse_2F_EventScript_CheckWallClock
 	msgbox PlayersHouse_2F_Text_ClockIsStopped, MSGBOX_DEFAULT

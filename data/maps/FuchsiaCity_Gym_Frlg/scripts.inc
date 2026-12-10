@@ -107,7 +107,9 @@ FuchsiaCity_Gym_Text_KogaDefeat::
 	.string "Humph!\n"
 	.string "You have proven your worth!\p"
 	.string "Here!\n"
-	.string "Take the SOUL BADGE!$"
+	.string "Take the SOUL BADGE!\p"
+	.string "{PLAYER} received the SOUL BADGE\n"
+	.string "from KOGA!{PAUSE_MUSIC}{PLAY_BGM}{MUS_OBTAIN_BADGE}{PAUSE 0xFE}{PAUSE 0x56}{RESUME_MUSIC}$"
 
 FuchsiaCity_Gym_Text_KogaPostBattle::
 	.string "When afflicted by TOXIC, a POKéMON\n"
@@ -262,13 +264,13 @@ FuchsiaCity_Gym_EventScript_RematchDecline::
 	end
 
 FuchsiaCity_Gym_Text_RematchAsk::
-	.string "Fwahaha! The CHAMPION\p"
-	.string "seeks the ninja's way?\n"
+	.string "Fwahaha! The CHAMPION\n"
+	.string "seeks the ninja's way?\p"
 	.string "Then face my poison!$"
 
 FuchsiaCity_Gym_Text_RematchDefeat::
-	.string "The ninja's poison\n"
-	.string "reigns supreme!$"
+	.string "Fwahaha! My poison\n"
+	.string "falls short once more!$"
 
 FuchsiaCity_Gym_Text_RematchPost::
 	.string "You pierced every\n"

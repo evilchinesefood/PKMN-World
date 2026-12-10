@@ -11,12 +11,19 @@
 -- oldest, leave the viewer for the PC menu, and B on a middle record must leave it too. The field
 -- must come back with control and the party intact.
 --
+-- Every record's page must show its number left-aligned in the top bar, "HALL OF FAME No. 3", in
+-- the Emerald viewer as in FireRed's (#1278, the owner's choice B): the bar's text is compared with
+-- the string drawn from the ROM's font. After the first two passes the induction count is set to 100,
+-- and a second Cherrygrove pass and a pass at the Oldale PC (the Emerald viewer's Hoenn branch) page
+-- records 100, 99 and 98, so one, two and three digit numbers are all read.
+--
 -- Run: test/overworld/mgba-run.sh test/overworld/lua/HofPcMixedRegions.lua <rom>
 
 local here = (debug.getinfo(1, "S").source:sub(2)):match("^(.*[/\\])") or ""
 package.path = here .. "?.lua;" .. package.path
 local S = require("symbols")
 local F = require("lib").new(S, os.getenv("PW_CASE_NAME") or "HofPcMixedRegions")
+local G = require("glyphtext").new(F, S)
 
 local SPECIES_PIDGEY, SPECIES_MEWTWO, SPECIES_TOGEPI = 16, 150, 175
 local SPECIES_RATTATA, SPECIES_ZUBAT, SPECIES_GEODUDE = 19, 41, 74
@@ -32,6 +39,12 @@ local HOENN_HOF = { 16, 11, 7, 16 }
 local JOHTO_HOF = { 99, 10, 5, 12 }
 local VIRIDIAN_PC = { 39, 4, 11, 2 }
 local CHERRYGROVE_PC = { 77, 0, 11, 2 }
+local OLDALE_PC = { 2, 2, 10, 2 }
+local GAME_STAT_ENTERED_HOF = 10
+-- The top bar (HofPCTopBar_PrintPair): a 240 x 16 window at the screen's top left, the label at x 4,
+-- y 1. The box compared runs 4 px past the label: the first member's picture reaches into the bar
+-- from x 114 on the six-member page.
+local BAR_X, BAR_Y, BAR_H, LABEL_X, LABEL_Y, BAR_SLACK = 0, 0, 16, 4, 1, 4
 
 local SCRIPT_BUF = S.gStringVar4 + 960
 local function le16(t, v) t[#t + 1] = v & 0xFF; t[#t + 1] = (v >> 8) & 0xFF end
@@ -118,11 +131,12 @@ local function induct(tag, room, want)
   return true
 end
 
--- Either viewer's input task: data[0] team, data[1] page number, data[2] member, data[4] members.
+-- Either viewer's input task: data[0] team, data[1] page number (up to 999), data[2] member, data[4]
+-- members.
 local function anyViewerTask()
   for i = 0, NUM_TASKS - 1 do
     local t = S.gTasks + i * TASK_SIZE
-    if F.r8(t + TASK_ACTIVE) ~= 0 and F.r16(t + TASK_DATA + 2) >= 1 and F.r16(t + TASK_DATA + 2) <= 3
+    if F.r8(t + TASK_ACTIVE) ~= 0 and F.r16(t + TASK_DATA + 2) >= 1 and F.r16(t + TASK_DATA + 2) <= 999
        and F.r16(t + TASK_DATA + 8) >= 1 and F.r16(t + TASK_DATA + 8) <= 6 and not F.ow() then
       return t
     end
@@ -130,6 +144,17 @@ local function anyViewerTask()
   return nil
 end
 local function tdata(t, i) return F.rs16(t + TASK_DATA + 2 * i) end
+
+local function hofCount() return F.r32(F.sb1() + S.SaveBlock1.gameStats + GAME_STAT_ENTERED_HOF * 4) ~ F.r32(F.sb2() + S.SaveBlock2.encryptionKey) end
+local function setHofCount(n)
+  F.w32(F.sb1() + S.SaveBlock1.gameStats + GAME_STAT_ENTERED_HOF * 4, n ~ F.r32(F.sb2() + S.SaveBlock2.encryptionKey))
+end
+-- The bar must read exactly "HALL OF FAME No. <number>" from x 4, with nothing after it.
+local function barShows(number)
+  local label = "HALL OF FAME No. " .. number
+  local w = LABEL_X + G.width("normal", label) + BAR_SLACK
+  return G.matches(client.screenshotImage(), BAR_X, BAR_Y, w, BAR_H, { { font = "normal", x = LABEL_X, y = LABEL_Y, text = label } })
+end
 
 local function records()
   local buf = F.r32(S.gHoFSaveBuffer)
@@ -229,6 +254,10 @@ local function walkViewer(pc, tag, party0, bOnMiddle)
     F.check(string.format("%s: record %d shown with its %d members", tag, team, count),
       tdata(t, 0) == team - 1 and tdata(t, 4) == count and tdata(t, 2) == 0,
       string.format("team=%d members=%d cursor=%d", tdata(t, 0), tdata(t, 4), tdata(t, 2)))
+    local number = hofCount() - (#recs - team)
+    local ok, why = barShows(number)
+    F.check(string.format("%s: record %d's bar reads HALL OF FAME No. %d, left-aligned", tag, team, number),
+      ok and tdata(t, 1) == number, string.format("page %d; %s", tdata(t, 1), why or "the bar matches"))
     F.shot(string.format("%s_record%d_mon0", tag, team))
     for m = 1, count + 1 do
       F.press("Down", 2); F.idle(40)
@@ -269,6 +298,9 @@ F.run(function()
 
   walkViewer(CHERRYGROVE_PC, "johto_viewer", p3, false)
   walkViewer(VIRIDIAN_PC, "kanto_viewer", p3, false)
+  F.check("three inductions counted", hofCount() == 3, tostring(hofCount()))
+  setHofCount(100)
   walkViewer(CHERRYGROVE_PC, "johto_viewer_b", p3, true)
+  walkViewer(OLDALE_PC, "hoenn_viewer", p3, false)
   F.finish()
 end)

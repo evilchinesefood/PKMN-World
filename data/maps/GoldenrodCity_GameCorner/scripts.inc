@@ -387,7 +387,7 @@ GoldenrodCity_GameCorner_EventScript_VoltorbFlipPayOut::
 	subvar VAR_TEMP_9, VAR_TEMP_8
 	showcoinsbox 1, 1
 	goto_if_gt VAR_TEMP_5, VAR_TEMP_9, GoldenrodCity_GameCorner_EventScript_VoltorbFlipPayOutTrimmed
-	buffernumberstring STR_VAR_1, VAR_TEMP_5
+	bufferamountstring STR_VAR_1, VAR_TEMP_5
 	message GoldenrodCity_GameCorner_Text_VoltorbFlipReceivedCoins
 GoldenrodCity_GameCorner_EventScript_VoltorbFlipPayOutAdd::
 	waitmessage
@@ -401,7 +401,7 @@ GoldenrodCity_GameCorner_EventScript_VoltorbFlipPayOutAdd::
 
 GoldenrodCity_GameCorner_EventScript_VoltorbFlipPayOutTrimmed::
 	copyvar VAR_TEMP_5, VAR_TEMP_9
-	buffernumberstring STR_VAR_1, VAR_TEMP_5
+	bufferamountstring STR_VAR_1, VAR_TEMP_5
 	message GoldenrodCity_GameCorner_Text_VoltorbFlipReceivedCoinsFull
 	goto GoldenrodCity_GameCorner_EventScript_VoltorbFlipPayOutAdd
 

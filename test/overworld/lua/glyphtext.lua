@@ -4,8 +4,9 @@
 -- A font glyph is 0x20 u16 rows of eight 2-bit pixels (top-left, top-right, bottom-left and
 -- bottom-right tiles; the first pixel in the top bits): 0 background, 1 foreground, 2 shadow.
 -- Glyph ids are the game's character codes; a glyph advances by its width (letterSpacing is 0 in
--- both fonts). A keypad icon ({A_BUTTON}, {B_BUTTON}) is blitted from sKeypadIconTiles, a 128 px
--- wide 4bpp sheet, with colour 0 left out; colour 2 is drawn in the window's ink.
+-- both fonts). A keypad icon ({A_BUTTON}, {B_BUTTON}, {DPAD_UPDOWN}) is blitted from
+-- sKeypadIconTiles, a 128 px wide 4bpp sheet, with colour 0 left out; colour 2 is drawn in the
+-- window's ink and colour 4 (the D-pad icons' arrow marks) in the window palette's colour 4.
 --
 --   local G = require("glyphtext").new(F, S)
 --   local ok, why = G.matches(img, ox, oy, w, h, { { font = "normal", x = 12, y = 1, text = "KANTO" } })
@@ -15,12 +16,13 @@
 -- skip(x, y), if given, leaves out the screen pixels it is true for (a sprite drawn over the window).
 local M = {}
 
-local CHARMAP = { [" "] = 0x00, ["."] = 0xAD, ["-"] = 0xAE, ["/"] = 0xBA, [":"] = 0xF0, ["'"] = 0xB4, [","] = 0xB8 }
+local CHARMAP = { [" "] = 0x00, ["!"] = 0xAB, ["."] = 0xAD, ["-"] = 0xAE, ["/"] = 0xBA, [":"] = 0xF0, ["'"] = 0xB4, [","] = 0xB8 }
 for i = 0, 25 do CHARMAP[string.char(65 + i)] = 0xBB + i; CHARMAP[string.char(97 + i)] = 0xD5 + i end
 for i = 0, 9 do CHARMAP[string.char(48 + i)] = 0xA1 + i end
--- {A} and {B} stand for the {A_BUTTON} and {B_BUTTON} keypad icons: tile offset, width, height.
-local ICONS = { A = { 0x00, 8, 12 }, B = { 0x01, 8, 12 } }
-local CODE_BG, CODE_INK, CODE_SHADOW = 0, 1, 2
+-- {A}, {B} and {U} stand for the {A_BUTTON}, {B_BUTTON} and {DPAD_UPDOWN} keypad icons (src/text.c
+-- sKeypadIcons): tile offset, width, height.
+local ICONS = { A = { 0x00, 8, 12 }, B = { 0x01, 8, 12 }, U = { 0x20, 8, 12 } }
+local CODE_BG, CODE_INK, CODE_SHADOW, CODE_ICON4 = 0, 1, 2, 3
 
 function M.new(F, S)
   local G = {}
@@ -74,7 +76,7 @@ function M.new(F, S)
               local tile = off + (py // 8) * 16 + px // 8
               local b = F.r8(S.sKeypadIconTiles + tile * 32 + (py % 8) * 4 + (px % 8) // 2)
               local v = (px % 2 == 0) and (b & 0xF) or (b >> 4)
-              if v ~= 0 then put(x + px, it.y + py, v == 2 and CODE_INK or CODE_BG) end
+              if v ~= 0 then put(x + px, it.y + py, v == 2 and CODE_INK or v == 4 and CODE_ICON4 or CODE_BG) end
             end
           end
           x = x + iw
@@ -107,7 +109,7 @@ function M.new(F, S)
           colour[code] = colour[code] or c
           if colour[code] ~= c then
             return false, string.format("(%d,%d) is %06X, want the %s colour %06X", ox + x, oy + y, c,
-              ({ [0] = "background", "ink", "shadow" })[code], colour[code])
+              ({ [0] = "background", "ink", "shadow", "icon colour 4" })[code], colour[code])
           end
         end
       end

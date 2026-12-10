@@ -15,6 +15,7 @@ NewBarkTown_PlayersHouse_2F_Script_ClockSetupTrigger1::
     applymovement OBJ_EVENT_ID_PLAYER, NewBarkTown_PlayersHouse_2F_Movement_PlayerWalkToClock1
 	waitmovement 0
     msgbox PlayersHouse_2F_Text_ClockIsStopped, MSGBOX_DEFAULT
+	call PlayersHouse_2F_EventScript_PlayerClockColours
 	call PlayersHouse_2F_EventScript_SetWallClock
 	delay 30
 	setvar VAR_NEWBARK_TOWN_STATE, 1
@@ -31,6 +32,7 @@ NewBarkTown_PlayersHouse_2F_Script_ClockSetupTrigger2::
 	delay 60
     applymovement OBJ_EVENT_ID_PLAYER, NewBarkTown_PlayersHouse_2F_Movement_PlayerWalkToClock2
     msgbox PlayersHouse_2F_Text_ClockIsStopped, MSGBOX_DEFAULT
+	call PlayersHouse_2F_EventScript_PlayerClockColours
 	call PlayersHouse_2F_EventScript_SetWallClock
 	delay 30
 	setvar VAR_NEWBARK_TOWN_STATE, 1
@@ -41,6 +43,12 @@ NewBarkTown_PlayersHouse_2F_Script_ClockSetupTrigger2::
 NewBarkTown_PlayersHouse_2F_Script_ClockAlreadySet::
 	setvar VAR_NEWBARK_TOWN_STATE, 1
 	releaseall
+	end
+
+NewBarkTown_PlayersHouse_2F_EventScript_WallClock::
+	lockall
+	call PlayersHouse_2F_EventScript_PlayerClockColours
+	goto PlayersHouse_2F_EventScript_WallClock
 	end
 
 NewBarkTown_PlayersHouse_2F_Movement_PlayerWalkToClock1:

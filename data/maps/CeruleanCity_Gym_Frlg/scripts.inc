@@ -106,7 +106,9 @@ CeruleanCity_Gym_Text_MistyDefeat::
 	.string "You're too much!\p"
 	.string "All right!\p"
 	.string "You can have the CASCADE BADGE to\n"
-	.string "show you beat me.$"
+	.string "show you beat me.\p"
+	.string "{PLAYER} received the CASCADE BADGE\n"
+	.string "from MISTY!{PAUSE_MUSIC}{PLAY_BGM}{MUS_OBTAIN_BADGE}{PAUSE 0xFE}{PAUSE 0x56}{RESUME_MUSIC}$"
 
 CeruleanCity_Gym_Text_DianaIntro::
 	.string "What? You?\n"
@@ -183,7 +185,7 @@ CeruleanCity_Gym_Text_RematchAsk::
 	.string "a second time?$"
 
 CeruleanCity_Gym_Text_RematchDefeat::
-	.string "Hah! I washed you right\n"
+	.string "Hah! You washed me right\n"
 	.string "out to sea!$"
 
 CeruleanCity_Gym_Text_RematchPost::

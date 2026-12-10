@@ -16,7 +16,7 @@
 --      sScrollableMultichoice_ListMenuItem, then picked; the "will be 16 Battle Points" box names
 --      the move with GetMoveName. NO, then B out of the list.
 --   2. Lounge 7, the right tutor. Row 8 (Thunder Punch) the same way.
---   3. Mossdeep City, the Dynamic Punch tutor. YES, the storage chooser, a Mew with one move
+--   3. Mossdeep City, the Dynamic Punch tutor. YES, the party chooser, a Mew with one move
 --      learns it, and his closing line names it again.
 --   4. Celadon City, the Soft-Boiled tutor (Kanto). YES, the party chooser, the Mew learns it.
 --   5. Cerulean City, the girl drilling her Slowbro. She picks one of three commands at random;
@@ -309,7 +309,7 @@ F.run(function()
   setRegion(REGION_HOENN)
   frontierTutor("left_tutor", LEFT_TUTOR, 0, MOVE_SOFT_BOILED, "BOILED")
   frontierTutor("right_tutor", RIGHT_TUTOR, THUNDER_PUNCH_ROW, MOVE_THUNDER_PUNCH, "PUNCH")
-  oneMoveTutor("mossdeep", MOSSDEEP, MOSSDEEP_TUTOR, MOVE_DYNAMIC_PUNCH, "PUNCH", { "Left", "Up" })
+  oneMoveTutor("mossdeep", MOSSDEEP, MOSSDEEP_TUTOR, MOVE_DYNAMIC_PUNCH, "PUNCH", {})
 
   setRegion(REGION_KANTO)
   oneMoveTutor("celadon", CELADON, CELADON_TUTOR, MOVE_SOFT_BOILED, "BOILED", {})

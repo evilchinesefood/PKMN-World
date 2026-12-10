@@ -313,7 +313,7 @@ F.run(function()
     F.check("picker: the cursor stops at both ends", p1.leftmost == 5 and p1.rightmost == 0 and p1.rightStays, "")
     F.check("picker: A at 0, B, and B on a dialled amount move nothing", p3.dialled == 1234 and p4.start == 0, "dialled=" .. tostring(p3.dialled))
     F.check("picker: the dialled deposit moves exactly", p4.dialled == 1034 and F.money() == 200 and balance() == 1034, sums())
-    F.check("picker: she names the amount", saidAny("$1034. It's safe with me") and saidAny("I'm holding $1034 for you"), allSaid())
+    F.check("picker: she names the amount", saidAny("$1,034. It's safe with me") and saidAny("I'm holding $1,034 for you"), allSaid())
   end
 
   if wanted("withdraw") then
@@ -334,7 +334,7 @@ F.run(function()
     setMoney(5000); setBalance(MAX_SAVINGS)
     talk("account_full", { "row:1", "row:0", "row:3" })
     F.check("account_full: a deposit into a full account is refused", saidAny("I can't keep any more") and #session.pick == 0, allSaid())
-    F.check("account_full: she shows six digits", saidAny("I'm holding $999999 for you"), allSaid())
+    F.check("account_full: she shows six digits", saidAny("I'm holding $999,999 for you"), allSaid())
 
     setMoney(5000); setBalance(MAX_SAVINGS - 7)
     talk("account_room_7", { "row:1", "row:0", "probe", "row:0", "keys:Up,Up,Up,Up,Up,Up,Up,Up,Up,A", "row:3" }, { shots = true })

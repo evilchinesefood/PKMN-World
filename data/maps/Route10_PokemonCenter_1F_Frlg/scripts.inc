@@ -68,7 +68,7 @@ Route10_PokemonCenter_1F_Text_EveryTypeStrongerThanOthers::
 
 Route10_PokemonCenter_1F_Text_NuggetUselessSoldFor5000::
 	.string "A NUGGET is totally useless.\n"
-	.string "So I sold it for ¥5000.$"
+	.string "So I sold it for ¥5,000.$"
 
 Route10_PokemonCenter_1F_Text_HeardGhostsHauntLavender::
 	.string "I heard that ghosts haunt\n"

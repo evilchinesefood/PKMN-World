@@ -295,6 +295,31 @@ u8 *ConvertUIntToDecimalStringN(u8 *dest, u32 value, enum StringConvertMode mode
     return dest;
 }
 
+// Writes an amount of money, coins or BP with a comma between groups of three digits
+// (950, 1,000, 999,999), with no padding. A comma is narrower than a digit, so a caller
+// that lines amounts up right-aligns them in pixels, not by counting characters.
+u8 *ConvertUIntToDecimalStringWithCommas(u8 *dest, u32 value)
+{
+    u8 digits[10];
+    u32 n = 0;
+
+    do
+    {
+        digits[n++] = sDigits[value % 10];
+        value /= 10;
+    } while (value != 0);
+
+    while (n != 0)
+    {
+        *dest++ = digits[--n];
+        if (n != 0 && n % 3 == 0)
+            *dest++ = CHAR_COMMA;
+    }
+
+    *dest = EOS;
+    return dest;
+}
+
 u8 *ConvertIntToHexStringN(u8 *dest, s32 value, enum StringConvertMode mode, u8 n)
 {
     enum { WAITING_FOR_NONZERO_DIGIT, WRITING_DIGITS, WRITING_SPACES } state;

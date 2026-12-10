@@ -87,7 +87,8 @@ static void DrawPicker(void)
         AddTextPrinterParameterized3(window, FONT_SMALL, 20, 47 + i * 12, sTextColors, 0, sColors[i]);
     AddTextPrinterParameterized3(window, FONT_SMALL, 7, 47 + (gPlayerOutfitPicker.selection % PLAYER_OUTFIT_COLOR_COUNT) * 12, sTextColors, 0, sCursor);
     AddTextPrinterParameterized3(window, FONT_SMALL, 8, 119, sTextColors, 0, gPlayerOutfitPicker.intro ? sIntroHelp : sHubHelp);
-    AddTextPrinterParameterized3(window, FONT_SMALL, 8, 132, sTextColors, 0, sLater);
+    if (gPlayerOutfitPicker.intro)
+        AddTextPrinterParameterized3(window, FONT_SMALL, 8, 132, sTextColors, 0, sLater);
     PutWindowTilemap(window);
     CopyWindowToVram(window, COPYWIN_FULL);
 }

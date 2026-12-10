@@ -7404,7 +7404,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
     {
         .name = COMPOUND_STRING("Helping Hand"),
         .description = COMPOUND_STRING(
-            "Boosts the power of ally\n"
+            "Boosts the power of the\n"
             "recipient's moves."),
         .effect = EFFECT_HELPING_HAND,
         .power = 0,

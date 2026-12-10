@@ -263,7 +263,7 @@ end
 
 local function reminderCase()
   scenario("move reminder", function(tag)
-    F.dbg(); F.sel(2); F.sel(9); F.idle(60); F.bOut(4)                    -- a lead for the box chooser
+    F.dbg(); F.sel(2); F.sel(9); F.idle(60); F.bOut(4)                    -- a lead, so Pikachu is slot 1
     zeroParty(1)
     if not giveMon(SP.classic, 5) then F.check(tag .. ": debug Give made the Pokemon", false); return end
     local m = decode(1)
@@ -273,11 +273,37 @@ local function reminderCase()
     encode(1, m)
     F.L("  before " .. describe(1))
     F.dbg(); F.sel(2); F.sel(0); F.idle(60)                              -- Party: Move Relearner script
-    tap("A", 60); tap("A", 60); tap("A", 60); F.idle(60)                  -- Level Up Moves, choose
-    tap("Left", 30); tap("A", 60); tap("A", 120); tap("A", 150)           -- party slot 1, Select
+    -- A takes Level-up Moves and pages the text until the party menu chooser is up (#1265); no A
+    -- reaches the chooser. The cursor is steered to slot 1 by gPartyMenu.slotId, then A picks it.
+    local function chooserUp() return F.taskLive(S.Task_HandleChooseMonInput) end
+    local function cursorSlot() return F.rs8(S.gPartyMenu + 9) end
+    for _ = 1, 8 do
+      if chooserUp() then break end
+      F.press("A", 2)
+      for _ = 1, 90 do if chooserUp() then break end F.idle(1) end
+    end
+    F.idle(30)
+    for _ = 1, 6 do
+      if not chooserUp() or cursorSlot() == 1 then break end
+      tap(cursorSlot() < 1 and "Down" or "Up", 30)
+    end
+    if not F.check(tag .. ": the party menu chooser is up, cursor on Classic Cap Pikachu", chooserUp() and cursorSlot() == 1,
+      string.format("chooser=%s slot=%d", tostring(chooserUp()), cursorSlot())) then
+      F.shot("reminder_chooser")
+      return
+    end
+    local function relearnerUp() return F.cb2() == (S.CB2_MoveRelearnerMain & ~1) end
+    for _ = 1, 8 do
+      F.press("A", 2)                                                    -- pick, then page the text
+      for _ = 1, 90 do if relearnerUp() then break end F.idle(1) end
+      if relearnerUp() then break end
+    end
+    F.idle(60)
     F.shot("reminder_list")
-    tap("A", 60)                                                         -- the first row
-    for _ = 1, 8 do tap("A", 60) end
+    tap("A", 60)                                                         -- the first row, Thunderbolt
+    -- YES and the learned text, only while the relearner is up: one A more takes "Anything else?"
+    -- into a second round, and B alone never leaves the relearner (it toggles the give-up prompt).
+    for _ = 1, 12 do if not relearnerUp() then break end tap("A", 60) end
     for _ = 1, 20 do if scriptIdle() then break end tap("B", 40) end
     F.L("  after " .. describe(1))
     local after = decode(1)

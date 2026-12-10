@@ -450,7 +450,7 @@ static u32 PrepareDaycareCostStringForSelectedMon(struct DaycareMon *daycareMon)
     u8 numLevelsGained = GetNumLevelsGainedFromSteps(daycareMon);
     GetBoxMonNickname(&daycareMon->mon, gStringVar1);
     cost = 100 + 100 * numLevelsGained;
-    ConvertIntToDecimalStringN(gStringVar2, cost, STR_CONV_MODE_LEFT_ALIGN, 5);
+    ConvertUIntToDecimalStringWithCommas(gStringVar2, cost);
     return cost;
 }
 

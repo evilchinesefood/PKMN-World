@@ -3,6 +3,7 @@
 #include "battle_anim.h"
 #include "battle_controllers.h"
 #include "battle_gimmick.h"
+#include "config/bw_battle_ui.h"
 #include "decompress.h"
 #include "graphics.h"
 #include "pokedex.h"
@@ -55,6 +56,17 @@ const struct Coords16 sTypeIconPositions[][2] =
     {
         [TRUE] = {85, 39},
     },
+};
+
+// BW health boxes: the icons sit side by side on the box's arrow tip, where no name, number, badge or
+// Pokemon reaches. Offsets run from the box sprite to the first icon; the second shares its border.
+// The y offset puts each icon's middle on the middle of the box's HP bar.
+#define TYPE_ICON_BW_Y    5
+#define TYPE_ICON_BW_STEP 7
+static const s8 sTypeIconXOffsetBW[NUM_BATTLE_SIDES] =
+{
+    [B_SIDE_PLAYER]   = -29,
+    [B_SIDE_OPPONENT] = 69,
 };
 
 const union AnimCmd sSpriteAnim_TypeIcon_Normal[] =
@@ -214,6 +226,13 @@ const struct CompressedSpriteSheet sSpriteSheet_TypeIcons1 =
     .tag = TYPE_ICON_TAG,
 };
 
+// The same icons closed on all four sides, for the BW boxes, where no box hides their open side.
+static const struct CompressedSpriteSheet sSpriteSheet_TypeIconsBW[] =
+{
+    { .data = gBattleIconsBW_Gfx1, .size = (8*16) * 10, .tag = TYPE_ICON_TAG },
+    { .data = gBattleIconsBW_Gfx2, .size = (8*16) * 9, .tag = TYPE_ICON_TAG_2 },
+};
+
 const struct SpriteTemplate sSpriteTemplate_TypeIcons1 =
 {
     .tileTag = TYPE_ICON_TAG,
@@ -254,8 +273,16 @@ static void LoadTypeSpritesAndPalettes(void)
     if (IndexOfSpritePaletteTag(TYPE_ICON_TAG) != UCHAR_MAX)
         return;
 
-    LoadCompressedSpriteSheet(&sSpriteSheet_TypeIcons1);
-    LoadCompressedSpriteSheet(&sSpriteSheet_TypeIcons2);
+    if (BW_BATTLE_UI && BW_BATTLE_UI_HEALTHBOX)
+    {
+        LoadCompressedSpriteSheet(&sSpriteSheet_TypeIconsBW[0]);
+        LoadCompressedSpriteSheet(&sSpriteSheet_TypeIconsBW[1]);
+    }
+    else
+    {
+        LoadCompressedSpriteSheet(&sSpriteSheet_TypeIcons1);
+        LoadCompressedSpriteSheet(&sSpriteSheet_TypeIcons2);
+    }
     LoadSpritePalette(&sTypeIconPal1);
     LoadSpritePalette(&sTypeIconPal2);
 }
@@ -387,6 +414,16 @@ static bool32 ShouldSkipSecondType(enum Type types[], u32 typeNum)
 
 static void SetTypeIconXY(s32* x, s32* y, u32 position, bool32 useDoubleBattleCoords, u32 typeNum)
 {
+    if (BW_BATTLE_UI && BW_BATTLE_UI_HEALTHBOX)
+    {
+        enum BattlerId battlerId = GetBattlerAtPosition(position);
+        struct Sprite *healthbox = &gSprites[gHealthboxSpriteIds[battlerId]];
+
+        *x = healthbox->x + sTypeIconXOffsetBW[GetBattlerSide(battlerId)] + TYPE_ICON_BW_STEP * typeNum;
+        *y = healthbox->y + TYPE_ICON_BW_Y;
+        return;
+    }
+
     *x = sTypeIconPositions[position][useDoubleBattleCoords].x;
     *y = sTypeIconPositions[position][useDoubleBattleCoords].y + (11 * typeNum);
 }
@@ -405,7 +442,10 @@ static void CreateSpriteAndSetTypeSpriteAttributes(enum Type type, u32 x, u32 y,
     sprite->tBattlerId = battler;
     sprite->tVerticalPosition = y;
 
-    sprite->hFlip = ShouldFlipTypeIcon(useDoubleBattleCoords, position, type);
+    if (BW_BATTLE_UI && BW_BATTLE_UI_HEALTHBOX)
+        sprite->oam.priority = 0; // over the box's arrow tip
+    else
+        sprite->hFlip = ShouldFlipTypeIcon(useDoubleBattleCoords, position, type);
 
     StartSpriteAnim(sprite, type);
 }
@@ -429,6 +469,16 @@ static void SpriteCB_TypeIcon(struct Sprite *sprite)
     if (sprite->tHideIconTimer == NUM_FRAMES_HIDE_TYPE_ICON)
     {
         DestroyTypeIcon(sprite);
+        return;
+    }
+
+    // The BW icons do not slide: they show while the move is chosen and go when it is.
+    if (BW_BATTLE_UI && BW_BATTLE_UI_HEALTHBOX)
+    {
+        if (ShouldHideTypeIcon(battlerId))
+            DestroyTypeIcon(sprite);
+        else
+            sprite->y = GetTypeIconBounceMovement(sprite->tVerticalPosition, position);
         return;
     }
 

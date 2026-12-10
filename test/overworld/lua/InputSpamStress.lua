@@ -737,16 +737,57 @@ F.run(function()
     if not airborne then return "skip", 0 end
     local result, at = mash("p14_skycharm", 2400, { A = 30, B = 20, Start = 6, Select = 25, L = 6, R = 6, dir = 70 })
     if result == "crash" then return result, at end
-    -- Land deliberately if the mash left the player in the air, then say so.
+    -- Land deliberately if the mash left the player in the air, then say so. The mash can end on
+    -- any screen it opened, and the flight outlives all of them: on seed 647645732 it ended in the
+    -- Bag on an empty pocket, where Select, A and Up do nothing. So back out with B until the
+    -- field has control, press Select, and when the game answers "You can't land here!", fly one
+    -- tile on along a widening square spiral (R1 D1 L2 U2 R3 ...) and press Select again.
     local stillFlying = F.r8(S.sFlightActive) ~= 0
-    for _ = 1, 60 do
-      if F.r8(S.sFlightActive) == 0 then break end
-      F.press("Select", 2); F.idle(20)
-      for _ = 1, 6 do F.press("A", 2); F.idle(10) end
-      F.press("Up", 2); F.idle(20)
+    local function flying() return F.r8(S.sFlightActive) ~= 0 end
+    local function fieldHasControl()
+      return F.ow() and F.r8(S.sLockFieldControls) == 0 and F.r8(S.sGlobalScriptContextStatus) == 2
     end
-    F.L(string.format("  p14_skycharm: left the mash airborne=%s now=%s at %d/%d",
-      tostring(stillFlying), tostring(F.r8(S.sFlightActive) ~= 0), F.grp(), F.mapn()))
+    local function backToField()
+      for i = 1, 1200 do
+        if fieldHasControl() then return true end
+        joypad.set(i % 20 < 2 and { B = true } or {}); emu.frameadvance()
+      end
+      return false
+    end
+    -- One tile: F.step holds on for 14 frames, which at flight speed carries the flier further.
+    local function flyStep(d)
+      local x0, y0 = F.pos()
+      for _ = 1, 20 do
+        joypad.set({ [d] = true }); emu.frameadvance()
+        local x, y = F.pos()
+        if x ~= x0 or y ~= y0 then break end
+      end
+      F.idle(16)
+    end
+    local spiral, leg, dir, done, tries = { "Right", "Down", "Left", "Up" }, 1, 1, 0, 0
+    while flying() and tries < 150 and backToField() do
+      -- The mash may have registered another key item to Select (the Bag's Register); put the
+      -- Sky Charm back alone so Select uses it instead of opening the key item wheel.
+      local reg = F.sb1() + S.SaveBlock1.registeredItem
+      if F.r16(reg) ~= 891 or F.r16(reg + 2) ~= 0 or F.r16(reg + 4) ~= 0 or F.r16(reg + 6) ~= 0 then
+        F.L("  p14_skycharm: the mash changed Select's registration; the Sky Charm goes back on it")
+        F.w16(reg, 891); F.w16(reg + 2, 0); F.w16(reg + 4, 0); F.w16(reg + 6, 0)
+      end
+      tries = tries + 1
+      F.press("Select", 2)
+      for _ = 1, 60 do if not flying() then break end; F.idle(1) end
+      if flying() and backToField() then
+        flyStep(spiral[dir])
+        done = done + 1
+        if done == leg then
+          done, dir = 0, dir % 4 + 1
+          if dir == 1 or dir == 3 then leg = leg + 1 end
+        end
+      end
+    end
+    local x, y = F.pos()
+    F.L(string.format("  p14_skycharm: left the mash airborne=%s now=%s at %d/%d (%d,%d) after %d Select presses",
+      tostring(stillFlying), tostring(flying()), F.grp(), F.mapn(), x, y, tries))
     F.check("p14_sky charm flight mash: the player is back on the ground", F.r8(S.sFlightActive) == 0, state())
     return result, at
   end)

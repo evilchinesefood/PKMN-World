@@ -194,7 +194,7 @@ local function shopCase(sh)
   setMoney(sh.price)
   said = shopOnce(sh, tag .. "_exact")
   F.L("  " .. tag .. " exact said: " .. tostring(said))
-  F.check(tag .. ": the clerk asks about the " .. sh.name .. " and its price", has(said, sh.ask) and has(said, "That'll be $3000."), tostring(said))
+  F.check(tag .. ": the clerk asks about the " .. sh.name .. " and its price", has(said, sh.ask) and has(said, "That'll be $3,000."), tostring(said))
   F.check(tag .. ": the exact price buys it, sends it to the PC and leaves $0",
     F.money() == 0 and decorCount(sh.cat, sh.id) == 1 and decorCount(sh.cat) == 1,
     string.format("money=%d count=%d", F.money(), decorCount(sh.cat, sh.id)))

@@ -11,7 +11,7 @@
 -- Yes/No keeps its default). Checks: no crash, control returns, the board opens no blank records
 -- screen, the trigger leaves the player below it, the nurse heals, the mart takes nothing, the
 -- floors above stay sealed, the door returns to Seven Island. Control: Route 111's Trainer Hill
--- board still opens and prints its TIME BOARD.
+-- board still opens and prints its Time Board.
 --
 -- PW_TOWER_BASE=<n> reseeds the mash.
 -- Run: test/overworld/mgba-run.sh test/overworld/lua/TrainerTowerLobby.lua

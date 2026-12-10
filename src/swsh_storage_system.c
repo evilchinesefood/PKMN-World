@@ -4754,7 +4754,7 @@ static void AddWallpaperMenu(void)
 
     sStorage->listMenuTaskId = ListMenuInit(&sStorage->listMenuTemplate, 0, sStorage->listMenuSelectedRow);
     sStorage->listMenuScrollArrowTaskId = AddScrollIndicatorArrowPairParameterized(
-        SCROLL_ARROW_LEFT, 80, 168, 232, maxPage,
+        SCROLL_ARROW_LEFT, 36, 176, 224, maxPage,
         GFXTAG_LIST_MENU_ARROW, PALTAG_LIST_MENU_SCROLL_ARROW, &sStorage->listMenuScrollRow);
 
     ScheduleBgCopyTilemapToVram(0);

@@ -182,13 +182,30 @@ F.run(function()
 
   -- Leaving the road any other way than its gates (the Hub Pass runs Fly's reset) must give the
   -- player back the right to get off the bike.
+  -- The confirm is the one-way warning, then the question with a YES/NO under it, cursor on NO
+  -- (#1272). A pages the text only while no YES/NO is up; the cursor is moved by reading it.
   F.w16(F.sb1() + S.SaveBlock1.registeredItem, ITEM_HUB_PASS)
   joypad.set({ B = true }); F.idle(10)
   F.press("Select", 2); F.idle(90)
   F.shot("hub_pass_prompt")
+  local function yesNoUp() return F.taskLive(S.Task_CallYesOrNoCallback) end
   for _ = 1, 30 do
-    F.press("Up", 2); F.idle(6); F.press("A", 2); F.idle(30)
+    if yesNoUp() then break end
+    F.press("A", 2)
+    for _ = 1, 30 do if yesNoUp() then break end; F.idle(1) end
+  end
+  F.idle(12)
+  F.shot("hub_pass_yesno")
+  for _ = 1, 3 do
+    if not yesNoUp() or F.mcur() == 0 then break end
+    F.press("Up", 2); F.idle(12)
+  end
+  F.check("hub: the Hub Pass asks YES/NO and the cursor reaches YES", yesNoUp() and F.mcur() == 0,
+    string.format("yesno=%s cursor=%d", tostring(yesNoUp()), F.mcur()))
+  F.press("A", 2); F.idle(30)
+  for _ = 1, 10 do                                     -- "<PLAYER> used the HUB PASS." waits for a press
     if mapIs(HUB) then break end
+    F.press("A", 2); F.idle(30)
   end
   for _ = 1, 400 do if mapIs(HUB) and hasControl() then break end; F.idle(1) end
   F.check("hub: the Hub Pass left the road", mapIs(HUB), where())

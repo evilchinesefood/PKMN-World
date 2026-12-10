@@ -242,14 +242,12 @@ local function goTo(sink)
   return true
 end
 
--- The deposit picker is the SwSh storage screen with the cursor in box slot 1: Left lands on
--- party slot 2, Up and Down move along the party, A opens the menu and A picks SELECT.
+-- The deposit picker is the Day Care's party menu with the cursor on slot 0 (Route 117's storage
+-- screen went with #1265): Down walks the party, A opens Store / Summary / Cancel and A stores.
 local function depositPick(target, shotTag)
   F.idle(200)
   if F.ow() then F.shot(shotTag .. "_no_picker"); return false end
-  F.press("Left", 2); F.idle(40)
-  if target == 0 then F.press("Up", 2); F.idle(40) end
-  for _ = 2, target do F.press("Down", 2); F.idle(40) end
+  for _ = 1, target do F.press("Down", 2); F.idle(40) end
   F.shot(shotTag .. "_deposit_pick")
   F.press("A", 2); F.idle(40)
   F.shot(shotTag .. "_deposit_menu")
@@ -297,6 +295,7 @@ local function run(d)
   local ok, err = goTo(d)
   if not F.check(tag .. ": reached the counter", ok, err or where()) then return end
   F.L(string.format("  %s: party %d before the deposit (%s)", tag, partyCount(), partyPids()))
+  local rattata = F.r32(partyAddr(partyCount() - 1))
   F.check(tag .. ": the counter answers", talkTo(), where())
   F.shot(tag .. "_talk")
   converse({ answers = { "yes" }, stop = leftField, shot = tag .. "_dep" })
@@ -308,7 +307,7 @@ local function run(d)
       table.concat(depositTexts, " | "))
   end
   local pid = F.r32(d.slot())
-  F.check(tag .. ": the Rattata went into the Day Care", pid ~= 0 and partyCount() == 2,
+  F.check(tag .. ": the Rattata went into the Day Care", pid == rattata and partyCount() == 2,
     string.format("daycare=%08X party=%d", pid, partyCount()))
 
   for _ = 1, 4 do giveMon(SPECIES_PIDGEY, 5) end

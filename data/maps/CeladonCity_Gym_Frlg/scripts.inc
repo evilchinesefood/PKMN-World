@@ -105,7 +105,9 @@ CeladonCity_Gym_Text_ErikaDefeat::
 	.string "I concede defeat.\l"
 	.string "You are remarkably strong.\p"
 	.string "I must confer on you the\n"
-	.string "RAINBOW BADGE.$"
+	.string "RAINBOW BADGE.\p"
+	.string "{PLAYER} received the RAINBOW BADGE\n"
+	.string "from ERIKA!{PAUSE_MUSIC}{PLAY_BGM}{MUS_OBTAIN_BADGE}{PAUSE 0xFE}{PAUSE 0x56}{RESUME_MUSIC}$"
 
 CeladonCity_Gym_Text_ErikaPostBattle::
 	.string "You are cataloging POKéMON?\n"
@@ -257,8 +259,8 @@ CeladonCity_Gym_Text_RematchAsk::
 	.string "the flowers again?$"
 
 CeladonCity_Gym_Text_RematchDefeat::
-	.string "My garden's fragrance\n"
-	.string "has lulled you to sleep.$"
+	.string "Oh my… My garden's\n"
+	.string "fragrance faded away.$"
 
 CeladonCity_Gym_Text_RematchPost::
 	.string "How splendid you've\n"

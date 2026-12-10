@@ -6,7 +6,7 @@
 -- must offer Fury Cutter each time.
 --
 -- The suite gives two level 5 Mew, stands in front of the tutor and asks him twice with real input,
--- answering YES to every Yes/No box and picking a different Mew in the storage chooser each time.
+-- answering YES to every Yes/No box and picking a different Mew in the party chooser each time.
 -- Oracle: each visit raises exactly one Yes/No box (the offer) before the chooser opens, and each
 -- Mew ends up knowing Fury Cutter.
 local here = (debug.getinfo(1, "S").source:sub(2)):match("^(.*[/\\])") or ""
@@ -86,9 +86,9 @@ local function warpToCoords(grp, map, x, y, tag)
   return false
 end
 
--- Talk to the tutor, answer YES to every Yes/No box, pick party slot `slot` in the storage chooser
--- (Left lands on party slot 1, Up moves to slot 0, A opens Select, A selects), and count the boxes
--- that came up before the chooser opened.
+-- Talk to the tutor, answer YES to every Yes/No box, pick party slot `slot` in the party chooser
+-- (it opens on slot 0; the lesson's messages are paged with A inside it), and count the boxes that
+-- came up before the chooser opened.
 local function teach(slot, tag)
   F.face("Right")
   F.press("A", 2)
@@ -107,8 +107,10 @@ local function teach(slot, tag)
         inMenu = true
         F.idle(120)
         F.shot(tag .. "_chooser")
-        local keys = slot == 0 and { "Left", "Up", "A", "A" } or { "Left", "A", "A" }
+        local keys = slot == 0 and { "A" } or { "Down", "A" }
         for _, k in ipairs(keys) do F.press(k, 2); F.idle(45) end
+      elseif i % 25 == 0 then
+        F.press("A", 2)
       else
         F.idle(1)
       end

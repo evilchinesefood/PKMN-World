@@ -53,7 +53,19 @@ local function warp(grp, num, tag)
   local d, e, f = dig(num)
   return F.warpTo(a, b, c, d, e, f, 0, 0, 0, grp, num, tag)
 end
-local function walk(pts) for _, p in ipairs(pts) do if not F.leg(p[1], p[2]) then return false end end; return true end
+-- The Goldenrod Game Corner's lass wanders over the lane to the prize clerks, and where she stands
+-- after a talk depends on how many frames the talk took; wait for her to step aside and go on.
+local function walk(pts)
+  for _, p in ipairs(pts) do
+    local ok = F.leg(p[1], p[2])
+    for _ = 1, 6 do
+      if ok then break end
+      F.idle(90); ok = F.leg(p[1], p[2])
+    end
+    if not ok then return false end
+  end
+  return true
+end
 
 -- The open menu's window and the pixels of its last row (colour indices, row by row).
 local function menuWin()

@@ -232,9 +232,9 @@ F.run(function()
   -- Rows: SAVINGS is 1 in her first menu; DEPOSIT 0, WITHDRAW 1, EXIT 3 in the savings menu.
   setMoney(5000); setBalance(0)
   local log = talk("deposit", { "row:1", "row:0", "dial:1200", "row:0", "B", "row:3" })
-  transaction("deposit", log, "It's safe with me", "$1200. It's safe", 2)
+  transaction("deposit", log, "It's safe with me", "$1,200. It's safe", 2)
   F.check("deposit: the money moved", F.money() == 3800 and balance() == 1200, sums())
-  local back = findMsg(log, "I'm holding $1200")   -- her menu line after B on the second picker
+  local back = findMsg(log, "I'm holding $1,200")   -- her menu line after B on the second picker
   F.check("deposit: B on the picker leaves no box", log.picks[2] ~= nil and back ~= nil and back.box == nil)
 
   setMoney(3800); setBalance(1200)

@@ -99,6 +99,8 @@ WANT = [
     # tell "the box is up and waiting for A" apart from "the box never appeared", since the whole
     # thing is drawn straight to VRAM and leaves no other observable.
     "gLevelUpStartLevels", "sLevelUpSummaryState",
+    # MegaTriggerChoice.lua finds the BW move menu's gimmick trigger sprite by its template.
+    "sBWBattleUI_GimmickTriggerTemplate",
     # CatchSummaryStress.lua: the caught battler's sprite slot, the battle struct (boxedLevelUp),
     # the ball's target, and the catch commands, found through the command table so a suite can
     # tell the nickname prompt from the full-party swap prompt.
@@ -131,6 +133,9 @@ WANT = [
     # and the Berry Blender by their main callbacks.
     "CB2_PokeblockMenu", "CB2_UsePokeblockMenu", "CB2_PokeblockFeed", "CB2_PlayBlender",
     "CB2_CheckPlayAgainLocal", "CB2_EndBlenderGame",
+    # BlenderFullCase.lua compares the blender's frames in VRAM with the message box art, during
+    # the start message (CB2_LoadBerryBlender) and after the Bag.
+    "CB2_LoadBerryBlender", "gMessageBox_Gfx",
     "gParties", "gPartiesCount", "gCurrentRegion",
     "gPokemonStoragePtr", "sWarpDestination", "sSubstructOffsets",
     "gBagPockets", "sMartInfo",
@@ -166,6 +171,8 @@ WANT = [
     "sMoveRelearnerStruct", "sMoveRelearnerScrollState",
     "Task_MoveRelearner_HandleInput", "Task_MoveRelearner_Giveup_Answer", "Task_MoveRelearner_LearnMove", "gRelearnMode",
     "gMoveRelearnerState",
+    # RelearnerPromptWording.lua reads the category label the relearner's header is drawn from.
+    "sRelearnTypes",
     # HatchMetLocation.lua counts the turns an OHKO takes to see a traded Pokemon disobey.
     "gBattleTurnCounter",
     # ResortGorgeousRequest.lua reads a requested species' enabled bit, base form and dex number.
@@ -204,6 +211,14 @@ WANT = [
     # SignWalkAwayRegions.lua, StartFromSignMenu.lua: the classic Start menu's tasks (StartMenuTask
     # draws it, then hands over to Task_ShowStartMenu), and the Berry Crush rankings board's task.
     "StartMenuTask", "Task_ShowStartMenu", "Task_ShowRankings",
+    # FollowChoiceHiddenPlaces.lua: wild encounters held off while it steps on a Pyramid floor.
+    "sWildEncountersDisabled",
+    # TrainerHillRun.lua: the running challenge timer is SaveBlock1.trainerHill.timer, found through
+    # the VBlank counter that points at it.
+    "gTrainerHillVBlankCounter",
+    # ClassicStartMenuContexts.lua: the classic menu is taking input (not a save or Retire question),
+    # which rows the box shows, and the box itself.
+    "gMenuCallback", "HandleStartMenuInput", "sStartMenuScrollOffset", "sStartMenuWindowId",
     # PyramidRetireNoKeepsMenu.lua: the save dialog's YES/NO box has no task, so the suite knows it
     # is up when sMenu runs the YES/NO window.
     "sYesNoWindowId",
@@ -382,6 +397,8 @@ WANT = [
     "Task_BagMenu_HandleInput", "Task_ItemContext_MultipleRows", "Task_ContinueTaskAfterMessagePrints",
     # BagActionMenuReach.lua reads the open action menu's rows and tells the one-column menu apart.
     "gBagMenu", "Task_ItemContext_SingleRow",
+    # BagSortedBerryGiveCursor.lua waits for the Bag's party column to take input again after a Give or a Use.
+    "Task_BagMenu_PartyInput",
     # BagRegisterSlotPrompt.lua reads the key item wheel's D-pad slot prompt while it waits.
     "Task_RegisterUsingDpad", "gText_PressAnyDpadKey",
     # PokenavExitStress.lua leaves shadow sprites out of its count: they follow wandering NPCs.
@@ -473,6 +490,8 @@ WANT = [
     "ItemStorage_HandleErrorMessageInput", "Task_ChooseHowManyToDeposit", "WaitDepositErrorMessage",
     # PCStorageMashStress.lua: PC storage screen tasks, read to leave the PC from any of them.
     "Task_PokeStorageMain", "Task_OnSelectedMon", "Task_OnBPressed", "Task_CloseBoxWhileHoldingItem",
+    # StorageWallpaperPageArrows.lua: a list's scroll or page arrow is the sprite with this callback.
+    "SpriteCallback_ScrollIndicatorArrow",
     # InstantTextStress.lua starts these shared scripts the way their bg events do.
     "EventScript_PC", "EventScript_AccessHallOfFame", "EventScript_TV", "EventScript_UseFlash",
     # StartOptionsStateStress.lua: the runtime state of a DexNav search, a fishing chain, the
@@ -537,6 +556,9 @@ WANT = [
     # rating question, the only scrolling list whose rows have descenders ("pts"), started directly
     # because reaching it by play takes a TV interview.
     "gScrollableMultichoice_ScrollOffset", "LilycoveCity_PokemonTrainerFanClub_EventScript_RateTrainer",
+    # WallClockPlayerColours.lua: the clock screen's callback and its two palettes, to tell which one
+    # the clock loaded.
+    "CB2_WallClock", "gWallClockMale_Pal", "gWallClockFemale_Pal",
 ]
 # name -> emitted as <name>_size, the ELF symbol size in bytes, so a suite can walk a table.
 SIZE_OF = ["sHealLocations", "gSaveblock1", "gSaveblock2", "gSaveblock3", "gPokemonStorage", "sBattleInfoEffects"]
@@ -563,6 +585,7 @@ OPTIONAL = {
     "sUsmMenuItems",  # PW_GRAPHICAL_START_MENU
     "gFieldEffectObjectPicTable_SmallLight",  # absent before the street-lamp light existed
     "sDroppedRecordBytes",  # absent before Frontier recordings counted overflow
+    "sBWBattleUI_GimmickTriggerTemplate",  # BW_BATTLE_UI
 }
 
 # Struct offsets are ABI-fixed (they only change if the struct changes, which is a source edit,
@@ -601,10 +624,13 @@ OFFSETS_LUA = """  -- struct offsets (ABI-fixed; verify with an offsetof probe i
                                                             -- of the u16 at 0, size is bits 0-17 of
                                                             -- the u32 at 4. Walk `next` from gHeap
                                                             -- until it returns to the start.
-  Sprite       = { stride = 68, inUse = 0x3E, count = 64, template = 0x14, animNum = 0x2A },
+  Sprite       = { stride = 68, inUse = 0x3E, count = 64, template = 0x14, animNum = 0x2A, data = 0x2E,
+                   callback = 0x1C, x = 0x20, y = 0x22 },
                                                             -- inUse is BIT 0 of the u16 at 0x3E
                                                             -- (struct Sprite's first bitfield),
                                                             -- invisible is BIT 2 of it.
+                                                            -- data is s16 data[8], from 0x2E.
+                                                            -- x and y are s16; the OAM is at 0.
                                                             -- gSprites is [MAX_SPRITES + 1]; only
                                                             -- 0..63 are real, index 64 is the
                                                             -- sentinel CreateSprite* returns on

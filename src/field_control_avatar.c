@@ -456,14 +456,11 @@ static const u8 *GetInteractedBackgroundEventScript(struct MapPosition *position
     if (bgEvent->bgUnion.script == NULL)
         return EventScript_TestSignpostMsg;
 
-    if (GetFacingSignpostType(metatileBehavior, direction) != NOT_SIGNPOST)
-        SetMsgSignPostAndVarFacing(direction);
-
     switch (bgEvent->kind)
     {
     case BG_EVENT_PLAYER_FACING_ANY:
     default:
-        return bgEvent->bgUnion.script;
+        break;
     case BG_EVENT_PLAYER_FACING_NORTH:
         if (direction != DIR_NORTH)
             return NULL;
@@ -501,6 +498,10 @@ static const u8 *GetInteractedBackgroundEventScript(struct MapPosition *position
         return NULL;
     }
 
+    // Arm the sign walk-away only for a script that runs: a sign faced from a side its event
+    // ignores runs nothing, so no release would clear gMsgBoxIsCancelable before the next script.
+    if (GetFacingSignpostType(metatileBehavior, direction) != NOT_SIGNPOST)
+        SetMsgSignPostAndVarFacing(direction);
     return bgEvent->bgUnion.script;
 }
 

@@ -530,6 +530,10 @@ WANT = [
     # reads the same numbers those screens do without decoding drawn glyphs.
     "ScriptGetPokedexInfo", "GetFrlgPokedexCount",
     "gSpecialVar_0x8005", "gSpecialVar_0x8006",
+    # ScrollMultichoiceArrows.lua: the scroll offset the list's arrow pair reads, and the Fan Club's
+    # rating question, the only scrolling list whose rows have descenders ("pts"), started directly
+    # because reaching it by play takes a TV interview.
+    "gScrollableMultichoice_ScrollOffset", "LilycoveCity_PokemonTrainerFanClub_EventScript_RateTrainer",
 ]
 # name -> emitted as <name>_size, the ELF symbol size in bytes, so a suite can walk a table.
 SIZE_OF = ["sHealLocations", "gSaveblock1", "gSaveblock2", "gSaveblock3", "gPokemonStorage", "sBattleInfoEffects"]

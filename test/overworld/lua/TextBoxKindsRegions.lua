@@ -433,7 +433,7 @@ local function region(name)
     sameBox(t .. "_npc_after", scene(t .. "_npc_after", pressA), npc, "the next NPC after a sign")
   end
   if name == "kanto" then
-    -- The two scripts that asked for the sign frame with `signmsg`: the Pallet sign lady's copy of
+    -- The two scripts that asked for the sign frame with the old `signmsg`: the Pallet lady's copy of
     -- the Trainer Tips sign (FLAG_PALLET_LADY_NOT_BLOCKING_SIGN set, FLAG_OPENED_START_MENU clear,
     -- stepped into at (13,2)) and the Pewter aide's Running Shoes help (FLAG_HIDE_PEWTER_CITY_
     -- RUNNING_SHOES_GUY clear, VAR_MAP_SCENE_PEWTER_CITY 1, stepped into at (46,22)).

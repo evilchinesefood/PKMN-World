@@ -23,7 +23,7 @@ Data shape:
                                  5. every bg event on a signpost tile, in any region, is a script event facing
                                     any way or north: walking into a sign ignores the event's facing and would
                                     read a hidden item's data as a script
-                                 6. every sign script on a Hoenn or Johto signpost tile changes no flag, var,
+                                 6. every sign script on a signpost tile, in any region, changes no flag, var,
                                     object or screen state once its first message is up, because walking away
                                     or Start replaces the script there (EventScript_CancelMessageBox); REVIEWED
                                     names the scripts read by hand
@@ -269,7 +269,7 @@ def check(attrs, events):
             problems.append(f"{where(e)} sits on signpost tile {tile_name(e['tile'])} but is not a sign")
         if e["type"] != "sign" or e["facing"] not in ("BG_EVENT_PLAYER_FACING_ANY", "BG_EVENT_PLAYER_FACING_NORTH"):
             problems.append(f"{where(e)} on a signpost tile is a {e['type']} event facing {e['facing']}")
-        elif e["version"] in HOENN_JOHTO and e["script"] and e["script"] not in REVIEWED:
+        elif e["script"] and e["script"] not in REVIEWED:
             act = act_after_message(scripts, e["script"])
             if act:
                 problems.append(f"{where(e)}: a walk-away close would skip '{act}'")

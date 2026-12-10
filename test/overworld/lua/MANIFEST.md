@@ -2559,10 +2559,11 @@ nothing and keep the stone; Rare Candies take Squad and Firefighter Squirtle to 
 Totodile to 18 with no evolution scene. A won Pirate Totodile battle with shared EXP levels Squad
 Squirtle and Pirate Totodile past their evolution levels without evolving them. Each path has an
 ordinary control that evolves (Pikachu with a Thunder Stone, Squirtle with a candy, Squirtle in the
-battle). The Move Reminder offers Classic Cap Pikachu its forgotten Thunderbolt and teaches it. At
+battle). The Move Reminder offers Classic Cap Pikachu its forgotten Thunderbolt and teaches it,
+with Pikachu picked in the party menu chooser by reading its cursor (#1265). At
 the Route 34 Day Care, Classic Cap Pikachu with a traded Ditto gets the "prefer to play with other
 POKéMON" verdict and no Egg in 1600 steps, while ordinary Pikachu with the same Ditto gets an Egg.
-`PW_RULES_ONLY=<text>` runs matching scenarios. Coverage; no defect found: **33/33**.
+`PW_RULES_ONLY=<text>` runs matching scenarios. Coverage; no defect found: **34/34**.
 ### `MoneySinkEdges.lua`
 
 Script money sinks at the wallet's edges, driven with real input: walking, talking, Yes/No, menus
@@ -3501,9 +3502,11 @@ gate on foot, and the gate's warp puts them on the bike with `MUS_RG_CYCLING`. S
 the Bicycle's use checked only Route 110's `FLAG_SYS_CYCLING_ROAD`, never Kanto's
 `FLAG_SYS_ON_CYCLING_ROAD`. The bike then rides onto Route 17, the slope carries it down (Start is
 ignored while it does), the game is saved at the foot, soft reset and continued: same tile, still on
-the bike, the same music, control back. The Hub Pass then leaves the road, and Fly's reset must clear
+the bike, the same music, control back. The Hub Pass then leaves the road (its YES/NO is read, not
+counted: the warning comes first, the question last, cursor on NO, #1272), and Fly's reset must clear
 `FLAG_SYS_ON_CYCLING_ROAD` so the player can get off the bike elsewhere (also cleared now after
-Teleport, Dig, Escape Rope and a whiteout). Measured **16/16** fixed and **14/16** on the unfixed ROM.
+Teleport, Dig, Escape Rope and a whiteout). Measured **16/16** fixed and **14/16** on the unfixed ROM;
+**19/19** now.
 ### `PokenavRegionNames.lua`
 
 The PokéNav's map option, its help line and the region map's left header said HOENN MAP in every

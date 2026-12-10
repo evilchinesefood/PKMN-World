@@ -809,3 +809,5 @@ BagEmptyTmPocketBlend	lua/BagEmptyTmPocketBlend.lua	fresh	0	required
 BagSortedBerryGiveCursor	lua/BagSortedBerryGiveCursor.lua	fresh	0	required
 RelearnerPromptWording	lua/RelearnerPromptWording.lua	fresh	0	required
 MegaTriggerChoice	lua/MegaTriggerChoice.lua	fresh	0	required
+StorageContinueLine	lua/StorageContinueLine.lua	fresh	0	required
+StorageSummaryThenStore	lua/StorageSummaryThenStore.lua	fresh	0	required

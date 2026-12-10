@@ -3962,7 +3962,10 @@ row is fingerprinted from the window tile data; each name must keep one fingerpr
 party, the Celadon Eevee gift line (`gStringVar4`) and a Master Ball catch of a wild Pidgey (battle
 text) must name Bill's PC. Measured **28/28**, and **21/28** before the fix: Johto said SOMEONE'S
 PC after Bill, Kanto's Bill set Lanette's flag so Hoenn said LANETTE'S PC, the Kanto gift said
-LANETTE'S PC, and the Johto access line said LANETTE's while its menu row said BILL'S.
+LANETTE'S PC, and the Johto access line said LANETTE's while its menu row said BILL'S. Each visit
+also checks the access line's spelling against the menu row: "Accessed BILL'S PC." and "Accessed
+LANETTE'S PC.", capital S (#1254). **37/37**; **32/37** on master `3760b18d8c`, where the five
+visits after an owner unlock read "BILL's" and "LANETTE's".
 ### `FrontierFacilityStress.lua`
 
 Full Lv. 50 singles challenges at the Battle Arena, Palace and Dome with real input, on the shared
@@ -4930,7 +4933,10 @@ slot and leaves the Bag empty; a key item is refused with "Important items can't
 PC!"; a Potion against 150 used PC slots is refused with "There's no room to store items." and
 stays in the Bag. SORT keeps every stack and its own count and closes the holes. PC quantities are
 stored in the clear (only the Bag XORs them), so each move is read straight out of the save block.
-Measured **60/60** on `bb98186946`; no defect found.
+Measured **60/60** on `bb98186946`; no defect found. Stress pass 22, lane `pcstorage` (#1268): SORT's
+"The items were sorted." must still be up 120 frames later, waiting for a press, and A must bring the
+storage menu back. **62/62**; **60/62** on master `3760b18d8c`, where the line had no
+`{PAUSE_UNTIL_PRESS}` and the storage menu wrote its help line over it as soon as it printed.
 
 ### `BattleBgFrostGrass.lua`
 
@@ -12174,8 +12180,9 @@ then NO; and a full party with one free box slot (the debug menu's Fill PC Boxes
 it and a second DexNav battle whose ball is refused, then RETIRE. **Oracle:** `BATTLE_TYPE_SAFARI` at
 the first action prompt; RUN and a flight keep every ball; a catch spends Safari Balls, joins the
 party or the PC and leaves the Bag's ten Poke Balls; "Time's up!" comes instead of the battle and ends
-the search; "You've run out of SAFARI BALLS" and the continue offer follow the last ball; "The Box is
-full!" refuses the ball; each exit leaves the player at the entrance with no Safari game, no DexNav
+the search; "You've run out of SAFARI BALLS" and the continue offer follow the last ball; "The BOX is
+full! You can't catch any more!" refuses the ball (the whole line, capital BOX as the Bag says it,
+since pass 22: #1261; **177/180** on master `3760b18d8c`, which printed "The Box is full!"); each exit leaves the player at the entrance with no Safari game, no DexNav
 search, the party's members and the Bag's Poke Balls unchanged and a walkable field. Measured
 **180/180** with the fix, **71/86** without it (every DexNav battle fails the Safari check); about
 101,000 frames.
@@ -14173,3 +14180,29 @@ again, in the field Bag after RUN, and after a second save, reset and Continue. 
 (15,114 frames). With TMs and Berries re-sorted by index whenever the Bag is the battle Bag (a throwaway build),
 **43/46** (the field sort by Name in the battle Bag, and the Amount order when it opens again), while
 `BagTmBerrySortHolds` passes **57/57** on the same build.
+
+### `StorageContinueLine.lua`
+
+Stress pass 22, lane `pcstorage` (#1258). B in the SwSh storage box view asked "Continue P.C. operations?",
+the one place the game wrote P.C. (Emerald and FireRed ask "Continue BOX operations?"). The suite gives one
+party Pokemon, then at the Oldale, Viridian and Ecruteak Pokemon Center PCs opens Move Pokemon with real
+input (Oldale also Withdraw and Move Items), presses B in the box, answers Yes (the box must stay open),
+presses B again and answers No (the box must close). **Oracle:** the line in `sStorage->messageText`,
+found by its first word since the offset is not exported, reads "Continue PC operations?". **16/21** on the
+frozen master ROM `3760b18d8c` (all five lines say P.C.), **21/21** after.
+
+### `StorageSummaryThenStore.lua`
+
+Stress pass 22, lane `pcstorage`: pass 21's lead, read but not played, of a deposit or withdraw made right
+after the Summary opened from the PC. The Summary moves its own cursor (Down steps to the next Pokemon),
+and the storage screen must come back on the Pokemon it last showed, so the Store or Withdraw that
+follows acts on that one. Setup gives four Lv. 10 Bulbasaur (debug Give Pokemon) and an Egg
+(`giveegg`); the first gets a twelve-letter nickname, poison and a Potion, the second Orange Mail linked
+to mailbox slot 0; Box 1 is emptied. At the Oldale PC, real input: `move` (Move Pokemon) opens the
+Summary on the first Bulbasaur and goes Down to the Mail holder, B, Store ("Please remove the mail.",
+it stays); Summary and Store on the first Bulbasaur, then on the Egg; Summary on Box 1's first slot,
+Down to the Egg, B, Withdraw. `deposit` (Deposit Pokemon) opens the Summary on the first party slot,
+Down, B, Store. **Oracle:** `sCursorArea`/`sCursorPosition` after each Summary, each Pokemon found by
+personality exactly once where it should be, the nickname's twelve letters and the Potion kept in the
+box, the Egg flag, the letter still linked, every Pokemon decrypting, and the field back. **26/26** on
+the frozen master ROM `3760b18d8c`; no defect found.

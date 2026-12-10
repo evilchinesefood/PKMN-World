@@ -180,7 +180,7 @@ static const u8 sText_WithdrawHowManyItems[] = _("Withdraw how many\n{STR_VAR_1}
 static const u8 sText_WithdrawXItems[] = _("Withdrew {STR_VAR_2}\n{STR_VAR_1}.");
 static const u8 sText_NoRoomInBag[] = _("There is no more\nroom in the BAG.");
 static const u8 sText_TooImportantToToss[] = _("That's much too\nimportant to toss\nout!");
-static const u8 sText_ItemsSorted[] = _("The items were\nsorted.");
+static const u8 sText_ItemsSorted[] = _("The items were\nsorted.{PAUSE_UNTIL_PRESS}");
 
 static const u8 *const sItemStorage_OptionDescriptions[] =
 {

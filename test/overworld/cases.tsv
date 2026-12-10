@@ -799,3 +799,5 @@ PalletTrainerTipsWalkAway	lua/PalletTrainerTipsWalkAway.lua	fresh	0	required
 MartTmConfirmNamesMove	lua/MartTmConfirmNamesMove.lua	fresh	0	required
 PyramidSummitHeldItems	lua/PyramidSummitHeldItems.lua	fresh	0	required
 PyramidBagMedicinePath	lua/PyramidBagMedicinePath.lua	fresh	0	required
+MainMenuFadeInBackground	lua/MainMenuFadeInBackground.lua	fresh	0	required
+WallClockPlayerColours	lua/WallClockPlayerColours.lua	fresh	0	required

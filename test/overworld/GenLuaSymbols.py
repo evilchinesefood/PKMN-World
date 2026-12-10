@@ -537,6 +537,9 @@ WANT = [
     # rating question, the only scrolling list whose rows have descenders ("pts"), started directly
     # because reaching it by play takes a TV interview.
     "gScrollableMultichoice_ScrollOffset", "LilycoveCity_PokemonTrainerFanClub_EventScript_RateTrainer",
+    # WallClockPlayerColours.lua: the clock screen's callback and its two palettes, to tell which one
+    # the clock loaded.
+    "CB2_WallClock", "gWallClockMale_Pal", "gWallClockFemale_Pal",
 ]
 # name -> emitted as <name>_size, the ELF symbol size in bytes, so a suite can walk a table.
 SIZE_OF = ["sHealLocations", "gSaveblock1", "gSaveblock2", "gSaveblock3", "gPokemonStorage", "sBattleInfoEffects"]

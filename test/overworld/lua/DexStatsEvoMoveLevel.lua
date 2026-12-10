@@ -1,23 +1,28 @@
 -- The Pokedex STATS page lists a species' moves with the level each is learned at, printed under
 -- "LVL" in the move box. A move learned on evolving is stored at level 0 in the learnsets, and the
--- page printed that 0 ("LVL 0"), a level that does not exist in play. The owner chose EVO for that
--- slot (#1202): a level-0 move prints EVO under LVL, and every other level-up move keeps its number.
+-- page printed that 0 ("LVL 0"), a level that does not exist in play. Pass 21 printed EVO there
+-- (#1202), which reads close to "EV0" in the small font. The owner chose three dashes (#1238): a
+-- level-0 move prints under LVL the same --- the page prints for egg and tutor moves, and every
+-- other level-up move keeps its number.
 --
 -- Setup only warps, grants the Pokedex and the National Dex, writes the seen and caught flags and
 -- picks the saved dex mode. The Pokedex, the list row, INFO, AREA and STATS are opened with real
 -- input, and the move cursor is moved with Down. The slot is read from the move box's own window
 -- buffer (WIN_STATS_MOVES_TOP): the columns of a line that hold the text colour are split at the
 -- columns that hold none, one run per glyph.
---   evolution move  learnset entry 0 (level 0): must read three glyphs, and the middle one must be
---                   the same V, pixel for pixel, as the V of the LVL label above it.
+--   evolution move  learnset entry 0 (level 0): under the LVL label, its slot must hold the tutor
+--                   move's --- pixel for pixel (text and shadow), in the same columns.
 --   level-up move   the first entry with a two-digit level: must read two glyphs (the control that
 --                   the split counts digits and that a real level still prints as a number).
+--   tutor move      the last move on the page, a tutor move (not a TM or HM): the page's own ---,
+--                   printed with no LVL label; the control must be a dash line (text on one row).
 -- Each in REGION DEX and NATIONAL mode, in Kanto, Johto and Hoenn:
---   kanto  Pallet Town: Venusaur (Petal Blizzard at 0, Razor Leaf at 12, entry 7).
---   johto  Cherrygrove City: Meganium (Petal Dance at 0, Synthesis at 12, entry 6).
---   hoenn  Slateport City: Sceptile (Leaf Blade at 0, Detect at 12, entry 11).
--- The learnsets are src/data/pokemon/level_up_learnsets/gen_9.h (P_LVL_UP_LEARNSETS GEN_LATEST); the
--- suite checks the page's own move count against them so a changed learnset fails loudly.
+--   kanto  Pallet Town: Venusaur (Petal Blizzard at 0, Razor Leaf at 12, entry 7, Swords Dance last of 56).
+--   johto  Cherrygrove City: Meganium (Petal Dance at 0, Synthesis at 12, entry 6, Swords Dance last of 54).
+--   hoenn  Slateport City: Sceptile (Leaf Blade at 0, Detect at 12, entry 11, Thunder Punch last of 71).
+-- The learnsets are src/data/pokemon/level_up_learnsets/gen_9.h (P_LVL_UP_LEARNSETS GEN_LATEST) and
+-- the generated teachable_learnsets.h (TMs and HMs first, then tutor moves); the suite checks the
+-- page's own move counts against them so a changed learnset fails loudly.
 --
 -- Run via: test/overworld/mgba-run.sh test/overworld/lua/DexStatsEvoMoveLevel.lua <rom.gba>
 
@@ -37,6 +42,7 @@ local MODE_AT = COUNT_AT + 6
 -- struct PokedexView after pokemonListCount: nine u16, monSpriteIds[4] (u16), typeIconSpriteIds[2]
 -- (u8), then moveSelected (u16), movesTotal (u16), four u8, numEggMoves (u8), numLevelUpMoves (u8).
 local MOVE_SEL_AT = COUNT_AT + 28
+local MOVES_TOTAL_AT = COUNT_AT + 30
 local NUM_EGG_AT = COUNT_AT + 36
 local NUM_LVL_AT = COUNT_AT + 37
 local DEX_MODE_REGION, DEX_MODE_NATIONAL = 0, 1
@@ -44,20 +50,21 @@ local POKEDEX_MODE = 0x19 -- SaveBlock2 pokedex.mode
 local WINDOW_STRIDE, WINDOWS_MAX = 12, 32
 
 local REGIONS = {
-  { tag = "kanto", warp = { 0, 3, 7, 0, 0, 0, 0, 0, 0, 37, 0 }, national = 3,   name = "Venusaur", levelUp = 17, ctrl = 7,  ctrlLevel = 12 },
-  { tag = "johto", warp = { 0, 7, 5, 0, 0, 1, 0, 0, 0, 75, 1 }, national = 154, name = "Meganium", levelUp = 16, ctrl = 6,  ctrlLevel = 12 },
-  { tag = "hoenn", warp = { 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1 },  national = 254, name = "Sceptile", levelUp = 20, ctrl = 11, ctrlLevel = 12 },
+  { tag = "kanto", warp = { 0, 3, 7, 0, 0, 0, 0, 0, 0, 37, 0 }, national = 3,   name = "Venusaur", levelUp = 17, ctrl = 7,  ctrlLevel = 12, total = 56, tutor = "Swords Dance" },
+  { tag = "johto", warp = { 0, 7, 5, 0, 0, 1, 0, 0, 0, 75, 1 }, national = 154, name = "Meganium", levelUp = 16, ctrl = 6,  ctrlLevel = 12, total = 54, tutor = "Swords Dance" },
+  { tag = "hoenn", warp = { 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1 },  national = 254, name = "Sceptile", levelUp = 20, ctrl = 11, ctrlLevel = 12, total = 71, tutor = "Thunder Punch" },
 }
 
 -- sStatsScreen_WindowTemplates[WIN_STATS_MOVES_TOP]: bg 2 at (12,2), 18x4, base block 269. The
--- LVL label is printed at (118, 6) and the level under it at (118, 17), both in FONT_SMALL with
--- TEXT_DYNAMIC_COLOR_6 (15) over a light gray shadow. A FONT_SMALL line printed at y draws its
--- glyphs and shadow on rows y+4 to y+11.
+-- LVL label is printed at (118, 6) and the level under it at (118, 17); an egg or tutor move's ---
+-- is printed alone at (118, 12). All are FONT_SMALL with TEXT_DYNAMIC_COLOR_6 (15) over a light
+-- gray shadow. A FONT_SMALL line printed at y draws its glyphs and shadow on rows y+4 to y+11.
 local MOVES_TOP = { bg = 2, left = 12, top = 2, w = 18, h = 4, base = 269 }
 local FG = 15
 local SLOT_X0, SLOT_X1 = 116, 143
 local LABEL_Y0, LABEL_Y1 = 10, 17
 local LEVEL_Y0, LEVEL_Y1 = 21, 28
+local DASH_Y0, DASH_Y1 = 16, 23
 
 local function hasControl()
   return F.ow() and F.r8(S.sLockFieldControls) == 0 and F.r8(S.sGlobalScriptContextStatus) == CONTEXT_SHUTDOWN
@@ -203,7 +210,7 @@ local function backToList()
   F.idle(30)
 end
 local function moveTo(n)
-  for _ = 1, 40 do
+  for _ = 1, 100 do
     local s = F.r16(view() + MOVE_SEL_AT)
     if s == n then break end
     F.press(s < n and "Down" or "Up", 2); F.idle(16)
@@ -219,11 +226,13 @@ local function readStats(r, mtag)
     F.r8(view() + NUM_EGG_AT) == 0, tostring(F.r8(view() + NUM_EGG_AT)))
   F.check(mtag .. ": the page lists the learnset's " .. r.levelUp .. " level-up moves",
     F.r8(view() + NUM_LVL_AT) == r.levelUp, tostring(F.r8(view() + NUM_LVL_AT)))
+  F.check(mtag .. ": the page lists the learnsets' " .. r.total .. " moves in all",
+    F.r16(view() + MOVES_TOTAL_AT) == r.total, tostring(F.r16(view() + MOVES_TOTAL_AT)))
   if F.check(mtag .. ": the move cursor opens on the evolution move", moveTo(0)) then
     local label, lrows = readLine(LABEL_Y0, LABEL_Y1)
     local evo, erows = readLine(LEVEL_Y0, LEVEL_Y1)
     logRows("LVL label", lrows); logRows("evolution move slot", erows)
-    got.label, got.evo = label, evo
+    got.label, got.evo, got.evoRows = label, evo, erows
     F.shot(mtag .. "_evo_move")
   end
   if F.check(mtag .. ": Down reaches the level " .. r.ctrlLevel .. " move", moveTo(r.ctrl)) then
@@ -231,6 +240,12 @@ local function readStats(r, mtag)
     logRows("level " .. r.ctrlLevel .. " move slot", rows)
     got.lvl = lvl
     F.shot(mtag .. "_level_move")
+  end
+  if F.check(mtag .. ": Down reaches the tutor move " .. r.tutor, moveTo(r.total - 1)) then
+    local dash, rows = readLine(DASH_Y0, DASH_Y1)
+    logRows("tutor move slot (" .. r.tutor .. ")", rows)
+    got.dash, got.dashRows = dash, rows
+    F.shot(mtag .. "_tutor_move")
   end
   backToList()
   return got
@@ -248,14 +263,20 @@ local function region(r)
       F.check(mtag .. ": the list is in the saved mode", F.r16(view() + MODE_AT) == mode, tostring(F.r16(view() + MODE_AT)))
       if F.check(mtag .. ": the cursor reaches " .. r.name, cursorTo(r.national)) then
         local got = readStats(r, mtag)
-        local label, evo, lvl = got.label or {}, got.evo or {}, got.lvl or {}
-        F.L(string.format("  %s glyphs: LVL label=%d, evolution slot=%d, level %d slot=%d", mtag, #label, #evo, r.ctrlLevel, #lvl))
+        local label, evo, lvl, dash = got.label or {}, got.evo or {}, got.lvl or {}, got.dash or {}
+        F.L(string.format("  %s glyphs: LVL label=%d, evolution slot=%d, level %d slot=%d, tutor slot=%d",
+          mtag, #label, #evo, r.ctrlLevel, #lvl, #dash))
         F.check(mtag .. ": control, the LVL label reads three glyphs", #label == 3, tostring(#label))
         F.check(mtag .. ": control, the level " .. r.ctrlLevel .. " move reads two digits", #lvl == 2, tostring(#lvl))
-        F.check(mtag .. ": the evolution move's slot reads three glyphs (EVO, not 0)", #evo == 3, tostring(#evo))
-        F.check(mtag .. ": the evolution slot's middle glyph is the LVL label's V", evo[2] ~= nil and evo[2] == label[2],
-          tostring(evo[2]) .. " vs " .. tostring(label[2]))
-        F.check(mtag .. ": the evolution slot's first glyph is not the label's L", evo[1] ~= nil and evo[1] ~= label[1])
+        local textRows = 0
+        for _, row in ipairs(got.dashRows or {}) do if row:find(string.format("%X", FG), 1, true) then textRows = textRows + 1 end end
+        F.check(mtag .. ": control, the tutor move's slot is a dash line (text on one row)", #dash > 0 and textRows == 1,
+          string.format("%d runs on %d rows", #dash, textRows))
+        local evoRows, dashRows = got.evoRows, got.dashRows
+        local same = evoRows ~= nil and dashRows ~= nil and #evoRows == #dashRows and #dash > 0
+        for i = 1, (same and #evoRows or 0) do same = same and evoRows[i] == dashRows[i] end
+        F.check(mtag .. ": the evolution move's slot prints the tutor move's --- pixel for pixel, in the same columns", same,
+          string.format("evolution slot %d glyphs, tutor slot %d", #evo, #dash))
       end
       F.check(mtag .. ": control returns", closeDex())
     end

@@ -484,7 +484,7 @@ is clean; keep it that way.
 | [`AlphChamberExits.lua`](#alphchamberexitslua) | fresh new game | Leaving the Ruins of Alph chambers and B1F by Escape Rope and Dig, the Sky Charm refused indoors, and the HUB PASS from a chamber. |
 | [`EscapeWarpAcrossRegions.lua`](#escapewarpacrossregionslua) | fresh new game | An escape warp left in Kanto by a World Transit crossing: Marine Cave reached by Dive after resuming Hoenn at a Center, then the Escape Rope, Dig, a save and Continue, and the weather running out in the cave; and in Johto, Teleport, a whiteout and the Hall of Fame before the first cave door replaces the warp. |
 | [`DexStatsRegionalNumber.lua`](#dexstatsregionalnumberlua) | fresh new game | The Pokedex STATS page prints an entry's number with the INFO page's digits: three for a regional number in REGION DEX, four in NATIONAL mode, in Kanto, Johto and Hoenn. |
-| [`DexStatsEvoMoveLevel.lua`](#dexstatsevomovelevellua) | fresh new game | The Pokedex STATS page prints EVO, not 0, in the LVL slot of a move learned on evolving, and a level-up move keeps its number, in REGION DEX and NATIONAL mode in Kanto, Johto and Hoenn. |
+| [`DexStatsEvoMoveLevel.lua`](#dexstatsevomovelevellua) | fresh new game | The Pokedex STATS page prints the page's own --- (as for egg and tutor moves), not 0 or EVO, in the LVL slot of a move learned on evolving, and a level-up move keeps its number, in REGION DEX and NATIONAL mode in Kanto, Johto and Hoenn. |
 | [`DexNavInfoPanelRows.lua`](#dexnavinfopanelrowslua) | fresh new game | The DexNav screen's info panel reads SPECIES, TYPE, HIDDEN ABILITY and CURRENT CHAIN with no SEARCH LEVEL row (search levels are off), and ends on the background, for a caught, seen, unseen, empty, water and hidden slot in Hoenn, Kanto and Johto. |
 | [`TravelCenterName.lua`](#travelcenternamelua) | fresh new game | The World Transit Hub's regional travel preview names a remembered Center (Mt. Silver's) the way the region map names its place, "MT. SILVER". |
 | [`RegionMapCancelIconGone.lua`](#regionmapcancelicongonelua) | fresh new game | FireRed's CANCEL button is gone from the Kanto map and the three Orange Islands maps (#1191): its cell is sea on the TOWN MAP, the Fly map, the PokeNav map zoomed out and in, the Story destination map and the Pokedex area page, opened by real input from Pallet Town, One, Four and Six Island. |
@@ -12939,19 +12939,22 @@ the frozen master ROM (STATS reads four digits in all three regions) and **61/61
 
 ### `DexStatsEvoMoveLevel.lua`
 
-Stress pass 21, lane `dexui2` (#1202). The STATS page's move box prints a move's learn level under "LVL". A
-move learned on evolving is stored at level 0, and the page printed "LVL 0"; the owner chose EVO for that
-slot. Setup grants the Pokedex and the National Dex, writes seen and caught flags and picks the saved dex mode;
-the Pokedex, the list row, INFO, AREA and STATS are opened with real input and the move cursor is moved with
-Down, in Pallet Town (Venusaur: Petal Blizzard at 0, Razor Leaf at 12), Cherrygrove City (Meganium: Petal
-Dance at 0, Synthesis at 12) and Slateport City (Sceptile: Leaf Blade at 0, Detect at 12), each in REGION DEX
-and NATIONAL mode. The slot is read from `WIN_STATS_MOVES_TOP`'s buffer, split into one run per glyph. The
-evolution move's slot must read three glyphs whose middle one is the LVL label's V pixel for pixel; the
-level 12 move must read two digits (the control that the split counts glyphs and that a real level keeps its
-number). The page's own egg and level-up move counts are checked against the learnsets
-(`level_up_learnsets/gen_9.h`), so a changed learnset fails loudly. Measured **79/91** on the frozen master
-ROM (the evolution slot reads one glyph, "0", in all six modes) and **91/91** with the fix, where
-`PrintStatsScreen_Moves_Top` prints EVO for a level of 0.
+Stress pass 21, lane `dexui2` (#1202), rewritten in issues 22, lane `dexnav2` (#1238). The STATS page's move
+box prints a move's learn level under "LVL". A move learned on evolving is stored at level 0, and the page
+printed "LVL 0"; pass 21 printed EVO, which reads close to "EV0" in the small font, and the owner then chose
+three dashes: the same `---` the page prints for egg and tutor moves. Setup grants the Pokedex and the National
+Dex, writes seen and caught flags and picks the saved dex mode; the Pokedex, the list row, INFO, AREA and STATS
+are opened with real input and the move cursor is moved with Down, in Pallet Town (Venusaur: Petal Blizzard at
+0, Razor Leaf at 12, Swords Dance last of 56), Cherrygrove City (Meganium: Petal Dance at 0, Synthesis at 12,
+Swords Dance last of 54) and Slateport City (Sceptile: Leaf Blade at 0, Detect at 12, Thunder Punch last of 71),
+each in REGION DEX and NATIONAL mode. The slot is read from `WIN_STATS_MOVES_TOP`'s buffer. The evolution
+move's slot, under the LVL label, must hold the last move's slot pixel for pixel (text and shadow, same
+columns); that last move is a tutor move, printed `---` with no label, and must be a dash line (text on one
+row). Controls: the LVL label reads three glyphs and the level 12 move two digits. The page's egg, level-up and
+total move counts are checked against the learnsets (`level_up_learnsets/gen_9.h` and the generated
+`teachable_learnsets.h`), so a changed learnset fails loudly. Measured **91/97** on the frozen master ROM
+(the evolution slot prints EVO in all six modes) and **97/97** with the fix, where `PrintStatsScreen_Moves_Top`
+copies `gText_ThreeDashes` for a level of 0.
 
 ### `DexNavInfoPanelRows.lua`
 

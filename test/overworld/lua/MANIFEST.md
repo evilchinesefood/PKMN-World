@@ -536,6 +536,8 @@ is clean; keep it that way.
 | [`SpecialChecklistPlaceCaps.lua`](#specialchecklistplacecapslua) | fresh new game | The Special Pokemon checklist's seven detail pages, opened from the Pokedex START menu and turned with Right, name the place in capitals with the detail kept (KANTO: ROUTE 19 shore), each on one row (#1256). |
 | [`StoryTrackerHintButtons.lua`](#storytrackerhintbuttonslua) | fresh new game | The Story tracker, opened from the Start menu, draws the button pictures in both hint lines and titles its overview rows and detail pages KANTO, JOHTO and HOENN, on every page of all three regions (#1270). |
 | [`OutfitPickerLaterLine.lua`](#outfitpickerlaterlinelua) | fresh new game | The outfit picker says "Change later at World Transit." in the new-game intro and leaves that row blank at the World Transit wardrobe, also after a colour change redraws it (#1269). |
+| [`FollowChoiceHiddenPlaces.lua`](#followchoicehiddenplaceslua) | fresh new game | The party menu's Follow where a follower walks unusually or not at all: on a Battle Pyramid floor (the lead walks once the player steps, the chosen Pokemon walks, and still walks in the lobby after Retire), in Fortree Gym (no follower, the choice walks outside), on the Mach Bike, while surfing and in the Safari Zone. |
+| [`TrainerHillRun.lua`](#trainerhillrunlua) | fresh new game | Trainer Hill played to the roof twice with real input: the counter's questions (save, INFO, NO, B on the mode menu), the timer sign against the timer, leaving mid-run, the Expert prize "TM31 Brick Break" and its record, the elevator, the Time Board, and a Normal run at the largest time (59 min. 59.99 sec., Great Ball, no record). |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -14413,3 +14415,46 @@ of ally / recipient's moves."; pokeemerald and the Johto hack both say "Boosts t
 moves." (`src/data/text/move_descriptions.h:1081`). Tackle's box is the control: its tail must match its own
 unchanged description, so a check that passes on any text fails. **7/8** on the land ROM (only the Helping
 Hand line fails), **8/8** after.
+
+### `FollowChoiceHiddenPlaces.lua`
+
+Stress pass 22, lane `facilities`. A lead from the frontier lane said no follower shows on Battle Pyramid
+floors while Follow still says "X will walk with you!". Played, the lead is wrong: the follower spawns
+hidden under the player on arrival (the trap `DebugParty.lua` records) and the lane's screenshot was taken
+before the first step. Six debug-given Pokemon (Ivysaur, Charmeleon, Wartortle, Raichu, Bayleef,
+Marshtomp). **pyramid**: the real Lv. 50 challenge with three entrants; on the first floor one step out and
+back shows the lead walking; Follow on Charmeleon says "Charmeleon will walk with you!" and Charmeleon
+walks; Retire (Start, Retire, YES) ends in the lobby with Charmeleon walking and `followerSlot` naming its
+slot in the real party. The floor's trainers are marked beaten and `sWildEncountersDisabled` is set before
+the steps, so the random floor cannot start a battle. **gym**: Fortree Gym sets `FLAG_TEMP_HIDE_FOLLOWER`;
+no follower, Follow is offered and names the Pokemon, and it walks once the player leaves by the door.
+**bike**: on the Mach Bike (registered, Select) no follower shows; Follow on the bike, then Select again
+shows the chosen one. **surf**: Route 41's water (warp 4 lands surfing); Follow while surfing keeps the
+choice with the follower hidden. **safari**: the chosen Pokemon walks in the Safari Zone; Follow on it again
+says "Your lead Pokemon will walk with you again." and the lead walks. The message is read from
+`gStringVar4`, the follower from the object table (`flags1` bit 5 is invisible). `--env PW_CASE=<text>`
+runs the parts whose name contains the text. **32/32** (about 29,000 frames). Mutation: Follow withheld on
+Pyramid floors (`IsPartyOrderLocked` also true in the Pyramid) scores **29/32**.
+
+### `TrainerHillRun.lua`
+
+Stress pass 22, lane `facilities`; the first wave read the Trainer Hill but its walk to the counter
+failed. The player is a new Hoenn champion (flag) with two debug-given Pokemon. **entry**: the entry
+trigger at (9,6) is stepped on three times. The first visit asks to save (YES), INFO explains the Time
+Attack, NO says "Please do visit us again!" and walks the player back to (9,7); the second visit does not
+ask to save again and B on the mode menu cancels with no challenge; the third starts Expert ("Go!"),
+`VAR_TRAINER_HILL_IS_ACTIVE` 1 and the mode bits 3. **timer**: 1F's timer sign (14,1) prints the minutes
+and seconds of `SaveBlock1.trainerHill.timer`, found through `gTrainerHillVBlankCounter` (every map load
+moves the save blocks and clears that pointer; a Trainer Hill map's ON_RESUME sets it again, so the suite
+reads it fresh). **leave**: back down the 1F stairs is no loss, the attendant says "I hope you give it
+your best.", and the front door to Route 111 ends the challenge. **climb**: a new Expert challenge walked up
+all four floors to the roof; the owner's prize line reads "Obtained the TM31 Brick Break!", the fast time is
+a new record, the elevator returns the player behind the counter and the Time Board closes back to the
+field. **slow**: after the roof the attendant says "Thank you for playing!" (a finished challenge stays
+active until Route 111, as in pokeemerald); a Normal challenge with the timer set to its largest value on
+1F reads "59 min. 59.99 sec.", the prize is a Great Ball and the time is no record. The floors' trainers
+are marked beaten (`frontier.trainerFlags`) so a step cannot start a tag battle; the path search follows
+the floors' ledges, spin and slide arrows and slippery floor as the game moves the player. Every page is
+shot, the prize line as it finishes printing (it shows only for the fanfare). **39/39** (about 48,000
+frames). Mutation: the prize line without the TM's move name (`GiveChallengePrize`) scores **38/39**.
+

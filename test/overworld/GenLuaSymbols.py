@@ -211,6 +211,11 @@ WANT = [
     # SignWalkAwayRegions.lua, StartFromSignMenu.lua: the classic Start menu's tasks (StartMenuTask
     # draws it, then hands over to Task_ShowStartMenu), and the Berry Crush rankings board's task.
     "StartMenuTask", "Task_ShowStartMenu", "Task_ShowRankings",
+    # FollowChoiceHiddenPlaces.lua: wild encounters held off while it steps on a Pyramid floor.
+    "sWildEncountersDisabled",
+    # TrainerHillRun.lua: the running challenge timer is SaveBlock1.trainerHill.timer, found through
+    # the VBlank counter that points at it.
+    "gTrainerHillVBlankCounter",
     # ClassicStartMenuContexts.lua: the classic menu is taking input (not a save or Retire question),
     # which rows the box shows, and the box itself.
     "gMenuCallback", "HandleStartMenuInput", "sStartMenuScrollOffset", "sStartMenuWindowId",

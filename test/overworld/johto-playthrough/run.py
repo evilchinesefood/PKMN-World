@@ -109,6 +109,7 @@ suite_names = {
     'text_printer_heap.lua': 'TextPrinterHeap',
     'probe_dive.lua': 'HoennDive',
     'owe_approach_around_blocker.lua': 'OweApproachAroundBlocker',
+    'route39_pocket_hop.lua': 'Route39PocketHop',
 }
 command += ['--case-name', a.case_name or (case if suite.name == 'play.lua' else suite_names.get(suite.name, suite.stem))]
 if a.symbols:

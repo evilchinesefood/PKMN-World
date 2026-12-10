@@ -964,7 +964,7 @@ static void HallOfFame_PrintMonInfo(struct HallofFameMon* currMon, u8 unused1, u
     i = 0;
     if (currMon->nickname[0] != EOS)
     {
-        for (i = 0; i < 10 && currMon->nickname[i] != EOS; i++)
+        for (i = 0; i < POKEMON_NAME_LENGTH && currMon->nickname[i] != EOS; i++)
         {
             text[i] = currMon->nickname[i];
         }

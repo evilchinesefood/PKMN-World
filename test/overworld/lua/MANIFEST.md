@@ -533,6 +533,7 @@ is clean; keep it that way.
 | [`LeagueMugshots.lua`](#leaguemugshotslua) | fresh new game | Each Elite Four member and Champion in Kanto (and, through `LeagueMugshotsJohto.lua` and `LeagueMugshotsHoenn.lua`, Johto and Hoenn) opens with the mugshot in the entry's colour, first run and Hard rematch after the Hall of Fame, which must reach the title and set the championship. |
 | [`HofLongNickname.lua`](#hoflongnicknamelua) | fresh new game | Each region's Hall of Fame, played to the title with a team of 12-letter nicknames and an Egg, shows the first member's nickname "Squawkabilly" in full (#1277). |
 | [`FrontierResultsLabelCase.lua`](#frontierresultslabelcaselua) | fresh new game | All 13 Battle Frontier lobby results boards, read with A with every streak running and with none, label in mixed case: Lv. 50 / Open Lv., Current or Prev., Record, Total, each clear of the value beside it (#1271). |
+| [`SpecialChecklistPlaceCaps.lua`](#specialchecklistplacecapslua) | fresh new game | The Special Pokemon checklist's seven detail pages, opened from the Pokedex START menu and turned with Right, name the place in capitals with the detail kept (KANTO: ROUTE 19 shore), each on one row (#1256). |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -14346,3 +14347,14 @@ player must walk. Emerald writes LV. 50, OPEN LV., CURRENT and PREV. in capitals
 Record mixed case, so every board read CURRENT above Record.
 **129/233** on the parent build (`origin/stress22/land`; the 104 failures are Lv. 50, Open Lv., Current and Prev. on
 all 26 reads, while every Record and Total passes), **233/233** after.
+
+### `SpecialChecklistPlaceCaps.lua`
+
+Stress pass 22, lane `labels` (#1256, the owner's choice B). The checklist is opened from the Pokedex START menu
+with real input (Start, Special Pokemon), A opens the first entry's details and Right turns to each of the other
+six. **Oracle**: the place line's box, x 8 to 231 and y 74 down to the hint at y 102, shows exactly the place on
+one row drawn from the ROM's font (`glyphtext.lua`): KANTO: PALLET TOWN, KANTO: ROUTE 19 shore, JOHTO: GOLDENROD
+CITY, KANTO: VERMILION CITY Fan Club, JOHTO: AZALEA TOWN charcoal kiln, KANTO: CELADON CITY, JOHTO: OLIVINE CITY
+waterfront. A line that wrapped to a second row or ran past x 231 fails too. With the old mixed-case strings in
+the oracle the parent build scores 17/17, so the box and the font are placed right. **10/17** on the parent
+build (`origin/stress22/land`, all seven place lines differ), **17/17** after.

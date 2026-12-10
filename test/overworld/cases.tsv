@@ -823,3 +823,4 @@ LeagueMugshotsJohto	lua/LeagueMugshotsJohto.lua	fresh	0	required
 LeagueMugshotsHoenn	lua/LeagueMugshotsHoenn.lua	fresh	0	required
 HofLongNickname	lua/HofLongNickname.lua	fresh	0	required
 FrontierResultsLabelCase	lua/FrontierResultsLabelCase.lua	fresh	0	required
+SpecialChecklistPlaceCaps	lua/SpecialChecklistPlaceCaps.lua	fresh	0	required

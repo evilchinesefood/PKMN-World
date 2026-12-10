@@ -534,6 +534,7 @@ is clean; keep it that way.
 | [`HofLongNickname.lua`](#hoflongnicknamelua) | fresh new game | Each region's Hall of Fame, played to the title with a team of 12-letter nicknames and an Egg, shows the first member's nickname "Squawkabilly" in full (#1277). |
 | [`FrontierResultsLabelCase.lua`](#frontierresultslabelcaselua) | fresh new game | All 13 Battle Frontier lobby results boards, read with A with every streak running and with none, label in mixed case: Lv. 50 / Open Lv., Current or Prev., Record, Total, each clear of the value beside it (#1271). |
 | [`SpecialChecklistPlaceCaps.lua`](#specialchecklistplacecapslua) | fresh new game | The Special Pokemon checklist's seven detail pages, opened from the Pokedex START menu and turned with Right, name the place in capitals with the detail kept (KANTO: ROUTE 19 shore), each on one row (#1256). |
+| [`StoryTrackerHintButtons.lua`](#storytrackerhintbuttonslua) | fresh new game | The Story tracker, opened from the Start menu, draws the button pictures in both hint lines and titles its overview rows and detail pages KANTO, JOHTO and HOENN, on every page of all three regions (#1270). |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -14358,3 +14359,15 @@ CITY, KANTO: VERMILION CITY Fan Club, JOHTO: AZALEA TOWN charcoal kiln, KANTO: C
 waterfront. A line that wrapped to a second row or ran past x 231 fails too. With the old mixed-case strings in
 the oracle the parent build scores 17/17, so the box and the font are placed right. **10/17** on the parent
 build (`origin/stress22/land`, all seven place lines differ), **17/17** after.
+
+### `StoryTrackerHintButtons.lua`
+
+Stress pass 22, lane `labels` (#1270, the owner's choice B). A fresh game opens Story from the Start menu with real
+input; for each region the cursor is moved with Down, A opens its details, Right turns to pages 2 and 3, and B goes
+back. **Oracle**: each line's box, from its x to the window's right edge, shows exactly that text drawn from the
+ROM's font and keypad icons (`glyphtext.lua`, which now also draws `{DPAD_UPDOWN}` and the D-pad icons' colour 4
+arrow marks): the overview hint "{DPAD_UPDOWN} region   {A_BUTTON} details   {B_BUTTON} back", the detail hint
+"{A_BUTTON} Show destination on map   {B_BUTTON} back", the overview row titles "KANTO  0/8", "JOHTO  0/8" and
+"HOENN  0/8" (to the status column at x 88) and the detail titles "KANTO - page 1/3" to "HOENN - page 3/3". With
+the old strings in the oracle the parent build scores 40/40, so every box is placed right. **18/40** on the parent
+build (`origin/stress22/land`), **40/40** after.

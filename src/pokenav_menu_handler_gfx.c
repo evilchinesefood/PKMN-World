@@ -297,16 +297,17 @@ static const u8 *const sPageDescriptions[] =
     [POKENAV_MENUITEM_CONDITION_SEARCH_CANCEL] = COMPOUND_STRING("Return to the CONDITION menu.")
 };
 
-static const u8 sText_CheckMapOfOrangeIslands[] = _("Check the map of the ORANGE ISLANDS");
+// "Check the map of the ORANGE ISLANDS." is 195 px, wider than the 192 px window.
+static const u8 sText_CheckMapOfOrangeIslands[] = _("Check the ORANGE ISLANDS map.");
 
 static const u8 *const sRegionMapDescriptions[] =
 {
-    [REGION_MAP_HOENN]    = COMPOUND_STRING("Check the map of the HOENN region"),
-    [REGION_MAP_KANTO]    = COMPOUND_STRING("Check the map of the KANTO region"),
+    [REGION_MAP_HOENN]    = COMPOUND_STRING("Check the map of the HOENN region."),
+    [REGION_MAP_KANTO]    = COMPOUND_STRING("Check the map of the KANTO region."),
     [REGION_MAP_SEVII123] = sText_CheckMapOfOrangeIslands,
     [REGION_MAP_SEVII45]  = sText_CheckMapOfOrangeIslands,
     [REGION_MAP_SEVII67]  = sText_CheckMapOfOrangeIslands,
-    [REGION_MAP_JOHTO]    = COMPOUND_STRING("Check the map of the JOHTO region"),
+    [REGION_MAP_JOHTO]    = COMPOUND_STRING("Check the map of the JOHTO region."),
 };
 
 static const u8 sOptionDescTextColors[]  = {TEXT_COLOR_GREEN, TEXT_COLOR_BLUE, TEXT_COLOR_LIGHT_GREEN};

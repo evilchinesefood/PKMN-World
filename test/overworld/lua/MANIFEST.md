@@ -499,6 +499,7 @@ is clean; keep it that way.
 | [`StartFromSignMenu.lua`](#startfromsignmenulua) | fresh new game | Start on a sign's box opens the same Start menu as Start in the field (#1246): the Viridian sign read with A and walked into, the Oldale and Cherrygrove signs read with A; the same kind of menu with the same entries, FLAG_OPENED_START_MENU set, and B back to the field. |
 | [`SignSideNoCancel.lua`](#signsidenocancellua) | fresh new game | A north-only sign faced from its side leaves the next script uncancelable (#1247): A at Oldale's Mart sign from the east opens nothing and leaves `gMsgBoxIsCancelable` clear, and Down during the Mart employee's first line leaves it up, so he walks the player to the Mart and gives the Potion. |
 | [`PalletTrainerTipsWalkAway.lua`](#pallettrainertipswalkawaylua) | fresh new game | Closing Pallet Town's Trainer Tips sign early counts as reading it (#1248): read from its side and paged to the end, closed with Down, or closed with Start, the sign lady then says "Signs are useful, aren't they?". |
+| [`ClassicStartMenuContexts.lua`](#classicstartmenucontextslua) | fresh new game | The classic list Start menu (the menu of a `PW_GRAPHICAL_START_MENU FALSE` build, and of the link rooms) in each context: rows in order, the box height, the cursor's row always drawn while the 10-row lists scroll, Save and the Pyramid's Rest and Retire answered NO give the menu back with the cursor kept, Save in flight refused. `ClassicStartMenuPyramid.lua` plays floor one of the real Pyramid challenge. |
 | [`ObtainItemLinesRegions.lua`](#obtainitemlinesregionslua) | fresh new game | Getting an item in each region: a ball, a TM ball, a hidden item, an NPC gift and a Berry tree in Kanto, Johto and Hoenn, two TM gifts and the Kanto Safari counter; each plays its kind's fanfare and ends on the shared put-away line, with the item named as in the line before and the Bag's pocket name, under a single-spaced description header. A TM or HM gift, the Celadon prize TM included, reads "Obtained the TM05 Roar!"; a Kanto gift with its own line (a gym leader, the Cerulean grunt, the Route 12 girl, Mr. Psychic, the Celadon roof girl) and the Trainer Hill prize name the move too; a full TM pocket refuses the gift. |
 | [`TownMapLookCloserLine.lua`](#townmaplookcloserlinelua) | fresh new game | The line the TOWN MAP prints before it opens names the page it opens (#1223): "took a closer look at the HOENN region map." (KANTO, JOHTO), and "the ORANGE ISLANDS map." on the three island pages. |
 | [`PyramidPeakStartMenuFloor.lua`](#pyramidpeakstartmenufloorlua) | fresh new game | The graphical Start menu's Battle Pyramid box names Floor 1 and Floor 7 on a floor and the Peak on the summit, reached by the real stairs script, as the classic menu does. |
@@ -13962,3 +13963,31 @@ Down and `start` presses Start while it prints (B closes the Start menu that ope
 time. The player steps to (4,15) and talks to her. **Oracle:** she says "Signs are useful, aren't they?",
 her line once the sign has been read. **11/13** on the frozen master ROM and on the branch before the fix
 (`down` and `start` get "Hmm... Is that right..."), **13/13** after.
+
+### `ClassicStartMenuContexts.lua`
+
+Stress pass 22, lane `altbuild`. The classic list Start menu of `src/start_menu.c`, which a ROM built with
+`PW_GRAPHICAL_START_MENU FALSE` (`include/config/start_menu.h`) opens on Start everywhere and the default
+build opens only in the link rooms. The suite reads the build from the symbol table (`sUsmState` is absent
+when the graphical menu is compiled out): on a classic build it opens the menu with Start, on the default
+build it reaches the same menu the way the link rooms do (`F.openClassicStartMenu`), so the sweep keeps the
+classic code covered. Contexts: the hub with no Pokemon, with a party but no Pokedex, and with every entry
+(10 rows); a 7-letter name of W and of M; Petalburg, Pallet and New Bark; in flight on the Sky Charm; the
+three Safari Zones; the Bug-Catching Contest; the Battle Tower lobby. **Oracle** per context: the rows in
+order (`sCurrentStartMenuActions`), a box of `min(rows, 8) * 2 + 2` tiles, and the cursor's row inside the
+eight drawn rows (`sStartMenuScrollOffset`) at every step of a walk down through every row and back up past
+the top. Save answered NO with A and with B returns to `HandleStartMenuInput` with the cursor on Save; Save
+in flight prints the refusal and gives the menu back. On a classic build only: Options and Story return
+to the open menu with the cursor kept, and a Safari Zone's or the contest's Retire answered NO ends the
+prompt script and hands the field back with no menu, as in pokeemerald, pokefirered and pokemonHnS
+(`data/scripts/safari_zone.inc`); the graphical build reopens its own menu there (`initusm`).
+
+`ClassicStartMenuPyramid.lua` (the same driver, picked by the case name) gives six distinct Pokemon, takes
+the real Lv. 50 Battle Pyramid challenge and, on floor one, checks the Pyramid's rows and its Floor box,
+then Rest (a two-page question, box on YES) and Retire (box on NO) answered NO with A and with B: the menu
+comes back with the cursor kept, and the challenge goes on with three Pokemon.
+
+Measured **125/125** and **40/40** on the frozen master ROM, **173/173** and **40/40** on a classic build of
+the same tree. A classic build whose save dialog closes the menu on NO fails **170/173** and **38/40**. To
+run it on a classic build, set `PW_GRAPHICAL_START_MENU FALSE`, build, and pass that ROM (its `.elf`
+beside it); `PW_CSM_ONLY=<text>` plays only the contexts whose tag contains the text.

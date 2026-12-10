@@ -796,3 +796,5 @@ SignWalkAwayRegions	lua/SignWalkAwayRegions.lua	fresh	0	required
 StartFromSignMenu	lua/StartFromSignMenu.lua	fresh	0	required
 SignSideNoCancel	lua/SignSideNoCancel.lua	fresh	0	required
 PalletTrainerTipsWalkAway	lua/PalletTrainerTipsWalkAway.lua	fresh	0	required
+ClassicStartMenuContexts	lua/ClassicStartMenuContexts.lua	fresh	0	required
+ClassicStartMenuPyramid	lua/ClassicStartMenuPyramid.lua	fresh	0	required

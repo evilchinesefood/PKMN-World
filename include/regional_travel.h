@@ -70,6 +70,7 @@ void RegionalTravel_ScrOpeningComplete(struct ScriptContext *ctx);
 void RegionalTravel_ScrCaptureDeparture(struct ScriptContext *ctx);
 void RegionalTravel_ScrPrepare(struct ScriptContext *ctx);
 void RegionalTravel_ScrPreview(struct ScriptContext *ctx);
+void RegionalTravel_ScrResumeCenterShown(struct ScriptContext *ctx);
 void RegionalTravel_ScrCommit(struct ScriptContext *ctx);
 void RegionalTravel_ScrWarp(struct ScriptContext *ctx);
 

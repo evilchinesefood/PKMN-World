@@ -441,7 +441,7 @@ void ItemUseOutOfBattle_SkyCharm(u8 taskId)
 // Task 6: fixed one-way warp to the World Transit hub (same call sequence as the
 // `warp` script command). No warp-back-out exists by design - the player re-enters
 // a region only through the hub attendants.
-static const u8 sText_HubPassConfirm[] = _("Warp to the WORLD TRANSIT hub?\pThis is a one-way trip - you'll\nre-enter through the hub gates,\lnot back here.");
+static const u8 sText_HubPassConfirm[] = _("This is a one-way trip - you'll\nre-enter through the hub gates,\lnot back here.\pWarp to the WORLD TRANSIT hub?");
 
 static const u8 sText_HubTeamUnavailable[] = _("This team cannot be remembered safely.\nCheck the party and PC before travel.");
 

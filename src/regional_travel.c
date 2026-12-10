@@ -724,6 +724,11 @@ void RegionalTravel_ScrPreview(struct ScriptContext *ctx)
     BufferPreview(&request);
 }
 
+void RegionalTravel_ScrResumeCenterShown(struct ScriptContext *ctx)
+{
+    gSpecialVar_Result = sPreview.center != 0;
+}
+
 void RegionalTravel_ScrCommit(struct ScriptContext *ctx)
 {
     struct RegionalTravelRequest request = ScriptRequest();

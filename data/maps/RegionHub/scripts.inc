@@ -1867,7 +1867,13 @@ RegionHub_EventScript_RegionalTravelTeamChosen::
 	goto_if_eq VAR_TEMP_E, 0, RegionHub_EventScript_RegionalTravelDestination
 	goto_if_ne VAR_TEMP_E, 6, RegionHub_EventScript_TravelDeclined
 RegionHub_EventScript_RegionalTravelDestination::
+	callnative RegionalTravel_ScrResumeCenterShown
+	goto_if_eq VAR_RESULT, FALSE, RegionHub_EventScript_RegionalTravelNoCenter
 	multichoicedefault 0, 0, MULTI_REGIONAL_ARRIVAL, 0, FALSE
+	goto RegionHub_EventScript_RegionalTravelArrivalChosen
+RegionHub_EventScript_RegionalTravelNoCenter::
+	multichoicedefault 0, 0, MULTI_REGIONAL_ARRIVAL, 1, FALSE
+RegionHub_EventScript_RegionalTravelArrivalChosen::
 	goto_if_ge VAR_RESULT, 2, RegionHub_EventScript_TravelDeclined
 	copyvar VAR_0x800A, VAR_RESULT
 	callnative RegionalTravel_ScrPreview

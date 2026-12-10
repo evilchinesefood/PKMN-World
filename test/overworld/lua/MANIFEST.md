@@ -6636,6 +6636,13 @@ on `stress12/land` at `b0d2b7761d` these cases fail 16 checks, 455/471 (no recoi
 Ball is thrown, the Lapras caught by a lone Pokemon at 10 HP where declining draws the battle);
 fixed, **471/471**.
 
+Stress pass 22, lane `hubmenus`, #1287: with no room the Victory Catch said "There's no room for another
+Pokémon!", a line no source game has, where a Safari Ball with no room says "The BOX is full! You can't
+catch any more!" (`STRINGID_BOXISFULL`) and the Bag says "The BOX is full.". The `no_room` case now wants
+the battle's line and shoots it (`no_room_line`); the decoder keeps apostrophes. **470/471** on this
+branch before the fix, **471/471** after, where `BattleScript_VictoryCatchNoRoom` prints
+`STRINGID_BOXISFULL` and `STRINGID_VICTORYCATCHNOROOM` is gone.
+
 ### `PichuChaseStress.lua`
 
 The spiky-eared Pichu of Viridian Forest. Setup gives the party, Master Balls and the caught-Celebi
@@ -14129,10 +14136,34 @@ while no team is remembered and on "Use regional team" once one is. NO or Cancel
 hub with control. YES (Standard arrival after the badges) lands in the region's bedroom before the badges
 (Brendan's or May's house by gender in Hoenn) and at its transit point after (Vermilion City, the Goldenrod
 train station, Slateport's harbor), with the player sprite of the chosen gender; Vermilion runs its pop-up
-to full screen and out in its own section, the indoor arrivals show none. The Hub Pass asks first, resting
-on NO, and YES brings the player back to the hub. **158/158** on the frozen master ROM (`3760b18d8c`), in
+to full screen and out in its own section, the indoor arrivals show none. The Hub Pass warns that the trip
+is one-way, then asks "Warp to the WORLD TRANSIT hub?" on its last page (#1272, owner's option 1): when the
+YES/NO opens, resting on NO, the message box holds exactly that line, matched pixel for pixel against the
+ROM's font (`glyphtext.lua`), and YES brings the player back to the hub. Stress pass 22 lane `hubmenus`
+added the two order checks: **158/182** on the `stress22/land` base (`54dcbee720`; all 24 misses are the
+order checks, the box shows "re-enter through the hub gates, / not back here." under the YES/NO) and
+**182/182** with the question moved last in `sText_HubPassConfirm`, in about 30 seconds. Before
+them: **158/158** on the frozen master ROM (`3760b18d8c`), in
 about 130 seconds. With `ShowMapNamePopup` patched to return at once: **150/152** (both Vermilion arrivals).
 `PW_HTG_ONLY=<text>` runs the gates whose tag contains it.
+
+### `HubArrivalMenuDefault.lua`
+
+Stress pass 22, lane `hubmenus` (#1273, owner's option 1). WORLD TRANSIT's arrival menu ("Resume at CENTER",
+"Standard arrival", Cancel) at the Kanto, Johto and Hoenn gates, first with no CENTER saved for the region and
+then with one saved. Debug setup sets each region's first three badges, Slateport visited and a Mew lead, and
+warps below the attendant; the CENTER is recorded the way the game records it, by loading the region's Center
+map (`RegionalTravel_RecordCenterEntry`) through a debug warp into Vermilion, Goldenrod or Slateport's Center.
+Every talk, menu answer and the Hub Pass home are real input; menus are answered by walking the read cursor to
+the row. **Oracle**, per gate and state: the arrival menu opens under "No eligible CENTER visit is saved." and
+rests on "Standard arrival" with none saved, under "Resume at <PLACE> POKeMON CENTER." and on "Resume at
+CENTER" with one saved; B and Cancel close the talk with the player on the same hub tile, with control and the
+same party; A on the resting row lands at the region's standard arrival, or in that Center. A third state, at
+Kanto only: the saved Vermilion Center made unsafe by the city's pending exit scene (`VAR_MAP_SCENE_VERMILION_CITY`
+2, written), where the line says "The remembered CENTER is not safe" and the menu rests on "Standard arrival"
+too; B and Cancel only. **93/104** on the `stress22/land` base (`54dcbee720`; the eleven misses are "rests on
+Standard arrival" with no eligible CENTER, cursor 0) and **104/104** with the arrival menu's default picked from
+the preview just shown (`RegionalTravel_ScrResumeCenterShown`), in about 10 seconds.
 
 ### `BagEmptyTmPocketBlend.lua`
 
@@ -14247,6 +14278,22 @@ Down, B, Store. **Oracle:** `sCursorArea`/`sCursorPosition` after each Summary, 
 personality exactly once where it should be, the nickname's twelve letters and the Potion kept in the
 box, the Egg flag, the letter still linked, every Pokemon decrypting, and the field back. **26/26** on
 the frozen master ROM `3760b18d8c`; no defect found.
+
+### `StorageWallpaperPageArrows.lua`
+
+Stress pass 22, lane `hubmenus`, issue #1259 (owner's option B). The wallpaper list's page arrows were
+created at y 80, the list's middle row, at x 168 and 232, so on pages 2 to 4 the left arrow covered the
+cursor on the middle item. The owner chose the list frame's top border (x 176 and 224, y 36). Setup is a
+script warp in front of the Hoenn, Kanto and Johto Pokemon Center PCs and Instant text; the PC, the box
+title, Wallpaper, every row on every page (Down) and the page turns (Right) are real input. **Oracle:**
+on each page and row, over one whole 32-frame bounce of the arrows: the selector arrow's ink and shadow
+pixels left of the selected item (glyphtext.lua); each shown page arrow's drawn pixels (its OAM tiles'
+non-zero colours) centred in the 8-pixel band above the list window and within the frame's width, none
+on the list window's own text pixels and none shared with the box title bar's arrows; the left arrow
+hidden on page 1 and the right on page 4; B closes the list. **474/582** on this branch before the fix
+(every shown arrow sits on the middle row, and the left one covers the cursor on the middle row of pages
+2 to 4 in all three PCs), **582/582** after, where `AddWallpaperMenu` creates the pair at y 36, x 176
+and 224. Across all 60 shots no pixel differs between the two builds outside the arrows.
 
 ### `DexCryPageNameFits.lua`
 

@@ -802,3 +802,4 @@ GymLeaderBattlesHoenn	lua/GymLeaderBattlesHoenn.lua	fresh	0	required
 LeagueMugshots	lua/LeagueMugshots.lua	fresh	0	required
 LeagueMugshotsJohto	lua/LeagueMugshotsJohto.lua	fresh	0	required
 LeagueMugshotsHoenn	lua/LeagueMugshotsHoenn.lua	fresh	0	required
+HofLongNickname	lua/HofLongNickname.lua	fresh	0	required

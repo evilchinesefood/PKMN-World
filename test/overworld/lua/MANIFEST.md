@@ -518,6 +518,7 @@ is clean; keep it that way.
 | [`FrontierChooseThree.lua`](#frontierchoosethreelua) | fresh new game | The Battle Frontier's choose-three menu (Tower, level 50): a banned Mewtwo, an Egg and a Lv100 Lapras open only their summary, three different Pokemon confirm with TRUE and the order 1, 4, 6, two get "3 POKeMON are needed.", two Tauros get a message in its box, and B, Yes cancels. |
 | [`GymLeaderBattles.lua`](#gymleaderbattleslua) | fresh new game | Every gym leader in Kanto (and, through `GymLeaderBattlesJohto.lua` and `GymLeaderBattlesHoenn.lua`, Johto and Hoenn), first win and Hard champion rematch with real input: the mugshot in the entry's colour, the prize line's money, the spaced badge name, the obedience level the battle uses, the TM line naming its move, rematch pages broken only at a sentence's end, and the Kanto leaders conceding a lost rematch (#1274). |
 | [`LeagueMugshots.lua`](#leaguemugshotslua) | fresh new game | Each Elite Four member and Champion in Kanto (and, through `LeagueMugshotsJohto.lua` and `LeagueMugshotsHoenn.lua`, Johto and Hoenn) opens with the mugshot in the entry's colour, first run and Hard rematch after the Hall of Fame, which must reach the title and set the championship. |
+| [`HofLongNickname.lua`](#hoflongnicknamelua) | fresh new game | Each region's Hall of Fame, played to the title with a team of 12-letter nicknames and an Egg, shows the first member's nickname "Squawkabilly" in full (#1277). |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -14005,3 +14006,14 @@ championship set; the file is then continued from the title and the League playe
 teams (Kanto 1712-1718, Johto 1087-1095, Hoenn's own entries at Hard). **63/63** per row on the frozen
 master ROM; with Lorelei's `Mugshot` line removed from `src/data/trainers_frlg.party` the Kanto row fails
 lorelei's band and transition checks (60/63).
+
+### `HofLongNickname.lua`
+
+Stress pass 22, lane `leaders` (#1277). The party is five level 100 Pokemon with 12-letter nicknames and an
+Egg, the player's name is seven letters and the play time 999:59. Each region's Hall of Fame room (Kanto,
+Hoenn, then Johto with `VAR_JOHTO_LEAGUE_STATE` 6) is reached by a warp and the induction played to the
+title with A; the file is then continued for the next region. While each page is up the info window's
+pixels (`gWindows[0].tileData`) are compared with "Squawkabilly" (66 px, so every region keeps FONT_NORMAL)
+drawn right-aligned at x 128, with the four columns to its left blank. **Oracle**: Kanto's screen
+(`src/hall_of_fame_frlg.c`) copied only 10 letters, FRLG's old name length, and showed "Squawkabil/Lapras".
+**12/13** on the frozen master ROM (Kanto 362 pixels differ; Hoenn and Johto 0), **13/13** after.

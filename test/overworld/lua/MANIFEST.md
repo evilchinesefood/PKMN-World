@@ -13965,3 +13965,13 @@ Down and `start` presses Start while it prints (B closes the Start menu that ope
 time. The player steps to (4,15) and talks to her. **Oracle:** she says "Signs are useful, aren't they?",
 her line once the sign has been read. **11/13** on the frozen master ROM and on the branch before the fix
 (`down` and `start` get "Hmm... Is that right..."), **13/13** after.
+
+### `StorageContinueLine.lua`
+
+Stress pass 22, lane `pcstorage` (#1258). B in the SwSh storage box view asked "Continue P.C. operations?",
+the one place the game wrote P.C. (Emerald and FireRed ask "Continue BOX operations?"). The suite gives one
+party Pokemon, then at the Oldale, Viridian and Ecruteak Pokemon Center PCs opens Move Pokemon with real
+input (Oldale also Withdraw and Move Items), presses B in the box, answers Yes (the box must stay open),
+presses B again and answers No (the box must close). **Oracle:** the line in `sStorage->messageText`,
+found by its first word since the offset is not exported, reads "Continue PC operations?". **16/21** on the
+frozen master ROM `3760b18d8c` (all five lines say P.C.), **21/21** after.

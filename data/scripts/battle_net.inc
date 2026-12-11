@@ -49,7 +49,7 @@ BattleNet_Text_ShardsForfeited:
 	.string "Make room before your next rematch.$"
 
 BattleNet_Text_StonePending:
-	.string "The Battle Net is holding a MEGA STONE\n"
+	.string "The BATTLE NET is holding a MEGA STONE\n"
 	.string "for you, but your BAG is full.\p"
 	.string "Make room and win here again to claim it.$"
 

@@ -113,10 +113,10 @@ local function talkToOak(tag)
 end
 
 -- The text Oak's first rating page prints the Kanto counts into: "...IS <seen> POKeMON SEEN AND
--- <owned> POKeMON OWNED".
+-- <caught> POKeMON CAUGHT" (OWNED before #1309); only the counts are read.
 local function kantoOwned(said)
-  local n = said:match("YOUR POK DEX IS (%d+) POK MON SEEN AND %d+ POK MON OWNED")
-  local o = said:match("YOUR POK DEX IS %d+ POK MON SEEN AND (%d+) POK MON OWNED")
+  local n = said:match("YOUR POK DEX IS (%d+) POK MON SEEN AND %d+ POK MON %a+")
+  local o = said:match("YOUR POK DEX IS %d+ POK MON SEEN AND (%d+) POK MON %a+")
   return tonumber(n), tonumber(o)
 end
 

@@ -562,6 +562,7 @@ is clean; keep it that way.
 | [`FanClubLetterTV.lua`](#fanclublettertvlua) | fresh new game | A Fan Club letter typed by hand for the Slateport reporter (SMELLING SALTS four times), then its TV show read to the end until all three lines that quote a word of it have aired; each line fits the message box (#1311). |
 | [`GiftMonToPcRegions.lua`](#giftmontopcregionslua) | fresh new game | A gift Pokemon received with a full party in Hoenn, Kanto and Johto (Weather Institute Castform, Silph Co. Lapras, Dragon's Den Dratini): the received and PC lines name the species, SOMEONE'S PC and BOX1, the party is unchanged, box 1 holds the gift, and a name typed to the twelve-letter cap at the prompt lands whole on the boxed Pokemon (NO keeps the species name). |
 | [`StorageEggInfoPanel.lua`](#storageegginfopanellua) | fresh new game | The PC's START info panel on an Egg in MOVE POKEMON (box, party, held), WITHDRAW, DEPOSIT and MOVE ITEMS names it "Egg", never "EGG" (#1292), and shows no level left over from the Pokemon the cursor passed (#1322). |
+| [`OakRatingCaughtWording.lua`](#oakratingcaughtwordinglua) | fresh new game | Prof. Oak's Kanto and national rating lines, played in his lab at a partial dex and at every species (188 and 1025), say "<n> POKeMON caught." on the screen whole and never "owned" (#1309). |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -7746,6 +7747,9 @@ left to say!".
 
 **Trap.** A new game hides Oak (`FLAG_HIDE_OAK_IN_HIS_LAB`) and the lab places him on load, so the
 var and the flag are set while standing in Pallet Town, before the warp into the lab.
+
+Stress pass 23 (#1309): the counts are read from "... SEEN AND <n> POKeMON <word>", so the suite reads
+them the same with Oak's old "owned" and the owner's "caught"; OakRatingCaughtWording checks the word.
 
 ### `PokedexHubRegionDex.lua`
 
@@ -14977,3 +14981,18 @@ menu and the summary say "Egg"); Lapras's name must be found the same way. The h
 a held Egg's header showed the wallpaper through the unmapped window). **20/38** on the frozen master ROM (every
 "Egg" check and four level checks fail), **34/38** with only the #1292 wording change (the four level checks: box
 after Lapras, party, held, deposit after Marill), **38/38** with both fixes. About 5 seconds.
+
+### `OakRatingCaughtWording.lua`
+
+Stress pass 23, lane `choices1` (#1309, the owner's choice B): Prof. Oak's two rating lines end "<n> POKeMON
+caught.", as the Pokedex readout and Prof. Birch say, where FireRed's text said "owned". Setup puts Oak's lab in its
+post-National-Dex state (scene 9, Oak home), turns the National Dex on (`EnableNationalPokedex` through a one-line
+script) and writes the seen and caught flags; walking up to Oak and paging the rating (A every 30 frames, instant
+text) are real input. Cases: `partial` (national 1-34 and 252-260 seen, 1-15 and 252-254 caught: Kanto 34 / 15,
+national 43 / 18) and `largest` (every species: Kanto 188 / 188, national 1025 / 1025, the widest counts, then
+Oak's completion scene). Two frames before each A the message box is searched (`G.find`) for each line drawn in
+FONT_NORMAL from the ROM's font, with a blank column after it (the speech bubble's rounded edge reaches the
+column before the first line): "<seen> POKeMON seen and" (the control) and
+"<caught> POKeMON caught." must be found whole for both lines, and "<caught> POKeMON owned." never; a line cut at
+the box's edge would not be found. **13/21** on the frozen master ROM
+(both lines of both cases say "owned"; the four "seen and" controls pass), **21/21** after. About 55 seconds.

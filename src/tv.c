@@ -1140,7 +1140,10 @@ void TryPutPokemonTodayOnAir(void)
                     show->pokemonToday.nBallsUsed = ballsUsed;
                     show->pokemonToday.ball = itemLastUsed;
                     StringCopy(show->pokemonToday.playerName, gSaveBlock2Ptr->playerName);
-                    StringCopy(show->pokemonToday.nickname, gBattleResults.caughtMonNick);
+                    // The show keeps 10 letters, like the others' MON_DATA_NICKNAME10; a whole
+                    // 12-letter nickname would run on over the ball (issue #1316).
+                    StringCopyN(show->pokemonToday.nickname, gBattleResults.caughtMonNick, VANILLA_POKEMON_NAME_LENGTH);
+                    show->pokemonToday.nickname[VANILLA_POKEMON_NAME_LENGTH] = EOS;
                     language2 = GetNicknameLanguage(show->pokemonToday.nickname);
                     StripExtCtrlCodes(show->pokemonToday.nickname);
                     show->pokemonToday.species = gBattleResults.caughtMonSpecies;

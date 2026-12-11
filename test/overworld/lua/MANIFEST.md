@@ -527,6 +527,7 @@ is clean; keep it that way.
 | [`PyramidBagMedicinePath.lua`](#pyramidbagmedicinepathlua) | fresh new game | The Battle Bag on a Pyramid floor: USE on a healthy and a hurt Pokémon, GIVE, GIVE to a holder (switch), TOSS of three, then Party, Trainer, Quests and Options from the floor's Start menu each come back to the floor. |
 | [`BagEmptyTmPocketBlend.lua`](#bagemptytmpocketblendlua) | fresh new game | An empty TM pocket, reached from the Poke Balls or the Berries side or opened straight from the field, fades no party Pokemon and stops on no crash screen, with Select and Start pressed in it; with TMs the fade comes on for a TM the party cannot learn. |
 | [`BagSortedBerryGiveCursor.lua`](#bagsortedberrygivecursorlua) | fresh new game | With the Berries pocket sorted by Amount, two Gives and a Use from the Bag's party column keep the list's cursor (and the column's item icon) on the berry being handed out, through each message and after B; by Name the cursor keeps its row. |
+| [`BagEmptiedPocketRow.lua`](#bagemptiedpocketrowlua) | fresh new game | Selling the only stack at the hub mart and giving the last Berry from the Bag's party column: the emptied pocket shows no cursor bar, item icon or old description, under the sale message and after the column closes, as the Bag draws an empty pocket (#1300). |
 | [`MegaTriggerChoice.lua`](#megatriggerchoicelua) | fresh new game | The BW move menu's Mega trigger: up and dark when the move menu opens, lit and darkened by Start, gone at the action menu and dark again after B; a move picked dark is no Mega Evolution, a lit one is; none after the Mega Evolution, none without the Mega Ring (Dynamax Band and Tera Orb in the Bag); in a wild double the partner gets no trigger once the first Pokemon will Mega Evolve, and taking that choice back gives the trigger to the partner. |
 | [`BattleBagSortSaved.lua`](#battlebagsortsavedlua) | fresh new game | Driven by `BagTmBerrySortHolds.lua`: TMs and Berries sorted by Name in the field Bag, saved and continued, show by Name in the first Bag opened, the battle Bag; a sort made in the battle Bag (TMs by Index, Berries by Amount) holds at the next battle Bag open, in the field Bag after the battle and through a second save and Continue. |
 | [`GymLeaderBattles.lua`](#gymleaderbattleslua) | fresh new game | Every gym leader in Kanto (and, through `GymLeaderBattlesJohto.lua` and `GymLeaderBattlesHoenn.lua`, Johto and Hoenn), first win and Hard champion rematch with real input: the mugshot in the entry's colour, the prize line's money, the spaced badge name, the obedience level the battle uses, the TM line naming its move, rematch pages broken only at a sentence's end, the Kanto leaders conceding a lost rematch (#1274), and the Kanto badge handover: fanfare, victory music after it, and Brock's received page for Brock to Blaine with a seven-letter name (#1279). |
@@ -14222,6 +14223,25 @@ frozen master ROM (`3760b18d8c`, md5 `8121896d1815e4d41f0ed88e3a1f7c8d`): after 
 is on the berry that moved up (Bluk, then Pamtre) while Belue and Oran are handed out; by Name it passes.
 **49/49** with the fix (#1255), about 9,600 frames; with the fix but without its icon line, B leaves the icon on
 the old row (**47/49**).
+
+### `BagEmptiedPocketRow.lua`
+
+Stress pass 23, lane `regress22`. `UpdateEmptyPocket()` in `src/swsh_item_menu.c` hides an empty pocket's
+cursor, hover bar and item icons and blanks its description; the pocket switch, the toss paths and
+`CloseItemMessage` call it after they rebuild the list. `SellItem` (run as soon as the sale message has printed)
+and `BagMenu_ClosePartySelect` (run when a Give or Use from the party column used the item up) did not, so an
+emptied pocket kept the cursor bar and the old item's icon under the sale message, and kept the cursor, its bar,
+the "SEL INFO" prompt and the old item's description after the party column closed. Setup: the Items pocket
+cleared and given one Nugget (then five Nuggets and a Potion), money ¥1,000; the Berries pocket cleared and
+given one Pecha Berry, and the party replaced by one Bulbasaur (`createmon`). By real input: the hub mart clerk,
+SELL, A, (Down for the whole stack, A), Yes, A; then Start, BAG on Berries, A, Give, A on Bulbasaur, then Right
+and Left. Oracles: screen pixels of the list's first row from the icon to the scroll bar (x 90-230, y 27-46)
+while the sale message waits against the same row after it closes; for the give, that row and the description
+box (x 80-236, y 128-158) after the column closes against the same boxes after Right and Left, which is how the
+Bag draws an empty pocket. Controls: the item's row before the sale or give differs from the empty pocket's,
+and selling a whole stack with another item below already shows that item under the message. **19/21** on
+the frozen master ROM (`311570bfa9`, md5 `7a4bed8b400d401ad89a285ad9792169`): 1,944 pixels differ under the
+sale message and 2,827 after the give. **21/21** with the fix (#1300), about 8,000 frames.
 
 ### `RelearnerPromptWording.lua`
 

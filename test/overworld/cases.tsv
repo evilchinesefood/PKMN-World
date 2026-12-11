@@ -837,3 +837,4 @@ BattleTypeIconsWhole	lua/BattleTypeIconsWhole.lua	fresh	0	required
 BagVitaminStatNames	lua/BagVitaminStatNames.lua	fresh	0	required
 FrontierLevelLabelCase	lua/FrontierLevelLabelCase.lua	fresh	0	required
 FrontierRulesListCase	lua/FrontierRulesListCase.lua	fresh	0	required
+BagEmptiedPocketRow	lua/BagEmptiedPocketRow.lua	fresh	0	required

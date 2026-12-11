@@ -543,6 +543,9 @@ is clean; keep it that way.
 | [`BagVitaminStatNames.lua`](#bagvitaminstatnameslua) | fresh new game | The six vitamins and the six EV-lowering Berries used from the Bag by real input, and HP Up with no effect: each line names the stat as the battle does (HP, Attack, Defense, Speed, Sp. Atk, Sp. Def), the EVs move the right way and one item is spent (#1283). |
 | [`FrontierLevelLabelCase.lua`](#frontierlevellabelcaselua) | fresh new game | The Battle Frontier's level menus (seven attendants, the Pyramid fortune teller, the Apprentice) and the Ranking Hall's page titles read "Lv. 50" and "Open Level" in mixed case, and the Apprentice's thanks repeats the level as the menu wrote it (#1288). |
 | [`FrontierRulesListCase.lua`](#frontierruleslistcaselua) | fresh new game | The eleven Battle Frontier and Battle Tent rules lists (the Reception Gate guide, the seven lobby boards, the three tents' boards) write every topic in mixed case above Exit, each row read from the screen with the cursor on the first and the last row, and each window fits (#1289). |
+| [`KantoTutorialTypeIcons.lua`](#kantotutorialtypeiconslua) | fresh new game | The BW type icons in the Kanto tutorial battle (the first rival battle's Oak controller): on every move menu screen, after Select, after B and FIGHT again and on the second turn, three icons whole and level with their HP bars, none at the action menu, then a win (#1294). |
+| [`PartnerBattleTypeIcons.lua`](#partnerbattletypeiconslua) | fresh new game | The BW type icons in the partner battles beside Steven (Hoenn) and, through `PartnerBattleTypeIconsLance.lua`, Lance (Johto): four boxes under three trainers, a 12-letter level 100 Mega holder, the Mega trigger lit, the target cursor on each foe and on the partner, then a win and control on the field. |
+| [`PartnerBattleTypeIconsLance.lua`](#partnerbattletypeiconslua) | fresh new game | Part of `PartnerBattleTypeIcons.lua`: the partner battle beside Lance in the Rocket hideout, reached by walking onto Ariana's trigger. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -14658,3 +14661,33 @@ reads of all eleven lists: the capitals), **89/89** on `issues23/rules`; reverti
 **87/89** (the Tower's two reads). About 26,000 frames. Read, not played: the guide replies, which keep Emerald's
 capitals for feature names (BATTLE SALON, BATTLE BAG), and the Pyramid's keep-items menu (BATTLE BAG / HELD ITEM),
 both left in capitals by the owner's choice.
+
+### `KantoTutorialTypeIcons.lua`
+
+Stress pass 23, lane `tagbattles` (#1294). The Kanto tutorial battle (`trainerbattle_earlyrival` against
+TRAINER_RIVAL_OAKS_LAB_SQUIRTLE with RIVAL_BATTLE_TUTORIAL, the command the lab runs, so BATTLE_TYPE_FIRST_BATTLE in
+Pallet Town) runs the player on the Oak and old man controller, whose move menu passes one frame through
+`OakHandleChooseMove_WaitDma3`. The party is a level 100 Bulbasaur "Flowerpowers" (all eight Kanto badges, so it
+obeys) with Tackle, Growl, Vine Whip and Swift. By real input: FIGHT, Select (which does nothing in the BW move
+menu), B to the action menu, FIGHT again, Growl, the turn and Oak's lines, FIGHT on turn two, then Swift on a
+Squirtle left at 1 HP. **Oracle**: as `BattleTypeIconsWhole`, each type icon sprite is cut from the screenshot and
+must equal its own tiles and palette pixel for pixel, its middle row level with the middle of its box's HP bar,
+two on Bulbasaur's box and one on Squirtle's; the same screen with the icons hidden must find none. The action
+menu and the frame after a move is chosen show none; the battle is won and control returns. The move menu is
+told by `gBattle_BG0_Y` at 320 (both move menus' DMA wait sets it) outside the action menu. **22/30** on master
+311570bfa9 (no icon on any of the four move menu screens), **54/54** with the fix.
+
+### `PartnerBattleTypeIcons.lua`
+
+Stress pass 23, lane `tagbattles`. Coverage for #1266 in the partner battles, which `BattleTypeIconsWhole` did not
+play. Two rows: `PartnerBattleTypeIcons` beside Steven (debug menu Utilities, Steven Multi, which calls the Space
+Center's own chooser) and `PartnerBattleTypeIconsLance` (its own file, which sets the case and runs this one) beside Lance (Rocket hideout B2F at
+VAR_MAHOGANY_TOWN_STATE 12 as the Murkrow gate leaves it, a walk onto Ariana's trigger and the real half-party
+screen). The party is a level 100 Venusaur "Flowerpowers", poisoned, holding Venusaurite with the Mega Ring in the
+Bag, plus Snorlax and Chansey; the foes' HP percentage is on. By real input: the move menu, Start lighting the
+Mega trigger, Giga Drain's target cursor on each foe and on the partner, B twice back to the action menu, then
+Swift against both foes at 1 HP with their benches fainted. **Oracle**: as `BattleTypeIconsWhole`, with the
+expected count from each battler's two types (one icon when they match), every icon whole on screen, level with
+its own box's HP bar and on that box, none at the action menu, the control with the icons hidden; the battle won
+and control held for 90 frames on the field. **117/117** (Steven) and **119/119** (Lance) on master 311570bfa9.
+A build with the icons two rows low (`TYPE_ICON_BW_Y` 7) scores **82/117** and **84/119** (every middle check).

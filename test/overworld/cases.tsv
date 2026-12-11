@@ -837,3 +837,6 @@ BattleTypeIconsWhole	lua/BattleTypeIconsWhole.lua	fresh	0	required
 BagVitaminStatNames	lua/BagVitaminStatNames.lua	fresh	0	required
 FrontierLevelLabelCase	lua/FrontierLevelLabelCase.lua	fresh	0	required
 FrontierRulesListCase	lua/FrontierRulesListCase.lua	fresh	0	required
+KantoTutorialTypeIcons	lua/KantoTutorialTypeIcons.lua	fresh	0	required
+PartnerBattleTypeIcons	lua/PartnerBattleTypeIcons.lua	fresh	0	required
+PartnerBattleTypeIconsLance	lua/PartnerBattleTypeIconsLance.lua	fresh	0	required

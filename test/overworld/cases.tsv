@@ -852,3 +852,4 @@ FollowerTalkLongNickname	lua/FollowerTalkLongNickname.lua	fresh	0	required
 ElmCallSpeakerLabel	lua/ElmCallSpeakerLabel.lua	fresh	0	required
 TvScreenKeepsRegionTiles	lua/TvScreenKeepsRegionTiles.lua	fresh	0	required
 TvNameRaterShowRows	lua/TvNameRaterShowRows.lua	fresh	0	required
+TvFanClubOpinionsRows	lua/TvFanClubOpinionsRows.lua	fresh	0	required

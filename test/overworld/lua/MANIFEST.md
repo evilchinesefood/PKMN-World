@@ -558,6 +558,7 @@ is clean; keep it that way.
 | [`ElmCallSpeakerLabel.lua`](#elmcallspeakerlabellua) | fresh new game | Professor Elm's three scripted phone calls (Violet City's Egg call, Blackthorn City's and New Bark Town's after the League) label him PROF.ELM on the screen, and no text in the cartridge spells PROF. ELM (#1296). |
 | [`TvScreenKeepsRegionTiles.lua`](#tvscreenkeepsregiontileslua) | fresh new game | Kanto and Johto TVs keep their own tile and answer A after a look and while a Hoenn show is on the air (Johto's airs it); Slateport's TV still lights and turns off as in Emerald (#1314). |
 | [`TvNameRaterShowRows.lua`](#tvnameratershowrowslua) | fresh new game | Every row of the Name Rater show, recorded by a real rename and watched on Slateport's TV, fits the SwSh message box with a 7-letter player name and the show's 10-letter nickname; the first reading's row no longer runs under the corner arrow (#1315). |
+| [`TvFanClubOpinionsRows.lua`](#tvfanclubopinionsrowslua) | fresh new game | Slateport's fan club interview, played with real word picks and a Dudunsparce nicknamed in 12 letters, and the Fan Club Opinions show it records, watched on Slateport's TV until the first question's show has aired: every row fits the SwSh message box (#1317). |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -14892,3 +14893,20 @@ row drawn with the ROM's font (`glyphtext.lua`); its last drawn pixel must be in
 waits on `\l` or `\p` from the bottom row. The show's copy of the nickname is logged (ten letters, #1316).
 **6/7** on master 311570bfa9 (`203px past 200: letter "W," which gives it a solid sense`), **7/7** with the
 reflow. About 8,500 frames.
+
+### `TvFanClubOpinionsRows.lua`
+
+Issue #1317, stress pass 23 lane `tvboards`. The TV prints shows in the SwSh message box (208 pixels), whose
+down arrow sits at a fixed x = 200 and erases its 8 columns first, so a row that waits on `\l` or `\p` from the
+bottom row must end by 200. With the lead's species and the show's 10-letter copy of a 12-letter nickname,
+`gTVFanClubOpinionsText00` (`say about {STR_VAR_3} the {STR_VAR_2}.\p`, 206 px with Wwwwwwwwww the Dudunsparce)
+and `gTVFanClubOpinionsText01` (`laid eyes on your {STR_VAR_2}, what was\l`, 207 px with Dudunsparce, 202 with
+Kangaskhan, the widest of the game's 429 enabled species) ran under the arrow. The player is named Wwwwwww and a
+Dudunsparce nicknamed Wwwwwwwwwwww leads (nickname written to the party); Mauville City is visited so the TV
+starts. At Slateport's fan club the reporter (11,5) is talked to, YES, and both Easy Chat answers are picked on
+the real word screens (A, Right to TRAINER, A, A; Start, YES; the POKeMON group is empty in a fresh Pokedex). The
+show is watched on Slateport's house TV; a watched show turns inactive, so the loop repeats (at most twelve
+times) until the show for the first question (`fanclubOpinions.questionAsked` 0) has aired. Every interview and
+show message is read from `gStringVar4` and each row drawn with the ROM's font (`glyphtext.lua`) against 208, or
+200 for a row that waits from the bottom row; the overflowing pages are shot. **8/9** on master 311570bfa9
+(both rows), **9/9** with the reflow. About 8,400 frames.

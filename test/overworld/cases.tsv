@@ -854,3 +854,4 @@ TrendyPhraseLines	lua/TrendyPhraseLines.lua	fresh	0	required
 FanClubLetterTV	lua/FanClubLetterTV.lua	fresh	0	required
 BagEmptiedPocketRow	lua/BagEmptiedPocketRow.lua	fresh	0	required
 PyramidHeldItemLongName	lua/PyramidHeldItemLongName.lua	fresh	0	required
+GiftMonToPcRegions	lua/GiftMonToPcRegions.lua	fresh	0	required

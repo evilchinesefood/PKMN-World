@@ -559,6 +559,7 @@ is clean; keep it that way.
 | [`TvScreenKeepsRegionTiles.lua`](#tvscreenkeepsregiontileslua) | fresh new game | Kanto and Johto TVs keep their own tile and answer A after a look and while a Hoenn show is on the air (Johto's airs it); Slateport's TV still lights and turns off as in Emerald (#1314). |
 | [`TvNameRaterShowRows.lua`](#tvnameratershowrowslua) | fresh new game | Every row of the Name Rater show, recorded by a real rename and watched on Slateport's TV, fits the SwSh message box with a 7-letter player name and the show's 10-letter nickname; the first reading's row no longer runs under the corner arrow (#1315). |
 | [`TvFanClubOpinionsRows.lua`](#tvfanclubopinionsrowslua) | fresh new game | Slateport's fan club interview, played with real word picks and a Dudunsparce nicknamed in 12 letters, and the Fan Club Opinions show it records, watched on Slateport's TV until the first question's show has aired: every row fits the SwSh message box (#1317). |
+| [`StorytellerTakesTale.lua`](#storytellertakestalelua) | fresh new game | Two Caterpies evolved with Rare Candies from the Bag, the Trainer Card's back, and the Mauville storyteller: he takes the evolutions tale and tells it, and a count of 1,234 reads with its comma (#1319, #1320). |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -14910,3 +14911,20 @@ times) until the show for the first question (`fanclubOpinions.questionAsked` 0)
 show message is read from `gStringVar4` and each row drawn with the ROM's font (`glyphtext.lua`) against 208, or
 200 for a row that waits from the bottom row; the overflowing pages are shot. **8/9** on master 311570bfa9
 (both rows), **9/9** with the reflow. About 8,400 frames.
+
+### `StorytellerTakesTale.lua`
+
+Issues #1319 and #1320, stress pass 23 lane `tvboards`. `StorytellerInitializeRandomStat`
+(`src/mauville_old_man.c`) walks the stories in a random order to find one of the player's stats worth a tale;
+pokeemerald's `ScrambleStatList` fills that order with 0..n-1 before swapping, but this tree called `Shuffle` on
+the array unfilled, so it read stack bytes and the storyteller answered every tale with "Hmm... I'm not
+satisfied...". His counts were also printed with `ConvertIntToDecimalStringN`, without the comma #1267 gives
+numbers from 1,000 outside battle lines, TV lines and Mom's digit picker. The player's trainer ID is set to 6 and
+`SetMauvilleOldMan` run (the old man is the storyteller for IDs ending in 6 or 7) and `FLAG_SYS_POKEDEX_GET` set.
+Two level-6 Caterpies are given in turn through the debug Give menu and each is fed one Rare Candy from the Bag
+with real input, evolving into Metapod (`GAME_STAT_EVOLVED_POKEMON` 2). The Trainer Card is opened from the Start
+menu and flipped (shot: its POKeMON EVOLVED row counts owned evolved species, 1 here; see #1321). In Mauville's
+Pokemon Center the storyteller is talked to with YES at every question: the first talk must record "Evolved
+POKeMON 2 time(s)?!", the second must tell "made 2 POKeMON evolve". Then the stat is set to 1234 in RAM and two
+more talks must read "1,234 time(s)?!" and "made 1,234 POKeMON evolve". **9/13** on master 311570bfa9, **11/13**
+with the story order filled, **13/13** with the commas. About 14,600 frames.

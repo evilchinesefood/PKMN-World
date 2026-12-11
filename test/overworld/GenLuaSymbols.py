@@ -444,6 +444,8 @@ WANT = [
     "gBallToDisplay", "gLastThrownBall", "gLastUsedBallMenuPresent",
     "gAbsentBattlerFlags", "gChosenActionByBattler", "CB2_EvolutionSceneUpdate",
     "BattleScript_BallThrow", "ScrCmd_createmon", "gPartyMenu",
+    # StorytellerTakesTale.lua makes the Mauville old man the storyteller for its trainer ID.
+    "SetMauvilleOldMan",
     # KurtBallThrows.lua reads each throw's shake count from the animation the engine asked for
     # (BattleAnimationInfo.ballThrowCaseId) through this pointer.
     "gBattleSpritesDataPtr", "StartMarowakBattle",

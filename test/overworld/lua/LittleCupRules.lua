@@ -247,7 +247,8 @@ local function case(tag, build, expect)
       local all5 = opp and #opp == 3
       for _, lv in ipairs(opp or {}) do if lv ~= 5 then all5 = false end end
       F.check(tag .. ": three level 5 opponents", all5, opp and table.concat(opp, ",") or "-")
-      F.check(tag .. ": the win pays 2 BP and says so", F.bp() == bp0 + 2 and said:find("2 BATTLE POINTS", 1, true) ~= nil,
+      -- "Battle Points" as every Frontier line and pokeemerald's own write it, not in capitals.
+      F.check(tag .. ": the win pays 2 BP and says so", F.bp() == bp0 + 2 and said:find("2 Battle Points awarded.", 1, true) ~= nil,
         string.format("%d vs %d, %q", F.bp(), bp0, said))
       F.check(tag .. ": the party count is unchanged", count() == n, partyLevels())
     end

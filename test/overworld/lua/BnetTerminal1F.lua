@@ -114,6 +114,30 @@ local function winBattle()
   return false
 end
 
+-- The win line, read from gStringVar4 with its case kept (msgbox expands into it): the award must
+-- spell Battle Points the way every Frontier line and pokeemerald's own do.
+local function shownLine()
+  local out = {}
+  for i = 0, 200 do
+    local c = F.r8(S.gStringVar4 + i)
+    if c == 0xFF then break end
+    if c >= 0xBB and c <= 0xD4 then out[#out + 1] = string.char(65 + c - 0xBB)
+    elseif c >= 0xD5 and c <= 0xEE then out[#out + 1] = string.char(97 + c - 0xD5)
+    elseif c >= 0xA1 and c <= 0xAA then out[#out + 1] = string.char(48 + c - 0xA1)
+    elseif c == 0xAD then out[#out + 1] = "."
+    else out[#out + 1] = " " end
+  end
+  return (table.concat(out):gsub("%s+", " "))
+end
+local function awardLine()
+  for _ = 1, 600 do
+    local s = shownLine()
+    if s:find("awarded", 1, true) then return s end
+    F.idle(1)
+  end
+  return shownLine()
+end
+
 -- Seek row 0 by pressing Up: the 3-row combined menu does not wrap, so the
 -- Down-seeking pick() can never reach row 0 from a lower cursor.
 local function pickTop(tag)
@@ -213,6 +237,9 @@ F.run(function()
       if started then
         F.check("battle ended, back to the overworld", winBattle())
         F.check("the match was won", F.outcome() == 1, "gBattleOutcome=" .. F.outcome())
+        local line = awardLine()
+        F.idle(300); F.shot("scaling_award_line")
+        F.check("the Scaling win says 1 Battle Point", line:find("1 Battle Point awarded.", 1, true) ~= nil, line)
         F.check("script returned from ScalingRun to the retry prompt", F.pick(1, "another_no", 16))
         F.idle(90)
         local bp1 = F.bp()
@@ -249,6 +276,9 @@ F.run(function()
         F.check("launch never touched gObjectEvents[16]", dirty == 0, "dirty bytes=" .. dirty)
         F.check("Leader Sim battle ended", winBattle())
         F.check("the sim was won", F.outcome() == 1, "gBattleOutcome=" .. F.outcome())
+        local line = awardLine()
+        F.idle(300); F.shot("leadersim_award_line")
+        F.check("the Leader Sim win says 2 Battle Points", line:find("2 Battle Points awarded.", 1, true) ~= nil, line)
         F.check("returned to the retry prompt", F.pick(1, "sim_another_no", 16))
         F.idle(90)
         local bp1, bag1 = F.bp(), bagSnapshot()

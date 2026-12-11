@@ -644,7 +644,7 @@ Issue #65's S.S. Aqua Kanto disembark, both directions, on one fresh new game. *
 
 ### `BnetTerminal1F.lua`
 
-The Battle Net wall terminal (issue #59), on one map per distinct row of the issue's placement table — all six 1F layouts, both League lobbies, One Island and the hub. Per map: standing on the pedestal facing the screen opens the combined menu (cursor read from menu.c's `sMenu`, never counted blind), EXIT closes it, and control returns with no orphaned lock — the `lock`/`release` pairing the sign form depends on. Once, on the hub: holding Up into the screen for 60 frames opens nothing, because the terminal's metatile behaviour is 0, not signpost-family — only the bg_event answers. The payout invariants carry forward from the retired `BnetCounter2F.lua` (whose 2F counter slots lost their staircase): a real Scaling win pays 1 BP through `ScalingRun`'s call-across-a-battle, and a Leader Sim win pays 2 BP and NOTHING else — whole-bag snapshot either side, quantities decrypted against the roaming encryption key. New here: the 0x24 bytes at `gObjectEvents[16]` are snapshotted around the whole Leader Sim launch and must come back identical — the sign form runs with `VAR_LAST_TALKED = LOCALID_NONE`, which is exactly the out-of-bounds recipe the no-reveal battle entry (D3) exists to prevent, so any regression writes precisely there.
+The Battle Net wall terminal (issue #59), on one map per distinct row of the issue's placement table — all six 1F layouts, both League lobbies, One Island and the hub. Per map: standing on the pedestal facing the screen opens the combined menu (cursor read from menu.c's `sMenu`, never counted blind), EXIT closes it, and control returns with no orphaned lock — the `lock`/`release` pairing the sign form depends on. Once, on the hub: holding Up into the screen for 60 frames opens nothing, because the terminal's metatile behaviour is 0, not signpost-family — only the bg_event answers. The payout invariants carry forward from the retired `BnetCounter2F.lua` (whose 2F counter slots lost their staircase): a real Scaling win pays 1 BP through `ScalingRun`'s call-across-a-battle, and a Leader Sim win pays 2 BP and NOTHING else — whole-bag snapshot either side, quantities decrypted against the roaming encryption key. New here: the 0x24 bytes at `gObjectEvents[16]` are snapshotted around the whole Leader Sim launch and must come back identical — the sign form runs with `VAR_LAST_TALKED = LOCALID_NONE`, which is exactly the out-of-bounds recipe the no-reveal battle entry (D3) exists to prevent, so any regression writes precisely there. Pass 23: each win's award line is read from `gStringVar4` with its case kept and must say "1 Battle Point awarded." and "2 Battle Points awarded.", the spelling every Frontier line and pokeemerald use; **60/62** on `311570bfa9`, which wrote them in capitals.
 
 ### `LevelUpSummary.lua`
 
@@ -3547,7 +3547,8 @@ Accepted: Bulbasaur, Pichu, Azurill and Eevee at level 5, and an Egg with a leve
 Refused: Bulbasaur at 4 and 6, Ivysaur, Pikachu, Chansey, Roselia, Marill and Ditto at 5, a
 Flower Crown Eevee (a special form that cannot evolve), Bulbasaur with Ivysaur, and an Egg alone.
 Measured **82/82**, and **74/82** with `0829014ec0`'s `BnetMarkPreEvos` bound reverted to #386,
-where Chansey (Happiny) and Roselia (Budew) were let in and won BP. `--env PW_LC_ONLY=<text>` runs
+where Chansey (Happiny) and Roselia (Budew) were let in and won BP. The award line must read "2 Battle
+Points awarded." (pass 23; **82/87** on `311570bfa9`, whose line said "2 BATTLE POINTS"). `--env PW_LC_ONLY=<text>` runs
 matching cases.
 ### `BugContestDayChange.lua`
 
@@ -5437,7 +5438,9 @@ Pinsirite, buys nothing through Back then Exit, and refuses a full pocket with t
 Director gives the Mega Ring once, keeps the starter stone claimable when the pocket is full, gives it
 once with room and never again. Three seeded mashes each of the clerk and the vendor must conserve
 value: BP spent is 4 per shard, shards spent are each stone's listed price. Measured **85/85** with the
-default seed and `PW_BNET_SEED=777`; no defect found. `PW_BNET_ONLY=<text>` runs matching scenarios.
+default seed and `PW_BNET_SEED=777`; no defect found. Pass 23 added `clerk_intro_case`: the clerk's greeting,
+read with its case kept, must say "I exchange Battle Points for SHARDS." (**88/89** on `311570bfa9`, which
+wrote "BATTLE POINTS"). `PW_BNET_ONLY=<text>` runs matching scenarios.
 
 ### `SkyCharmReceptionGate.lua`
 

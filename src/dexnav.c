@@ -432,15 +432,18 @@ static void DrawDexNavSearchMonIcon(enum Species species, u8 *dst, bool8 owned)
 #define DEXNAV_SEARCH_FRAME_TILE (STD_WINDOW_BASE_TILE_NUM + 9)
 #define DEXNAV_SEARCH_PALETTE 13
 
+static u8 GetSearchWindowTop(void)
+{
+    if (sDexNavSearchDataPtr->tileY > (gSaveBlock1Ptr->pos.y + 7))
+        return 1;  //draw at top if chosen tile is below
+    return 16;
+}
+
 static void AddSearchWindow(u8 width)
 {
     struct WindowTemplate template;
-    u16 y = 16;
 
-    if (sDexNavSearchDataPtr->tileY > (gSaveBlock1Ptr->pos.y + 7))
-        y = 1;  //draw at top if chosen tile is below
-
-    SetWindowTemplateFields(&template, 0, 1, y, width, 3, DEXNAV_SEARCH_PALETTE, 8);
+    SetWindowTemplateFields(&template, 0, 1, GetSearchWindowTop(), width, 3, DEXNAV_SEARCH_PALETTE, 8);
     sDexNavSearchDataPtr->windowId = AddWindow(&template);
     LoadDexNavWindowGfx(sDexNavSearchDataPtr->windowId, DEXNAV_SEARCH_FRAME_TILE, BG_PLTT_ID(DEXNAV_SEARCH_PALETTE));
     DrawStdFrameWithCustomTileAndPalette(sDexNavSearchDataPtr->windowId, TRUE, DEXNAV_SEARCH_FRAME_TILE, DEXNAV_SEARCH_PALETTE);
@@ -520,6 +523,40 @@ static void DrawSearchWindow(enum Species species, u8 potential, bool8 hidden)
 
     AddSearchWindow(SEARCH_WINDOW_WIDTH);
     AddSearchWindowText(species, sDexNavSearchDataPtr->proximity, searchLevel, hidden);
+}
+
+// A Pokémon that moved can be on the window's side of the screen now: move the window and the
+// sprites on it to the other edge, then point the arrow at the new tile.
+static void DexNavUpdateSearchWindowAfterMove(void)
+{
+    u8 windowId = sDexNavSearchDataPtr->windowId;
+    s16 dy = (GetSearchWindowTop() - GetWindowAttribute(windowId, WINDOW_TILEMAP_TOP)) * 8;
+
+    if (dy != 0)
+    {
+        u8 spriteIds[] = {
+            sDexNavSearchDataPtr->iconSpriteId,
+            sDexNavSearchDataPtr->itemSpriteId,
+            sDexNavSearchDataPtr->ownedIconSpriteId,
+            sDexNavSearchDataPtr->starSpriteIds[0],
+            sDexNavSearchDataPtr->starSpriteIds[1],
+            sDexNavSearchDataPtr->starSpriteIds[2],
+        };
+        u32 i;
+
+        ClearStdWindowAndFrameToTransparent(windowId, FALSE);
+        CopyWindowToVram(windowId, COPYWIN_FULL);
+        RemoveWindow(windowId);
+        AddSearchWindow(SEARCH_WINDOW_WIDTH);
+        for (i = 0; i < NELEMS(spriteIds); i++)
+        {
+            if (spriteIds[i] != MAX_SPRITES)
+                gSprites[spriteIds[i]].y += dy;
+        }
+    }
+
+    DexNavProximityUpdate();
+    DexNavUpdateSearchWindow(sDexNavSearchDataPtr->proximity, sDexNavSearchDataPtr->searchLevel);
 }
 
 #undef SEARCH_WINDOW_WIDTH
@@ -1175,6 +1212,7 @@ bool32 OnStep_DexNavSearch(void)
         }
 
         sDexNavSearchDataPtr->movementCount++;
+        DexNavUpdateSearchWindowAfterMove();
     }
     return FALSE;
 }

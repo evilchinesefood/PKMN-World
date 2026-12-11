@@ -570,6 +570,7 @@ is clean; keep it that way.
 | [`OakRatingCaughtWording.lua`](#oakratingcaughtwordinglua) | fresh new game | Prof. Oak's Kanto and national rating lines, played in his lab at a partial dex and at every species (188 and 1025), say "<n> POKeMON caught." on the screen whole and never "owned" (#1309). |
 | [`InGameTradeChooserBoxes.lua`](#ingametradechooserboxeslua) | fresh new game | Every in-game trader in the three regions opens the services' party menu with R Boxes (#1318): a boxed Pokemon is withdrawn and traded at all 17, the received one landing in its party slot with every checksum valid; plus a middle slot, a fainted Pokemon, a one-Pokemon party, the wrong species, an Egg, B out of the boxes, a full party and Mail on the given Pokemon. |
 | [`RankingHallTitleCase.lua`](#rankinghalltitlecaselua) | fresh new game | The Ranking Hall's ten boards title themselves in mixed case (#1307): each title row, both pages, is read from the screen in the ROM's font, "Battle Tower Single" ... "Lv. 50" to "Battle Pyramid" ... "Open Level". |
+| [`TvPokemonTodayNickname.lua`](#tvpokemontodaynicknamelua) | fresh new game | Pokemon Today (caught) keeps 10 letters of a 10-, 11- and 12-letter catch nickname and its ball byte (#1316): three real Master Ball catches named on the naming screen, the stored show read back. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -15139,3 +15140,19 @@ window's title row (screen x 16 to 224, from y 9, 14 rows) must show exactly the
 level right-aligned, drawn from the ROM's own font (`glyphtext.lua`), and nothing else; each board must
 close and give the field back. The Tower link board's records come from link play, but reading the
 board needs no link. **22/42** on the frozen master ROM (every title in capitals), **42/42** after.
+
+### `TvPokemonTodayNickname.lua`
+
+Stress pass 23, lane `choices2` (#1316, the overflow only). The Pokemon Today (caught) show keeps the caught
+Pokemon's nickname in an 11-byte field (`VANILLA_POKEMON_NAME_LENGTH + 1`), and nicknames here are 12
+letters. `TryPutPokemonTodayOnAir` copied the whole name after setting the show's ball, so an 11-letter name
+put its terminator on the ball and a 12-letter one a letter. The copy now stops at 10 letters, as the
+other shows' `MON_DATA_NICKNAME10` copies do; no field is widened and the save layout is unchanged.
+
+From a new game with a Lv. 100 Mewtwo, three real catches of a wild Rattata: the Bag's Master Ball, Yes
+to a nickname, and a name of 10, 11 and then 12 letters typed on the naming screen (A until the screen's
+own buffer holds that many) and confirmed with Start and OK. The TV shows are cleared and a Master Ball
+given before each (debug writes). The stored show (kind 21 in `SaveBlock1.tvShows`) must hold the Master
+Ball (4) as its ball, the typed name's first 10 letters ending at byte 10, Rattata, one ball used and the
+save's player name; `gBattleResults.caughtMonNick` must hold the full name typed. **18/22** on the frozen
+master ROM (11 letters: ball 0xFF; 12 letters: ball 0xEB, a letter), **22/22** after.

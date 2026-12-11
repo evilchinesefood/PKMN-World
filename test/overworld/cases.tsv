@@ -866,3 +866,4 @@ StorageEggInfoPanel	lua/StorageEggInfoPanel.lua	fresh	0	required
 OakRatingCaughtWording	lua/OakRatingCaughtWording.lua	fresh	0	required
 InGameTradeChooserBoxes	lua/InGameTradeChooserBoxes.lua	fresh	0	required
 RankingHallTitleCase	lua/RankingHallTitleCase.lua	fresh	0	required
+TvPokemonTodayNickname	lua/TvPokemonTodayNickname.lua	fresh	0	required

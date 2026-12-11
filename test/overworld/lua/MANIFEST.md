@@ -14095,7 +14095,8 @@ and sets the floor number to the last floor. The walk to the stairs, the battles
 the lobby script are real input. In the list: Take with the bag full, Toss the Hyper Potion, toss a Potion
 from the BATTLE BAG, Take the Ether into the freed slot, try Take on the Dire Hit, Exit (refused), Toss the
 Dire Hit, Exit. **Oracle:** each time a holding Pokémon is chosen, a window shaped like
-`sAlreadyHoldingOneMsgWindowTemplate` is up and `gStringVar4` reads "... is already holding|one <item>.";
+`sAlreadyHoldingOneMsgWindowTemplate` is up and `gStringVar4` reads "... is already|holding one <item>." (the break
+moved for 12-character names, #1312);
 the takes, tosses, refusal and the final lobby (six Pokémon, the ten-slot bag kept) match pokeemerald.
 **23/28** on the frozen master ROM (the five "names its" checks fail) and **28/28** with the fix, in about 64,000 frames. Choosing a Pokémon and pressing B must also close the window and the line.
 

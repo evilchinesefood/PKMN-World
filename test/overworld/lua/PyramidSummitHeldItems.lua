@@ -410,7 +410,7 @@ F.run(function()
     partyPick(slot, tag)
     F.idle(40); F.shot(tag .. "_menu")
     local said = decode(S.gStringVar4)
-    local want = "is already holding|one " .. ITEM_NAME[item] .. "."
+    local want = "is already|holding one " .. ITEM_NAME[item] .. "."
     F.check(string.format("choosing slot %d names its %s", slot, ITEM_NAME[item]),
       holdingWindowUp() and said:find(want, 1, true) ~= nil, "gStringVar4=\"" .. said .. "\"")
     for _ = 1, action do F.press("Down", 2); F.idle(15) end

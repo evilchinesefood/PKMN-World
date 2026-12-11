@@ -568,6 +568,7 @@ is clean; keep it that way.
 | [`StorytellerTakesTale.lua`](#storytellertakestalelua) | fresh new game | Two Caterpies evolved with Rare Candies from the Bag, the Trainer Card's back, and the Mauville storyteller: he takes the evolutions tale and tells it, and a count of 1,234 reads with its comma (#1319, #1320). |
 | [`StorageEggInfoPanel.lua`](#storageegginfopanellua) | fresh new game | The PC's START info panel on an Egg in MOVE POKEMON (box, party, held), WITHDRAW, DEPOSIT and MOVE ITEMS names it "Egg", never "EGG" (#1292), and shows no level left over from the Pokemon the cursor passed (#1322). |
 | [`OakRatingCaughtWording.lua`](#oakratingcaughtwordinglua) | fresh new game | Prof. Oak's Kanto and national rating lines, played in his lab at a partial dex and at every species (188 and 1025), say "<n> POKeMON caught." on the screen whole and never "owned" (#1309). |
+| [`InGameTradeChooserBoxes.lua`](#ingametradechooserboxeslua) | fresh new game | Every in-game trader in the three regions opens the services' party menu with R Boxes (#1318): a boxed Pokemon is withdrawn and traded at all 17, the received one landing in its party slot with every checksum valid; plus a middle slot, a fainted Pokemon, a one-Pokemon party, the wrong species, an Egg, B out of the boxes, a full party and Mail on the given Pokemon. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -15096,3 +15097,34 @@ column before the first line): "<seen> POKeMON seen and" (the control) and
 "<caught> POKeMON caught." must be found whole for both lines, and "<caught> POKeMON owned." never; a line cut at
 the box's edge would not be found. **13/21** on the frozen master ROM
 (both lines of both cases say "owned"; the four "seen and" controls pass), **21/21** after. About 55 seconds.
+
+### `InGameTradeChooserBoxes.lua`
+
+Stress pass 23, lane `choices2` (#1318, the owner's option B). Every in-game trader in the three regions
+opens the chooser the service NPCs use since #1265: the party menu with the R Boxes cue
+(`PARTY_MENU_TYPE_SERVICE`, `special ChoosePartyMonForService`). Before, the `ingame_trade` macro's
+traders (Rustboro, Fortree, Pacifidlog, Frontier Lounge 6, Violet, Goldenrod 6F, Olivine, Blackthorn)
+opened the PC storage picker and Kanto's nine (`EventScript_ChooseMonForInGameTrade`) the party menu
+with no way to the boxes. A boxed Pokemon is traded the way a service serves one: R opens the boxes,
+Withdraw brings it to the party, B returns to the same chooser, and the trade runs on that party slot,
+so the Pokemon received lands where the withdrawn one went. Setup is debug only (party, boxes, Mail,
+flags, region, warps); every A, Yes, R, Withdraw, B and pick is real input at Instant text.
+
+**All 17 traders** (4 Hoenn, 9 Kanto, 4 Johto; the build's 17 trade scripts): a Magikarp in the party,
+the wanted species and a Wobbuffet in box 1. The chooser must be the party menu, its type and action the
+service's, and its cue's pixels the Route 34 Day Care's; R opens the boxes; the withdrawn Pokemon comes
+back as party slot 1 and the cue is redrawn; after the trade the species offered is in party slot 1 at
+the level handed over with `METLOC_IN_GAME_TRADE`, party slot 0 and the boxed Wobbuffet are unchanged
+byte for byte, box 1 slot 0 is empty, the census holds three Pokemon without the one given, every party
+and box checksum is valid, and the trade's flag is set. The four Mail trades (Fortree, Pacifidlog, the
+Frontier, Cerulean) must bring their Mail into the party mailbox.
+
+**Branches, on Rustboro (the macro) and Route 2 (Kanto's wrapper):** party slot 1 of three traded with
+slots 0 and 2 unchanged; a fainted Pokemon traded, the one received at full HP; a one-Pokemon party; a
+Magikarp refused by name; an Egg of the wanted species refused by name with nothing moved; R, then B
+out of the boxes (B again at "Continue PC operations?") and B at the chooser, nothing moved and no
+trade; a full party whose Withdraw is refused ("Your party's full!") with nothing moved; and, at
+Fortree and Cerulean, Orange Mail on the Pokemon handed over, whose letter must leave every mailbox
+slot while the trader's own Mail arrives on the Pokemon received. `PW_TCB_ONLY=<text>` runs matching
+scenarios. **237/397** on the frozen master ROM (the storage picker at eight traders, no cue and no
+boxes at nine), **487/487** after, in about 84,000 frames.

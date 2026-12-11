@@ -557,6 +557,7 @@ is clean; keep it that way.
 | [`RematchRewardFullBag.lua`](#rematchrewardfullbaglua) | fresh new game | Roxanne's Hard rematch won twice by real input, first with every Items slot taken (the Green Shard forfeited, the Aggronite held and its flag clear, the held line naming the BATTLE NET), then with two slots free (both given, the flag set). |
 | [`ElmCallSpeakerLabel.lua`](#elmcallspeakerlabellua) | fresh new game | Professor Elm's three scripted phone calls (Violet City's Egg call, Blackthorn City's and New Bark Town's after the League) label him PROF.ELM on the screen, and no text in the cartridge spells PROF. ELM (#1296). |
 | [`TvScreenKeepsRegionTiles.lua`](#tvscreenkeepsregiontileslua) | fresh new game | Kanto and Johto TVs keep their own tile and answer A after a look and while a Hoenn show is on the air (Johto's airs it); Slateport's TV still lights and turns off as in Emerald (#1314). |
+| [`TvNameRaterShowRows.lua`](#tvnameratershowrowslua) | fresh new game | Every row of the Name Rater show, recorded by a real rename and watched on Slateport's TV, fits the SwSh message box with a 7-letter player name and the show's 10-letter nickname; the first reading's row no longer runs under the corner arrow (#1315). |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -14876,3 +14877,18 @@ Name Rater show on the air (kind 5, active, read from `SaveBlock1.tvShows` at 0x
 NAME RATER SHOW and answers again after it. Setup (name, party, flags, warps) is by script or RAM; every look,
 answer, picker choice and key press is real input. **24/33** on master 311570bfa9, **33/33** with the fix.
 About 9,500 frames.
+
+### `TvNameRaterShowRows.lua`
+
+Issue #1315, stress pass 23 lane `tvboards`. The TV prints shows in the SwSh message box (208 pixels), whose
+down arrow sits at a fixed x = 200 and erases its 8 columns first, so a row that waits on `\l` or `\p` from the
+bottom row must end by 200. `gTVNameRaterText09`, one of the three readings the Name Rater show draws when it is
+recorded, said `letter "{STR_VAR_2}," which gives it a solid sense\l`: 203 pixels for any capital, and the arrow
+cut the last "e" of "sense". The player is named Wwwwwww; Mauville City is visited so the TV starts; a Pikachu
+is renamed at Slateport's Name Rater with real input (party chooser, naming keyboard, Wwwwwwwwwwww, then eleven
+letters, and so on) until the recorded show's reading is the first (`nameRaterShow.random` 0, at most sixteen
+renames). The show is watched on the TV in Slateport's house: every message is read from `gStringVar4` and every
+row drawn with the ROM's font (`glyphtext.lua`); its last drawn pixel must be inside 208, or 200 for a row that
+waits on `\l` or `\p` from the bottom row. The show's copy of the nickname is logged (ten letters, #1316).
+**6/7** on master 311570bfa9 (`203px past 200: letter "W," which gives it a solid sense`), **7/7** with the
+reflow. About 8,500 frames.

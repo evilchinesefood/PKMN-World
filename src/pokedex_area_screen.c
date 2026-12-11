@@ -442,7 +442,9 @@ static void FindMapsWithMon(enum Species species)
     }
     TRY_FREE_AND_SET_NULL(sWildHeadersByRegion);
 
-    // Add roamers to the area map
+    // Add roamers to the area map. Hoenn and Johto roamers can be active at once, so a roamer
+    // counts only on its own region's map, like the wild headers above; elsewhere the page shows
+    // AREA UNKNOWN instead of a map with nothing marked.
     for (i = 0; i < ROAMER_COUNT; i++)
     {
         roamer = &gSaveBlock1Ptr->roamer[i];
@@ -452,7 +454,8 @@ static void FindMapsWithMon(enum Species species)
             struct OverworldArea *roamerLocation = &sPokedexAreaScreen->overworldAreasWithMons[sPokedexAreaScreen->numOverworldAreas];
             GetRoamerLocation(i, &roamerLocation->mapGroup, &roamerLocation->mapNum);
             roamerLocation->regionMapSectionId = Overworld_GetMapHeaderByGroupAndId(roamerLocation->mapGroup, roamerLocation->mapNum)->regionMapSectionId;
-            sPokedexAreaScreen->numOverworldAreas++;
+            if (GetRegionMapType(roamerLocation->regionMapSectionId) == currentRegionMapType)
+                sPokedexAreaScreen->numOverworldAreas++;
         }
     }
 }

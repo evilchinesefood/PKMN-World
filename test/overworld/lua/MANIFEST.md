@@ -549,6 +549,8 @@ is clean; keep it that way.
 | [`PartnerBattleTypeIcons.lua`](#partnerbattletypeiconslua) | fresh new game | The BW type icons in the partner battles beside Steven (Hoenn) and, through `PartnerBattleTypeIconsLance.lua`, Lance (Johto): four boxes under three trainers, a 12-letter level 100 Mega holder, the Mega trigger lit, the target cursor on each foe and on the partner, then a win and control on the field. |
 | [`PartnerBattleTypeIconsLance.lua`](#partnerbattletypeiconslua) | fresh new game | Part of `PartnerBattleTypeIcons.lua`: the partner battle beside Lance in the Rocket hideout, reached by walking onto Ariana's trigger. |
 | [`DayCareLevelMenuLongName.lua`](#daycarelevelmenulongnamelua) | fresh new game | The Day Care take-back menu at Route 117, Four Island and Route 34, with two level 100 Rattata deposited by real input: a 12-letter nickname in capitals and its gender sign end before "Lv100" (in a narrower font where needed), a 10-letter one keeps the normal font, and A takes the first back (#1297). |
+| [`DexNavMovedMonWindow.lua`](#dexnavmovedmonwindowlua) | fresh new game | After a DexNav Pokemon on the water moves away, the search window points its arrow at the new tile and sits on the far edge of the screen from it, never over it. |
+| [`PokedexAreaRoamerRegion.lua`](#pokedexarearoamerregionlua) | fresh new game | A roaming Pokemon's Pokedex area page marks its route in its own region and shows AREA UNKNOWN in the other two, like any Pokemon not found there. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -14732,3 +14734,34 @@ three fonts but must end by the column "Lv100" starts at (x 84); the 10-letter r
 first row then withdraws THUNDERBOLTS, which must join the party while SHADOWFANG stays, and control must come
 back. All three source games cap names at 10 letters, so their menu never overflowed. **28/31** on the frozen
 master ROM (the three 12-letter rows: FONT_NORMAL, the sign ending at x 86), **31/31** after. About 14,000 frames.
+
+### `DexNavMovedMonWindow.lua`
+
+Issue #1302, stress pass 23, lane `dexnav`. On water and in caves a DexNav Pokemon moves when the player gets
+within two tiles, up to twice a search; the search window kept the blank arrow it had beside the Pokemon and
+stayed on the edge it was given at the start, over the Pokemon when it moved to that side. Setup grants the
+Pokedex and the DexNav, marks Tentacool seen, sets the Hoenn and Johto trainer flags (a swimmer's sight would end
+the search), gives a Lapras with SURF and warps to the Route 124 shore. Real input from there: SURF from the
+party menu, the DexNav from the Start menu, R on Tentacool to register it, then up to 24 searches by R on the
+field, each chased step by step until two moves were seen and one of them landed where the window was.
+**Oracle:** after each move, the arrow cell of the window's own pixel buffer (x 196-223, rows 0-11, text
+colour 15, read by its centroid; the reader is checked against the game's own arrow after every step) against
+the arrow the tile asks for, the window's tilemap top against the edge rule `AddSearchWindow` uses, and the
+Pokemon's tile on the screen (the player's tile at x 112, y 72) against the window's frame. **7/10** on the
+frozen master ROM 311570bfa9 (12 moves: the arrow blank on all 12, 8 on the wrong edge, 2 over the Pokemon),
+**10/10** with the fix. About 17,000 frames.
+
+### `PokedexAreaRoamerRegion.lua`
+
+Issue #1305, stress pass 23, lane `dexnav`. The area page draws the region the player stands in and marks only
+that region's wild areas, but active roamers were added from their current map with no region check, so Latios
+(Hoenn) or Entei (Johto) seen from another region got a bare map with no mark and no AREA UNKNOWN. Setup grants
+the Pokedex and the National Pokedex, marks every species seen and caught and starts the roamers with the game's
+own `InitRoamer` (VAR_0x8004 = 1, Latios) and `InitJohtoBeastRoamers` (Entei in the second slot). The Pokedex
+opens from the Start menu with real input in Oldale Town, Pallet Town and Cherrygrove City; each entry's area
+page is opened with A and Right. **Oracle:** `sPokedexAreaScreen` (species, the overworld area list and its
+count, the special area count) and the two AREA UNKNOWN sprites at x 160 and 192, y 140. Castform, a gift in no
+wild table, is the control: AREA UNKNOWN in all three regions. **16/17** on the frozen master ROM 311570bfa9
+(Latios in Kanto and Johto and Entei in Hoenn and Kanto: one area, no label), **17/17** with the fix. About
+27,000 frames.
+

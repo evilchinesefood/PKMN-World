@@ -840,3 +840,4 @@ FrontierRulesListCase	lua/FrontierRulesListCase.lua	fresh	0	required
 KantoTutorialTypeIcons	lua/KantoTutorialTypeIcons.lua	fresh	0	required
 PartnerBattleTypeIcons	lua/PartnerBattleTypeIcons.lua	fresh	0	required
 PartnerBattleTypeIconsLance	lua/PartnerBattleTypeIconsLance.lua	fresh	0	required
+DayCareLevelMenuLongName	lua/DayCareLevelMenuLongName.lua	fresh	0	required

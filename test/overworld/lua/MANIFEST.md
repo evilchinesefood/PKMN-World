@@ -546,6 +546,7 @@ is clean; keep it that way.
 | [`KantoTutorialTypeIcons.lua`](#kantotutorialtypeiconslua) | fresh new game | The BW type icons in the Kanto tutorial battle (the first rival battle's Oak controller): on every move menu screen, after Select, after B and FIGHT again and on the second turn, three icons whole and level with their HP bars, none at the action menu, then a win (#1294). |
 | [`PartnerBattleTypeIcons.lua`](#partnerbattletypeiconslua) | fresh new game | The BW type icons in the partner battles beside Steven (Hoenn) and, through `PartnerBattleTypeIconsLance.lua`, Lance (Johto): four boxes under three trainers, a 12-letter level 100 Mega holder, the Mega trigger lit, the target cursor on each foe and on the partner, then a win and control on the field. |
 | [`PartnerBattleTypeIconsLance.lua`](#partnerbattletypeiconslua) | fresh new game | Part of `PartnerBattleTypeIcons.lua`: the partner battle beside Lance in the Rocket hideout, reached by walking onto Ariana's trigger. |
+| [`DayCareLevelMenuLongName.lua`](#daycarelevelmenulongnamelua) | fresh new game | The Day Care take-back menu at Route 117, Four Island and Route 34, with two level 100 Rattata deposited by real input: a 12-letter nickname in capitals and its gender sign end before "Lv100" (in a narrower font where needed), a 10-letter one keeps the normal font, and A takes the first back (#1297). |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -14691,3 +14692,17 @@ expected count from each battler's two types (one icon when they match), every i
 its own box's HP bar and on that box, none at the action menu, the control with the icons hidden; the battle won
 and control held for 90 frames on the field. **117/117** (Steven) and **119/119** (Lance) on master 311570bfa9.
 A build with the icons two rows low (`TYPE_ICON_BW_Y` 7) scores **82/117** and **84/119** (every middle check).
+
+### `DayCareLevelMenuLongName.lua`
+
+Stress pass 23, lane `eggs` (#1297). A new game; at each Day Care with a take-back menu (Route 117, Four Island,
+Route 34) the party is Lapras, Marill and two level 5 Rattata nicknamed THUNDERBOLTS and SHADOWFANG. Both Rattata
+are deposited through the party picker by real input, their Day Care steps set so each reaches level 100, and the
+lady is asked with A and YES. **Oracle**: the menu window's pixels (`sDaycareLevelMenuWindowTemplate`, found in
+`gWindows` by its place and size), each row's band from x 8 to the level's right edge at x 112 and 15 rows tall,
+against the name and gender sign at x 8 and "Lv100" right-aligned to x 112, drawn from the ROM's font
+(`glyphtext.lua`, which now also has FONT_NARROW and FONT_NARROWER). The 12-letter row may show any of the
+three fonts but must end by the column "Lv100" starts at (x 84); the 10-letter row must keep FONT_NORMAL. A on the
+first row then withdraws THUNDERBOLTS, which must join the party while SHADOWFANG stays, and control must come
+back. All three source games cap names at 10 letters, so their menu never overflowed. **28/31** on the frozen
+master ROM (the three 12-letter rows: FONT_NORMAL, the sign ending at x 86), **31/31** after. About 14,000 frames.

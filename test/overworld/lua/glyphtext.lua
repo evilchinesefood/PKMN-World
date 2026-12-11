@@ -29,6 +29,8 @@ function M.new(F, S)
   local FONTS = {
     normal = { glyphs = S.gFontNormalLatinGlyphs, widths = S.gFontNormalLatinGlyphWidths, height = 15 },
     small = { glyphs = S.gFontSmallLatinGlyphs, widths = S.gFontSmallLatinGlyphWidths, height = 13 },
+    narrow = { glyphs = S.gFontNarrowLatinGlyphs, widths = S.gFontNarrowLatinGlyphWidths, height = 15 },
+    narrower = { glyphs = S.gFontNarrowerLatinGlyphs, widths = S.gFontNarrowerLatinGlyphWidths, height = 15 },
   }
 
   -- The string as a list of glyph ids and icons.
@@ -54,9 +56,11 @@ function M.new(F, S)
     return t
   end
 
+  -- `text` may also be a list of character codes.
   function G.width(font, text)
     local f, w = FONTS[font], 0
-    for _, tk in ipairs(tokens(text)) do w = w + (tk.icon and tk.icon[2] or F.r8(f.widths + tk.char)) end
+    local t = type(text) == "table" and itemTokens({ codes = text }) or tokens(text)
+    for _, tk in ipairs(t) do w = w + (tk.icon and tk.icon[2] or F.r8(f.widths + tk.char)) end
     return w
   end
 

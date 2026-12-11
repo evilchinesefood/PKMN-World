@@ -569,6 +569,7 @@ is clean; keep it that way.
 | [`StorageEggInfoPanel.lua`](#storageegginfopanellua) | fresh new game | The PC's START info panel on an Egg in MOVE POKEMON (box, party, held), WITHDRAW, DEPOSIT and MOVE ITEMS names it "Egg", never "EGG" (#1292), and shows no level left over from the Pokemon the cursor passed (#1322). |
 | [`OakRatingCaughtWording.lua`](#oakratingcaughtwordinglua) | fresh new game | Prof. Oak's Kanto and national rating lines, played in his lab at a partial dex and at every species (188 and 1025), say "<n> POKeMON caught." on the screen whole and never "owned" (#1309). |
 | [`InGameTradeChooserBoxes.lua`](#ingametradechooserboxeslua) | fresh new game | Every in-game trader in the three regions opens the services' party menu with R Boxes (#1318): a boxed Pokemon is withdrawn and traded at all 17, the received one landing in its party slot with every checksum valid; plus a middle slot, a fainted Pokemon, a one-Pokemon party, the wrong species, an Egg, B out of the boxes, a full party and Mail on the given Pokemon. |
+| [`RankingHallTitleCase.lua`](#rankinghalltitlecaselua) | fresh new game | The Ranking Hall's ten boards title themselves in mixed case (#1307): each title row, both pages, is read from the screen in the ROM's font, "Battle Tower Single" ... "Lv. 50" to "Battle Pyramid" ... "Open Level". |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -15122,3 +15123,19 @@ Fortree and Cerulean, Orange Mail on the Pokemon handed over, whose letter must 
 slot while the trader's own Mail arrives on the Pokemon received. `PW_TCB_ONLY=<text>` runs matching
 scenarios. **237/397** on the frozen master ROM (the storage picker at eight traders, no cue and no
 boxes at nine), **487/487** after, in about 84,000 frames.
+
+### `RankingHallTitleCase.lua`
+
+Stress pass 23, lane `choices2` (#1307, the owner's option C). The Ranking Hall's boards title themselves in
+mixed case, like the level beside them (#1288) and the rows below them: "Battle Tower Single", "Battle
+Tower Double", "Battle Tower Multi", "Battle Tower Link", "Battle Dome Single", "Battle Palace Single",
+"Battle Arena", "Battle Factory Single", "Battle Pike" and "Battle Pyramid". Emerald wrote them in
+capitals, from the facility names the Frontier receptionist's list and Match Call share; the hall now
+has its own copies, and those places keep their capitals.
+
+From a new game, a debug warp into the hall and a coordinate warp to the tile below each board; then Up,
+A for the Lv. 50 page, A for the Open Level page and A to close, all real input. On each page the
+window's title row (screen x 16 to 224, from y 9, 14 rows) must show exactly the title from x 0 and the
+level right-aligned, drawn from the ROM's own font (`glyphtext.lua`), and nothing else; each board must
+close and give the field back. The Tower link board's records come from link play, but reading the
+board needs no link. **22/42** on the frozen master ROM (every title in capitals), **42/42** after.

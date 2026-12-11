@@ -544,6 +544,7 @@ is clean; keep it that way.
 | [`FrontierLevelLabelCase.lua`](#frontierlevellabelcaselua) | fresh new game | The Battle Frontier's level menus (seven attendants, the Pyramid fortune teller, the Apprentice) and the Ranking Hall's page titles read "Lv. 50" and "Open Level" in mixed case, and the Apprentice's thanks repeats the level as the menu wrote it (#1288). |
 | [`FrontierRulesListCase.lua`](#frontierruleslistcaselua) | fresh new game | The eleven Battle Frontier and Battle Tent rules lists (the Reception Gate guide, the seven lobby boards, the three tents' boards) write every topic in mixed case above Exit, each row read from the screen with the cursor on the first and the last row, and each window fits (#1289). |
 | [`SurfPromptNamesMount.lua`](#surfpromptnamesmountlua) | fresh new game | The Surf prompt at the shore in all three regions, the Waterfall prompt and both Dive prompts name and show the Pokemon that carries the surfer (the follower when it can use Surf); a party whose follower cannot surf still names and rides the first Surf user; Follow while surfing hands over the ride and a save and Continue keeps it (#1293). |
+| [`FollowerTalkLongNickname.lua`](#followertalklongnicknamelua) | fresh new game | Talking to a follower nicknamed with twelve 6-pixel letters: a seeded roll of "sensed something strange" and thirty more lines each fit the 208-pixel message box and name all twelve letters (#1308). |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -14681,3 +14682,15 @@ overworld picture in `gSpeciesInfo`. `--env PW_CASE=<text>` runs the cases whose
 carries), **47/47** with the fix (`checkfieldmove` names the mount first for the three water moves). About
 22,000 frames.
 
+### `FollowerTalkLongNickname.lua`
+
+Stress pass 23, lane `follow`. The follower's lines start with the nickname and break by hand, and the
+message window is 26 tiles, 208 pixels (`SWSH_MESSAGE_BOX`); the printer clips a glyph at its edge. Zigzagoon
+nicknamed "Mmmmmmmmmmmm" (twelve 6-pixel letters, 72 pixels) leads on Route 104's beach; the player steps
+and turns to face it and presses A with `gRngValue` held at a seed until the line starts printing, so the roll
+is the seed's on every run. **strange**: seed 100127 rolls "... sensed something strange / and was
+surprised!" (`sSurpriseMsg16`). **sample**: seeds 1..30, thirty more lines. Each line is decoded from
+`gStringVar4` and its widest row measured with the ROM's `gFontNormalLatinGlyphWidths`; every row must fit 208
+pixels and a line that names the Pokemon must name all twelve letters. **8/9** on master `311570bfa9` (the
+strange row is 210 pixels, its last "e" cut at the frame), **9/9** with the line broken one word earlier.
+About 16,000 frames.

@@ -543,6 +543,7 @@ is clean; keep it that way.
 | [`BagVitaminStatNames.lua`](#bagvitaminstatnameslua) | fresh new game | The six vitamins and the six EV-lowering Berries used from the Bag by real input, and HP Up with no effect: each line names the stat as the battle does (HP, Attack, Defense, Speed, Sp. Atk, Sp. Def), the EVs move the right way and one item is spent (#1283). |
 | [`FrontierLevelLabelCase.lua`](#frontierlevellabelcaselua) | fresh new game | The Battle Frontier's level menus (seven attendants, the Pyramid fortune teller, the Apprentice) and the Ranking Hall's page titles read "Lv. 50" and "Open Level" in mixed case, and the Apprentice's thanks repeats the level as the menu wrote it (#1288). |
 | [`FrontierRulesListCase.lua`](#frontierruleslistcaselua) | fresh new game | The eleven Battle Frontier and Battle Tent rules lists (the Reception Gate guide, the seven lobby boards, the three tents' boards) write every topic in mixed case above Exit, each row read from the screen with the cursor on the first and the last row, and each window fits (#1289). |
+| [`DexNavMovedMonWindow.lua`](#dexnavmovedmonwindowlua) | fresh new game | After a DexNav Pokemon on the water moves away, the search window points its arrow at the new tile and sits on the far edge of the screen from it, never over it. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -14658,3 +14659,20 @@ reads of all eleven lists: the capitals), **89/89** on `issues23/rules`; reverti
 **87/89** (the Tower's two reads). About 26,000 frames. Read, not played: the guide replies, which keep Emerald's
 capitals for feature names (BATTLE SALON, BATTLE BAG), and the Pyramid's keep-items menu (BATTLE BAG / HELD ITEM),
 both left in capitals by the owner's choice.
+
+### `DexNavMovedMonWindow.lua`
+
+Issue #1302, stress pass 23, lane `dexnav`. On water and in caves a DexNav Pokemon moves when the player gets
+within two tiles, up to twice a search; the search window kept the blank arrow it had beside the Pokemon and
+stayed on the edge it was given at the start, over the Pokemon when it moved to that side. Setup grants the
+Pokedex and the DexNav, marks Tentacool seen, sets the Hoenn and Johto trainer flags (a swimmer's sight would end
+the search), gives a Lapras with SURF and warps to the Route 124 shore. Real input from there: SURF from the
+party menu, the DexNav from the Start menu, R on Tentacool to register it, then up to 24 searches by R on the
+field, each chased step by step until two moves were seen and one of them landed where the window was.
+**Oracle:** after each move, the arrow cell of the window's own pixel buffer (x 196-223, rows 0-11, text
+colour 15, read by its centroid; the reader is checked against the game's own arrow after every step) against
+the arrow the tile asks for, the window's tilemap top against the edge rule `AddSearchWindow` uses, and the
+Pokemon's tile on the screen (the player's tile at x 112, y 72) against the window's frame. **7/10** on the
+frozen master ROM 311570bfa9 (12 moves: the arrow blank on all 12, 8 on the wrong edge, 2 over the Pokemon),
+**10/10** with the fix. About 17,000 frames.
+

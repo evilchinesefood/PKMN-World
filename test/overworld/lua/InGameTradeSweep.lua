@@ -8,8 +8,7 @@
 -- scene. Declining and both wrong offers must leave the party and the trade flag untouched. The
 -- trade must put the promised species in slot 5 with a valid checksum, keep the other five
 -- members (the Egg still an Egg), set the trade flag and return control. Talking again must not
--- open a picker. Kanto's traders pick from the party menu, the ingame_trade macro's from the
--- storage screen's party column.
+-- open a picker. Every trader picks from the services' party menu (#1318).
 --
 -- PW_TRADE_ONLY=<text> runs matching trades, PW_TRADE_BASE=<n> reseeds the mash.
 -- Run: test/overworld/mgba-run.sh test/overworld/lua/InGameTradeSweep.lua --env PW_MAX_FRAMES=900000
@@ -25,7 +24,6 @@ local MON = S.Pokemon.size
 local SPECIES_MAGIKARP = 129
 local CONTEXT_RUNNING, CONTEXT_SHUTDOWN = 0, 2
 local PARTY_MENU_SLOT = 9
-local CURSOR_AREA_IN_PARTY = 1
 local WANT_SLOT = 4
 
 -- Generated from data/maps/*/scripts.inc, map.json and src/data/trade.h.
@@ -167,8 +165,8 @@ local function waitControl(maxPress, key)
   return hasControl()
 end
 
--- Kanto's traders open the party menu; the ingame_trade macro opens the storage screen
--- (OW_CHOOSE_FROM_PC_AND_PARTY), whose party column is reached with Left.
+-- Every trader opens the party menu. The storage screen still counts as a picker, so a trader that
+-- opened it again would fail the slot pick and the "no picker" checks.
 local function inStorage() return not F.ow() and not inPartyMenu() and F.r32(S.sStorage) ~= 0 end
 local function inPicker() return inPartyMenu() or inStorage() end
 
@@ -183,7 +181,7 @@ local function answerYes()
 end
 
 local function pickSlot(target)
-  local on
+  local on = false
   if inPartyMenu() then
     for _ = 1, 14 do
       local s = F.rs8(S.gPartyMenu + PARTY_MENU_SLOT)
@@ -191,17 +189,6 @@ local function pickSlot(target)
       F.press(s < target and "Down" or "Up", 2); F.idle(16)
     end
     on = F.rs8(S.gPartyMenu + PARTY_MENU_SLOT) == target
-  else
-    for _ = 1, 8 do
-      if F.r8(S.sCursorArea) == CURSOR_AREA_IN_PARTY then break end
-      F.press("Left", 2); F.idle(30)
-    end
-    for _ = 1, 14 do
-      local s = F.rs8(S.sCursorPosition)
-      if F.r8(S.sCursorArea) ~= CURSOR_AREA_IN_PARTY or s == target then break end
-      F.press(s < target and "Down" or "Up", 2); F.idle(30)
-    end
-    on = F.r8(S.sCursorArea) == CURSOR_AREA_IN_PARTY and F.rs8(S.sCursorPosition) == target
   end
   for _ = 1, 6 do
     if not inPicker() then break end

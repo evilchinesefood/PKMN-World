@@ -35,7 +35,7 @@ enum PartyMenuType
     PARTY_MENU_TYPE_MINIGAME,
     PARTY_MENU_TYPE_STORE_PYRAMID_HELD_ITEMS,
     PARTY_MENU_TYPE_MULTI_FULL_SHOWCASE,
-    PARTY_MENU_TYPE_SERVICE,                    // Move Deleters and Name Raters: CHOOSE_MON with R Boxes
+    PARTY_MENU_TYPE_SERVICE,                    // Move Deleters, Name Raters and traders: CHOOSE_MON with R Boxes
 };
 
 // seems like the last two fields may have been left as all-purpose vars

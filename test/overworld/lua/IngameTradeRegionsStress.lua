@@ -7,14 +7,13 @@
 -- Blackthorn). No suite had ever talked to any of them. `JohtoTradeOddEgg.lua` drives Emy's
 -- Mr. Mime and nothing else; `CeladonRoofDrinkTrade.lua` is an item trade, not a Pokemon one.
 --
--- The two regions run different code. Hoenn and Johto use the `ingame_trade` macro
--- (`asm/macros/event.inc:2725`), whose `chooseboxmon SELECT_PC_MON_TRADE` opens the PC storage
--- picker because `OW_CHOOSE_FROM_PC_AND_PARTY` is TRUE, and whose completion line is preceded by
--- `bufferspeciesname STR_VAR_1, VAR_0x8009`. The nine FireRed NPCs instead run
--- `EventScript_ChooseMonForInGameTrade` (`data/event_scripts.s:1967`), which is `special
--- ChoosePartyMon`: the party menu only, no PC. Both end in `CreateInGameTradePokemon` and
--- `DoInGameTradeScene`, and both read `EventScript_ShowReceivedTradeMailToPcStatus` out of
--- `gSpecialVar_Result`, which `BufferInGameTradeMonName` writes on the way back to the field.
+-- The regions run two script shapes. Hoenn and Johto use the `ingame_trade` macro
+-- (`asm/macros/event.inc`), whose completion line is preceded by `bufferspeciesname STR_VAR_1,
+-- VAR_0x8009`. The nine FireRed NPCs run `EventScript_ChooseMonForInGameTrade`
+-- (`data/event_scripts.s`). Since #1318 both open the services' party menu with R Boxes (`special
+-- ChoosePartyMonForService`); a boxed Pokemon is withdrawn before it is traded, which
+-- `InGameTradeChooserBoxes.lua` plays at every trader. Both end in `CreateInGameTradePokemon` and
+-- `DoInGameTradeScene`.
 --
 -- What each trade is measured on, against its own `sIngameTrades` row:
 --   * the offer text names the species asked for and the species offered (STR_VAR_1 / STR_VAR_2),
@@ -31,15 +30,13 @@
 --   egg_offered_hoenn / _kanto          an Egg offered (GetTradeSpecies returns SPECIES_NONE)
 --   decline_then_accept                 NO at the offer, then a real trade on the next visit
 --   mail_to_party                       PLUSLE's WOOD MAIL arrives attached, readable in the party
---   mail_to_pc                          the same trade taking a boxed VOLBEAT: the Mail cannot ride
---                                       a box mon, so it goes to the PC MAILBOX and the script says so
 --   held_item_given_away                a held item on the offered Pokemon leaves with it
 --   reset_after_trade                   save and soft reset after the trade, then Continue
 --   mash                                a seeded mash of A, B, Start, Select, L, R and the D-pad
 --                                       across one whole trade
 --
 -- Setup is coordinate warps, `createmon` and flag writes. Every A, every YES/NO, every pick in the
--- party menu and the storage picker and every mash key is real input.
+-- party menu and every mash key is real input.
 --
 -- `PW_TRADE_ONLY=<substring>` runs matching scenarios only; `PW_TRADE_SEED=<n>` reseeds the mash.
 --
@@ -59,7 +56,7 @@ local BOXES, PER_BOX = 14, 30
 local MON = S.Pokemon.size
 local METLOC_IN_GAME_TRADE = 0xFE
 local ITEM_POKE_BALL = 1
-local SPECIES_MAGIKARP, SPECIES_WOBBUFFET = 129, 202
+local SPECIES_MAGIKARP = 129
 
 -- ---- memory ---------------------------------------------------------------------------------
 local function slot(i) return S.gParties + i * MON end
@@ -261,25 +258,13 @@ local function findTask(fn)
 end
 local function yesNoUp() return findTask(S.Task_HandleYesNoInput) ~= nil end
 
--- ---- pickers ----------------------------------------------------------------------------------
--- The storage picker (Hoenn and Johto) opens on box 1 slot 0; the party column is `sCursorArea` 1.
--- The party menu (the nine FireRed NPCs) opens on slot 0 already. `where` is "party0" or "box0".
-local function pickMon(tag, storage, where)
+-- ---- picker -----------------------------------------------------------------------------------
+-- Every trader's party menu opens on party slot 0; A picks it and closes the menu.
+local function pickMon(tag)
   return function()
     for _ = 1, 400 do F.idle(1); if not F.ow() then break end end
     F.idle(140)
     F.shot(tag .. "_picker")
-    if storage then
-      F.L(string.format("  %s picker opens area=%d pos=%d", tag, F.rs8(S.sCursorArea), F.rs8(S.sCursorPosition)))
-      if where == "party0" then
-        F.press("Left", 2); F.idle(30)
-        for _ = 1, 10 do
-          if F.rs8(S.sCursorArea) == 1 and F.rs8(S.sCursorPosition) == 0 then break end
-          F.press("Up", 2); F.idle(20)
-        end
-      end
-      F.L(string.format("  %s picks area=%d pos=%d", tag, F.rs8(S.sCursorArea), F.rs8(S.sCursorPosition)))
-    end
     F.press("A", 2); F.idle(60)
     F.press("A", 2); F.idle(40)
   end
@@ -430,55 +415,55 @@ end
 -- grp/num from data/maps/map_groups.json; x,y is the walkable tile below the NPC (collision
 -- checked against the layout's blockdata); every field after that is the `sIngameTrades` row.
 local TRADES = {
-  { tag = "rustboro_seedot", flag = 0x099,   grp = 11, num = 10, x = 6,  y = 5,  box = true,
+  { tag = "rustboro_seedot", flag = 0x099,   grp = 11, num = 10, x = 6,  y = 5,
     want = 280, give = 273, nick = "DOTS",     ot = "KOBE",    otG = 0, otId = 38726, item = 515, ab = 1,
     ivs = { 5, 4, 5, 4, 4, 4 }, askOf = "RALTS",    askTo = "SEEDOT" },
-  { tag = "fortree_plusle", flag = 0x09B,    grp = 12, num = 0,  x = 1,  y = 4,  box = true,
+  { tag = "fortree_plusle", flag = 0x09B,    grp = 12, num = 0,  x = 1,  y = 4,
     want = 313, give = 311, nick = "PLUSES",   ot = "ROMAN",   otG = 0, otId = 73996, item = 203, ab = 0,
     ivs = { 4, 4, 4, 5, 5, 4 }, askOf = "VOLBEAT",  askTo = "PLUSLE",  mail = true },
-  { tag = "pacifidlog_horsea", flag = 0x09A, grp = 7,  num = 4,  x = 4,  y = 3,  box = true,
+  { tag = "pacifidlog_horsea", flag = 0x09A, grp = 7,  num = 4,  x = 4,  y = 3,
     want = 371, give = 116, nick = "SEASOR",   ot = "SKYLAR",  otG = 0, otId = 46285, item = 204, ab = 0,
     ivs = { 5, 4, 4, 4, 5, 4 }, askOf = "BAGON",    askTo = "HORSEA",  mail = true },
-  { tag = "frontier_meowth", flag = 0x09C,   grp = 26, num = 48, x = 2,  y = 5,  box = true,
+  { tag = "frontier_meowth", flag = 0x09C,   grp = 26, num = 48, x = 2,  y = 5,
     want = 300, give = 52,  nick = "MEOWOW",   ot = "ISIS",    otG = 1, otId = 91481, item = 210, ab = 0,
     ivs = { 4, 5, 4, 5, 4, 4 }, askOf = "SKITTY",   askTo = "MEOWTH",  mail = true },
-  { tag = "route2_mrmime", flag = 0xC88,     grp = 49, num = 1,  x = 7,  y = 3,  box = false,
+  { tag = "route2_mrmime", flag = 0xC88,     grp = 49, num = 1,  x = 7,  y = 3,
     want = 63,  give = 122, nick = "MIMIEN",   ot = "REYLEY",  otG = 0, otId = 1985,  item = 0,   ab = 0,
     ivs = { 20, 15, 17, 24, 23, 22 }, askOf = "ABRA", askTo = "MR. MIME" },
-  { tag = "cerulean_jynx", flag = 0xC8A,     grp = 41, num = 2,  x = 2,  y = 3,  box = false,
+  { tag = "cerulean_jynx", flag = 0xC8A,     grp = 41, num = 2,  x = 2,  y = 3,
     want = 61,  give = 124, nick = "ZYNX",     ot = "DONTAE",  otG = 0, otId = 36728, item = 209, ab = 0,
     ivs = { 18, 17, 18, 22, 25, 21 }, askOf = "POLIWHIRL", askTo = "JYNX", mail = true },
-  { tag = "underground_nidoran", flag = 0xC8B, grp = 35, num = 30, x = 5, y = 7, box = false,
+  { tag = "underground_nidoran", flag = 0xC8B, grp = 35, num = 30, x = 5, y = 7,
     want = 32,  give = 29,  nick = "MS. NIDO", ot = "SAIGE",   otG = 1, otId = 63184, item = 137, ab = 0,
     ivs = { 22, 18, 25, 19, 15, 22 }, askOf = "NIDORAN", askTo = "NIDORAN" },
-  { tag = "vermilion_farfetchd", flag = 0xC8D, grp = 43, num = 4, x = 4, y = 5, box = false,
+  { tag = "vermilion_farfetchd", flag = 0xC8D, grp = 43, num = 4, x = 4, y = 5,
     want = 21,  give = 83,  nick = "CH'DING",  ot = "ELYSSA",  otG = 0, otId = 8810,  item = 393, ab = 0,
     ivs = { 20, 25, 21, 24, 15, 20 }, askOf = "SPEAROW", askTo = "FARFETCH" },
-  { tag = "route11_nidorina", flag = 0xC91,  grp = 56, num = 1,  x = 7,  y = 4,  box = false,
+  { tag = "route11_nidorina", flag = 0xC91,  grp = 56, num = 1,  x = 7,  y = 4,
     want = 33,  give = 30,  nick = "NINA",     ot = "TURNER",  otG = 0, otId = 13637, item = 0,   ab = 0,
     ivs = { 22, 25, 18, 19, 22, 15 }, askOf = "NIDORINO", askTo = "NIDORINA" },
-  { tag = "route18_lickitung", flag = 0xC97, grp = 60, num = 1,  x = 5,  y = 4,  box = false,
+  { tag = "route18_lickitung", flag = 0xC97, grp = 60, num = 1,  x = 5,  y = 4,
     want = 55,  give = 108, nick = "MARC",     ot = "HADEN",   otG = 0, otId = 1239,  item = 0,   ab = 0,
     ivs = { 24, 19, 21, 15, 23, 21 }, askOf = "GOLDUCK", askTo = "LICKITUNG" },
-  { tag = "cinnabar_electrode", flag = 0xCB4, grp = 46, num = 2, x = 4,  y = 7,  box = false,
+  { tag = "cinnabar_electrode", flag = 0xCB4, grp = 46, num = 2, x = 4,  y = 7,
     want = 26,  give = 101, nick = "ESPHERE",  ot = "CLIFTON", otG = 0, otId = 50298, item = 0,   ab = 1,
     ivs = { 19, 16, 18, 25, 25, 19 }, askOf = "RAICHU", askTo = "ELECTRODE" },
-  { tag = "cinnabar_tangela", flag = 0xCB5,  grp = 46, num = 2,  x = 10, y = 6,  box = false,
+  { tag = "cinnabar_tangela", flag = 0xCB5,  grp = 46, num = 2,  x = 10, y = 6,
     want = 48,  give = 114, nick = "TANGENY",  ot = "NORMA",   otG = 1, otId = 60042, item = 143, ab = 0,
     ivs = { 22, 17, 25, 16, 23, 20 }, askOf = "VENONAT", askTo = "TANGELA" },
-  { tag = "cinnabar_seel", flag = 0xCB6,     grp = 46, num = 4,  x = 11, y = 9,  box = false,
+  { tag = "cinnabar_seel", flag = 0xCB6,     grp = 46, num = 4,  x = 11, y = 9,
     want = 77,  give = 86,  nick = "SEELOR",   ot = "GARETT",  otG = 0, otId = 9853,  item = 0,   ab = 0,
     ivs = { 24, 15, 22, 16, 23, 22 }, askOf = "PONYTA", askTo = "SEEL" },
-  { tag = "goldenrod_machop", flag = 0x60C9,  grp = 84, num = 9,  x = 13, y = 11, box = true,
+  { tag = "goldenrod_machop", flag = 0x60C9,  grp = 84, num = 9,  x = 13, y = 11,
     want = 96,  give = 66,  nick = "MUSCLE",   ot = "MIKE",    otG = 0, otId = 37460, item = 418, ab = 0,
     ivs = { 20, 24, 18, 15, 17, 22 }, askOf = "DROWZEE", askTo = "MACHOP" },
-  { tag = "olivine_voltorb", flag = 0x613F,   grp = 88, num = 2,  x = 4,  y = 5,  box = true,
+  { tag = "olivine_voltorb", flag = 0x613F,   grp = 88, num = 2,  x = 4,  y = 5,
     want = 98,  give = 100, nick = "VOLTY",    ot = "KYLE",    otG = 0, otId = 48926, item = 0,   ab = 0,
     ivs = { 19, 16, 18, 22, 20, 24 }, askOf = "KRABBY", askTo = "VOLTORB" },
-  { tag = "violet_onix", flag = 0x6030,       grp = 78, num = 1,  x = 7,  y = 6,  box = true,
+  { tag = "violet_onix", flag = 0x6030,       grp = 78, num = 1,  x = 7,  y = 6,
     want = 69,  give = 95,  nick = "ROCKY",    ot = "RUDY",    otG = 0, otId = 21847, item = 521, ab = 1,
     ivs = { 22, 17, 30, 13, 9, 21 }, askOf = "BELLSPROUT", askTo = "ONIX" },
-  { tag = "blackthorn_mrmime", flag = 0x61B1, grp = 94, num = 2,  x = 2,  y = 5,  box = true,
+  { tag = "blackthorn_mrmime", flag = 0x61B1, grp = 94, num = 2,  x = 2,  y = 5,
     want = 85,  give = 122, nick = "MIMIEN",   ot = "EMY",     otG = 1, otId = 10283, item = 468, ab = 0,
     ivs = { 4, 4, 4, 5, 5, 4 }, askOf = "DODRIO", askTo = "MR. MIME" },
 }
@@ -496,7 +481,7 @@ local function playTrade(t)
   local givenPid = F.r32(slot(0))
   local before = census()
 
-  local o = visit(t, tag, { "yes" }, { pickMon(tag, t.box, "party0") })
+  local o = visit(t, tag, { "yes" }, { pickMon(tag) })
   if not o then return end
   F.shot(tag .. "_after")
 
@@ -554,8 +539,8 @@ F.run(function()
   end
 
   -- ---- the branches that are not a straight trade ------------------------------------------------
-  local HOENN = TRADES[1]   -- Rustboro, the storage picker
-  local KANTO = TRADES[5]   -- Route 2, the party menu
+  local HOENN = TRADES[1]   -- Rustboro, the ingame_trade macro
+  local KANTO = TRADES[5]   -- Route 2, Kanto's shared trade script
 
   for _, c in ipairs({ { HOENN, "hoenn" }, { KANTO, "kanto" } }) do
     local t, which = c[1], c[2]
@@ -567,7 +552,7 @@ F.run(function()
       createMon(0, SPECIES_MAGIKARP, LEVEL)
       F.idle(20)
       local pid = F.r32(slot(0))
-      local o = visit(t, tag, { "yes" }, { pickMon(tag, t.box, "party0") }, 4000)
+      local o = visit(t, tag, { "yes" }, { pickMon(tag) }, 4000)
       if o then
         F.check(tag .. ": the refusal names the " .. t.askOf .. " wanted", saidHas(o, t.askOf), saidAll(o))
         F.check(tag .. ": the MAGIKARP is still here",
@@ -592,12 +577,12 @@ F.run(function()
       local n = partyCount()
       F.L(string.format("  %s: party=%d slot1 egg=%s", tag, n, tostring(info(slot(1)).egg)))
       if n >= 2 and info(slot(1)).egg then
-        -- Put the Egg in slot 0 so both pickers land on it with no navigation.
+        -- Put the Egg in slot 0 so the picker lands on it with no navigation.
         for o = 0, MON - 4, 4 do
           local a, b = slot(0) + o, slot(1) + o
           local x = F.r32(a); F.w32(a, F.r32(b)); F.w32(b, x)
         end
-        local o = visit(t, tag, { "yes" }, { pickMon(tag, t.box, "party0") }, 4000)
+        local o = visit(t, tag, { "yes" }, { pickMon(tag) }, 4000)
         if o then
           F.check(tag .. ": an Egg is refused, not traded", info(slot(0)).egg, describe(info(slot(0))))
           F.check(tag .. ": the refusal names the " .. t.askOf .. " wanted", saidHas(o, t.askOf), saidAll(o))
@@ -619,40 +604,11 @@ F.run(function()
       F.check("decline_then_accept: NO leaves the Pokemon alone",
         partyCount() == 1 and info(slot(0)).species == t.want, describe(info(slot(0))))
       local o2 = visit(t, "decline_then_accept_yes", { "yes" },
-        { pickMon("decline_then_accept", t.box, "party0") })
+        { pickMon("decline_then_accept") })
       if o2 then
         F.check("decline_then_accept: the trade still works on the next visit",
           info(slot(0)).species == t.give, describe(info(slot(0))))
       end
-    end
-  end
-
-  -- A boxed Pokemon handed over for a Mail trade: the Mail cannot ride a box mon, so TradeMons
-  -- sends it to the PC MAILBOX and the script must say which of the two lines applies.
-  if wanted("mail_to_pc") then
-    local t = TRADES[2]     -- Fortree, PLUSLE with WOOD MAIL for a VOLBEAT
-    clearParty(); clearBoxes()
-    flagSet(t.flag, false)
-    createMon(0, SPECIES_WOBBUFFET, LEVEL)   -- a party member so the player is not left empty
-    createMon(1, t.want, LEVEL)
-    F.idle(20)
-    -- Move the VOLBEAT into box 1 slot 0 and leave the party at one.
-    local src, dst = slot(1), boxAddr(0)
-    for o = 0, S.BoxPokemon.size - 4, 4 do F.w32(dst + o, F.r32(src + o)) end
-    for o = 0, MON - 4, 4 do F.w32(src + o, 0) end
-    F.w8(S.gPartiesCount, 1)
-    F.w8(F.r32(S.gPokemonStoragePtr), 0)   -- the picker opens on the current box: make it box 1
-    F.idle(10)
-    local o = visit(t, "mail_to_pc", { "yes" }, { pickMon("mail_to_pc", true, "box0") })
-    if o then
-      F.shot("mail_to_pc_after")
-      F.check("mail_to_pc: the script reports where the MAIL went",
-        saidHas(o, "MAIL was sent to your PC") or saidHas(o, "MAIL couldn't be saved"), saidAll(o))
-      -- The PLUSLE lands in the box the VOLBEAT left, and carries no Mail of its own there.
-      local b = info(boxAddr(0))
-      F.L("  mail_to_pc box slot: " .. describe(b))
-      F.check("mail_to_pc: the PLUSLE is in the box", b.species == t.give, describe(b))
-      F.check("mail_to_pc: nothing was lost", countOf(census()) == 2, "owned=" .. countOf(census()))
     end
   end
 
@@ -677,7 +633,7 @@ F.run(function()
     F.idle(10)
     F.check("held_item_given_away: the offered Pokemon holds a STARDUST", info(slot(0)).heldItem == 143,
       "item=" .. info(slot(0)).heldItem)
-    local conv = visit(t, "held_item_given_away", { "yes" }, { pickMon("held_item_given_away", t.box, "party0") })
+    local conv = visit(t, "held_item_given_away", { "yes" }, { pickMon("held_item_given_away") })
     if conv then
       local m = info(slot(0))
       F.check("held_item_given_away: the MACHOP arrives holding its own MACHO BRACE",
@@ -693,7 +649,7 @@ F.run(function()
     clearParty(); clearBoxes()
     flagSet(t.flag, false)
     createMon(0, t.want, LEVEL); F.idle(20)
-    local conv = visit(t, "reset_after_trade", { "yes" }, { pickMon("reset_after_trade", t.box, "party0") })
+    local conv = visit(t, "reset_after_trade", { "yes" }, { pickMon("reset_after_trade") })
     if conv then
       local m = info(slot(0))
       F.check("reset_after_trade: the ONIX arrived", m.species == t.give, describe(m))
@@ -721,7 +677,7 @@ F.run(function()
     clearParty(); clearBoxes()
     flagSet(t.flag, false)
     createMon(0, t.want, LEVEL); F.idle(20)
-    local conv = visit(t, "summary_screen", { "yes" }, { pickMon("summary_screen", t.box, "party0") })
+    local conv = visit(t, "summary_screen", { "yes" }, { pickMon("summary_screen") })
     if conv then
       local m = info(slot(0))
       F.check("summary_screen: the PLUSLE arrived with its MAIL",
@@ -736,7 +692,7 @@ F.run(function()
 
   -- A seeded mash across one whole trade.
   if wanted("mash") then
-    local t = TRADES[11]    -- Cinnabar lounge, ELECTRODE for a RAICHU, the party-menu path
+    local t = TRADES[11]    -- Cinnabar lounge, ELECTRODE for a RAICHU, Kanto's shared script
     clearParty(); clearBoxes()
     flagSet(t.flag, false)
     createMon(0, t.want, LEVEL); F.idle(20)

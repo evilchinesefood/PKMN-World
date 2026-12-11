@@ -428,7 +428,7 @@ is clean; keep it that way.
 | [`SafariKantoBaitHoldsMon.lua`](#safarikantobaitholdsmonlua) | fresh new game | The Kanto Safari Zone attendant's promise that BAIT makes a Pokemon less likely to flee, measured by feeding the same wild Pokemon bait on every turn and counting the ones that run anyway. |
 | [`DojoHitmonBallsStayTaken.lua`](#dojohitmonballsstaytakenlua) | fresh new game | The Saffron Dojo's two Hitmon balls: one each, both takeable in one visit (#240's QoL), and neither standing there or handing over a second Hitmon after the room is left and re-entered twice. |
 | [`CeladonPrizeMonsCoinsBox.lua`](#celadonprizemonscoinsboxlua) | fresh new game | Celadon's Pokemon prize clerk beyond the ABRA row `CeladonSlotsPrizes` plays: all five rows at their own price and FireRed's level, then a full-party prize boxed with and without the nickname keyboard, which her coins box stays open across, against the live window table. |
-| [`IngameTradeRegionsStress.lua`](#ingametraderegionsstresslua) | fresh new game | All 17 in-game trades in three regions played through their own NPCs: the species asked and offered, the received Pokemon's nickname, OT, ID, gender, ability, held item, Mail, IVs, ball, level and METLOC_IN_GAME_TRADE, the Pokemon handed over gone, the flag set and the second visit silent; plus a wrong offer, an Egg offered, a decline, a boxed trade whose Mail goes to the PC, a held item given away, a save and soft reset, the summary memo and a seeded mash. |
+| [`IngameTradeRegionsStress.lua`](#ingametraderegionsstresslua) | fresh new game | All 17 in-game trades in three regions played through their own NPCs: the species asked and offered, the received Pokemon's nickname, OT, ID, gender, ability, held item, Mail, IVs, ball, level and METLOC_IN_GAME_TRADE, the Pokemon handed over gone, the flag set and the second visit silent; plus a wrong offer, an Egg offered, a decline, a held item given away, a save and soft reset, the summary memo and a seeded mash. |
 | [`GoldenrodPrizeMonNicknameKeyboard.lua`](#goldenrodprizemonnicknamekeyboardlua) | fresh new game | Goldenrod's Pokemon prize clerk across the nickname keyboard with her coins box live: a party prize whose name is typed to the twelve-character cap, so substruct 0's `nickname11` and `nickname12` are written and the checksum repaired over them; the slot `getpartysize - 1` names, with five members already aboard; a refused nickname as the control; and a full-party prize that goes to the PC without a keyboard, all against the live window table. |
 | [`SaveWindowHubLocation.lua`](#savewindowhublocationlua) | fresh new game | The place the save window names when the player saves in the World Transit hub, on both floors and after a Continue, with Slateport City as the named control. |
 | [`ContinueSealedSceneEscape.lua`](#continuesealedsceneescapelua) | fresh new game | A Start-menu save, the player's own soft reset and Continue inside eight rooms whose only way out is a script, a trainer or one warp tile, each compared with a fresh entry to the same room. |
@@ -5722,7 +5722,7 @@ the one KNOWN entry is a dead Route 26 warp no walk reaches.
 Two Johto gifts ported from pokemonHnS, with real input. **Blackthorn House 2:** Emy's script names
 `INGAME_TRADE_MR_MIME`, which is also FRLG's Route 2 trade, so she asked for an Abra and handed over a
 second copy of REYLEY's Kanto Mr. Mime. HnS has her trade MIMIEN (OT EMY, Smoke Ball) for a Dodrio, now
-`INGAME_TRADE_MR_MIME_EMY`. With an Abra and a Dodrio in the party, talking, Yes and the box chooser pick
+`INGAME_TRADE_MR_MIME_EMY`. With an Abra and a Dodrio in the party, talking, Yes and the party chooser pick
 the Dodrio: it must become a Mr. Mime with trainer ID 10283, the Abra must stay, her flag must be set and a
 second talk must not trade. **Route 34 Day Care:** the couple's son gives the Odd Egg only for one of seven
 four-word answers (BABE POKEMON, then a type word and an ability word from the bookshelves), and the answer
@@ -6016,9 +6016,8 @@ Every in-game trade through its own NPC: four in Hoenn, nine in Kanto (the table
 to the FireRed rows) and four in Johto. Each case warps beside the trader with Magikarp, an Egg of
 the requested species, two Magikarp, the requested species and a Magikarp. With real input it
 declines once, offers the Egg, offers a Magikarp, then offers the requested Pokemon and mashes A, B,
-Start, L, R and the D-pad through the trade scene. Kanto's traders pick from the party menu; the
-`ingame_trade` macro's pick from the storage screen's party column (`OW_CHOOSE_FROM_PC_AND_PARTY`),
-steered by `sCursorArea` and `sCursorPosition`. Declining and both wrong offers must leave the party
+Start, L, R and the D-pad through the trade scene. Every trader picks from the services' party menu
+(#1318; the `ingame_trade` macro's traders used the storage screen until then). Declining and both wrong offers must leave the party
 and the trade flag untouched; the trade must put the promised species in slot 5 with a valid
 checksum, keep the other five members (the Egg still an Egg), set the flag and return control; a
 second talk must open no picker. Coverage; no defect found: **324/324** on master (the
@@ -8693,17 +8692,14 @@ and its experiment room) and four from HGSS (Violet, Goldenrod Dept. Store 6F, O
 Blackthorn). No suite had driven any of them; `JohtoTradeOddEgg` talks to Blackthorn's Emy about
 the Odd Egg, and `CeladonRoofDrinkTrade` is a drink-for-TM item trade.
 
-**Two script shapes.** Hoenn and Johto use the `ingame_trade` macro (`asm/macros/event.inc:2725`),
-whose `chooseboxmon SELECT_PC_MON_TRADE` opens the **PC storage picker** because
-`OW_CHOOSE_FROM_PC_AND_PARTY` is TRUE, and whose completion line is preceded by
-`bufferspeciesname STR_VAR_1, VAR_0x8009`. The nine FireRed NPCs call
-`EventScript_ChooseMonForInGameTrade` (`data/event_scripts.s:1967`), which is `special
-ChoosePartyMon`: the **party menu** only, no PC. Neither script carries a `waitstate` after its
-picker or after `DoInGameTradeScene`; both specials are declared `waitstate=1` in
+**Two script shapes.** Hoenn and Johto use the `ingame_trade` macro (`asm/macros/event.inc`), whose
+completion line is preceded by `bufferspeciesname STR_VAR_1, VAR_0x8009`. The nine FireRed NPCs call
+`EventScript_ChooseMonForInGameTrade` (`data/event_scripts.s`). Since #1318 both open the services'
+**party menu with R Boxes** (`special ChoosePartyMonForService`); until then the macro opened the PC
+storage picker and Kanto's the party menu without the boxes. A boxed Pokemon is withdrawn before it
+is traded; `InGameTradeChooserBoxes` plays that at every trader. Neither script carries a `waitstate`
+after its picker or after `DoInGameTradeScene`; both specials are declared `waitstate=1` in
 `data/specials.inc`, which is what stops the context, so the missing keyword is not a defect.
-Both paths read `EventScript_ShowReceivedTradeMailToPcStatus` out of `gSpecialVar_Result`, which
-`BufferInGameTradeMonName` writes on the way back to the field (PR #232 moved it there so an
-evolution during the scene cannot clobber it).
 
 **Oracle, per trade, against that trade's own `sIngameTrades` row:** the offer text names the
 species asked for and the species offered; the Pokemon that arrives is the right species at the
@@ -8716,9 +8712,7 @@ require the Mail to arrive attached.
 
 **Branches:** a MAGIKARP offered and an Egg offered (`GetTradeSpecies` returns `SPECIES_NONE`) on
 both script shapes, each refused by name with nothing moved and the trade still on offer after;
-NO at the offer then a real trade next visit; a **boxed** Pokemon handed over for a Mail trade,
-where `TradeMons` cannot hang Mail on a box mon and sends it to the PC MAILBOX ("The MAIL was sent
-to your PC."); a held item on the offered Pokemon leaving with it and not returning to the Bag; a
+NO at the offer then a real trade next visit; a held item on the offered Pokemon leaving with it and not returning to the Bag; a
 save from the Start wheel and an A+B+Start+Select soft reset after a trade, then Continue; the
 real summary screen, whose trainer memo must read "Met in a trade" (`sText_MemoTraded`,
 `src/swsh_summary_screen.c:500`); and a seeded mash of A, B, Start, Select, L, R and the D-pad
@@ -8732,9 +8726,9 @@ NPC's opening line is already expanded by the time the script is live. Blackthor
 the follower, local id 254) instead of facing Up blind. The POKEMON icon only joins the Start
 wheel once `FLAG_SYS_POKEMON_GET` is set, which a debug-built party does not do.
 
-Setup is coordinate warps, `createmon`, `giveegg` and flag writes; every A, YES/NO, party-menu and
-storage-picker choice and mash key is real input. `PW_TRADE_ONLY=<substring>` runs matching
-scenarios and `PW_TRADE_SEED=<n>` reseeds the mash. Measured **479/479** in about 293 s on a loaded machine, inside the sweep's default frame budget; no defect found.
+Setup is coordinate warps, `createmon`, `giveegg` and flag writes; every A, YES/NO, party-menu
+choice and mash key is real input. `PW_TRADE_ONLY=<substring>` runs matching
+scenarios and `PW_TRADE_SEED=<n>` reseeds the mash. Measured **479/479** in about 293 s on a loaded machine, inside the sweep's default frame budget; no defect found. With every trader on the party chooser (#1318) and the boxed Mail case moved to `InGameTradeChooserBoxes`, **473/473**.
 
 ### `GoldenrodPrizeMonNicknameKeyboard.lua`
 

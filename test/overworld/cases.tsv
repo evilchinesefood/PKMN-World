@@ -862,3 +862,5 @@ TvScreenKeepsRegionTiles	lua/TvScreenKeepsRegionTiles.lua	fresh	0	required
 TvNameRaterShowRows	lua/TvNameRaterShowRows.lua	fresh	0	required
 TvFanClubOpinionsRows	lua/TvFanClubOpinionsRows.lua	fresh	0	required
 StorytellerTakesTale	lua/StorytellerTakesTale.lua	fresh	0	required
+StorageEggInfoPanel	lua/StorageEggInfoPanel.lua	fresh	0	required
+OakRatingCaughtWording	lua/OakRatingCaughtWording.lua	fresh	0	required

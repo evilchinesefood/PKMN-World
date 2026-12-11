@@ -4000,8 +4000,7 @@ static void PrintEggStepsRemaining(void)
 
 static void PrintEggInfo(void)
 {
-    // GetMonNickname(&sMonSummaryScreen->currentMon, gStringVar1);
-    StringCopy(gStringVar1, sText_Egg);
+    StringCopy(gStringVar1, gText_EggNickname);
     PrintTextOnWindow(PSS_LABEL_WINDOW_PORTRAIT_INFO, gStringVar1, TITLE_NAME_X, 1, 0, 1);
     PrintEggStepsRemaining();
     PutWindowTilemap(PSS_LABEL_WINDOW_PORTRAIT_INFO);

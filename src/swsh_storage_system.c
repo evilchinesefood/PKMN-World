@@ -4381,14 +4381,21 @@ static void PrintDisplayMonLevel(u8 font)
     u8 windowId;
 
     if (sStorage->showMonInfo
-        && (GetSpeciesAtCursorPosition() != SPECIES_NONE || sIsMonBeingMoved)
-        && !sStorage->displayMon.isEgg)
+        && (GetSpeciesAtCursorPosition() != SPECIES_NONE || sIsMonBeingMoved))
     {
         if (sStorage->monInfoTilemapId == 0)
             windowId = WIN_MON_INFO_LEVEL_LEFT;
         else
             windowId = WIN_MON_INFO_LEVEL_RIGHT;
         FillWindowPixelBuffer(windowId, PIXEL_FILL(4));
+
+        // An Egg has no level: blank the window so the last Pokemon's level goes.
+        if (sStorage->displayMon.isEgg)
+        {
+            PutWindowTilemap(windowId);
+            CopyWindowToVram(windowId, COPYWIN_FULL);
+            return;
+        }
 
         u8 levelStr[4];
         ConvertIntToDecimalStringN(levelStr, sStorage->displayMon.level, STR_CONV_MODE_LEFT_ALIGN, 3);

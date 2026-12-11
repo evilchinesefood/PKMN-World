@@ -26,7 +26,7 @@ Hoenn, and the hub, then saves, reboots, and Continues. Its companion host check
 | `lib.lua` | Shared boot, input, navigation, assertion, screenshot, and verdict helpers. |
 | `symbols.lua` | Generated build addresses, ABI offsets, and ROM identity. Never committed. |
 | `mgba_shim.lua` | mGBA compatibility entry point. Loads the selected suite and immutable symbols. |
-| `glyphtext.lua` | Draws a string the way `src/text.c` prints it, from the ROM's font and keypad icons, and compares a window on the screen with it pixel for pixel. |
+| `glyphtext.lua` | Draws a string the way `src/text.c` prints it, from the ROM's font and keypad icons, and compares a window on the screen with it pixel for pixel; `G.find` searches an area for the string where a suite does not pin its place (optionally over a patterned background). |
 | `pokenavlabels.lua` | The letters of the PokeNav's map labels (HOENN MAP, JOHTO MAP, KANTO MAP, ORANGE IS.), found on the screen on the main menu's map option or the map's header plate. |
 
 ## Run a focused suite or sweep
@@ -536,7 +536,7 @@ is clean; keep it that way.
 | [`BattleBagSortSaved.lua`](#battlebagsortsavedlua) | fresh new game | Driven by `BagTmBerrySortHolds.lua`: TMs and Berries sorted by Name in the field Bag, saved and continued, show by Name in the first Bag opened, the battle Bag; a sort made in the battle Bag (TMs by Index, Berries by Amount) holds at the next battle Bag open, in the field Bag after the battle and through a second save and Continue. |
 | [`GymLeaderBattles.lua`](#gymleaderbattleslua) | fresh new game | Every gym leader in Kanto (and, through `GymLeaderBattlesJohto.lua` and `GymLeaderBattlesHoenn.lua`, Johto and Hoenn), first win and Hard champion rematch with real input: the mugshot in the entry's colour, the prize line's money, the spaced badge name, the obedience level the battle uses, the TM line naming its move, rematch pages broken only at a sentence's end, the Kanto leaders conceding a lost rematch (#1274), and the Kanto badge handover: fanfare, victory music after it, and Brock's received page for Brock to Blaine with a seven-letter name (#1279). |
 | [`LeagueMugshots.lua`](#leaguemugshotslua) | fresh new game | Each Elite Four member and Champion in Kanto (and, through `LeagueMugshotsJohto.lua` and `LeagueMugshotsHoenn.lua`, Johto and Hoenn) opens with the mugshot in the entry's colour, first run and Hard rematch after the Hall of Fame, which must reach the title and set the championship. |
-| [`HofLongNickname.lua`](#hoflongnicknamelua) | fresh new game | Each region's Hall of Fame, played to the title with a team of 12-letter nicknames and an Egg, shows the first member's nickname "Squawkabilly" in full (#1277). |
+| [`HofLongNickname.lua`](#hoflongnicknamelua) | fresh new game | Each region's Hall of Fame, played to the title with a team of 12-letter nicknames and an Egg, shows the first member's nickname "Squawkabilly" in full (#1277) and names the Egg "Egg", never "EGG" (#1292). |
 | [`FrontierResultsLabelCase.lua`](#frontierresultslabelcaselua) | fresh new game | All 13 Battle Frontier lobby results boards, read with A with every streak running and with none, label in mixed case: Lv. 50 / Open Lv., Current or Prev., Record, Total, each clear of the value beside it (#1271). |
 | [`SpecialChecklistPlaceCaps.lua`](#specialchecklistplacecapslua) | fresh new game | The Special Pokemon checklist's seven detail pages, opened from the Pokedex START menu and turned with Right, name the place in capitals with the detail kept (KANTO: ROUTE 19 shore), each on one row (#1256). |
 | [`StoryTrackerHintButtons.lua`](#storytrackerhintbuttonslua) | fresh new game | The Story tracker, opened from the Start menu, draws the button pictures in both hint lines and titles its overview rows and detail pages KANTO, JOHTO and HOENN, on every page of all three regions (#1270). |
@@ -566,6 +566,8 @@ is clean; keep it that way.
 | [`TvNameRaterShowRows.lua`](#tvnameratershowrowslua) | fresh new game | Every row of the Name Rater show, recorded by a real rename and watched on Slateport's TV, fits the SwSh message box with a 7-letter player name and the show's 10-letter nickname; the first reading's row no longer runs under the corner arrow (#1315). |
 | [`TvFanClubOpinionsRows.lua`](#tvfanclubopinionsrowslua) | fresh new game | Slateport's fan club interview, played with real word picks and a Dudunsparce nicknamed in 12 letters, and the Fan Club Opinions show it records, watched on Slateport's TV until the first question's show has aired: every row fits the SwSh message box (#1317). |
 | [`StorytellerTakesTale.lua`](#storytellertakestalelua) | fresh new game | Two Caterpies evolved with Rare Candies from the Bag, the Trainer Card's back, and the Mauville storyteller: he takes the evolutions tale and tells it, and a count of 1,234 reads with its comma (#1319, #1320). |
+| [`StorageEggInfoPanel.lua`](#storageegginfopanellua) | fresh new game | The PC's START info panel on an Egg in MOVE POKEMON (box, party, held), WITHDRAW, DEPOSIT and MOVE ITEMS names it "Egg", never "EGG" (#1292), and shows no level left over from the Pokemon the cursor passed (#1322). |
+| [`OakRatingCaughtWording.lua`](#oakratingcaughtwordinglua) | fresh new game | Prof. Oak's Kanto and national rating lines, played in his lab at a partial dex and at every species (188 and 1025), say "<n> POKeMON caught." on the screen whole and never "owned" (#1309). |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -7751,6 +7753,9 @@ left to say!".
 **Trap.** A new game hides Oak (`FLAG_HIDE_OAK_IN_HIS_LAB`) and the lab places him on load, so the
 var and the flag are set while standing in Pallet Town, before the warp into the lab.
 
+Stress pass 23 (#1309): the counts are read from "... SEEN AND <n> POKeMON <word>", so the suite reads
+them the same with Oak's old "owned" and the owner's "caught"; OakRatingCaughtWording checks the word.
+
 ### `PokedexHubRegionDex.lua`
 
 In the World Transit hub the Pokedex's REGION DEX must list the dex its readout names. The readout
@@ -8343,6 +8348,11 @@ then page records 100, 99 and 98, so one, two and three digit numbers are read. 
 e41ac16743 (Johto's 3, 2, 1 and the 99 and 98 pages read "No.   3" and "No.  99"; three digits read the
 same both ways), **97/97** after.
 
+Stress pass 23, lane `choices1` (#1292, the owner's choice B): on each pass the Egg, member 2 of the Johto and
+Kanto records, must be named "Egg" on its page: the screen's lower half is searched (`G.find`, ink and shadow by
+colour over the striped background) for "Egg" and "EGG" in FONT_NORMAL. **97/105** on the frozen master ROM
+(all eight Egg pages read EGG), **105/105** after.
+
 ### `PokedexEmptyListEnds.lua`
 
 Stress pass 15, lane `leftovers`. REGION DEX lists only the region's own dex, so a player whose
@@ -8388,6 +8398,10 @@ keep-current crossing with the PC still full. About 16 seconds.
 **The bug it found (#1086):** both previews printed an Egg's real species under its EGG name
 (`1. EGG` / `Togepi`). **30/32** on the integration ROM `ee860dcc43` (MD5
 `7020C5BE4EE68E1BEC6482CA63331419`).
+
+Stress pass 23, lane `choices1` (#1292, the owner's choice B): each preview's pages must name an Egg "Egg". After
+every A the message box is searched (`G.find`) for "Egg" and "EGG" in FONT_NORMAL; "Egg" must be seen and "EGG"
+never. **32/36** on the frozen master ROM (both previews read `3. EGG`), **36/36** after.
 
 ### `BagAfterTmMenu.lua`
 
@@ -14542,6 +14556,11 @@ drawn right-aligned at x 128, with the four columns to its left blank. **Oracle*
 (`src/hall_of_fame_frlg.c`) copied only 10 letters, FRLG's old name length, and showed "Squawkabil/Lapras".
 **12/13** on the frozen master ROM (Kanto 362 pixels differ; Hoenn and Johto 0), **13/13** after.
 
+Stress pass 23, lane `choices1` (#1292, the owner's choice B): the Egg's page must name it "Egg", as the party
+menu does. Every 6 frames on a Hall of Fame screen the band x 40-200, y 112-152 is searched (`G.find`, ink and
+shadow by colour over the striped background) for "Egg" and "EGG" drawn in FONT_NORMAL; "Egg" must be seen and
+"EGG" never. **13/19** on the frozen master ROM (all three regions show EGG), **19/19** after.
+
 ### `FrontierResultsLabelCase.lua`
 
 Stress pass 22, lane `labels` (#1271, the owner's choice C). The player's name is seven letters (WWWWWWW) and
@@ -15046,3 +15065,34 @@ Pokemon Center the storyteller is talked to with YES at every question: the firs
 POKeMON 2 time(s)?!", the second must tell "made 2 POKeMON evolve". Then the stat is set to 1234 in RAM and two
 more talks must read "1,234 time(s)?!" and "made 1,234 POKeMON evolve". **9/13** on master 311570bfa9, **11/13**
 with the story order filled, **13/13** with the commas. About 14,600 frames.
+
+### `StorageEggInfoPanel.lua`
+
+Stress pass 23, lane `choices1`. The PC's START info panel on an Egg. **Setup**: a party of Lapras, an Egg and
+Marill, with the Egg and Lapras copied into box 1, and a warp to the Violet City PC. The PC menu, every storage
+mode and every cursor move are real input: MOVE POKEMON with START on the boxed Egg, on Lapras (the control), on
+the Egg again, on the party's Egg and on the Egg held by the cursor (then put down third); WITHDRAW and MOVE ITEMS
+on the boxed Egg; DEPOSIT on the party's Egg after passing Marill. **Oracle**: the screen's upper right is
+searched for the name drawn in FONT_SHORT_NARROW from the ROM's own font (`glyphtext.lua` `G.find`): "Egg" must be
+there and "EGG" must not (#1292, the owner's choice B: the panel printed `gText_EggNickname`, "EGG", where the party
+menu and the summary say "Egg"); Lapras's name must be found the same way. The header band right of an Egg's name
+(x 178-235, y 25-38), where the level window prints, must be one flat colour (#1322:
+`PrintDisplayMonLevel` skipped an Egg without clearing the window, so "Lv 40" from Lapras stayed beside the Egg, and
+a held Egg's header showed the wallpaper through the unmapped window). **20/38** on the frozen master ROM (every
+"Egg" check and four level checks fail), **34/38** with only the #1292 wording change (the four level checks: box
+after Lapras, party, held, deposit after Marill), **38/38** with both fixes. About 5 seconds.
+
+### `OakRatingCaughtWording.lua`
+
+Stress pass 23, lane `choices1` (#1309, the owner's choice B): Prof. Oak's two rating lines end "<n> POKeMON
+caught.", as the Pokedex readout and Prof. Birch say, where FireRed's text said "owned". Setup puts Oak's lab in its
+post-National-Dex state (scene 9, Oak home), turns the National Dex on (`EnableNationalPokedex` through a one-line
+script) and writes the seen and caught flags; walking up to Oak and paging the rating (A every 30 frames, instant
+text) are real input. Cases: `partial` (national 1-34 and 252-260 seen, 1-15 and 252-254 caught: Kanto 34 / 15,
+national 43 / 18) and `largest` (every species: Kanto 188 / 188, national 1025 / 1025, the widest counts, then
+Oak's completion scene). Two frames before each A the message box is searched (`G.find`) for each line drawn in
+FONT_NORMAL from the ROM's font, with a blank column after it (the speech bubble's rounded edge reaches the
+column before the first line): "<seen> POKeMON seen and" (the control) and
+"<caught> POKeMON caught." must be found whole for both lines, and "<caught> POKeMON owned." never; a line cut at
+the box's edge would not be found. **13/21** on the frozen master ROM
+(both lines of both cases say "owned"; the four "seen and" controls pass), **21/21** after. About 55 seconds.

@@ -2538,7 +2538,7 @@ u8 *GetMonNickname(struct Pokemon *mon, u8 *dest)
 {
     if (GetMonData(mon, MON_DATA_IS_EGG))
     {
-        StringCopy(dest, sText_EggNickname);
+        StringCopy(dest, gText_EggNickname);
         return dest;
     }
     else

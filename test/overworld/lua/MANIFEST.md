@@ -543,6 +543,7 @@ is clean; keep it that way.
 | [`BagVitaminStatNames.lua`](#bagvitaminstatnameslua) | fresh new game | The six vitamins and the six EV-lowering Berries used from the Bag by real input, and HP Up with no effect: each line names the stat as the battle does (HP, Attack, Defense, Speed, Sp. Atk, Sp. Def), the EVs move the right way and one item is spent (#1283). |
 | [`FrontierLevelLabelCase.lua`](#frontierlevellabelcaselua) | fresh new game | The Battle Frontier's level menus (seven attendants, the Pyramid fortune teller, the Apprentice) and the Ranking Hall's page titles read "Lv. 50" and "Open Level" in mixed case, and the Apprentice's thanks repeats the level as the menu wrote it (#1288). |
 | [`FrontierRulesListCase.lua`](#frontierruleslistcaselua) | fresh new game | The eleven Battle Frontier and Battle Tent rules lists (the Reception Gate guide, the seven lobby boards, the three tents' boards) write every topic in mixed case above Exit, each row read from the screen with the cursor on the first and the last row, and each window fits (#1289). |
+| [`ElmCallSpeakerLabel.lua`](#elmcallspeakerlabellua) | fresh new game | Professor Elm's three scripted phone calls (Violet City's Egg call, Blackthorn City's and New Bark Town's after the League) label him PROF.ELM on the screen, and no text in the cartridge spells PROF. ELM (#1296). |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -14658,3 +14659,17 @@ reads of all eleven lists: the capitals), **89/89** on `issues23/rules`; reverti
 **87/89** (the Tower's two reads). About 26,000 frames. Read, not played: the guide replies, which keep Emerald's
 capitals for feature names (BATTLE SALON, BATTLE BAG), and the Pyramid's keep-items menu (BATTLE BAG / HELD ITEM),
 both left in capitals by the owner's choice.
+
+### `ElmCallSpeakerLabel.lua`
+
+Issue #1296, stress pass 23 lane `phone`. Johto writes Elm's title `PROF.ELM` (37 lines in the cartridge, and every
+line of HnS), but four merge-written strings wrote `PROF. ELM`: the call that rings in Blackthorn City after the Rising
+Badge and in New Bark Town after the League (`BlackthornCity_Text_ElmCall`), the New Bark arrival line, the Johto mentor
+name in Mom's whiteout heal and the Mystery Egg's description. **Setup**: a new game in the hub, RAM writes for
+`VAR_VIOLET_CITY_STATE` 3, `VAR_BLACKTHORN_CITY_STATE` 4 and `VAR_NEWBARK_TOWN_STATE` 6 and script warps onto each map
+so its own trigger rings the call; instant text. The calls are answered with A. **Oracle**: each call's expanded
+message (`gStringVar4`) starts with `PROF.ELM:`, and the label's box on the screen (the call window's text origin,
+x 40, y 121) matches `PROF.ELM:` drawn from the ROM's font (`glyphtext.lua`), polled until either spelling shows; each
+call ends with control back. Then the cartridge is scanned for the encoded `PROF. ELM`: none, while `PROF.ELM` is found.
+**11/16** on master 311570bfa9 (both later calls, on the screen and in the message, and four spaced strings in the
+cartridge), **16/16** with the fix. About 7,000 frames.

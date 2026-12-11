@@ -14673,5 +14673,5 @@ the painting and the debate. **Oracle**: each message as it is printed, from `gS
 and `\p`; each line's ink from the ROM's font (`gFontNormalLatinGlyphWidths` advances, the last drawn column of
 each glyph in `gFontNormalLatinGlyphs`) against window 0's width (`gWindows`), less the 8 px corner arrow on a
 bottom row that waits (SWSH_MESSAGE_BOX); and each talk says its own line. Every page is shot. **51/60** on master
-311570bfa9 (sixteen lines, nine talks). Read, not played: the girl's bored line and the Sludge Bomb man's
+311570bfa9 (sixteen lines, nine talks); **60/60** with the reflow, 23,285 frames. Read, not played: the girl's bored line and the Sludge Bomb man's
 second line (both measured with the widest phrase from source and fit).

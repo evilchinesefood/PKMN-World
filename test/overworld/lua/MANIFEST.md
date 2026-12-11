@@ -543,6 +543,7 @@ is clean; keep it that way.
 | [`BagVitaminStatNames.lua`](#bagvitaminstatnameslua) | fresh new game | The six vitamins and the six EV-lowering Berries used from the Bag by real input, and HP Up with no effect: each line names the stat as the battle does (HP, Attack, Defense, Speed, Sp. Atk, Sp. Def), the EVs move the right way and one item is spent (#1283). |
 | [`FrontierLevelLabelCase.lua`](#frontierlevellabelcaselua) | fresh new game | The Battle Frontier's level menus (seven attendants, the Pyramid fortune teller, the Apprentice) and the Ranking Hall's page titles read "Lv. 50" and "Open Level" in mixed case, and the Apprentice's thanks repeats the level as the menu wrote it (#1288). |
 | [`FrontierRulesListCase.lua`](#frontierruleslistcaselua) | fresh new game | The eleven Battle Frontier and Battle Tent rules lists (the Reception Gate guide, the seven lobby boards, the three tents' boards) write every topic in mixed case above Exit, each row read from the screen with the cursor on the first and the last row, and each window fits (#1289). |
+| [`BagCandyForgetLevel.lua`](#bagcandyforgetlevellua) | fresh new game | An Exp. Candy XL and three Rare Candies at once, used from the Bag by real input on a Bulbasaur that knows four moves: every forget-move screen the candy opens shows the level the candy announced, not the level the move is learned at (#1310). |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -14658,3 +14659,21 @@ reads of all eleven lists: the capitals), **89/89** on `issues23/rules`; reverti
 **87/89** (the Tower's two reads). About 26,000 frames. Read, not played: the guide replies, which keep Emerald's
 capitals for feature names (BATTLE SALON, BATTLE BAG), and the Pyramid's keep-items menu (BATTLE BAG / HELD ITEM),
 both left in capitals by the owner's choice.
+
+### `BagCandyForgetLevel.lua`
+
+Stress pass 23, lane `catchflow` (#1310). A candy that raises several levels at once from the Bag (an Exp. Candy, or
+"Use how many?" on Rare Candies) prints "<name> gained 30000 Exp. Points and was elevated to Lv. 33!" and the
+stat box at 33, then walks the learnset one level at a time (`BagMenu_RareCandyDoLearnMoveStep`,
+`src/swsh_item_menu.c`). It used to write each step's level into the Pokemon before asking for that level's
+moves, so a forget-move screen opened on the way printed "Lv.6", "Lv.9" and so on in its header. The battle
+walks the same learnset with `MonTryLearningNewMoveAtLevel` and leaves the level alone. Setup is `createmon`
+(a level 5 Bulbasaur with Tackle, Growl, Splash and Celebrate) and the Items pocket; everything after is real
+input: Start, Bag, the candy, Use, the Pokemon in the Bag's party column, "How many?", then A through every
+message and Yes/No, B on every forget-move screen (`Task_HandleReplaceMoveInput` live). **expcandy**: one Exp.
+Candy XL, 5 to 33, eleven forget-move screens (Growth at 6 to Double-Edge at 33), then the evolution into
+Ivysaur. **rarecandy**: three Rare Candies, 5 to 8, one screen (Growth). **Oracle**: on each forget-move screen
+the Pokemon's level byte (what the header prints) equals the announced level; afterwards level, species and
+moves are right (every screen cancelled), the candies are spent, the party decodes and the player is back on
+the field. **18/29** on master `311570bfa9` (ten Exp. Candy screens and the Rare Candy screen show the step
+level), **29/29** with the fix. About 5,000 frames.

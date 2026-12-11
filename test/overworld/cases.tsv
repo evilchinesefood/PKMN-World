@@ -850,3 +850,5 @@ BagCandyForgetLevel	lua/BagCandyForgetLevel.lua	fresh	0	required
 SurfPromptNamesMount	lua/SurfPromptNamesMount.lua	fresh	0	required
 FollowerTalkLongNickname	lua/FollowerTalkLongNickname.lua	fresh	0	required
 ElmCallSpeakerLabel	lua/ElmCallSpeakerLabel.lua	fresh	0	required
+TrendyPhraseLines	lua/TrendyPhraseLines.lua	fresh	0	required
+FanClubLetterTV	lua/FanClubLetterTV.lua	fresh	0	required

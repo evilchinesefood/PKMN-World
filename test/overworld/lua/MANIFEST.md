@@ -556,6 +556,8 @@ is clean; keep it that way.
 | [`FollowerTalkLongNickname.lua`](#followertalklongnicknamelua) | fresh new game | Talking to a follower nicknamed with twelve 6-pixel letters: a seeded roll of "sensed something strange" and thirty more lines each fit the 208-pixel message box and name all twelve letters (#1308). |
 | [`RematchRewardFullBag.lua`](#rematchrewardfullbaglua) | fresh new game | Roxanne's Hard rematch won twice by real input, first with every Items slot taken (the Green Shard forfeited, the Aggronite held and its flag clear, the held line naming the BATTLE NET), then with two slots free (both given, the flag set). |
 | [`ElmCallSpeakerLabel.lua`](#elmcallspeakerlabellua) | fresh new game | Professor Elm's three scripted phone calls (Violet City's Egg call, Blackthorn City's and New Bark Town's after the League) label him PROF.ELM on the screen, and no text in the cartridge spells PROF. ELM (#1296). |
+| [`TrendyPhraseLines.lua`](#trendyphraselineslua) | fresh new game | Dewford's trendy phrase typed by hand on the Easy Chat screen (SMELLING SALTS twice), then every line that prints it: the trendy boy's three replies and the Dewford Hall's people, bookshelf, painting and debates; each line fits the message box (#1303). |
+| [`FanClubLetterTV.lua`](#fanclublettertvlua) | fresh new game | A Fan Club letter typed by hand for the Slateport reporter (SMELLING SALTS four times), then its TV show read to the end until all three lines that quote a word of it have aired; each line fits the message box (#1311). |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -14858,3 +14860,33 @@ x 40, y 121) matches `PROF.ELM:` drawn from the ROM's font (`glyphtext.lua`), po
 call ends with control back. Then the cartridge is scanned for the encoded `PROF. ELM`: none, while `PROF.ELM` is found.
 **11/16** on master 311570bfa9 (both later calls, on the screen and in the message, and four spaced strings in the
 cartridge), **16/16** with the fix. About 7,000 frames.
+
+### `TrendyPhraseLines.lua`
+
+Issue #1303, stress pass 23 lane `textentry`. A new game with FLAG_SYS_GAME_CLEAR set (move words are offered only
+after it), text speed instant. **Play**: the Dewford trendy boy, NO, and on the Easy Chat screen MOVE 1 and
+SMELLING SALTS into both words by hand (cursor column and phrase read from `sEasyChatScreen`), confirmed: his reply
+to a new trend. YES on the next talk: his reply to the current trend. NO again with SMELLING SALTS SELF-DESTRUCT,
+written first into the second saved trend so it is not new: his not-trendy-enough reply. Then the Dewford Hall with
+that trend: the girl, woman, man (NO), expert, twin, little boy and the bookshelf; then for painting indexes 0-4, 6
+and 7 ((word1 + word2) & 7, written into the saved trend with the widest pair of long move words that gives it),
+the painting and the debate. **Oracle**: each message as it is printed, from `gStringVar4`, split at `\n`, `\l`
+and `\p`; each line's ink from the ROM's font (`gFontNormalLatinGlyphWidths` advances, the last drawn column of
+each glyph in `gFontNormalLatinGlyphs`) against window 0's width (`gWindows`), less the 8 px corner arrow on a
+bottom row that waits (SWSH_MESSAGE_BOX); and each talk says its own line. Every page is shot. **51/60** on master
+311570bfa9 (sixteen lines, nine talks); **60/60** with the reflow, 23,285 frames. Read, not played: the girl's bored line and the Sludge Bomb man's
+second line (both measured with the widest phrase from source and fit).
+
+### `FanClubLetterTV.lua`
+
+Issue #1311, stress pass 23 lane `textentry`. A new game with FLAG_SYS_GAME_CLEAR (move words are offered only after
+it) and FLAG_SYS_TV_START set, text speed instant, an un-nicknamed Bulbasaur in the lead. **Play**: the reporter
+in Slateport's Pokemon Fan Club, YES, and on the Easy Chat screen MOVE 1 and SMELLING SALTS into each of the four
+words by hand (cursor and phrase read from `sEasyChatScreen`), confirmed; then the TV in the Slateport house, read
+to the end. The show quotes one word of the letter in one of three lines picked by Random() (sTVShowState 1 and 3),
+so the TV is watched from one save state, A pressed one frame later each time, until all three quote lines
+(gTVFanClubText04, 05, 06) have aired. **Oracle**: the reporter's lines and each TV message as it is printed, from
+`gStringVar4`, measured as in `TrendyPhraseLines.lua` (the ROM's font against window 0, less the 8 px corner arrow
+on a waiting bottom row); the letter read out with the typed words; each quote line aired. Every page is shot.
+**14/15** on master 311570bfa9 (`but "SMELLING SALTS" is a great saying.` 208 px > 200); **15/15** with the
+reflow, 15,542 frames.

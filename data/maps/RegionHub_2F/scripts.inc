@@ -319,7 +319,7 @@ BattleNet_Text_VendorAnother:
 BattleNet_Text_VendorBye:
 	.string "Go mega-size something!$"
 BattleNet_Text_BpClerkIntro:
-	.string "I exchange BATTLE POINTS for SHARDS.\n"
+	.string "I exchange Battle Points for SHARDS.\n"
 	.string "4 BP per SHARD, any color.$"
 BattleNet_Text_BpClerkPoor:
 	.string "You need at least 4 BP.$"
@@ -380,7 +380,7 @@ BattleNet_Text_StreakNoParty:
 	.string "detected in your party.$"
 BattleNet_Text_RoomWon:
 	.string "RULESET CLEARED - you win!\n"
-	.string "2 BATTLE POINTS awarded.$"
+	.string "2 Battle Points awarded.$"
 BattleNet_Text_RoomLost:
 	.string "The room's champion sim holds.\n"
 	.string "No BP this time.$"

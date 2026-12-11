@@ -14632,7 +14632,7 @@ answer it), Lv. 50 picked, and the thanks line read from `gStringVar4`. **lobbie
 Tower (singles), Dome, Palace, Arena, Factory, Pike and Pyramid, Challenge on the first menu, then the level
 menu, cancelled with B; the Pyramid's fortune teller asks with the same menu. **hall**: both pages of the
 Ranking Hall's Tower singles board. **rules**: the Reception Gate's rules guide topic list is opened and
-shot, not checked (its other topics are capitals; it keeps its own copies). **Oracle**: each menu's window
+shot, not checked (it keeps its own copies; its topics went mixed case in #1289). **Oracle**: each menu's window
 pixels (`gWindows[sMenu.windowId]`) row by row, from x 8 at y 1 + 16 per row, against the text drawn from
 the ROM's font (`glyphtext.lua`); the hall title on screen from x 128 of its window to the right edge, the
 level right-aligned. **52/64** on `stress22/land` e41ac16743 (the nine menus, the thanks line "LV. 50?" and

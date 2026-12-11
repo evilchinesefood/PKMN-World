@@ -838,3 +838,4 @@ BagVitaminStatNames	lua/BagVitaminStatNames.lua	fresh	0	required
 FrontierLevelLabelCase	lua/FrontierLevelLabelCase.lua	fresh	0	required
 FrontierRulesListCase	lua/FrontierRulesListCase.lua	fresh	0	required
 DexNavMovedMonWindow	lua/DexNavMovedMonWindow.lua	fresh	0	required
+PokedexAreaRoamerRegion	lua/PokedexAreaRoamerRegion.lua	fresh	0	required

@@ -544,6 +544,7 @@ is clean; keep it that way.
 | [`FrontierLevelLabelCase.lua`](#frontierlevellabelcaselua) | fresh new game | The Battle Frontier's level menus (seven attendants, the Pyramid fortune teller, the Apprentice) and the Ranking Hall's page titles read "Lv. 50" and "Open Level" in mixed case, and the Apprentice's thanks repeats the level as the menu wrote it (#1288). |
 | [`FrontierRulesListCase.lua`](#frontierruleslistcaselua) | fresh new game | The eleven Battle Frontier and Battle Tent rules lists (the Reception Gate guide, the seven lobby boards, the three tents' boards) write every topic in mixed case above Exit, each row read from the screen with the cursor on the first and the last row, and each window fits (#1289). |
 | [`DexNavMovedMonWindow.lua`](#dexnavmovedmonwindowlua) | fresh new game | After a DexNav Pokemon on the water moves away, the search window points its arrow at the new tile and sits on the far edge of the screen from it, never over it. |
+| [`PokedexAreaRoamerRegion.lua`](#pokedexarearoamerregionlua) | fresh new game | A roaming Pokemon's Pokedex area page marks its route in its own region and shows AREA UNKNOWN in the other two, like any Pokemon not found there. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -14675,4 +14676,18 @@ the arrow the tile asks for, the window's tilemap top against the edge rule `Add
 Pokemon's tile on the screen (the player's tile at x 112, y 72) against the window's frame. **7/10** on the
 frozen master ROM 311570bfa9 (12 moves: the arrow blank on all 12, 8 on the wrong edge, 2 over the Pokemon),
 **10/10** with the fix. About 17,000 frames.
+
+### `PokedexAreaRoamerRegion.lua`
+
+Issue #1305, stress pass 23, lane `dexnav`. The area page draws the region the player stands in and marks only
+that region's wild areas, but active roamers were added from their current map with no region check, so Latios
+(Hoenn) or Entei (Johto) seen from another region got a bare map with no mark and no AREA UNKNOWN. Setup grants
+the Pokedex and the National Pokedex, marks every species seen and caught and starts the roamers with the game's
+own `InitRoamer` (VAR_0x8004 = 1, Latios) and `InitJohtoBeastRoamers` (Entei in the second slot). The Pokedex
+opens from the Start menu with real input in Oldale Town, Pallet Town and Cherrygrove City; each entry's area
+page is opened with A and Right. **Oracle:** `sPokedexAreaScreen` (species, the overworld area list and its
+count, the special area count) and the two AREA UNKNOWN sprites at x 160 and 192, y 140. Castform, a gift in no
+wild table, is the control: AREA UNKNOWN in all three regions. **16/17** on the frozen master ROM 311570bfa9
+(Latios in Kanto and Johto and Entei in Hoenn and Kanto: one area, no label), **17/17** with the fix. About
+27,000 frames.
 

@@ -552,6 +552,8 @@ is clean; keep it that way.
 | [`DexNavMovedMonWindow.lua`](#dexnavmovedmonwindowlua) | fresh new game | After a DexNav Pokemon on the water moves away, the search window points its arrow at the new tile and sits on the far edge of the screen from it, never over it. |
 | [`PokedexAreaRoamerRegion.lua`](#pokedexarearoamerregionlua) | fresh new game | A roaming Pokemon's Pokedex area page marks its route in its own region and shows AREA UNKNOWN in the other two, like any Pokemon not found there. |
 | [`BagCandyForgetLevel.lua`](#bagcandyforgetlevellua) | fresh new game | An Exp. Candy XL and three Rare Candies at once, used from the Bag by real input on a Bulbasaur that knows four moves: every forget-move screen the candy opens shows the level the candy announced, not the level the move is learned at (#1310). |
+| [`SurfPromptNamesMount.lua`](#surfpromptnamesmountlua) | fresh new game | The Surf prompt at the shore in all three regions, the Waterfall prompt and both Dive prompts name and show the Pokemon that carries the surfer (the follower when it can use Surf); a party whose follower cannot surf still names and rides the first Surf user; Follow while surfing hands over the ride and a save and Continue keeps it (#1293). |
+| [`FollowerTalkLongNickname.lua`](#followertalklongnicknamelua) | fresh new game | Talking to a follower nicknamed with twelve 6-pixel letters: a seeded roll of "sensed something strange" and thirty more lines each fit the 208-pixel message box and name all twelve letters (#1308). |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -14784,3 +14786,37 @@ the Pokemon's level byte (what the header prints) equals the announced level; af
 moves are right (every screen cancelled), the candies are spent, the party decodes and the player is back on
 the field. **18/29** on master `311570bfa9` (ten Exp. Candy screens and the Rare Candy screen show the step
 level), **29/29** with the fix. About 5,000 frames.
+
+### `SurfPromptNamesMount.lua`
+
+Stress pass 23, lane `follow`, issue #1293. The surf mount is the follower when it can use Surf, else the first
+capable Pokemon by party order (v1.3.6, "your follower rides first"); the prompts used the party order alone.
+A new game with Charmander (no Surf, leads), Lapras, Wartortle, Psyduck and Marill (the water Pokemon know
+their moves, so no learnset decides it), the three water tools and the Pokemon menu flag. **control**: Johto
+Route 32's pier with Charmander following; A at the water and YES: "Lapras used SURF!" and Lapras carries.
+**johto**, **kanto**, **hoenn**: Follow (real input) on Wartortle at the same pier, Psyduck on Cinnabar
+Island's beach, Marill on Route 104's beach, then A and YES: the line names the Pokemon that carries the
+player and the field move's picture is its slot. **waterfall**: Route 119's falls while Marill carries:
+"Marill used WATERFALL." and Marill still carries at the top. **dive**: Route 124's deep water while Marill
+carries: "Marill used DIVE." going down and coming up, and Marill carries after. **swap**: on the same water,
+Follow on Wartortle while surfing gives Wartortle the ride (the v1.3.6 note: "including the party-menu FOLLOW
+pick"), a save and soft-reset Continue keeps it, and the next Dive prompt names Wartortle. The line is decoded from
+`gStringVar4`, the picture's slot read from `gFieldEffectArguments[0]` when the line appears, and the mount
+from the surf blob sprite (callback `UpdateSurfBlobFieldEffect`) whose `images` equals the species'
+overworld picture in `gSpeciesInfo`. `--env PW_CASE=<text>` runs the cases whose name contains the text.
+**33/47** on master `311570bfa9` (every line names Lapras and shows Lapras's picture while the follower
+carries), **47/47** with the fix (`checkfieldmove` names the mount first for the three water moves). About
+22,000 frames.
+
+### `FollowerTalkLongNickname.lua`
+
+Stress pass 23, lane `follow`. The follower's lines start with the nickname and break by hand, and the
+message window is 26 tiles, 208 pixels (`SWSH_MESSAGE_BOX`); the printer clips a glyph at its edge. Zigzagoon
+nicknamed "Mmmmmmmmmmmm" (twelve 6-pixel letters, 72 pixels) leads on Route 104's beach; the player steps
+and turns to face it and presses A with `gRngValue` held at a seed until the line starts printing, so the roll
+is the seed's on every run. **strange**: seed 100127 rolls "... sensed something strange / and was
+surprised!" (`sSurpriseMsg16`). **sample**: seeds 1..30, thirty more lines. Each line is decoded from
+`gStringVar4` and its widest row measured with the ROM's `gFontNormalLatinGlyphWidths`; every row must fit 208
+pixels and a line that names the Pokemon must name all twelve letters. **8/9** on master `311570bfa9` (the
+strange row is 210 pixels, its last "e" cut at the frame), **9/9** with the line broken one word earlier.
+About 16,000 frames.

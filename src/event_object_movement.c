@@ -2730,30 +2730,32 @@ u16 GetOverworldGraphicsIdForMon(struct Pokemon *mon)
 }
 
 // Mount pick order (both surf and flight): the ACTIVE follower first if it is
-// capable, then the first capable party mon by slot order.
-static u16 GetMountGraphicsId(u16 move, bool32 checkIndoorSize)
+// capable, then the first capable party mon by slot order. NULL when no capable
+// mon has usable OW gfx.
+static struct Pokemon *GetMountMon(u16 move, bool32 checkIndoorSize)
 {
     u32 i;
-    u16 gfxId;
     struct Pokemon *follower = GetActiveFollowerMon();
 
-    if (follower != NULL && MonCanUseFieldHm(follower, move))
-    {
-        gfxId = GetMountGraphicsIdForMon(follower, checkIndoorSize);
-        if (gfxId != OBJ_EVENT_GFX_SPECIES(NONE))
-            return gfxId;
-    }
+    if (follower != NULL && MonCanUseFieldHm(follower, move)
+     && GetMountGraphicsIdForMon(follower, checkIndoorSize) != OBJ_EVENT_GFX_SPECIES(NONE))
+        return follower;
     for (i = 0; i < PARTY_SIZE; i++)
     {
         struct Pokemon *mon = &gParties[B_TRAINER_PLAYER][i];
 
-        if (mon == follower || !MonCanUseFieldHm(mon, move))
-            continue;
-        gfxId = GetMountGraphicsIdForMon(mon, checkIndoorSize);
-        if (gfxId != OBJ_EVENT_GFX_SPECIES(NONE))
-            return gfxId;
+        if (mon != follower && MonCanUseFieldHm(mon, move)
+         && GetMountGraphicsIdForMon(mon, checkIndoorSize) != OBJ_EVENT_GFX_SPECIES(NONE))
+            return mon;
     }
-    return OBJ_EVENT_GFX_SPECIES(NONE);
+    return NULL;
+}
+
+static u16 GetMountGraphicsId(u16 move, bool32 checkIndoorSize)
+{
+    struct Pokemon *mon = GetMountMon(move, checkIndoorSize);
+
+    return mon != NULL ? GetMountGraphicsIdForMon(mon, checkIndoorSize) : OBJ_EVENT_GFX_SPECIES(NONE);
 }
 
 // OW gfx id for the surf mount. Follower rides first, else the first capable
@@ -2765,6 +2767,18 @@ u16 GetSurfMountGraphicsId(void)
     if (!OW_POKEMON_OBJECT_EVENTS || !OW_SURF_USES_MON_SPRITE)
         return OBJ_EVENT_GFX_SPECIES(NONE);
     return GetMountGraphicsId(MOVE_SURF, TRUE);
+}
+
+// Party slot of the mon GetSurfMountGraphicsId draws, or PARTY_SIZE for the
+// generic blob. The Surf, Waterfall and Dive prompts name this mon.
+u32 GetSurfMountPartyIndex(void)
+{
+    struct Pokemon *mon;
+
+    if (!OW_POKEMON_OBJECT_EVENTS || !OW_SURF_USES_MON_SPRITE)
+        return PARTY_SIZE;
+    mon = GetMountMon(MOVE_SURF, TRUE);
+    return mon != NULL ? mon - gParties[B_TRAINER_PLAYER] : PARTY_SIZE;
 }
 
 // Flight mount for the Sky Charm / Fly move: follower rides first, else the

@@ -17,6 +17,10 @@
 -- and a second Cherrygrove pass and a pass at the Oldale PC (the Emerald viewer's Hoenn branch) page
 -- records 100, 99 and 98, so one, two and three digit numbers are all read.
 --
+-- The Egg, third in the Johto and Kanto records, must be named "Egg" on its page, as the party menu
+-- names it (#1292, the owner's choice B): the screen's lower half is searched for the name drawn
+-- from the ROM's font, and "EGG" must not be found there.
+--
 -- Run: test/overworld/mgba-run.sh test/overworld/lua/HofPcMixedRegions.lua <rom>
 
 local here = (debug.getinfo(1, "S").source:sub(2)):match("^(.*[/\\])") or ""
@@ -45,6 +49,9 @@ local GAME_STAT_ENTERED_HOF = 10
 -- y 1. The box compared runs 4 px past the label: the first member's picture reaches into the bar
 -- from x 114 on the six-member page.
 local BAR_X, BAR_Y, BAR_H, LABEL_X, LABEL_Y, BAR_SLACK = 0, 0, 16, 4, 1, 4
+-- The member's info window, in the screen's lower half in both viewers; the Egg is member 2.
+local INFO_BAND = { x0 = 0, y0 = 96, x1 = 239, y1 = 159 }
+local EGG_MEMBER = 2
 
 local SCRIPT_BUF = S.gStringVar4 + 960
 local function le16(t, v) t[#t + 1] = v & 0xFF; t[#t + 1] = (v >> 8) & 0xFF end
@@ -156,6 +163,14 @@ local function barShows(number)
   return G.matches(client.screenshotImage(), BAR_X, BAR_Y, w, BAR_H, { { font = "normal", x = LABEL_X, y = LABEL_Y, text = label } })
 end
 
+-- Where `text` is drawn in FONT_NORMAL in the info band, with a blank column each side, or nil. The
+-- band's background is striped, so only the ink and the shadow are matched by colour.
+local function inInfoBand(img, text)
+  local w, h = G.width("normal", text) + 2, G.height("normal")
+  return G.find(img, INFO_BAND.x0, INFO_BAND.y0, INFO_BAND.x1 - w, INFO_BAND.y1 - h, w, h,
+    { { font = "normal", x = 1, y = 0, text = text } }, true)
+end
+
 local function records()
   local buf = F.r32(S.gHoFSaveBuffer)
   local out = {}
@@ -263,6 +278,13 @@ local function walkViewer(pc, tag, party0, bOnMiddle)
       F.press("Down", 2); F.idle(40)
       if F.reportCrash(tag) then return end
       if m == count - 1 then F.shot(string.format("%s_record%d_last", tag, team)) end
+      if count > EGG_MEMBER and m == EGG_MEMBER then
+        local img = client.screenshotImage()
+        F.shot(string.format("%s_record%d_egg", tag, team))
+        F.check(string.format("%s: record %d's Egg page names it Egg, not EGG", tag, team),
+          tdata(t, 2) == EGG_MEMBER and inInfoBand(img, "Egg") ~= nil and inInfoBand(img, "EGG") == nil,
+          string.format("member %d, Egg at %s, EGG at %s", tdata(t, 2), tostring(inInfoBand(img, "Egg")), tostring(inInfoBand(img, "EGG"))))
+      end
     end
     F.check(string.format("%s: record %d Down stops on the last member", tag, team), tdata(t, 2) == count - 1,
       "cursor=" .. tdata(t, 2))

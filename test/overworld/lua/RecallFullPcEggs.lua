@@ -13,6 +13,8 @@
 --     Pokemon lost or doubled, and every boxed and party Pokemon must decrypt.
 --   short: with one of A released, five withdrawals for six deposits must be refused with the
 --     "will not fit" line and touch nothing; then keep-current must still cross with the full PC.
+-- Both previews must name each Egg "Egg", as the party menu does (#1292, the owner's choice B): the
+-- message box is searched for the name drawn from the ROM's font, and "EGG" must not be found.
 -- Debug and memory setup stand in for hub PC edits and for writing Mail; every gate talk, menu
 -- choice and crossing, and the Hub Pass, use real input.
 --
@@ -21,6 +23,7 @@ local here = (debug.getinfo(1, "S").source:sub(2)):match("^(.*[/\\])") or ""
 package.path = here .. "?.lua;" .. package.path
 local S = require("symbols")
 local F = require("lib").new(S, os.getenv("PW_CASE_NAME") or "RecallFullPcEggs")
+local G = require("glyphtext").new(F, S)
 
 local HUB = {100, 0}
 local SLOTS = 14 * 30
@@ -378,6 +381,13 @@ local function allBoxedValid()
   for i=0,SLOTS-1 do if present(box(i)) and not checksumOk(box(i)) then return false,i end end
   return true
 end
+-- Where `text` is drawn in FONT_NORMAL in the field message box, with a blank column each side.
+local MESSAGE_BAND = { x0 = 0, y0 = 104, x1 = 239, y1 = 159 }
+local function inMessageBox(img, text)
+  local w, h = G.width("normal", text) + 2, G.height("normal")
+  return G.find(img, MESSAGE_BAND.x0, MESSAGE_BAND.y0, MESSAGE_BAND.x1 - w, MESSAGE_BAND.y1 - h, w, h,
+    { { font = "normal", x = 1, y = 0, text = text } })
+end
 -- Talk to the Hoenn gate, choose the team row, then the arrival row, and read the preview at the
 -- confirmation prompt. Leaves with B (cancel) unless confirm is true.
 local function preview(teamChoice,tag)
@@ -386,13 +396,17 @@ local function preview(teamChoice,tag)
   if not menu(1,tag.."_arrival") then return nil end
   local seen,last={},nil
   local shotEgg=false
+  local eggShown,capsShown=false,false
   for _=1,200 do
     local t=text()
     if t~=last then last=t; seen[#seen+1]=t end
     if scriptMenuActive() then break end
     F.press("A",2); F.idle(20)
+    local img=client.screenshotImage()
+    if not eggShown and inMessageBox(img,"Egg") then eggShown=true; F.shot(tag.."_egg") end
+    if not capsShown and inMessageBox(img,"EGG") then capsShown=true; F.shot(tag.."_egg_caps") end
     -- The second page is member 1 (an Egg in the keep preview): let it print, then shoot it.
-    if not shotEgg and t:find("EGG",1,true) then F.idle(60); F.press("A",2); F.idle(120); F.shot(tag.."_member1"); shotEgg=true end
+    if not shotEgg and t:upper():find("EGG",1,true) then F.idle(60); F.press("A",2); F.idle(120); F.shot(tag.."_member1"); shotEgg=true end
   end
   F.shot(tag.."_confirm")
   for _=1,40 do
@@ -400,6 +414,8 @@ local function preview(teamChoice,tag)
     F.press("B",2); F.idle(20)
   end
   drain()
+  F.check(tag..": an Egg's page names it Egg",eggShown)
+  F.check(tag..": no page names an Egg EGG",not capsShown)
   return table.concat(seen," || ")
 end
 

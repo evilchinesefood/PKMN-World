@@ -556,6 +556,7 @@ is clean; keep it that way.
 | [`FollowerTalkLongNickname.lua`](#followertalklongnicknamelua) | fresh new game | Talking to a follower nicknamed with twelve 6-pixel letters: a seeded roll of "sensed something strange" and thirty more lines each fit the 208-pixel message box and name all twelve letters (#1308). |
 | [`RematchRewardFullBag.lua`](#rematchrewardfullbaglua) | fresh new game | Roxanne's Hard rematch won twice by real input, first with every Items slot taken (the Green Shard forfeited, the Aggronite held and its flag clear, the held line naming the BATTLE NET), then with two slots free (both given, the flag set). |
 | [`ElmCallSpeakerLabel.lua`](#elmcallspeakerlabellua) | fresh new game | Professor Elm's three scripted phone calls (Violet City's Egg call, Blackthorn City's and New Bark Town's after the League) label him PROF.ELM on the screen, and no text in the cartridge spells PROF. ELM (#1296). |
+| [`TvScreenKeepsRegionTiles.lua`](#tvscreenkeepsregiontileslua) | fresh new game | Kanto and Johto TVs keep their own tile and answer A after a look and while a Hoenn show is on the air (Johto's airs it); Slateport's TV still lights and turns off as in Emerald (#1314). |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -14858,3 +14859,20 @@ x 40, y 121) matches `PROF.ELM:` drawn from the ROM's font (`glyphtext.lua`), po
 call ends with control back. Then the cartridge is scanned for the encoded `PROF. ELM`: none, while `PROF.ELM` is found.
 **11/16** on master 311570bfa9 (both later calls, on the screen and in the message, and four spaced strings in the
 cartridge), **16/16** with the fix. About 7,000 frames.
+
+### `TvScreenKeepsRegionTiles.lua`
+
+Issue #1314, stress pass 23 lane `tvboards`. `SetTVMetatilesOnMap` (`src/tv.c`) writes `gTileset_Building`'s
+TV ids (0x003 on, 0x002 off) into every `MB_TELEVISION` cell: on an indoor map load once `FLAG_SYS_TV_START` is
+set and something is on the air, and after the TV's script. Kanto (`gTileset_BuildingFrlg`) and Johto
+(`gTileset_Johto_Building`) houses have other furniture at those ids, so their TVs turned into a door or a crate
+with `MB_NORMAL` and stopped answering. The player is named Wwwwwww. **quiet**: the TVs in Goldenrod's House2
+(7,1) and Lavender Town's House1 (5,1) are looked at twice with A; each prints its line both times and keeps
+its block (the layout's 837 and 53); Slateport's house TV is the control (off as in Emerald after a look, answers
+again). **on air**: Mauville City is visited (its on-transition sets `FLAG_SYS_TV_START`), and a Pikachu is
+renamed Wwwwwwwwwwww at Slateport's Name Rater through the party chooser and the naming keyboard, which puts the
+Name Rater show on the air (kind 5, active, read from `SaveBlock1.tvShows` at 0x2BCC). Slateport's TV is lit
+(0x003); the Kanto and Johto houses load with their own TV block, Kanto's TV prints its line, Johto's airs THE
+NAME RATER SHOW and answers again after it. Setup (name, party, flags, warps) is by script or RAM; every look,
+answer, picker choice and key press is real input. **24/33** on master 311570bfa9, **33/33** with the fix.
+About 9,500 frames.

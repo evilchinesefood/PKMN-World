@@ -8801,7 +8801,7 @@ talked to him. Two things can go wrong with a fee like that and both are silent.
 shape #992 and `RelearnerDeclineHeartScale` found at Fallarbor: the script checks the fee, runs the
 relearner and takes the fee on the way back, so a decline that leaves `VAR_RESULT` stale is billed
 for a lesson that never happened. The second is the fee the player did not pick: the board lists
-"2 TINYMUSHROOMS" on row 0 and "1 BIG MUSHROOM" on row 1, and the `switch` under it maps case 0 to
+"2 TINY MUSHROOMS" on row 0 and "1 BIG MUSHROOM" on row 1, and the `switch` under it maps case 0 to
 the tiny pair and case 1 to the big one, so a list written in the other order would quietly bill
 the wrong mushroom.
 

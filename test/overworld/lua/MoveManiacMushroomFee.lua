@@ -6,7 +6,7 @@
 -- and RelearnerDeclineHeartScale found at Fallarbor: the script checks the fee, runs the relearner,
 -- and takes the fee on the way back, so a decline that leaves VAR_RESULT stale is billed for a
 -- lesson that never happened. The second is the fee the player did not pick: the mushroom
--- multichoice lists "2 TINYMUSHROOMS" on row 0 and "1 BIG MUSHROOM" on row 1, and the switch below
+-- multichoice lists "2 TINY MUSHROOMS" on row 0 and "1 BIG MUSHROOM" on row 1, and the switch below
 -- it maps case 0 to the tiny pair and case 1 to the big one, so a list written in the other order
 -- would quietly bill the wrong mushroom.
 --
@@ -216,7 +216,7 @@ F.run(function()
   end
 
   -- 4. The same bag, the lesson taken, and the BIG MUSHROOM chosen from the fee board. Row 0 of
-  --    that board reads "2 TINYMUSHROOMS" and row 1 "1 BIG MUSHROOM", so picking row 1 must take
+  --    that board reads "2 TINY MUSHROOMS" and row 1 "1 BIG MUSHROOM", so picking row 1 must take
   --    the one big mushroom and leave the pair of tiny ones alone.
   if F.check("pay_big: the lesson reaches the move list", openMoveList("pay_big")) then
     F.press("A", 2)

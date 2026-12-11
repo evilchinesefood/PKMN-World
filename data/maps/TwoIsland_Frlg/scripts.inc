@@ -290,7 +290,7 @@ TwoIsland_Text_BrunoCameToIslandWhileBack::
 	.string "His name is BRUNO.\p"
 	.string "He went away disappointed when he\n"
 	.string "found out that they were all sold\l"
-	.string "out of Rage Candybars.$"
+	.string "out of Rage Candy Bars.$"
 
 TwoIsland_Text_BuyRareItemsHere::
 	.string "The discerning TRAINER knows to\n"
@@ -316,4 +316,4 @@ TwoIsland_Text_MoveManiacSign::
 	.string "MOVE MANIAC'S HOUSE\n"
 	.string "Relearns a move for a fee.\p"
 	.string "Fee: 1 BIG MUSHROOM\n"
-	.string "or 2 TINYMUSHROOMS.$"
+	.string "or 2 TINY MUSHROOMS.$"

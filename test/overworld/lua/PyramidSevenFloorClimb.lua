@@ -133,31 +133,53 @@ end
 
 -- The player's battlers held at full HP and the foes at 1, as every other facility suite steers, so
 -- a long climb cannot stall on one fight. The climb, not the battle maths, is what this suite reads.
+local PARTY_MENU_ACTION = 11             -- struct PartyMenu: callback, task, type/layout, slotId, slotId2, action
+local PARTY_ACTION_SEND_OUT = 1
+local forcedSwitches, switchesResumed = 0, 0
 local function fightItOut(tag)
+  -- ★ A faint opens the forced-switch party screen inside the battle (CB2_UpdatePartyMenu), and the
+  -- battle comes back through CB2_SetUpReshowBattleScreenAfterMenu. Reading either as the battle's
+  -- end handed a live battle to the B-only back-out loop after BRANDON, and a forced switch refuses
+  -- B, as pokeemerald's HandleChooseMonCancel does: his Regirock opens with Quick Claw and
+  -- Explosion, and the climb scored 63/68 on every run that drew it. Only the field ends a battle.
+  local partyKey, inSwitch = F.forcedSwitchKeys(), false
   for f = 1, 40000 do
-    if not inBattle() then return true end
+    if F.ow() then return true end
     if f % 20 == 0 and F.reportCrash(tag) then return false end
-    for b = 1, 3, 2 do
-      local a = S.gBattleMons + b * S.BattlePokemon.size
-      if F.r16(a + S.BattlePokemon.hp) > 1 then F.w16(a + S.BattlePokemon.hp, 1) end
+    local switching = inPartyMenu()
+    if switching and not inSwitch then
+      forcedSwitches = forcedSwitches + 1
+      F.L(string.format("  %s: forced switch %d", tag, forcedSwitches))
     end
-    for b = 0, 2, 2 do
-      local a = S.gBattleMons + b * S.BattlePokemon.size
-      local mx = F.r16(a + S.BattlePokemon.maxHP)
-      if F.r16(a + S.BattlePokemon.hp) > 0 and mx > 0 then F.w16(a + S.BattlePokemon.hp, mx) end
-      -- ★ And the PP. A press on a move with no PP left does nothing, so an A-mash that always
-      -- takes the first move stands at "What will <mon> do?" for ever once that move is spent:
-      -- the first climb to reach floor 2 spent three and a half minutes there and gave the floor
-      -- up with the foe at 1 HP on screen. Seven floors of battles is exactly where PP runs out.
-      for s = 0, 3 do
-        if F.r8(a + S.BattlePokemon.pp + s) < 5 then F.w8(a + S.BattlePokemon.pp + s, 5) end
+    if inSwitch and not switching then switchesResumed = switchesResumed + 1 end
+    inSwitch = switching
+    if inBattle() then
+      for b = 1, 3, 2 do
+        local a = S.gBattleMons + b * S.BattlePokemon.size
+        if F.r16(a + S.BattlePokemon.hp) > 1 then F.w16(a + S.BattlePokemon.hp, 1) end
+      end
+      for b = 0, 2, 2 do
+        local a = S.gBattleMons + b * S.BattlePokemon.size
+        local mx = F.r16(a + S.BattlePokemon.maxHP)
+        if F.r16(a + S.BattlePokemon.hp) > 0 and mx > 0 then F.w16(a + S.BattlePokemon.hp, mx) end
+        -- ★ And the PP. A press on a move with no PP left does nothing, so an A-mash that always
+        -- takes the first move stands at "What will <mon> do?" for ever once that move is spent:
+        -- the first climb to reach floor 2 spent three and a half minutes there and gave the floor
+        -- up with the foe at 1 HP on screen. Seven floors of battles is exactly where PP runs out.
+        for s = 0, 3 do
+          if F.r8(a + S.BattlePokemon.pp + s) < 5 then F.w8(a + S.BattlePokemon.pp + s, 5) end
+        end
       end
     end
     -- ★ A presses only, and spaced out. Two A presses pick a move: the first takes FIGHT, the
     -- second the move itself. A B press in between walks back out of the move list, and the
     -- battle never gets an action: with one thrown in, this suite sat at "What will CHARIZARD
-    -- do?" until its own budget ran out, with the foe on 1 HP on screen.
-    if f % 30 == 0 then F.press("A", 2) else F.idle(1) end
+    -- do?" until its own budget ran out, with the foe on 1 HP on screen. The party screen gets
+    -- lib's forced-switch keys, and only a send-out screen does: any other was a stray press.
+    if f % 30 ~= 0 or not (switching or inBattle()) then F.idle(1)
+    elseif not switching then F.press("A", 2)
+    elseif F.r8(S.gPartyMenu + PARTY_MENU_ACTION) == PARTY_ACTION_SEND_OUT then F.press(partyKey(), 2)
+    else F.press("B", 2) end
   end
   F.L(string.format("  %s: the battle never ended (cb2=%08X)", tag, F.cb2()))
   F.shot(tag .. "_stuck")
@@ -456,6 +478,8 @@ F.run(function()
       F.check("the Pyramid King's battle ended", fightItOut("brandon"))
     end
   end
+  F.check("every forced switch sent the next Pokemon out", forcedSwitches == switchesResumed,
+    string.format("%d forced switches, %d sent out", forcedSwitches, switchesResumed))
 
   -- Back out: the summit's own script gives the Brave Symbol and warps the winner into the lobby.
   -- ★ B, not A. The script's own pauses (waitfanfare on the symbol fanfare) hand the field back

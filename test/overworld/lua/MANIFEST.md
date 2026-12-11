@@ -554,6 +554,7 @@ is clean; keep it that way.
 | [`BagCandyForgetLevel.lua`](#bagcandyforgetlevellua) | fresh new game | An Exp. Candy XL and three Rare Candies at once, used from the Bag by real input on a Bulbasaur that knows four moves: every forget-move screen the candy opens shows the level the candy announced, not the level the move is learned at (#1310). |
 | [`SurfPromptNamesMount.lua`](#surfpromptnamesmountlua) | fresh new game | The Surf prompt at the shore in all three regions, the Waterfall prompt and both Dive prompts name and show the Pokemon that carries the surfer (the follower when it can use Surf); a party whose follower cannot surf still names and rides the first Surf user; Follow while surfing hands over the ride and a save and Continue keeps it (#1293). |
 | [`FollowerTalkLongNickname.lua`](#followertalklongnicknamelua) | fresh new game | Talking to a follower nicknamed with twelve 6-pixel letters: a seeded roll of "sensed something strange" and thirty more lines each fit the 208-pixel message box and name all twelve letters (#1308). |
+| [`RematchRewardFullBag.lua`](#rematchrewardfullbaglua) | fresh new game | Roxanne's Hard rematch won twice by real input, first with every Items slot taken (the Green Shard forfeited, the Aggronite held and its flag clear, the held line naming the BATTLE NET), then with two slots free (both given, the flag set). |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -655,7 +656,7 @@ Issue #65's S.S. Aqua Kanto disembark, both directions, on one fresh new game. *
 
 ### `BnetTerminal1F.lua`
 
-The Battle Net wall terminal (issue #59), on one map per distinct row of the issue's placement table — all six 1F layouts, both League lobbies, One Island and the hub. Per map: standing on the pedestal facing the screen opens the combined menu (cursor read from menu.c's `sMenu`, never counted blind), EXIT closes it, and control returns with no orphaned lock — the `lock`/`release` pairing the sign form depends on. Once, on the hub: holding Up into the screen for 60 frames opens nothing, because the terminal's metatile behaviour is 0, not signpost-family — only the bg_event answers. The payout invariants carry forward from the retired `BnetCounter2F.lua` (whose 2F counter slots lost their staircase): a real Scaling win pays 1 BP through `ScalingRun`'s call-across-a-battle, and a Leader Sim win pays 2 BP and NOTHING else — whole-bag snapshot either side, quantities decrypted against the roaming encryption key. New here: the 0x24 bytes at `gObjectEvents[16]` are snapshotted around the whole Leader Sim launch and must come back identical — the sign form runs with `VAR_LAST_TALKED = LOCALID_NONE`, which is exactly the out-of-bounds recipe the no-reveal battle entry (D3) exists to prevent, so any regression writes precisely there.
+The Battle Net wall terminal (issue #59), on one map per distinct row of the issue's placement table — all six 1F layouts, both League lobbies, One Island and the hub. Per map: standing on the pedestal facing the screen opens the combined menu (cursor read from menu.c's `sMenu`, never counted blind), EXIT closes it, and control returns with no orphaned lock — the `lock`/`release` pairing the sign form depends on. Once, on the hub: holding Up into the screen for 60 frames opens nothing, because the terminal's metatile behaviour is 0, not signpost-family — only the bg_event answers. The payout invariants carry forward from the retired `BnetCounter2F.lua` (whose 2F counter slots lost their staircase): a real Scaling win pays 1 BP through `ScalingRun`'s call-across-a-battle, and a Leader Sim win pays 2 BP and NOTHING else — whole-bag snapshot either side, quantities decrypted against the roaming encryption key. New here: the 0x24 bytes at `gObjectEvents[16]` are snapshotted around the whole Leader Sim launch and must come back identical — the sign form runs with `VAR_LAST_TALKED = LOCALID_NONE`, which is exactly the out-of-bounds recipe the no-reveal battle entry (D3) exists to prevent, so any regression writes precisely there. Pass 23: each win's award line is read from `gStringVar4` with its case kept and must say "1 Battle Point awarded." and "2 Battle Points awarded.", the spelling every Frontier line and pokeemerald use; **60/62** on `311570bfa9`, which wrote them in capitals.
 
 ### `LevelUpSummary.lua`
 
@@ -3559,7 +3560,8 @@ Accepted: Bulbasaur, Pichu, Azurill and Eevee at level 5, and an Egg with a leve
 Refused: Bulbasaur at 4 and 6, Ivysaur, Pikachu, Chansey, Roselia, Marill and Ditto at 5, a
 Flower Crown Eevee (a special form that cannot evolve), Bulbasaur with Ivysaur, and an Egg alone.
 Measured **82/82**, and **74/82** with `0829014ec0`'s `BnetMarkPreEvos` bound reverted to #386,
-where Chansey (Happiny) and Roselia (Budew) were let in and won BP. `--env PW_LC_ONLY=<text>` runs
+where Chansey (Happiny) and Roselia (Budew) were let in and won BP. The award line must read "2 Battle
+Points awarded." (pass 23; **82/87** on `311570bfa9`, whose line said "2 BATTLE POINTS"). `--env PW_LC_ONLY=<text>` runs
 matching cases.
 ### `BugContestDayChange.lua`
 
@@ -5472,7 +5474,9 @@ Pinsirite, buys nothing through Back then Exit, and refuses a full pocket with t
 Director gives the Mega Ring once, keeps the starter stone claimable when the pocket is full, gives it
 once with room and never again. Three seeded mashes each of the clerk and the vendor must conserve
 value: BP spent is 4 per shard, shards spent are each stone's listed price. Measured **85/85** with the
-default seed and `PW_BNET_SEED=777`; no defect found. `PW_BNET_ONLY=<text>` runs matching scenarios.
+default seed and `PW_BNET_SEED=777`; no defect found. Pass 23 added `clerk_intro_case`: the clerk's greeting,
+read with its case kept, must say "I exchange Battle Points for SHARDS." (**88/89** on `311570bfa9`, which
+wrote "BATTLE POINTS"). `PW_BNET_ONLY=<text>` runs matching scenarios.
 
 ### `SkyCharmReceptionGate.lua`
 
@@ -10501,9 +10505,9 @@ reads the Brave Symbol, the Battle Points, the Ranking Hall's Battle Pyramid boa
 by the same search over the hall's collision — and the Frontier Pass, none of which had ever been
 read on a real Pyramid streak. A whole round is about eight minutes and needs
 `--env PW_MAX_FRAMES=900000`, well past the sweep's default, and a Pyramid round cannot be cut in
-half: the challenge lives in one run. It is registered `manual` for that reason. **73/73** as a
-Kanto champion: seven floors climbed, ten battles, one item ball, streak 14 to 21, the Brave Symbol
-awarded.
+half: the challenge lives in one run. It is registered `manual` for that reason. **74/74** as a
+Kanto champion: seven floors climbed, nine battles, one item ball, streak 14 to 21, one forced
+switch against BRANDON, the Brave Symbol awarded.
 
 Three traps cost this suite a run each, and all three are the same mistake in different clothes —
 **a button press is an action in the world, not a way to pass time**:
@@ -10518,6 +10522,12 @@ Three traps cost this suite a run each, and all three are the same mistake in di
 - After the Pyramid King, the script's own pauses hand the field back for a moment and an A press
   there opens the Start menu; the next one picks POKEMON. The suite ended a run in
   `CB2_UpdatePartyMenu` on the summit, having beaten Brandon. The wait for the lobby presses B.
+- A faint is not the end of a battle. BRANDON's Regirock opens with Quick Claw and Explosion, the
+  forced-switch party screen (`CB2_UpdatePartyMenu`) and its way back
+  (`CB2_SetUpReshowBattleScreenAfterMenu`) both leave `BattleMainCB2`, and the fight loop used to
+  return on them. The B-only wait for the lobby then pressed B at a screen that refuses B, as
+  pokeemerald's `HandleChooseMonCancel` does, and the run scored 63/68 (pass 23). The fight loop now
+  ends only on `CB2_Overworld` and answers a send-out screen with `F.forcedSwitchKeys()`.
 
 ### `PyramidQuitWithoutSavingPenalty.lua`
 
@@ -14820,3 +14830,16 @@ surprised!" (`sSurpriseMsg16`). **sample**: seeds 1..30, thirty more lines. Each
 pixels and a line that names the Pokemon must name all twelve letters. **8/9** on master `311570bfa9` (the
 strange row is 210 pixels, its last "e" cut at the frame), **9/9** with the line broken one word earlier.
 About 16,000 frames.
+
+### `RematchRewardFullBag.lua`
+
+A Battle Net rematch reward with no room, then with room (pass 23). `BattleNet_EventScript_OnLeaderRematchWin`
+pays every Hard rematch win a shard and, once per leader, a Mega Stone; with the Items pocket full the shard
+is forfeited and the stone held, its flag clear so the next win gives it. No suite played that branch.
+Roxanne's Hard rematch is fought twice by real input (the YES and every line by A, the foes' HP zeroed after
+240 battle frames), first with all 60 Items slots holding distinct filler items and then with two freed.
+Every message is read from `gStringVar4` with its case kept. First win: "Your BAG is full, so today's SHARD
+payout was forfeited." and the held line are shown, no shard or stone is added and `FLAG_BNET_STONE_BASE`
+stays clear; the held line must say "The BATTLE NET is holding a MEGA STONE", the spelling of the Battle Net's
+19 other lines. Second win: one Green Shard and the Aggronite are added, the flag is set and no held line is
+shown. **14/15** on `311570bfa9`, whose held line said "The Battle Net"; the reward behaviour itself passed.

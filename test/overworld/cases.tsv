@@ -393,6 +393,7 @@ MirageOddPaths	lua/MirageOddPaths.lua	fresh	0	required
 VsSeekerRematch	lua/VsSeekerRematch.lua	fresh	0	required
 MatchCallRematch	lua/MatchCallRematch.lua	fresh	0	required
 LeaderRematchRegions	lua/LeaderRematchRegions.lua	fresh	0	required
+RematchRewardFullBag	lua/RematchRewardFullBag.lua	fresh	0	required
 SummaryRelearnPrompts	lua/SummaryRelearnPrompts.lua	fresh	0	required
 RelearnerHeartsMash	lua/RelearnerHeartsMash.lua	fresh	0	required
 DexNavHudFrames	lua/DexNavHudFrames.lua	fresh	0	required

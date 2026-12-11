@@ -49,7 +49,7 @@ BattleNet_Text_ShardsForfeited:
 	.string "Make room before your next rematch.$"
 
 BattleNet_Text_StonePending:
-	.string "The Battle Net is holding a MEGA STONE\n"
+	.string "The BATTLE NET is holding a MEGA STONE\n"
 	.string "for you, but your BAG is full.\p"
 	.string "Make room and win here again to claim it.$"
 
@@ -402,7 +402,7 @@ BattleNet_Text_SimCantStart:
 	.string "detected in your party.$"
 BattleNet_Text_ScalingWon:
 	.string "SIMULATION COMPLETE - you win!\n"
-	.string "1 BATTLE POINT awarded.$"
+	.string "1 Battle Point awarded.$"
 BattleNet_Text_ScalingWonCapped:
 	.string "SIMULATION COMPLETE - you win!\p"
 	.string "…but your BP CASE is maxed out\n"
@@ -420,7 +420,7 @@ BattleNet_Text_LeaderNotChampion:
 	.string "its LEADER SIMS.$"
 BattleNet_Text_SimWon:
 	.string "SIMULATION COMPLETE - you win!\n"
-	.string "2 BATTLE POINTS awarded.$"
+	.string "2 Battle Points awarded.$"
 BattleNet_Text_SimWonCapped:
 	.string "SIMULATION COMPLETE - you win!\p"
 	.string "…but your BP CASE is maxed out\n"

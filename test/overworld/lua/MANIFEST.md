@@ -14688,4 +14688,5 @@ so the TV is watched from one save state, A pressed one frame later each time, u
 (gTVFanClubText04, 05, 06) have aired. **Oracle**: the reporter's lines and each TV message as it is printed, from
 `gStringVar4`, measured as in `TrendyPhraseLines.lua` (the ROM's font against window 0, less the 8 px corner arrow
 on a waiting bottom row); the letter read out with the typed words; each quote line aired. Every page is shot.
-**14/15** on master 311570bfa9 (`but "SMELLING SALTS" is a great saying.` 208 px > 200).
+**14/15** on master 311570bfa9 (`but "SMELLING SALTS" is a great saying.` 208 px > 200); **15/15** with the
+reflow, 15,542 frames.

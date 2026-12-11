@@ -466,8 +466,8 @@ gTVFanClubText05::
 	.string "I love how “{STR_VAR_3}” is used!$"
 
 gTVFanClubText06::
-	.string "By the way, and it's not important,\n"
-	.string "but “{STR_VAR_3}” is a great saying.\p"
+	.string "By the way, and it's not important, but\n"
+	.string "“{STR_VAR_3}” is a great saying.\p"
 	.string "I've been using “{STR_VAR_3}” a lot\n"
 	.string "in conversations lately.$"
 

@@ -1475,7 +1475,7 @@ static void Task_RushInjuredPokemonToCenter(u8 taskId)
                 if (region == REGION_KANTO)
                     StringCopy(gStringVar1, COMPOUND_STRING("PROF. OAK"));
                 else if (region == REGION_JOHTO)
-                    StringCopy(gStringVar1, COMPOUND_STRING("PROF. ELM"));
+                    StringCopy(gStringVar1, COMPOUND_STRING("PROF.ELM"));
                 else
                     StringCopy(gStringVar1, COMPOUND_STRING("PROF. BIRCH"));
                 ScriptContext_SetupScript(EventScript_AfterWhiteOutMomHeal);

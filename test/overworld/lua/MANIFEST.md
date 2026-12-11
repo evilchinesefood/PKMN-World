@@ -555,6 +555,7 @@ is clean; keep it that way.
 | [`SurfPromptNamesMount.lua`](#surfpromptnamesmountlua) | fresh new game | The Surf prompt at the shore in all three regions, the Waterfall prompt and both Dive prompts name and show the Pokemon that carries the surfer (the follower when it can use Surf); a party whose follower cannot surf still names and rides the first Surf user; Follow while surfing hands over the ride and a save and Continue keeps it (#1293). |
 | [`FollowerTalkLongNickname.lua`](#followertalklongnicknamelua) | fresh new game | Talking to a follower nicknamed with twelve 6-pixel letters: a seeded roll of "sensed something strange" and thirty more lines each fit the 208-pixel message box and name all twelve letters (#1308). |
 | [`RematchRewardFullBag.lua`](#rematchrewardfullbaglua) | fresh new game | Roxanne's Hard rematch won twice by real input, first with every Items slot taken (the Green Shard forfeited, the Aggronite held and its flag clear, the held line naming the BATTLE NET), then with two slots free (both given, the flag set). |
+| [`ElmCallSpeakerLabel.lua`](#elmcallspeakerlabellua) | fresh new game | Professor Elm's three scripted phone calls (Violet City's Egg call, Blackthorn City's and New Bark Town's after the League) label him PROF.ELM on the screen, and no text in the cartridge spells PROF. ELM (#1296). |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -14843,3 +14844,17 @@ payout was forfeited." and the held line are shown, no shard or stone is added a
 stays clear; the held line must say "The BATTLE NET is holding a MEGA STONE", the spelling of the Battle Net's
 19 other lines. Second win: one Green Shard and the Aggronite are added, the flag is set and no held line is
 shown. **14/15** on `311570bfa9`, whose held line said "The Battle Net"; the reward behaviour itself passed.
+
+### `ElmCallSpeakerLabel.lua`
+
+Issue #1296, stress pass 23 lane `phone`. Johto writes Elm's title `PROF.ELM` (37 lines in the cartridge, and every
+line of HnS), but four merge-written strings wrote `PROF. ELM`: the call that rings in Blackthorn City after the Rising
+Badge and in New Bark Town after the League (`BlackthornCity_Text_ElmCall`), the New Bark arrival line, the Johto mentor
+name in Mom's whiteout heal and the Mystery Egg's description. **Setup**: a new game in the hub, RAM writes for
+`VAR_VIOLET_CITY_STATE` 3, `VAR_BLACKTHORN_CITY_STATE` 4 and `VAR_NEWBARK_TOWN_STATE` 6 and script warps onto each map
+so its own trigger rings the call; instant text. The calls are answered with A. **Oracle**: each call's expanded
+message (`gStringVar4`) starts with `PROF.ELM:`, and the label's box on the screen (the call window's text origin,
+x 40, y 121) matches `PROF.ELM:` drawn from the ROM's font (`glyphtext.lua`), polled until either spelling shows; each
+call ends with control back. Then the cartridge is scanned for the encoded `PROF. ELM`: none, while `PROF.ELM` is found.
+**11/16** on master 311570bfa9 (both later calls, on the screen and in the message, and four spaced strings in the
+cartridge), **16/16** with the fix. About 7,000 frames.

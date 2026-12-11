@@ -14271,7 +14271,7 @@ const struct ItemInfo gItemsInfo[] =
         .description = COMPOUND_STRING(
             "An EGG entrusted\n"
             "by MR. POKéMON\n"
-            "for PROF. ELM."),
+            "for PROF.ELM."),
         .importance = 1,
         .pocket = POCKET_KEY_ITEMS,
         .type = ITEM_USE_BAG_MENU,

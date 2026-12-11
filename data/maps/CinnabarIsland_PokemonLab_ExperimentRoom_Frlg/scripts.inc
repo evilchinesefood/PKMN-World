@@ -101,6 +101,8 @@ CinnabarIsland_PokemonLab_ExperimentRoom_EventScript_DontShowFossil::
 CinnabarIsland_PokemonLab_ExperimentRoom_EventScript_ChooseFossilHelix::
 	message CinnabarIsland_PokemonLab_ExperimentRoom_Text_HaveYouAFossilForMe
 	waitmessage
+	call CinnabarIsland_PokemonLab_ExperimentRoom_EventScript_CheckAddDomeFossilToList
+	goto_if_eq VAR_RESULT, TRUE, CinnabarIsland_PokemonLab_ExperimentRoom_EventScript_ChooseFossilHelixDome
 	call CinnabarIsland_PokemonLab_ExperimentRoom_EventScript_CheckAddOldAmberToList
 	goto_if_eq VAR_RESULT, TRUE, CinnabarIsland_PokemonLab_ExperimentRoom_EventScript_ChooseFossilHelixAmber
 	multichoice 0, 0, MULTI_HELIX, FALSE
@@ -147,6 +149,29 @@ CinnabarIsland_PokemonLab_ExperimentRoom_EventScript_ChooseFossilDomeAmber::
 	case 0, CinnabarIsland_PokemonLab_ExperimentRoom_EventScript_ShowDomeFossil
 	case 1, CinnabarIsland_PokemonLab_ExperimentRoom_EventScript_ShowOldAmber
 	case 2, CinnabarIsland_PokemonLab_ExperimentRoom_EventScript_DontShowFossil
+	case 127, CinnabarIsland_PokemonLab_ExperimentRoom_EventScript_DontShowFossil
+	end
+
+@ Both Mt. Moon fossils can be carried at once here (#240, and the Ruins of Alph gives both), which
+@ pokefirered never allowed: list them together so neither waits for the other to be revived.
+CinnabarIsland_PokemonLab_ExperimentRoom_EventScript_ChooseFossilHelixDome::
+	call CinnabarIsland_PokemonLab_ExperimentRoom_EventScript_CheckAddOldAmberToList
+	goto_if_eq VAR_RESULT, TRUE, CinnabarIsland_PokemonLab_ExperimentRoom_EventScript_ChooseFossilHelixDomeAmber
+	multichoice 0, 0, MULTI_HELIX_DOME, FALSE
+	switch VAR_RESULT
+	case 0, CinnabarIsland_PokemonLab_ExperimentRoom_EventScript_ShowHelixFossil
+	case 1, CinnabarIsland_PokemonLab_ExperimentRoom_EventScript_ShowDomeFossil
+	case 2, CinnabarIsland_PokemonLab_ExperimentRoom_EventScript_DontShowFossil
+	case 127, CinnabarIsland_PokemonLab_ExperimentRoom_EventScript_DontShowFossil
+	end
+
+CinnabarIsland_PokemonLab_ExperimentRoom_EventScript_ChooseFossilHelixDomeAmber::
+	multichoice 0, 0, MULTI_HELIX_DOME_AMBER, FALSE
+	switch VAR_RESULT
+	case 0, CinnabarIsland_PokemonLab_ExperimentRoom_EventScript_ShowHelixFossil
+	case 1, CinnabarIsland_PokemonLab_ExperimentRoom_EventScript_ShowDomeFossil
+	case 2, CinnabarIsland_PokemonLab_ExperimentRoom_EventScript_ShowOldAmber
+	case 3, CinnabarIsland_PokemonLab_ExperimentRoom_EventScript_DontShowFossil
 	case 127, CinnabarIsland_PokemonLab_ExperimentRoom_EventScript_DontShowFossil
 	end
 

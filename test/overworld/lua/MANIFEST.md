@@ -524,6 +524,7 @@ is clean; keep it that way.
 | [`FrontierChooseThree.lua`](#frontierchoosethreelua) | fresh new game | The Battle Frontier's choose-three menu (Tower, level 50): a banned Mewtwo, an Egg and a Lv100 Lapras open only their summary, three different Pokemon confirm with TRUE and the order 1, 4, 6, two get "3 POKeMON are needed.", two Tauros get a message in its box, and B, Yes cancels. |
 | [`MartTmConfirmNamesMove.lua`](#marttmconfirmnamesmovelua) | fresh new game | Every row of the five TM marts (Lilycove 4F, the Slateport Power TM clerk, Celadon 2F, Goldenrod 5F, the World Transit hub) asks "You wanted TMnn <move>?", naming the move as every other TM line does; NO takes nothing and YES buys the first row for its quoted price. |
 | [`PyramidSummitHeldItems.lua`](#pyramidsummithelditemslua) | fresh new game | A won Battle Pyramid with the Battle Bag full: the lobby's HELD ITEM list names each Pokémon's item when chosen, Take, Toss, the BATTLE BAG toss and Exit with an item still held all play through to the lobby. |
+| [`PyramidHeldItemLongName.lua`](#pyramidhelditemlongnamelua) | fresh new game | The Pyramid HELD ITEM list's "<mon> is already holding one <item>." shows every line whole in its window for a 9-letter name, Dudunsparce and a twelve-W nickname (#1312). |
 | [`PyramidBagMedicinePath.lua`](#pyramidbagmedicinepathlua) | fresh new game | The Battle Bag on a Pyramid floor: USE on a healthy and a hurt Pokémon, GIVE, GIVE to a holder (switch), TOSS of three, then Party, Trainer, Quests and Options from the floor's Start menu each come back to the floor. |
 | [`BagEmptyTmPocketBlend.lua`](#bagemptytmpocketblendlua) | fresh new game | An empty TM pocket, reached from the Poke Balls or the Berries side or opened straight from the field, fades no party Pokemon and stops on no crash screen, with Select and Start pressed in it; with TMs the fade comes on for a TM the party cannot learn. |
 | [`BagSortedBerryGiveCursor.lua`](#bagsortedberrygivecursorlua) | fresh new game | With the Berries pocket sorted by Amount, two Gives and a Use from the Bag's party column keep the list's cursor (and the column's item icon) on the berry being handed out, through each message and after B; by Name the cursor keeps its row. |
@@ -14065,6 +14066,22 @@ the hub vendor (16) is chosen and answered NO. **Oracle:** the confirmation in `
 TMnn <move>?" with the price on the second line, NO leaves the money and the TM pocket alone, and YES on the
 first row takes its quoted price and puts that TM in the Bag. Each row is shot. **75/115** on the frozen master
 ROM (all 40 rows say only "TMnn"), about 9,200 frames.
+
+### `PyramidHeldItemLongName.lua`
+
+Stress pass 23, lane `regress22`, a mutation of #1263. Choosing a Pokémon in the Battle Pyramid's HELD ITEM
+list prints `gText_AlreadyHoldingOne` from x 0 in `sAlreadyHoldingOneMsgWindowTemplate`, 20 tiles (160 px)
+wide, with the Take/Toss window right after it. Its break, "{STR_VAR_1} is already holding\none {STR_VAR_2}.",
+was laid out for Emerald's 10-character names; the naming screen takes 12, so on master a twelve-W nickname
+cuts the first line to "... is already holdir" (168 px) and Dudunsparce loses the last column of its "g"
+(161 px). Setup: a party of a Bulbasaur, a Dudunsparce and a Bulbasaur nicknamed WWWWWWWWWWWW (the ten
+nickname bytes and the 11th and 12th characters in substruct 0), each holding a Hyper Potion, Instant text,
+and `special BattlePyramidChooseMonHeldItems` as the lobby script runs it. By real input: A on each Pokémon,
+B, Down. Oracle: each line of the message as the game expanded it into `gStringVar4`, drawn from the ROM's
+font at the window's text origin (8,121) with line height 16, must show exactly so on the screen; a line wider
+than the window runs into its frame. Control: Bulbasaur's lines fit either way and prove the origin and line
+height. **11/13** on the frozen master ROM (`311570bfa9`, md5 `7a4bed8b400d401ad89a285ad9792169`). **13/13**
+with the fix (#1312), about 6,400 frames.
 
 ### `PyramidSummitHeldItems.lua`
 

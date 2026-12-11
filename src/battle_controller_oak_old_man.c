@@ -792,7 +792,7 @@ static void OakOldManHandleChooseAction(enum BattlerId battler)
     BattlePutTextOnWindow(gDisplayedStringBattle, B_WIN_ACTION_PROMPT);
 }
 
-static void OakHandleChooseMove_WaitDma3(enum BattlerId battler)
+void OakHandleChooseMove_WaitDma3(enum BattlerId battler)
 {
     if (!IsDma3ManagerBusyWithBgCopy())
     {

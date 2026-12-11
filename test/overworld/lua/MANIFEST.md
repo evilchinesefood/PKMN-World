@@ -556,6 +556,7 @@ is clean; keep it that way.
 | [`FollowerTalkLongNickname.lua`](#followertalklongnicknamelua) | fresh new game | Talking to a follower nicknamed with twelve 6-pixel letters: a seeded roll of "sensed something strange" and thirty more lines each fit the 208-pixel message box and name all twelve letters (#1308). |
 | [`RematchRewardFullBag.lua`](#rematchrewardfullbaglua) | fresh new game | Roxanne's Hard rematch won twice by real input, first with every Items slot taken (the Green Shard forfeited, the Aggronite held and its flag clear, the held line naming the BATTLE NET), then with two slots free (both given, the flag set). |
 | [`ElmCallSpeakerLabel.lua`](#elmcallspeakerlabellua) | fresh new game | Professor Elm's three scripted phone calls (Violet City's Egg call, Blackthorn City's and New Bark Town's after the League) label him PROF.ELM on the screen, and no text in the cartridge spells PROF. ELM (#1296). |
+| [`GiftMonToPcRegions.lua`](#giftmontopcregionslua) | fresh new game | A gift Pokemon received with a full party in Hoenn, Kanto and Johto (Weather Institute Castform, Silph Co. Lapras, Dragon's Den Dratini): the received and PC lines name the species, SOMEONE'S PC and BOX1, the party is unchanged, box 1 holds the gift, and a name typed to the twelve-letter cap at the prompt lands whole on the boxed Pokemon (NO keeps the species name). |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -14858,3 +14859,20 @@ x 40, y 121) matches `PROF.ELM:` drawn from the ROM's font (`glyphtext.lua`), po
 call ends with control back. Then the cartridge is scanned for the encoded `PROF. ELM`: none, while `PROF.ELM` is found.
 **11/16** on master 311570bfa9 (both later calls, on the screen and in the message, and four spaced strings in the
 cartridge), **16/16** with the fix. About 7,000 frames.
+
+### `GiftMonToPcRegions.lua`
+
+Stress pass 23, lane `gifts`. A gift Pokemon received with a full party goes to the PC, and each region's script
+asks the nickname question first; YES names the Pokemon in its box (`Common_EventScript_NameReceivedBoxMon`,
+`ChangePokemonNickname` with `PC_MON_CHOSEN`). A box Pokemon keeps letters 1 to 10 of its nickname in its header and
+letters 11 and 12 in the encrypted growth substruct, so a name typed to the cap survives only if both writes land.
+GiftCompanions refuses these gifts with no room anywhere; no suite played the box path. **Setup**: six in the party,
+empty boxes, the giver's story state through setflag, clearflag and setvar, and a warp beside the Weather Institute
+Castform's giver (Hoenn, Emerald's script), the Silph Co. Lapras's (Kanto, FireRed's) and the Dragon's Den elder
+(Johto, HnS's basic Dratini). The talk, every line, YES and the naming screen are real input: A alone types until the
+field is full and confirms. The Dratini is offered again with NO. **Oracle**: the received line and the PC line
+(`gStringVar4`) name the species, the PC line names SOMEONE'S PC and box "BOX1", the party's six personalities are
+unchanged, box 1 slot 0 holds the species (substruct 0, bits 0-10) and nothing else is boxed, the gift flag is set
+and the Pokemon beside the giver is gone; with YES the boxed nickname is twelve letters, the typed ones; with NO it
+is the species name. It found no defect: **41/41** on `a78a5bab05`. A tamper control that drops letter 11 of the
+boxed nickname after each gift fails the three twelve-letter checks (38/41). Under 12,000 frames.

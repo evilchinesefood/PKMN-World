@@ -32,6 +32,7 @@
 #include "decoration.h"
 #include "secret_base.h"
 #include "tv.h"
+#include "tilesets.h"
 #include "pokeball.h"
 #include "data.h"
 #include "constants/battle_frontier.h"
@@ -854,6 +855,11 @@ static void SetTVMetatilesOnMap(int width, int height, u16 metatileId)
 {
     int x;
     int y;
+
+    // The TV on and off ids are gTileset_Building's. Kanto and Johto houses use other tilesets,
+    // where those ids are other furniture, and their TVs never change.
+    if (gMapHeader.mapLayout->primaryTileset != &gTileset_Building)
+        return;
 
     for (y = 0; y < height; y++)
     {

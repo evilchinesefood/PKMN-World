@@ -372,6 +372,9 @@ class Values:
         self.kinds.update({
             "decoration": [enc(s) for s in decor],
             "box": [g * box for g in typed],
+            "letter": typed,
+            "player": [g * player for g in typed],
+            "tv_nickname": [g * TV_NICKNAME_LENGTH for g in typed],
             "nickname": self.kinds["species"] + [g * mon for g in typed],
             "number": [enc("65535")],
             "amount": [enc("999,999")],  # an amount with its commas, up to the money cap
@@ -531,7 +534,14 @@ HINTS = {
     "gText_GiverSeesKeyItem": {"STR_VAR_2": ("item", lambda: macro_args("givekeyitem", 0))},
     "BugContest_Text_PrizeSentToPC": {"STR_VAR_2": ("item", lambda: c_array_constants(
         "src/bug_contest.c", ("sFirstPlaceRewards", "sSecondPlaceRewards", "sThirdPlaceRewards")))},
+    # DoTVShowNameRaterTVShow state 9: one letter of the nickname (GetNicknameSubstring).
+    "gTVNameRaterText09": {"STR_VAR_2": ("letter", set)},
+    # DoTVShowPokemonFanClubOpinions state 0: the player's name, the species and the show's nickname.
+    "gTVFanClubOpinionsText00": {"STR_VAR_1": ("player", set), "STR_VAR_2": ("species", set),
+                                 "STR_VAR_3": ("tv_nickname", set)},
 }
+# A TV show keeps this many letters of a nickname (#1316).
+TV_NICKNAME_LENGTH = 10
 
 
 def file_setvars(lines):
@@ -588,9 +598,6 @@ def add_script_uses(messages, values):
                 for k in table.get(cmd, ()):
                     if k < len(args) and args[k] in messages:
                         messages[args[k]].uses.append((window, dict(strvars), None))
-    for label, hints in HINTS.items():
-        resolved = {var: values.named(kind, "", {"": source()}) for var, (kind, source) in hints.items()}
-        messages[label].uses = [(w, {**sv, **resolved}, d) for w, sv, d in messages[label].uses]
     for msg in messages.values():
         if msg.uses:
             continue
@@ -600,6 +607,9 @@ def add_script_uses(messages, values):
                 window = override
         if window:
             msg.uses.append((window, {}, None))
+    for label, hints in HINTS.items():
+        resolved = {var: values.named(kind, "", {"": source()}) for var, (kind, source) in hints.items()}
+        messages[label].uses = [(w, {**sv, **resolved}, d) for w, sv, d in messages[label].uses]
 
 
 def c_messages(charmap, values):

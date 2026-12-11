@@ -1301,7 +1301,7 @@ static void StorytellerRecordNewStat(u32 player, u32 stat)
     sStorytellerPtr->gameStatIDs[player] = stat;
     StorytellerSetPlayerName(player, gSaveBlock2Ptr->playerName);
     StorytellerSetRecordedTrainerStat(player, StorytellerGetGameStat(stat));
-    ConvertIntToDecimalStringN(gStringVar1, StorytellerGetGameStat(stat), STR_CONV_MODE_LEFT_ALIGN, 10);
+    ConvertUIntToDecimalStringWithCommas(gStringVar1, StorytellerGetGameStat(stat));
     StringCopy(gStringVar2, GetStoryActionByStat(stat));
     sStorytellerPtr->language[player] = gGameLanguage;
 }
@@ -1311,6 +1311,8 @@ static bool8 StorytellerInitializeRandomStat(void)
     u8 storyIds[sNumStories];
     s32 i, j;
 
+    for (i = 0; i < sNumStories; i++)
+        storyIds[i] = i;
     Shuffle(storyIds, sNumStories, sizeof(storyIds[0]));
     for (i = 0; i < sNumStories; i++)
     {
@@ -1339,7 +1341,7 @@ static void StorytellerDisplayStory(u32 player)
 {
     u8 stat = sStorytellerPtr->gameStatIDs[player];
 
-    ConvertIntToDecimalStringN(gStringVar1, StorytellerGetRecordedTrainerStat(player), STR_CONV_MODE_LEFT_ALIGN, 10);
+    ConvertUIntToDecimalStringWithCommas(gStringVar1, StorytellerGetRecordedTrainerStat(player));
     StringCopy(gStringVar2, GetStoryActionByStat(stat));
     GetStoryByStattellerPlayerName(player, gStringVar3);
     ConvertInternationalString(gStringVar3, sStorytellerPtr->language[player]);

@@ -562,6 +562,10 @@ is clean; keep it that way.
 | [`TrendyPhraseLines.lua`](#trendyphraselineslua) | fresh new game | Dewford's trendy phrase typed by hand on the Easy Chat screen (SMELLING SALTS twice), then every line that prints it: the trendy boy's three replies and the Dewford Hall's people, bookshelf, painting and debates; each line fits the message box (#1303). |
 | [`FanClubLetterTV.lua`](#fanclublettertvlua) | fresh new game | A Fan Club letter typed by hand for the Slateport reporter (SMELLING SALTS four times), then its TV show read to the end until all three lines that quote a word of it have aired; each line fits the message box (#1311). |
 | [`GiftMonToPcRegions.lua`](#giftmontopcregionslua) | fresh new game | A gift Pokemon received with a full party in Hoenn, Kanto and Johto (Weather Institute Castform, Silph Co. Lapras, Dragon's Den Dratini): the received and PC lines name the species, SOMEONE'S PC and BOX1, the party is unchanged, box 1 holds the gift, and a name typed to the twelve-letter cap at the prompt lands whole on the boxed Pokemon (NO keeps the species name). |
+| [`TvScreenKeepsRegionTiles.lua`](#tvscreenkeepsregiontileslua) | fresh new game | Kanto and Johto TVs keep their own tile and answer A after a look and while a Hoenn show is on the air (Johto's airs it); Slateport's TV still lights and turns off as in Emerald (#1314). |
+| [`TvNameRaterShowRows.lua`](#tvnameratershowrowslua) | fresh new game | Every row of the Name Rater show, recorded by a real rename and watched on Slateport's TV, fits the SwSh message box with a 7-letter player name and the show's 10-letter nickname; the first reading's row no longer runs under the corner arrow (#1315). |
+| [`TvFanClubOpinionsRows.lua`](#tvfanclubopinionsrowslua) | fresh new game | Slateport's fan club interview, played with real word picks and a Dudunsparce nicknamed in 12 letters, and the Fan Club Opinions show it records, watched on Slateport's TV until the first question's show has aired: every row fits the SwSh message box (#1317). |
+| [`StorytellerTakesTale.lua`](#storytellertakestalelua) | fresh new game | Two Caterpies evolved with Rare Candies from the Bag, the Trainer Card's back, and the Mauville storyteller: he takes the evolutions tale and tells it, and a count of 1,234 reads with its comma (#1319, #1320). |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -14976,3 +14980,69 @@ must equal the stored ones), and after a Start-menu save, a soft reset and Conti
 that no row starts on its target value. Each page of both Options screens is shot.
 Measured **47/47** on `da8dfe3e55f493b23b534a83e4e95c7e`, about 6 s. With the Ride Music row's store removed from
 `Task_OptionMenuSave` it fails at all four read-backs, each naming `Ride Music=0 (want 1)`.
+
+### `TvScreenKeepsRegionTiles.lua`
+
+Issue #1314, stress pass 23 lane `tvboards`. `SetTVMetatilesOnMap` (`src/tv.c`) writes `gTileset_Building`'s
+TV ids (0x003 on, 0x002 off) into every `MB_TELEVISION` cell: on an indoor map load once `FLAG_SYS_TV_START` is
+set and something is on the air, and after the TV's script. Kanto (`gTileset_BuildingFrlg`) and Johto
+(`gTileset_Johto_Building`) houses have other furniture at those ids, so their TVs turned into a door or a crate
+with `MB_NORMAL` and stopped answering. The player is named Wwwwwww. **quiet**: the TVs in Goldenrod's House2
+(7,1) and Lavender Town's House1 (5,1) are looked at twice with A; each prints its line both times and keeps
+its block (the layout's 837 and 53); Slateport's house TV is the control (off as in Emerald after a look, answers
+again). **on air**: Mauville City is visited (its on-transition sets `FLAG_SYS_TV_START`), and a Pikachu is
+renamed Wwwwwwwwwwww at Slateport's Name Rater through the party chooser and the naming keyboard, which puts the
+Name Rater show on the air (kind 5, active, read from `SaveBlock1.tvShows` at 0x2BCC). Slateport's TV is lit
+(0x003); the Kanto and Johto houses load with their own TV block, Kanto's TV prints its line, Johto's airs THE
+NAME RATER SHOW and answers again after it. Setup (name, party, flags, warps) is by script or RAM; every look,
+answer, picker choice and key press is real input. **24/33** on master 311570bfa9, **33/33** with the fix.
+About 9,500 frames.
+
+### `TvNameRaterShowRows.lua`
+
+Issue #1315, stress pass 23 lane `tvboards`. The TV prints shows in the SwSh message box (208 pixels), whose
+down arrow sits at a fixed x = 200 and erases its 8 columns first, so a row that waits on `\l` or `\p` from the
+bottom row must end by 200. `gTVNameRaterText09`, one of the three readings the Name Rater show draws when it is
+recorded, said `letter "{STR_VAR_2}," which gives it a solid sense\l`: 203 pixels for any capital, and the arrow
+cut the last "e" of "sense". The player is named Wwwwwww; Mauville City is visited so the TV starts; a Pikachu
+is renamed at Slateport's Name Rater with real input (party chooser, naming keyboard, Wwwwwwwwwwww, then eleven
+letters, and so on) until the recorded show's reading is the first (`nameRaterShow.random` 0, at most sixteen
+renames). The show is watched on the TV in Slateport's house: every message is read from `gStringVar4` and every
+row drawn with the ROM's font (`glyphtext.lua`); its last drawn pixel must be inside 208, or 200 for a row that
+waits on `\l` or `\p` from the bottom row. The show's copy of the nickname is logged (ten letters, #1316).
+**6/7** on master 311570bfa9 (`203px past 200: letter "W," which gives it a solid sense`), **7/7** with the
+reflow. About 8,500 frames.
+
+### `TvFanClubOpinionsRows.lua`
+
+Issue #1317, stress pass 23 lane `tvboards`. The TV prints shows in the SwSh message box (208 pixels), whose
+down arrow sits at a fixed x = 200 and erases its 8 columns first, so a row that waits on `\l` or `\p` from the
+bottom row must end by 200. With the lead's species and the show's 10-letter copy of a 12-letter nickname,
+`gTVFanClubOpinionsText00` (`say about {STR_VAR_3} the {STR_VAR_2}.\p`, 206 px with Wwwwwwwwww the Dudunsparce)
+and `gTVFanClubOpinionsText01` (`laid eyes on your {STR_VAR_2}, what was\l`, 207 px with Dudunsparce, 202 with
+Kangaskhan, the widest of the game's 429 enabled species) ran under the arrow. The player is named Wwwwwww and a
+Dudunsparce nicknamed Wwwwwwwwwwww leads (nickname written to the party); Mauville City is visited so the TV
+starts. At Slateport's fan club the reporter (11,5) is talked to, YES, and both Easy Chat answers are picked on
+the real word screens (A, Right to TRAINER, A, A; Start, YES; the POKeMON group is empty in a fresh Pokedex). The
+show is watched on Slateport's house TV; a watched show turns inactive, so the loop repeats (at most twelve
+times) until the show for the first question (`fanclubOpinions.questionAsked` 0) has aired. Every interview and
+show message is read from `gStringVar4` and each row drawn with the ROM's font (`glyphtext.lua`) against 208, or
+200 for a row that waits from the bottom row; the overflowing pages are shot. **8/9** on master 311570bfa9
+(both rows), **9/9** with the reflow. About 8,400 frames.
+
+### `StorytellerTakesTale.lua`
+
+Issues #1319 and #1320, stress pass 23 lane `tvboards`. `StorytellerInitializeRandomStat`
+(`src/mauville_old_man.c`) walks the stories in a random order to find one of the player's stats worth a tale;
+pokeemerald's `ScrambleStatList` fills that order with 0..n-1 before swapping, but this tree called `Shuffle` on
+the array unfilled, so it read stack bytes and the storyteller answered every tale with "Hmm... I'm not
+satisfied...". His counts were also printed with `ConvertIntToDecimalStringN`, without the comma #1267 gives
+numbers from 1,000 outside battle lines, TV lines and Mom's digit picker. The player's trainer ID is set to 6 and
+`SetMauvilleOldMan` run (the old man is the storyteller for IDs ending in 6 or 7) and `FLAG_SYS_POKEDEX_GET` set.
+Two level-6 Caterpies are given in turn through the debug Give menu and each is fed one Rare Candy from the Bag
+with real input, evolving into Metapod (`GAME_STAT_EVOLVED_POKEMON` 2). The Trainer Card is opened from the Start
+menu and flipped (shot: its POKeMON EVOLVED row counts owned evolved species, 1 here; see #1321). In Mauville's
+Pokemon Center the storyteller is talked to with YES at every question: the first talk must record "Evolved
+POKeMON 2 time(s)?!", the second must tell "made 2 POKeMON evolve". Then the stat is set to 1234 in RAM and two
+more talks must read "1,234 time(s)?!" and "made 1,234 POKeMON evolve". **9/13** on master 311570bfa9, **11/13**
+with the story order filled, **13/13** with the commas. About 14,600 frames.

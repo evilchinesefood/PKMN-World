@@ -858,3 +858,7 @@ FanClubLetterTV	lua/FanClubLetterTV.lua	fresh	0	required
 BagEmptiedPocketRow	lua/BagEmptiedPocketRow.lua	fresh	0	required
 PyramidHeldItemLongName	lua/PyramidHeldItemLongName.lua	fresh	0	required
 GiftMonToPcRegions	lua/GiftMonToPcRegions.lua	fresh	0	required
+TvScreenKeepsRegionTiles	lua/TvScreenKeepsRegionTiles.lua	fresh	0	required
+TvNameRaterShowRows	lua/TvNameRaterShowRows.lua	fresh	0	required
+TvFanClubOpinionsRows	lua/TvFanClubOpinionsRows.lua	fresh	0	required
+StorytellerTakesTale	lua/StorytellerTakesTale.lua	fresh	0	required

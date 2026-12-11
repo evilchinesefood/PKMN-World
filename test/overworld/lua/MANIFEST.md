@@ -170,6 +170,7 @@ is clean; keep it that way.
 | [`KenyaMail.lua`](#kenyamaillua) | fresh new game | Randy's Kenya gift carries RetroMail; Route 31 sleeper removes her; TM41 bag-full is first. |
 | [`FamilyOptions.lua`](#familyoptionslua) | fresh new game | Four choices on every rate control and Text Speed, staged writes, reopen, real save/Continue, and global regional travel. |
 | [`FamilyOptionsFieldStress.lua`](#familyoptionsfieldstresslua) | fresh new game | Options from the main menu (before New Game and Continue) and from the Start menu with a follower, a Repel, rain and Surf, restoring the field each time. |
+| [`OptionsEveryRowContinue.lua`](#optionseveryrowcontinuelua) | fresh new game | Every Options row moved off its default on the main menu's Options before Continue, then read back after Continue, on the Start menu's Options and after a save, a soft reset and Continue. |
 | [`RepelExpiryEdges.lua`](#repelexpiryedgeslua) | fresh new game | A Repel or Max Repel running out on a warp step, a ledge hop, the Surf mount and dismount, and the step into a trainer's sight; the prompt answered with one left and with none. `RepelExpiryEdgesSuper.lua` and `RepelForcedMoves.lua` run rows `RepelExpiryEdgesSuper` (the same with a Super Repel, and No to the prompt and the spray menu) and `RepelForcedMoves` (ice, spin tiles, a slide, the muddy slope, a current, a ledge chain, an escalator). |
 | [`InstantTextStress.lua`](#instanttextstresslua) | fresh new game | Instant text mashed through nurses in all three regions, building PCs, the Pokedex, Trainer Card, PokeNav, Name Raters, Move Relearners, a Day Care, TV, a catch with nickname, Cut, Rock Smash, Strength and Flash, Safari Zone time's up and Bug-Catching Contest judging. |
 | [`OptionFrameScreenTour.lua`](#optionframescreentourlua) | fresh new game | Each of the 20 window frame types chosen on the real Options screen and then carried through 17 UI screens, shot after the palette settles and checked against every other frame type's palette; one case per third of the table plus an Instant text run. |
@@ -506,7 +507,7 @@ is clean; keep it that way.
 | [`WallClockPlayerColours.lua`](#wallclockplayercolourslua) | five fresh new games | The Kanto and Johto bedroom clock wears the player's colours (blue boy, pink girl) when it is set and when it is looked at again; Hoenn's boy in Brendan's house is the control. |
 | [`DexCryPageNameFits.lua`](#dexcrypagenamefitslua) | fresh new game | The Pokedex CRY page keeps a long species name off the VU meter's frame: Dudunsparce takes a narrower font, Kangaskhan (the widest name that fits) keeps FONT_NORMAL, and the frame beside both matches Feraligatr's page. |
 | [`PokenavMonListRows.lua`](#pokenavmonlistrowslua) | fresh new game | The PokeNav's RIBBONS list and a CONDITION search list show each row's own Pokemon: four party Pokemon sorted by ribbons and by Cool read in order on the screen, and the second row opens the ribbon summary and the condition graph of the Pokemon it names. |
-| [`ClassicStartMenuContexts.lua`](#classicstartmenucontextslua) | fresh new game | The classic list Start menu (the menu of a `PW_GRAPHICAL_START_MENU FALSE` build, and of the link rooms) in each context: rows in order, the box height, the cursor's row always drawn while the 10-row lists scroll, Save and the Pyramid's Rest and Retire answered NO give the menu back with the cursor kept, Save in flight refused. `ClassicStartMenuPyramid.lua` plays floor one of the real Pyramid challenge. |
+| [`ClassicStartMenuContexts.lua`](#classicstartmenucontextslua) | fresh new game | The classic list Start menu (the menu of a `PW_GRAPHICAL_START_MENU FALSE` build, and of the link rooms) in each context: rows in order, the box height, the cursor's row always drawn while the 10-row lists scroll, Save and the Pyramid's Rest and Retire answered NO give the menu back with the cursor kept, Save in flight refused. `ClassicStartMenuPyramid.lua`, `ClassicStartMenuPike.lua` and `ClassicStartMenuMulti.lua` play the real Pyramid floor, Pike room and Tower multi partner room. On a classic build every screen row also opens and comes back to the open menu. |
 | [`ObtainItemLinesRegions.lua`](#obtainitemlinesregionslua) | fresh new game | Getting an item in each region: a ball, a TM ball, a hidden item, an NPC gift and a Berry tree in Kanto, Johto and Hoenn, two TM gifts and the Kanto Safari counter; each plays its kind's fanfare and ends on the shared put-away line, with the item named as in the line before and the Bag's pocket name, under a single-spaced description header. A TM or HM gift, the Celadon prize TM included, reads "Obtained the TM05 Roar!"; a Kanto gift with its own line (a gym leader, the Cerulean grunt, the Route 12 girl, Mr. Psychic, the Celadon roof girl) and the Trainer Hill prize name the move too; a full TM pocket refuses the gift. |
 | [`TownMapLookCloserLine.lua`](#townmaplookcloserlinelua) | fresh new game | The line the TOWN MAP prints before it opens names the page it opens (#1223): "took a closer look at the HOENN region map." (KANTO, JOHTO), and "the ORANGE ISLANDS map." on the three island pages. |
 | [`PyramidPeakStartMenuFloor.lua`](#pyramidpeakstartmenufloorlua) | fresh new game | The graphical Start menu's Battle Pyramid box names Floor 1 and Floor 7 on a floor and the Peak on the summit, reached by the real stairs script, as the classic menu does. |
@@ -14420,6 +14421,21 @@ the same tree. A classic build whose save dialog closes the menu on NO fails **1
 run it on a classic build, set `PW_GRAPHICAL_START_MENU FALSE`, build, and pass that ROM (its `.elf`
 beside it); `PW_CSM_ONLY=<text>` plays only the contexts whose tag contains the text.
 
+Stress pass 23, lane `classicmenus`. `ClassicStartMenuPike.lua` and `ClassicStartMenuMulti.lua` (same driver)
+give six Pokemon, take the real Lv. 50 Battle Pike and Battle Tower multi challenges from the lobby attendants,
+choose three and two, save, and in the Pike's three-path room and the partner room check the BattlePike and
+MultiPartnerRoom rows (`BuildBattlePikeStartMenu`, `BuildMultiPartnerRoomStartMenu`), the box and the cursor
+walk, then that the player is still in the room with the team. On a classic build every case also picks each
+row that opens a screen (Pokedex, Pokemon, Bag, PokeNav, Player, Options, Pyramid Bag, DexNav, Story) with A
+and leaves it with B: the screen must open, B must bring back the open menu with the cursor on that row and
+the rows and box unchanged, and B must hand the field back. DexNav on a map with no wild Pokemon (the hub) is
+refused with the menu left open (`MapHasNoEncounterData`, expansion's own rule). The case name
+`ClassicStartMenuRows` (no registry row: it only does work on a classic build) plays those row trips from the
+hub, Route 101, Route 1, Route 29, the three Safari Zones and the Bug-Catching Contest. Measured on
+`da8dfe3e55f493b23b534a83e4e95c7e`: Pike **15/15**, Multi **15/15**; on a classic build of the same tree
+Rows **528/528**, Pike **60/60**, Multi **51/51**, Pyramid **85/85**. Discrimination measured: with
+Options dropped from both builders, Pike and Multi fall to **14/15**, each naming the missing row.
+
 ### `GymLeaderBattles.lua`
 
 Stress pass 22, lane `leaders` (#1274). Every gym leader of the three regions, first win and champion
@@ -14858,3 +14874,17 @@ x 40, y 121) matches `PROF.ELM:` drawn from the ROM's font (`glyphtext.lua`), po
 call ends with control back. Then the cartridge is scanned for the encoded `PROF. ELM`: none, while `PROF.ELM` is found.
 **11/16** on master 311570bfa9 (both later calls, on the screen and in the message, and four spaced strings in the
 cartridge), **16/16** with the fix. About 7,000 frames.
+
+### `OptionsEveryRowContinue.lua`
+
+Stress pass 23, lane `classicmenus`. FamilyOptionsFieldStress opens the main menu's Options before Continue
+without changes; this suite changes every row there. A new game saves from the Start menu and reboots; on the
+main menu's Options each of the 15 rows is moved off its default with Right (Text Speed Instant, Battle Style
+Set, Button Mode LR, Frame 5, Auto Run On, Autosave On, Run Shortcut Instant, Ride Music Area, Nicknames Off,
+each rate one column right, Shared Exp On, Foe HP % On) and B stores them. **Oracle**: every stored value
+(the SaveBlock2 option bits, the button mode byte, and the Shared Exp and Foe HP % flags) read after B, after
+Continue (which must load the same trainer ID), on the Start menu's Options screen (its staged task values
+must equal the stored ones), and after a Start-menu save, a soft reset and Continue. A control first checks
+that no row starts on its target value. Each page of both Options screens is shot.
+Measured **47/47** on `da8dfe3e55f493b23b534a83e4e95c7e`, about 6 s. With the Ride Music row's store removed from
+`Task_OptionMenuSave` it fails at all four read-backs, each naming `Ride Music=0 (want 1)`.

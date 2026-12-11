@@ -55,6 +55,7 @@ KenyaMail	lua/KenyaMail.lua	fresh	0	required
 PromptSafetyEvIv	lua/PromptSafetyEvIv.lua	fresh	0	required
 FamilyOptions	lua/FamilyOptions.lua	fresh	0	required
 FamilyOptionsFieldStress	lua/FamilyOptionsFieldStress.lua	fresh	0	required
+OptionsEveryRowContinue	lua/OptionsEveryRowContinue.lua	fresh	0	required
 FamilyBattleOptions	lua/FamilyBattleOptions.lua	fresh	0	required
 RedGyarados	lua/RedGyarados.lua	fresh	0	required
 Route41SeaReturn	lua/Route41SeaReturn.lua	fresh	0	required
@@ -820,6 +821,8 @@ DexCryPageNameFits	lua/DexCryPageNameFits.lua	fresh	0	required
 PokenavMonListRows	lua/PokenavMonListRows.lua	fresh	0	required
 ClassicStartMenuContexts	lua/ClassicStartMenuContexts.lua	fresh	0	required
 ClassicStartMenuPyramid	lua/ClassicStartMenuPyramid.lua	fresh	0	required
+ClassicStartMenuPike	lua/ClassicStartMenuPike.lua	fresh	0	required
+ClassicStartMenuMulti	lua/ClassicStartMenuMulti.lua	fresh	0	required
 GymLeaderBattles	lua/GymLeaderBattles.lua	fresh	0	required
 GymLeaderBattlesJohto	lua/GymLeaderBattlesJohto.lua	fresh	0	required
 GymLeaderBattlesHoenn	lua/GymLeaderBattlesHoenn.lua	fresh	0	required

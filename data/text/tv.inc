@@ -371,8 +371,8 @@ gTVFanClubOpinionsText00::
 	.string "POKéMON fan?\p"
 	.string "… … … … … … … …\p"
 	.string "{STR_VAR_1}!\p"
-	.string "So, let's hear what {STR_VAR_1} has to\n"
-	.string "say about {STR_VAR_3} the {STR_VAR_2}.\p"
+	.string "So, let's hear what {STR_VAR_1} has to say\n"
+	.string "about {STR_VAR_3} the {STR_VAR_2}.\p"
 	.string "And, I will shout those words of love\n"
 	.string "out loud on TV!\p"
 	.string "Hoo-hah!\p"
@@ -380,8 +380,8 @@ gTVFanClubOpinionsText00::
 
 gTVFanClubOpinionsText01::
 	.string "We asked {STR_VAR_1}, “When you first\n"
-	.string "laid eyes on your {STR_VAR_2}, what was\l"
-	.string "your initial thought?”\p"
+	.string "laid eyes on your {STR_VAR_2},\l"
+	.string "what was your initial thought?”\p"
 	.string "“{STR_VAR_3}!”\p"
 	.string "Yeahah! That's a mighty fine shout!\p"
 	.string "Doesn't it bring back memories of those\n"

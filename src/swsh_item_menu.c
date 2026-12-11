@@ -4240,6 +4240,7 @@ static void SellItem(u8 taskId)
     UpdatePocketListPosition(gBagPosition.pocket);
     LoadBagItemListBuffers(gBagPosition.pocket);
     tListTaskId = ListMenuInit(&gMultiuseListMenuTemplate, *scrollPos, *cursorPos);
+    UpdateEmptyPocket();
     BagMenu_PrintCursor(tListTaskId, COLORID_NONE);
     PrintMoney(gBagMenu->windowIds[ITEMWIN_MONEY]);
     gTasks[taskId].func = WaitAfterItemSell;
@@ -6497,6 +6498,7 @@ static void BagMenu_ClosePartySelect(u8 taskId)
     }
 
     BagMenu_SetPartySlotPalette(tPartySlot, 0);
+    UpdateEmptyPocket();
     ReturnToItemList(taskId);
 }
 

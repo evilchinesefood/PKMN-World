@@ -543,6 +543,7 @@ is clean; keep it that way.
 | [`BagVitaminStatNames.lua`](#bagvitaminstatnameslua) | fresh new game | The six vitamins and the six EV-lowering Berries used from the Bag by real input, and HP Up with no effect: each line names the stat as the battle does (HP, Attack, Defense, Speed, Sp. Atk, Sp. Def), the EVs move the right way and one item is spent (#1283). |
 | [`FrontierLevelLabelCase.lua`](#frontierlevellabelcaselua) | fresh new game | The Battle Frontier's level menus (seven attendants, the Pyramid fortune teller, the Apprentice) and the Ranking Hall's page titles read "Lv. 50" and "Open Level" in mixed case, and the Apprentice's thanks repeats the level as the menu wrote it (#1288). |
 | [`FrontierRulesListCase.lua`](#frontierruleslistcaselua) | fresh new game | The eleven Battle Frontier and Battle Tent rules lists (the Reception Gate guide, the seven lobby boards, the three tents' boards) write every topic in mixed case above Exit, each row read from the screen with the cursor on the first and the last row, and each window fits (#1289). |
+| [`TrendyPhraseLines.lua`](#trendyphraselineslua) | fresh new game | Dewford's trendy phrase typed by hand on the Easy Chat screen (SMELLING SALTS twice), then every line that prints it: the trendy boy's three replies and the Dewford Hall's people, bookshelf, painting and debates; each line fits the message box (#1303). |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -14658,3 +14659,19 @@ reads of all eleven lists: the capitals), **89/89** on `issues23/rules`; reverti
 **87/89** (the Tower's two reads). About 26,000 frames. Read, not played: the guide replies, which keep Emerald's
 capitals for feature names (BATTLE SALON, BATTLE BAG), and the Pyramid's keep-items menu (BATTLE BAG / HELD ITEM),
 both left in capitals by the owner's choice.
+
+### `TrendyPhraseLines.lua`
+
+Issue #1303, stress pass 23 lane `textentry`. A new game with FLAG_SYS_GAME_CLEAR set (move words are offered only
+after it), text speed instant. **Play**: the Dewford trendy boy, NO, and on the Easy Chat screen MOVE 1 and
+SMELLING SALTS into both words by hand (cursor column and phrase read from `sEasyChatScreen`), confirmed: his reply
+to a new trend. YES on the next talk: his reply to the current trend. NO again with SMELLING SALTS SELF-DESTRUCT,
+written first into the second saved trend so it is not new: his not-trendy-enough reply. Then the Dewford Hall with
+that trend: the girl, woman, man (NO), expert, twin, little boy and the bookshelf; then for painting indexes 0-4, 6
+and 7 ((word1 + word2) & 7, written into the saved trend with the widest pair of long move words that gives it),
+the painting and the debate. **Oracle**: each message as it is printed, from `gStringVar4`, split at `\n`, `\l`
+and `\p`; each line's ink from the ROM's font (`gFontNormalLatinGlyphWidths` advances, the last drawn column of
+each glyph in `gFontNormalLatinGlyphs`) against window 0's width (`gWindows`), less the 8 px corner arrow on a
+bottom row that waits (SWSH_MESSAGE_BOX); and each talk says its own line. Every page is shot. **51/60** on master
+311570bfa9 (sixteen lines, nine talks). Read, not played: the girl's bored line and the Sludge Bomb man's
+second line (both measured with the widest phrase from source and fit).

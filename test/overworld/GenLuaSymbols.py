@@ -232,6 +232,7 @@ WANT = [
     "gRegionMapInfos",
     # glyphtext.lua renders a window's expected text from the ROM's fonts and keypad icons.
     "gFontNormalLatinGlyphs", "gFontNormalLatinGlyphWidths", "gFontSmallLatinGlyphs", "gFontSmallLatinGlyphWidths",
+    "gFontNarrowLatinGlyphs", "gFontNarrowLatinGlyphWidths", "gFontNarrowerLatinGlyphs", "gFontNarrowerLatinGlyphWidths",
     "sKeypadIconTiles",
     # The place-name table GetMapName/GetMapNameGeneric copy out of. The save window's location
     # line is GetMapNameGeneric(gMapHeader.regionMapSectionId) into gStringVar4, and all five of

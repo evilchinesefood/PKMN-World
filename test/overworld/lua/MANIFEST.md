@@ -543,6 +543,7 @@ is clean; keep it that way.
 | [`BagVitaminStatNames.lua`](#bagvitaminstatnameslua) | fresh new game | The six vitamins and the six EV-lowering Berries used from the Bag by real input, and HP Up with no effect: each line names the stat as the battle does (HP, Attack, Defense, Speed, Sp. Atk, Sp. Def), the EVs move the right way and one item is spent (#1283). |
 | [`FrontierLevelLabelCase.lua`](#frontierlevellabelcaselua) | fresh new game | The Battle Frontier's level menus (seven attendants, the Pyramid fortune teller, the Apprentice) and the Ranking Hall's page titles read "Lv. 50" and "Open Level" in mixed case, and the Apprentice's thanks repeats the level as the menu wrote it (#1288). |
 | [`FrontierRulesListCase.lua`](#frontierruleslistcaselua) | fresh new game | The eleven Battle Frontier and Battle Tent rules lists (the Reception Gate guide, the seven lobby boards, the three tents' boards) write every topic in mixed case above Exit, each row read from the screen with the cursor on the first and the last row, and each window fits (#1289). |
+| [`DayCareLevelMenuLongName.lua`](#daycarelevelmenulongnamelua) | fresh new game | The Day Care take-back menu at Route 117, Four Island and Route 34, with two level 100 Rattata deposited by real input: a 12-letter nickname in capitals and its gender sign end before "Lv100" (in a narrower font where needed), a 10-letter one keeps the normal font, and A takes the first back (#1297). |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -14658,3 +14659,17 @@ reads of all eleven lists: the capitals), **89/89** on `issues23/rules`; reverti
 **87/89** (the Tower's two reads). About 26,000 frames. Read, not played: the guide replies, which keep Emerald's
 capitals for feature names (BATTLE SALON, BATTLE BAG), and the Pyramid's keep-items menu (BATTLE BAG / HELD ITEM),
 both left in capitals by the owner's choice.
+
+### `DayCareLevelMenuLongName.lua`
+
+Stress pass 23, lane `eggs` (#1297). A new game; at each Day Care with a take-back menu (Route 117, Four Island,
+Route 34) the party is Lapras, Marill and two level 5 Rattata nicknamed THUNDERBOLTS and SHADOWFANG. Both Rattata
+are deposited through the party picker by real input, their Day Care steps set so each reaches level 100, and the
+lady is asked with A and YES. **Oracle**: the menu window's pixels (`sDaycareLevelMenuWindowTemplate`, found in
+`gWindows` by its place and size), each row's band from x 8 to the level's right edge at x 112 and 15 rows tall,
+against the name and gender sign at x 8 and "Lv100" right-aligned to x 112, drawn from the ROM's font
+(`glyphtext.lua`, which now also has FONT_NARROW and FONT_NARROWER). The 12-letter row may show any of the
+three fonts but must end by the column "Lv100" starts at (x 84); the 10-letter row must keep FONT_NORMAL. A on the
+first row then withdraws THUNDERBOLTS, which must join the party while SHADOWFANG stays, and control must come
+back. All three source games cap names at 10 letters, so their menu never overflowed. **28/31** on the frozen
+master ROM (the three 12-letter rows: FONT_NORMAL, the sign ending at x 86), **31/31** after. About 14,000 frames.

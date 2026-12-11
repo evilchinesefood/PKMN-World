@@ -14678,5 +14678,6 @@ pick"), a save and soft-reset Continue keeps it, and the next Dive prompt names 
 from the surf blob sprite (callback `UpdateSurfBlobFieldEffect`) whose `images` equals the species'
 overworld picture in `gSpeciesInfo`. `--env PW_CASE=<text>` runs the cases whose name contains the text.
 **33/47** on master `311570bfa9` (every line names Lapras and shows Lapras's picture while the follower
-carries). About 22,000 frames.
+carries), **47/47** with the fix (`checkfieldmove` names the mount first for the three water moves). About
+22,000 frames.
 

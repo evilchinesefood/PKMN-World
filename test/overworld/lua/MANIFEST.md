@@ -10466,9 +10466,9 @@ reads the Brave Symbol, the Battle Points, the Ranking Hall's Battle Pyramid boa
 by the same search over the hall's collision — and the Frontier Pass, none of which had ever been
 read on a real Pyramid streak. A whole round is about eight minutes and needs
 `--env PW_MAX_FRAMES=900000`, well past the sweep's default, and a Pyramid round cannot be cut in
-half: the challenge lives in one run. It is registered `manual` for that reason. **73/73** as a
-Kanto champion: seven floors climbed, ten battles, one item ball, streak 14 to 21, the Brave Symbol
-awarded.
+half: the challenge lives in one run. It is registered `manual` for that reason. **74/74** as a
+Kanto champion: seven floors climbed, nine battles, one item ball, streak 14 to 21, one forced
+switch against BRANDON, the Brave Symbol awarded.
 
 Three traps cost this suite a run each, and all three are the same mistake in different clothes —
 **a button press is an action in the world, not a way to pass time**:
@@ -10483,6 +10483,12 @@ Three traps cost this suite a run each, and all three are the same mistake in di
 - After the Pyramid King, the script's own pauses hand the field back for a moment and an A press
   there opens the Start menu; the next one picks POKEMON. The suite ended a run in
   `CB2_UpdatePartyMenu` on the summit, having beaten Brandon. The wait for the lobby presses B.
+- A faint is not the end of a battle. BRANDON's Regirock opens with Quick Claw and Explosion, the
+  forced-switch party screen (`CB2_UpdatePartyMenu`) and its way back
+  (`CB2_SetUpReshowBattleScreenAfterMenu`) both leave `BattleMainCB2`, and the fight loop used to
+  return on them. The B-only wait for the lobby then pressed B at a screen that refuses B, as
+  pokeemerald's `HandleChooseMonCancel` does, and the run scored 63/68 (pass 23). The fight loop now
+  ends only on `CB2_Overworld` and answers a send-out screen with `F.forcedSwitchKeys()`.
 
 ### `PyramidQuitWithoutSavingPenalty.lua`
 

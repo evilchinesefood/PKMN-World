@@ -267,6 +267,7 @@ AlteringCaveResidents	lua/AlteringCaveResidents.lua	fresh	0	required
 CinnabarFerryMooring	lua/CinnabarFerryMooring.lua	fresh	0	required
 CinnabarFossilNeedsFossil	lua/CinnabarFossilNeedsFossil.lua	fresh	0	required
 CinnabarLabListsBothMtMoonFossils	lua/CinnabarLabListsBothMtMoonFossils.lua	fresh	0	required
+GlassWorkshopStepCommas	lua/GlassWorkshopStepCommas.lua	fresh	0	required
 PcOwnerName	lua/PcOwnerName.lua	fresh	0	required
 FrontierFacilityStress	lua/FrontierFacilityStress.lua	fresh	0	required
 FactoryRentalStress	lua/FactoryRentalStress.lua	fresh	0	required

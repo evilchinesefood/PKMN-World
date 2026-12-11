@@ -838,3 +838,4 @@ BagVitaminStatNames	lua/BagVitaminStatNames.lua	fresh	0	required
 FrontierLevelLabelCase	lua/FrontierLevelLabelCase.lua	fresh	0	required
 FrontierRulesListCase	lua/FrontierRulesListCase.lua	fresh	0	required
 TrendyPhraseLines	lua/TrendyPhraseLines.lua	fresh	0	required
+FanClubLetterTV	lua/FanClubLetterTV.lua	fresh	0	required

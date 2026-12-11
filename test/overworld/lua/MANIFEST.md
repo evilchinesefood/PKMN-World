@@ -544,6 +544,7 @@ is clean; keep it that way.
 | [`FrontierLevelLabelCase.lua`](#frontierlevellabelcaselua) | fresh new game | The Battle Frontier's level menus (seven attendants, the Pyramid fortune teller, the Apprentice) and the Ranking Hall's page titles read "Lv. 50" and "Open Level" in mixed case, and the Apprentice's thanks repeats the level as the menu wrote it (#1288). |
 | [`FrontierRulesListCase.lua`](#frontierruleslistcaselua) | fresh new game | The eleven Battle Frontier and Battle Tent rules lists (the Reception Gate guide, the seven lobby boards, the three tents' boards) write every topic in mixed case above Exit, each row read from the screen with the cursor on the first and the last row, and each window fits (#1289). |
 | [`TrendyPhraseLines.lua`](#trendyphraselineslua) | fresh new game | Dewford's trendy phrase typed by hand on the Easy Chat screen (SMELLING SALTS twice), then every line that prints it: the trendy boy's three replies and the Dewford Hall's people, bookshelf, painting and debates; each line fits the message box (#1303). |
+| [`FanClubLetterTV.lua`](#fanclublettertvlua) | fresh new game | A Fan Club letter typed by hand for the Slateport reporter (SMELLING SALTS four times), then its TV show read to the end until all three lines that quote a word of it have aired; each line fits the message box (#1311). |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -14675,3 +14676,16 @@ each glyph in `gFontNormalLatinGlyphs`) against window 0's width (`gWindows`), l
 bottom row that waits (SWSH_MESSAGE_BOX); and each talk says its own line. Every page is shot. **51/60** on master
 311570bfa9 (sixteen lines, nine talks); **60/60** with the reflow, 23,285 frames. Read, not played: the girl's bored line and the Sludge Bomb man's
 second line (both measured with the widest phrase from source and fit).
+
+### `FanClubLetterTV.lua`
+
+Issue #1311, stress pass 23 lane `textentry`. A new game with FLAG_SYS_GAME_CLEAR (move words are offered only after
+it) and FLAG_SYS_TV_START set, text speed instant, an un-nicknamed Bulbasaur in the lead. **Play**: the reporter
+in Slateport's Pokemon Fan Club, YES, and on the Easy Chat screen MOVE 1 and SMELLING SALTS into each of the four
+words by hand (cursor and phrase read from `sEasyChatScreen`), confirmed; then the TV in the Slateport house, read
+to the end. The show quotes one word of the letter in one of three lines picked by Random() (sTVShowState 1 and 3),
+so the TV is watched from one save state, A pressed one frame later each time, until all three quote lines
+(gTVFanClubText04, 05, 06) have aired. **Oracle**: the reporter's lines and each TV message as it is printed, from
+`gStringVar4`, measured as in `TrendyPhraseLines.lua` (the ROM's font against window 0, less the 8 px corner arrow
+on a waiting bottom row); the letter read out with the typed words; each quote line aired. Every page is shot.
+**14/15** on master 311570bfa9 (`but "SMELLING SALTS" is a great saying.` 208 px > 200).

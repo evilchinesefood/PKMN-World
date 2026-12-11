@@ -1411,7 +1411,8 @@ not have; the two names meet whenever one conversation prints both. It fails on 
 different name (DEVON GOODS for Devon Parts) and on a spelling that differs by spaces or
 punctuation where other text already spells it the table's way (EXP.SHARE against ten EXP. SHARE).
 Letter case is not one of its classes: the Emerald and FireRed text shouts every noun, so POTION
-and TINYMUSHROOM are a house style, listed by `--report` and never failed.
+and BIG MUSHROOM are a house style, listed by `--report` and never failed. A plural is read as its
+singular when only the singular names an item, so TINYMUSHROOMS is the squeezed Tiny Mushroom (#1304).
 [`item_name_text_allowlist.tsv`](../reference/item_name_text_allowlist.tsv) excuses a pair with a
 reason, and a row whose pair is gone is reported as stale rather than failed, the same way
 `ScanInputChords.py` handles a fixed site.

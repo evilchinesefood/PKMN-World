@@ -10,8 +10,8 @@
 --               Pyramid's fortune teller asks with the same menu.
 --   hall        The Ranking Hall's Tower singles board, both pages.
 --   rules       The Reception Gate's rules guide, whose topic list also names the two levels, is
---               opened and shot. Its other topics are in capitals ("TWO STYLES", "HOLD ITEMS"), so it
---               keeps its own capitals copies and nothing here checks it.
+--               opened and shot. Its topics are in mixed case too ("Two Styles", "Hold Items", #1289);
+--               it keeps its own copies, which FrontierRulesListCase checks.
 --
 -- Oracle: a menu's window pixels (gWindows[sMenu.windowId], the window menu.c runs) are compared row by
 -- row, from x 8 after the cursor at y 1 + 16 per row, with each row's text drawn from the ROM's font

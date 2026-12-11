@@ -542,6 +542,7 @@ is clean; keep it that way.
 | [`BattleTypeIconsWhole.lua`](#battletypeiconswholelua) | fresh new game | The type icons on the BW health boxes (#1266): in a wild single, a wild double through the target cursor, a crowded double (12-letter names, four status badges, HP numbers) and a trainer single, every icon is drawn whole and its middle sits on its box's HP bar middle. |
 | [`BagVitaminStatNames.lua`](#bagvitaminstatnameslua) | fresh new game | The six vitamins and the six EV-lowering Berries used from the Bag by real input, and HP Up with no effect: each line names the stat as the battle does (HP, Attack, Defense, Speed, Sp. Atk, Sp. Def), the EVs move the right way and one item is spent (#1283). |
 | [`FrontierLevelLabelCase.lua`](#frontierlevellabelcaselua) | fresh new game | The Battle Frontier's level menus (seven attendants, the Pyramid fortune teller, the Apprentice) and the Ranking Hall's page titles read "Lv. 50" and "Open Level" in mixed case, and the Apprentice's thanks repeats the level as the menu wrote it (#1288). |
+| [`FrontierRulesListCase.lua`](#frontierruleslistcaselua) | fresh new game | The eleven Battle Frontier and Battle Tent rules lists (the Reception Gate guide, the seven lobby boards, the three tents' boards) write every topic in mixed case above Exit, each row read from the screen with the cursor on the first and the last row, and each window fits (#1289). |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -14632,9 +14633,28 @@ answer it), Lv. 50 picked, and the thanks line read from `gStringVar4`. **lobbie
 Tower (singles), Dome, Palace, Arena, Factory, Pike and Pyramid, Challenge on the first menu, then the level
 menu, cancelled with B; the Pyramid's fortune teller asks with the same menu. **hall**: both pages of the
 Ranking Hall's Tower singles board. **rules**: the Reception Gate's rules guide topic list is opened and
-shot, not checked (its other topics are capitals; it keeps its own copies). **Oracle**: each menu's window
+shot, not checked here (it keeps its own copies, mixed case since #1289; `FrontierRulesListCase` reads them). **Oracle**: each menu's window
 pixels (`gWindows[sMenu.windowId]`) row by row, from x 8 at y 1 + 16 per row, against the text drawn from
 the ROM's font (`glyphtext.lua`); the hall title on screen from x 128 of its window to the right edge, the
 level right-aligned. **52/64** on `stress22/land` e41ac16743 (the nine menus, the thanks line "LV. 50?" and
 both hall titles), **64/64** after. About 32,000 frames. Read, not played: the Bravo Trainer TV line, which
 keeps "LV. 50" / "OPEN LEVEL" in its running capitals sentence.
+
+### `FrontierRulesListCase.lua`
+
+Issue #1289, lane `rules` (the owner chose option B: every rules-list topic in mixed case, as the pass 22 level
+menus and Exit). A new game, real input throughout. **Lists**: the Reception Gate's rules guide (an NPC,
+`MULTI_FRONTIER_RULES`), the rules boards of the Tower, Dome, Palace, Arena, Factory, Pike and Pyramid lobbies
+(`MULTI_BATTLE_*_RULES`), the Slateport and Fallarbor tents' boards (`MULTI_*_TENT_RULES`) and Verdanturf's board
+(`SCROLL_MULTI_BATTLE_TENT_RULES`, seven rows with six on screen, sharing the Palace's strings). Each list opens by
+A, is read with the cursor on its first row, then on Exit (menu.c's cursor; Verdanturf's list scrolled down by
+eight presses, its scroll offset read from `gScrollableMultichoice_ScrollOffset`), and closes with B.
+**Oracle**: the screenshot, row by row, 16 px from the window's top-left tile (`gWindows[sMenu.windowId]`, or the
+scrolling list task's `tWindowId`), against the cursor at x 0 on its row only and the text at x 8, y 1, drawn
+from the ROM's font (`glyphtext.lua`). A scrolled list's up arrow, a sprite, dips into the first row's top four
+blank lines; that 16 x 4 box is left out. A window fits when its frame is on screen, it is two tiles per row, it
+ends above the message box's frame and every row's text ends inside it. **67/89** on master f13597f874 (both
+reads of all eleven lists: the capitals), **89/89** on `issues23/rules`; reverting "Battle Salon" alone scores
+**87/89** (the Tower's two reads). About 26,000 frames. Read, not played: the guide replies, which keep Emerald's
+capitals for feature names (BATTLE SALON, BATTLE BAG), and the Pyramid's keep-items menu (BATTLE BAG / HELD ITEM),
+both left in capitals by the owner's choice.

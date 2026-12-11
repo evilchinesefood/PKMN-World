@@ -7291,8 +7291,7 @@ static void BagMenu_RareCandyDoLearnMoveStep(u8 taskId)
         u16 result;
 
         sBagItemUseState->firstMoveAtLevel = FALSE;
-        SetMonData(mon, MON_DATA_LEVEL, &sBagItemUseState->learnMoveLevel);
-        result = MonTryLearningNewMove(mon, first);
+        result = MonTryLearningNewMoveAtLevel(mon, first, sBagItemUseState->learnMoveLevel);
         switch (result)
         {
         case 0:

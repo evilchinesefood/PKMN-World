@@ -551,6 +551,7 @@ is clean; keep it that way.
 | [`DayCareLevelMenuLongName.lua`](#daycarelevelmenulongnamelua) | fresh new game | The Day Care take-back menu at Route 117, Four Island and Route 34, with two level 100 Rattata deposited by real input: a 12-letter nickname in capitals and its gender sign end before "Lv100" (in a narrower font where needed), a 10-letter one keeps the normal font, and A takes the first back (#1297). |
 | [`DexNavMovedMonWindow.lua`](#dexnavmovedmonwindowlua) | fresh new game | After a DexNav Pokemon on the water moves away, the search window points its arrow at the new tile and sits on the far edge of the screen from it, never over it. |
 | [`PokedexAreaRoamerRegion.lua`](#pokedexarearoamerregionlua) | fresh new game | A roaming Pokemon's Pokedex area page marks its route in its own region and shows AREA UNKNOWN in the other two, like any Pokemon not found there. |
+| [`BagCandyForgetLevel.lua`](#bagcandyforgetlevellua) | fresh new game | An Exp. Candy XL and three Rare Candies at once, used from the Bag by real input on a Bulbasaur that knows four moves: every forget-move screen the candy opens shows the level the candy announced, not the level the move is learned at (#1310). |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -14765,3 +14766,21 @@ wild table, is the control: AREA UNKNOWN in all three regions. **16/17** on the 
 (Latios in Kanto and Johto and Entei in Hoenn and Kanto: one area, no label), **17/17** with the fix. About
 27,000 frames.
 
+
+### `BagCandyForgetLevel.lua`
+
+Stress pass 23, lane `catchflow` (#1310). A candy that raises several levels at once from the Bag (an Exp. Candy, or
+"Use how many?" on Rare Candies) prints "<name> gained 30000 Exp. Points and was elevated to Lv. 33!" and the
+stat box at 33, then walks the learnset one level at a time (`BagMenu_RareCandyDoLearnMoveStep`,
+`src/swsh_item_menu.c`). It used to write each step's level into the Pokemon before asking for that level's
+moves, so a forget-move screen opened on the way printed "Lv.6", "Lv.9" and so on in its header. The battle
+walks the same learnset with `MonTryLearningNewMoveAtLevel` and leaves the level alone. Setup is `createmon`
+(a level 5 Bulbasaur with Tackle, Growl, Splash and Celebrate) and the Items pocket; everything after is real
+input: Start, Bag, the candy, Use, the Pokemon in the Bag's party column, "How many?", then A through every
+message and Yes/No, B on every forget-move screen (`Task_HandleReplaceMoveInput` live). **expcandy**: one Exp.
+Candy XL, 5 to 33, eleven forget-move screens (Growth at 6 to Double-Edge at 33), then the evolution into
+Ivysaur. **rarecandy**: three Rare Candies, 5 to 8, one screen (Growth). **Oracle**: on each forget-move screen
+the Pokemon's level byte (what the header prints) equals the announced level; afterwards level, species and
+moves are right (every screen cancelled), the candies are spent, the party decodes and the player is back on
+the field. **18/29** on master `311570bfa9` (ten Exp. Candy screens and the Rare Candy screen show the step
+level), **29/29** with the fix. About 5,000 frames.

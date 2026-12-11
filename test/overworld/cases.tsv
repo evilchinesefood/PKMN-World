@@ -845,3 +845,4 @@ PartnerBattleTypeIconsLance	lua/PartnerBattleTypeIconsLance.lua	fresh	0	required
 DayCareLevelMenuLongName	lua/DayCareLevelMenuLongName.lua	fresh	0	required
 DexNavMovedMonWindow	lua/DexNavMovedMonWindow.lua	fresh	0	required
 PokedexAreaRoamerRegion	lua/PokedexAreaRoamerRegion.lua	fresh	0	required
+BagCandyForgetLevel	lua/BagCandyForgetLevel.lua	fresh	0	required

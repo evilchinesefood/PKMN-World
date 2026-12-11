@@ -16,7 +16,7 @@ not have, and the two names meet whenever one conversation prints both. Three cl
           Squirtbottle). Mixed-case text is the game's own writing, not a shouted noun.
 
 Letter case alone in shouted text is not one of them. Text carried over from Emerald and FireRed
-shouts every noun, so POTION and TINYMUSHROOM are a house style this check has no opinion on;
+shouts every noun, so POTION and BIG MUSHROOM are a house style this check has no opinion on;
 --report lists them.
 
 Player text is every `.string`, every `_()` and COMPOUND_STRING literal, and the five text fields of
@@ -131,6 +131,12 @@ def collect():
     for path, lineno, text in player_strings():
         for phrase in phrases(text):
             key = norm(phrase)
+            # A plural names the item too: TINYMUSHROOMS is the squeezed Tiny Mushroom (#1304).
+            # Only an "s" after a letter, so a possessive (BIKE'S) stays out.
+            if key not in canonical and key not in legacy and re.search(r"[A-Za-z][sS]$", phrase) \
+                    and norm(phrase[:-1]) in canonical:
+                phrase = phrase[:-1]
+                key = norm(phrase)
             # Shouted text is upper case apart from the é that POKé keeps lower case.
             shouted = phrase.replace("é", "E").isupper()
             if key in legacy and not phrase.islower():

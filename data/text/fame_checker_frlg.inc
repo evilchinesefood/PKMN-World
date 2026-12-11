@@ -405,7 +405,7 @@ gFameCheckerFlavorText_Bruno4:: @ 0x81AF0F0
 	.string "His name is BRUNO.\p"
 	.string "He went away disappointed when he\n"
 	.string "found out that they were all sold\l"
-	.string "out of Rage Candybars.$"
+	.string "out of Rage Candy Bars.$"
 
 gFameCheckerFlavorText_Bruno5:: @ 0x81AF19A
 	.string "{COLOR BLUE}{SHADOW LIGHT_BLUE}Family and friends?\p"

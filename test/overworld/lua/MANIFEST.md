@@ -115,6 +115,8 @@ is clean; keep it that way.
 | [`JohtoSealedSea.lua`](#johtosealedsealua) | fresh new game | The uncovered sea corners of Cherrygrove, Route 26 and Route 34 stay off screen: the rocks and fences that seal them block real input, and no reachable view holds an undefined cell. |
 | [`AlteringCaveResidents.lua`](#alteringcaveresidentslua) | fresh new game | Habitat traces and wild encounters in both Altering Caves. |
 | [`CinnabarFerryMooring.lua`](#cinnabarferrymooringlua) | fresh new game | Cinnabar and Route 20 share one ferry after either Sevii pass. |
+| [`CinnabarLabListsBothMtMoonFossils.lua`](#cinnabarlablistsbothmtmoonfossilslua) | fresh new game | The Cinnabar Lab fossil list offers the Dome Fossil when the Helix Fossil is also carried (#1295). |
+| [`GlassWorkshopStepCommas.lua`](#glassworkshopstepcommaslua) | fresh new game | The Route 113 glass worker quotes the steps still needed with a comma from 1,000 (#1299). |
 | [`SSAquaKantoCrossing.lua`](#ssaquakantocrossinglua) | fresh new game | The S.S. Aqua Kanto crossing in both directions, plus the persisted ferry departure record. |
 | [`BnetTerminal1F.lua`](#bnetterminal1flua) | fresh new game | The Battle Net wall terminal on one map per placement row, and the BP payout invariants. |
 | [`LevelUpSummary.lua`](#levelupsummarylua) | fresh new game | The post-battle "Your team grew stronger!" box, which `make check` cannot reach by construction. |
@@ -1413,7 +1415,8 @@ not have; the two names meet whenever one conversation prints both. It fails on 
 different name (DEVON GOODS for Devon Parts) and on a spelling that differs by spaces or
 punctuation where other text already spells it the table's way (EXP.SHARE against ten EXP. SHARE).
 Letter case is not one of its classes: the Emerald and FireRed text shouts every noun, so POTION
-and TINYMUSHROOM are a house style, listed by `--report` and never failed.
+and BIG MUSHROOM are a house style, listed by `--report` and never failed. A plural is read as its
+singular when only the singular names an item, so TINYMUSHROOMS is the squeezed Tiny Mushroom (#1304).
 [`item_name_text_allowlist.tsv`](../reference/item_name_text_allowlist.tsv) excuses a pair with a
 reason, and a row whose pair is gone is reported as stale rather than failed, the same way
 `ScanInputChords.py` handles a fixed site.
@@ -3993,6 +3996,29 @@ party stays empty. Control: an Old Amber in the bag is still taken, and after th
 Aerodactyl joins. The scientist wanders, so the suite talks to him only when he stands next to the
 player (his object, local id 2, not the follower). **Discrimination:** unfixed 18/20 (revive state 1;
 party 0 -> 1 with `FLAG_REVIVED_HELIX` set), fixed 20/20.
+
+### `CinnabarLabListsBothMtMoonFossils.lua`
+
+The Cinnabar Lab scientist must list every fossil the player carries (#1295). Since #240 a player
+can take both Mt. Moon fossils, and the Ruins of Alph gives a Helix and a Dome too, but the script
+from pokefirered checked the Helix first and then offered only the Helix (and the Old Amber), so a
+Dome Fossil in the bag could not be chosen. Each case seeds Mt. Moon's result (the "got" flags and
+the items), walks to the scientist and talks with real input. **Oracle:** the open list has one row
+per fossil carried plus Exit (`sMenu.maxCursorPos`), and the row for the fossil under test takes that
+fossil and no other and starts the revival. Cases: Helix + Dome (three rows, row 1 takes the Dome)
+and Helix + Dome + Old Amber (four rows, row 2 takes the Old Amber). `PW_CASE=<name>` runs one.
+**Discrimination:** master 7/13 (lists of 2 and 3 rows), fixed 13/13.
+
+### `GlassWorkshopStepCommas.lua`
+
+The Route 113 glass worker must quote the steps of ash still needed with a comma from 1,000, the
+rule #1267 set for every line but battle, TV and Mom's digit picker (#1299). The PRETTY CHAIR costs
+6,000 and the PRETTY DESK 8,000 steps, and the count went through `buffernumberstring`, so the line
+read "7750 is the number of steps". Setup gives the Soot Sack, sets `VAR_GLASS_WORKSHOP_STATE` past
+the introduction and `VAR_ASH_GATHER_COUNT` to 250, then warps in. Each case is a fresh talk with
+real input (A through his lines, Down to the row, A, B out of the list). **Oracle:** the line he
+expands into gStringVar4: "7,750" for the desk, "5,750" for the chair, and "750" for the White Flute
+(the under-1,000 control). **Discrimination:** master 12/14 (7750 and 5750), fixed 14/14.
 ### `PcOwnerName.lua`
 
 The storage PC's owner name in all three regions. Each region keeps its source game's owner and
@@ -8779,7 +8805,7 @@ talked to him. Two things can go wrong with a fee like that and both are silent.
 shape #992 and `RelearnerDeclineHeartScale` found at Fallarbor: the script checks the fee, runs the
 relearner and takes the fee on the way back, so a decline that leaves `VAR_RESULT` stale is billed
 for a lesson that never happened. The second is the fee the player did not pick: the board lists
-"2 TINYMUSHROOMS" on row 0 and "1 BIG MUSHROOM" on row 1, and the `switch` under it maps case 0 to
+"2 TINY MUSHROOMS" on row 0 and "1 BIG MUSHROOM" on row 1, and the `switch` under it maps case 0 to
 the tiny pair and case 1 to the big one, so a list written in the other order would quietly bill
 the wrong mushroom.
 

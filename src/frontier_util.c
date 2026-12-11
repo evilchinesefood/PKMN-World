@@ -758,18 +758,29 @@ static const struct WindowTemplate sRankingHallRecordsWindowTemplate =
     .baseBlock = 1
 };
 
+// The Ranking Hall's board titles, in mixed case like the level beside them (issue #1307). The
+// facility names are the hall's own: gText_BattleTower2 and the others also name the places in the
+// Frontier receptionist's list and in Match Call, which keep their capitals.
+static const u8 sHallTitleBattleTower[] = _("Battle Tower");
+static const u8 sHallTitleBattleDome[] = _("Battle Dome");
+static const u8 sHallTitleBattlePalace[] = _("Battle Palace");
+static const u8 sHallTitleBattleArena[] = _("Battle Arena");
+static const u8 sHallTitleBattleFactory[] = _("Battle Factory");
+static const u8 sHallTitleBattlePike[] = _("Battle Pike");
+static const u8 sHallTitleBattlePyramid[] = _("Battle Pyramid");
+
 static const u8 *const sRecordsWindowChallengeTexts[][2] =
 {
-    [RANKING_HALL_TOWER_SINGLES] = {gText_BattleTower2,  gText_FacilitySingle},
-    [RANKING_HALL_TOWER_DOUBLES] = {gText_BattleTower2,  gText_FacilityDouble},
-    [RANKING_HALL_TOWER_MULTIS]  = {gText_BattleTower2,  gText_FacilityMulti},
-    [RANKING_HALL_DOME]          = {gText_BattleDome,    gText_FacilitySingle},
-    [RANKING_HALL_PALACE]        = {gText_BattlePalace,  gText_FacilitySingle},
-    [RANKING_HALL_ARENA]         = {gText_BattleArena,   gText_Facility},
-    [RANKING_HALL_FACTORY]       = {gText_BattleFactory, gText_FacilitySingle},
-    [RANKING_HALL_PIKE]          = {gText_BattlePike,    gText_Facility},
-    [RANKING_HALL_PYRAMID]       = {gText_BattlePyramid, gText_Facility},
-    [RANKING_HALL_TOWER_LINK]    = {gText_BattleTower2,  gText_FacilityLink},
+    [RANKING_HALL_TOWER_SINGLES] = {sHallTitleBattleTower,   gText_FacilitySingle},
+    [RANKING_HALL_TOWER_DOUBLES] = {sHallTitleBattleTower,   gText_FacilityDouble},
+    [RANKING_HALL_TOWER_MULTIS]  = {sHallTitleBattleTower,   gText_FacilityMulti},
+    [RANKING_HALL_DOME]          = {sHallTitleBattleDome,    gText_FacilitySingle},
+    [RANKING_HALL_PALACE]        = {sHallTitleBattlePalace,  gText_FacilitySingle},
+    [RANKING_HALL_ARENA]         = {sHallTitleBattleArena,   gText_Facility},
+    [RANKING_HALL_FACTORY]       = {sHallTitleBattleFactory, gText_FacilitySingle},
+    [RANKING_HALL_PIKE]          = {sHallTitleBattlePike,    gText_Facility},
+    [RANKING_HALL_PYRAMID]       = {sHallTitleBattlePyramid, gText_Facility},
+    [RANKING_HALL_TOWER_LINK]    = {sHallTitleBattleTower,   gText_FacilityLink},
 };
 
 static const u8 *const sLevelModeText[] =

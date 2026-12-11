@@ -705,10 +705,10 @@ const u8 gText_BattleArena[] = _("BATTLE ARENA");
 const u8 gText_BattlePike[] = _("BATTLE PIKE");
 const u8 gText_BattlePyramid[] = _("BATTLE PYRAMID");
 
-ALIGNED(4) const u8 gText_FacilitySingle[] = _("{STR_VAR_1} SINGLE");
-ALIGNED(4) const u8 gText_FacilityDouble[] = _("{STR_VAR_1} DOUBLE");
-ALIGNED(4) const u8 gText_FacilityMulti[] = _("{STR_VAR_1} MULTI");
-ALIGNED(4) const u8 gText_FacilityLink[] = _("{STR_VAR_1} LINK");
+ALIGNED(4) const u8 gText_FacilitySingle[] = _("{STR_VAR_1} Single");
+ALIGNED(4) const u8 gText_FacilityDouble[] = _("{STR_VAR_1} Double");
+ALIGNED(4) const u8 gText_FacilityMulti[] = _("{STR_VAR_1} Multi");
+ALIGNED(4) const u8 gText_FacilityLink[] = _("{STR_VAR_1} Link");
 ALIGNED(4) const u8 gText_Facility[] = _("{STR_VAR_1}");
 
 const u8 gText_Give[] = _("Give");

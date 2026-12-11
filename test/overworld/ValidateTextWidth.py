@@ -535,15 +535,23 @@ HINTS = {
 
 
 def file_setvars(lines):
-    """Every constant a setvar in this file gives each variable, followed through copyvar."""
-    setvars, copies = {}, []
+    """Every constant a setvar in this file gives each variable, followed through copyvar.
+
+    A name the file defines with `.set` also counts as its number, so a count bought at a named price
+    (the glass worker's PRETTY_DESK_PRICE) is measured at that price, not at the widest number.
+    """
+    setvars, copies, sets = {}, [], {}
     for line in lines:
         parts = line.split("@", 1)[0].strip().split(None, 1)
         if len(parts) < 2:
             continue
         args = [a.strip() for a in parts[1].split(",")]
-        if parts[0] in ("setvar", "setorcopyvar") and len(args) > 1:
+        if parts[0] == ".set" and len(args) > 1:
+            sets[args[0]] = sets.get(args[1], args[1])
+        elif parts[0] in ("setvar", "setorcopyvar") and len(args) > 1:
             setvars.setdefault(args[0], set()).add(args[1])
+            if args[1] in sets:
+                setvars[args[0]].add(sets[args[1]])
         elif parts[0] == "copyvar" and len(args) > 1:
             copies.append((args[0], args[1]))
     for _ in copies:

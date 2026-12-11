@@ -115,6 +115,7 @@ is clean; keep it that way.
 | [`JohtoSealedSea.lua`](#johtosealedsealua) | fresh new game | The uncovered sea corners of Cherrygrove, Route 26 and Route 34 stay off screen: the rocks and fences that seal them block real input, and no reachable view holds an undefined cell. |
 | [`AlteringCaveResidents.lua`](#alteringcaveresidentslua) | fresh new game | Habitat traces and wild encounters in both Altering Caves. |
 | [`CinnabarFerryMooring.lua`](#cinnabarferrymooringlua) | fresh new game | Cinnabar and Route 20 share one ferry after either Sevii pass. |
+| [`CinnabarLabListsBothMtMoonFossils.lua`](#cinnabarlablistsbothmtmoonfossilslua) | fresh new game | The Cinnabar Lab fossil list offers the Dome Fossil when the Helix Fossil is also carried (#1295). |
 | [`SSAquaKantoCrossing.lua`](#ssaquakantocrossinglua) | fresh new game | The S.S. Aqua Kanto crossing in both directions, plus the persisted ferry departure record. |
 | [`BnetTerminal1F.lua`](#bnetterminal1flua) | fresh new game | The Battle Net wall terminal on one map per placement row, and the BP payout invariants. |
 | [`LevelUpSummary.lua`](#levelupsummarylua) | fresh new game | The post-battle "Your team grew stronger!" box, which `make check` cannot reach by construction. |
@@ -3989,6 +3990,18 @@ party stays empty. Control: an Old Amber in the bag is still taken, and after th
 Aerodactyl joins. The scientist wanders, so the suite talks to him only when he stands next to the
 player (his object, local id 2, not the follower). **Discrimination:** unfixed 18/20 (revive state 1;
 party 0 -> 1 with `FLAG_REVIVED_HELIX` set), fixed 20/20.
+
+### `CinnabarLabListsBothMtMoonFossils.lua`
+
+The Cinnabar Lab scientist must list every fossil the player carries (#1295). Since #240 a player
+can take both Mt. Moon fossils, and the Ruins of Alph gives a Helix and a Dome too, but the script
+from pokefirered checked the Helix first and then offered only the Helix (and the Old Amber), so a
+Dome Fossil in the bag could not be chosen. Each case seeds Mt. Moon's result (the "got" flags and
+the items), walks to the scientist and talks with real input. **Oracle:** the open list has one row
+per fossil carried plus Exit (`sMenu.maxCursorPos`), and the row for the fossil under test takes that
+fossil and no other and starts the revival. Cases: Helix + Dome (three rows, row 1 takes the Dome)
+and Helix + Dome + Old Amber (four rows, row 2 takes the Old Amber). `PW_CASE=<name>` runs one.
+**Discrimination:** master 7/13 (lists of 2 and 3 rows), fixed 13/13.
 ### `PcOwnerName.lua`
 
 The storage PC's owner name in all three regions. Each region keeps its source game's owner and

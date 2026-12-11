@@ -543,6 +543,7 @@ is clean; keep it that way.
 | [`BagVitaminStatNames.lua`](#bagvitaminstatnameslua) | fresh new game | The six vitamins and the six EV-lowering Berries used from the Bag by real input, and HP Up with no effect: each line names the stat as the battle does (HP, Attack, Defense, Speed, Sp. Atk, Sp. Def), the EVs move the right way and one item is spent (#1283). |
 | [`FrontierLevelLabelCase.lua`](#frontierlevellabelcaselua) | fresh new game | The Battle Frontier's level menus (seven attendants, the Pyramid fortune teller, the Apprentice) and the Ranking Hall's page titles read "Lv. 50" and "Open Level" in mixed case, and the Apprentice's thanks repeats the level as the menu wrote it (#1288). |
 | [`FrontierRulesListCase.lua`](#frontierruleslistcaselua) | fresh new game | The eleven Battle Frontier and Battle Tent rules lists (the Reception Gate guide, the seven lobby boards, the three tents' boards) write every topic in mixed case above Exit, each row read from the screen with the cursor on the first and the last row, and each window fits (#1289). |
+| [`RematchRewardFullBag.lua`](#rematchrewardfullbaglua) | fresh new game | Roxanne's Hard rematch won twice by real input, first with every Items slot taken (the Green Shard forfeited, the Aggronite held and its flag clear, the held line naming the BATTLE NET), then with two slots free (both given, the flag set). |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -14667,3 +14668,16 @@ reads of all eleven lists: the capitals), **89/89** on `issues23/rules`; reverti
 **87/89** (the Tower's two reads). About 26,000 frames. Read, not played: the guide replies, which keep Emerald's
 capitals for feature names (BATTLE SALON, BATTLE BAG), and the Pyramid's keep-items menu (BATTLE BAG / HELD ITEM),
 both left in capitals by the owner's choice.
+
+### `RematchRewardFullBag.lua`
+
+A Battle Net rematch reward with no room, then with room (pass 23). `BattleNet_EventScript_OnLeaderRematchWin`
+pays every Hard rematch win a shard and, once per leader, a Mega Stone; with the Items pocket full the shard
+is forfeited and the stone held, its flag clear so the next win gives it. No suite played that branch.
+Roxanne's Hard rematch is fought twice by real input (the YES and every line by A, the foes' HP zeroed after
+240 battle frames), first with all 60 Items slots holding distinct filler items and then with two freed.
+Every message is read from `gStringVar4` with its case kept. First win: "Your BAG is full, so today's SHARD
+payout was forfeited." and the held line are shown, no shard or stone is added and `FLAG_BNET_STONE_BASE`
+stays clear; the held line must say "The BATTLE NET is holding a MEGA STONE", the spelling of the Battle Net's
+19 other lines. Second win: one Green Shard and the Aggronite are added, the flag is set and no held line is
+shown. **14/15** on `311570bfa9`, whose held line said "The Battle Net"; the reward behaviour itself passed.

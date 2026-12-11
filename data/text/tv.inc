@@ -771,8 +771,8 @@ gTVNameRaterText09::
 	.string "The nickname {STR_VAR_1} is rooted by\n"
 	.string "the letter “{STR_VAR_3}.”\p"
 	.string "That letter is supported by the first\n"
-	.string "letter “{STR_VAR_2},” which gives it a solid sense\l"
-	.string "of presence as a nickname.$"
+	.string "letter “{STR_VAR_2},” which gives it a solid\l"
+	.string "sense of presence as a nickname.$"
 
 gTVNameRaterText10::
 	.string "The nickname {STR_VAR_1} is very\n"

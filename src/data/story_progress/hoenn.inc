@@ -88,7 +88,7 @@ STORY_OBJECTIVE(sHoennDevonSteven, "hoenn.devon_steven", STORY_PIN(ROUTE_106),
     "Devon asked for a delivery.",
     "Give Steven his letter.",
     "Granite Cave, Steven's room\nWest of Dewford Town",
-    "Steven's delivery is pending.");
+    "Sail from Route 104. Beat\nBrawly to use Flash.");
 
 STORY_OBJECTIVE(sHoennBrawly, "hoenn.brawly", STORY_PIN(DEWFORD_TOWN),
     "The Knuckle Badge",

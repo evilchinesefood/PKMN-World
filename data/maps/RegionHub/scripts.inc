@@ -520,9 +520,8 @@ RegionHub_Text_SkyCharmExplain:
 
 RegionHub_Text_SkyCharmComeBack:
 	.string "The wild flyers won't heed you yet.\p"
-	.string "Come back once you've learned to\n"
-	.string "FLY and earned the BADGE to\l"
-	.string "command it.$"
+	.string "Come back with the FLY HM and\n"
+	.string "the BADGE that lets you use FLY.$"
 
 RegionHub_Text_SkyCharmEnjoy:
 	.string "How's the view from up there?\p"

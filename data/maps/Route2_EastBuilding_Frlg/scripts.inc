@@ -66,6 +66,9 @@ Route2_EastBuilding_Text_ExplainHM05::
 	.string "of caves and dungeons.$"
 
 Route2_EastBuilding_Text_CanGetThroughRockTunnel::
-	.string "Once a POKéMON learns FLASH, you\n"
-	.string "can get through ROCK TUNNEL.$"
+	.string "Got the BOULDER BADGE? You can\n"
+	.string "light up ROCK TUNNEL!\p"
+	.string "Press START and choose PARTY.\n"
+	.string "Pick a POKéMON that can learn FLASH,\l"
+	.string "then choose FLASH.$"
 

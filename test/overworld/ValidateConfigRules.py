@@ -590,6 +590,11 @@ RULES = [
          "a party POKéMON that can learn an HM move may use it untaught", "only a POKéMON that knows the move can use it",
          text_rule("field move must be known", [
              r"must know the move (CUT|FLASH|SURF|STRENGTH|ROCK SMASH|WATERFALL|DIVE|FLY) to use it",
+             # Only directions to the player. An NPC can still talk about teaching its own team.
+             r"(?:^|[.!?] )Teach (?:that hidden move )?(?:CUT|FLASH|FLY) to (?:a|your) POKéMON",
+             r"\b(?:CUT|DIVE) HM\. Teach (?:that|it) to a POKéMON",
+             r"\bHM DIVE\. Teach it to a POKéMON",
+             r"\bYou would need a POKéMON that knows how to DIVE",
          ])),
     Rule("trade-only evolution", "I_USE_EVO_HELD_ITEMS_FROM_BAG", lambda c: True,
          "link trade is compiled out; trade evolutions use items from the Bag", "trade evolutions need a link cable",

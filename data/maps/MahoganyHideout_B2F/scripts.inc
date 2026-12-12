@@ -653,12 +653,10 @@ MahoganyHideout_B2F_Text_LanceElectrodeDone:
     .string "have any need for it.$"
 
 MahoganyHideout_B2F_Text_LanceWhirlpool:
-    .string "That's the HM DIVE. Teach it to a\n"
-    .string "POKéMON to explore deep water.\p"
-    .string "But keep this in mind.\p"
-    .string "You can use that out of battle\n"
-    .string "only once you've earned the\l"
-    .string "right GYM BADGE.$"
+    .string "That's the DIVE HM. Once you earn\n"
+    .string "the GLACIER BADGE, any POKéMON\l"
+    .string "that can learn DIVE can use it.\p"
+    .string "No need to teach it the move!$"
 
 MahoganyHideout_B2F_Text_LanceMonMaster:
     .string "{PLAYER}…\p"

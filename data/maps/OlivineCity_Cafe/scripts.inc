@@ -58,10 +58,11 @@ OlivineCity_EventScript_SailorB::
 OlivineCity_Text_CafeSailorStrength:
 	.string "Hah! Your POKéMON sure look like\n"
 	.string "lightweights!\p"
-	.string "They don't have the power to\n"
-	.string "move boulders aside.\p"
-	.string "Here, use this and teach them\n"
-	.string "STRENGTH!$"
+	.string "With the PLAIN BADGE, any POKéMON\n"
+	.string "that can learn STRENGTH can help\l"
+	.string "you move boulders.\p"
+	.string "Face a boulder and press A.\n"
+	.string "Then push it by walking into it!$"
 
 OlivineCity_Text_CafeSailorGotStrength:
 	.string "On the sea, the only thing you\n"

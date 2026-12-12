@@ -174,8 +174,10 @@ MahoganyTown_Gym_Text_ReceivedBadge:
 MahoganyTown_Gym_Text_GlacierBadgeSpeech:
     .string "That BADGE makes POKéMON up to L80\n"
     .string "obey, even traded ones.\p"
-    .string "It also lets your POKéMON use\n"
-    .string "WHIRLPOOL to cross swirling water.\p"
+    .string "With the GLACIER BADGE, face a\n"
+    .string "WHIRLPOOL and press A to cross it.\p"
+    .string "You can also use DIVE with any\n"
+    .string "POKéMON that can learn it.\p"
     .string "It also marks you as a TRAINER\n"
     .string "whose spirit never melts.\p"
     .string "And this… This is a gift from me!$"

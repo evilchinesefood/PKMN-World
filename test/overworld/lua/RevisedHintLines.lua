@@ -15,6 +15,7 @@
 -- nothing; retaken with YES the quiz goes on to question 3 and the win enables the radio.
 -- Pallet Town bedroom notice: START and STORY. Six Island Pokemon Center old man: LINKING CORD
 -- on KADABRA and METAL COAT on ONIX.
+-- Pewter, Route 104, Vermilion, Azalea and Granite Cave: party order, move types and Flash.
 -- Every talk must hand control back, and every line read from gStringVar4 must carry the new
 -- wording and none of the old.
 --
@@ -414,6 +415,22 @@ F.run(function()
         has(heard(), "LINKING", "KADABRA", "ALAKAZAM", "ONIX", "METAL COAT") and lacks(heard(), "traded while holding"), heard())
     end
   end
+  -- Read the lines in the game, including the hiker's explanation both on receipt and on return.
+  local function advice(tag, g, n, x, y, required, stale, visits)
+    if not F.check(tag .. ": facing the speaker or sign", warp(g, n, x, y)) then return end
+    for i = 1, visits or 1 do
+      local ok = talk("Up", tag .. "_" .. i)
+      local text = heard()
+      F.check(tag .. ": correct directions and control returned (" .. i .. ")",
+        ok and has(text, table.unpack(required)) and lacks(text, table.unpack(stale)), text)
+    end
+  end
+  advice("pewter_lead", 40, 2, 7, 13, { "PARTY", "Press L", "press A", "GRASS" }, { "left of the POKeMON LIST" })
+  advice("route104_pair", 0, 19, 17, 24, { "first two", "can battle", "PARTY" }, { "left of the list" })
+  advice("vermilion_types", 43, 6, 4, 18, { "FLYING", "WATER" }, { "BIRD" })
+  advice("azalea_move", 81, 0, 12, 43, { "FURY CUTTER" }, { "of CUT" })
+  advice("granite_flash", 24, 7, 36, 10, { "DEWFORD", "START", "PARTY", "can learn FLASH" },
+    { "Teach that hidden move" }, 2)
   F.check("no crash screen", not F.reportCrash("end"))
   F.finish()
 end)

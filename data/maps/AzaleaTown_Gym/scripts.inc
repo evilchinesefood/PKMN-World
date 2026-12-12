@@ -705,9 +705,8 @@ AzaleaTown_Gym_Text_BugsyIntro:
 	.string "to bug POKéMON.\p"
 	.string "My research is going to make me the\n"
 	.string "authority on bug POKéMON!\p"
-	.string "For example, did you know\n"
-	.string "that the move CUT is\l"
-	.string "actually a BUG-type move?\p"
+	.string "For example, did you know that\n"
+	.string "FURY CUTTER is a BUG-type move?\p"
 	.string "Let me demonstrate all I've\n"
 	.string "learned from my studies.$"
 
@@ -728,8 +727,8 @@ AzaleaTown_Gym_Text_HiveBadgeSpeech:
 	.string "If you have it, POKéMON up\n"
 	.string "to L30 will obey you,\l"
 	.string "even traded ones.\p"
-	.string "POKéMON that know CUT will be able\n"
-	.string "to use it outside of battle too.\p"
+	.string "Any POKéMON that can learn CUT\n"
+	.string "can now cut down small trees.\p"
 	.string "Here, I also want you to\n"
 	.string "have this.$"
 
@@ -845,8 +844,8 @@ AzaleaTown_Gym_Text_GymGuide:
 	.string "Let's see… BUGSY's bagworm POKéMON\n"
 	.string "knows a move that covers its\l"
 	.string "ROCK-type weakness.\p"
-	.string "He's also developed a new version\n"
-	.string "of CUT that is BUG-type.\p"
+	.string "Watch out for FURY CUTTER! It gets\n"
+	.string "stronger with each hit in a row.\p"
 	.string "Oh, and don't forget about those\n"
 	.string "nasty critical hits! Good luck!$"
 

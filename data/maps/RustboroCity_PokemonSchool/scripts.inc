@@ -312,10 +312,11 @@ RustboroCity_PokemonSchool_Text_ScottMetAlreadyCut:
 	.string "POKéMON battle experts.\p"
 	.string "So, what brings you to this SCHOOL?\n"
 	.string "Are you a TRAINER, too?\p"
-	.string "The first thing you should do is to\n"
-	.string "have a POKéMON learn the move CUT.\p"
-	.string "If I remember correctly, someone in\n"
-	.string "this town has CUT.$"
+	.string "Beat the GYM LEADER here and a\n"
+	.string "POKéMON that can learn CUT can\l"
+	.string "clear small trees for you.\p"
+	.string "Just face a small tree and press A.\n"
+	.string "No need to teach CUT!$"
 
 RustboroCity_PokemonSchool_Text_StudentTalentLevelUnknown:
 	.string "SCOTT: Hmm…\p"

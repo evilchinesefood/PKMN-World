@@ -108,9 +108,11 @@ CianwoodCity_Text_ChucksWifeGiveHM:
 	.string "Then you should take this HM.$"
 
 CianwoodCity_Text_ChucksWifeFlySpeech:
-	.string "Teach FLY to your POKéMON.\p"
-	.string "You will be able to FLY instantly\n"
-	.string "to anywhere you have visited.$"
+	.string "Outdoors, press START and choose\n"
+	.string "PARTY. Pick a POKéMON that can\l"
+	.string "learn FLY.\p"
+	.string "Choose FLY, then pick a town you've\n"
+	.string "visited. No need to teach it FLY!$"
 
 CianwoodCity_Text_ChucksWifeChubby:
 	.string "My husband lost to you, so he needs\n"

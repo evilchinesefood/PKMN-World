@@ -66,16 +66,17 @@ SSAnne_CaptainsOffice_Text_ThankYouHaveHMForCut::
 	.string "technique if I weren't so ill…\p"
 	.string "I know! You can have this!\n"
 	.string "This HIDDEN MACHINE!\p"
-	.string "Teach CUT to your POKéMON, and\n"
-	.string "you can see it CUT anytime!$"
+	.string "It contains CUT! With the CASCADE\n"
+	.string "BADGE, any POKéMON that can learn\l"
+	.string "CUT can chop down small trees.$"
 
 SSAnne_CaptainsOffice_Text_ObtainedHM01FromCaptain::
 	.string "{PLAYER} obtained HM01\n"
 	.string "from the CAPTAIN!$"
 
 SSAnne_CaptainsOffice_Text_ExplainCut::
-	.string "Using CUT, you can chop down\n"
-	.string "small trees.\p"
+	.string "Face a small tree and press A.\n"
+	.string "No need to teach CUT first!\p"
 	.string "Why not try it with the trees\n"
 	.string "around VERMILION CITY?$"
 

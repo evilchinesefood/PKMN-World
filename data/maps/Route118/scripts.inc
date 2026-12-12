@@ -298,9 +298,10 @@ Route118_Text_TryCatchingMonWithGoodRod:
 	.string "with your GOOD ROD.$"
 
 Route118_Text_CanCrossRiversWithSurf:
-	.string "Even if there isn't a boat, you can\n"
-	.string "cross rivers and the sea if you have\l"
-	.string "a POKéMON that knows SURF.\p"
+	.string "With the BALANCE BADGE and a\n"
+	.string "POKéMON that can learn SURF, you\l"
+	.string "can cross this river!\p"
+	.string "Face the water and press A.\p"
 	.string "POKéMON can be counted on to do so\n"
 	.string "much!$"
 

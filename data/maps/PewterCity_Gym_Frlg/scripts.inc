@@ -173,12 +173,14 @@ PewterCity_Gym_Text_LetsGetHappening::
 	.string "Let's get happening!$"
 
 PewterCity_Gym_Text_TryDifferentPartyOrders::
-	.string "The first POKéMON out in a match is\n"
-	.string "at the left of the POKéMON LIST.\p"
-	.string "By changing the order of POKéMON,\n"
-	.string "you may gain an advantage.\p"
-	.string "Try different orders to suit your\n"
-	.string "opponent's party.$"
+	.string "The first POKéMON in your PARTY\n"
+	.string "that can battle goes out first.\p"
+	.string "Want to change the order? Press\n"
+	.string "START and choose PARTY.\p"
+	.string "Press L on a POKéMON, then press A\n"
+	.string "on the one you want to swap with.\p"
+	.string "Try WATER or GRASS moves against\n"
+	.string "BROCK's ROCK-type POKéMON!$"
 
 PewterCity_Gym_Text_ItsFreeLetsGetHappening::
 	.string "It's a free service!\n"

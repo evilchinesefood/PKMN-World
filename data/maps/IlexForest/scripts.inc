@@ -767,11 +767,11 @@ IlexForest_Text_CharcoalMasterIntro:
 	.string "I know! Here, take this.$"
 
 IlexForest_Text_CharcoalMasterOutro:
-	.string "That's the CUT HM.\n"
-	.string "Teach that to a POKéMON to clear\l"
-	.string "small trees.\p"
-	.string "Of course, you have to have the\n"
-	.string "GYM BADGE from AZALEA to use it.$"
+	.string "That's the CUT HM. With AZALEA's\n"
+	.string "BADGE, just bring a POKéMON that\l"
+	.string "can learn CUT.\p"
+	.string "Face a small tree and press A.\n"
+	.string "No need to teach it CUT!$"
 
 IlexForest_Text_CharcoalMasterTalkAfter:
 	.string "Do you want to apprentice as a\n"

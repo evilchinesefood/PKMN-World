@@ -213,8 +213,8 @@ MrPokemonHouse_Text_GetDex:
 MrPokemonHouse_Text_OakParting:
 	.string "Go meet many kinds of POKéMON and\n"
 	.string "complete that POKéDEX!\p"
-	.string "Its DEXNAV will help you\n"
-	.string "search for them.\p"
+	.string "On a route, press START and choose\n"
+	.string "DEXNAV to look for wild POKéMON.\p"
 	.string "But I've stayed too long.\p"
 	.string "I have to get to GOLDENROD\n"
 	.string "for my usual radio show.\p"

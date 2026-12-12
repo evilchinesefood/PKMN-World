@@ -1559,8 +1559,8 @@ PalletTown_ProfessorOaksLab_Text_OakCatchMonsForDataTakeThese::
 	.string "on POKéMON by just seeing them.\p"
 	.string "You must catch them to obtain\n"
 	.string "complete data.\p"
-	.string "The POKéDEX's DEXNAV will help\n"
-	.string "you track them down.\p"
+	.string "Out on a route, press START and\n"
+	.string "choose DEXNAV to find wild POKéMON.\p"
 	.string "So, here are some tools for\n"
 	.string "catching wild POKéMON.$"
 

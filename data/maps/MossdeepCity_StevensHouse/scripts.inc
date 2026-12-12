@@ -160,12 +160,11 @@ MossdeepCity_StevensHouse_Text_YouveEarnedHMDive:
 MossdeepCity_StevensHouse_Text_ExplainDive:
 	.string "STEVEN: While you're using SURF, you\n"
 	.string "should notice dark patches of water.\p"
-	.string "Use DIVE if you come to deep water\n"
-	.string "like it. You'll drop to the seafloor.\p"
-	.string "When you want to come back up, use\n"
-	.string "DIVE again.\p"
-	.string "In some places, it won't be possible\n"
-	.string "for you to surface, though.$"
+	.string "With a POKéMON that can learn DIVE,\n"
+	.string "press A over deep, dark water to\l"
+	.string "go down to the seafloor.\p"
+	.string "To come back up, look for light\n"
+	.string "coming from above and press B.$"
 
 MossdeepCity_StevensHouse_Text_UnderwateCavernBetweenMossdeepSootopolis:
 	.string "STEVEN: Apparently, there's an\n"

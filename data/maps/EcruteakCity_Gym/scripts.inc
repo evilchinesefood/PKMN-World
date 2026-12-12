@@ -150,9 +150,9 @@ Text_ReceivedFogBadge:
 MortyText_FogBadgeSpeech:
 	.string "With the FOG BADGE, POKéMON up\n"
 	.string "to Level 50 will obey you.\p"
-	.string "Also, any POKéMON that knows\n"
-	.string "SURF will be able to use it\l"
-	.string "anytime.\p"
+	.string "Any POKéMON that can learn SURF\n"
+	.string "can now carry you across water.\p"
+	.string "Face the water and press A.\p"
 	.string "I want you to have this too.$"
 
 MortyText_ShadowBallSpeech:

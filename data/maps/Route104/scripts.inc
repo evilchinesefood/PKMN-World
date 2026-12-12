@@ -1072,10 +1072,10 @@ Route104_Text_TrainerTipsDoubleBattles:
 	.string "of TRAINERS who challenge others\l"
 	.string "for 2-on-2 POKéMON battles called\l"
 	.string "DOUBLE BATTLES.\p"
-	.string "In a DOUBLE BATTLE, the TRAINER must\n"
-	.string "send out two POKéMON, the one at the\l"
-	.string "left of the list and the top one.\l"
-	.string "Watch how POKéMON are lined up.$"
+	.string "The first two POKéMON in your PARTY\n"
+	.string "that can battle go out together.\p"
+	.string "Press START and choose PARTY to\n"
+	.string "put those two at the top.$"
 
 Route104_Text_MayWeShouldRegister:
 	.string "MAY: Oh, hi, {PLAYER}{KUN}!\p"

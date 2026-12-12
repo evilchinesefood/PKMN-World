@@ -770,6 +770,8 @@ LittlerootTown_ProfessorBirchsLab_Text_ExplainPokedex:
 	.string "any POKéMON you meet or catch.\p"
 	.string "My kid, {RIVAL}, goes everywhere\n"
 	.string "with it.\p"
+	.string "To find wild POKéMON on a route,\n"
+	.string "press START and choose DEXNAV.\p"
 	.string "Whenever my kid catches a rare POKéMON\n"
 	.string "and records its data in the POKéDEX,\l"
 	.string "why, {RIVAL} looks for me while I'm out\l"
@@ -778,8 +780,8 @@ LittlerootTown_ProfessorBirchsLab_Text_ExplainPokedex:
 LittlerootTown_ProfessorBirchsLab_Text_CountlessPokemonAwait:
 	.string "PROF. BIRCH: Countless POKéMON\n"
 	.string "await you!\p"
-	.string "Your POKéDEX's DEXNAV will help\n"
-	.string "you search them out.\p"
+	.string "Press START and choose DEXNAV\n"
+	.string "out on a route to search for them.\p"
 	.string "Argh, I'm getting the itch to get out\n"
 	.string "and do fieldwork again!$"
 

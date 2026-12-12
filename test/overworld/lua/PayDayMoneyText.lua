@@ -12,6 +12,7 @@ local F = require("lib").new(S, "PayDayMoneyText")
 
 local SPECIES_MEOWTH, SPECIES_PIDGEY = 52, 16
 local MOVE_PAY_DAY, ITEM_AMULET_COIN = 6, 466
+local FLAG_BADGE08_GET = 0x956
 local SEED, WALLET = 40000, 1000
 local CONTEXT_RUNNING = 0
 
@@ -28,7 +29,10 @@ local function runScript(bytes)
 end
 
 local function giveMeowth()
-  local b = { 0x23 }; le32(b, S.ScrCmd_createmon | 1)
+  -- A fresh hub save uses Hoenn's badge bank. The eighth badge lets level 100 Meowth obey.
+  local b = { 0x29 }  -- setflag
+  le16(b, FLAG_BADGE08_GET)
+  b[#b + 1] = 0x23; le32(b, S.ScrCmd_createmon | 1)
   b[#b + 1] = 0; b[#b + 1] = 6
   le16(b, SPECIES_MEOWTH); le16(b, 100)
   le32(b, 1 | (1 << 17) | (1 << 18) | (1 << 19) | (1 << 20))
@@ -85,7 +89,12 @@ F.run(function()
   for i = 1, 3000 do
     local shown = text()
     local n = shown:match("picked up%D*(%d+)")
-    if n and not printed then printed = tonumber(n); F.shot("payday_message") end
+    if n and not printed then
+      printed = tonumber(n)
+      -- The buffer is ready before the first letter is drawn. Wait at the prompt.
+      F.idle(100)
+      F.shot("payday_message")
+    end
     if F.ow() then break end
     if i % 20 == 0 then F.press("A", 2) end
     F.idle(1)

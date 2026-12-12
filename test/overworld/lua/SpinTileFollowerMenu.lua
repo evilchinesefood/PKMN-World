@@ -79,7 +79,8 @@ local function toStart(tag)
   if not F.warpTo(0, 3, 5, 0, 4, 3, 0, 0, 0, 35, 43, tag) then return false end
   setVar(VAR_REPEL_STEP_COUNT, 0x7FFF)
   F.idle(30)
-  return F.route({ { 21, 5 }, { 17, 5 }, { START_X, START_Y } }, tag)
+  -- Cross column 20 above the rotating Grunt's two-tile sight line at (20,6).
+  return F.route({ { 21, 3 }, { 19, 3 }, { 19, 5 }, { 17, 5 }, { START_X, START_Y } }, tag)
 end
 
 -- Ride to the stop tile, pressing Start on alternate frames (phase 0 or 1) once the player is on

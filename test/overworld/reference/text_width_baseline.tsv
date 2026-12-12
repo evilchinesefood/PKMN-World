@@ -119,7 +119,6 @@ ContestLiveUpdates_Text_TalkAboutAnotherMon	POKéMON, {STR_VAR_2}'s {STR_VAR_3},
 ContestLiveUpdates_Text_ValiantEffortButLost	{STR_VAR_1} should learn from this loss	upstream-unresolved
 ContestLiveUpdates_Text_ValiantEffortButLost	{STR_VAR_1} turned in a valiant effort,	upstream-unresolved
 ContestLiveUpdates_Text_WonBothRounds	Spectator: The {STR_VAR_2} was tops in	upstream-unresolved
-DarkCave2_Text_Nerd	OK?	upstream-cut
 Debug_EventScript_TellTheTime_Text_0	{STR_VAR_1}, {STR_VAR_2}:{STR_VAR_3}	upstream-cut
 Debug_EventScript_Text_DefensiveEVs	HP EVs: {STR_VAR_1}, DEF EVs: {STR_VAR_2}, SPDEF EVs: {STR_VAR_3}	upstream-cut
 Debug_EventScript_Text_DefensiveIVs	HP IVs: {STR_VAR_1}, DEF IVs: {STR_VAR_2}, SPDEF IVs: {STR_VAR_3}	upstream-cut
@@ -129,9 +128,7 @@ Debug_PokemonStorageSize	{PKMN}Storage size: {STR_VAR_1}b/{STR_VAR_2}b.	upstream
 Debug_SaveBlock1Size	SaveBlock1 size: {STR_VAR_1}b/{STR_VAR_2}b.	upstream-cut
 Debug_SaveBlock2Size	SaveBlock2 size: {STR_VAR_1}b/{STR_VAR_2}b.	upstream-cut
 Debug_SaveBlock3Size	SaveBlock3 size: {STR_VAR_1}b/{STR_VAR_2}b.	upstream-cut
-EcruteakCity_Theater_Text_ZukiHooh	See you there!	upstream-cut
 FortreeCity_House1_Text_YouWillTradeWontYou	your {STR_VAR_1} for my {STR_VAR_2},	upstream-unresolved
-Gate_AzaleaTown_IlexForest_Text_Officer	Don't get lost.	upstream-cut
 GoldenrodCity_RadioTower_1F_Text_TicketNumberIsXPleaseWait	The LOTO TICKET number is {STR_VAR_1}.	upstream-unresolved
 LilycoveCity_DepartmentStore_1F_Text_TicketNumberIsXPleaseWait	The LOTO TICKET number is {STR_VAR_1}.	upstream-unresolved
 LilycoveCity_PokemonCenter_1F_Text_PlayerGaveMeBadThing	{STR_VAR_3} gave me one {STR_VAR_2},	upstream-unresolved
@@ -234,10 +231,6 @@ Route45_Text_HikerParryGivesIron	last met.	upstream-cut
 Route46_Text_PicnickerErin2Beaten	me again and again.	upstream-cut
 Route5_PokemonDayCare_Text_OweMeXForMonsReturn	You owe me ¥{STR_VAR_2} for the return	upstream-unresolved
 RuinsOfAlph_Outside_Text_Scientist	more.	upstream-cut
-SSAqua_RoomNE_Text_PokemaniacEthanAfterBattle	I want to check	upstream-cut
-SSAqua_RoomNE_Text_PokemaniacEthanAfterBattle	out JOHTO's radio	upstream-cut
-SSAqua_RoomNE_Text_PokemaniacEthanAfterBattle	programs!	upstream-cut
-SafariZoneGate_SafariZoneEntrance_Text_BaobaWelcome	What do you think?	upstream-cut
 SecretBase_Text_BattleTowerShield	A shield of {STR_VAR_2} that marks winning	upstream-cut
 SecretBase_Text_BattleTowerShield	{STR_VAR_1} times in a row at the BATTLE TOWER.	upstream-cut
 SlateportCity_PokemonFanClub_Text_LikenMonToSomethingYouLike	Your {STR_VAR_1} is cared for lovingly.	upstream-unresolved
@@ -267,7 +260,6 @@ TrainerTower_Text_XMinYZSec	{STR_VAR_1} min. {STR_VAR_2}.{STR_VAR_3} sec.	upstre
 TrendWatcher_Text_FemaleTaughtMePhrase	was what {STR_VAR_3} from LITTLEROOT	upstream-unresolved
 TrendWatcher_Text_MaleTaughtMePhrase	was what {STR_VAR_3} from LITTLEROOT	upstream-unresolved
 VioletCity_TrainerSchool_Text_Notebook3	trainers.	upstream-cut
-WhirlIslands_LugiaChamber_Text_Kimono_Closing1	{PLAYER}, don't you see?	upstream-cut
 gControlsGuide_Text_DPad	headings.	upstream-cut
 gControlsGuide_Text_LRButtons	press the L or R Button.	upstream-cut
 gPokeNewsTextGameCorner_Upcoming	here in just this many days: {STR_VAR_1}!	upstream-cut
@@ -366,22 +358,6 @@ gTVWhatsNo1InHoennTodayText01	at the GAME CORNER {STR_VAR_2} times.	upstream-unr
 gTVWhatsNo1InHoennTodayText04	the BERRY BLENDER {STR_VAR_2} times!	upstream-unresolved
 gTVWorldOfMastersText00	that day reached an impressive {STR_VAR_3}!	upstream-cut
 gTVWorldOfMastersText00	{STR_VAR_1}'s quest for POKéMON depends	upstream-cut
-gText_ApprenticeChallenge0	Um, I'm {STR_VAR_1}'s no. {STR_VAR_2} apprentice.	upstream-cut
-gText_ApprenticeChallenge1	I'm {STR_VAR_1}'s no. {STR_VAR_2} apprentice!	upstream-cut
-gText_ApprenticeChallenge10	Actually, I'm no. {STR_VAR_2}! Here goes!	upstream-cut
-gText_ApprenticeChallenge11	Yeah, I'm {STR_VAR_1}'s no. {STR_VAR_2} apprentice!	upstream-cut
-gText_ApprenticeChallenge12	{STR_VAR_1}'s no. {STR_VAR_2} apprentice!	upstream-cut
-gText_ApprenticeChallenge13	Cough! I'm {STR_VAR_1}'s no. {STR_VAR_2} apprentice.	upstream-cut
-gText_ApprenticeChallenge14	I'm the no. {STR_VAR_2} apprentice of {STR_VAR_1}.	upstream-cut
-gText_ApprenticeChallenge15	I am {STR_VAR_1}'s no. {STR_VAR_2} apprentice,	upstream-cut
-gText_ApprenticeChallenge2	I'm the no. {STR_VAR_2} apprentice of {STR_VAR_1}!	upstream-cut
-gText_ApprenticeChallenge3	Um… I'm {STR_VAR_1}'s no. {STR_VAR_2} apprentice…	upstream-cut
-gText_ApprenticeChallenge4	I'm {STR_VAR_1}'s no. {STR_VAR_2} apprentice!	upstream-cut
-gText_ApprenticeChallenge5	to be {STR_VAR_1}'s no. {STR_VAR_2} apprentice.	upstream-cut
-gText_ApprenticeChallenge6	I'm {STR_VAR_1}'s no. {STR_VAR_2} apprentice.	upstream-cut
-gText_ApprenticeChallenge7	I serve as {STR_VAR_1}'s no. {STR_VAR_2} apprentice.	upstream-cut
-gText_ApprenticeChallenge8	Eek! I'm {STR_VAR_1}'s no. {STR_VAR_2} apprentice!	upstream-cut
-gText_ApprenticeChallenge9	Yeehaw! I'm {STR_VAR_1}'s no. {STR_VAR_2} apprentice!	upstream-cut
 gText_ApprenticeHoldNothing5	my {STR_VAR_1} doesn't need anything?	upstream-unresolved
 gText_ApprenticeItemAlreadyRecommended13	So your suggestion is my {STR_VAR_2}	upstream-unresolved
 gText_ApprenticeItemAlreadyRecommended5	my {STR_VAR_2} doesn't need anything?	upstream-unresolved

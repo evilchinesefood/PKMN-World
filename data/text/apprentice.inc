@@ -27,16 +27,16 @@ gText_ApprenticeChallenge6::
 	.string "Glad to meet you!$"
 
 gText_ApprenticeChallenge7::
-	.string "I serve as {STR_VAR_1}'s no. {STR_VAR_2} apprentice.\n"
-	.string "May I begin?$"
+	.string "I serve as {STR_VAR_1}'s\n"
+	.string "no. {STR_VAR_2} apprentice. May I begin?$"
 
 gText_ApprenticeChallenge8::
 	.string "Eek! I'm {STR_VAR_1}'s no. {STR_VAR_2} apprentice!\n"
 	.string "I'll do my best!$"
 
 gText_ApprenticeChallenge9::
-	.string "Yeehaw! I'm {STR_VAR_1}'s no. {STR_VAR_2} apprentice!\n"
-	.string "Put 'em up!$"
+	.string "Yeehaw! I'm {STR_VAR_1}'s\n"
+	.string "no. {STR_VAR_2} apprentice! Put 'em up!$"
 
 gText_ApprenticeChallenge10::
 	.string "I'm {STR_VAR_1}'s 1,000th apprentice!\n"

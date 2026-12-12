@@ -34,8 +34,7 @@ DarkCave2_Text_Nerd:
     .string "What am I doing here?\p"
     .string "Hey, don't you worry about it.\p"
     .string "I'll give you a pair of BLACK\n"
-    .string "GLASSES, so forget you saw me,\n"
-    .string "OK?$"
+    .string "GLASSES, so forget you saw me, OK?$"
 
 DarkCave2_Text_Nerd2:
     .string "BLACK GLASSES ups the power of\n"

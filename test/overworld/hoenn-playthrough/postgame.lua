@@ -103,7 +103,12 @@ return function(F, N, C, log, H)
     N.settle()
     F.check('hub: Eon Ticket', N.itemCount(C.ITEM_EON_TICKET) >= 1)
     F.check('hub: ship enabled', FL('FLAG_ENABLE_SHIP_SOUTHERN_ISLAND'))
-    N.crossGate(21)
+    -- Keep current party and choose Standard arrival. The default Resume at
+    -- CENTER can take the champion back to the League instead of Slateport.
+    assert(N.talk({ 21, 2 }, { side = 1, policy = function(_, kind)
+      if kind == 'multi' then return 1 end
+      return 'yes'
+    end }), 'Hoenn gate')
   end, function() return at('SlateportCity_Harbor') and N.itemCount(C.ITEM_EON_TICKET) >= 1 end)
 
   -- Slateport harbor's attendant offers the hub first and the ticketed S.S. Tidal after it.

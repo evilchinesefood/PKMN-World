@@ -92,6 +92,8 @@ void VisualFeatureFixture(void)
         GoToBagMenu(ITEMMENULOCATION_FIELD, arg, CB2_ReturnToField);
         break;
     case 2:
+        // SeedReview fills the wallet. Leave room for the sale before opening the quantity picker.
+        SetMoney(&gSaveBlock1Ptr->money, 900000);
         CleanupOverworldWindowsAndTilemaps();
         GoToBagMenu(ITEMMENULOCATION_SHOP, arg, CB2_ReturnToField);
         break;

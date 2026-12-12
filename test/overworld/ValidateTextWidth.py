@@ -601,6 +601,12 @@ def add_script_uses(messages, values):
     for msg in messages.values():
         if msg.uses:
             continue
+        if msg.label.startswith("gText_ApprenticeChallenge"):
+            # BufferApprenticeChallengeText expands the mentor's player name and a u8
+            # apprentice number into gStringVar4 before the Tower's field message.
+            msg.uses.append(("message", {"STR_VAR_1": values.kinds["player"],
+                                         "STR_VAR_2": values.number("255", {})}, None))
+            continue
         window = "message"
         for prefix, override in UNSCRIPTED:
             if msg.path.startswith(prefix) or msg.label.startswith(prefix):

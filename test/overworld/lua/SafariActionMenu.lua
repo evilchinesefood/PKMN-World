@@ -262,8 +262,13 @@ F.run(function()
   giveMon(SPECIES_MARSHTOMP)
   F.check("one Pokemon in the party", F.r8(S.gPartiesCount) >= 1, "n=" .. F.r8(S.gPartiesCount))
   local only = os.getenv("SAFARI_ZONE")
+  -- Start every warp from the same idle field. Leaving a previous region's
+  -- Safari battle can still be in progress when its field callback returns.
+  local anchor = F.out .. "hub.ss"
+  assert(client.savestate(anchor))
   for _, z in ipairs(ZONES) do
     if only and not only:find(z.name) then goto continue end
+    assert(client.loadstate(anchor)); F.idle(2)
     if z.pokeblockCase then
       F.check(z.name .. ": the gate's Pokeblock case is in the bag", giveKeyItem(ITEM_POKEBLOCK_CASE))
     else

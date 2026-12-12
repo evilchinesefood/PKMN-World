@@ -265,6 +265,7 @@ local function runTent(t, base)
 
   local battles, wins, inB, askedRest, askedGoOn, resumed, lost = 0, 0, false, false, false, false, false
   local ended, f = false, 0
+  local switchKey = F.forcedSwitchKeys()
   while not ended and f < 60000 do
     f = f + 1
     if F.reportCrash(tag .. "_" .. f) then break end
@@ -273,7 +274,8 @@ local function runTent(t, base)
     elseif cb(S.Swap_CB2) then
       F.idle(120); F.press("B", 2); F.idle(60); F.press("A", 2); F.idle(120)
     elseif inPartyMenu() then
-      F.press("B", 2); F.idle(20)
+      -- A faint during a rental battle requires a replacement. B cannot dismiss this menu.
+      F.press(inB and switchKey() or "B", 2); F.idle(20)
     elseif inBattle() then
       if not inB then inB, battles = true, battles + 1 end
       steerBattle(f)

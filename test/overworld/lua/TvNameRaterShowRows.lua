@@ -257,7 +257,13 @@ F.run(function()
     reading = show and F.r8(show + NAME_RATER_RANDOM)
     F.L(string.format("  rename %d (%d letters): back=%s show=%s reading=%s", k, n, tostring(back), tostring(show ~= nil), tostring(reading)))
     if not (back and saidHas(o, "shall be known as")) then F.check("rename " .. k .. " by the Name Rater", false, said(o)); break end
-    if reading == 0 then break end
+    if not show or reading == 0 then break end
+    -- TryReplaceOldTVShowOfKind keeps the current reading until someone watches it.
+    if not warpXY(9, 10, 2, 2, "watch" .. k) then break end
+    F.face("Up"); F.idle(10)
+    F.press("A", 2)
+    if not F.check("watch reading before the next rename", converse({ tag = "watch" .. k })
+        and not showOnAir(TVSHOW_NAME_RATER_SHOW)) then break end
   end
   if not F.check("the Name Rater show is on the air with the first reading", show ~= nil and reading == 0, tostring(reading)) then
     F.finish(); return
@@ -279,7 +285,7 @@ F.run(function()
     if F.reportCrash("tv") then break end
     if fieldFree() then calm = calm + 1; if calm >= 30 then break end else calm = 0 end
     if calm == 0 and f % 16 == 0 then
-      if s:find("solid sense", 1, true) and pages < 4 then pages = pages + 1; F.shot("reading_page" .. pages) end
+      if s:find("is rooted by", 1, true) and pages < 4 then pages = pages + 1; F.shot("reading_page" .. pages) end
       F.press("A", 2)
     else
       F.idle(1)
@@ -296,7 +302,7 @@ F.run(function()
         n = n + 1
         F.L(string.format("  msg %d %3d/%d %s", m, px, limit, t))
         if px > limit and (not worst or px - limit > worst.over) then worst = { over = px - limit, t = t, px = px, limit = limit } end
-        if t:find("solid", 1, true) then saw09 = true end
+        if t:find("is rooted by", 1, true) then saw09 = true end
         nick = nick or t:match("nickname (W%a+) ")
       end
     end

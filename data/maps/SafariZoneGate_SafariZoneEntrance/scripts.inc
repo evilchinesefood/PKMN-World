@@ -422,8 +422,7 @@ SafariZoneGate_SafariZoneEntrance_Movement_ReturnToTable:
 	step_end
 
 SafariZoneGate_SafariZoneEntrance_Text_BaobaWelcome:
-	.string "Hi {PLAYER}!\n"
-	.string "I've been waiting for you.\n"
+	.string "Hi {PLAYER}! I've been waiting for you.\n"
 	.string "What do you think?\p"
 	.string "This is a brand new SAFARI ZONE\n"
 	.string "by the way…\p"

@@ -353,7 +353,9 @@ F.run(function()
     F.press("A", 2)
     F.check("show " .. k .. " airs and control returns", drive({ tag = "show" .. k }))
     F.shot("show" .. k .. "_after")
-    F.check("show " .. k .. " is off the air after it is watched", F.r8(b + 1) == 0)
+    -- The warp can move SaveBlock1. Look up the show again at its current address.
+    local watched = show(TVSHOW_PKMN_FAN_CLUB_OPINIONS)
+    F.check("show " .. k .. " is off the air after it is watched", watched and F.r8(watched + 1) == 0)
     if q == 0 then firstAired = true; break end
   end
   F.check("the reporter's two answers were picked on the word screen", picks >= 2, "picks " .. picks)

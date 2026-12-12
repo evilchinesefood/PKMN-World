@@ -10,8 +10,14 @@ F.run(function()
  tap('B');F.check('cancel reaches commands',controller('HandleInputChooseAction'))
  F.press('R',4);F.shot('ball_shortcut');F.idle(1)
  for i=1,160 do F.idle(3);F.shot(string.format('ball_%03d',i)) end
- F.check('throw returns to commands',action());F.shot('ball_return')
- F.check('exit returns to field',exitBattle());hook(2)
+ -- A successful catch ends the battle. Decline the nickname and party swap
+ -- prompts so we don't enter a submenu while waiting for another turn.
+ for i=1,400 do
+  if F.ow() or controller('HandleInputChooseAction') then break end
+  tap('B',1,24)
+ end
+ F.check('throw resolves to field or commands',F.ow() or controller('HandleInputChooseAction'));F.shot('ball_return')
+ F.check('exit returns to field',F.ow() or exitBattle());hook(2)
  F.check('one Poke Ball consumed',F.r16(X.gSpecialVar_0x8005)==4)
  F.finish()
 end)

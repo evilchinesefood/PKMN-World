@@ -20,6 +20,10 @@ HERE = Path(__file__).resolve().parent
 
 def run(argv, **kwargs):
     environment = {k: v for k, v in os.environ.items() if k in {'PATH', 'HOME', 'TMPDIR', 'TMP', 'TEMP', 'LANG', 'SDKROOT'} or k.startswith(('LC_', 'PKG_CONFIG_'))}
+    # Only downloads need the caller's proxy. Keep it out of build commands and cache metadata.
+    if argv[0] == 'curl' or (argv[0] == 'git' and 'fetch' in argv):
+        environment.update({k: v for k, v in os.environ.items()
+                            if k.lower() in ('http_proxy', 'https_proxy', 'all_proxy', 'no_proxy')})
     subprocess.run(argv, stdout=sys.stderr, stderr=sys.stderr, check=True, env=environment, **kwargs)
 
 

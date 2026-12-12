@@ -32,7 +32,7 @@ void ConvertGbaToPng(char *inputPath, char *outputPath, struct GbaToPngOptions *
     {
         char *paletteFileExtension = GetFileExtensionAfterDot(options->paletteFilePath);
 
-        if (strcmp(paletteFileExtension, "gbapal") == 0)
+        if (paletteFileExtension != NULL && strcmp(paletteFileExtension, "gbapal") == 0)
         {
             ReadGbaPalette(options->paletteFilePath, &image.palette);
         }
@@ -641,22 +641,15 @@ int main(int argc, char **argv)
         if (*outputFileExtension == 0)
             FATAL_ERROR("Output file \"%s\" has no extension.\n", outputPath);
 
-        size_t newOutputPathSize = strlen(inputPath) - strlen(inputFileExtension) + strlen(outputFileExtension);
-        outputPath = malloc(newOutputPathSize);
-
+        // Extension-only output keeps the directory and every earlier dot.
+        size_t prefixLength = inputFileExtension - inputPath;
+        size_t extensionSize = strlen(outputFileExtension) + 1;
+        outputPath = malloc(prefixLength + extensionSize);
         if (outputPath == NULL)
             FATAL_ERROR("Failed to allocate memory for new output path.\n");
 
-        for (int i = 0; i < newOutputPathSize; i++)
-        {
-            outputPath[i] = inputPath[i];
-
-            if (outputPath[i] == '.')
-            {
-                strcpy(&outputPath[i + 1], outputFileExtension);
-                break;
-            }
-        }
+        memcpy(outputPath, inputPath, prefixLength);
+        memcpy(outputPath + prefixLength, outputFileExtension, extensionSize);
     }
 
     for (int i = 0; handlers[i].function != NULL; i++)

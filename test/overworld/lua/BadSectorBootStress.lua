@@ -221,7 +221,7 @@ F.run(function()
   base = base:sub(1, 0x20000)
   describe("base", base)
   local t0 = split(base)
-  local lastPhys = PER_SLOT - 1 -- slot 0's last physical sector, the one whose counter the gate keeps
+  local lastPhys = PER_SLOT - 1 -- slot 0's last physical sector
   F.check("counter 2 sits in slot 0 and counter 1 in slot 1",
     select(4, foot(t0[phys(t0, 0, 0)])) == 2 and select(4, foot(t0[phys(t0, 1, 0)])) == 1)
 
@@ -254,12 +254,12 @@ F.run(function()
   add("foot_checksum", edit(base, function(t) local n = phys(t, 0, 6); t[n] = flip(t[n], OFF_CK + 1) end), backup)
   add("foot_signature", edit(base, function(t) local n = phys(t, 0, 8); t[n] = flip(t[n], OFF_SIG + 3) end), backup)
   add("foot_counter_last", edit(base, function(t) t[lastPhys] = flip(t[lastPhys], OFF_CTR) end), backup)
-  add("foot_counter_early", edit(base, function(t) t[2] = flip(t[2], OFF_CTR) end), intact)
+  add("foot_counter_early", edit(base, function(t) t[2] = flip(t[2], OFF_CTR) end), backup)
   add("interleaved", edit(base, function(t)
     for i = 1, PER_SLOT - 1, 2 do t[i], t[PER_SLOT + i] = t[PER_SLOT + i], t[i] end end), erased)
   -- The older slot's sector 7 put where the newest slot keeps its own sector 7: every id is still
   -- present with a good checksum and the last physical sector still says counter 2.
-  add("interleaved_same_id", edit(base, function(t) t[phys(t, 0, 7)] = t[phys(t, 1, 7)] end), nil)
+  add("interleaved_same_id", edit(base, function(t) t[phys(t, 0, 7)] = t[phys(t, 1, 7)] end), backup)
   -- The newest slot damaged and the backup's region banks damaged: the backup loads, region flagged.
   add("newest_damaged_backup_region", edit(base, function(t)
     local n = phys(t, 0, 1); t[n] = flip(t[n], 12)
@@ -286,7 +286,7 @@ F.run(function()
   end), backup)
 
   local resave = { data_s00 = true, data_s05 = true, data_s13 = true, sb3_s03 = true, foot_counter_early = true,
-    truncated_slots_only = true, truncated_one_short = true, newest_newer_damaged = true,
+    interleaved_same_id = true, truncated_slots_only = true, truncated_one_short = true, newest_newer_damaged = true,
     newest_damaged_backup_region = true }
   local pageAt = { data_s00 = true, sb3_s04 = true, both_s07 = true, newest_damaged_backup_v13 = true,
     newest_damaged_backup_region = true, truncated_64k = true }

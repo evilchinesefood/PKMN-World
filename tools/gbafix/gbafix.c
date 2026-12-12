@@ -141,8 +141,6 @@ int main(int argc, char *argv[])
     int silent = 0;
     int schedule_pad = 0;
 
-    int size,bit;
-
     // show syntax
     if (argc <= 1)
     {
@@ -164,6 +162,12 @@ int main(int argc, char *argv[])
     for (arg=1; arg<argc; arg++)
     {
         if (ARGV[0] != '-') { argfile=ARGV; }
+        else if ((ARGV[1] == 'c' && strlen(VALUE) != sizeof(header.game_code))
+              || (ARGV[1] == 'm' && strlen(VALUE) != sizeof(header.maker_code)))
+        {
+            fprintf(stderr, "Expected a four-character game code or two-character maker code.\n");
+            return 1;
+        }
         if (strncmp("--silent", &ARGV[0], 7) == 0) { silent = 1; }
     }
 
@@ -179,23 +183,26 @@ int main(int argc, char *argv[])
     // read file
     infile = fopen(argfile, "r+b");
     if (!infile) { fprintf(stderr, "Error opening input file!\n"); return -1; }
-    fseek(infile, sh_offset, SEEK_SET);
-    fread(&header, sizeof(header), 1, infile);
+    if (fread(&header, sizeof(header), 1, infile) != 1)
+        goto read_error;
 
     // elf check
     Elf32_Shdr secHeader;
     if (memcmp(&header, ELFMAG, 4) == 0) {
         Elf32_Ehdr *elfHeader = (Elf32_Ehdr *)&header;
-        fseek(infile, elfHeader->e_shoff, SEEK_SET);
+        if (fseek(infile, elfHeader->e_shoff, SEEK_SET) != 0)
+            goto read_error;
         int i;
         for (i = 0; i < elfHeader->e_shnum; i++) {
-            fread(&secHeader, sizeof(Elf32_Shdr), 1, infile);
+            if (fread(&secHeader, sizeof(secHeader), 1, infile) != 1)
+                goto read_error;
             if (secHeader.sh_type == SHT_PROGBITS && secHeader.sh_addr == elfHeader->e_entry) break;
         }
-        if (i == elfHeader->e_shnum) { fprintf(stderr, "Error finding entry point!\n"); return 1; }
-        fseek(infile, secHeader.sh_offset, SEEK_SET);
+        if (i == elfHeader->e_shnum || secHeader.sh_size < sizeof(header))
+            goto read_error;
         sh_offset = secHeader.sh_offset;
-        fread(&header, sizeof(header), 1, infile);
+        if (fseek(infile, sh_offset, SEEK_SET) != 0 || fread(&header, sizeof(header), 1, infile) != 1)
+            goto read_error;
     }
 
     // fix some data
@@ -218,41 +225,30 @@ int main(int argc, char *argv[])
 
                 case 't':    // title
                 {
-                    char title[256];
-                    memset(title, 0, sizeof(title));
-                    if (VALUE[0])
+                    const char *title = VALUE;
+                    size_t len = strlen(title);
+                    if (!len)
                     {
-                        strncpy(title, VALUE, sizeof(header.title));
+                        title = argfile;
+                        for (const char *p = argfile; *p; p++)
+                            if (*p == '/' || *p == '\\')
+                                title = p + 1;
+                        const char *dot = strrchr(title, '.');
+                        len = dot ? (size_t)(dot - title) : strlen(title);
+                        if (!silent) printf("%.*s\n", (int)len, title);
                     }
-                    else
-                    {
-                        // use filename
-                        char s[256], *begin=s, *t; strcpy(s, argfile);
-                        t = strrchr(s, '\\'); if (t) begin = t+1;
-                        t = strrchr(s, '/'); if (t) begin = t+1;
-                        t = strrchr(s, '.'); if (t) *t = 0;
-                        strncpy(title, begin, sizeof(header.title));
-                        if (!silent) printf("%s\n",begin);
-                    }
-                    memcpy(header.title, title, sizeof(header.title));    // copy
+                    memset(header.title, 0, sizeof(header.title));
+                    memcpy(header.title, title, len < sizeof(header.title) ? len : sizeof(header.title));
                     break;
                 }
 
                 case 'c':    // game code
-                {
-                    //if (!VALUE[0]) { fprintf(stderr, "Need value for %s\n", ARGV); break; }
-                    //header.game_code = NUMBER;
-                    header.game_code = VALUE[0] | VALUE[1]<<8 | VALUE[2]<<16 | VALUE[3]<<24;
+                    memcpy(&header.game_code, VALUE, sizeof(header.game_code));
                     break;
-                }
 
                 case 'm':    // maker code
-                {
-                    //if (!VALUE[0]) { fprintf(stderr, "Need value for %s\n", ARGV); break; }
-                    //header.maker_code = (unsigned short)NUMBER;
-                    header.maker_code = VALUE[0] | VALUE[1]<<8;
+                    memcpy(&header.maker_code, VALUE, sizeof(header.maker_code));
                     break;
-                }
 
                 case 'v':    // ignored, compatability with other gbafix
                 {
@@ -296,22 +292,35 @@ int main(int argc, char *argv[])
         if (sh_offset != 0) {
             fprintf(stderr, "Warning: Cannot safely pad an ELF\n");
         } else {
-            fseek(infile, 0, SEEK_END);
-            size = ftell(infile);
-            for (bit=31; bit>=0; bit--) if (size & (1<<bit)) break;
-            if (size != (1<<bit))
-            {
-                int todo = (1<<(bit+1)) - size;
-                while (todo--) fputc(0xFF, infile);
-            }
+            if (fseek(infile, 0, SEEK_END) != 0)
+                goto read_error;
+            long size = ftell(infile);
+            if (size < 0)
+                goto read_error;
+            unsigned long padded = 1;
+            while (padded < (unsigned long)size)
+                padded <<= 1;
+            for (unsigned long i = size; i < padded; i++)
+                if (fputc(0xFF, infile) == EOF)
+                    goto write_error;
         }
     }
 
-    fseek(infile, sh_offset, SEEK_SET);
-    fwrite(&header, sizeof(header), 1, infile);
-    fclose(infile);
-
+    if (fseek(infile, sh_offset, SEEK_SET) != 0 || fwrite(&header, sizeof(header), 1, infile) != 1)
+        goto write_error;
+    if (fclose(infile) != 0) {
+        perror("Error closing ROM");
+        return 1;
+    }
     if (!silent) printf("ROM fixed!\n");
-
     return 0;
+
+read_error:
+    fprintf(stderr, "Cannot read a complete ROM header from %s\n", argfile);
+    fclose(infile);
+    return 1;
+write_error:
+    perror("Error writing ROM");
+    fclose(infile);
+    return 1;
 }

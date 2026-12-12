@@ -496,85 +496,39 @@ static u8 CopySaveSlotData(u16 sectorId, struct SaveSectorLocation *locations)
     return SAVE_STATUS_OK;
 }
 
+// A sector's checksum covers its data, not its counter. All sectors in one
+// slot must come from the same save, even when their counters have the same parity.
+static u8 ValidateSaveSlot(u32 slot, const struct SaveSectorLocation *locations, u32 *counter)
+{
+    u32 seen = 0;
+
+    for (u32 i = 0; i < NUM_SECTORS_PER_SLOT; i++)
+    {
+        ReadFlashSector(slot * NUM_SECTORS_PER_SLOT + i, gReadWriteSector);
+        if (gReadWriteSector->signature != SECTOR_SIGNATURE)
+            continue;
+
+        u16 id = gReadWriteSector->id;
+        if (id >= NUM_SECTORS_PER_SLOT
+         || (seen & (1u << id))
+         || gReadWriteSector->counter % NUM_SAVE_SLOTS != slot
+         || (seen && gReadWriteSector->counter != *counter)
+         || gReadWriteSector->checksum != CalculateChecksum(gReadWriteSector->data, locations[id].size))
+            return SAVE_STATUS_ERROR;
+        seen |= 1u << id;
+        *counter = gReadWriteSector->counter;
+    }
+
+    if (!seen)
+        return SAVE_STATUS_EMPTY;
+    return seen == (1u << NUM_SECTORS_PER_SLOT) - 1 ? SAVE_STATUS_OK : SAVE_STATUS_ERROR;
+}
+
 static u8 GetSaveValidStatus(const struct SaveSectorLocation *locations)
 {
-    u16 i;
-    u16 checksum;
-    u32 saveSlot1Counter = 0;
-    u32 saveSlot2Counter = 0;
-    u32 validSectorFlags = 0;
-    bool8 signatureValid = FALSE;
-    u8 saveSlot1Status;
-    u8 saveSlot2Status;
-
-    // The counter selects the physical slot during copying. A counter with the
-    // wrong parity would load a different slot than the one just validated.
-    // Check save slot 1
-    for (i = 0; i < NUM_SECTORS_PER_SLOT; i++)
-    {
-        ReadFlashSector(i, gReadWriteSector);
-        if (gReadWriteSector->signature == SECTOR_SIGNATURE)
-        {
-            signatureValid = TRUE;
-            if (gReadWriteSector->id >= NUM_SECTORS_PER_SLOT)
-                continue;
-            checksum = CalculateChecksum(gReadWriteSector->data, locations[gReadWriteSector->id].size);
-            if (gReadWriteSector->checksum == checksum)
-            {
-                saveSlot1Counter = gReadWriteSector->counter;
-                validSectorFlags |= 1 << gReadWriteSector->id;
-            }
-        }
-    }
-
-    if (signatureValid)
-    {
-        if (validSectorFlags == (1 << NUM_SECTORS_PER_SLOT) - 1
-         && saveSlot1Counter % NUM_SAVE_SLOTS == 0)
-            saveSlot1Status = SAVE_STATUS_OK;
-        else
-            saveSlot1Status = SAVE_STATUS_ERROR;
-    }
-    else
-    {
-        // No sectors in slot 1 have the correct signature, treat it as empty
-        saveSlot1Status = SAVE_STATUS_EMPTY;
-    }
-
-    validSectorFlags = 0;
-    signatureValid = FALSE;
-
-    // Check save slot 2
-    for (i = 0; i < NUM_SECTORS_PER_SLOT; i++)
-    {
-        ReadFlashSector(i + NUM_SECTORS_PER_SLOT, gReadWriteSector);
-        if (gReadWriteSector->signature == SECTOR_SIGNATURE)
-        {
-            signatureValid = TRUE;
-            if (gReadWriteSector->id >= NUM_SECTORS_PER_SLOT)
-                continue;
-            checksum = CalculateChecksum(gReadWriteSector->data, locations[gReadWriteSector->id].size);
-            if (gReadWriteSector->checksum == checksum)
-            {
-                saveSlot2Counter = gReadWriteSector->counter;
-                validSectorFlags |= 1 << gReadWriteSector->id;
-            }
-        }
-    }
-
-    if (signatureValid)
-    {
-        if (validSectorFlags == (1 << NUM_SECTORS_PER_SLOT) - 1
-         && saveSlot2Counter % NUM_SAVE_SLOTS == 1)
-            saveSlot2Status = SAVE_STATUS_OK;
-        else
-            saveSlot2Status = SAVE_STATUS_ERROR;
-    }
-    else
-    {
-        // No sectors in slot 2 have the correct signature, treat it as empty.
-        saveSlot2Status = SAVE_STATUS_EMPTY;
-    }
+    u32 saveSlot1Counter = 0, saveSlot2Counter = 0;
+    u8 saveSlot1Status = ValidateSaveSlot(0, locations, &saveSlot1Counter);
+    u8 saveSlot2Status = ValidateSaveSlot(1, locations, &saveSlot2Counter);
 
     if (saveSlot1Status == SAVE_STATUS_OK && saveSlot2Status == SAVE_STATUS_OK)
     {

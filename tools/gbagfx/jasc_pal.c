@@ -159,7 +159,7 @@ void ReadJascPalette(char *path, struct Palette *palette)
 
     // Try to parse alpha/high bit info for colors from auxiliary .pla file
     char *dot = strrchr(path, '.');
-    if (strcmp(dot, ".pal") != 0)
+    if (dot == NULL || strcmp(dot, ".pal") != 0)
         return;
     strcpy(dot, ".pla"); // replace .pal with .pla
     fp = fopen(path, "rb");

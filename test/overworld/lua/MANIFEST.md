@@ -1271,8 +1271,9 @@ Save format v14's load gate, played through the main menu. A fresh game saves tw
 its own flash bytes are forged into images, which the suite swaps into the cartridge with
 `client.loadsave` (a `mgba_shim.lua` wrapper for mGBA's `loadSaveFile`) before a reset. Each
 image must get its own load status, version refusal, error window and menu rows: intact (OK), the
-newest slot with a bad checksum, a cleared signature, the wrong counter parity, a duplicated sector
-or a damaged PC sector (the previous save loads), both slots damaged (erased), all 0x00 and all
+newest slot with a bad checksum, a cleared signature, the wrong counter parity, a mixed counter,
+a duplicated sector or a damaged PC sector (the previous save loads), an older slot with one
+inflated counter (the newest save loads), both slots damaged (erased), all 0x00 and all
 0xFF (blank), a damaged Hall of Fame (OK), the version byte above `SAVE_FORMAT_VERSION` (newer), a
 v13 slot newer than the v14 one (older) or older than it (OK), and the tracked v3 and v13 images
 (older). Alternate cases page the error window with screenshots; the rest mash it with A, B,
@@ -1292,7 +1293,8 @@ gap between two sectors only when the sector timing lines up (a probe reproduced
 91, 109, 127, ..., 235 of a 253-frame write), so the suite rebuilds each such cut from the
 cartridge's own flash: the image at the write's first frame plus the sectors written before the
 cut. Measured **52/52** fixed and **49/52** on the unfixed ROM (the twice-saved reboot, and cuts
-after sectors 4 to 12 loading with the old wallpaper).
+after sectors 4 to 12 loading with the old wallpaper). The two mixed-counter cases bring the
+current suite to **58/58**. Each verifies the menu verdict and the tile reached after Continue.
 
 The refusal messages also lost their warning. "will erase this save file." was a third row in the
 two-row window, so it never drew; `ValidateTextWidth.py` now checks the main menu's save-error
@@ -1309,19 +1311,18 @@ picked inside each region: a flipped byte in the checksummed data of each of the
 newest slot (ERROR, counter 1 loads), the same sector in both slots (CORRUPT); a flipped byte in each
 sector's 116-byte SaveBlock3 chunk, which no sector checksum covers (OK, and the region banks'
 `regionChecksum` must raise "region data damaged" exactly when the byte is a bank byte, offset 8 and
-up); a flipped id, checksum, signature and slot-final counter (ERROR) and an earlier sector's counter
-(OK, only the last read counter counts); the slots interleaved or exchanged (CORRUPT); truncated
+up), a flipped id, checksum, signature or counter in any sector (ERROR), one older sector copied
+over the same logical id (ERROR), the slots interleaved or exchanged (CORRUPT), truncated
 files (empty: EMPTY; both slots only and one byte short: OK; 32 KiB and 64 KiB only need a coherent
 verdict and read CORRUPT and ERROR); a damaged newest slot over a v13 backup
 (refused as too old) and a newer-format damaged slot over an intact backup (ERROR, the backup loads).
 Every survivor must CONTINUE onto its own tile, step, save from the Start menu and boot cleanly with
 the next counter, then CONTINUE onto the stepped tile.
 
-Measured **161/161** on the master ROM; no bug. Two verdicts are vanilla and recorded rather than
-asserted. The 64 KiB file prints "The previous save file will be loaded" and then loads counter 2,
-the newest: pokeemerald's `GetSaveValidStatus` returns ERROR whenever slot 2 errors, whichever slot
-is newer. An interleave that moves one sector with a matching id loads as OK, because the slot is
-validated sector by sector, as in pokeemerald.
+Measured **161/161** with consistent counters required across a slot. The same-id replacement
+and the early counter flip must both recover the previous save and survive a new save and reboot.
+The 64 KiB file loads counter 2, the newest. Either slot can be the damaged one, so the
+warning says that the intact copy will load without claiming that it is the previous save.
 
 ### `SaveWriteFailStress.lua`
 
@@ -8761,12 +8762,9 @@ and START is never pressed, because START also dismisses a crash screen.
 
 **nickname_no** buys ABRA at exactly 120 with one party member and refuses the nickname: the row
 names it, 120 coins go and no more, it joins at level 15 under its species name. It is also the
-control for the substruct reads, and it pins the upstream contract they rest on. `givemon` names
-the mon from `GetSpeciesName`, which points at `gSpeciesInfo[].speciesName[POKEMON_NAME_LENGTH + 1]`,
-a 13-byte array the compiler zero-pads, and `SetBoxMonData(MON_DATA_NICKNAME)` copies data[10] and
-data[11] unconditionally. A four-character species name therefore stores CHAR_SPACE, not EOS, in
-both fields: in bounds, and exactly the case the getter's "vanilla Pokemon have 0s" branch
-(`src/pokemon.c:2113`) maps back to EOS, which is why the name still reads back as four characters.
+control for the substruct reads. The nickname setter zero-pads after the terminator, so both
+extension fields are zero for ABRA. The getter treats two zero extension bytes as EOS for
+compatibility with vanilla names.
 Measured `c11=00 c12=00` here against `c11=D5 c12=D5` after the keyboard, so the read is live and
 not a constant.
 

@@ -31,7 +31,7 @@ def plan(mode):
     if mode == 'full':
         stages += ['runner-boundaries']
         stages += ['loss-' + region for region, _ in LOSSES]
-        stages += ['host-validation', 'save-abi', 'palette-dependencies', 'battle-checks']
+        stages += ['host-validation', 'save-abi', 'palette-dependencies', 'build-tools', 'battle-checks']
         stages += ['flag-' + flag for flag, _ in FLAGS]
     return stages
 
@@ -107,7 +107,12 @@ def execute(args):
             with log.open('w') as output:
                 # Stages spawn runners that spawn the emulator. A session of their own lets a timeout
                 # stop the whole tree; killing only the direct child leaves the emulator running.
-                process = subprocess.Popen(argv, cwd=cwd, env=environment, stdout=subprocess.PIPE if capture else output, stderr=output if capture else subprocess.STDOUT, text=capture, start_new_session=True)
+                env = environment
+                if name == 'bootstrap':
+                    env = environment.copy()
+                    env.update({k: v for k, v in os.environ.items()
+                                if k.lower() in ('http_proxy', 'https_proxy', 'all_proxy', 'no_proxy')})
+                process = subprocess.Popen(argv, cwd=cwd, env=env, stdout=subprocess.PIPE if capture else output, stderr=output if capture else subprocess.STDOUT, text=capture, start_new_session=True)
                 try:
                     stdout, _ = process.communicate(timeout=timeout)
                 except BaseException:
@@ -165,6 +170,7 @@ def execute(args):
         stage('host-validation', [sys.executable, 'test/validate-host.py'], default)
         stage('save-abi', [sys.executable, 'test/overworld/SavePatch.py', '--probe'], default)
         stage('palette-dependencies', [sys.executable, 'test/overworld/TestPaletteDependencies.py'], default)
+        stage('build-tools', [sys.executable, 'test/overworld/TestBuildTools.py'], default)
         battle = run / 'battle'
         shutil.copytree(source, battle)
         stage('battle-checks', base_args + ['TEST=1', 'check'], battle, timeout=19800)

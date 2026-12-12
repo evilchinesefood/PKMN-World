@@ -4572,11 +4572,9 @@ u16 GetInGameTradeSpeciesInfo(void)
 
 static void BufferInGameTradeMonName(void)
 {
-    u8 nickname[max(32, POKEMON_NAME_BUFFER_SIZE)];
-    const struct InGameTrade *inGameTrade = &sIngameTrades[gSpecialVar_0x8005];
-    GetMonData(&gParties[B_TRAINER_PLAYER][gSpecialVar_0x8005], MON_DATA_NICKNAME, nickname);
-    StringCopy_Nickname(gStringVar1, nickname);
-    StringCopy(gStringVar2, GetSpeciesName(inGameTrade->species));
+    // VAR_0x8005 selects the trade, not a party slot. Restore both species
+    // names for the NPC's dialogue after the animation used the string vars.
+    GetInGameTradeSpeciesInfo();
     // After evolution, which can clobber VAR_RESULT.
     gSpecialVar_Result = sReceivedTradeMailToPcStatus;
     sReceivedTradeMailToPcStatus = TRADE_MAIL_TO_PC_NONE;
@@ -5138,3 +5136,10 @@ static void CB2_SaveAndEndWirelessTrade(void)
     BuildOamBuffer();
     UpdatePaletteFade();
 }
+
+#if TESTING
+void Test_BufferInGameTradeMonName(void)
+{
+    BufferInGameTradeMonName();
+}
+#endif

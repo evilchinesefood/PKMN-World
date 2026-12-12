@@ -272,15 +272,8 @@ F.run(function()
     string.format("party=%d species=%d level=%d", partyCount(), monSpecies(partyAddr(slot)), partyLevel(slot)))
   F.check("nickname_no: it keeps its species name", nickOf(partyAddr(slot)):upper() == p[4],
     nickOf(partyAddr(slot)))
-  -- The control for the two substruct reads below, and the upstream contract they depend on.
-  -- `givemon` names the mon from `GetSpeciesName`, which points at
-  -- `gSpeciesInfo[].speciesName[POKEMON_NAME_LENGTH + 1]`, a 13-byte array the compiler
-  -- zero-pads. `SetBoxMonData(MON_DATA_NICKNAME)` copies data[10] and data[11] unconditionally
-  -- (`src/pokemon.c:2665`), so a short species name stores CHAR_SPACE, not EOS, in both -- in
-  -- bounds, and exactly the case the getter's "vanilla Pokemon have 0s" branch
-  -- (`src/pokemon.c:2113`) maps back to EOS so the name still reads as four characters. Pinning
-  -- both halves here means a letter found in those fields after the keyboard is a real write and
-  -- not a constant this suite happens to read.
+  -- The setter zero-pads after EOS. Check both extension fields before
+  -- typing a full name so the keyboard test detects an actual change.
   local cNo = nickChars(partyAddr(slot))
   F.check("nickname_no: a short species name leaves padding, not a letter, in characters 11 and 12",
     cNo[11] == 0x00 and cNo[12] == 0x00, string.format("c11=%02X c12=%02X", cNo[11], cNo[12]))

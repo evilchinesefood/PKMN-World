@@ -107,6 +107,9 @@ TEST("LoadGameSave ignores flash sectors with out-of-range ids")
     EXPECT_EQ(IndexOfByteNotEqual(gSaveBlock1Ptr, 0xA5, sizeof(struct SaveBlock1)), sizeof(struct SaveBlock1));
     EXPECT_EQ(IndexOfByteNotEqual(gSaveBlock2Ptr, 0x5A, sizeof(struct SaveBlock2)), sizeof(struct SaveBlock2));
     EXPECT_EQ(IndexOfByteNotEqual(gPokemonStoragePtr, 0x3C, sizeof(struct PokemonStorage)), sizeof(struct PokemonStorage));
+    // The test runner clears save blocks between tests, but not the PC.
+    // Do not leave currentBox set to the 0x3C canary.
+    ResetPokemonStorageSystem();
 }
 
 // Recreate the historical long SaveBlock1 tail using a nonzero word beyond
@@ -126,6 +129,7 @@ TEST("Save version refusal distinguishes intact older layouts from damaged slots
     PARAMETRIZE { fault = MIXED_COUNTER; expected = SAVE_STATUS_CORRUPT; reason = SAVE_VERSION_REFUSAL_NONE; }
     PARAMETRIZE { fault = DUPLICATE_ID; expected = SAVE_STATUS_CORRUPT; reason = SAVE_VERSION_REFUSAL_NONE; }
     PARAMETRIZE { fault = DAMAGED; expected = SAVE_STATUS_CORRUPT; reason = SAVE_VERSION_REFUSAL_NONE; }
+    PARAMETRIZE { version = SAVE_FORMAT_VERSION; fault = MIXED_COUNTER; expected = SAVE_STATUS_CORRUPT; reason = SAVE_VERSION_REFUSAL_NONE; }
     PARAMETRIZE { version = SAVE_FORMAT_VERSION; fault = DAMAGED; expected = SAVE_STATUS_CORRUPT; reason = SAVE_VERSION_REFUSAL_NONE; }
 
     if (!gFlashMemoryPresent)

@@ -7,9 +7,12 @@ import json
 import os
 from pathlib import Path
 import re
+import struct
 import subprocess
 import sys
 import tempfile
+
+import SavePatch
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -109,6 +112,15 @@ def main():
     corrupt = out / "corrupt.srm"
     corrupt.write_bytes(bytes(131072))
     records.append(run("corrupt-fixture", "good", False, extra=(str(corrupt),)))
+    # A complete set of correct sector checksums can still mix two saves.
+    mixed = out / "mixed.srm"
+    flash = bytearray(SavePatch.FLASH_SIZE)
+    for i in range(SavePatch.SECTORS_PER_SLOT):
+        offset = (i + 1) * SavePatch.SECTOR_SIZE - SavePatch.FOOTER
+        struct.pack_into("<HHII", flash, offset, i, 0, SavePatch.SIGNATURE, 2 if i else 4)
+    mixed.write_bytes(flash)
+    records.append(run("mixed-counter-fixture", "good", False, extra=(str(mixed),),
+                       reason="counters"))
     wrong_rom = out / "wrong.gba"
     data = bytearray(rom.read_bytes())
     data[1024] ^= 1

@@ -741,7 +741,7 @@ TEST("BoxPokemon encryption works")
     EXPECT_EQ(GetMonData(&mon, MON_DATA_SPECIES), SPECIES_TORCHIC);
     EXPECT_EQ(GetMonData(&mon, MON_DATA_MARKINGS), 3);
     const u8 *actualNickname = COMPOUND_STRING("Testing mon");
-    u8 nickname[12];
+    u8 nickname[POKEMON_NAME_LENGTH + 1];
     GetMonData(&mon, MON_DATA_NICKNAME, nickname);
     u32 charIndex = 0;
     while (actualNickname[charIndex] != EOS)
@@ -803,4 +803,28 @@ TEST("BoxPokemon encryption works")
     EXPECT_EQ(GetMonData(&mon, MON_DATA_HYPER_TRAINED_SPDEF), 1);
     EXPECT_EQ(GetMonData(&mon, MON_DATA_DYNAMAX_LEVEL), 3);
     EXPECT_EQ(GetMonData(&mon, MON_DATA_OT_GENDER), 0);
+}
+
+TEST("Short nicknames stop at EOS and clear old letters from both parts of the name")
+{
+    struct Pokemon mon;
+    u8 name[POKEMON_NAME_LENGTH + 1];
+    u8 input[POKEMON_NAME_LENGTH];
+    memset(input, CHAR_A, sizeof(input));
+    CreateMon(&mon, SPECIES_PIKACHU, 20, 0, OTID_STRUCT_PRESET(0));
+    SetMonData(&mon, MON_DATA_NICKNAME, input);
+    GetMonData(&mon, MON_DATA_NICKNAME, name);
+    EXPECT_EQ(StringLength(name), POKEMON_NAME_LENGTH);
+
+    input[1] = EOS;
+    SetMonData(&mon, MON_DATA_NICKNAME, input);
+    GetMonData(&mon, MON_DATA_NICKNAME, name);
+    EXPECT_EQ(name[0], CHAR_A);
+    EXPECT_EQ(name[1], EOS);
+    for (u32 i = 2; i < sizeof(mon.box.nickname); i++)
+        EXPECT_EQ(name[i], 0);
+    // GetBoxMonData presents two zero extension bytes as EOS (vanilla names).
+    EXPECT_EQ(name[10], EOS);
+    EXPECT_EQ(name[11], EOS);
+    EXPECT_EQ(GetMonData(&mon, MON_DATA_SANITY_IS_BAD_EGG), FALSE);
 }

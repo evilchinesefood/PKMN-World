@@ -34,7 +34,7 @@ def main():
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(f'#define {flag} TRUE\n')
         script(tools / 'gmake', '''
-assert not any(k in os.environ for k in ('TEST', 'RELEASE', 'GAME_VERSION', 'MAKEFLAGS', 'CFLAGS', 'PW_SAVE'))
+assert not any(k in os.environ for k in ('TEST', 'RELEASE', 'GAME_VERSION', 'MAKEFLAGS', 'CFLAGS', 'PW_SAVE', 'https_proxy', 'NO_PROXY'))
 args = sys.argv[1:]
 assert 'GAME_VERSION=EMERALD' in args and 'RELEASE=0' in args and 'LTO=0' in args
 assert any(a.startswith('PW_VERSION=') and len(a) > 11 for a in args)
@@ -45,7 +45,7 @@ for name in ('pokemonworld.gba', 'pokemonworld.elf'):
 ''')
         emulator = tools / 'mgba-double'
         script(emulator, "assert '--version' in sys.argv\nprint('instrumented emulator')\n")
-        script(source / 'test/overworld/mgba/bootstrap.py', f"note('bootstrap')\nprint({str(emulator)!r})\n")
+        script(source / 'test/overworld/mgba/bootstrap.py', f"assert os.environ['https_proxy'] == 'http://proxy.invalid' and os.environ['NO_PROXY'] == 'localhost'\nnote('bootstrap')\nprint({str(emulator)!r})\n")
         shell = source / 'test/overworld/mgba/bootstrap.sh'
         shell.write_text('#!/usr/bin/env bash\nexec python3 "$(dirname "$0")/bootstrap.py" "$@"\n')
         script(source / 'test/overworld/NativeRunner.py', '''
@@ -69,16 +69,16 @@ beat = sys.argv[sys.argv.index('--to') + 1]
 assert '--no-retry' in sys.argv and sys.argv[sys.argv.index('--lose') + 1] == beat + ':trainer'
 note('loss', region=region, beat=beat)
 ''')
-        for filename, label in (('test/validate-host.py', 'host'), ('test/overworld/SavePatch.py', 'abi'), ('test/overworld/TestPaletteDependencies.py', 'palette'), ('test/overworld/TestNativeRunner.py', 'boundary')):
+        for filename, label in (('test/validate-host.py', 'host'), ('test/overworld/SavePatch.py', 'abi'), ('test/overworld/TestPaletteDependencies.py', 'palette'), ('test/overworld/TestBuildTools.py', 'tools'), ('test/overworld/TestNativeRunner.py', 'boundary')):
             script(source / filename, f'note({label!r})\n')
         for args in (['init', '-q'], ['add', '.'], ['-c', 'user.name=Verification', '-c', 'user.email=verification@example.invalid', 'commit', '-qm', 'test fixture']):
             subprocess.run(['git', '-C', str(source), *args], check=True)
         expected = {
             'build': ['build'],
             'smoke': ['build', 'bootstrap', 'bind', 'lua'],
-            'full': ['build', 'bootstrap', 'bind', 'lua', 'boundary', 'loss', 'loss', 'loss', 'host', 'abi', 'palette', 'build', 'build', 'build', 'build'],
+            'full': ['build', 'bootstrap', 'bind', 'lua', 'boundary', 'loss', 'loss', 'loss', 'host', 'abi', 'palette', 'tools', 'build', 'build', 'build', 'build'],
         }
-        env = dict(os.environ, PATH=str(tools) + os.pathsep + os.environ['PATH'], TEST='1', RELEASE='1', GAME_VERSION='FIRERED', MAKEFLAGS='-e', CFLAGS='bad', PW_SAVE='personal.sav')
+        env = dict(os.environ, PATH=str(tools) + os.pathsep + os.environ['PATH'], TEST='1', RELEASE='1', GAME_VERSION='FIRERED', MAKEFLAGS='-e', CFLAGS='bad', PW_SAVE='personal.sav', https_proxy='http://proxy.invalid', NO_PROXY='localhost')
         for mode in ('build', 'smoke', 'full'):
             trace.write_text('')
             result = subprocess.run([sys.executable, str(source / 'test/verify.py'), mode, '--out', str(tmp / 'runs'), '--cache', str(tmp / 'cache'), '--jobs', '2'], env=env, text=True, capture_output=True)

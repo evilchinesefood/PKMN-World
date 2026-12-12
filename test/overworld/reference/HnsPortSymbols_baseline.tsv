@@ -24,7 +24,6 @@ macro	removegenericmon	HnS custom command, reimplemented as a callnative in src/
 macro	removenamedmon	HnS custom command, reimplemented as a callnative in src/scrcmd_johto_compat.c
 macro	setwildbattleshiny	HnS custom command, reimplemented as a callnative in src/scrcmd_johto_compat.c
 label	BugContestEventScript_Judging	the Bug-Catching Contest was rebuilt in src/bug_contest.c; its scripts follow it
-label	BugContest_EventScript_TimesUp	the Bug-Catching Contest was rebuilt in src/bug_contest.c; its scripts follow it
 label	Common_EventScript_NameReceivedBoxMon	this tree's version: ChangePokemonNickname takes a PC slot through VAR_0x8004
 label	Common_EventScript_NameReceivedPartyMon	this tree's shared script, which every region calls; HnS added a waitstate
 label	MoveTutor_EventScript_OpenPartyMenu	this tree's shared script, which every region calls; HnS added a waitstate

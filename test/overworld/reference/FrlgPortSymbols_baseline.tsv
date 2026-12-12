@@ -30,7 +30,6 @@ special	CompareMagikarpSize	the party slot comes from ChoosePartyMon's VAR_0x800
 special	GetSelectedMonNicknameAndSpecies	FRLG read the party cursor; ChooseSendDaycareMon puts the same slot in VAR_0x8004, which the script checks
 special	StoreSelectedPokemonInDaycare	FRLG read the party cursor; ChooseSendDaycareMon puts the same slot in VAR_0x8004, which the script checks
 special	SetDaycareCompatibilityString	a callee also sets VAR_RESULT; the script prints gStringVar4 and never reads it
-special	OpenMuseumFossilPic	stubbed in the expansion (script_menu.c): the Pewter Museum shows its text without the fossil picture
 special	CheckAddCoins	this tree's shared obtain_item.inc, which every region calls, passes the count in VAR_0x8009
 special	ChooseMonForMoveTutor	the expansion's party menu reads the tutor move from VAR_0x8005 deeper than the audit follows; move_tutors_frlg.inc sets it
 special	GetInGameTradeSpeciesInfo	the expansion's trade specials take the trade in VAR_0x8005 and the party slot in VAR_0x8004; event_scripts.s sets them so

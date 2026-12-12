@@ -330,7 +330,8 @@ class Save:
                     counter = x.counter
             if not sig_valid:
                 status = 'EMPTY'
-            elif flags == (1 << SECTORS_PER_SLOT) - 1 and counter % NUM_SLOTS == s:
+            elif (flags == (1 << SECTORS_PER_SLOT) - 1 and counter % NUM_SLOTS == s
+                  and all(x.counter == counter for x in secs)):
                 status = 'OK'
             else:
                 status = 'ERROR'
@@ -491,7 +492,7 @@ def self_test(path, slot=None):
 
 
 def require_intact_slot(sv):
-    """Require every sector of the selected slot to have a valid signature and checksum."""
+    """Require one complete, valid save generation in the selected slot."""
     slot = sv.slots[sv.active]
     missing = [i for i in range(SECTORS_PER_SLOT) if i not in sv.holder]
     if missing:
@@ -499,6 +500,8 @@ def require_intact_slot(sv):
             f'{sv.path}: slot {sv.active} is {slot["status"]} — logical sectors {missing} '
             'failed signature or checksum, so their bytes are absent from the gathered '
             'blocks. Select an intact slot.')
+    if slot['status'] != 'OK':
+        raise SystemExit(f'{sv.path}: slot {sv.active} has inconsistent or wrong-parity counters')
 
 
 # --- reporting ----------------------------------------------------------------

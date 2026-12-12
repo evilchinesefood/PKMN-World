@@ -647,8 +647,10 @@ TEST("Battle strings fit on the battle message window")
     // Set longest default player name, JOHNNY
     NewGameBirchSpeech_SetDefaultPlayerName(10);  // JOHNNY
 
+    // Reuse slot zero for every string. Appending a gift on every parameter
+    // would fill the party and then the PC, including unrelated test state.
     RUN_OVERWORLD_SCRIPT(
-        givemon SPECIES_WOBBUFFET, 100;
+        createmon 0, 0, SPECIES_WOBBUFFET, 100;
         createmon 1, 0, SPECIES_WOBBUFFET, 100;
     );
     SetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_NICKNAME, nickname);

@@ -16,7 +16,7 @@ fingerprinted in both trees by what the name means:
     special    special/specialvar/  which gSpecialVar_* the C function reads or writes, so a
                callnative           changed argument or result convention shows
     ctype      EASY_CHAT_TYPE_*     the C functions that branch on the type
-    multi      MULTI_*              the multichoice options, in order (each pair must share a word)
+    multi      MULTI_*              the multichoice options, in order, ignoring display formatting
     trainer    TRAINER_*            trainer name, and at least one species in common
     item       ITEM_*               item name (one spelling may abbreviate the other)
     map        MAP_*                which map it is (HnS map names translated by HNS_MAP_NAMES)
@@ -419,9 +419,16 @@ def subsequence(short, long):
     return all(c in it for c in short)
 
 
-def words(option):
-    """FLOOR 5 and 5F share 5; LOVE / PECHA and LOVE BALL share LOVE; SUNDAY and MONDAY share nothing."""
-    return set(re.findall(r"[A-Z]+|[0-9]+", re.sub(r"\{[^}]*\}", " ", option.upper())))
+def option_key(option):
+    """Compare whole choices. A shared price, COINS or ISLAND cannot identify a row."""
+    name = re.sub(r"\{[^}]*\}", " ", option.upper())
+    name = " ".join(name.split())
+    name = re.sub(r"^FLOOR (\d+)$", r"\1F", name)
+    # HnS lists Kurt's Ball, berry and types together, e.g. LOVE / PECHA / (FRY/PSY).
+    name = re.sub(r"^(\w+) / \w+ / \([A-Z/]+\)$", r"\1 BALL", name)
+    if name == "SEVII ISLANDS":
+        name = "ORANGE ISLANDS"
+    return name.replace(" ", "").replace(",", "")
 
 
 def same(kind, theirs, ours):
@@ -434,7 +441,7 @@ def same(kind, theirs, ours):
         return subsequence(a, b)
     if kind == "multi":
         a, b = theirs.split(" | "), ours.split(" | ")
-        return len(a) == len(b) and all(words(x) & words(y) for x, y in zip(a, b))
+        return len(a) == len(b) and all(option_key(x) == option_key(y) for x, y in zip(a, b))
     if kind == "song":
         return theirs.split(" ")[-1] == ours.split(" ")[-1]
     if kind == "trainer":

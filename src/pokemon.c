@@ -2667,22 +2667,20 @@ void SetBoxMonData(struct BoxPokemon *boxMon, s32 field, const void *dataArg)
         case MON_DATA_NICKNAME:
         case MON_DATA_NICKNAME10:
         {
-            s32 i;
             struct PokemonSubstruct0 *substruct0 = GetSubstruct0(boxMon);
-            for (i = 0; i < min(sizeof(boxMon->nickname), POKEMON_NAME_LENGTH); i++)
-                boxMon->nickname[i] = data[i];
-            if (field != MON_DATA_NICKNAME10)
+            // Callers can pass a short EOS-terminated string (e.g. the Egg
+            // name) or a full fixed-width field with no terminator.
+            u8 name[POKEMON_NAME_LENGTH] = {0};
+            u32 limit = field == MON_DATA_NICKNAME10 ? sizeof(boxMon->nickname) : sizeof(name);
+            for (u32 i = 0; i < limit; i++)
             {
-                if (POKEMON_NAME_LENGTH >= 11)
-                    substruct0->nickname11 = data[10];
-                if (POKEMON_NAME_LENGTH >= 12)
-                    substruct0->nickname12 = data[11];
+                name[i] = data[i];
+                if (name[i] == EOS)
+                    break;
             }
-            else
-            {
-                substruct0->nickname11 = EOS;
-                substruct0->nickname12 = EOS;
-            }
+            memcpy(boxMon->nickname, name, sizeof(boxMon->nickname));
+            substruct0->nickname11 = limit >= 11 ? name[10] : EOS;
+            substruct0->nickname12 = limit >= 12 ? name[11] : EOS;
             break;
         }
         case MON_DATA_SPECIES:

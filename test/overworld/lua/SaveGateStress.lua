@@ -230,6 +230,13 @@ F.run(function()
     { "newest_parity", edit(base, function(t)
         for i = 0, PER_SLOT - 1 do local id, ck, sig = foot(t[i]); t[i] = setFoot(t[i], id, ck, sig, 3) end end),
       ERROR, NONE, HAS_SAVED_GAME, 1, tileOld },
+    { "newest_mixed_counter", edit(base, function(t)
+        local id, ck, sig = foot(t[0]); t[0] = setFoot(t[0], id, ck, sig, 4) end),
+      ERROR, NONE, HAS_SAVED_GAME, 1, tileOld },
+    -- A single high counter at the end of the older slot must not make it win.
+    { "older_mixed_counter", edit(base, function(t)
+        local n = 2 * PER_SLOT - 1; local id, ck, sig = foot(t[n]); t[n] = setFoot(t[n], id, ck, sig, 9) end),
+      ERROR, NONE, HAS_SAVED_GAME, 2, tileNew },
     { "newest_duplicate", edit(base, function(t) t[phys(t, 0, 13)] = t[phys(t, 0, 5)] end), ERROR, NONE, HAS_SAVED_GAME, 1 },
     { "newest_pc_box", edit(base, damage(0, 9)), ERROR, NONE, HAS_SAVED_GAME, 1 },
     { "both_damaged", edit(base, function(t) damage(0, 2)(t); damage(1, 11)(t) end), CORRUPT, NONE, HAS_NO_SAVED_GAME },

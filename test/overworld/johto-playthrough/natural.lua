@@ -455,7 +455,8 @@ return function(F, N, S, here)
         local id
         if pm.hp == 0 then id = C.ITEM_REVIVE
         else for _, name in ipairs(POTIONS) do if C[name] and qty(C[name]) > 0 then id = C[name]; break end end end
-        if not id then return healed end
+        -- Out of Potions for this slot. A later teammate may still need a Revive.
+        if not id then break end
         press('Start'); idle(60)
         if not F.selectStartIcon(2) then return healed end
         press('A'); idle(90)
@@ -933,7 +934,7 @@ return function(F, N, S, here)
       for _, n in ipairs(CFG.provision or {}) do if n == b.name then full = true end end
       if needCenter(full) and not Nat.heal(full, 'before ' .. b.name) then
         local n = Nat.fieldHeal()
-        if n > 0 then L(string.format('NAT field heal before %s: %d potions, party %s', b.name, n, Nat.partyText())) end
+        if n > 0 then L(string.format('NAT field heal before %s: %d items, party %s', b.name, n, Nat.partyText())) end
       end
       if full then pcall(Nat.restock, 10) end
       return

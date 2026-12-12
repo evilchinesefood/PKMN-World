@@ -571,6 +571,7 @@ is clean; keep it that way.
 | [`InGameTradeChooserBoxes.lua`](#ingametradechooserboxeslua) | fresh new game | Every in-game trader in the three regions opens the services' party menu with R Boxes (#1318): a boxed Pokemon is withdrawn and traded at all 17, the received one landing in its party slot with every checksum valid; plus a middle slot, a fainted Pokemon, a one-Pokemon party, the wrong species, an Egg, B out of the boxes, a full party and Mail on the given Pokemon. |
 | [`RankingHallTitleCase.lua`](#rankinghalltitlecaselua) | fresh new game | The Ranking Hall's ten boards title themselves in mixed case (#1307): each title row, both pages, is read from the screen in the ROM's font, "Battle Tower Single" ... "Lv. 50" to "Battle Pyramid" ... "Open Level". |
 | [`TvPokemonTodayNickname.lua`](#tvpokemontodaynicknamelua) | fresh new game | Pokemon Today (caught) keeps 10 letters of a 10-, 11- and 12-letter catch nickname and its ball byte (#1316): three real Master Ball catches named on the naming screen, the stored show read back. |
+| [`GroomingSaleChooserBoxes.lua`](#groomingsalechooserboxeslua) | fresh new game | The last plain-party-menu services open the R Boxes chooser (#1265): both haircut brothers, DAISY's grooming and the Lake of Rage Magikarp buyer serve a Pokemon withdrawn from the boxes, with party and box checksums; plus an Egg, a fainted Pokemon, a one-Pokemon party, the wrong species, B out of the boxes, a full party and Mail on a Magikarp sold. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -15156,3 +15157,33 @@ given before each (debug writes). The stored show (kind 21 in `SaveBlock1.tvShow
 Ball (4) as its ball, the typed name's first 10 letters ending at byte 10, Rattata, one ball used and the
 save's player name; `gBattleResults.caughtMonNick` must hold the full name typed. **18/22** on the frozen
 master ROM (11 letters: ball 0xFF; 12 letters: ball 0xEB, a letter), **22/22** after.
+
+### `GroomingSaleChooserBoxes.lua`
+
+Stress pass 23, lane `choices2` (#1265, completed). The last service NPCs on the plain party menu open the
+services' chooser with R Boxes (`special ChoosePartyMonForService`), as the relearners, deleters, Name Raters,
+tutors and Day Cares do since #1265: the Goldenrod Underground haircut brothers (the older by day, the younger
+by night; the suite sets the clock before entering the tunnel), DAISY's grooming in Pallet Town (she wanders,
+so the suite walks beside her live position) and the Lake of Rage fisherman who buys Magikarp. Each acts on a
+party slot, so a boxed Pokemon is withdrawn first and served from the slot it lands in. Setup is debug only;
+every A, Yes, R, Withdraw, B and pick is real input at Instant text.
+
+**Each service, a boxed Pokemon:** the chooser is the party menu with the service's type and action and the
+Route 34 Day Care's cue pixel for pixel; R opens the boxes; the Pokemon in box 1 slot 0 is withdrawn, B
+returns to the same chooser with the cue redrawn, and the withdrawn Pokemon is picked and served. The brothers
+and DAISY must raise its friendship (the brothers taking 500 or 300 and setting their daily flag, DAISY's brush
+going back to drying), the fisherman must pay 2,000 and the Magikarp leave the save; the party's other
+Pokemon and the boxed Wobbuffet beside it are unchanged byte for byte, box 1 slot 0 is empty, and every party
+and box checksum is valid.
+
+**Branches:** an Egg refused by the older brother and by DAISY; a fainted Pokemon groomed; a one-Pokemon party
+groomed by DAISY and refused by the fisherman before his chooser opens ("don't let me take your last
+POKeMON!", as before); B out of the boxes then B at the chooser (younger brother); a full party whose Withdraw
+is refused, then B ("we'll just have tea"); a boxed Wobbuffet withdrawn and offered to the fisherman, refused
+and left in the party unchanged; and a party Magikarp holding Orange Mail sold, its letter leaving the save.
+`PW_GCB_ONLY=<text>` runs matching scenarios. **101/152** on the frozen master ROM (the plain party menu: no
+cue, R does nothing), **166/166** after, in about 20,500 frames.
+
+The Route 12 Magikarp measurer and the Water Path house's Heracross measurer stay on the plain party menu:
+each turns the player away before its chooser unless the party already holds the species
+(`DoesPlayerPartyContainSpecies`), so R Boxes could not reach a boxed one without a new party-and-boxes check.

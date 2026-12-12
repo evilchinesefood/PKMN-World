@@ -349,7 +349,7 @@ is clean; keep it that way.
 | [`BagPanelReviveIcon.lua`](#bagpanelreviveiconlua) | fresh new game | The SwSh Bag's party column takes a fainted Pokemon's FNT icon down as soon as a Revive, Max Revive, Revival Herb or Sacred Ash brings it round, as the classic party menu does, with an Antidote as the status control. |
 | [`FollowerChoiceOddMovement.lua`](#followerchoiceoddmovementlua) | fresh new game | A Pokemon chosen with Follow goes into its ball and comes back out beside the player, on a walkable tile, through the Mach Bike, a ledge, the Celadon elevator, the Route 16 Cycling Road gate and road, Surf, Dive, a Sky Charm flight and the Hub Pass, and is the Surf and flight mount. |
 | [`BugContestGateHeldFollower.lua`](#bugcontestgateheldfollowerlua) | fresh new game | A Pokemon chosen with Follow that the National Park gate attendant keeps for the Bug-Catching Contest does not walk on behind the player in the gate (sampled every frame to the park door, both attendants, both facings); the lead, when it is the follower, keeps walking; the choice comes back after the contest. |
-| [`BattleHudStress.lua`](#battlehudstresslua) | fresh new game | Names and numbers in the battle HUD and trainer text: the ability pop-up's possessive against the battle text for a name with and without a final s, and the arrow column of the post-battle level-up summary with a one-digit and a two-digit start level, a long-named move box keeping its layout as its PP drops from 10 to 9, and the Johto twins and couples refusing a lone Pokémon in their own voice instead of Route 104's Gina. |
+| [`BattleHudStress.lua`](#battlehudstresslua) | fresh new game | Names and numbers in the battle HUD and trainer text: the ability pop-up's possessive against the battle text for a name with and without a final s, and the arrow column of the post-battle level-up summary with a one-digit and a two-digit start level, a long-named move box keeping its layout as its PP drops from 10 to 9, and the Johto twins and couples refusing a lone Pokémon in their own voice instead of Route 104's Gina. A level 100 battle checks a 12-symbol nickname beside the gender and level. |
 | [`MoveCursorClearsText.lua`](#movecursorclearstextlua) | fresh new game | The BW move menu's pulsing cursor against four two-row move names (#1218): every frame of a full pulse on each box, after a real Disable, at 0 PP, after the refusal text, with move info open and in a double battle's target choice, no cursor pixel may cover a name, hint or PP pixel and no text may cross a box's side edges. Two rows: `MoveCursorClearsText` (single) and `MoveCursorClearsTextDouble`. |
 | [`MoveCursorClearsTextDouble.lua`](#movecursorclearstextlua) | fresh new game | Part of `MoveCursorClearsText.lua`: the double battle, every move box and the target choice for each target. |
 | [`CatchSwapPcLine.lua`](#catchswappclinelua) | fresh new game | A catch with a full party, Yes to "add it to your party?": the line for the Pokemon sent to the PC names SOMEONE'S, LANETTE'S or BILL'S PC as every other PC line does, in each region before and after its owner is known, and the box it really went to. |
@@ -1737,7 +1737,8 @@ Battle Tower lobby. Each visit moves every Options row and leaves Text Speed and
 column. A 400-frame control snapshot with no visit names what changes on its own (the map name
 popup, the bike music fading in), and those keys are logged and skipped; BG colours with bit 15 set
 are night lights the day/night blend rewrites, and OBJ palettes are compared only for tags loaded
-both before and after. `PW_SOS_ONLY=<text>` runs the matching states. Passed **178/178**; it found
+both before and after. Both Route 29 searches use the same grass roll so each must start with
+a single R press. `PW_SOS_ONLY=<text>` runs the matching states. Passed **178/178**; it found
 no restore defect.
 
 ### `FamilyBattleOptions.lua`
@@ -2821,7 +2822,9 @@ leaves; a session ends by putting down whatever is in hand and leaving the PC. O
 counts every Pokemon by personality and every Potion held or in the Bag: only a release (each counted
 from `Task_ReleaseMon` as it runs) may remove a Pokemon, nothing may be copied, and no Potion may be
 lost. In the summary screen L, R and Select are skipped, because they open the move relearner and the
-debug sprite visualizer. `--env PW_SEED=<n>` picks another input stream. Coverage for the area the
+debug sprite visualizer. On exit the driver uses Start only on the naming screen, and acknowledges
+Bag messages and the relearner's give-up prompt with A. Seed 550401 reaches the summary moves
+screen in 18 sessions. `--env PW_SEED=<n>` picks another input stream. Coverage for the area the
 fourth stress pass fixed by hand: **4/4** on seeds 4242, 1, 2, 3, 5, 7, 8, 9 and 10 with the pass's
 fixes, and on 4242, 1 and 2 on the earlier tree.
 ### `LakeOfRageMagikarpSale.lua`
@@ -7548,7 +7551,9 @@ that must return none, and that row's info, area, size, evolution and forms page
 out of); `empty` with nothing seen; `scroll` (the main list's row survives a search, the results
 row survives a page trip, and the list comes back the whole region dex on the row it was left on);
 `mash` (seeded A/B/START/SELECT/L/R/D-pad over the search screen, the SEARCHING text and the
-results page build, three passes, `PW_DSS_SEED=<n>`).
+results page build, three passes, `PW_DSS_SEED=<n>`). Each pass reopens SEARCH even if the
+buttons selected SHIFT or left the Pokédex. A acknowledges a completed search before checking
+the list. Seeds 745, 89100 and 71932 cover these paths.
 
 `readout` is the one that found a bug. The Kanto dex is not National 1-151: it is the hand-ordered
 `FOREACH_SPECIES_IN_KANTO_DEX_ORDER` list, 188 species with the expansion's cross-generation
@@ -13386,7 +13391,7 @@ TM05!" with no move (#1205). `ValidateItemNameText.py` checks every `giveitem_ms
 
 ### `BattleHudStress.lua`
 
-Stress pass 21, lane battlehud (UI consistency). Four parts, run in order in one case.
+Stress pass 21, lane battlehud (UI consistency). Five parts, run in order in one case.
 
 **Pop-up.** The ability pop-up prints `<nickname>` and a possessive into `gStringVar1`
 (`BattleUI_BufferBattlerTextForAbilityPopUp`, `src/bw_battle_ui.c`) while it slides in. A Weezing lead
@@ -13423,6 +13428,11 @@ pokemonHnS copy has no speaker. With one Weezing, the suite warps beside Ann and
 and Eda on Route 47 and Gina and Mia on Route 104, steps up, presses A and reads `gStringVar4`: the two
 Johto lines must not contain "GINA", and Gina's must still start with it. Measured **2/4** for this part on
 the frozen master ROM: both Johto pairs say "GINA: Oh? Only one POKéMON?".
+
+**Nickname.** Replay the same level 100 Gyarados battle with its default name, twelve female
+signs, and the last sign replaced by a question mark. The last character must change pixels
+inside the 56-pixel name field. The gender and level must match the default name's screenshot.
+Run this part alone with `PW_HUD_ONLY=nickname`.
 
 Setup writes the party, every region's badges and the shared Exp toggle, starts the wild battles by
 script and warps to each pair. The intro, FIGHT, the move, RUN, the battle text, the step and the talk

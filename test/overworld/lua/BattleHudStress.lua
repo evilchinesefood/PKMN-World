@@ -1,6 +1,6 @@
 -- Names and numbers in the battle HUD, played on the real ROM (stress pass 21, lane battlehud).
 --
--- Four parts, run in order in one case:
+-- Five parts, run in order in one case:
 --   1. Pop-up        The ability pop-up's possessive against the battle text around it. A Weezing
 --                    lead with Neutralizing Gas, then a Gyarados lead with Intimidate, each sent out
 --                    against a wild Gyarados (Intimidate). Every pop-up must read "<name>'s", the
@@ -19,7 +19,10 @@
 --                    and Anne on Route 37, Duff and Eda on Route 47) must not speak as GINA, Route
 --                    104's twin, whose line they share; Gina herself still opens with "GINA:".
 --
--- PW_HUD_ONLY=<popup|levels|movebox|pairs> runs one part.
+--   5. Nickname     At level 100 a twelve-symbol nickname must fit beside the gender and level.
+--                   Compare the same battle with the default name and with just the last symbol changed.
+--
+-- PW_HUD_ONLY=<popup|levels|movebox|pairs|nickname> runs one part.
 --
 -- Setup writes the party, the badges, the shared Exp toggle, starts the wild battles by script and
 -- warps beside each pair. The levels part also sets the wild Snorlax's HP to 1 before the first
@@ -30,7 +33,7 @@ local here = (debug.getinfo(1, "S").source:sub(2)):match("^(.*[/\\])") or ""
 package.path = here .. "?.lua;" .. package.path
 local S = require("symbols")
 local F = require("lib").new(S, os.getenv("PW_CASE_NAME") or "BattleHudStress")
-local ONLY = os.getenv("PW_HUD_ONLY") -- popup, levels, movebox or pairs: run one part
+local ONLY = os.getenv("PW_HUD_ONLY") -- run one part
 local BP = S.BattlePokemon
 
 local SPECIES = { WEEZING = 110, GYARADOS = 130, MAGIKARP = 129, SNORLAX = 143, SKARMORY = 227 }
@@ -388,6 +391,70 @@ local function partPairs()
   F.check("Gina still opens her line with GINA", gina ~= nil and gina:sub(1, 4) == "GINA", tostring(gina))
 end
 
+-- The last two letters of a nickname are in the growth substructure, after
+-- the ten in the box header. Use the same monster and battle for every name.
+local function setWideName(last)
+  local mon, symbol = S.gParties, 0xB6 -- female sign on the naming keyboard
+  for i = 0, 9 do F.w8(mon + 8 + i, symbol) end
+  local pid = F.r32(mon)
+  local key = pid ~ F.r32(mon + 4)
+  local growth = mon + 32 + 12 * F.r8(S.sSubstructOffsets + pid % 24)
+  local function replace(addr, shift, code)
+    local word = F.r32(addr) ~ key
+    F.w32(addr, ((word & ~(0xFF << shift)) | (code << shift)) ~ key)
+  end
+  replace(growth + 4, 21, symbol)
+  replace(growth + 8, 22, last)
+  local sum = 0
+  for offset = 32, 76, 4 do
+    local word = F.r32(mon + offset) ~ key
+    sum = sum + (word & 0xFFFF) + (word >> 16)
+  end
+  F.w16(mon + 28, sum & 0xFFFF)
+end
+
+local function nameRow(tag)
+  startWild(SPECIES.SNORLAX, 60)
+  for i = 1, 3000 do
+    if F.reportCrash(tag) then return end
+    if inBattle() and actionReady() and not fading() then
+      F.idle(12)
+      F.shot(tag)
+      local img, pixels = client.screenshotImage(), {}
+      for x = 144, 239 do
+        pixels[x] = {}
+        for y = 76, 84 do pixels[x][y] = img:getPixel(x, y) end
+      end
+      return pixels
+    end
+    if i % 30 == 0 then F.press("A", 2) else F.idle(1) end
+  end
+end
+
+local function partNickname()
+  createMon(SPECIES.GYARADOS, 100, 0, GYARADOS_MOVES)
+  local path = F.out .. "name.ss"
+  assert(client.savestate(path))
+  local normal = nameRow("nickname_normal")
+  assert(client.loadstate(path))
+  setWideName(0xB6)
+  local wide = nameRow("nickname_wide")
+  assert(client.loadstate(path))
+  setWideName(0xAC) -- only the twelfth character changes to a question mark
+  local other = nameRow("nickname_last")
+  assert(client.loadstate(path))
+  if not F.check("all three nickname trials reach the command menu", normal and wide and other ~= nil) then return end
+  local changed, overlap = 0, 0
+  for x = 144, 239 do
+    for y = 76, 84 do
+      if x < 200 and wide[x][y] ~= other[x][y] then changed = changed + 1 end
+      if x >= 208 and wide[x][y] ~= normal[x][y] then overlap = overlap + 1 end
+    end
+  end
+  F.check("the twelfth symbol is visible inside the 56 px nickname field", changed > 0, changed .. " pixels differ")
+  F.check("the gender and Lv100 stay intact", overlap == 0, overlap .. " pixels differ")
+end
+
 F.run(function()
   if not F.boot(100) then F.check("boot", false); F.finish(); return end
   setInstantText()
@@ -396,7 +463,7 @@ F.run(function()
   for id = 0xA4B, 0xA52 do flag(id) end
   F.w8(S.gSaveblock3 + S.SaveBlock3.johtoFlags + 127, 0xFF)
   for _, part in ipairs({ { "popup", partPopup }, { "levels", partLevels }, { "movebox", partMoveBox },
-                          { "pairs", partPairs } }) do
+                          { "pairs", partPairs }, { "nickname", partNickname } }) do
     if not ONLY or ONLY == part[1] then clearParty(); part[2]() end
   end
   F.finish()

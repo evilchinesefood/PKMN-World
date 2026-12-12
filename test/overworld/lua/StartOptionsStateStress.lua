@@ -332,6 +332,16 @@ local function registerAndSelect(item)
   F.press("Select", 2); F.idle(300)
 end
 
+-- A random tile pick can legitimately return "not found nearby". Start both
+-- searches with the same known grass roll so a single R press must work each time.
+local function startSearch()
+  for i, v in ipairs({ 0x1234ABD0, 0x0BADF00D, 0x5EED5EED, 10 }) do
+    F.w32(S.gRngValue + (i - 1) * 4, v)
+  end
+  F.press("R", 2); F.idle(90)
+  return flag(FLAG_SYS_DEXNAV_SEARCHING) and F.r32(S.sDexNavSearchDataPtr) ~= 0
+end
+
 F.run(function()
   if not F.boot(100) then F.finish(); return end
   giveParty()
@@ -345,8 +355,7 @@ F.run(function()
     setVar(VAR_DEXNAV_SPECIES, SPECIES_PIDGEY)
     setVar(VAR_REPEL_STEP_COUNT, 250)
     local windows0 = windowsInUse()
-    F.press("R", 2); F.idle(90)
-    local searching = flag(FLAG_SYS_DEXNAV_SEARCHING) and F.r32(S.sDexNavSearchDataPtr) ~= 0
+    local searching = startSearch()
     F.check("DexNav search started with R", searching,
       string.format("flag=%s ptr=%08X", tostring(flag(FLAG_SYS_DEXNAV_SEARCHING)), F.r32(S.sDexNavSearchDataPtr)))
     if searching then
@@ -366,8 +375,7 @@ F.run(function()
         string.format("flag=%s ptr=%08X", tostring(flag(FLAG_SYS_DEXNAV_SEARCHING)), F.r32(S.sDexNavSearchDataPtr)))
       -- windows0 can still include the map name popup, which closes on its own
       F.check("DexNav: no search window left allocated", windowsInUse() <= windows0, windows0 .. " -> " .. windowsInUse())
-      F.press("R", 2); F.idle(90)
-      F.check("DexNav: R starts a new search after Options", flag(FLAG_SYS_DEXNAV_SEARCHING) and F.r32(S.sDexNavSearchDataPtr) ~= 0)
+      F.check("DexNav: R starts a new search after Options", startSearch())
       F.shot("dexnav_again")
       F.press("Start", 2); F.idle(40); F.press("B", 2); F.idle(60)
       settle()

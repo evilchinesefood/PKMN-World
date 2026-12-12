@@ -1636,8 +1636,18 @@ static void BattleUI_UpdateHealthboxNickText(u32 spriteId, struct Pokemon *mon)
 
     FillSpriteRectColor(spriteId, x, 0, TILE_TO_PIXELS(7), TILE_TO_PIXELS(2) - 2, 0);
 
-    u32 fontId = GetFontIdToFit(gDisplayedStringBattle, FONT_OUTLINED, 0, TILE_TO_PIXELS(7));
-    BattleUI_AddSpriteTextPrinter(spriteId, fontId, x, 0, BUI_TXTCLR_HBOX_NAME, gDisplayedStringBattle);
+    // Twelve wide symbols can still reach the gender marker in FONT_OUTLINED_NARROW.
+    u32 fontId = GetNicknameFontIdToFit(gDisplayedStringBattle, FONT_OUTLINED, TILE_TO_PIXELS(7));
+    if (fontId == FONT_SMALL_NARROWER)
+    {
+        // The fallback has a drop shadow instead of an outline. Use dark ink on light scenes.
+        union TextColor colors = { .foreground = 2, .shadow = 1 };
+        AddSpriteTextPrinterParameterized6(spriteId, fontId, x, 0, 0, 0, colors, TEXT_SKIP_DRAW, gDisplayedStringBattle);
+    }
+    else
+    {
+        BattleUI_AddSpriteTextPrinter(spriteId, fontId, x, 0, BUI_TXTCLR_HBOX_NAME, gDisplayedStringBattle);
+    }
 
     sprite->data[1] = data1;
     sprite2->data[1] = data2;

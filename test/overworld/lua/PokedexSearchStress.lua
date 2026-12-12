@@ -277,7 +277,8 @@ end
 local function closeDex(tag)
   for _ = 1, 14 do
     if not inDex() then break end
-    F.press("B", 2); F.idle(90)
+    -- A mash can end on Search completed. Only A dismisses that prompt.
+    F.press(taskLive(T.done) and "A" or "B", 2); F.idle(90)
   end
   F.check(tag .. ": control returns on the field", awaitControl(tag),
     string.format("cb2=%08X", F.cb2()))
@@ -955,20 +956,28 @@ scenario("mash", function()
 
     -- Mash the top bar, then the menu, then an open option list.
     for _ = 1, 14 do F.press(nextKey(), 2); F.idle(4) end
-    F.check(tag .. ": a mash on the search screen leaves the Pokedex running", inDex(),
+    -- Two B presses can leave both the search and the main list. Let the
+    -- transition finish before deciding which screen can take the next key.
+    F.idle(90)
+    F.check(tag .. ": the search-screen mash returns to the Pokedex or field", inDex() or F.ow(),
       string.format("cb2=%08X", F.cb2()))
     F.check(tag .. ": no crash screen after the search-screen mash", not F.crashScreen())
     F.shot("mash_" .. pass .. "_screen")
 
-    -- Get back to a known place, arm a search and mash across the SEARCHING text and the results
-    -- page build, which is where a stale list or a half-built page would show.
-    for _ = 1, 8 do
-      if taskLive(T.top) or taskLive(T.menu) or taskLive(T.param) then break end
-      F.press("B", 2); F.idle(40)
+    -- SHIFT and SEARCH share the same menu and parameter tasks but have
+    -- different rows. Return to the top bar and explicitly choose SEARCH.
+    if F.ow() then
+      closeDex(tag)
+      if not F.check(tag .. ": the Pokedex reopens after backing out", openDex()) then break end
     end
-    if taskLive(T.param) then F.press("B", 2); F.idle(30) end
+    for _ = 1, 8 do
+      if taskLive(T.top) then break end
+      if taskLive(T.list) or taskLive(T.results) then openSearchMenu(); break end
+      F.press(taskLive(T.done) and "A" or "B", 2); F.idle(40)
+    end
     if taskLive(T.top) then topBar(0); enterMenu() end
-    if taskLive(T.menu) then
+    if F.check(tag .. ": SEARCH opens after the mash", taskLive(T.menu)) then
+      F.shot("mash_" .. pass .. "_search_ready")
       setOpt(ROW_MODE, MODE_REGION, OPTS_MODE, tag .. " mode")
       setOpt(ROW_NAME, (pass * 3) % 9 + 1, OPTS_NAME, tag .. " name")
       toRow({ OK_NAT, 0 })
@@ -979,6 +988,10 @@ scenario("mash", function()
       F.check(tag .. ": the Pokedex is still running after mashing the search", inDex() or F.ow(),
         string.format("cb2=%08X", F.cb2()))
       F.shot("mash_" .. pass .. "_after_search")
+      if taskLive(T.done) then
+        F.press("A", 2); F.idle(120)
+        F.shot("mash_" .. pass .. "_acknowledged")
+      end
       if taskLive(T.results) or taskLive(T.list) then
         local list = readList()
         F.check(tag .. ": the list a mashed search left behind is well formed", #list.bad == 0,

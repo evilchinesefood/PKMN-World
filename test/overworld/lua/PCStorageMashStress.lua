@@ -217,7 +217,7 @@ end
 -- back out of any other screen (B, or START then A for a naming screen).
 local function leavePc()
   local T = function(name) return S[name] & ~1 end
-  for i = 1, 200 do
+  for _ = 1, 200 do
     if F.ow() and not pcMenuLive() and F.r8(S.sGlobalScriptContextStatus) == 2 then return true end
     local fn = storageTask()
     if pcMenuLive() or F.ow() then
@@ -230,10 +230,11 @@ local function leavePc()
       F.press("A", 2); F.idle(40)
     elseif fn == T("Task_OnBPressed") then
       F.press("Down", 2); F.idle(12); F.press("A", 2); F.idle(40)
-    elseif fn == nil and i % 3 == 0 then
+    elseif F.cb2() == T("CB2_NamingScreen") then
+      -- START on the summary's moves page would reopen the relearner.
       F.press("Start", 2); F.idle(20); F.press("A", 2); F.idle(30)   -- a naming screen: OK
-    elseif fn == nil and i % 3 == 1 then
-      F.press("B", 2); F.idle(30); F.press("A", 2); F.idle(30)       -- B, then Yes to "give up?"
+    elseif F.taskLive(S.Task_ContinueTaskAfterMessagePrints) or F.taskLive(S.Task_MoveRelearner_Giveup_Answer) then
+      F.press("A", 2); F.idle(30)   -- acknowledge a Bag error or answer Yes to "give up?"
     else
       F.press("B", 2); F.idle(30)
     end
@@ -310,6 +311,7 @@ F.run(function()
     F.shot(string.format("session_%02d", session))
     local left = leavePc()
     if not left then F.shot(string.format("session_%02d_stuck", session)) end
+    if left and session == SESSIONS then F.shot("back_on_field") end
     for _ = 1, 4 do F.press("B", 2); F.idle(20) end
     local after = census()
     local cloned = {}

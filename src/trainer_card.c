@@ -1259,43 +1259,6 @@ static u16 GetObtainableNationalDexTotal(void)
     return sCached;
 }
 
-// Count of caught species that are an evolution of something. One forward pass marks every dex
-// slot that is an evolution target, then counts the caught ones — GetSpeciesPreEvolution is O(n)
-// per call, and calling it per caught mon was the trainer-card hang.
-static u16 GetEvolvedCaughtCount(void)
-{
-    u8 isEvolvedSlot[(NATIONAL_DEX_COUNT >> 3) + 1] = {0};
-    u16 s, dn, count = 0;
-
-    for (s = 1; s < NUM_SPECIES; s++)
-    {
-        const struct Evolution *evos;
-        u16 j;
-
-        // Stripped species: GetSpeciesEvolutions/SanitizeSpeciesId assert (blue
-        // screen) on disabled ids, and evolution targets can be stripped too.
-        if (!IsSpeciesEnabled(s))
-            continue;
-        evos = GetSpeciesEvolutions(s);
-        if (evos == NULL)
-            continue;
-        for (j = 0; evos[j].method != EVOLUTIONS_END; j++)
-        {
-            u16 target = evos[j].targetSpecies;
-
-            if (target == SPECIES_NONE || target >= NUM_SPECIES || !IsSpeciesEnabled(target))
-                continue;
-            dn = gSpeciesInfo[target].natDexNum;
-            if (dn != 0 && dn <= NATIONAL_DEX_COUNT)
-                isEvolvedSlot[dn >> 3] |= 1 << (dn & 7);
-        }
-    }
-    for (dn = 1; dn <= NATIONAL_DEX_COUNT; dn++)
-        if ((isEvolvedSlot[dn >> 3] & (1 << (dn & 7))) && GetSetPokedexFlag(dn, FLAG_GET_CAUGHT))
-            count++;
-    return count;
-}
-
 static void PrintPokedexOnCard(void)
 {
     s32 xOffset;
@@ -1461,13 +1424,13 @@ static void PrintLinkBattleResultsOnCard(void)
     }
 }
 
-// Owned species that are an evolution of something. Uses the link-battles row: link play is
-// de-scripted in this hack, so the slot is otherwise always empty (guarded anyway).
+// Evolutions done, the count the Mauville storyteller tells (issue #1321). Uses the link-battles
+// row: link play is de-scripted in this hack, so the slot is otherwise always empty (guarded anyway).
 static void PrintEvolvedCountOnCard(void)
 {
     if (!sData->hasLinkResults && FlagGet(FLAG_SYS_POKEDEX_GET))
     {
-        ConvertIntToDecimalStringN(gStringVar4, GetEvolvedCaughtCount(), STR_CONV_MODE_RIGHT_ALIGN, 5);
+        ConvertUIntToDecimalStringWithCommas(gStringVar4, GetGameStat(GAME_STAT_EVOLVED_POKEMON));
         PrintStatOnBackOfCard(1, sText_CardPokemonEvolved, gStringVar4, sTrainerCardStatColors);
     }
 }

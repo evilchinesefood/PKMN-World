@@ -1972,7 +1972,7 @@ EventScript_GetInGameTradeSpeciesInfo::
 	return
 
 EventScript_ChooseMonForInGameTrade::
-	special ChoosePartyMon
+	special ChoosePartyMonForService
 	lock
 	faceplayer
 	return

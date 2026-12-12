@@ -25,7 +25,7 @@ NewBarkTown_EventScript_JohtoArrival::
 NewBarkTown_Text_MomNewHome:
 	.string "You've arrived in NEW BARK TOWN,\n"
 	.string "JOHTO.\p"
-	.string "PROF. ELM next door is looking for\n"
+	.string "PROF.ELM next door is looking for\n"
 	.string "you - go see him about a POKéMON.$"
 
 
@@ -281,7 +281,7 @@ NewBarkTown_Text_ElmsHouse:
 
 @ Slice shim: Elm's intro pokenav call text (source lived in out-of-slice Blackthorn)
 BlackthornCity_Text_ElmCall:
-	.string "PROF. ELM: Hello, {PLAYER}?\p"
+	.string "PROF.ELM: Hello, {PLAYER}?\p"
 	.string "I have something here for you.\n"
 	.string "Could you swing by my LAB?\p"
 	.string "See you later!$"

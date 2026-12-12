@@ -496,6 +496,7 @@ void BtlCtrl_OakOldMan_SetState2Flag(u8 mask);
 void PrintOakText_InflictingDamageIsKey(enum BattlerId battler);
 void PrintOakText_HowDisappointing(enum BattlerId battler);
 void PrintOakText_OakNoRunningFromATrainer(enum BattlerId battler);
+void OakHandleChooseMove_WaitDma3(enum BattlerId battler);
 void OakOldManHandleInputChooseMove(enum BattlerId battler);
 void BtlCtrl_DrawVoiceoverMessageFrame(void);
 void BtlCtrl_RemoveVoiceoverMessageFrame(void);

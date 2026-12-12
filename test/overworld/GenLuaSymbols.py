@@ -232,6 +232,8 @@ WANT = [
     "gRegionMapInfos",
     # glyphtext.lua renders a window's expected text from the ROM's fonts and keypad icons.
     "gFontNormalLatinGlyphs", "gFontNormalLatinGlyphWidths", "gFontSmallLatinGlyphs", "gFontSmallLatinGlyphWidths",
+    "gFontNarrowLatinGlyphs", "gFontNarrowLatinGlyphWidths", "gFontNarrowerLatinGlyphs", "gFontNarrowerLatinGlyphWidths",
+    "gFontShortNarrowLatinGlyphs", "gFontShortNarrowLatinGlyphWidths",
     "sKeypadIconTiles",
     # The place-name table GetMapName/GetMapNameGeneric copy out of. The save window's location
     # line is GetMapNameGeneric(gMapHeader.regionMapSectionId) into gStringVar4, and all five of
@@ -324,6 +326,10 @@ WANT = [
     "gObjectEventPic_Wardrobe",
     "gTileset_PokemonCenterFrlg", "gTileset_Kanto_PokemonCenter",
     "gTileset_PokemonCenter_White", "gTileset_TrainerTower", "gTileset_PokemonCenter",
+    # SurfPromptNamesMount.lua. The surf mount is the gSprites entry whose callback is
+    # UpdateSurfBlobFieldEffect; its `images` is the species' overworld picture. The Surf,
+    # Waterfall and Dive prompts pass the named party slot in gFieldEffectArguments[0].
+    "UpdateSurfBlobFieldEffect", "gFieldEffectArguments",
     # JohtoNightLights.lua. A light sprite is a bare gSprites entry whose callback is
     # UpdateLightSprite, and its template's `images` is the picture it draws, so comparing that
     # pointer with these tables says which light a lamp really shows.
@@ -439,6 +445,8 @@ WANT = [
     "gBallToDisplay", "gLastThrownBall", "gLastUsedBallMenuPresent",
     "gAbsentBattlerFlags", "gChosenActionByBattler", "CB2_EvolutionSceneUpdate",
     "BattleScript_BallThrow", "ScrCmd_createmon", "gPartyMenu",
+    # StorytellerTakesTale.lua makes the Mauville old man the storyteller for its trainer ID.
+    "SetMauvilleOldMan",
     # KurtBallThrows.lua reads each throw's shake count from the animation the engine asked for
     # (BattleAnimationInfo.ballThrowCaseId) through this pointer.
     "gBattleSpritesDataPtr", "StartMarowakBattle",
@@ -599,8 +607,12 @@ OPTIONAL = {
 # accepts. That is a test suite reporting green while proving nothing.
 OFFSETS_LUA = """  -- struct offsets (ABI-fixed; verify with an offsetof probe if a struct changes)
   Pokemon      = { size = 100, status = 80, level = 84, hp = 86, maxHP = 88 },
-  SpeciesInfo  = { stride = 264, baseHP = 0, natDexNum = 60, formSpeciesIdTable = 164 },
+  SpeciesInfo  = { stride = 264, baseHP = 0, natDexNum = 60, formSpeciesIdTable = 164, overworldData = 172,
+                   overworldDataFemale = 208 },
+  ObjectEventGraphicsInfo = { images = 28 },
                                                             -- offsetof probe with the modern CFLAGS;
+                                                            --   overworldData and overworldDataFemale
+                                                            --   are ObjectEventGraphicsInfo structs.
                                                             --   natDexNum is a u16 bitfield, read
                                                             --   as the halfword before height (62).
                                                             --   formSpeciesIdTable NULL = no forms;
@@ -625,7 +637,7 @@ OFFSETS_LUA = """  -- struct offsets (ABI-fixed; verify with an offsetof probe i
                                                             -- the u32 at 4. Walk `next` from gHeap
                                                             -- until it returns to the start.
   Sprite       = { stride = 68, inUse = 0x3E, count = 64, template = 0x14, animNum = 0x2A, data = 0x2E,
-                   callback = 0x1C, x = 0x20, y = 0x22 },
+                   callback = 0x1C, x = 0x20, y = 0x22, images = 0x0C },
                                                             -- inUse is BIT 0 of the u16 at 0x3E
                                                             -- (struct Sprite's first bitfield),
                                                             -- invisible is BIT 2 of it.

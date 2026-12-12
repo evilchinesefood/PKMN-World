@@ -292,8 +292,6 @@ gTVBreakingNewsText08	echoed with {STR_VAR_1}'s shrieks of	upstream-unresolved
 gTVBreakingNewsText09	echoed with {STR_VAR_1}'s shrieks of	upstream-unresolved
 gTVBreakingNewsText09	the battle with the rare {STR_VAR_2}.	upstream-unresolved
 gTVBreakingNewsText10	echoed with {STR_VAR_1}'s shrieks of	upstream-unresolved
-gTVFanClubOpinionsText00	say about {STR_VAR_3} the {STR_VAR_2}.	upstream-cut
-gTVFanClubOpinionsText01	laid eyes on your {STR_VAR_2}, what was	upstream-unresolved
 gTVFanClubOpinionsText03	The TRAINER's love for the {STR_VAR_2}	upstream-unresolved
 gTVFanClubOpinionsText04	We asked {STR_VAR_1}, “What do POKéMON	upstream-unresolved
 gTVFanClubText00	It's a letter from {STR_VAR_1} about a	upstream-unresolved
@@ -306,7 +304,6 @@ gTVFindThatGamerText03	CORNER and play the {STR_VAR_2} game.	upstream-unresolved
 gTVFindThatGamerText03	like {STR_VAR_1} if you visit the GAME	upstream-unresolved
 gTVMassOutbreakText00	outbreak of {STR_VAR_2} in the vicinity	upstream-unresolved
 gTVNameRaterText00	the nickname {STR_VAR_3} of {STR_VAR_1}'s	upstream-cut
-gTVNameRaterText09	letter “{STR_VAR_2},” which gives it a solid sense	upstream-cut
 gTVNameRaterText10	The presence of the letters “{STR_VAR_2}” and	upstream-cut
 gTVNameRaterText10	“{STR_VAR_3}”--now that is remarkably good!	upstream-cut
 gTVNameRaterText11	The flow from the initial letter “{STR_VAR_2}” to	upstream-cut

@@ -171,7 +171,7 @@ Route113_GlassWorkshop_EventScript_NotEnoughAsh::
 
 Route113_GlassWorkshop_EventScript_NotEnoughAshForItem::
 	subvar VAR_0x800A, VAR_ASH_GATHER_COUNT
-	buffernumberstring STR_VAR_2, VAR_0x800A
+	bufferamountstring STR_VAR_2, VAR_0x800A
 	message Route113_GlassWorkshop_Text_NotEnoughAshToMakeItem
 	waitmessage
 	goto Route113_GlassWorkshop_EventScript_ChooseGlassItem

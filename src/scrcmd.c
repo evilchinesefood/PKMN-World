@@ -2358,11 +2358,22 @@ bool8 ScrCmd_setmonmove(struct ScriptContext *ctx)
     return FALSE;
 }
 
+static bool32 MonCanUseFieldMove(struct Pokemon *mon, enum FieldMove fieldMove, enum Move move)
+{
+    return !GetMonData(mon, MON_DATA_IS_EGG)
+        && (MonKnowsMove(mon, move) == TRUE
+#if QOL_FIELD_MOVES_NO_TEACH
+            || (IsTeachableHMFieldMove(fieldMove) && CanLearnTeachableMove(GetMonData(mon, MON_DATA_SPECIES), move))
+#endif
+           );
+}
+
 bool8 ScrCmd_checkfieldmove(struct ScriptContext *ctx)
 {
     enum FieldMove fieldMove = ScriptReadByte(ctx);
     bool32 doUnlockedCheck = ScriptReadByte(ctx);
     enum Move move;
+    u32 mount;
 
     Script_RequestEffects(SCREFF_V1);
 
@@ -2371,17 +2382,23 @@ bool8 ScrCmd_checkfieldmove(struct ScriptContext *ctx)
         return FALSE;
 
     move = FieldMove_GetMoveId(fieldMove);
+    // The water moves name the mon that carries a surfer when it can use them.
+    if (fieldMove == FIELD_MOVE_SURF || fieldMove == FIELD_MOVE_WATERFALL || fieldMove == FIELD_MOVE_DIVE)
+    {
+        mount = GetSurfMountPartyIndex();
+        if (mount < PARTY_SIZE && MonCanUseFieldMove(&gParties[B_TRAINER_PLAYER][mount], fieldMove, move))
+        {
+            gSpecialVar_Result = mount;
+            gSpecialVar_0x8004 = GetMonData(&gParties[B_TRAINER_PLAYER][mount], MON_DATA_SPECIES);
+            return FALSE;
+        }
+    }
     for (u32 i = 0; i < PARTY_SIZE; i++)
     {
         enum Species species = GetMonData(&gParties[B_TRAINER_PLAYER][i], MON_DATA_SPECIES);
         if (!species)
             break;
-        if (!GetMonData(&gParties[B_TRAINER_PLAYER][i], MON_DATA_IS_EGG)
-            && (MonKnowsMove(&gParties[B_TRAINER_PLAYER][i], move) == TRUE
-#if QOL_FIELD_MOVES_NO_TEACH
-                || (IsTeachableHMFieldMove(fieldMove) && CanLearnTeachableMove(species, move))
-#endif
-               ))
+        if (MonCanUseFieldMove(&gParties[B_TRAINER_PLAYER][i], fieldMove, move))
         {
             gSpecialVar_Result = i;
             gSpecialVar_0x8004 = species;

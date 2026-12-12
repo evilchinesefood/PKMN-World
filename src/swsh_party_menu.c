@@ -2538,7 +2538,7 @@ u8 *GetMonNickname(struct Pokemon *mon, u8 *dest)
 {
     if (GetMonData(mon, MON_DATA_IS_EGG))
     {
-        StringCopy(dest, sText_EggNickname);
+        StringCopy(dest, gText_EggNickname);
         return dest;
     }
     else
@@ -3947,9 +3947,10 @@ static bool32 CanSwitchWithL(void)
 }
 
 // R opens the boxes from the party menus that pick a Pokemon on the field: the Start menu's, the
-// Day Care's and every service NPC's (relearners, tutors, deleters, Name Raters; issue #1265).
+// Day Care's, every service NPC's (relearners, tutors, deleters, Name Raters, groomers and the
+// Lake of Rage Magikarp buyer; issue #1265) and every in-game trader's (issue #1318).
 // Leaving the boxes rebuilds the same menu (CB2_ReopenPartyMenuFromPC), so a boxed Pokemon is
-// served only after it is withdrawn into the party.
+// served or traded only after it is withdrawn into the party.
 static bool32 CanOpenBoxesFromPartyMenu(void)
 {
     if (!SWSH_PARTY_MENU_PC_ACCESS || gPartyMenu.layout != PARTY_LAYOUT_SINGLE || IsPartyParkedForChallenge())
@@ -10555,7 +10556,7 @@ static void Task_ChoosePartyMon(u8 taskId)
     }
 }
 
-// ChoosePartyMon for the Move Deleters and Name Raters: the same picker, with R Boxes.
+// ChoosePartyMon for the Move Deleters, Name Raters and in-game traders: the same picker, with R Boxes.
 void ChoosePartyMonForService(void)
 {
     LockPlayerFieldControls();

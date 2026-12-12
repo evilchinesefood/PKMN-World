@@ -1087,8 +1087,21 @@ static const struct MenuAction sMultichoiceList_DomeAmber[] = {
     {gText_Exit}
 };
 
+static const struct MenuAction sMultichoiceList_HelixDome[] = {
+    {sText_HelixFossil},
+    {sText_DomeFossil},
+    {gText_Exit}
+};
+
+static const struct MenuAction sMultichoiceList_HelixDomeAmber[] = {
+    {sText_HelixFossil},
+    {sText_DomeFossil},
+    {sText_OldAmber},
+    {gText_Exit}
+};
+
 static const struct MenuAction sMultichoiceList_Mushrooms[] = {
-    {COMPOUND_STRING("2 TINYMUSHROOMS")},
+    {COMPOUND_STRING("2 TINY MUSHROOMS")},
     {COMPOUND_STRING("1 BIG MUSHROOM")}
 };
 
@@ -1522,6 +1535,8 @@ static const struct MultichoiceListStruct sMultichoiceLists[] =
     [MULTI_AMBER]                                      = MULTICHOICE(sMultichoiceList_Amber),
     [MULTI_HELIX_AMBER]                                = MULTICHOICE(sMultichoiceList_HelixAmber),
     [MULTI_DOME_AMBER]                                 = MULTICHOICE(sMultichoiceList_DomeAmber),
+    [MULTI_HELIX_DOME]                                 = MULTICHOICE(sMultichoiceList_HelixDome),
+    [MULTI_HELIX_DOME_AMBER]                           = MULTICHOICE(sMultichoiceList_HelixDomeAmber),
     [MULTI_MUSHROOMS]                                  = MULTICHOICE(sMultichoiceList_Mushrooms),
     [MULTI_ROOFTOP_B1F]                                = MULTICHOICE(sMultichoiceList_RooftopB1F),
     [MULTI_TRAINER_TOWER_MODE]                         = MULTICHOICE(sMultichoiceList_TrainerTowerMode),

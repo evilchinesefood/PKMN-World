@@ -29,6 +29,9 @@ function M.new(F, S)
   local FONTS = {
     normal = { glyphs = S.gFontNormalLatinGlyphs, widths = S.gFontNormalLatinGlyphWidths, height = 15 },
     small = { glyphs = S.gFontSmallLatinGlyphs, widths = S.gFontSmallLatinGlyphWidths, height = 13 },
+    narrow = { glyphs = S.gFontNarrowLatinGlyphs, widths = S.gFontNarrowLatinGlyphWidths, height = 15 },
+    narrower = { glyphs = S.gFontNarrowerLatinGlyphs, widths = S.gFontNarrowerLatinGlyphWidths, height = 15 },
+    short_narrow = { glyphs = S.gFontShortNarrowLatinGlyphs, widths = S.gFontShortNarrowLatinGlyphWidths, height = 14 },
   }
 
   -- The string as a list of glyph ids and icons.
@@ -54,11 +57,15 @@ function M.new(F, S)
     return t
   end
 
+  -- `text` may also be a list of character codes.
   function G.width(font, text)
     local f, w = FONTS[font], 0
-    for _, tk in ipairs(tokens(text)) do w = w + (tk.icon and tk.icon[2] or F.r8(f.widths + tk.char)) end
+    local t = type(text) == "table" and itemTokens({ codes = text }) or tokens(text)
+    for _, tk in ipairs(t) do w = w + (tk.icon and tk.icon[2] or F.r8(f.widths + tk.char)) end
     return w
   end
+
+  function G.height(font) return FONTS[font].height end
 
   -- Draws the items into a w x h code buffer, as AddTextPrinterParameterized would into a window
   -- filled with the background colour.
@@ -117,6 +124,44 @@ function M.new(F, S)
     if colour[CODE_INK] == nil then return false, "no ink expected" end
     if colour[CODE_INK] == colour[CODE_BG] then return false, "ink and background are one colour" end
     return true
+  end
+
+  -- The first top-left screen pixel (ox, oy) in x0..x1, y0..y1 (rows from the top) where the w x h box
+  -- shows exactly the rendered items, as G.matches judges it; nil when no position does. For a label
+  -- whose place a suite does not pin: the box's blank margins keep "Egg" from matching inside "Eggs".
+  -- With `anyBackground` (text printed transparent over a patterned layer), a background pixel may
+  -- be any colour but the ink's or the shadow's.
+  function G.find(img, x0, y0, x1, y1, w, h, items, anyBackground)
+    local buf = G.render(w, h, items)
+    for oy = y0, y1 do
+      for ox = x0, x1 do
+        local colour, ok = {}, true
+        for y = 0, h - 1 do
+          for x = 0, w - 1 do
+            local code = buf[y * w + x]
+            if not (anyBackground and code == CODE_BG) then
+              local c = img:getPixel(ox + x, oy + y) & 0xFFFFFF
+              colour[code] = colour[code] or c
+              if colour[code] ~= c then ok = false; break end
+            end
+          end
+          if not ok then break end
+        end
+        if ok and anyBackground and colour[CODE_INK] then
+          for y = 0, h - 1 do
+            for x = 0, w - 1 do
+              if buf[y * w + x] == CODE_BG then
+                local c = img:getPixel(ox + x, oy + y) & 0xFFFFFF
+                if c == colour[CODE_INK] or c == colour[CODE_SHADOW] then ok = false; break end
+              end
+            end
+            if not ok then break end
+          end
+        end
+        if ok and colour[CODE_INK] and colour[CODE_INK] ~= colour[CODE_BG] then return ox, oy end
+      end
+    end
+    return nil
   end
 
   return G

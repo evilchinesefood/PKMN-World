@@ -543,7 +543,8 @@ static void (*const sShowTypesControllerFuncs[])(enum BattlerId battler) =
     HandleInputShowEntireFieldTargets,
     HandleMoveSwitching,
     HandleInputChooseMove,
-    OakOldManHandleInputChooseMove, // Kanto tutorial battle uses its own input controller
+    OakHandleChooseMove_WaitDma3,   // the Kanto tutorial battle's own move menu
+    OakOldManHandleInputChooseMove,
 };
 
 

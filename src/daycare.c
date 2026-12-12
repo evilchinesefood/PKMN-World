@@ -1473,14 +1473,14 @@ static void UNUSED GetDaycareLevelMenuLevelText(struct DayCare *daycare, u8 *des
     }
 }
 
-static void DaycareAddTextPrinter(u8 windowId, const u8 *text, u32 x, u32 y)
+static void DaycareAddTextPrinter(u8 windowId, const u8 *text, u32 fontId, u32 x, u32 y)
 {
     struct TextPrinterTemplate printer;
 
     printer.currentChar = text;
     printer.type = WINDOW_TEXT_PRINTER;
     printer.windowId = windowId;
-    printer.fontId = FONT_NORMAL;
+    printer.fontId = fontId;
     printer.x = x;
     printer.y = y;
     printer.currentX = x;
@@ -1496,15 +1496,17 @@ static void DaycareAddTextPrinter(u8 windowId, const u8 *text, u32 x, u32 y)
     AddTextPrinter(&printer, TEXT_SKIP_DRAW, NULL);
 }
 
-static void DaycarePrintMonNickname(struct DayCare *daycare, u8 windowId, u32 daycareSlotId, u32 y)
+// A 12-letter name gets the font that fits it left of the level (x is where the level starts).
+static void DaycarePrintMonNickname(struct DayCare *daycare, u8 windowId, u32 daycareSlotId, u32 y, u32 x)
 {
     u8 nickname[POKEMON_NAME_BUFFER_SIZE];
     GetBoxMonNickname(&daycare->mons[daycareSlotId].mon, nickname);
     AppendMonGenderSymbol(nickname, &daycare->mons[daycareSlotId].mon);
-    DaycareAddTextPrinter(windowId, nickname, 8, y);
+    DaycareAddTextPrinter(windowId, nickname, GetNicknameFontIdToFit(nickname, FONT_NORMAL, x - 8), 8, y);
 }
 
-static void DaycarePrintMonLvl(struct DayCare *daycare, u8 windowId, u32 daycareSlotId, u32 y)
+// Returns the x the level starts at.
+static u32 DaycarePrintMonLvl(struct DayCare *daycare, u8 windowId, u32 daycareSlotId, u32 y)
 {
     u8 level;
     u32 x;
@@ -1516,15 +1518,16 @@ static void DaycarePrintMonLvl(struct DayCare *daycare, u8 windowId, u32 daycare
     ConvertIntToDecimalStringN(intText, level, STR_CONV_MODE_LEFT_ALIGN, 3);
     StringAppend(lvlText, intText);
     x = GetStringRightAlignXOffset(FONT_NORMAL, lvlText, 112);
-    DaycareAddTextPrinter(windowId, lvlText, x, y);
+    DaycareAddTextPrinter(windowId, lvlText, FONT_NORMAL, x, y);
+    return x;
 }
 
 static void DaycarePrintMonInfo(u8 windowId, u32 daycareSlotId, u8 y)
 {
     if (daycareSlotId < (unsigned) DAYCARE_MON_COUNT)
     {
-        DaycarePrintMonNickname(&gSaveBlock1Ptr->daycare, windowId, daycareSlotId, y);
-        DaycarePrintMonLvl(&gSaveBlock1Ptr->daycare, windowId, daycareSlotId, y);
+        u32 x = DaycarePrintMonLvl(&gSaveBlock1Ptr->daycare, windowId, daycareSlotId, y);
+        DaycarePrintMonNickname(&gSaveBlock1Ptr->daycare, windowId, daycareSlotId, y, x);
     }
 }
 

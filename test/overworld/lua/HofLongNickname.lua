@@ -9,6 +9,10 @@
 -- it; the four columns left of it must be blank. Oracle: Kanto's screen (src/hall_of_fame_frlg.c)
 -- copied only the first 10 letters of the nickname, FRLG's old name length, so it showed
 -- "Squawkabil" where Hoenn and Johto show the whole name (#1277).
+--
+-- The Egg's page must name it "Egg", as the party menu does (#1292, the owner's choice B): the
+-- screen's lower half is searched for the name drawn from the ROM's font, and "EGG" must never be
+-- found there.
 local here = (debug.getinfo(1, "S").source:sub(2)):match("^(.*[/\\])") or ""
 package.path = here .. "?.lua;" .. package.path
 local S = require("symbols")
@@ -20,6 +24,9 @@ local VAR_JOHTO_LEAGUE_STATE = 0xA0BB
 local SCRIPT_BUF = S.gStringVar4 + 960
 local NICKNAMES = { "Squawkabilly", "MMMMMMMMMMMM", "Crabominable", "Fletchinderr", "WWWWWWWWWWWW" }
 local NAME_RIGHT, NAME_Y, BLANK_LEFT = 128, 1, 4
+-- The member's info window's first line, centred, in both Hall of Fame screens. A paces the pages, so
+-- an Egg's page can be up for only a few frames: the band is searched every 6.
+local INFO_BAND = { x0 = 40, y0 = 112, x1 = 200, y1 = 152 }
 
 local function le16(t, v) t[#t + 1] = v & 0xFF; t[#t + 1] = (v >> 8) & 0xFF end
 local function le32(t, v) le16(t, v & 0xFFFF); le16(t, (v >> 16) & 0xFFFF) end
@@ -110,6 +117,14 @@ local function windowDiff()
   return bad
 end
 
+-- Where `text` is drawn in FONT_NORMAL in the info band, with a blank column each side, or nil. The
+-- band's background is striped, so only the ink and the shadow are matched by colour.
+local function inInfoBand(img, text)
+  local w, h = G.width("normal", text) + 2, G.height("normal")
+  return G.find(img, INFO_BAND.x0, INFO_BAND.y0, INFO_BAND.x1 - w, INFO_BAND.y1 - h, w, h,
+    { { font = "normal", x = 1, y = 0, text = text } }, true)
+end
+
 local HOF_CB2 = {}
 for _, k in ipairs({ "CB2_DoHallOfFameScreen", "CB2_HallOfFame", "CB2_HofIdle" }) do
   if S[k] then HOF_CB2[S[k] & ~1] = true end
@@ -125,6 +140,7 @@ local function region(tag, room, setup)
   if setup then setup() end
   if not F.check(tag .. ": reached the Hall of Fame room", warpScript(room[1], room[2], room[3], room[4])) then return end
   local best, stopAt, shot = nil, nil, false
+  local egg, capsEgg = false, false
   for i = 1, 20000 do
     if F.reportCrash(tag) then break end
     local cb = F.cb2()
@@ -134,10 +150,17 @@ local function region(tag, room, setup)
       if d and (best == nil or d < best) then best = d end
       if d == 0 and not shot then shot = true; F.shot(tag .. "_nickname") end
     end
+    if HOF_CB2[cb] and i % 6 == 0 then
+      local img = client.screenshotImage()
+      if not egg and inInfoBand(img, "Egg") then egg = true; F.shot(tag .. "_egg") end
+      if not capsEgg and inInfoBand(img, "EGG") then capsEgg = true; F.shot(tag .. "_egg_caps") end
+    end
     if i % 60 == 0 then F.press("A", 2) else F.idle(1) end
   end
   F.L(string.format("  %s: closest page differs from \"%s\" in %s pixels", tag, NICKNAMES[1], tostring(best)))
   F.check(tag .. ": the page shows the 12-letter nickname in full", best == 0, string.format("%s pixels differ", tostring(best)))
+  F.check(tag .. ": the Egg's page names it Egg", egg)
+  F.check(tag .. ": no page names it EGG", not capsEgg)
   F.check(tag .. ": the induction ends at the title", stopAt ~= nil)
   F.idle(30)
   if not F.check(tag .. ": the file continues", F.boot(nil, true)) then return end

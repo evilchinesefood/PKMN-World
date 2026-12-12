@@ -113,8 +113,8 @@ local function talk(path, facing, tag)
   return true
 end
 
--- The box chooser is the SwSh storage screen with the cursor in box slot 1: Left lands on party
--- index 1, A opens the menu and A picks SELECT (as MoneySinkEdges' deposit picker).
+-- The chooser is the services' party menu (R Boxes, #1318) with the cursor on party index 0: Down
+-- lands on index 1 and A picks it.
 local function pickPartyIndex1(tag)
   for _ = 1, 12 do
     if not F.ow() then break end
@@ -122,8 +122,8 @@ local function pickPartyIndex1(tag)
   end
   F.idle(200)
   if F.ow() then F.shot(tag .. "_no_chooser"); return false end
-  tap("Left", 40); F.shot(tag .. "_chooser")
-  tap("A", 40); tap("A", 60)
+  tap("Down", 40); F.shot(tag .. "_chooser")
+  tap("A", 60)
   return true
 end
 

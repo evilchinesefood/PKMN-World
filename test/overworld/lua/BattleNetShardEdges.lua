@@ -126,6 +126,19 @@ local function shownText()
   end
   return (table.concat(s):gsub("%s+", " "))
 end
+-- The same text with its case kept, for the clerk's wording: shownText folds case so the currency
+-- checks read the same on every build.
+local function rawText()
+  local s = {}
+  for i = 0, 239 do
+    local c = F.r8(S.gStringVar4 + i)
+    if c == 0xFF then break end
+    if c >= 0xD5 and c <= 0xEE then s[#s + 1] = string.char(97 + c - 0xD5)
+    else s[#s + 1] = CH[c] or " " end
+  end
+  return (table.concat(s):gsub("%s+", " "))
+end
+local lastRaw = {}
 local function activeMenu()
   for i = 0, S.Task.count - 1 do
     local a = S.gTasks + i * S.Task.stride
@@ -158,11 +171,15 @@ local function talk(tag, rows, mash)
   F.w8(S.gStringVar4, 0xFF)
   F.press("A", 2)
   local said, last, picked, started, crashed, shots = {}, nil, 0, false, false, {}
+  local lastR
+  lastRaw = {}
   if mash then seedFor(tag) end
   for i = 1, 12000 do
     if i % 30 == 0 and F.reportCrash(tag) then crashed = true; break end
     local s = shownText()
     if s ~= last then last = s; if #s > 0 then said[#said + 1] = s end end
+    local r = rawText()
+    if r ~= lastR then lastR = r; if #r > 0 then lastRaw[#lastRaw + 1] = r end end
     local live = F.r8(S.sGlobalScriptContextStatus) ~= CONTEXT_SHUTDOWN
     if live then started = true end
     if (started or i > 120) and hasControl() then break end
@@ -208,6 +225,18 @@ local function scenario(tag, fn) SCENARIOS[#SCENARIOS + 1] = { tag = tag, fn = f
 local function at(tag, spot)
   return F.check(tag .. ": stand at the counter", warp(spot), where())
 end
+
+-- The clerk's greeting writes the currency the way the Frontier's lines and pokeemerald's do:
+-- "Battle Points", not "BATTLE POINTS". Talked to and left with B at the colour list.
+scenario("clerk_intro_case", function(tag)
+  setItems({}); setBp(0)
+  if not at(tag, CLERK) then return end
+  local _, back = talk(tag, {})
+  F.check(tag .. ": control returns", back)
+  local intro = ""
+  for _, r in ipairs(lastRaw) do if r:find("exchange", 1, true) then intro = r end end
+  F.check(tag .. ": the clerk exchanges Battle Points", intro:find("I exchange Battle Points for SHARDS.", 1, true) ~= nil, intro)
+end)
 
 scenario("clerk_3bp", function(tag)
   setItems({}); setBp(3)

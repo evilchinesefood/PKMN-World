@@ -14,9 +14,18 @@
 -- ends the prompt script with releaseall and hands the field back, as in all three source games
 -- (data/scripts/safari_zone.inc); the graphical build's `initusm` reopening is a no-op there.
 --
+-- On the classic build every row that opens a screen (Pokedex, Pokemon, Bag, PokeNav, Player,
+-- Options, the Pyramid Bag, DexNav, Story) is also picked with A and left with B: the screen opens,
+-- B brings back the open menu with the cursor on that row and the rows and box unchanged, and B then
+-- hands the field back. DexNav on a map without wild Pokemon is refused with the menu left open.
+--
 -- Cases (the runner's case name): ClassicStartMenuContexts (the hub before and after the Pokedex, a
 -- 7-letter name, a town in each region, flight, the three Safari Zones, the contest, a Frontier
--- lobby) and ClassicStartMenuPyramid (the real Lv. 50 Pyramid challenge, floor one).
+-- lobby), ClassicStartMenuPyramid (the real Lv. 50 Pyramid challenge, floor one),
+-- ClassicStartMenuPike (the real Lv. 50 Pike challenge, the three-path room) and
+-- ClassicStartMenuMulti (the real Lv. 50 Tower multi challenge, the partner room).
+-- ClassicStartMenuRows plays the screen rows from the hub, a route in each region, the three Safari
+-- Zones and the contest; it only does work on a classic build, so it has no registry row.
 -- PW_CSM_ONLY=<text> plays only the contexts whose tag contains it.
 --
 -- Run: test/overworld/mgba-run.sh test/overworld/lua/ClassicStartMenuContexts.lua <rom.gba>
@@ -284,6 +293,62 @@ local function roundTrip(tag, act)
   settle(120)
 end
 
+-- Every row that opens a screen, picked with A and left with B: the screen opens, B brings back the
+-- open menu with the cursor on that row and the rows unchanged, and B then hands the field back.
+local SCREEN_ROWS = { [0] = true, [1] = true, [2] = true, [3] = true, [4] = true, [6] = true, [12] = true,
+  [14] = true, [16] = true }
+local function rowTrip(tag, act, noEncounters)
+  if not CLASSIC_BUILD then return end
+  if not (F.check(tag .. ": menu opens", openMenu()) and F.check(tag .. ": cursor reaches " .. NAMES[act], moveTo(act))) then
+    if menuTask() then closeMenu() end
+    settle(120); return
+  end
+  local c0, o0, r0 = cursor(), offset(), names(rows())
+  F.press("A", 2)
+  if act == 14 and noEncounters then
+    -- DexNav on a map with no wild Pokemon: the menu ignores A (expansion's MapHasNoEncounterData).
+    F.idle(120)
+    F.shot(tag .. "_refused")
+    F.check(tag .. ": no wild Pokemon here, so A leaves the menu open on DexNav", F.ow() and menuInput()
+      and cursor() == c0, string.format("cb2=%08X cursor=%d", F.cb2(), cursor()))
+    closeMenu(); settle(120)
+    return
+  end
+  local left = false
+  for _ = 1, 240 do F.idle(1); if not F.ow() then left = true; break end end
+  F.idle(150)
+  local screen = F.cb2()
+  F.shot(tag .. "_screen")
+  F.check(tag .. ": A opens the screen", left, string.format("cb2=%08X", screen))
+  for _ = 1, 8 do
+    if F.ow() then break end
+    F.press("B", 2)
+    for _ = 1, 240 do F.idle(1); if F.ow() or F.cb2() ~= screen then break end end
+    if not F.ow() then F.idle(60) end
+    screen = F.cb2()
+  end
+  local back = awaitInput(400)
+  F.idle(40)
+  F.shot(tag .. "_back")
+  F.check(tag .. ": B returns to the open Start menu", back, string.format("cb2=%08X", F.cb2()))
+  F.check(tag .. ": the cursor stays on " .. NAMES[act], cursor() == c0 and offset() == o0,
+    string.format("cursor %d->%d offset %d->%d", c0, cursor(), o0, offset()))
+  F.check(tag .. ": the rows are unchanged", names(rows()) == r0, names(rows()))
+  F.check(tag .. ": the box fits the rows", boxHeight() == math.min(#rows(), 8) * 2 + 2, "height=" .. boxHeight())
+  if menuTask() then F.check(tag .. ": the menu closes", closeMenu()) end
+  F.check(tag .. ": control returns", settle(120))
+  F.shot(tag .. "_field")
+end
+local function rowTrips(tag, noEncounters)
+  if not want(tag) or not CLASSIC_BUILD then return end
+  if not openMenu() then F.check(tag .. ": menu opens", false); return end
+  local t = rows()
+  closeMenu(); settle(120)
+  for _, act in ipairs(t) do
+    if SCREEN_ROWS[act] then rowTrip(tag .. "_" .. NAMES[act], act, noEncounters) end
+  end
+end
+
 -- Script menus (the Pyramid attendant): A through messages until a YES/NO or multichoice task runs,
 -- then move the cursor to `target` and confirm.
 local function scriptMenuActive()
@@ -317,17 +382,18 @@ local function inPartyMenu()
   local c = F.cb2()
   return c == (S.CB2_UpdatePartyMenu & ~1) or c == (S.CB2_InitPartyMenu & ~1)
 end
-local function chooseThree()
+local function chooseThree(n)
+  n = n or 3
   for _ = 1, 300 do
     if inPartyMenu() then break end
     F.press("A", 2); F.idle(20)
   end
   if not inPartyMenu() then return false end
   F.idle(60)
-  for i = 1, 3 do
+  for i = 1, n do
     F.press("A", 2); F.idle(30)
     F.press("A", 2); F.idle(40)
-    if i < 3 then F.press("Down", 2); F.idle(20) end
+    if i < n then F.press("Down", 2); F.idle(20) end
   end
   F.press("Start", 2); F.idle(40)
   for _ = 1, 8 do
@@ -369,6 +435,7 @@ local function pyramidCase()
     end
     if F.check("pyramid: reached the first floor in control", arrived, where()) then
       tour("pyramid_floor", ROWS.pyramid, true)
+      rowTrips("pyramid_floor")
       answerNo("pyramid_rest_no_a", A_REST, "A", false)
       answerNo("pyramid_rest_no_b", A_REST, "B", false)
       answerNo("pyramid_retire_no_a", A_RETIRE_PYRAMID, "A", true)
@@ -503,11 +570,105 @@ local function fieldCase()
 
 end
 
+-- Every screen row from the field of each region, the three Safari Zones and the contest.
+local function seeSome()
+  for n = 0, 9 do
+    for _, off in ipairs({ S.SaveBlock1.dexSeen, S.SaveBlock1.dexCaught }) do
+      local a = F.sb1() + off + n // 8
+      F.w8(a, F.r8(a) | (1 << (n % 8)))
+    end
+  end
+end
+local function rowsCase()
+  giveParty()
+  flag(FLAG_SYS_POKEMON_GET, true); flag(FLAG_SYS_POKEDEX_GET, true); flag(FLAG_SYS_POKENAV_GET, true)
+  flag(FLAG_SYS_DEXNAV_GET, true)
+  seeSome()
+  F.ensureFree()
+  rowTrips("hub", true)
+  if want("route") then
+    if F.check("warp to Route 101", warp(0, 16, 10, 10)) then F.w32(S.gCurrentRegion, REGION_HOENN); rowTrips("hoenn_route") end
+    if F.check("warp to Route 1", warp(37, 19, 10, 10)) then F.w32(S.gCurrentRegion, REGION_KANTO); rowTrips("kanto_route") end
+    if F.check("warp to Route 29", warp(75, 2, 32, 11)) then F.w32(S.gCurrentRegion, REGION_JOHTO); rowTrips("johto_route") end
+  end
+  local safaris = {
+    { "safari_hoenn", REGION_HOENN, { 23, 0, 9, 6 }, { 26, 3, 32, 33 } },
+    { "safari_kanto", REGION_KANTO, { 45, 0, 4, 4 }, { 35, 63, 26, 30 } },
+    { "safari_johto", REGION_JOHTO, { 96, 2, 9, 6 }, { 96, 4, 14, 1 } },
+  }
+  for _, s in ipairs(safaris) do
+    if want(s[1]) and F.check("warp to the gate for " .. s[1], warp(table.unpack(s[3]))) then
+      F.w32(S.gCurrentRegion, s[2])
+      local z = s[4]
+      if F.check("enter " .. s[1], warp(z[1], z[2], z[3], z[4], S.EnterSafariMode) and flag(FLAG_SYS_SAFARI_MODE)) then
+        rowTrips(s[1])
+      end
+    end
+    flag(FLAG_SYS_SAFARI_MODE, false)
+  end
+  if want("bug_contest") and F.check("warp to the National Park gate", warp(83, 7, 4, 2)) then
+    F.w32(S.gCurrentRegion, REGION_JOHTO)
+    F.face("Left"); F.press("A", 3); F.idle(40)
+    local cstate = function() return F.r16(F.sb3() + S.SaveBlock3.regionVars + (VAR_BUG_CONTEST_STATE - 0xA000) * 2) end
+    for _ = 1, 400 do
+      F.press("A", 2); F.idle(18)
+      if F.grp() == 83 and F.mapn() == 5 and F.ow() and cstate() == 2 then break end
+      if F.reportCrash("contest_entry") then break end
+    end
+    settle()
+    if F.check("in the Bug-Catching Contest", F.grp() == 83 and F.mapn() == 5 and flag(FLAG_SYS_BUG_CONTEST_MODE)) then
+      rowTrips("bug_contest")
+    end
+    flag(FLAG_SYS_BUG_CONTEST_MODE, false)
+  end
+end
+
+-- A Frontier challenge that leaves the player free in a room: the Battle Pike's three-path room and
+-- the Battle Tower's multi partner room, each reached by the real Lv. 50 challenge from its lobby
+-- attendant. The room's menu and every screen row.
+local FRONTIER_ROOMS = {
+  pike = { lobby = { 26, 34, 5, 6 }, pick = 3, room = 36, rows = "Pokedex,Pokemon,Player,Story,Options,Exit" },
+  multi = { lobby = { 26, 5, 14, 6 }, pick = 2, room = 15, rows = "Pokemon,Player,Story,Options,Exit" },
+}
+local function frontierRoomCase(tag)
+  local c = FRONTIER_ROOMS[tag]
+  for _, sp in ipairs({ 1, 4, 7, 25, 152, 258 }) do giveMon(sp) end
+  flag(FLAG_SYS_POKEDEX_GET, true)
+  seeSome()
+  if F.check(tag .. ": warp to the lobby", warp(table.unpack(c.lobby))) then
+    F.w32(S.gCurrentRegion, REGION_HOENN)
+    F.face("Up")
+    F.press("A", 2); F.idle(40)
+    local took = scriptPick(0, "take_challenge") and scriptPick(0, "level_50")
+    F.check(tag .. ": took the Lv. 50 challenge", took)
+    local chose = took and chooseThree(c.pick)
+    F.check(tag .. ": chose the team", chose)
+    F.check(tag .. ": agreed to save before the challenge", chose and scriptPick(0, "save_before"))
+    local arrived = false
+    for i = 1, 8000 do
+      if F.grp() == 26 and F.mapn() == c.room and i % 60 == 0 and F.ow() and F.r8(S.sLockFieldControls) == 0
+        and F.r8(S.sGlobalScriptContextStatus) ~= CONTEXT_RUNNING then F.idle(60); arrived = true; break end
+      if i % 40 == 1 then joypad.set({ A = true }) else joypad.set({}) end
+      emu.frameadvance()
+    end
+    if F.check(tag .. ": reached the room in control", arrived, where()) then
+      tour(tag .. "_room", c.rows, true)
+      rowTrips(tag .. "_room")
+      F.check(tag .. ": still in the room with the team", F.grp() == 26 and F.mapn() == c.room
+        and F.r8(S.gPartiesCount) == c.pick, where() .. " party=" .. F.r8(S.gPartiesCount))
+    end
+  end
+end
+
 F.run(function()
   if not F.boot(100) then F.finish(); return end
   F.idle(60)
   F.L("  build: " .. (CLASSIC_BUILD and "classic Start menu (PW_GRAPHICAL_START_MENU FALSE)" or "graphical Start menu; classic reached by debug setup"))
-  if CASE:find("Pyramid", 1, true) then pyramidCase() else fieldCase() end
+  if CASE:find("Pyramid", 1, true) then pyramidCase()
+  elseif CASE:find("Pike", 1, true) then frontierRoomCase("pike")
+  elseif CASE:find("Multi", 1, true) then frontierRoomCase("multi")
+  elseif CASE:find("Rows", 1, true) then rowsCase()
+  else fieldCase() end
   F.L("frames used: " .. emu.framecount())
   F.check("no crash screen", not F.crashScreen())
   F.finish()

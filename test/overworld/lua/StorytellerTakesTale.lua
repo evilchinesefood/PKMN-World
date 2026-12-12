@@ -7,21 +7,26 @@
 -- so it walked stack bytes, read past sStorytellerStories, and told a player with a qualifying stat
 -- "Hmm... I'm not satisfied...".
 -- A tale's count was also printed without a comma from 1,000.
+-- The Trainer Card's POKeMON EVOLVED row counted owned species that are an evolution
+-- (GetEvolvedCaughtCount), so two Caterpies evolved read 1 on the card and 2 from the storyteller.
+-- The owner chose B in #1321: the card prints the evolutions done, GAME_STAT_EVOLVED_POKEMON.
 --
 -- Played: the player's trainer ID is set to end in 6 and SetMauvilleOldMan run (the old man is the
 -- storyteller for IDs ending in 6 or 7), FLAG_SYS_POKEDEX_GET set, and two level-6 Caterpies given
 -- in turn through the debug Give menu. Each is fed one Rare Candy from the Bag with real input and
 -- evolves into Metapod, so GAME_STAT_EVOLVED_POKEMON is 2 and no other storyteller stat has moved.
--- The Trainer Card is opened from the Start menu and flipped (its back shows POKeMON EVOLVED, the
--- owned species that are evolutions: 1, Metapod), then the storyteller in Mauville's Pokemon Center
--- is talked to twice with YES at every question and A on his tale list: the first talk must record
+-- The Trainer Card is opened from the Start menu and flipped: its back's POKeMON EVOLVED row must
+-- read 2, right-aligned and drawn in the ROM's font (glyphtext.lua), as the storyteller counts.
+-- Then the storyteller in Mauville's Pokemon Center is talked to twice with YES at every question
+-- and A on his tale list: the first talk must record
 -- the player's tale ("Evolved POKeMON / 2 time(s)?!"), the second must tell it ("made 2 POKeMON
 -- evolve"). Then the stat is set to 1234 in RAM, as after a long game: the third talk must update
 -- the tale with a comma ("Evolved POKeMON / 1,234 time(s)?!") and the fourth tell it ("made 1,234
 -- POKeMON evolve"), the #1267 rule for numbers outside battle lines, TV lines and Mom's digit picker;
--- the storyteller printed them with ConvertIntToDecimalStringN. Setup (flags, trainer ID, the old
--- man, gifts, stats, warps) is by script, RAM or debug menu; every Bag action, evolution, card press
--- and talk is real input.
+-- the storyteller printed them with ConvertIntToDecimalStringN. The card must then read 1,234 too,
+-- and at the stat's cap (IncrementGameStat stops at 0xFFFFFF) 16,777,215, whole and clear of its
+-- label. Setup (flags, trainer ID, the old man, gifts, stats, warps) is by script, RAM or debug
+-- menu; every Bag action, evolution, card press and talk is real input.
 --
 -- Run: test/overworld/mgba-run.sh test/overworld/lua/StorytellerTakesTale.lua <rom>
 
@@ -29,6 +34,7 @@ local here = (debug.getinfo(1, "S").source:sub(2)):match("^(.*[/\\])") or ""
 package.path = here .. "?.lua;" .. package.path
 local S = require("symbols")
 local F = require("lib").new(S, os.getenv("PW_CASE_NAME") or "StorytellerTakesTale")
+local G = require("glyphtext").new(F, S)
 
 local HUB_GROUP = 100
 local ONLY = os.getenv("PW_CANDY_ONLY")
@@ -253,6 +259,9 @@ local function flagSet(id) local a = F.sb1() + S.SaveBlock1.flags + id // 8; F.w
 local function gameStat(i)
   return F.r32(F.sb1() + S.SaveBlock1.gameStats + i * 4) ~ F.r32(F.sb2() + S.SaveBlock2.encryptionKey)
 end
+local function setGameStat(i, v)
+  F.w32(F.sb1() + S.SaveBlock1.gameStats + i * 4, v ~ F.r32(F.sb2() + S.SaveBlock2.encryptionKey))
+end
 local SBUF = S.gStringVar4 + 960
 local function runScript(bytes)
   for k, b in ipairs(bytes) do F.w8(SBUF + k - 1, b) end
@@ -319,6 +328,44 @@ local function talk(tag)
   return table.concat(said, " | ")
 end
 
+-- The card's back, in the Emerald layout this tree always draws (sData->isHoenn): WIN_CARD_TEXT sits
+-- at tile (1, 1), and PrintStatOnBackOfCard prints row 1's label at x 16 and its count right-aligned
+-- in 216, at y 1 * 16 + 33. The back is striped, so the glyphs are found over any background.
+local CARD_X, CARD_Y, LABEL_X, RIGHT, ROW_Y, ROW_H = 8, 8, 16, 216, 49, 15
+local EVOLVED_LABEL = { 0xCA, 0xC9, 0xC5, 0x1B, 0xC7, 0xC9, 0xC8, 0x00, 0xBF, 0xD0, 0xC9, 0xC6, 0xD0, 0xBF, 0xBE }
+
+-- Opens the Trainer Card from the Start menu, flips it, and reads the POKeMON EVOLVED row: the label
+-- from x 16, and in the box from just past the label to the right edge, exactly `want` right-aligned
+-- with nothing else drawn. Closes the card and the Start menu.
+local function cardEvolvedRow(tag, want)
+  F.press("Start", 2); F.idle(40)
+  local opened = F.selectStartIcon(USM_ICO_TRAINER)
+  if opened then
+    F.press("A", 2)
+    for _ = 1, 400 do F.idle(1); if not F.ow() then break end end
+    F.idle(150)
+    F.press("A", 2); F.idle(120)
+    F.shot((tag:gsub("%W", "_")))
+    local img = client.screenshotImage()
+    local labelW, valueW = G.width("normal", EVOLVED_LABEL), G.width("normal", want)
+    local y0, y1 = CARD_Y + ROW_Y - 2, CARD_Y + ROW_Y + 2
+    local lx, ly = G.find(img, CARD_X + LABEL_X, y0, CARD_X + LABEL_X, y1, labelW, ROW_H,
+      { { font = "normal", x = 0, y = 0, codes = EVOLVED_LABEL } }, true)
+    F.check(tag .. ": the back's second row is labelled POKeMON EVOLVED", lx ~= nil, string.format("label at %s,%s", tostring(lx), tostring(ly)))
+    local gapX = LABEL_X + labelW + 2
+    local boxW = RIGHT - gapX
+    local vx, vy = G.find(img, CARD_X + gapX, y0, CARD_X + gapX, y1, boxW, ROW_H,
+      { { font = "normal", x = boxW - valueW, y = 0, text = want } }, true)
+    F.check(string.format("%s: the row reads %s, right-aligned and clear of its label", tag, want),
+      vx ~= nil and vy == ly and valueW < boxW,
+      string.format("count at %s,%s (label row y %s), %d px in a %d px box; stat %d", tostring(vx), tostring(vy),
+        tostring(ly), valueW, boxW, gameStat(GAME_STAT_EVOLVED_POKEMON)))
+    for _ = 1, 3 do F.press("B", 2); for _ = 1, 200 do F.idle(1); if F.ow() then break end end; if F.ow() then break end end
+    F.idle(60); for _ = 1, 3 do F.press("B", 2); F.idle(20) end
+  end
+  return F.check(tag .. ": the Trainer Card opened, flipped and closed", opened and F.ow())
+end
+
 
 F.run(function()
   if not F.boot(HUB_GROUP) then F.check("boot to the hub", false); F.finish(); return end
@@ -338,17 +385,7 @@ F.run(function()
   end
   F.check("two evolutions are counted", gameStat(GAME_STAT_EVOLVED_POKEMON) == 2, tostring(gameStat(GAME_STAT_EVOLVED_POKEMON)))
 
-  F.press("Start", 2); F.idle(40)
-  local card = F.selectStartIcon(USM_ICO_TRAINER)
-  if card then
-    F.press("A", 2)
-    for _ = 1, 400 do F.idle(1); if not F.ow() then break end end
-    F.idle(150)
-    F.press("A", 2); F.idle(120); F.shot("card_back")
-    for _ = 1, 3 do F.press("B", 2); for _ = 1, 200 do F.idle(1); if F.ow() then break end end; if F.ow() then break end end
-    F.idle(60); for _ = 1, 3 do F.press("B", 2); F.idle(20) end
-  end
-  F.check("the Trainer Card opened and flipped", card and F.ow())
+  cardEvolvedRow("card after two evolutions", "2")
 
   if not F.check("warp to Mauville City's Pokemon Center", warpXY(10, 5, 2, 4)) then F.finish(); return end
   F.face("Up"); F.idle(10)
@@ -360,13 +397,18 @@ F.run(function()
   F.check("second talk: he tells it", second:find("made 2 POKeMON/evolve", 1, true) ~= nil, second)
 
   -- A long game: the stat has grown past 1,000. He updates the player's own tale when he tells it.
-  F.w32(F.sb1() + S.SaveBlock1.gameStats + GAME_STAT_EVOLVED_POKEMON * 4, 1234 ~ F.r32(F.sb2() + S.SaveBlock2.encryptionKey))
+  setGameStat(GAME_STAT_EVOLVED_POKEMON, 1234)
   F.idle(30)
   local third = talk("third talk")
   F.check("third talk: the grown stat is read with a comma", third:find("Evolved POKeMON/1,234 time", 1, true) ~= nil, third)
   F.idle(30)
   local fourth = talk("fourth talk")
   F.check("fourth talk: the tale is told with a comma", fourth:find("made 1,234 POKeMON/evolve", 1, true) ~= nil, fourth)
+  F.idle(30)
+  cardEvolvedRow("card at 1234", "1,234")
+  -- The largest count: IncrementGameStat stops at 0xFFFFFF.
+  setGameStat(GAME_STAT_EVOLVED_POKEMON, 0xFFFFFF)
+  cardEvolvedRow("card at the cap", "16,777,215")
   F.check("no crash screen", not F.crashScreen())
   F.L("frames used: " .. emu.framecount())
   F.finish()

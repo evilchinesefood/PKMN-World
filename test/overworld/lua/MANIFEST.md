@@ -565,7 +565,7 @@ is clean; keep it that way.
 | [`TvScreenKeepsRegionTiles.lua`](#tvscreenkeepsregiontileslua) | fresh new game | Kanto and Johto TVs keep their own tile and answer A after a look and while a Hoenn show is on the air (Johto's airs it); Slateport's TV still lights and turns off as in Emerald (#1314). |
 | [`TvNameRaterShowRows.lua`](#tvnameratershowrowslua) | fresh new game | Every row of the Name Rater show, recorded by a real rename and watched on Slateport's TV, fits the SwSh message box with a 7-letter player name and the show's 10-letter nickname; the first reading's row no longer runs under the corner arrow (#1315). |
 | [`TvFanClubOpinionsRows.lua`](#tvfanclubopinionsrowslua) | fresh new game | Slateport's fan club interview, played with real word picks and a Dudunsparce nicknamed in 12 letters, and the Fan Club Opinions show it records, watched on Slateport's TV until the first question's show has aired: every row fits the SwSh message box (#1317). |
-| [`StorytellerTakesTale.lua`](#storytellertakestalelua) | fresh new game | Two Caterpies evolved with Rare Candies from the Bag, the Trainer Card's back, and the Mauville storyteller: he takes the evolutions tale and tells it, and a count of 1,234 reads with its comma (#1319, #1320). |
+| [`StorytellerTakesTale.lua`](#storytellertakestalelua) | fresh new game | Two Caterpies evolved with Rare Candies from the Bag, the Trainer Card's back, and the Mauville storyteller: he takes the evolutions tale and tells it, and a count of 1,234 reads with its comma (#1319, #1320); the card's POKeMON EVOLVED row reads the same count, 2, 1,234 and the cap 16,777,215 (#1321). |
 | [`StorageEggInfoPanel.lua`](#storageegginfopanellua) | fresh new game | The PC's START info panel on an Egg in MOVE POKEMON (box, party, held), WITHDRAW, DEPOSIT and MOVE ITEMS names it "Egg", never "EGG" (#1292), and shows no level left over from the Pokemon the cursor passed (#1322). |
 | [`OakRatingCaughtWording.lua`](#oakratingcaughtwordinglua) | fresh new game | Prof. Oak's Kanto and national rating lines, played in his lab at a partial dex and at every species (188 and 1025), say "<n> POKeMON caught." on the screen whole and never "owned" (#1309). |
 | [`InGameTradeChooserBoxes.lua`](#ingametradechooserboxeslua) | fresh new game | Every in-game trader in the three regions opens the services' party menu with R Boxes (#1318): a boxed Pokemon is withdrawn and traded at all 17, the received one landing in its party slot with every checksum valid; plus a middle slot, a fainted Pokemon, a one-Pokemon party, the wrong species, an Egg, B out of the boxes, a full party and Mail on the given Pokemon. |
@@ -15058,11 +15058,18 @@ numbers from 1,000 outside battle lines, TV lines and Mom's digit picker. The pl
 `SetMauvilleOldMan` run (the old man is the storyteller for IDs ending in 6 or 7) and `FLAG_SYS_POKEDEX_GET` set.
 Two level-6 Caterpies are given in turn through the debug Give menu and each is fed one Rare Candy from the Bag
 with real input, evolving into Metapod (`GAME_STAT_EVOLVED_POKEMON` 2). The Trainer Card is opened from the Start
-menu and flipped (shot: its POKeMON EVOLVED row counts owned evolved species, 1 here; see #1321). In Mauville's
-Pokemon Center the storyteller is talked to with YES at every question: the first talk must record "Evolved
-POKeMON 2 time(s)?!", the second must tell "made 2 POKeMON evolve". Then the stat is set to 1234 in RAM and two
-more talks must read "1,234 time(s)?!" and "made 1,234 POKeMON evolve". **9/13** on master 311570bfa9, **11/13**
-with the story order filled, **13/13** with the commas. About 14,600 frames.
+menu and flipped, and its back's POKeMON EVOLVED row is read from the screen in the ROM's font (`glyphtext.lua`
+`G.find` over the striped back): the label from x 16, and in the box from just past the label to the right
+edge exactly "2" right-aligned and nothing else. In Mauville's Pokemon Center the storyteller is talked to with
+YES at every question: the first talk must record "Evolved POKeMON 2 time(s)?!", the second must tell "made 2
+POKeMON evolve". Then the stat is set to 1234 in RAM and two more talks must read "1,234 time(s)?!" and "made
+1,234 POKeMON evolve", and the card must read "1,234"; at the stat's cap (`IncrementGameStat` stops at 0xFFFFFF)
+it must read "16,777,215", 54 px in a 111 px box, clear of its label. #1321 (the owner's option B): the row
+printed `GetEvolvedCaughtCount`, owned species that are an evolution, so two Caterpies evolved read 1 on the card
+and 2 from the storyteller; it now prints the evolutions done, with the #1267 comma. **9/13** on master 311570bfa9
+before the card checks, **11/13** with the story order filled, **13/13** with the commas. With the card checks:
+**14/21** on the frozen master ROM, **18/21** on stress23/choices2 before #1321 (the card reads 1 three times),
+**21/21** with it. About 16,300 frames.
 
 ### `StorageEggInfoPanel.lua`
 

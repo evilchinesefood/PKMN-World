@@ -572,6 +572,7 @@ def file_setvars(lines):
 
 def add_script_uses(messages, values):
     """What each script buffered before printing a text, and which window it printed in."""
+    script_items = set()
     for path in script_files(ROOT):
         lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
         setvars = file_setvars(lines)
@@ -580,6 +581,8 @@ def add_script_uses(messages, values):
             if re.match(r"^\w+::", line):
                 strvars = {}
             s = line.split("@", 1)[0].strip()
+            if "ITEM_" in s:
+                script_items.update(re.findall(r"\bITEM_\w+", s))
             if not s or s.startswith(".") or LABEL.match(line):
                 continue
             parts = s.split(None, 1)
@@ -598,8 +601,15 @@ def add_script_uses(messages, values):
                 for k in table.get(cmd, ()):
                     if k < len(args) and args[k] in messages:
                         messages[args[k]].uses.append((window, dict(strvars), None))
+    # The player shows an item from the Bag. ApprenticeBufferString copies its
+    # item name, which can be wider than a nickname. Cover scripted items,
+    # including department store stock, without assuming every expansion item exists.
+    apprentice_items = values.named("item", "", {"": script_items})
     for msg in messages.values():
         if msg.uses:
+            continue
+        if msg.label.startswith(("gText_ApprenticeThanksHeldItem", "gText_ApprenticeItemAlreadyRecommended")):
+            msg.uses.append(("message", {"STR_VAR_1": apprentice_items}, None))
             continue
         if msg.label.startswith("gText_ApprenticeChallenge"):
             # BufferApprenticeChallengeText expands the mentor's player name and a u8

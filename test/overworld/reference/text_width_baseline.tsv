@@ -364,7 +364,6 @@ gText_ApprenticeItemAlreadyRecommended5	my {STR_VAR_2} doesn't need anything?	up
 gText_ApprenticeMonFirstThanks10	Okay, so it's my {STR_VAR_1} you chose?	upstream-unresolved
 gText_ApprenticeMonFirstThanks5	my {STR_VAR_1} at the head of the line!	upstream-unresolved
 gText_ApprenticePleaseTeach5	Call me {STR_VAR_1}! Glad to meet you!	upstream-unresolved
-gText_ApprenticeThanksHeldItem0	I think I have that {STR_VAR_1}, too.	upstream-unresolved
 gText_ApprenticeWhatHeldItem15	I have here my {STR_VAR_1} that I wish	upstream-unresolved
 gText_ApprenticeWhichMon11	{STR_VAR_1} and {STR_VAR_2}, you see.	upstream-unresolved
 gText_ApprenticeWhichMon12	It's either {STR_VAR_1} or {STR_VAR_2}.	upstream-cut

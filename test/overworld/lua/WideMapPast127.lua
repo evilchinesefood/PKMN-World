@@ -157,6 +157,12 @@ local function settle(from, tag)
   end
   local ok = awaitControl(600)
   F.idle(40)
+  -- Goldenrod's first-visit call can start after Teleport briefly releases control.
+  if F.taskLive(S.ExecuteMatchCall) then
+    F.shot(tag .. "_call")
+    ok = awaitControl(1200) and ok
+    F.idle(20)
+  end
   F.shot(tag .. "_landed")
   return ok
 end

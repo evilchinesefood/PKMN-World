@@ -251,16 +251,28 @@ local function generatedMons()
   end
   return n
 end
--- Mark every free sprite slot used and hidden; returns the slots to hand back.
+-- Mark free sprite slots used and hidden. Pause the dummy sprites too:
+-- ContinueAnim would advance past their single ANIM_END while the slots are held.
+local ANIM_FLAGS = 0x2C -- struct Sprite: delay, animPaused, affineAnimPaused
 local function takeSprites()
   local taken = {}
   for i = 0, SP.count - 1 do
-    local a = S.gSprites + i * SP.stride + SP.inUse
-    if (F.r8(a) & 1) == 0 then taken[#taken + 1] = { a, F.r8(a) }; F.w8(a, F.r8(a) | 5) end
+    local sprite = S.gSprites + i * SP.stride
+    local flags = F.r8(sprite + SP.inUse)
+    if (flags & 1) == 0 then
+      taken[#taken + 1] = { sprite, flags, F.r8(sprite + ANIM_FLAGS) }
+      F.w8(sprite + ANIM_FLAGS, 0xC0)
+      F.w8(sprite + SP.inUse, flags | 5)
+    end
   end
   return taken
 end
-local function giveSprites(taken) for _, t in ipairs(taken) do F.w8(t[1], t[2]) end end
+local function giveSprites(taken)
+  for _, t in ipairs(taken) do
+    F.w8(t[1] + SP.inUse, t[2])
+    F.w8(t[1] + ANIM_FLAGS, t[3])
+  end
+end
 local function takePalettes()
   local taken = {}
   for i = 0, 15 do
@@ -311,6 +323,7 @@ local function noSprites(tag, weather)
     if s then break end
     endSearch()
   end
+  if s then F.idle(5); F.shot(tag .. "_restored") end
   F.check(tag .. ": with sprite slots free the grass shakes again", s ~= nil)
   F.check(tag .. ": and wears the fog palette", hasTag(TAG_FOGGED_GRASS), tagText())
   endSearch()

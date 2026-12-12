@@ -47,7 +47,7 @@ local DN_TX, DN_TY, DN_MOVES, DN_WIN = 18, 20, 24, 25
 local ARROW_X0, ARROW_X1, ARROW_ROWS, INK = 196, 223, 12, 15
 local SEARCHES = tonumber(os.getenv("PW_DMW_SEARCHES") or "24")
 
-local SPOT = { tag = "route124", g = 0, m = 39, shore = { 59, 45 }, home = { 59, 50 }, species = 72 }
+local SPOT = { tag = "route124", g = 0, m = 39, shore = { 59, 45 }, species = 72 }
 
 -- ---- script lever and state ----------------------------------------------------------------
 local SCRIPT_BUF = S.gStringVar4 + 960
@@ -227,18 +227,6 @@ local function step(dir)
   F.idle(4)
   return false
 end
-local function leg(tx, ty)
-  for _ = 1, 40 do
-    local x, y = F.pos()
-    if x == tx and y == ty then return true end
-    local dir = x < tx and "Right" or x > tx and "Left" or y < ty and "Down" or "Up"
-    if not step(dir) then
-      local side = (dir == "Right" or dir == "Left") and (y < ty and "Down" or "Up") or (x < tx and "Right" or "Left")
-      if not step(side) then return false end
-    end
-  end
-  return false
-end
 local R = { moves = 0, sideChanges = 0, arrowBad = {}, sideBad = {}, overBad = {}, steps = 0, stepBad = {},
   searches = 0, lost = {}, stuck = {}, underOld = 0 }
 local function chase(tag)
@@ -330,11 +318,18 @@ F.run(function()
   if not F.check("SURF from the party menu", partySurf(), where()) then F.finish(); return end
   for _ = 1, 5 do step("Down") end
   F.check("R on the water species in the DexNav registers it", register(SPOT.species), string.format("var %04X", var(VAR_DEXNAV_SPECIES)))
+  -- A chase can cross the shore. Start each trial from the registered Surf position,
+  -- varying the delay so the same encounter is not replayed on every restore.
+  local start = F.out .. "surf.ss"
+  assert(client.savestate(start))
   for i = 1, SEARCHES do
     if R.moves >= 2 and R.underOld >= 1 then break end
+    if i > 1 then
+      assert(client.loadstate(start))
+      F.idle((i - 1) * 7)
+    end
     chase(string.format("%s_%d", SPOT.tag, i))
     if F.reportCrash("search" .. i) then break end
-    leg(SPOT.home[1], SPOT.home[2])
   end
   F.L(string.format("  %d searches, %d moves (%d onto the window's side, %d under it), %d steps read; got away or lost: %s",
     R.searches, R.moves, R.sideChanges, R.underOld, R.steps, table.concat(R.lost, " ")))

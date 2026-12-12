@@ -683,8 +683,8 @@ gText_ApprenticeThanksNoHeldItem0::
 	.string "Thank you so much!$"
 
 gText_ApprenticeThanksHeldItem0::
-	.string "Oh, I'm so glad…\n"
-	.string "I think I have that {STR_VAR_1}, too.\p"
+	.string "Oh, I'm so glad… I think I have\n"
+	.string "that {STR_VAR_1}, too.\p"
 	.string "I'm delighted it's settled!\n"
 	.string "Awesome! Wicked! Awoooh!\p"
 	.string "Thank you so much!$"
@@ -852,8 +852,8 @@ gText_ApprenticeThanksNoHeldItem5::
 
 gText_ApprenticeThanksHeldItem5::
 	.string "Okay, gotcha.\n"
-	.string "I'll find time somehow and find\l"
-	.string "that {STR_VAR_1} you recommended.\p"
+	.string "I'll find time somehow and find that\l"
+	.string "{STR_VAR_1} you recommended.\p"
 	.string "I'm glad I met a good mentor in you.\n"
 	.string "Thanks! See you around!$"
 
@@ -1146,7 +1146,8 @@ gText_ApprenticeThanksNoHeldItem13::
 	.string "for help like this.$"
 
 gText_ApprenticeThanksHeldItem13::
-	.string "Hm, all right. That's one {STR_VAR_1}.\n"
+	.string "Hm, all right.\n"
+	.string "That's one {STR_VAR_1}.\l"
 	.string "My POKéMON's arm is fine, so I'll make\l"
 	.string "it hold that item right away.\p"
 	.string "I hope I can keep hitting you up\n"

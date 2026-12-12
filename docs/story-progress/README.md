@@ -60,7 +60,7 @@ Use the native fixture below to inspect new location text and markers.
 
 ## Coverage and boundaries
 
-There are 164 authored objectives: 46 Kanto, 64 Johto, 51 Hoenn, plus three
+The 167 authored objectives include 47 Kanto, 66 Johto, 51 Hoenn, plus three
 not-started entries. These cover each authored main campaign from its opening
 through its regional Champion flag, including deliveries, villain scenes,
 field-move prerequisites, remaining badges and actual League entrance gates.

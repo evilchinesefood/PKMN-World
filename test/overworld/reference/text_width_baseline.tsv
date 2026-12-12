@@ -261,7 +261,6 @@ TrendWatcher_Text_FemaleTaughtMePhrase	was what {STR_VAR_3} from LITTLEROOT	upst
 TrendWatcher_Text_MaleTaughtMePhrase	was what {STR_VAR_3} from LITTLEROOT	upstream-unresolved
 VioletCity_TrainerSchool_Text_Notebook3	trainers.	upstream-cut
 gControlsGuide_Text_DPad	headings.	upstream-cut
-gControlsGuide_Text_LRButtons	press the L or R Button.	upstream-cut
 gPokeNewsTextGameCorner_Upcoming	here in just this many days: {STR_VAR_1}!	upstream-cut
 gPokeNewsTextLilycove_Upcoming	will be in just this many days: {STR_VAR_1}!	upstream-cut
 gPokeNewsTextSlateport_Upcoming	it in just this many days: {STR_VAR_1}!”	upstream-unresolved

@@ -218,7 +218,8 @@ NewBarkTown_Text_LabSign:
 	.string "PROF.ELM'S LAB$"
 
 NewBarkTown_Text_Door:
-	.string "The door is locked.$"
+	.string "This door is locked.\n"
+	.string "The lab entrance is to the left.$"
 
 NewBarkTown_Text_Wooper:
 	.string "WOOPER: Woooooop.$"
@@ -234,8 +235,8 @@ NewBarkTown_Text_FatManState3:
 
 NewBarkTown_Text_LassState2:
 	.string "Wait, {PLAYER}!\p"
-	.string "It's dangerous to go out\n"
-	.string "without a POKéMON!\p"
+	.string "Go see PROF. ELM at the lab\n"
+	.string "before you leave town!\p"
 	.string "Wild POKéMON jump out of the grass\n"
 	.string "on the way to the next town.$"
 

@@ -1,4 +1,4 @@
--- Every Story objective drawn on the real screen, main and optional, 164 in all.
+-- Every Story objective drawn on the real screen, main and optional.
 --
 -- For each objective the save holds exactly the flags, vars, items and intro bits of the first
 -- story-progress host-test case that reaches it (test/overworld/story-progress/stages.lua, written

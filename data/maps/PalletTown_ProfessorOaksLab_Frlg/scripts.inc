@@ -1377,7 +1377,9 @@ PalletTown_ProfessorOaksLab_EventScript_RightSignAlt::
 
 PalletTown_ProfessorOaksLab_Text_RivalGrampsIsntAround::
 	.string "{RIVAL}: What, it's only {PLAYER}?\n"
-	.string "Gramps isn't around.$"
+	.string "Gramps isn't around.\p"
+	.string "Try the path north of here,\n"
+	.string "between our houses.$"
 
 PalletTown_ProfessorOaksLab_Text_RivalFedUpWithWaiting::
 	.string "{RIVAL}: Gramps!\n"

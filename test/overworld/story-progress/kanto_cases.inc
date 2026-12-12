@@ -9,7 +9,7 @@ static void TestKanto(void)
 {
     Reset();
     SetStarted(REGION_KANTO);
-    Expect(REGION_KANTO, "kanto.starter");
+    Expect(REGION_KANTO, "kanto.meet_oak");
     SetFlag(FLAG_SYS_POKEMON_GET);
     SetFlag(FLAG_SYS_POKEDEX_GET);
     SetFlag(FLAG_SYS_GAME_CLEAR);
@@ -18,6 +18,8 @@ static void TestKanto(void)
     SetItem(ITEM_HM04);
     SetItem(ITEM_SILPH_SCOPE);
     SetItem(ITEM_CARD_KEY);
+    Expect(REGION_KANTO, "kanto.meet_oak");
+    SetVar(VAR_MAP_SCENE_PALLET_TOWN_PROFESSOR_OAKS_LAB, 1);
     Expect(REGION_KANTO, "kanto.starter");
     SetVar(VAR_MAP_SCENE_PALLET_TOWN_PROFESSOR_OAKS_LAB, 2);
     Expect(REGION_KANTO, "kanto.starter");

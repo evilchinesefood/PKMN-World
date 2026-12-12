@@ -187,7 +187,7 @@ is clean; keep it that way.
 | [`CardKeyDescription.lua`](#cardkeydescriptionlua) | fresh new game | The Radio Tower Director's CARD KEY obtain box names no Silph Co.; Bag shots of the CARD KEY and BASEMENT KEY descriptions. |
 | [`TextWidthTour.lua`](#textwidthtourlua) | fresh new game | One fixed-input pass over 211 screenshots of the screens that centre or size text with `GetStringWidth`, for pixel-diffing two builds; the BW battle action labels (normal, Hoenn Safari, Kanto Safari) are centred in their buttons. |
 | [`AlphSlidingPuzzleMash.lua`](#alphslidingpuzzlemashlua) | fresh new game | Seeded mashes on all four Ruins of Alph sliding puzzles keep every board invariant; B beats A on one frame; a final placement with A and L leaves the cursor upright and the board solved. |
-| [`RevisedHintLines.lua`](#revisedhintlineslua) | fresh new game | The six rewritten NPC and sign lines (Elm, both Goldenrod bike clerks, the 2F youngster, the Radio Tower quiz, the Pallet notice, the Six Island old man) through their real triggers, with the bike gift's refuse, bag-full and accept branches. |
+| [`RevisedHintLines.lua`](#revisedhintlineslua) | fresh new game | NPC and sign directions in Pallet and New Bark, Goldenrod bike gifts and radio quiz, and the Six Island old man through their real triggers. |
 | [`HatchMetLocation.lua`](#hatchmetlocationlua) | fresh new game | Eggs hatched, gifts given and wild Pokemon caught in Ecruteak, in Johto sections at or past 0xFD and in the hub record their own section as the met location, with the summary memo and the Protein friendship bonus to match; an OT that is a prefix of a seven-letter player name is an outsider (EXP, obedience, memo). |
 | [`MetLocationOldSave.lua`](#metlocationoldsavelua) | `fixtures/v15_metloc_special_area.srm` | A format 15 save made on the master ROM, holding Pokemon met on late Johto maps as SPECIAL AREA, continues as format 16 with every party and PC byte unchanged; they still read SPECIAL AREA, its old Egg hatches with ICE PATH, and the re-save is format 16 with the PC sectors byte for byte. |
 | [`RelearnerLongLearnset.lua`](#relearnerlonglearnsetlua) | fresh new game | Fallarbor's relearner lists all 29 of Gallade's and 24 of Zangoose's relearnable moves, scrolls to both ends, survives a mash and teaches the last one into a full moveset. |
@@ -2560,7 +2560,7 @@ as a whole instruction. A fresh game is taken into Pallet, New Bark and Littlero
 from the Start menu with real input, and the action each of the three rows prints is read from the
 live resolver results: its first line must end in `.`, `!` or `?`. The unfixed ROM printed
 "Meet Prof. Oak and choose" for Kanto on every visit. `test/overworld/story-progress/run.py`
-applies the same rule to all 164 authored objectives. Unfixed ROM **22/25** (the Kanto row on all
+applies the same rule to all authored objectives. Unfixed ROM **22/25** (the Kanto row on all
 three visits), fixed **25/25**.
 ### `HubPassContexts.lua`
 
@@ -5328,7 +5328,9 @@ middle slots empty. With the fallback, seeds 1, 2, 3, 7, 27, 7919, 104729 and 27
 
 ### `RevisedHintLines.lua`
 
-The six NPC and sign scripts whose lines ce646ce30b rewrote, each driven through its real trigger
+The player can find Oak from the rival's hint, find Elm's entrance from the locked side door,
+and get directions back to Elm at the west exit after returning with a starter via the Hub Pass.
+The suite also covers the NPC and sign scripts changed in ce646ce30b, each driven through its real trigger
 with a seeded A/B mash, Yes/No answers steered by the menu cursor. Elm's first directions after the
 starter must promise no phone number and leave `FLAG_ENABLE_PROF_BIRCH_MATCH_CALL` clear (the owner
 removed Johto's PROF. BIRCH contact); later visits repeat them, and after Togepi he asks about the
@@ -10437,6 +10439,12 @@ Three scenes, all triggered with real input on the real script:
 `gStringVar4` and every menu row must spell the item that way and never the run-together way.
 **Discrimination:** unfixed 27/35, fixed 35/35.
 
+### `IntroStoryGuide.lua`
+
+Boots a new game, advances to page three of the controls guide and checks all four lines of
+the START and L/R instructions against the rendered font. The guide points to Story and explains
+how to read more hints. `StoryTrackerHintButtons.lua` exercises the corresponding menu.
+
 ### `ControlsGuideTopBarPalette.lua`
 
 Stress pass 18, lane `regress17`: the third caller of `HofPCTopBar_AddWindow`. Pass 16 (#1116)
@@ -12756,7 +12764,7 @@ equals the price of what reached the PC. **gone:** the news cleared, she is gone
 found: **30/30** (10,243 frames); a scratch build whose roof hid her on the sale day failed 26/30.
 ### `StoryTrackerScreens.lua`
 
-Stress pass 20, lane `tracker`. Every Story objective read on the real screen: all 164, main and
+Stress pass 20, lane `tracker`. Reads every Story objective on the real screen, main and
 optional. `test/overworld/story-progress/stages.py` instruments a scratch copy of the host test and
 writes `stages.lua`, the flags, vars, items and intro bits of the first case that reaches each
 objective (`stages.py --check` in host validation fails when it is stale). From a fresh hub save the
@@ -12764,7 +12772,7 @@ suite sets each stage with the game's own `setflag`/`setvar`/`additem` script co
 from the Start menu, picks the region with Down and turns every detail page with Right. **Oracles:**
 the ROM resolves the stage to that objective; no drawn text pixel touches the body window's last
 pixel row or right edge, or the footer's right edge (rows 2 and down, below its rounded corners);
-the field is walkable after each visit. 530 pages are screenshot. The item and Pokémon spellings it
+the field is walkable after each visit. The suite captures every page. The item and Pokémon spellings it
 showed (#1164) are failed on the host by `ValidateItemNameText.py`, which now reads Story objective
 text, and by `story-progress/run.py`. Mutants: a Johto medicine "why" line too long to fit fails the
 clip oracle on its pages (4/6 FAIL); the deliver-medicine stage without the SecretPotion fails the
@@ -12888,7 +12896,7 @@ Mart or Union Cave, and the rope lands at map 0/0.
 ### `StoryMapPins.lua`
 
 Stress pass 20, lane `tracker2`. Every Story objective's "Show destination on map" page, main and
-optional, 164 in all, opened with real input from World Transit. Each objective's state is the stage
+optional, opened with real input from World Transit. Each objective's state is the stage
 `story-progress/stages.lua` gives it, written through the game's own setflag/setvar/additem commands;
 Story is opened from the Start menu, the region picked with Down, the optional page reached with
 Right, and A opens the map, A toggles its details and B returns. Then the player stands in Cerulean,

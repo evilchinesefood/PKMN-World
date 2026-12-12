@@ -1,8 +1,15 @@
 // Regional evidence only: see docs/story-progress/kanto.md.
-STORY_OBJECTIVE(sKantoStarter, "kanto.starter", STORY_PIN(PALLET_TOWN),
+STORY_OBJECTIVE(sKantoMeetOak, "kanto.meet_oak", STORY_PIN(PALLET_TOWN),
     "Starting in Pallet",
     "Your Kanto journey has begun.",
-    "Meet Prof. Oak.\nChoose a partner.",
+    "Walk north to the tall grass.",
+    "Pallet Town\nPath between the two houses",
+    "Prof. Oak will meet you there.");
+
+STORY_OBJECTIVE(sKantoStarter, "kanto.starter", STORY_PIN(PALLET_TOWN),
+    "Starting in Pallet",
+    "Prof. Oak took you to his lab.",
+    "Choose a partner.",
     "Pallet Town\nProf. Oak's Lab",
     "A partner lets you explore.");
 
@@ -337,6 +344,8 @@ static const struct StoryObjective *ResolveKanto(void)
     // Badge evidence prevents stale opening scenes trapping migrated saves.
     if (!hasBadge && lab < 6)
     {
+        if (lab == 0)
+            return &sKantoMeetOak;
         if (lab < 3)
             return &sKantoStarter;
         if (lab == 3)

@@ -162,7 +162,13 @@ NewBarkTown_Lab_EventScript_ElmChoosePokemon::
 
 NewBarkTown_Lab_EventScript_TriggerReturnPlayer::
 	lock
+	goto_if_set FLAG_JOHTO_STARTER_CHOSEN, NewBarkTown_Lab_EventScript_AskForDirections
 	msgbox NewBarkTown_Lab_Text_ElmWhereGoing, MSGBOX_DEFAULT
+	goto NewBarkTown_Lab_EventScript_ReturnPlayer
+
+NewBarkTown_Lab_EventScript_AskForDirections::
+	msgbox NewBarkTown_Lab_Text_AskForDirections, MSGBOX_DEFAULT
+NewBarkTown_Lab_EventScript_ReturnPlayer::
 	closemessage
 	applymovement OBJ_EVENT_ID_PLAYER, NewBarkTown_Lab_Movement_ReturnPlayer
 	waitmovement 0
@@ -684,6 +690,10 @@ NewBarkTown_Lab_Text_ElmChooseAPokemon:
 NewBarkTown_Lab_Text_ElmWhereGoing:
 	.string "ELM: Wait! Where are you\n"
 	.string "going?$"
+
+NewBarkTown_Lab_Text_AskForDirections:
+	.string "ELM: Wait! Come talk to me\n"
+	.string "before you go!$"
 
 NewBarkTown_Lab_Text_ChooseCyndaquil:
 	.string "ELM: You'll take {STR_VAR_1},\n"

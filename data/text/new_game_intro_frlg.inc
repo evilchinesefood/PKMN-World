@@ -142,17 +142,16 @@ gControlsGuide_Text_BButton::
 	.string "and cancel a mode.$"
 
 gControlsGuide_Text_StartButton::
-	.string "Press this button to open the\n"
-	.string "MENU.$"
+	.string "Open the menu. Choose STORY\n"
+	.string "to see what to do next.$"
 
 gControlsGuide_Text_SelectButton::
 	.string "Used to shift items and to use\n"
 	.string "a registered item.$"
 
 gControlsGuide_Text_LRButtons::
-	.string "If you need help playing the\n"
-	.string "game, or on how to do things,\n"
-	.string "press the L or R Button.$"
+	.string "In STORY, pick a region with A.\n"
+	.string "Press L or R to turn the page.$"
 
 gOakSpeech_Text_AskPlayerGender::
 	.string "Now tell me. Are you a boy?\n"

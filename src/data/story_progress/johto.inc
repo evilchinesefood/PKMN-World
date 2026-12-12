@@ -16,10 +16,18 @@ STORY_OBJECTIVE(sJohtoStarter,
     "New Bark Town\nPokémon Lab",
     "Check the three Poké Balls.");
 
+STORY_OBJECTIVE(sJohtoElmDirections,
+    "johto.elm-directions", STORY_PIN(NEW_BARK_TOWN),
+    "Elm's errand",
+    "You chose a partner Pokémon.",
+    "Talk to Prof. Elm again.",
+    "New Bark Town\nPokémon Lab",
+    "Ask him for directions before\nyou leave the lab.");
+
 STORY_OBJECTIVE(sJohtoMrPokemon,
     "johto.mr-pokemon", STORY_PIN(ROUTE_30),
     "Elm's errand",
-    "You chose a partner Pokémon.",
+    "Elm gave you directions.",
     "Visit Mr. Pokémon.",
     "Route 30\nMr. Pokémon's house",
     "Travel north from Cherrygrove.");
@@ -39,6 +47,14 @@ STORY_OBJECTIVE(sJohtoFirstBalls,
     "Speak to Elm's aide.",
     "New Bark Town\nPokémon Lab exit",
     "Make room for his Poké Balls.");
+
+STORY_OBJECTIVE(sJohtoMom,
+    "johto.mom", STORY_PIN(NEW_BARK_TOWN),
+    "Leaving home",
+    "You got Poké Balls from the aide.",
+    "Say goodbye to Mom.",
+    "New Bark Town\nYour house, downstairs",
+    "Talk to Mom before heading\nwest to Route 29.");
 
 STORY_OBJECTIVE(sJohtoSprout,
     "johto.sprout", STORY_PIN(SPROUT_TOWER),
@@ -597,12 +613,18 @@ static const struct StoryObjective *ResolveJohto(void)
     {
         if (lab == 4 || V(VAR_CHERRYGROVE_CITY_STATE) >= 2)
             return &sJohtoReturnElm;
-        if (F(FLAG_JOHTO_STARTER_CHOSEN) || lab >= 2)
+        if (lab >= 2)
             return &sJohtoMrPokemon;
+        // Taking a ball leaves the exit blocked until Elm gives directions.
+        if (F(FLAG_JOHTO_STARTER_CHOSEN))
+            return &sJohtoElmDirections;
         return lab == 1 ? &sJohtoStarter : &sJohtoElm;
     }
     if (!anyBadge && !pastViolet && lab == 5)
         return &sJohtoFirstBalls;
+    // New Bark's west exit stays closed until Mom advances town state 4 to 5.
+    if (!anyBadge && !pastViolet && lab == 6 && V(VAR_NEWBARK_TOWN_STATE) == 4)
+        return &sJohtoMom;
 
     // Route 32 checks Silver's tower scene, Falkner and the aide's Egg.
     // FLASH is shared with Hoenn and is neither the scene nor a travel gate.

@@ -36,15 +36,19 @@ static void TestJohto(void)
     SetVar(VAR_NEWBARKTOWN_LABSTATE, 1);
     Expect(REGION_JOHTO, "johto.starter");
     SetFlag(FLAG_JOHTO_STARTER_CHOSEN);
+    Expect(REGION_JOHTO, "johto.elm-directions");
     SetVar(VAR_NEWBARKTOWN_LABSTATE, 2);
     Expect(REGION_JOHTO, "johto.mr-pokemon");
     SetVar(VAR_CHERRYGROVE_CITY_STATE, 2);
     SetVar(VAR_NEWBARKTOWN_LABSTATE, 4);
     Expect(REGION_JOHTO, "johto.return-elm");
+    SetVar(VAR_NEWBARK_TOWN_STATE, 4);
     SetVar(VAR_NEWBARKTOWN_LABSTATE, 5);
     SetFlag(FLAG_JOHTO_ADVENTURE_STARTED); // Set by the Egg return before Balls.
     Expect(REGION_JOHTO, "johto.first-balls");
     SetVar(VAR_NEWBARKTOWN_LABSTATE, 6);
+    Expect(REGION_JOHTO, "johto.mom");
+    SetVar(VAR_NEWBARK_TOWN_STATE, 5);
     Expect(REGION_JOHTO, "johto.sprout");
     SetFlag(FLAG_RECEIVED_HM_FLASH); // Shared Hoenn flag is not a tower clear.
     Expect(REGION_JOHTO, "johto.sprout");

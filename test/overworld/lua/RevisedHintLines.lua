@@ -1,6 +1,8 @@
--- The six NPC and sign scripts whose lines were rewritten so their advice matches this game, each
+-- The NPC and sign scripts whose lines were rewritten so their advice matches this game, each
 -- driven through its real trigger with a seeded A/B mash (Yes/No boxes steered by the cursor).
 --
+-- New Bark side door: directs the player to the lab entrance. Pallet lab: the rival tells the
+-- player where to look for Oak before the grass scene.
 -- New Bark lab: Elm's first directions promise no phone number and leave PROF. BIRCH's match-call
 -- flag clear, later visits repeat the directions, and after Togepi Elm asks about the POKeDEX
 -- without sending the player to a phone.
@@ -261,6 +263,25 @@ F.run(function()
     end
   end
 
+  if F.check("lab: outside the locked side door", warp(75, 0, 12, 8)) then
+    local ok = talk("Up", "lab_door")
+    F.check("lab: the locked door directs players left", ok and has(heard(), "locked", "lab entrance", "left"), heard())
+  end
+
+  -- A Hub Pass trip can put us outside with a starter before Elm gives directions.
+  var(VAR_NEWBARK_TOWN_STATE, 2)
+  var(VAR_NEWBARKTOWN_LABSTATE, 1)
+  if F.check("lass: at the west exit with a starter", warp(75, 0, 1, 12)) then
+    Seen.all, Seen.last = {}, nil
+    F.w8(S.gStringVar4, 0xFF)
+    reseed("lass_exit")
+    F.step("Left")
+    local ok = mashOut("lass_exit")
+    local x, y = F.pos()
+    F.check("lass: sends us back to Elm without denying the starter",
+      ok and x == 1 and y == 12 and has(heard(), "PROF. ELM", "lab") and lacks(heard(), "without a POKeMON"), heard())
+  end
+
   -- Goldenrod Bike Shop.
   flag(FLAG_RECEIVED_BIKE, false)
   if F.check("bike: in front of the clerk", warp(84, 0, 4, 5)) then
@@ -375,6 +396,12 @@ F.run(function()
       F.check("pallet: the notice points to START and STORY (" .. i .. ")",
         has(heard(), "Press START and choose STORY") and lacks(heard(), "HELP", "L or R"), heard())
     end
+  end
+
+  if F.check("pallet: facing the rival before meeting Oak", warp(38, 3, 5, 5)) then
+    local ok = talk("Up", "pallet_rival")
+    F.check("pallet: the rival points to the path between the houses",
+      ok and has(heard(), "path north", "between our houses"), heard())
   end
 
   -- Six Island Pokemon Center, after the rival's scene there.

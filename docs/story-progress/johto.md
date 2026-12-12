@@ -9,11 +9,18 @@ keys do not complete Johto story scenes.
 ## Opening and Violet
 
 - `data/maps/NewBarkTown_Lab/scripts.inc`: lab state 0 is Elm's introduction;
-  1 is choosing a starter; 2/3 is the errand; 4 is the return/police scene;
+  1 covers both choosing a starter and talking to Elm again for directions.
+  `FLAG_JOHTO_STARTER_CHOSEN` separates those steps. The exit stays blocked
+  until that conversation advances the lab to 2.
+  2/3 is the errand and 4 is the return/police scene;
   5 follows delivery of the Mystery Egg; 6 follows successfully receiving the
   aide's first Poké Balls. `FLAG_JOHTO_ADVENTURE_STARTED` is set at state 5,
   **before** the first-balls gift. State 5 therefore retains the aide reminder
   even when that flag is set. A full bag does not advance to 6.
+- `data/maps/NewBarkTown/scripts.inc` blocks Route 29 while
+  `VAR_NEWBARK_TOWN_STATE` is 4. After the aide gives the Poké Balls, the
+  farewell in `data/maps/NewBarkTown_PlayersHouse_1F/scripts.inc` advances
+  the town to 5, opening the road to Violet City.
 - `data/maps/Route30_MrPokemonsHouse/scripts.inc`: Mr. Pokémon's completed
   scene sets lab state 4 and Cherrygrove state 2. Neither Mystery Egg ownership
   nor the shared Pokédex flag is used as evidence of this visit.
@@ -30,8 +37,8 @@ keys do not complete Johto story scenes.
   Exp. Share ownership does not complete it. Route 32 state 5 also establishes
   passage beyond those requirements.
 
-The corresponding objectives are `elm`, `starter`, `mr-pokemon`, `return-elm`,
-`first-balls`, `sprout`, `falkner`, `violet-egg` and `violet-gift`, prefixed with `johto.`.
+The corresponding objectives are `elm`, `starter`, `elm-directions`, `mr-pokemon`, `return-elm`,
+`first-balls`, `mom`, `sprout`, `falkner`, `violet-egg` and `violet-gift`, prefixed with `johto.`.
 
 ## Azalea and Ilex
 

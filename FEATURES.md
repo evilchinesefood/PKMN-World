@@ -126,7 +126,7 @@ Travel never heals the party, and the hub is never a white-out point.
 ## Story screen
 
 **Story** in the Start menu shows each region's status, badges, current objective, where to go
-and the last milestone you reached. It tracks 164 objectives (Kanto 46, Johto 64, Hoenn 51, plus a
+and the last milestone you reached. It tracks 167 objectives (Kanto 47, Johto 66, Hoenn 51, plus a
 not-started entry for each) and has extra pages for the Lostelle, GS Ball and New Mauville errands.
 Press A to show the destination on the map. Details are in
 [docs/story-progress](docs/story-progress/README.md).

@@ -80,7 +80,7 @@ end
 
 F.run(function()
   if not F.check("boots to the hub", F.boot(100)) then F.finish(); return end
-  visit("Pallet", 37, 0, 10, 8, 0, "kanto.starter")
+  visit("Pallet", 37, 0, 10, 8, 0, "kanto.meet_oak")
   visit("New Bark", 75, 0, 10, 10, 1, "johto.elm")
   visit("Littleroot", 0, 9, 10, 10, 2, "hoenn.clock")
   F.finish()

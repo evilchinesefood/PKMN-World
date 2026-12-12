@@ -53,11 +53,12 @@ return {
       { after = 'pokedex', map = 'Route101', species = 'SPECIES_MUDKIP', budget = 500 },
       { after = 'route110', map = 'Route110', species = 'SPECIES_ELECTRIKE', budget = 400 },
     },
-    -- No League grind map: Route121 is back through Victory Road. The gate grinds where it stands.
+    -- The League uses the north entrance to Victory Road for cave encounters.
     grindMap = { juan = 'Route121' },
     exclude = { 'SPECIES_CASTFORM', 'SPECIES_WYNAUT', 'SPECIES_WOBBUFFET' },
-    -- MossdeepCity_Gym: the planner does not model the exit pad, so heal after the beat leaves by it.
-    noDetour = { 'Sootopolis', 'SeafloorCavern', 'CaveOfOrigin', 'SkyPillar', 'VictoryRoad', 'MossdeepCity_Gym' },
+    -- Leave Magma Hideout via the scripted Strength pushes and Mossdeep Gym via
+    -- the exit pad before looking for a Center. The travel planner cannot do either.
+    noDetour = { 'Sootopolis', 'SeafloorCavern', 'CaveOfOrigin', 'SkyPillar', 'VictoryRoad', 'MossdeepCity_Gym', 'MagmaHideout' },
     -- Beats that open with their own travel, so a Center trip need not walk back to the last tile.
     startAnywhere = { 'jagged_pass', 'go_goggles', 'tate_liza' },
     done = {},

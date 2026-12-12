@@ -538,6 +538,11 @@ return function(F, N, S, here)
     for _, o in ipairs(N.header(F.grp(), F.mapn()).objs) do
       if o.gfx == C.OBJ_EVENT_GFX_NURSE or o.gfx == C.OBJ_EVENT_GFX_NURSE_FRLG then return { N.mapName() } end
     end
+    -- Ever Grande's two halves share a map. From the north exit of Victory Road the
+    -- League nurse is ahead, but the named Center is back across the boulders.
+    if N.mapName() == 'EverGrandeCity' and N.floodLive()['18,6'] then
+      return { 'EverGrandeCity_PokemonLeague_1F' }
+    end
     N.resetPlanCaches()
     local lo, hi = N.region.lo, N.region.hi
     local start = F.grp() * 256 + F.mapn()
@@ -743,12 +748,13 @@ return function(F, N, S, here)
   local function grassTiles()
     local g = N.liveGrid()
     local reach = N.floodLive()
+    local cave = cavePacing or (grinding and N.mapName() == 'VictoryRoad_1F')
     local px, py = F.pos()
     local tiles = {}
     for y = 0, g.h - 1 do
       for x = 0, g.w - 1 do
         local v = g.get(x, y)
-        if v and (v & 0x0C00) == 0 and (cavePacing or GRASS[g.beh(v & 0x3FF)]) and reach[x .. ',' .. y] then
+        if v and (v & 0x0C00) == 0 and (cave or GRASS[g.beh(v & 0x3FF)]) and reach[x .. ',' .. y] then
           tiles[#tiles + 1] = { x, y, reach[x .. ',' .. y] }
         end
       end
@@ -849,11 +855,16 @@ return function(F, N, S, here)
   function Nat.grind(target, budget, map, opts)
     local _, avg = Nat.level()
     if avg >= target then return 0, 0 end
+    -- From Hoenn's lobby the only nearby encounters are inside the north
+    -- entrance. Searching for grass tries to cross the reset boulders on B1F.
+    local fromLeague = not map and N.mapName() == 'EverGrandeCity_PokemonLeague_1F'
+    if fromLeague then map = 'VictoryRoad_1F' end
     L(string.format('NAT grind: to average L%d (now L%d) budget %d steps', target, avg, budget))
     grinding = true
     local s0 = N.steps
     local wo = pace(function() local _, a = Nat.level(); return a >= target end, budget, mapGood(map), { fight = true, policy = N.defaultPolicy })
     grinding = false
+    if fromLeague then assert(N.travel('EverGrandeCity_PokemonLeague_1F'), 'return to the League after training') end
     local spent = N.steps - s0
     stats.grindSteps = stats.grindSteps + spent
     local _, now = Nat.level()

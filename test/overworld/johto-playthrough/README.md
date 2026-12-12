@@ -187,6 +187,11 @@ The mode sets Exp. Share on and Hard Mode off by writing the save, and Exp stays
 Teams are Chikorita, Mareep, Wooper (Johto); Squirtle, Rattata, Geodude (Kanto); Torchic, Mudkip,
 Electrike (Hoenn). A Togepi Egg and gift Pokemon stay in the party but are not counted as team.
 
+In Hoenn, the runner waits until it has pushed the Magma Hideout boulders and left the
+hideout before looking for a Center. On the north side of Ever Grande it uses the League
+nurse. Extra training from the League lobby takes place just inside Victory Road's north
+entrance so the team can return without crossing the Strength puzzle again.
+
 ### Results (November 10, 2026, ROM `7EF02FB9B011CAE8E9801644F288C75D`)
 
 Logs are `evidence/natural-johto.log`, `natural-kanto.log` and `natural-hoenn.log`. Limits are the

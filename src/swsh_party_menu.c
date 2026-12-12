@@ -3947,8 +3947,8 @@ static bool32 CanSwitchWithL(void)
 }
 
 // R opens the boxes from the party menus that pick a Pokemon on the field: the Start menu's, the
-// Day Care's, every service NPC's (relearners, tutors, deleters, Name Raters; issue #1265) and
-// every in-game trader's (issue #1318).
+// Day Care's, every service NPC's (relearners, tutors, deleters, Name Raters, groomers and the
+// Lake of Rage Magikarp buyer; issue #1265) and every in-game trader's (issue #1318).
 // Leaving the boxes rebuilds the same menu (CB2_ReopenPartyMenuFromPC), so a boxed Pokemon is
 // served or traded only after it is withdrawn into the party.
 static bool32 CanOpenBoxesFromPartyMenu(void)

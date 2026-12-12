@@ -28,8 +28,7 @@ LakeOfRage_House2_EventScript_FisherAnotherMagikarp::
 	goto_if_eq VAR_RESULT, FALSE, LakeOfRage_House2_EventScript_FisherNo
 	getpartysize
 	goto_if_eq VAR_RESULT, 1, LakeOfRage_House2_EventScript_LastMon
-	special ChoosePartyMon
-	waitstate
+	special ChoosePartyMonForService
 	lock
 	showmoneybox 0, 0
 	goto_if_eq VAR_0x8004, PARTY_NOTHING_CHOSEN, LakeOfRage_House2_EventScript_FisherNoMoneyBox

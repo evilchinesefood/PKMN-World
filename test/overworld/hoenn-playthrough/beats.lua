@@ -247,11 +247,12 @@ return function(F, N, C, log)
     return function(t, k) if k == 'multi' then return idx end return N.defaultPolicy(t, k) end
   end
 
-  beat('sail_slateport', function()
+  local function sailToSlateport()
     assert(N.travel('DewfordTown'))
     assert(N.talk(2, { policy = pick(1) }))   -- PETALBURG / SLATEPORT / EXIT
     N.settle()
-  end, function() return at('Route109') or at('SlateportCity') end)   -- Briney docks on Route 109's beach
+  end
+  beat('sail_slateport', sailToSlateport, function() return at('Route109') or at('SlateportCity') end)
 
   beat('devon_dock', function()
     assert(N.travel('SlateportCity_SternsShipyard_1F'))
@@ -264,11 +265,22 @@ return function(F, N, C, log)
     N.settle()
   end, function() return FL('FLAG_DELIVERED_DEVON_GOODS') end)
 
-  beat('route110', function()
+  local function route110()
     assert(N.travel('Route110'))
     assert(N.walk(function(x, y) return y == 56 and x >= 33 and x <= 35 end, { tag = 'route110 rival' }))
     N.settle()
-  end, function() return V('VAR_ROUTE110_STATE') >= 1 end)
+  end
+  -- A first loss to the rival can send us back across the sea. Walking back to the
+  -- museum would silently use a debug warp. Sail, then set a mainland heal point.
+  beat('route110', route110, function() return V('VAR_ROUTE110_STATE') >= 1 end, N.natural and {
+    replay = function()
+      if at('DewfordTown_PokemonCenter_1F') or at('DewfordTown') then
+        sailToSlateport()
+        assert(N.natural.heal(true, 'back from Dewford', true))
+      end
+      route110()
+    end,
+  })
 
   beat('wally_mauville', function()
     assert(N.travel('MauvilleCity'))
@@ -432,7 +444,10 @@ return function(F, N, C, log)
     assert(N.travel('MtChimney'))
     assert(N.talk(2, { side = 1 }))
     N.settle()
-  end, function() return FL('FLAG_DEFEATED_EVIL_TEAM_MT_CHIMNEY') end)
+  end, function() return FL('FLAG_DEFEATED_EVIL_TEAM_MT_CHIMNEY') end,
+    -- The walker cannot plan a cable car ride from Fallarbor. Repeat the approach
+    -- through Fiery Path and talk to the attendant instead of warping to the summit.
+    N.natural and { replayFrom = 'back_to_fiery_path' })
 
   -- Down the arrow warp (20,41), Jagged Pass ledges, arrow warp (14,40), Route 112 (6,46), west.
   beat('jagged_pass', function()

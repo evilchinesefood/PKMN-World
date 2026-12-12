@@ -556,7 +556,10 @@ return function(F, N, S, here)
         if not seen[k] and ex.g >= lo and ex.g <= hi then
           seen[k] = true
           local name = N.mapName(ex.g, ex.m)
-          if name:find('PokemonCenter') and not name:find('2F') then found[#found + 1] = name end
+          -- CianwoodPokecenter is the only Center on this side of the sea.
+          if (name:find('PokemonCenter') or name == 'CianwoodPokecenter') and not name:find('2F') then
+            found[#found + 1] = name
+          end
           q[#q + 1] = { ex.g, ex.m }
         end
       end
@@ -569,11 +572,12 @@ return function(F, N, S, here)
     for _, pat in ipairs(CFG.noDetour or {}) do if N.mapName():find(pat) then return true end end
     return false
   end
-  function Nat.heal(force, why)
+  function Nat.heal(force, why, setRespawn)
     -- Leaving Victory Road resets its Strength boulders, so a detour there seals the way on.
     if noDetour() then return false end
     if healing or BLOCKED[N.mapName()] or not N.free() then return false end
-    if not needCenter(force) then return false end
+    -- After a boat trip, register the new shore even if the last whiteout left us at full HP.
+    if not setRespawn and not needCenter(force) then return false end
     local from = N.mapName()
     local steps0 = N.steps
     healing = true

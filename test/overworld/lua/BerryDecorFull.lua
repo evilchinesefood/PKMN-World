@@ -311,7 +311,8 @@ end
 
 local TREES = {
   { tag = "hoenn route117 wepear", warp = { 0, 0, 0, 0, 3, 2, 0, 0, 0 }, g = 0, m = 32,
-    path = { { 51, 8 }, { 48, 8 }, { 48, 15 }, { 42, 15 }, { 42, 14 } }, face = "Up", tree = 28, item = 532 },
+    -- Stay on the path east of the girl wandering around (48,10).
+    path = { { 51, 15 }, { 42, 15 }, { 42, 14 } }, face = "Up", tree = 28, item = 532 },
   { tag = "kanto route11 persim", warp = { 0, 3, 7, 0, 2, 9, 0, 0, 0 }, g = 37, m = 29,
     path = { { 6, 8 }, { 13, 8 }, { 13, 7 } }, face = "Up", tree = 108, item = 521 },
   { tag = "johto route30 lum", warp = { 0, 7, 5, 0, 0, 3, 0, 0, 0 }, g = 75, m = 3,

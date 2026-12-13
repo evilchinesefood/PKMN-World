@@ -79,12 +79,12 @@ return {
       { after = 'pokedex', map = 'Route101', species = 'SPECIES_MUDKIP', budget = 500 },
       { after = 'route110', map = 'Route110', species = 'SPECIES_ELECTRIKE', budget = 400 },
     },
-    -- Route 121 is across the sea and the cave is closed. Use the local nurse
-    -- and train on the water outside the Gym after Wallace has opened the city.
+    -- Mainland grass is across the sea. Train on the water in each Gym's
+    -- own city and register at the local nurse once Wallace opens Sootopolis.
     registerCenter = { juan = true },
-    surfTraining = { SootopolisCity = true },
+    surfTraining = { MossdeepCity = true, SootopolisCity = true },
     -- Dewford has no grass. Train in Granite Cave, or in Victory Road from the League.
-    grindMap = { brawly = 'GraniteCave_1F', flannery = 'FieryPath', juan = 'SootopolisCity',
+    grindMap = { brawly = 'GraniteCave_1F', flannery = 'FieryPath', tate_liza = 'MossdeepCity', juan = 'SootopolisCity',
       -- Train on the entrance side of the puzzle. The mainland grass is across the sea.
       seafloor_room3 = 'SeafloorCavern_Room1', kyogre_awakens = 'SeafloorCavern_Room1' },
     -- The south Center and the League each have a nearby entrance to 1F.

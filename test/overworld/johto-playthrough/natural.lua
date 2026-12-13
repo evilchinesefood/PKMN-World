@@ -583,6 +583,9 @@ return function(F, N, S, here)
 
   local BLOCKED = {}
   local function noDetour()
+    -- Lance turns us back until the three Electrodes are dealt with. Trying
+    -- every Center here would mark B2F blocked even after the exit reopens.
+    if N.mapName() == 'MahoganyHideout_B2F' and N.var(C.VAR_MAHOGANY_TOWN_STATE) == 13 then return true end
     if N.mapName() == 'SootopolisCity' and N.flag(C.FLAG_RECEIVED_HM_WATERFALL) then return false end
     for _, pat in ipairs(CFG.noDetour or {}) do if N.mapName():find(pat) then return true end end
     return false

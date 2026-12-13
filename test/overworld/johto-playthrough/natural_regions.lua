@@ -7,6 +7,8 @@ return {
     grindMap = { clair = 'Route45', elm_master_ball = 'Route45' },
     -- Otherwise a loss at Burned Tower can send us back to level 4 encounters at Violet.
     registerCenter = { burned_tower = true },
+    -- Amphy is healed. A trip to the Gym can start downstairs or at the nurse.
+    startAnywhere = { 'jasmine' },
     gyms = {
       { beat = 'falkner', ace = 11, limit = 1000 }, { beat = 'bugsy', ace = 16, limit = 1000 },
       { beat = 'whitney', ace = 21, limit = 1000 }, { beat = 'morty', ace = 25, limit = 1000 },
@@ -66,8 +68,12 @@ return {
       { after = 'pokedex', map = 'Route101', species = 'SPECIES_MUDKIP', budget = 500 },
       { after = 'route110', map = 'Route110', species = 'SPECIES_ELECTRIKE', budget = 400 },
     },
+    -- Route 121 is across the sea and the cave is closed. Use the local nurse
+    -- and train on the water outside the Gym after Wallace has opened the city.
+    registerCenter = { juan = true },
+    surfTraining = { SootopolisCity = true },
     -- Dewford has no grass. Train in Granite Cave, or in Victory Road from the League.
-    grindMap = { brawly = 'GraniteCave_1F', flannery = 'FieryPath', juan = 'Route121',
+    grindMap = { brawly = 'GraniteCave_1F', flannery = 'FieryPath', juan = 'SootopolisCity',
       -- Train on the entrance side of the puzzle. The mainland grass is across the sea.
       seafloor_room3 = 'SeafloorCavern_Room1', kyogre_awakens = 'SeafloorCavern_Room1' },
     leagueTraining = { EverGrandeCity_PokemonLeague_1F = 'VictoryRoad_1F' },
@@ -77,7 +83,7 @@ return {
     -- the exit pad before looking for a Center. The travel planner cannot do either.
     noDetour = { 'Sootopolis', 'SeafloorCavern', 'CaveOfOrigin', 'SkyPillar', 'VictoryRoad', 'MossdeepCity_Gym', 'MagmaHideout' },
     -- Beats that open with their own travel, so a Center trip need not walk back to the last tile.
-    startAnywhere = { 'brawly', 'jagged_pass', 'flannery', 'go_goggles', 'tate_liza' },
+    startAnywhere = { 'brawly', 'jagged_pass', 'flannery', 'go_goggles', 'tate_liza', 'juan' },
     done = {},
   },
 }

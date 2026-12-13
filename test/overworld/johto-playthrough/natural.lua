@@ -583,6 +583,7 @@ return function(F, N, S, here)
 
   local BLOCKED = {}
   local function noDetour()
+    if N.mapName() == 'SootopolisCity' and N.flag(C.FLAG_RECEIVED_HM_WATERFALL) then return false end
     for _, pat in ipairs(CFG.noDetour or {}) do if N.mapName():find(pat) then return true end end
     return false
   end
@@ -769,13 +770,15 @@ return function(F, N, S, here)
     -- Two trainers on Route 6 stand in the closest grass. A terrain-only flood
     -- picks their squares even though the walker cannot step onto either.
     local reach = N.floodLive(true)
+    local surf = grinding and CFG.surfTraining and CFG.surfTraining[N.mapName()] and N.canSurf
     local cave = cavePacing or (grinding and CFG.grindCaves and CFG.grindCaves[N.mapName()])
     local px, py = F.pos()
     local tiles = {}
     for y = 0, g.h - 1 do
       for x = 0, g.w - 1 do
         local v = g.get(x, y)
-        if v and (v & 0x0C00) == 0 and (cave or GRASS[g.beh(v & 0x3FF)]) and reach[x .. ',' .. y] then
+        local b = v and g.beh(v & 0x3FF)
+        if v and (v & 0x0C00) == 0 and (cave or GRASS[b] or (surf and N.surfable(b))) and reach[x .. ',' .. y] then
           tiles[#tiles + 1] = { x, y, reach[x .. ',' .. y] }
         end
       end
@@ -785,7 +788,7 @@ return function(F, N, S, here)
     local info, keep = N.header(F.grp(), F.mapn()), {}
     for _, t in ipairs(tiles) do
       if #keep >= 12 then break end
-      if N.flood(info, t[1], t[2], N.surfing())[px .. ',' .. py] then keep[#keep + 1] = t end
+      if N.flood(info, t[1], t[2], surf or N.surfing())[px .. ',' .. py] then keep[#keep + 1] = t end
     end
     return keep
   end
@@ -968,12 +971,12 @@ return function(F, N, S, here)
 
   -- Before a gym: a full heal if it costs little, and a grind to ace minus 3 inside the allowance.
   function Nat.beforeBeat(b)
-    if CFG.registerCenter and CFG.registerCenter[b.name] then
-      assert(Nat.heal(true, 'before ' .. b.name, true))
-    end
     -- Cut trees and smashed rocks respawn when a Center trip leaves the map, so the planner needs
     -- the field moves from the start of every beat, not only where the beat wrote them in.
     if N.beatSetup then N.beatSetup() end
+    if CFG.registerCenter and CFG.registerCenter[b.name] then
+      assert(Nat.heal(true, 'before ' .. b.name, true))
+    end
     local g = GYM[b.name]
     if not g then
       -- A beat into a no-detour stretch is the last chance at a Center and a Mart, so go in full.

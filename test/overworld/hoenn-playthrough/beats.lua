@@ -817,6 +817,11 @@ return function(F, N, C, log)
     N.canWaterfall = badge(8)
   end
 
+  -- A resumed natural run needs Surf before its pre-Gym trip to the nurse.
+  N.beatSetup = function()
+    if FL('FLAG_RECEIVED_HM_WATERFALL') then segDMoves() end
+  end
+
   -- Route 128 (38,27) -> Underwater_Route128 -> water door -> surface in the cavern (setdivewarp).
   beat('seafloor_entrance', function()
     segDMoves()

@@ -63,8 +63,8 @@ local function runScript(bytes)
 end
 local function giveEgg(species) local b = { 0x7A }; le16(b, species); b[#b + 1] = 0x02; runScript(b) end
 
--- Visible wild Pokemon that spawn in Ilex Forest's one-tile passages block the walk and are not
--- under test, so the walks hold the spawn countdown up (the existing harness symbol for it).
+-- Keep wandering wild Pokemon out of both walks. A spawn in the Power Plant can
+-- block a waypoint just as it can in Ilex Forest. Both targets are static events.
 local suppressOWE = false
 do
   local frameadvance = emu.frameadvance
@@ -139,6 +139,7 @@ F.run(function()
   if count() ~= 1 or not FLAG_HIDE_CELEBI then F.finish(); return end
 
   -- Electrode 1: the battle starter refuses.
+  suppressOWE = true
   F.check("warped into the Power Plant", F.warpTo(0, 3, 5, 0, 9, 5, 0, 0, 0, POWER_PLANT[1], POWER_PLANT[2], "power_plant"), where())
   local ok = walk({{4,37},{6,37},{6,28},{3,28},{3,23},{9,23},{9,19},{14,19},{14,22},{13,22},{13,26},
                    {17,26},{17,31},{15,31},{15,36},{17,36},{17,38},{29,38}}, "to_electrode")
@@ -155,7 +156,6 @@ F.run(function()
 
   -- Ilex Forest's shrine with the GS Ball (Azalea state 9).
   varSet(VAR_AZALEA_TOWN_STATE, 9)
-  suppressOWE = true
   F.check("warped into Ilex Forest", F.warpTo(0, 8, 0, 0, 0, 3, 0, 0, 1, ILEX_FOREST[1], ILEX_FOREST[2], "ilex"), where())
   local hideBefore = flagGet(FLAG_HIDE_CELEBI)
   ok = walk(ILEX_TO_SHRINE, "to_shrine")

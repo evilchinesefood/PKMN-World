@@ -944,6 +944,13 @@ return function(F, S)
         if N.foeHook then N.foeHook(r16(bmon(1)), r8(bmon(1) + O.bm_level), trainer) end
         if N.fightWanted and N.fightWanted(r16(bmon(1))) then fight = true end
         local catching = not trainer and N.catchWanted and N.catchWanted(r16(bmon(1))) and (N.catchBall and N.itemCount(N.catchBall) > 0 or not N.catchBall and N.itemQty(C.ITEM_POKE_BALL) + N.itemQty(C.ITEM_GREAT_BALL) > 0)
+        -- Training with a lead that cannot hit the wild opponent (for example,
+        -- out of Swift PP against Flash Fire) is not worth losing the party.
+        if fight and N.natural and not trainer and not scripted and not catching
+            and not N.fightWanted and N.fleeTries == 0 and N.natural.skipTrainingFight() then
+          L('  no usable attack during training, trying to run')
+          fight = false
+        end
         -- A foe with Arena Trap or Shadow Tag can't be fled: after two failed tries, fight it.
         if not fight and not catching then
           N.fleeTries = (N.fleeTries or 0) + 1

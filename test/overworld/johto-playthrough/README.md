@@ -180,7 +180,10 @@ The mode sets Exp. Share on and Hard Mode off by writing the save, and Exp stays
   full before a beat listed in `provision` (one that enters a stretch with no way back to a Center)
 - buys Potions at Marts and uses them in battle and, where no Center is reachable, from the Bag;
   the shops in `shopMaps` (the Indigo Plateau lobby) also sell Full Restores and Revives
-- accepts a level-up move that beats the weakest known move
+- upgrades the weakest move, keeping a different attack type when a fourth move of the same
+  type would leave the lead helpless against an immunity
+- tries to flee random training encounters if the active Pokémon has no usable attack, fighting
+  after two failed attempts. Scripted battles, trainers and targeted catches still take priority
 - treats a whiteout as a loss: it grinds in grass and plays the beat again, up to six retries
   (`--natural-attempts` changes that)
 

@@ -163,18 +163,22 @@ return function(F, N, S, here)
   end
 
   ---------------------------------------------------------------- learn moves
-  local function teamScore(slot)
-    local types = speciesTypes(partySpecies(slot))
-    local s = {}
-    for i, mv in ipairs(partyMoves(slot)) do s[i] = baseScore(mv, types) end
-    return s, types
-  end
-  -- A new move is good when it beats the weakest of the four, which is the one it replaces.
+  -- Keep a fallback when learning a fourth attack of the same type. Otherwise
+  -- Typhlosion drops Swift for Lava Plume and cannot hit a Flash Fire Ponyta.
   local function decideLearn(slot, newMove)
-    local s, types = teamScore(slot)
-    local newS = baseScore(newMove, types)
-    local weakest, weakestScore = 1, 1 / 0
-    for i, v in ipairs(s) do if v < weakestScore then weakest, weakestScore = i, v end end
+    local moves, types = partyMoves(slot), speciesTypes(partySpecies(slot))
+    local newS, newType = baseScore(newMove, types), moveInfo(newMove).type
+    local weakest, weakestScore = 1, math.huge
+    local matching, sameSlot, sameScore = 0, nil, math.huge
+    for i, mv in ipairs(moves) do
+      local score = baseScore(mv, types)
+      if score < weakestScore then weakest, weakestScore = i, score end
+      if score > 0 and moveInfo(mv).type == newType then
+        matching = matching + 1
+        if score < sameScore then sameSlot, sameScore = i, score end
+      end
+    end
+    if matching == 3 and weakestScore > 0 then weakest, weakestScore = sameSlot, sameScore end
     local accept = newS > weakestScore
     L(string.format('NAT learn: slot %d move %d score %.0f vs weakest slot %d score %.0f -> %s', slot, newMove, newS, weakest - 1, weakestScore,
       accept and 'yes' or 'no'))
@@ -390,6 +394,12 @@ return function(F, N, S, here)
   end
 
   function Nat.battleStart() switches = 0; potionsOff = false; battleMap = N.mapName() end
+  function Nat.skipTrainingFight()
+    if not grinding then return false end
+    local _, score = Nat.bestSlot(N.activeBattler, N.badSlots)
+    return score == 0
+  end
+
   function Nat.turn(trainer)
     local b = bmon(N.activeBattler)
     local hp, max = r16(b + O.bm_hp), r16(b + O.bm_maxHP)

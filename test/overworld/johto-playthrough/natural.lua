@@ -936,11 +936,11 @@ return function(F, N, S, here)
   ---------------------------------------------------------------- catching
   -- Balls on hand for a catch. A Poke Ball is the first slot until it runs out, then the Great Ball is.
   local function ballsLeft() return N.itemQty(C.ITEM_POKE_BALL) + N.itemQty(C.ITEM_GREAT_BALL) end
-  -- The first few free Balls can all miss. Top up before hunting.
+  -- Keep the same 400 in reserve as the Potion run. A single Ball costs 200.
+  local function affordableBalls() return math.min(10, (N.money() - 400) // 200) end
   function Nat.restockBalls()
     if noDetour() or not N.free() or ballsLeft() >= 8 then return end
-    -- Keep the same 400 in reserve as the Potion run. A single Ball costs 200.
-    local count = math.min(10, (N.money() - 400) // 200)
+    local count = affordableBalls()
     if count <= 0 then return end
     local map = martMap()
     if not map then return end
@@ -953,15 +953,26 @@ return function(F, N, S, here)
 
   function Nat.catch(spec)
     Nat.restockBalls()
-    N.catchWanted = function(sp) return sp == C[spec.species] end
-    local before = N.partyCount()
-    local s0 = N.steps
-    if spec.map then assert(N.travel(spec.map), 'no route to catch map') end
-    cavePacing = spec.cave or false
-    pace(function() return N.partyCount() > before or ballsLeft() == 0 end, spec.budget or 400, spec.map,
-      { fight = true, policy = N.defaultPolicy })
-    cavePacing = false
-    N.catchWanted = nil
+    local before, s0 = N.partyCount(), N.steps
+    local limit
+    local function done() return N.partyCount() > before or ballsLeft() == 0 end
+    local function hunt()
+      N.catchWanted = function(sp) return sp == C[spec.species] end
+      if spec.map then assert(N.travel(spec.map), 'no route to catch map') end
+      limit = limit or N.steps + (spec.budget or 400)
+      cavePacing = spec.cave or false
+      pace(done, limit - N.steps, spec.map, { fight = true, policy = N.defaultPolicy })
+      cavePacing = false
+      N.catchWanted = nil
+    end
+    hunt()
+    -- A single encounter can use every Ball. Allow one trip to heal and
+    -- resupply for a required catch, counting the trip against the same budget.
+    if not spec.optional and N.partyCount() == before and ballsLeft() == 0 and N.steps < limit and affordableBalls() > 0 then
+      Nat.heal(true, 'restock after a missed catch')
+      Nat.restockBalls()
+      if ballsLeft() > 0 and N.steps < limit then hunt() end
+    end
     stats.catchSteps = stats.catchSteps + (N.steps - s0)
     L(string.format('NAT catch %s: party %d -> %d after %d steps', spec.species, before, N.partyCount(), N.steps - s0))
     return N.partyCount() > before

@@ -188,7 +188,9 @@ The mode sets Exp. Share on and Hard Mode off by writing the save, and Exp stays
 - buys Potions at Marts and uses them in battle and, where no Center is reachable, from the Bag;
   the shops in `shopMaps` (the Indigo Plateau lobby) also sell Full Restores and Revives
 - keeps up to three Potions while travelling solo in Hoenn so the runner can still buy Balls for
-  the Route 101 catch. It can buy a single Ball with 600 on hand and keep 400 in reserve
+  the Route 101 catch. It can buy a single Ball with 600 on hand and keep 400 in reserve. If all Balls
+  miss during a required catch, it can make one more trip to heal and buy supplies within the
+  original step budget
 - upgrades the weakest move, keeping a different attack type when a fourth move of the same
   type would leave the lead helpless against an immunity
 - tries to flee random training encounters if the active Pokémon has no usable attack, fighting

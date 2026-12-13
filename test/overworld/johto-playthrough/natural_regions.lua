@@ -3,6 +3,8 @@
 -- the debug pair.
 return {
   johto = {
+    -- Otherwise a loss at Burned Tower can send us back to level 4 encounters at Violet.
+    registerCenter = { burned_tower = true },
     gyms = {
       { beat = 'falkner', ace = 11, limit = 1000 }, { beat = 'bugsy', ace = 16, limit = 1000 },
       { beat = 'whitney', ace = 21, limit = 1000 }, { beat = 'morty', ace = 25, limit = 1000 },

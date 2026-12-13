@@ -678,7 +678,9 @@ return function(F, N, C, log)
     assert(N.travel('MagmaHideout_4F'))
     assert(N.talk(6, { side = 3 }), 'Maxie')
     N.settle()
-  end, function() return FL('FLAG_GROUDON_AWAKENED_MAGMA_HIDEOUT') end)
+  end, function() return FL('FLAG_GROUDON_AWAKENED_MAGMA_HIDEOUT') end,
+    -- From the Center the pass is uphill. Ride the cable car and descend again.
+    N.natural and { replayFrom = 'jagged_pass_open' })
 
   -- Slateport ON_TRANSITION (city state 1) parks Stern (local 11) in front of the harbor door; his
   -- interview walks us in. Column x=8 (y 11..14) at VAR_SLATEPORT_HARBOR_STATE 1: Aqua takes the sub.

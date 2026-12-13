@@ -957,6 +957,9 @@ return function(F, N, S, here)
 
   -- Before a gym: a full heal if it costs little, and a grind to ace minus 3 inside the allowance.
   function Nat.beforeBeat(b)
+    if CFG.registerCenter and CFG.registerCenter[b.name] then
+      assert(Nat.heal(true, 'before ' .. b.name, true))
+    end
     -- Cut trees and smashed rocks respawn when a Center trip leaves the map, so the planner needs
     -- the field moves from the start of every beat, not only where the beat wrote them in.
     if N.beatSetup then N.beatSetup() end

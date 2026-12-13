@@ -549,6 +549,9 @@ return function(F, N, S, here)
   end
   -- Centers, nearest first by map hops over warps and connections from where we stand.
   local function centersByHops()
+    -- The nearest Centers on the map graph are beyond the Route 28 guard
+    -- or the Victory Road puzzles. Route 26 has a house that heals the party.
+    if N.mapName() == 'Route26' or N.mapName() == 'Route26North' then return { 'Route26_House1' } end
     -- The League lobby has its own nurse; a "PokemonCenter" map from there is back through Victory Road.
     for _, o in ipairs(N.header(F.grp(), F.mapn()).objs) do
       if o.gfx == C.OBJ_EVENT_GFX_NURSE or o.gfx == C.OBJ_EVENT_GFX_NURSE_FRLG then return { N.mapName() } end
@@ -617,7 +620,9 @@ return function(F, N, S, here)
     for _, o in ipairs(N.header(F.grp(), F.mapn()).objs) do
       if o.gfx == C.OBJ_EVENT_GFX_NURSE or o.gfx == C.OBJ_EVENT_GFX_NURSE_FRLG then nurseAt = { o.x, o.y } end
     end
-    local ok = N.talk({ nurseAt[1], nurseAt[2] + 1 }, { side = 1 })
+    -- The woman in the rest house is object 1 and has no counter.
+    local target = reached == 'Route26_House1' and 1 or { nurseAt[1], nurseAt[2] + 1 }
+    local ok = N.talk(target, { side = 1 })
     if not ok then BLOCKED[from] = true end   -- walking back here again would loop forever
     stats.centerTrips = stats.centerTrips + 1
     L(string.format('NAT center %s (%s) from %s: nurse talk %s, steps %d, party %s', reached, why or 'hp', from, tostring(ok),

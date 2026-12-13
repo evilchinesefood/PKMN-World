@@ -16,6 +16,8 @@
 -- Pallet Town bedroom notice: START and STORY. Six Island Pokemon Center old man: LINKING CORD
 -- on KADABRA and METAL COAT on ONIX.
 -- Pewter, Route 104, Vermilion, Azalea and Granite Cave: party order, move types and Flash.
+-- Littleroot lab: after receiving a starter, asking Birch again gives the Route 103 directions.
+-- Violet school: distinguish Shared Exp from the held item and explain the Saffron Dojo reward.
 -- Every talk must hand control back, and every line read from gStringVar4 must carry the new
 -- wording and none of the old.
 --
@@ -36,6 +38,9 @@ local BUF = S.gStringVar4 + 900
 local ITEM_MACH_BIKE = 707
 local ITEM_ACRO_BIKE = 708
 local ITEM_LUM_BERRY = 522
+local VAR_BIRCH_LAB_STATE = 0x4084
+local FLAG_HIDE_LAB_BIRCH = 0x2D1
+local FLAG_HIDE_LAB_UNKNOWN_0x380 = 0x380
 local FLAG_RECEIVED_BIKE = 0x5A
 local FLAG_ENABLE_PROF_BIRCH_MATCH_CALL = 0x119
 local FLAG_ENABLE_RADIO = 0x6000 + 0xC5
@@ -425,12 +430,21 @@ F.run(function()
         ok and has(text, table.unpack(required)) and lacks(text, table.unpack(stale)), text)
     end
   end
+  advice("violet_exp", 78, 5, 4, 14, { "START", "OPTIONS", "SHARED EXP", "EXP. SHARE item", "to hold" },
+    { "turn EXP. SHARE" })
+  advice("violet_dojo", 78, 5, 5, 17, { "KURT", "SITRUS BERRY", "SAFFRON CITY", "HITMONLEE or HITMONCHAN" },
+    { "reducing", "individual stats" })
   advice("pewter_lead", 40, 2, 7, 13, { "PARTY", "Press L", "press A", "GRASS" }, { "left of the POKeMON LIST" })
   advice("route104_pair", 0, 19, 17, 24, { "first two", "can battle", "PARTY" }, { "left of the list" })
   advice("vermilion_types", 43, 6, 4, 18, { "FLYING", "WATER" }, { "BIRD" })
   advice("azalea_move", 81, 0, 12, 43, { "FURY CUTTER" }, { "of CUT" })
   advice("granite_flash", 24, 7, 36, 10, { "DEWFORD", "START", "PARTY", "can learn FLASH" },
     { "Teach that hidden move" }, 2)
+  F.w16(F.sb1() + S.SaveBlock1.vars + (VAR_BIRCH_LAB_STATE - 0x4000) * 2, 3)
+  flag(FLAG_HIDE_LAB_BIRCH, false)
+  flag(FLAG_HIDE_LAB_UNKNOWN_0x380, true)
+  advice("birch_route103", 1, 4, 6, 5, { "ROUTE 103", "north of OLDALE TOWN", "level up", "CENTER" },
+    { "Gone home" }, 2)
   F.check("no crash screen", not F.reportCrash("end"))
   F.finish()
 end)

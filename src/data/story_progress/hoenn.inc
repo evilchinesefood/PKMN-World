@@ -30,9 +30,9 @@ STORY_OBJECTIVE(sHoennStarterLab, "hoenn.starter_lab", STORY_PIN(LITTLEROOT_TOWN
 STORY_OBJECTIVE(sHoennRoute103, "hoenn.route103", STORY_PIN(ROUTE_103),
     "Meet your rival",
     "Birch gave you a partner.",
-    "Find your rival on Route 103.",
+    "Beat your rival on Route 103.",
     "Route 103\nNorth of Oldale Town",
-    "Try a battle with your rival.");
+    "Train in grass. Heal in Oldale.");
 
 STORY_OBJECTIVE(sHoennPokedex, "hoenn.pokedex", STORY_PIN(LITTLEROOT_TOWN),
     "Report to Birch",

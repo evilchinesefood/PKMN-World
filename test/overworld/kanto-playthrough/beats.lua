@@ -453,7 +453,14 @@ return function(F, N, C, log)
     assert(at('RocketHideout_B1F_Frlg'), 'lift reached B1F')
     if N.object(5) then assert(N.talk(5), 'Grunt at the barrier'); N.settle() end
     assert(N.travel('CeladonCity_GameCorner_Frlg'))
-  end, function() return at('CeladonCity_GameCorner_Frlg') end)
+  end, function() return at('CeladonCity_GameCorner_Frlg') and N.itemCount(C.ITEM_SILPH_SCOPE) > 0 end, {
+    -- A whiteout on the way out already took us outside. The Scope stays
+    -- in the Bag, so rejoin the route at the Game Corner without using the lift.
+    replay = function()
+      assert(N.itemCount(C.ITEM_SILPH_SCOPE) > 0, 'lost the Silph Scope after a whiteout')
+      assert(N.travel('CeladonCity_GameCorner_Frlg'))
+    end,
+  })
 
   ------------------------------------------------------------------ Pokemon Tower and Erika
   -- Coord events (11,15)/(12,16) beside the stairs: Marowak's ghost, then Fuji's stairs.

@@ -232,6 +232,8 @@ local function refused(tag, g, m, x, y, said, boo)
 end
 
 local function start(tag, g, m, x, y)
+  -- Prevent wild encounters during arrival, before the first flight.
+  repel()
   if not F.check(tag .. ": warped to the walker's tile", warpToCoords(g, m, x, y, tag), where()) then return false end
   setCampaign(g); instantText(); repel()
   skyCharm()
@@ -280,6 +282,26 @@ local HARMLESS = {
   { "fuchsia_pen", 37, 7, { 15, 6 }, { 15, 8 }, { { 13, 9 }, { 17, 8 } } },
 }
 
+-- A flying player can overlap a wandering NPC (such as Route 38's Doduo).
+-- Both tiles of a moving object block landing until the step finishes.
+local function occupied(x, y)
+  for i = 0, 15 do
+    local o = S.gObjectEvents + i * S.ObjectEvent.stride
+    if F.r8(o) & 1 ~= 0 and F.r8(o + S.ObjectEvent.localId) < 254 then -- skip player and follower
+      for _, offset in ipairs({ 0, 4 }) do -- current and previous coordinates
+        if F.rs16(o + S.ObjectEvent.x + offset) == x + 7
+           and F.rs16(o + S.ObjectEvent.y + offset) == y + 7 then return true end
+      end
+    end
+  end
+  return false
+end
+local function waitForLanding(x, y)
+  for _ = 1, 100 do
+    if not occupied(x, y) then return end
+    F.idle(12)
+  end
+end
 local function harmless(c)
   local tag, g, m, from, to, edges = c[1], c[2], c[3], c[4], c[5], c[6]
   if not start(tag, g, m, from[1], from[2]) then return end
@@ -287,6 +309,7 @@ local function harmless(c)
   if not F.check(tag .. string.format(": flew over the pocket (%d,%d)", to[1], to[2]), at(g, m, to[1], to[2]) and flying(), where()) then
     return
   end
+  waitForLanding(to[1], to[2])
   local said = pressSelect(tag .. "_landed")
   if not F.check(tag .. string.format(": lands in the pocket at (%d,%d), no refusal", to[1], to[2]),
     at(g, m, to[1], to[2]) and not flying() and not said:find(REFUSAL, 1, true), where() .. " '" .. said .. "'") then
@@ -349,6 +372,7 @@ local function bag()
   refused(tag, 85, 0, 8, 39, said, boo)
   if not flying() then skyCharm() end
   flyTo("y", 37)
+  waitForLanding(8, 37) -- Vulpix also wanders over the Bag landing.
   if not F.check(tag .. ": the Bag opens again over (8,37)", at(85, 0, 8, 37) and flying() and openKeyItemsOn(slot), where()) then
     return
   end

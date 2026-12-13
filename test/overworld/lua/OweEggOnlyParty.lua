@@ -69,17 +69,19 @@ F.run(function()
   F.idle(60)
   F.check("a free field on arrival", hasControl())
 
+  -- Spawning skips mid-step frames and can reject the randomly chosen tile.
+  -- Wait on the contact path so each timer reset gets a stationary frame.
+  F.check("stand on the path below the gate", F.leg(34, 12), string.format("(%d,%d)", F.pos()))
   local owe
-  for k = 1, 60 do
+  for _ = 1, 600 do
     F.w8(S.sOWESpawnCountdown, 0)
+    F.idle(1)
     owe = findOWE()
     if owe then break end
-    F.step(k % 2 == 0 and "Left" or "Right")
   end
   F.check("a generated encounter spawned", owe ~= nil)
   if not owe then F.finish(); return end
 
-  F.check("stand on the path below the gate", F.leg(34, 12), string.format("(%d,%d)", F.pos()))
   local px, py = F.pos()
   placeAt(owe, px, py + 1)
   F.idle(2)

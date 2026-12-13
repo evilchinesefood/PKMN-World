@@ -28,6 +28,8 @@ trainer's NORMAL party level, and leave `VAR_DIFFICULTY` on HARD. It takes about
 
 The same runner plays Kanto, Hoenn and the three-region world campaign with
 `--campaign kanto|hoenn|world`.
+For Johto, `--starter 0` (the default) chooses Chikorita, `--starter 1` chooses Cyndaquil
+and `--starter 2` chooses Totodile. The runner checks Elm's choice in both natural and assisted runs.
 Use `--rom` and `--elf` for an explicit matching build, plus `--symbols` for its generated
 symbols. `--nm`, `--arm-cc`, and `--cc` select tools; ARM offset probes retain the game's ABI.
 Inherited `PW_*` settings are ignored. Select every variation through the CLI.
@@ -70,7 +72,7 @@ and `--resume-dir` naming that previous case directory; new evidence stays separ
 
 - **Party.** A Lv100 Mewtwo and Rayquaza are added through the debug Give menu on arrival in
   Johto. Their met level is then lowered to 5 so Gen 8+ obedience lets them act. The menu's
-  numeric field is written directly, not dialled in. The real starter (Chikorita), the Togepi
+  numeric field is written directly, not dialled in. The chosen starter, the Togepi
   Egg and every gift are still received normally. Rayquaza and Chikorita are the Surf/Strength/
   Waterfall/Fly and Cut learners the field moves require.
 - **Healing.** HP and PP are restored with the debug menu's Heal Party after each trainer

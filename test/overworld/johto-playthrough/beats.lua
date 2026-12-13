@@ -7,6 +7,7 @@ return function(F, N, C, log)
   local function V(name) return N.var(C[name]) end
   local function FL(name) return N.flag(C[name]) end
   local function at(map) return N.mapName() == map end
+  local STARTER = tonumber(os.getenv('PW_STARTER') or '0')
 
   beat('to_johto', function()
     assert(N.approach(16, 2, { side = 1 }), 'hub attendant')
@@ -57,7 +58,9 @@ return function(F, N, C, log)
   end
 
   beat('starter', function()
-    assert(N.talk(4, { side = 1 }))     -- Chikorita's ball at (8,4), from below
+    -- Elm's three balls are objects 4 to 6, in the order of VAR_STARTER_MON_JOHTO.
+    assert(N.talk(4 + STARTER, { side = 1 }))
+    assert(V('VAR_STARTER_MON_JOHTO') == STARTER, 'wrong Johto starter')
   end, function() return FL('FLAG_JOHTO_STARTER_CHOSEN') and N.partyCount() == 3 end)
 
   beat('elm_errand', function()

@@ -741,7 +741,9 @@ return function(F, N, S, here)
   function Nat.restock(target)
     -- South Ever Grande has no shop. The League counter is beyond the puzzle.
     if N.mapName() == 'EverGrandeCity_PokemonCenter_1F' then return end
-    local stocked = potionsCarried() >= (target or CFG.potionTarget or 6)
+    -- Leave room in the starting budget for the first planned catch.
+    local early = N.partyCount() == 1 and CFG.soloPotions
+    local stocked = potionsCarried() >= (early or target or CFG.potionTarget or 6)
     if noDetour() or not N.free() or (stocked and not (shopMap(N.mapName()) and qty(C.ITEM_REVIVE) < 4)) then return end
     local money = N.money()
     if money < 1500 then return end
@@ -759,6 +761,7 @@ return function(F, N, S, here)
     -- A League lobby Mart sells Full Restore and Revive; nothing else heals between its rooms.
     local n = 0
     if not stocked then
+      if early then spare = math.min(spare, (early - potionsCarried()) * POTION_PRICE) end
       n = buy({ { C.ITEM_FULL_RESTORE, math.min(10, spare // FULL_PRICE) },
         { C.ITEM_SUPER_POTION, math.min(8, spare // SUPER_PRICE) }, { C.ITEM_POTION, math.min(10, spare // POTION_PRICE) },
         { C.ITEM_HYPER_POTION, math.min(8, spare // HYPER_PRICE) } })
@@ -933,18 +936,18 @@ return function(F, N, S, here)
   ---------------------------------------------------------------- catching
   -- Balls on hand for a catch. A Poke Ball is the first slot until it runs out, then the Great Ball is.
   local function ballsLeft() return N.itemQty(C.ITEM_POKE_BALL) + N.itemQty(C.ITEM_GREAT_BALL) end
-  -- One Poke Ball and one Great Ball is all the story hands out before Route 110, and a catch rate
-  -- of 120 misses more often than not, so top up at the nearest Mart before hunting.
+  -- The first few free Balls can all miss. Top up before hunting.
   function Nat.restockBalls()
     if noDetour() or not N.free() or ballsLeft() >= 8 then return end
-    local money = N.money()
-    if money < 1500 then return end
+    -- Keep the same 400 in reserve as the Potion run. A single Ball costs 200.
+    local count = math.min(10, (N.money() - 400) // 200)
+    if count <= 0 then return end
     local map = martMap()
     if not map then return end
     local ok, res = pcall(N.travel, map, { policy = N.defaultPolicy })
     if not ok then if res == N.WHITEOUT then error(res, 0) end; L('NAT shop: ' .. tostring(res)); return end
     if not res or N.mapName() ~= map then L('NAT shop: could not reach ' .. map); return end
-    local n = buy({ { C.ITEM_POKE_BALL, math.min(10, (money - 400) // 200) } })
+    local n = buy({ { C.ITEM_POKE_BALL, count } })
     L(string.format('NAT shop: bought %d balls at %s, carrying %d', n, map, ballsLeft()))
   end
 

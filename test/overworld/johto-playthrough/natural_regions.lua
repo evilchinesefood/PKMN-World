@@ -76,6 +76,7 @@ return {
       { beat = 'tate_liza', ace = 42, limit = 2000 }, { beat = 'juan', ace = 46, limit = 1000 },
       { beat = 'league_gate', ace = 58, limit = 2000 },
     },
+    soloPotions = 3, -- Oldale also sells the Balls needed on Route 101.
     catches = {
       { after = 'pokedex', map = 'Route101', species = 'SPECIES_MUDKIP', budget = 500 },
       { after = 'route110', map = 'Route110', species = 'SPECIES_ELECTRIKE', budget = 400 },

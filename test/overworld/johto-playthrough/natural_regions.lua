@@ -11,8 +11,9 @@ return {
     grindCaves = { JohtoVictoryRoad_1F = true },
     -- Training west of Ice Path strands the runner behind the ice puzzle.
     grindMap = { clair = 'Route45', elm_master_ball = 'Route45' },
-    -- Otherwise a loss at Burned Tower can send us back to level 4 encounters at Violet.
-    registerCenter = { burned_tower = true },
+    -- Even at full HP, register locally. A loss can send us to Violet, leaving
+    -- us at low-level encounters or on the wrong side of Ice Path.
+    registerCenter = { burned_tower = true, clair = true },
     -- Amphy is healed. A trip to the Gym can start downstairs or at the nurse.
     -- Return straight to the theater after a loss instead of visiting Elm again.
     startAnywhere = { 'jasmine', 'kimono_dances' },

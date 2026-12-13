@@ -3,6 +3,12 @@
 -- the debug pair.
 return {
   johto = {
+    -- Route 28 is on the far side of the reset B1F puzzle. Stay by the exit.
+    leagueTraining = {
+      JohtoIndigoPlateau_PokemonCenter = 'JohtoVictoryRoad_1F',
+      JohtoIndigoPlateau = 'JohtoVictoryRoad_1F',
+    },
+    grindCaves = { JohtoVictoryRoad_1F = true },
     -- Training west of Ice Path strands the runner behind the ice puzzle.
     grindMap = { clair = 'Route45', elm_master_ball = 'Route45' },
     -- Otherwise a loss at Burned Tower can send us back to level 4 encounters at Violet.

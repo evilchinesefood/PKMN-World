@@ -218,6 +218,19 @@ return function(F, S)
     local layout = r32(h)
     local ev = r32(h + 4)
     local info = { g = g, m = m, layout = layout, w = r32(layout), h = r32(layout + 4), warps = {}, conns = {} }
+    -- These tiles look passable, but a script pushes us back until we get
+    -- the Go-Goggles. Read the actual triggers for both entrances.
+    if N.mapName(g, m) == 'Route111' then
+      info.desert = {}
+      local arr = r32(ev + 12)
+      for i = 0, r8(ev + 2) - 1 do
+        local a = arr + i * 16
+        local script = r32(a + 12)
+        if script == P.Route111_EventScript_ViciousSandstormTriggerDown or script == P.Route111_EventScript_ViciousSandstormTriggerLeft then
+          info.desert[rs16(a) .. ',' .. rs16(a + 2)] = true
+        end
+      end
+    end
     info.objs = {}
     local no, op = r8(ev), r32(ev + 4)
     for i = 0, no - 1 do
@@ -506,9 +519,15 @@ return function(F, S)
         or name:find('IN_PLACE') or name:find('BERRY') or name:find('INVISIBLE') or name:find('ROTATE')) then STATIONARY[v] = true end
   end
 
+  local function blockDesert(info, occ)
+    if info.desert and not N.flag(C.FLAG_RECEIVED_GO_GOGGLES) then
+      for k in pairs(info.desert) do occ[k] = true end
+    end
+  end
   local function occupancy(grid)
     local occ = {}
     if grid.live then
+      blockDesert(header(F.grp(), F.mapn()), occ)
       local seen = {}
       local tpl = {}
       for _, t in ipairs(header(F.grp(), F.mapn()).objs) do tpl[t.localId] = t end
@@ -1584,6 +1603,7 @@ return function(F, S)
   end
   function flood(info, sx, sy, surf)
     local k = string.format('%d:%d:%d:%d:%s:%s:%s', info.g, info.m, sx, sy, tostring(surf), tostring(N.canWaterfall), tostring(N.planIgnoreObjects))
+    if info.desert then k = k .. ':' .. tostring(N.flag(C.FLAG_RECEIVED_GO_GOGGLES)) end
     if floodCache[k] then return floodCache[k] end
     local grid = staticGrid(info)
     local v = grid.get(sx, sy)
@@ -1600,6 +1620,7 @@ return function(F, S)
         occ[at.x .. ',' .. at.y] = o
       end
     end
+    blockDesert(info, occ)
     local saved = N.canSurf
     N.canSurf = surf
     local r = floodGrid(grid, sx, sy, e, startSurf and surf, occ)
@@ -1624,9 +1645,15 @@ return function(F, S)
         if BOULDER[t.gfx] and not seen[t.localId] and (t.flag == 0 or not N.flag(t.flag)) then occ[t.x .. ',' .. t.y] = true end
       end
     end
+    blockDesert(header(F.grp(), F.mapn()), occ)
     return floodGrid(liveGrid(), x, y, N.elevation(), N.surfing(), occ)
   end
-  N.floodLive = function() return floodLive() end
+  N.floodLive = function(avoidOccupied)
+    if not avoidOccupied then return floodLive() end
+    local x, y = F.pos()
+    local grid = liveGrid()
+    return floodGrid(grid, x, y, N.elevation(), N.surfing(), occupancy(grid))
+  end
 
   local function reachesTile(reach, t)
     if reach[t[1] .. ',' .. t[2]] then return true end

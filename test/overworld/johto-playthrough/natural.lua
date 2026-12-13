@@ -513,25 +513,29 @@ return function(F, N, S, here)
     end
     return fainted, max > 0 and hp / max or 1
   end
-  -- Damaging PP left across the team; grinding runs it dry long before HP.
-  local function teamPP()
-    local total = 0
+  -- A full bench can mask a lead with only status moves left. Check the
+  -- first attacker and never ask a Center for more PP than it can restore.
+  local function lowAttackPP()
     for i = 0, N.partyCount() - 1 do
       if member(i) then
         local types = speciesTypes(partySpecies(i))
         local pp = partyPP(i)
+        local left, capacity = 0, 0
         for j, mv in ipairs(partyMoves(i)) do
-          if baseScore(mv, types) > 0 then total = total + pp[j] end
+          if baseScore(mv, types) > 0 then
+            left = left + pp[j]
+            capacity = capacity + r8(P.gMovesInfo + mv * O.mi_size + O.mi_pp)
+          end
         end
+        if capacity > 0 then return left < math.min(8, capacity) end
       end
     end
-    return total
+    return false
   end
   local function needCenter(force)
     if N.partyCount() == 0 then return false end
     local fainted, frac = teamCondition()
-    if force then return fainted > 0 or frac < 0.999 end
-    return fainted > 0 or frac < 0.5 or teamPP() < 8
+    return fainted > 0 or frac < (force and 0.999 or 0.5) or lowAttackPP()
   end
   -- Centers, nearest first by map hops over warps and connections from where we stand.
   local function centersByHops()
@@ -752,8 +756,10 @@ return function(F, N, S, here)
   local cavePacing = false
   local function grassTiles()
     local g = N.liveGrid()
-    local reach = N.floodLive()
-    local cave = cavePacing or (grinding and N.mapName() == 'VictoryRoad_1F')
+    -- Two trainers on Route 6 stand in the closest grass. A terrain-only flood
+    -- picks their squares even though the walker cannot step onto either.
+    local reach = N.floodLive(true)
+    local cave = cavePacing or (grinding and CFG.grindCaves and CFG.grindCaves[N.mapName()])
     local px, py = F.pos()
     local tiles = {}
     for y = 0, g.h - 1 do
@@ -829,7 +835,7 @@ return function(F, N, S, here)
 
   -- Walk a two-tile grass pace until cond() holds or budget steps pass. Fights everything.
   local function pace(cond, budget, preferredMap, opts)
-    local whiteouts = 0
+    local whiteouts, blocked = 0, 0
     local base = N.steps
     while not cond() and N.steps - base < budget do
       if not pair() then
@@ -844,10 +850,23 @@ return function(F, N, S, here)
       for i = 1, 16 do
         if cond() or N.steps - base >= budget then break end
         local t = (i % 2 == 0) and a or b
-        local ok, err = pcall(function() N.go(t[1], t[2], opts); N.settle(opts) end)
+        local before = N.steps
+        local ok, err = pcall(function()
+          local reached = N.go(t[1], t[2], opts)
+          N.settle(opts)
+          return reached
+        end)
         if not ok then
           if err == N.WHITEOUT then whiteouts = whiteouts + 1; L('NAT pace: whited out, going back'); break
           else error(err, 0) end
+        elseif not err then
+          -- A blocked step spends no budget. Replan if an NPC moved, but do
+          -- not repeat a permanently blocked walk until the suite times out.
+          blocked = blocked + 1
+          if blocked >= 3 then L('NAT pace: blocked at ' .. N.mapName()); return whiteouts end
+          break
+        elseif N.steps > before then
+          blocked = 0
         end
       end
       if needCenter(false) then Nat.heal(false, 'pace') end

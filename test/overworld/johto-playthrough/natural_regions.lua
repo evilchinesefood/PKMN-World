@@ -30,6 +30,8 @@ return {
       { beat = 'to_league', ace = 63, limit = 2000 },
     },
     noDetour = { 'VictoryRoad' },
+    -- Route 24's grass is past the rival who just beat us. Use the patch west of town.
+    grindMap = { bill = 'Route4_Frlg' },
     -- Kanto's Victory Road spans four beats with no Center inside; it once entered at half HP.
     provision = { 'to_victory_road' },
     -- The Plateau lobby's Mart sells Full Restore and Revive, and nothing heals between League rooms.
@@ -53,14 +55,15 @@ return {
       { after = 'pokedex', map = 'Route101', species = 'SPECIES_MUDKIP', budget = 500 },
       { after = 'route110', map = 'Route110', species = 'SPECIES_ELECTRIKE', budget = 400 },
     },
-    -- The League uses the north entrance to Victory Road for cave encounters.
-    grindMap = { juan = 'Route121' },
+    -- Dewford has no grass. Train in Granite Cave, or in Victory Road from the League.
+    grindMap = { brawly = 'GraniteCave_1F', flannery = 'FieryPath', juan = 'Route121' },
+    grindCaves = { GraniteCave_1F = true, FieryPath = true, VictoryRoad_1F = true },
     exclude = { 'SPECIES_CASTFORM', 'SPECIES_WYNAUT', 'SPECIES_WOBBUFFET' },
     -- Leave Magma Hideout via the scripted Strength pushes and Mossdeep Gym via
     -- the exit pad before looking for a Center. The travel planner cannot do either.
     noDetour = { 'Sootopolis', 'SeafloorCavern', 'CaveOfOrigin', 'SkyPillar', 'VictoryRoad', 'MossdeepCity_Gym', 'MagmaHideout' },
     -- Beats that open with their own travel, so a Center trip need not walk back to the last tile.
-    startAnywhere = { 'jagged_pass', 'go_goggles', 'tate_liza' },
+    startAnywhere = { 'brawly', 'jagged_pass', 'flannery', 'go_goggles', 'tate_liza' },
     done = {},
   },
 }

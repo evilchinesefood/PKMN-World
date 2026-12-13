@@ -321,6 +321,11 @@ return function(F, N, C, log)
 
   beat('bill', function()
     moves()
+    -- Set the respawn point east of Mt. Moon before the bridge rival. A loss can
+    -- otherwise send us to Pewter, where the planner tries the gated Diglett's Cave.
+    if N.natural and at('CeruleanCity_Frlg') then
+      assert(N.natural.heal(true, 'before Nugget Bridge', true))
+    end
     assert(N.travel('Route25_SeaCottage_Frlg'))
     assert(N.talk(2), 'Clefairy Bill')
     N.settle()

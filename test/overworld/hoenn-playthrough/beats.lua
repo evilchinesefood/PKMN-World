@@ -238,10 +238,13 @@ return function(F, N, C, log)
     N.settle()
   end, function() return FL('FLAG_DELIVERED_STEVEN_LETTER') end)
 
-  beat('brawly', function()
+  -- The letter is delivered. Go straight to the gym after training instead of
+  -- retracing the whole cave to Steven's room after every loss.
+  local function brawly()
     assert(N.travel('DewfordTown_Gym'))
     assert(N.talk(1))
-  end, function() return badge(2) end)
+  end
+  beat('brawly', brawly, function() return badge(2) end, N.natural and { replay = brawly })
 
   local function pick(idx)
     return function(t, k) if k == 'multi' then return idx end return N.defaultPolicy(t, k) end
@@ -412,7 +415,10 @@ return function(F, N, C, log)
   beat('to_meteor_falls', function()
     segBMoves()
     assert(N.travel('MeteorFalls_1F_1R'))   -- Route112 -> Route111 north -> Route113 -> Fallarbor -> Route114
-  end, function() return at('MeteorFalls_1F_1R') end)
+  end, function() return at('MeteorFalls_1F_1R') end,
+    -- A loss in the north can send us to Mauville. Reach Route 112's
+    -- northern half through the cave again, not through the locked desert.
+    N.natural and { replayFrom = 'to_fiery_path' })
 
   -- Coord event (14,18), VAR_METEOR_FALLS_STATE == 0: Magma steals the meteorite, Aqua follows.
   beat('meteor_falls', function()
@@ -430,12 +436,13 @@ return function(F, N, C, log)
 
   -- FLAG_HIDE_ROUTE_112_TEAM_MAGMA (MeteorFalls_1F_1R/scripts.inc:86) cleared the station door.
   -- Attendant: (6,6) on a first visit, (6,7) after any ride, (7,4) mid exit scene; talk to him live.
-  beat('cable_car_up', function()
+  local function rideCableCarUp()
     segBMoves()
     assert(N.travel('Route112_CableCarStation'))
     assert(N.talk(1))      -- "ready to go up" -> YES (default policy); the ride takes no input
     N.settle()
-  end, function() return at('MtChimney_CableCarStation') end)
+  end
+  beat('cable_car_up', rideCableCarUp, function() return at('MtChimney_CableCarStation') end)
 
   -- Tabitha and both grunts are forced on the way (two grunts at once is a double battle).
   -- Maxie (13,6) is reachable only from (13,7) or (12,6).
@@ -456,8 +463,15 @@ return function(F, N, C, log)
   end, function() return at('LavaridgeTown') end)
 
   -- Hole/geyser chain (BFS-checked, avoids every buried trainer). Each landing tile is checked.
-  beat('flannery', function()
+  local function flannery()
     segBMoves()
+    -- Leaving Lavaridge to train drops us over one-way ledges. Ride back
+    -- up the mountain and descend Jagged Pass without repeating Maxie.
+    if N.natural and not N.mapName():find('^LavaridgeTown') then
+      rideCableCarUp()
+      assert(N.travel('LavaridgeTown'))
+      N.natural.heal(true, 'back from Fiery Path')
+    end
     assert(N.travel('LavaridgeTown_Gym_1F'))
     local G1, G2 = 'LavaridgeTown_Gym_1F', 'LavaridgeTown_Gym_B1F'
     hop(G1, 8, 9, G2, 8, 9)
@@ -470,7 +484,9 @@ return function(F, N, C, log)
     hop(G2, 12, 12, G1, 12, 12)
     assert(N.talk(1, { side = 1 }))   -- Flannery (13,9) from (13,10)
     N.settle()
-  end, function() return badge(4) and V('VAR_LAVARIDGE_TOWN_STATE') >= 1 end)
+  end
+  beat('flannery', flannery, function() return badge(4) and V('VAR_LAVARIDGE_TOWN_STATE') >= 1 end,
+    N.natural and { replay = flannery })
 
   -- ON_FRAME VAR_LAVARIDGE_TOWN_STATE == 1: the rival walks out of the Herb Shop with the goggles.
   beat('go_goggles', function()
@@ -1127,9 +1143,7 @@ return function(F, N, C, log)
   -- The planner can't ride the cable car (or climb Jagged Pass without an Acro Bike), so take it up
   -- the way cable_car_up does.
   local function cableCarUp()
-    assert(N.travel('Route112_CableCarStation'))
-    assert(N.talk(1))
-    N.settle()
+    rideCableCarUp()
     assert(at('MtChimney_CableCarStation'), 'cable car back up')
   end
   B = assert(loadfile(here .. '../johto-playthrough/excursion.lua'))()(F, N, C).insert(B, os.getenv('PW_DETOUR'), {

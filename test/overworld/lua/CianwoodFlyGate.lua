@@ -33,7 +33,8 @@ local BEAT_CHUCK = "If you beat the GYM LEADER here"
 local GIVE_HM = "Then you should take this HM"
 local ALREADY = "Oh, you already have HM02"
 local OBTAINED = "Obtained the HM02"
-local FLY_SPEECH = "Teach FLY to your"
+local PARTY_MENU = "press START and choose PARTY"
+local NO_TEACH = "No need to teach it FLY!"
 
 local function where() local x, y = F.pos(); return string.format("%d/%d (%d,%d)", F.grp(), F.mapn(), x, y) end
 local function hasControl()
@@ -198,7 +199,8 @@ local function scenario(tag, held)
   else
     F.check(tag .. ": after Chuck, HM02 obtained", saw(seen, OBTAINED), said(seen))
   end
-  F.check(tag .. ": after Chuck, the Fly speech", saw(seen, FLY_SPEECH), said(seen))
+  F.check(tag .. ": after Chuck, how to Fly without teaching the move",
+    saw(seen, PARTY_MENU) and saw(seen, NO_TEACH), said(seen))
   F.check(tag .. ": after Chuck, never the 'lost to you' line yet", not saw(seen, LOST_TO_YOU), said(seen))
   F.check(tag .. ": after Chuck, VAR_GETFLY is 2", getVar(VAR_GETFLY) == 2, "VAR_GETFLY=" .. getVar(VAR_GETFLY))
   F.check(tag .. ": one HM02 in the bag", F.itemCount(ITEM_HM02) == 1, "copies=" .. F.itemCount(ITEM_HM02))

@@ -65,22 +65,24 @@ end
 local function readDiploma(tag)
   F.w8(S.gStringVar4, 0xFF)
   F.press("A", 2)
-  local said
   for i = 1, 2400 do
     if i % 8 == 0 and F.reportCrash(tag) then break end
     local t = decode(S.gStringVar4)
-    if t:find("This document certifies", 1, true) then said = t; break end
+    if t:find("This document certifies", 1, true) then break end
     joypad.set((i % 40 < 2) and { A = true } or {})
     emu.frameadvance()
   end
   joypad.set({})
   F.idle(120)
+  -- A frame can end inside StringExpandPlaceholders with the previous
+  -- dialogue still in the tail. Read the text when we take the picture.
+  local said = decode(S.gStringVar4)
   F.shot(tag)
   for _ = 1, 80 do
     if hasControl() then break end
     F.press("B", 2); F.idle(20)
   end
-  return said or ""
+  return said:find("This document certifies", 1, true) and said or ""
 end
 
 local function dexName(t) return t:match("completed your%s+(%u+) POK") end

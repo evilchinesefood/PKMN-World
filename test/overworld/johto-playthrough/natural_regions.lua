@@ -32,6 +32,11 @@ return {
       { beat = 'to_league', ace = 63, limit = 2000 },
     },
     noDetour = { 'VictoryRoad' },
+    leagueTraining = {
+      IndigoPlateau_PokemonCenter_1F_Frlg = 'VictoryRoad_2F_Frlg',
+      IndigoPlateau_Exterior_Frlg = 'VictoryRoad_2F_Frlg',
+    },
+    grindCaves = { VictoryRoad_2F_Frlg = true },
     -- Route 24's grass is past the rival who just beat us. Use the patch west of town.
     grindMap = { bill = 'Route4_Frlg' },
     -- After the Gold Teeth, go straight to the Gym. Do not buy another Safari entry.
@@ -61,6 +66,7 @@ return {
     },
     -- Dewford has no grass. Train in Granite Cave, or in Victory Road from the League.
     grindMap = { brawly = 'GraniteCave_1F', flannery = 'FieryPath', juan = 'Route121' },
+    leagueTraining = { EverGrandeCity_PokemonLeague_1F = 'VictoryRoad_1F' },
     grindCaves = { GraniteCave_1F = true, FieryPath = true, VictoryRoad_1F = true },
     exclude = { 'SPECIES_CASTFORM', 'SPECIES_WYNAUT', 'SPECIES_WOBBUFFET' },
     -- Leave Magma Hideout via the scripted Strength pushes and Mossdeep Gym via

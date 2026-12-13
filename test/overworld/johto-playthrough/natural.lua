@@ -889,16 +889,27 @@ return function(F, N, S, here)
   function Nat.grind(target, budget, map, opts)
     local _, avg = Nat.level()
     if avg >= target then return 0, 0 end
-    -- From Hoenn's lobby the only nearby encounters are inside the north
-    -- entrance. Searching for grass tries to cross the reset boulders on B1F.
-    local fromLeague = not map and N.mapName() == 'EverGrandeCity_PokemonLeague_1F'
-    if fromLeague then map = 'VictoryRoad_1F' end
+    -- Stay on the League side. Looking for grass from the Plateau can loop
+    -- between floors trying to cross Victory Road's reset boulders in reverse.
+    local origin = N.mapName()
+    local nearby = not map and CFG.leagueTraining and CFG.leagueTraining[origin]
+    if nearby then map = nearby end
     L(string.format('NAT grind: to average L%d (now L%d) budget %d steps', target, avg, budget))
     grinding = true
     local s0 = N.steps
-    local wo = pace(function() local _, a = Nat.level(); return a >= target end, budget, mapGood(map), { fight = true, policy = N.defaultPolicy })
+    local function trained()
+      -- Inside Victory Road general Center detours are disabled. Return to
+      -- the lobby before another encounter can wipe an exhausted lead.
+      if nearby then
+        local first = N.partyMon(0)
+        if first.hp * 2 < first.maxHP or lowAttackPP() then return true end
+      end
+      local _, a = Nat.level()
+      return a >= target
+    end
+    local wo = pace(trained, budget, mapGood(map), { fight = true, policy = N.defaultPolicy })
     grinding = false
-    if fromLeague then assert(N.travel('EverGrandeCity_PokemonLeague_1F'), 'return to the League after training') end
+    if nearby then assert(N.travel(origin), 'return to the League after training') end
     local spent = N.steps - s0
     stats.grindSteps = stats.grindSteps + spent
     local _, now = Nat.level()

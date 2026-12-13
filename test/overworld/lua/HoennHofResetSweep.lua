@@ -22,17 +22,16 @@
 -- that timeline: before the write, inside each sector of it, inside each Hall of Fame sector, and
 -- after it, plus soft resets through the walk-in, the speeches and the record displays.
 --
--- Every trial marks the save by setting the lead's level to the trial number, so after the reboot
--- the lead's level says whether the slot write committed. Each trial then asserts the pair that a
+-- The first two party levels encode the trial number. After reboot they identify the save
+-- that loaded, even in the every-frame sweep with more than 255 trials. Each trial checks what a
 -- half-written save would break: a committed save means the Hall of Fame game stat went up by one,
 -- the champion flags are set and the Elite Four is reset for a rematch; a lost save means the stat,
--- the lead's level and the flags are all exactly what they were. The main menu's status must be OK
+-- the party marker and the flags are all exactly what they were. The main menu's status must be OK
 -- or "previous save loaded", never CORRUPT or EMPTY, and the save-error window may only appear for
 -- a cut that really landed inside the write.
 --
 -- Segment C opens HALL OF FAME at the Oldale Center PC with real input and reads the records the
--- viewer loaded: one record per committed induction, in order, each naming its own trial number in
--- the lead's level, so a duplicated or garbled record cannot pass.
+-- viewer loaded. It decodes the two levels to check for duplicated, garbled or misplaced records.
 --
 -- Segment D is two inductions back to back with a cut in the second, and segment E cuts the power
 -- during the post-Hall-of-Fame warp home (Birch's doorstep scene and Mom's call), which saves
@@ -143,12 +142,28 @@ local function hofCount() return gameStat(GAME_STAT_ENTERED_HOF) end
 -- the Johto trainer flag byte in sector 11's) and must always travel with the rest of the save.
 local SB3_MARK_A = S.SaveBlock3.johtoFlags + 127
 local SB3_MARK_B = S.SaveBlock3.johtoTrainerFlags + 100
-local function sb3Mark(v) F.w8(F.sb3() + SB3_MARK_A, v & 0xFF); F.w8(F.sb3() + SB3_MARK_B, (v * 7) & 0xFF) end
+local function sb3Mark(a, b)
+  F.w8(F.sb3() + SB3_MARK_A, a)
+  F.w8(F.sb3() + SB3_MARK_B, b)
+end
 
 local function monAddr(i) return S.gParties + i * S.Pokemon.size end
 local function partyCount() return F.r8(S.gPartiesCount) end
-local function leadLevel() return F.r8(monAddr(0) + MON_LEVEL) end
-local function setLeadLevel(v) F.w8(monAddr(0) + MON_LEVEL, v) end
+-- Each level is one byte. Use the range 20..100 on two party members to keep markers
+-- unique past trial 255. The original pair of level 100s represents the initial save.
+local LEVELS = 81
+local function decodeMark(first, second)
+  if first < 20 or first > 100 or second < 20 or second > 100 then return -1 end
+  return (100 - second) * LEVELS + (100 - first)
+end
+local function partyMark()
+  return decodeMark(F.r8(monAddr(0) + MON_LEVEL), F.r8(monAddr(1) + MON_LEVEL))
+end
+local function setPartyMark(mark)
+  assert(mark >= 0 and mark < LEVELS * LEVELS, "trial marker out of range")
+  F.w8(monAddr(0) + MON_LEVEL, 100 - mark % LEVELS)
+  F.w8(monAddr(1) + MON_LEVEL, 100 - mark // LEVELS)
+end
 local function badges()
   local n = 0
   for i = 0, 7 do if flagGet(BADGES_HOENN + i) then n = n + 1 end end
@@ -382,11 +397,11 @@ end
 
 -- ------------------------------------------------------------------ one trial
 
-local committed = {}        -- the lead level of every induction that reached flash, in order
-local trialNo = 20          -- lead level marker; levels stay inside 20..100
+local committed = {}        -- trial numbers that reached flash, in order
+local trialNo = 0
 
 local function snapshot()
-  return { stat = hofCount(), level = leadLevel(), n = partyCount(), money = F.money(),
+  return { stat = hofCount(), mark = partyMark(), n = partyCount(), money = F.money(),
            badges = badges(), clear = flagGet(FLAG_SYS_GAME_CLEAR), champ = flagGet(FLAG_IS_CHAMPION),
            hoenn = flagGet(R.flag), e4 = varGet(VAR_ELITE_4_STATE),
            sb3a = F.r8(F.sb3() + SB3_MARK_A), sb3b = F.r8(F.sb3() + SB3_MARK_B),
@@ -403,8 +418,10 @@ local function trial(tag, plan, mash, budget)
   if not F.check(tag .. ": Hall of Fame room reached", warpScript(R.hof[1], R.hof[2], R.hof[3], R.hof[4], tag), where()) then
     return nil
   end
-  setLeadLevel(mark)
-  sb3Mark(mark)
+  setPartyMark(mark)
+  -- Mix in the high byte so trials 256 apart also have different SaveBlock3 markers.
+  local byteA, byteB = mark & 0xFF, ((mark * 7) ~ (mark >> 8)) & 0xFF
+  sb3Mark(byteA, byteB)
   local st = runCeremony(tag, plan, budget or 40000, mash)
   F.L(string.format("  %s: screen@%s write@%s span=%s done@%s cut@%s(%s id=%s wf=%s) front=%08X f=%d",
     tag, tostring(st.screenAt), tostring(st.writeAt), tostring(st.writeSpan), tostring(st.doneAt),
@@ -449,14 +466,14 @@ local function trial(tag, plan, mash, budget)
   if TAMPER == "state" then
     F.w32(F.sb1() + S.SaveBlock1.gameStats + GAME_STAT_ENTERED_HOF * 4, before.stat ~ key32())
     flag(FLAG_SYS_GAME_CLEAR, false)
-    sb3Mark(before.sb3a)
+    sb3Mark(before.sb3a, before.sb3b)
     F.L("  " .. tag .. ": TAMPER put the Hall of Fame stat, the game-clear flag and SaveBlock3 back")
   end
   local after = snapshot()
-  local saved = after.level == mark
-  F.L(string.format("  %s: %s -- landed %s, now %s stat %d->%d lead Lv%d->%d money=%d badges=%d %s",
+  local saved = after.mark == mark
+  F.L(string.format("  %s: %s -- landed %s, now %s stat %d->%d trial %d->%d money=%d badges=%d %s",
     tag, saved and "the save committed" or "the save was lost", landing, where(), before.stat, after.stat,
-    before.level, after.level, after.money, after.badges, champState()))
+    before.mark, after.mark, after.money, after.badges, champState()))
   if saved then
     committed[#committed + 1] = mark
     F.check(tag .. ": a committed save counts one more Hall of Fame entry", after.stat == before.stat + 1,
@@ -467,13 +484,13 @@ local function trial(tag, plan, mash, budget)
     end
     F.check(tag .. ": a committed save lands at the " .. R.name .. " respawn", landedHome, landing)
     F.check(tag .. ": a committed save carries this induction's SaveBlock3 with it",
-      after.sb3a == (mark & 0xFF) and after.sb3b == ((mark * 7) & 0xFF),
-      string.format("sb3=%02X,%02X want %02X,%02X", after.sb3a, after.sb3b, mark & 0xFF, (mark * 7) & 0xFF))
+      after.sb3a == byteA and after.sb3b == byteB,
+      string.format("sb3=%02X,%02X want %02X,%02X", after.sb3a, after.sb3b, byteA, byteB))
   else
     F.check(tag .. ": a lost save counts no Hall of Fame entry", after.stat == before.stat,
       string.format("%d->%d", before.stat, after.stat))
-    F.check(tag .. ": a lost save keeps the party it had", after.level == before.level and after.n == before.n,
-      string.format("Lv%d n=%d want Lv%d n=%d", after.level, after.n, before.level, before.n))
+    F.check(tag .. ": a lost save keeps the party it had", after.mark == before.mark and after.n == before.n,
+      string.format("trial %d n=%d want trial %d n=%d", after.mark, after.n, before.mark, before.n))
     F.check(tag .. ": a lost save keeps the league where it was", after.e4 == before.e4,
       string.format("e4=%d want %d", after.e4, before.e4))
     F.check(tag .. ": a lost save keeps the champion flags it had",
@@ -502,24 +519,24 @@ local HOF_MON_SIZE = 24
 local SPECIES_HOF = SPECIES_RAYQUAZA
 local SPECIES_RAYQUAZA_WRONG = SPECIES_RAYQUAZA + 1
 
-local function hofTeamLevels()
+local function hofTeamMarks()
   local buf = F.r32(S.gHoFSaveBuffer)
   local out, shape = {}, {}
   if buf < 0x02000000 or buf >= 0x02040000 then return out, buf, shape end
   for t = 0, HOF_CAPACITY - 1 do
     local base = buf + t * HOF_TEAM_SIZE
     if (F.r16(base + HOF_MON_SPECIES) >> 1) == 0 then break end
-    out[#out + 1] = F.r8(base + HOF_MON_LVL)
-    -- The party every induction records is three Rayquaza, the lead at the trial's own number and
-    -- the other two at 100, so a record that is anything else is a garbled one.
-    local ok = true
+    local mark = decodeMark(F.r8(base + HOF_MON_LVL), F.r8(base + HOF_MON_SIZE + HOF_MON_LVL))
+    out[#out + 1] = mark
+    -- The first two Rayquaza carry the marker. The third stays at level 100.
+    local ok = mark > 0
     for i = 0, 5 do
       local m = base + i * HOF_MON_SIZE
       local sp = F.r16(m + HOF_MON_SPECIES) >> 1
       local lv = F.r8(m + HOF_MON_LVL)
       if i < 3 then
         if sp ~= SPECIES_HOF then ok = false end
-        if i > 0 and lv ~= 100 then ok = false end
+        if i == 2 and lv ~= 100 then ok = false end
       elseif sp ~= 0 then ok = false end
     end
     shape[#shape + 1] = ok
@@ -531,10 +548,10 @@ end
 -- what must hold however much of them the flash kept: every record is one of this run's own
 -- inductions, they are in order, none is repeated, and the newest one is the last induction that
 -- wrote both Hall of Fame sectors whole.
-local function judgeRecords(tag, levels, wantLast, shape)
+local function judgeRecords(tag, marks, wantLast, shape)
   if shape then
     local bad = {}
-    for i, ok in ipairs(shape) do if not ok then bad[#bad + 1] = tostring(levels[i]) end end
+    for i, ok in ipairs(shape) do if not ok then bad[#bad + 1] = tostring(marks[i]) end end
     F.check(tag .. ": every record holds the three Rayquaza that were inducted", #bad == 0,
       "garbled record " .. table.concat(bad, ","))
   end
@@ -542,25 +559,25 @@ local function judgeRecords(tag, levels, wantLast, shape)
   for _, m in ipairs(committed) do isCommitted[m] = true end
   local strays, dupes, outOfOrder = {}, {}, 0
   local seen, prev = {}, -1
-  for _, lv in ipairs(levels) do
-    if not isCommitted[lv] then strays[#strays + 1] = lv end
-    if seen[lv] then dupes[#dupes + 1] = lv end
-    seen[lv] = true
-    if lv <= prev then outOfOrder = outOfOrder + 1 end
-    prev = lv
+  for _, mark in ipairs(marks) do
+    if not isCommitted[mark] then strays[#strays + 1] = mark end
+    if seen[mark] then dupes[#dupes + 1] = mark end
+    seen[mark] = true
+    if mark <= prev then outOfOrder = outOfOrder + 1 end
+    prev = mark
   end
-  local got = table.concat(levels, ",")
+  local got = table.concat(marks, ",")
   F.check(tag .. ": every record is one of this run's inductions", #strays == 0,
     "stray " .. table.concat(strays, ",") .. " in [" .. got .. "]")
   F.check(tag .. ": no record is duplicated", #dupes == 0,
     "duplicate " .. table.concat(dupes, ",") .. " in [" .. got .. "]")
   F.check(tag .. ": the records are oldest first", outOfOrder == 0, "[" .. got .. "]")
   if wantLast then
-    F.check(tag .. ": the newest record is the latest induction", levels[#levels] == wantLast,
-      string.format("newest %s want %d in [%s]", tostring(levels[#levels]), wantLast, got))
+    F.check(tag .. ": the newest record is the latest induction", marks[#marks] == wantLast,
+      string.format("newest %s want %d in [%s]", tostring(marks[#marks]), wantLast, got))
   end
-  F.check(tag .. ": there are never more records than Hall of Fame entries", #levels <= hofCount(),
-    string.format("%d records, %d entries", #levels, hofCount()))
+  F.check(tag .. ": there are never more records than Hall of Fame entries", #marks <= hofCount(),
+    string.format("%d records, %d entries", #marks, hofCount()))
 end
 
 -- PW_HOF_TAMPER is the control that shows the record checks are not vacuous: it damages the loaded
@@ -614,17 +631,17 @@ local function viewRecords(tag, wantLast, allowCorrupt, pc)
   end
   F.shot(tag .. "_viewer")
   tamperRecords(tag)
-  local levels, buf, shape = hofTeamLevels()
-  local got = table.concat(levels, ",")
-  F.L(string.format("  %s: viewer records by lead level: [%s] (buffer %08X); %d Hall of Fame entries; committed [%s]",
+  local marks, buf, shape = hofTeamMarks()
+  local got = table.concat(marks, ",")
+  F.L(string.format("  %s: viewer records by trial: [%s] (buffer %08X); %d Hall of Fame entries; committed [%s]",
     tag, got, buf, hofCount(), table.concat(committed, ",")))
-  if allowCorrupt and #levels == 0 then
+  if allowCorrupt and #marks == 0 then
     F.L("  " .. tag .. ": the viewer found no readable records (the torn write), which it must say and leave")
   else
-    F.check(tag .. ": the viewer opened on the records", #levels > 0,
+    F.check(tag .. ": the viewer opened on the records", #marks > 0,
       string.format("buffer=%08X cb2=%08X", buf, F.cb2()))
   end
-  judgeRecords(tag, levels, wantLast, shape)
+  judgeRecords(tag, marks, wantLast, shape)
   -- Which key closes it is the screen the player is on: the records list leaves on B
   -- (Task_HofPC_HandleInput), the "data is corrupted" screen ignores B and leaves on A only
   -- (Task_HofPC_ExitOnButtonPress, as in pokeemerald).
@@ -767,10 +784,8 @@ local function championCase(tag, plan, mash)
   armLeague()
   if not F.check(tag .. ": the Champion's room reached", dbgWarp(HOENN_CHAMP[1], HOENN_CHAMP[2], 0, tag), where()) then return end
   instantText()
-  -- The lead carries the last induction's trial number as its level while its experience is still
-  -- a level 100 mon's, which is fine in the overworld but not in a battle: the first knock-out
-  -- would spend the fight on eighty level-ups. Put it back before fighting.
-  setLeadLevel(100)
+  -- Match both party levels to their experience before fighting to avoid spurious level-ups.
+  setPartyMark(0)
   local started = false
   for _ = 1, 700 do
     if inBattle() then started = true; break end
@@ -784,10 +799,8 @@ local function championCase(tag, plan, mash)
   F.check(tag .. ": the champion battle is won by the player's own move", won and F.outcome() == 1,
     "outcome=" .. F.outcome())
   if F.outcome() ~= 1 then return end
-  -- Mark the save only now. The lead's level is this trial's number, and a level set before the
-  -- battle would be a level the mon's experience does not match, so the first knock-out would run
-  -- eighty level-ups and their move-learning prompts instead of the rest of the fight.
-  setLeadLevel(mark)
+  -- Apply the marker only after the last knock-out and its experience award.
+  setPartyMark(mark)
   -- The post-battle scene runs here and ends in a warp to the Hall of Fame room.
   local st = runCeremony(tag, plan, 60000, mash)
   F.L(string.format("  %s: post-win screen@%s write@%s done@%s cut@%s(%s) front=%08X f=%d",
@@ -810,10 +823,10 @@ local function championCase(tag, plan, mash)
   F.check(tag .. ": control returns after Continue", awaitControl(9000), where())
   F.shot(tag .. "_continued")
   local after = snapshot()
-  local saved = after.level == mark
-  F.L(string.format("  %s: %s -- landed %s, now %s stat %d->%d lead Lv%d->%d %s", tag,
+  local saved = after.mark == mark
+  F.L(string.format("  %s: %s -- landed %s, now %s stat %d->%d trial %d->%d %s", tag,
     saved and "the save committed" or "the save was lost", landing, where(), before.stat, after.stat,
-    before.level, after.level, champState()))
+    before.mark, after.mark, champState()))
   if saved then
     committed[#committed + 1] = mark
     F.check(tag .. ": the induction counted one Hall of Fame entry", after.stat == before.stat + 1,
@@ -828,8 +841,8 @@ local function championCase(tag, plan, mash)
       after.clear == before.clear and after.champ == before.champ and after.hoenn == before.hoenn, champState())
     F.check(tag .. ": the lost run left the league exactly as the save had it", after.e4 == before.e4,
       string.format("e4=%d want %d", after.e4, before.e4))
-    F.check(tag .. ": the lost run kept the party", after.level == before.level and after.n == before.n,
-      string.format("Lv%d n=%d", after.level, after.n))
+    F.check(tag .. ": the lost run kept the party", after.mark == before.mark and after.n == before.n,
+      string.format("trial %d n=%d", after.mark, after.n))
   end
   -- A won champion battle pays prize money, so a committed save may hold more than it started with
   -- and a rolled back one exactly what it had.
@@ -1011,7 +1024,7 @@ F.run(function()
             string.format("%d->%d", before.stat, after.stat))
           F.check(tag .. ": the champion state is unchanged",
             after.clear == before.clear and after.champ == before.champ and after.hoenn == before.hoenn
-              and after.level == before.level and after.money == before.money, champState())
+              and after.mark == before.mark and after.money == before.money, champState())
           F.check(tag .. ": the field is walkable", F.step("Down") or F.step("Up") or F.step("Left") or F.step("Right"), where())
         end
       end

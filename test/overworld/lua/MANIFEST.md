@@ -7665,18 +7665,19 @@ sectors, after the write, and at five points of the record displays that follow 
 phase each cut actually landed in, so the coverage assertions ("cut inside every sector of the
 slot", "inside both Hall of Fame sectors") are observed and not hoped for.
 
-**Every trial marks the save with the trial's own number** in the lead's level, so the lead's level
-after the reboot says whether the slot write committed. Two more markers go in the SaveBlock3
-chunk, which is not a sector of its own: `CopyFromSaveBlock3` rides 116 bytes of it in every slot
-sector, so a half-written slot that still loaded could pair SaveBlock1 with somebody else's
-SaveBlock3. The markers sit in different chunks (the last Johto flag byte in sector 7's, a Johto
-trainer flag byte in sector 11's) and must always travel with the rest of the save. Each trial then
-asserts the whole pair a torn save would split: a committed save means the Hall of Fame game stat
-went up by one, the champion flags are set, the Elite Four is reset for the rematch, the landing is
-the region's own respawn and SaveBlock3 is this induction's; a lost save means the stat, the lead's
-level, the flags and SaveBlock3 are all exactly what the file held. The main menu's status must be
-OK or "previous save loaded" (the backup slot), never CORRUPT or EMPTY, and the save-error window
-may only appear for a cut that really landed inside the write.
+**Every trial marks the save with its own number.** The first two party members encode the
+number in their levels, each between 20 and 100. This keeps the numbers distinct past trial
+255. The test reads the same levels after reboot and in the PC viewer to identify the save
+and the Hall of Fame record.
+
+Two more markers go in SaveBlock3. `CopyFromSaveBlock3` carries 116 bytes of it in every
+slot sector. A partial write could pair SaveBlock1 from one save with SaveBlock3 from another.
+The last Johto flag byte in sector 7 and a Johto trainer flag byte in sector 11 must travel
+with the rest of the save. A committed save must increment the Hall of Fame count, set the
+champion flags, reset the Elite Four for a rematch, load the current SaveBlock3 markers and
+land at the region's respawn. A rollback must retain the previous count, party marker, flags
+and SaveBlock3. The main menu may report OK or load the previous save. It must never report
+CORRUPT or EMPTY. Only a cut during the write can produce a save error window.
 
 **Segments C and D read the records back through the PC**, with real input on the Center's HALL OF
 FAME row, and judge what must hold however much of the write the flash kept: one record per

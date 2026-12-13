@@ -54,7 +54,8 @@ end
 
 -- Decor clerk 1 (4,4) and the hold-item clerk (10,4) face their side counters.
 local CLERKS = {
-  decor1 = { path = { { 2, 7 }, { 2, 4 } }, face = "Right" },
+  -- Take the center aisle first. The customer at (1,9) can wander onto (2,8).
+  decor1 = { path = { { 7, 7 }, { 2, 7 }, { 2, 4 } }, face = "Right" },
   decor2 = { path = { { 5, 7 } }, face = "Up" },
   vitamin = { path = { { 9, 7 } }, face = "Up" },
   hold = { path = { { 7, 7 }, { 12, 7 }, { 12, 4 } }, face = "Left" },

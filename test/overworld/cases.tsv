@@ -2,6 +2,7 @@ name	suite	fixture	smoke	scope
 SmokeBoot	lua/SmokeBoot.lua	fresh	1	required
 WorldTitle	lua/WorldTitle.lua	fresh	1	required
 StoryProgress	lua/StoryProgress.lua	fresh	1	required
+IntroStoryGuide	lua/IntroStoryGuide.lua	fresh	0	required
 HubIntroTour	lua/HubIntroTour.lua	fresh	0	required
 HubIntroTourFollower	lua/HubIntroTourFollower.lua	fresh	0	required
 EscortStress	lua/EscortStress.lua	fresh	0	required

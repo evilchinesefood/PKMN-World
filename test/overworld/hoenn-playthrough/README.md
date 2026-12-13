@@ -59,8 +59,14 @@ past it on retry, and `alt` froze on both attempts.
 A fresh run is deterministic for a given build and clock. Resuming from a checkpoint is not: the
 restore heals the party, which changes the RNG, so a retry can pass a beat a fresh run fails.
 
-Vary a run with `--rtc <epoch>`, `--gender F`, `--starter 0|2` and
+Vary a run with `--rtc <epoch>`, `--gender F`, `--starter 0|1|2` and
 `--detour briney|stern|evolve`.
+
+Before the first voyage to Slateport, Standard arrival returns the player to Littleroot.
+`--detour briney --to steven_letter` leaves Dewford and sails back from the cottage to
+deliver the Letter. `--detour stern --to detour_stern` checks the early gate, then uses
+a debug warp to reach Dock without the Devon Parts. It checks the museum stays blocked
+and returns through the gate again.
 
 ## Bugs found and fixed
 
@@ -74,9 +80,9 @@ Each one was reproduced first, then fixed and re-played.
    no tasks and the fixed build finishes. The Mauville Gym freeze was traced directly; the Route
    118 one has the same signature.
 2. **Using the Hub Pass with Mr. Briney docked at Dewford, before Surf, ended the story.** The
-   gate lands at Slateport and nothing reachable from there leads back to Dewford, so Brawly, and
-   every badge after him, were out of reach. The Slateport gate now brings him to Route 109, and
-   he offers Dewford from there.
+   gate used to land at Slateport with no route back to Dewford. Standard arrival now keeps
+   Mr. Briney on the accessible side of the crossing. Before the voyage to Slateport, he
+   sails from his Route 104 cottage.
 3. **Capt. Stern took Devon Parts the player never had.** Arriving at Slateport through the gate
    and talking to Dock cleared the Aqua grunts from the museum door. Dock now only mutters until
    the parts are in the bag, so the grunts stay and Stern stays out of reach.

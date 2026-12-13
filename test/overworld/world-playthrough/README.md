@@ -46,7 +46,8 @@ and `evidence/seams.log` holds the checks below.
   still hands one over (`--detour opening` in the Johto campaign).
 - The Hub Pass before Birch's rescue, which then plays normally (`--detour opening` in Hoenn).
 - The Hub Pass right after Falkner lands in Goldenrod, and Azalea is reached from the north by Cut
-  (`--detour goldenrod`, stop with `--to detour_goldenrod`).
+  on that build. The current `--detour goldenrod --to detour_goldenrod` checks that Standard
+  arrival before Ilex returns to New Bark, then reaches Azalea via Violet and Route 32.
 - Talking to a trainer with an empty party is refused with a message (`--detour trainer` in Kanto,
   stop with `--to detour_trainer`). The check is in the shared trainer script.
 

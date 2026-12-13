@@ -2147,10 +2147,31 @@ return function(F, S)
     assert(N.mapName() ~= 'RegionHub', 'the gate did not board')
   end
 
+  -- The shipping gate defaults to the last eligible Center. For a same-region
+  -- detour that tests the standard arrival, choose Keep current party, then Standard arrival.
+  function N.crossStandardGate(x)
+    local choices = 0
+    local function choose(text, kind)
+      if kind == 'multi' then choices = choices + 1; return 1 end
+      return N.defaultPolicy(text, kind)
+    end
+    assert(N.talk({ x, 2 }, { side = 1, policy = choose }), 'hub attendant')
+    assert(choices == 2 and N.mapName() ~= 'RegionHub', 'standard arrival was not selected')
+  end
+
   N.LOSS_PLAYED = 'deliberate loss played out'
   N.WHITEOUT = 'whited out in natural mode'
   function N.money()
     return F.r32(F.sb1() + O.sb1_money) ~ F.r32(F.r32(P.gSaveBlock2Ptr) + O.sb2_encryptionKey)
+  end
+
+  -- Stage an empty party only for the explicit Kanto no-party detours.
+  function N.debugClearParty()
+    dbg(); idle(30)
+    downs(2); press('A', 3); idle(50)   -- Party…
+    downs(8); press('A', 3); idle(60)   -- Clear Party
+    N.settle({ quiet = 30, noHeal = true })
+    assert(N.partyCount() == 0, 'Clear Party failed')
   end
 
   function N.debugHeal()

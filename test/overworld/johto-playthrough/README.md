@@ -101,6 +101,11 @@ party while it runs. Early-loss specs that pass: `mr_pokemon:wild` in Johto (Elm
 grass) and `rescue_birch:any,route103:trainer,petalburg:wild,woods:trainer,roxanne:TRAINER_ROXANNE_1`
 in Hoenn.
 
+After Falkner, `--detour goldenrod --to detour_goldenrod` checks that Standard arrival
+still leads to New Bark before Ilex Forest. The run picks up the Egg in Violet City, clears
+the Route 32 gate and reaches Azalea. For this detour the Azalea checkpoint is named
+`detour_goldenrod`.
+
 ## Excursions
 
 `--detour <event>:<exit>[:<region>]` leaves a story event part way through, crosses to another

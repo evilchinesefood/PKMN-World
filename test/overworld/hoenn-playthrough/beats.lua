@@ -54,12 +54,12 @@ return function(F, N, C, log)
     return pokenavScreen()
   end
 
-  -- Hub Pass out and back through the Hoenn gate, which lands at Slateport Harbor once the Stone
-  -- Badge is held.
-  local function hubPassRoundTrip()
+  -- Before the first Slateport voyage, even a Stone Badge holder must
+  -- return to Littleroot with Standard arrival. A Center resume is a different test.
+  local function returnBeforeSlateport()
     N.useHubPass()
-    N.crossGate(21)
-    L('  back through the gate at ' .. N.mapName())
+    N.crossStandardGate(21)
+    assert(at(HOME .. '_2F'), 'early Hoenn gate landed at ' .. N.mapName())
   end
 
   beat('to_hoenn', function()
@@ -173,16 +173,24 @@ return function(F, N, C, log)
     assert(N.talk(1))
   end, function() return badge(1) end)
 
-  -- PW_DETOUR=stern: reach Slateport through the gate with no Devon Parts in the bag.
+  -- The early gate no longer gives access to Dock. Check the real gate,
+  -- then stage the missing-parts conversation inside the shipyard.
   if os.getenv('PW_DETOUR') == 'stern' then
     beat('detour_stern', function()
-      hubPassRoundTrip()
-      assert(at('SlateportCity_Harbor'), 'gate landed at ' .. N.mapName())
-      assert(N.travel('SlateportCity_SternsShipyard_1F'))
+      returnBeforeSlateport()
+      assert(N.itemQty(C.ITEM_DEVON_PARTS) == 0, 'already carrying the parts')
+      local m = require('pwmaps').SlateportCity_SternsShipyard_1F
+      local function digit(n, place) return (n // place) % 10 end
+      assert(F.warpTo(digit(m.g, 100), digit(m.g, 10), digit(m.g, 1), digit(m.m, 100), digit(m.m, 10), digit(m.m, 1),
+        0, 0, 0, m.g, m.m, 'dock_no_parts'))
+      N.settle()
+      assert(at('SlateportCity_SternsShipyard_1F'))
       assert(N.talk(1))
       N.settle()
-      L('  after Dock: rejected=' .. tostring(FL('FLAG_DOCK_REJECTED_DEVON_GOODS')) .. ' aqua=' .. tostring(FL('FLAG_HIDE_SLATEPORT_CITY_TEAM_AQUA')))
-    end, function() return not FL('FLAG_DOCK_REJECTED_DEVON_GOODS') and not FL('FLAG_HIDE_SLATEPORT_CITY_TEAM_AQUA') end)
+      assert(not FL('FLAG_DOCK_REJECTED_DEVON_GOODS'), 'Dock advanced without the parts')
+      assert(not FL('FLAG_HIDE_SLATEPORT_CITY_TEAM_AQUA'), 'the museum opened without the parts')
+      returnBeforeSlateport()
+    end, function() return at(HOME .. '_2F') end)
   end
 
   -- Leaving the Gym, the thief runs past on x = 23; then the Devon employee by the corp asks for help.
@@ -211,24 +219,19 @@ return function(F, N, C, log)
   end, function() return FL('FLAG_RECEIVED_POKENAV') end)
 
   -- Mr. Briney sails from his cottage on Route 104 (Peeko was rescued in the tunnel).
-  beat('sail_dewford', function()
+  local function sailFromCottage()
     assert(N.travel('Route104_MrBrineysHouse'))
     assert(N.intercept(1))   -- he paces a loop around the room
     N.settle()
-  end, function() return at('DewfordTown') end)
+  end
+  beat('sail_dewford', sailFromCottage, function() return at('DewfordTown') end)
 
-  -- PW_DETOUR=briney: the boat is parked at Dewford and there is no Surf yet, so Dewford is
-  -- reachable only if Briney can be found from where the gate lands.
+  -- On leaving Dewford before Surf or the onward voyage, the Hub must
+  -- return Briney to his cottage so the player can still reach Steven.
   if os.getenv('PW_DETOUR') == 'briney' then
     beat('detour_briney', function()
-      hubPassRoundTrip()
-      assert(at('SlateportCity_Harbor'), 'gate landed at ' .. N.mapName())
-      L(string.format('  briney hide flags: route109=%s boat109=%s dewford=%s',
-        tostring(FL('FLAG_HIDE_ROUTE_109_MR_BRINEY')), tostring(FL('FLAG_HIDE_ROUTE_109_MR_BRINEY_BOAT')),
-        tostring(FL('FLAG_HIDE_MR_BRINEY_DEWFORD_TOWN'))))
-      assert(N.travel('Route109'))
-      assert(N.talk(2))
-      N.settle({ policy = yes })
+      returnBeforeSlateport()
+      sailFromCottage()
     end, function() return at('DewfordTown') end)
   end
 

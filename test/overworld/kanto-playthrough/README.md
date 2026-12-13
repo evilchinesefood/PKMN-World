@@ -43,9 +43,16 @@ the default run declines and stays on the mainland. `--sevii` plays them instead
 
 `--starter 0|1|2` picks Bulbasaur, Squirtle or Charmander (their lab balls in that order). Squirtle
 and the two legendaries cannot learn Cut, so a Squirtle run catches a Rattata on Route 1 before
-Cut is needed. Vary a run with `--gender F`, `--starter` and `--rtc <epoch>`. `--detour starter|ship|empty` plays a
-Hub Pass detour. Stop `ship` and `empty` with `--to detour_ship` and `--to detour_empty`, because they
-leave the story somewhere the next beat can't continue from.
+Cut is needed. Vary a run with `--gender F`, `--starter` and `--rtc <epoch>`.
+
+`--detour starter` leaves before choosing a starter. The other early Hub Pass detours are
+standalone tests. Use `--to detour_<name>` to stop at the check, for example
+`--detour ship --to detour_ship`.
+
+- `ship` chooses Standard arrival after Brock and checks that the ticket guard turns us back.
+- `empty`, `grass` and `trainer` verify that the Johto crossing deposits the team and Kanto
+  recalls every member in order. They then use Debug → Party → Clear Party on the test save
+  to exercise the no-party guards in Oak’s lab, on Route 1 and in Viridian Forest.
 
 ## Result
 
@@ -178,8 +185,8 @@ all three rows and lost on the middle one. The results are on ROM `D309CFD1CB01B
 
 ## Not bugs, recorded so nobody chases them again
 
-- Coming back without withdrawing the party and walking into the lab's rival trigger does not start
-  a battle with nobody. The game stops it with "You don't have a single POKéMON with you!"
+- Walking into the lab's rival trigger with an empty party does not start
+  a battle. The game stops it with "You don't have a single POKéMON with you!"
   (`--detour empty`).
 - Route 23's `ON_TRANSITION` resets the Victory Road switch vars, so predicates there read
   position, not `VAR_MAP_SCENE_VICTORY_ROAD_*`.

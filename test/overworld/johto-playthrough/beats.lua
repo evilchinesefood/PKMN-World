@@ -119,18 +119,14 @@ return function(F, N, C, log)
     assert(N.talk(1, { side = 1 }))
   end, function() return FL('FLAG_JOHTO_BADGE_1') and V('VAR_VIOLET_CITY_STATE') >= 3 end)
 
-  -- PW_DETOUR=goldenrod: the Hub Pass right after Falkner. The standard Johto arrival sends a
-  -- player who is not past Ilex Forest home rather than to Goldenrod (JohtoGoldenrodArrival).
-  -- Stop this one with --to detour_goldenrod.
-  if os.getenv('PW_DETOUR') == 'goldenrod' then
-    beat('detour_goldenrod', function()
+  -- Before Ilex, Standard arrival must return the player to New Bark.
+  -- Follow the normal Egg and Route 32 gates on the way back to Azalea.
+  local goldenrod = os.getenv('PW_DETOUR') == 'goldenrod'
+  if goldenrod then
+    beat('return_before_ilex', function()
       N.useHubPass()
-      N.crossGate(16)
-      local x, y = F.pos()
-      L(string.format('  gate landed at %s (%d,%d)', N.mapName(), x, y))
-      N.beatSetup()
-      assert(N.travel('AzaleaTown'), 'no way on to Azalea')
-    end, function() return at('AzaleaTown') end)
+      N.crossStandardGate(16)
+    end, function() return at('NewBarkTown_PlayersHouse_2F') end)
   end
 
   beat('togepi_egg', function()
@@ -144,7 +140,7 @@ return function(F, N, C, log)
   end, function() return V('VAR_VIOLET_CITY_STATE') == 5 end)
 
   ------------------------------------------------------------------ Azalea and Ilex
-  beat('azalea_arrive', function()
+  beat(goldenrod and 'detour_goldenrod' or 'azalea_arrive', function()
     assert(N.travel('AzaleaTown'))
   end, function() return at('AzaleaTown') and V('VAR_AZALEA_TOWN_STATE') >= 1 end)
 

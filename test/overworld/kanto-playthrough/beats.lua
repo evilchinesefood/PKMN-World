@@ -100,18 +100,28 @@ return function(F, N, C, log)
 
   -- Parties are per region, so this happens in Kanto, after the starter is chosen normally.
   -- Lv100 Mewtwo and Rayquaza from the debug Give menu, met level lowered to 5 for obedience.
-  -- PW_DETOUR=empty: bank the party by crossing to Johto, come home without withdrawing it, and
-  -- walk into the rival's lab fight. The starter stays boxed, so run this with --to detour_empty.
+  -- The gate recalls the Kanto team, including a starter whose first battle
+  -- is still pending. Check that first, then stage the old empty-party case
+  -- on this disposable run. These three detours stop at the refusal.
+  local function returnWithoutParty()
+    local pids = {}
+    for i = 0, N.partyCount() - 1 do pids[i + 1] = F.r32(P.gParties + i * O.mon_size) end
+    assert(#pids > 0, 'no team to bank')
+    N.useHubPass(); N.crossGate(16)
+    assert(N.partyCount() == 0, 'Johto did not bank the Kanto team')
+    N.useHubPass(); N.crossGate(11)
+    assert(N.partyCount() == #pids, 'the Kanto team did not return')
+    for i, pid in ipairs(pids) do
+      assert(F.r32(P.gParties + (i - 1) * O.mon_size) == pid, 'wrong Kanto team or order')
+    end
+    L('  gate recalled ' .. #pids .. ' at ' .. N.mapName() .. '; staging empty party via Debug')
+    N.debugClearParty()
+  end
+
   if DETOUR == 'empty' then
     beat('detour_empty', function()
-      N.useHubPass()
-      N.crossGate(16)
-      L('  crossed to ' .. N.mapName() .. ' party=' .. N.partyCount())
-      N.useHubPass()
-      N.crossGate(11)
-      L('  home at ' .. N.mapName() .. ' party=' .. N.partyCount() .. ' lab=' .. V(LAB))
-      assert(N.partyCount() == 0, 'the party should still be boxed')
-      assert(N.travel('PalletTown_ProfessorOaksLab_Frlg'))
+      returnWithoutParty()
+      assert(at('PalletTown_ProfessorOaksLab_Frlg') and V(LAB) == 3, 'pending rival battle')
       N.go(6, 8, { allowTriggers = true })
       N.settle()
       L('  after the trigger: ' .. N.mapName() .. ' party=' .. N.partyCount() .. ' lab=' .. V(LAB))
@@ -191,16 +201,12 @@ return function(F, N, C, log)
     end, function() return V('VAR_MAP_SCENE_ROUTE22') == 2 and refused end)
   end
 
-  -- PW_DETOUR=grass: bank the party by crossing to Johto, come home without withdrawing it, and
-  -- walk Route 1's grass with nobody to send out. Stop this one with --to detour_grass.
-  local touched
+  -- PW_DETOUR=grass: walk Route 1's grass with nobody to send out.
   if DETOUR == 'grass' then
+    local touched, wild0
     beat('detour_grass', function()
       moves()
-      N.useHubPass(); N.crossGate(16)
-      N.useHubPass(); N.crossGate(11)
-      L('  home at ' .. N.mapName() .. ' party=' .. N.partyCount())
-      assert(N.partyCount() == 0, 'the party should still be boxed')
+      returnWithoutParty()
       assert(N.travel('Route1_Frlg'))
       local g, tiles = N.liveGrid(), {}
       for y = 0, g.h - 1 do
@@ -210,7 +216,8 @@ return function(F, N, C, log)
         end
       end
       table.sort(tiles, function(a, b) return a[2] < b[2] end)
-      local a, b, wild0 = tiles[1], tiles[#tiles], N.battles.wild
+      local a, b = tiles[1], tiles[#tiles]
+      wild0 = N.battles.wild
       for i = 1, 60 do
         local t = (i % 2 == 0) and a or b
         N.go(t[1], t[2])
@@ -224,19 +231,15 @@ return function(F, N, C, log)
           end
         end
       end
-      L(string.format('  60 grass walks with an empty party: wild battles %d, at %s, party=%d', N.battles.wild - wild0, N.mapName(), N.partyCount()))
-    end, function() return F.ow() and N.free() and at('Route1_Frlg') and N.partyCount() == 0 and touched end)
+      L(string.format('  60 grass walk attempts with an empty party: wild battles %d, at %s, party=%d', N.battles.wild - wild0, N.mapName(), N.partyCount()))
+    end, function() return F.ow() and N.free() and at('Route1_Frlg') and N.partyCount() == 0 and touched and N.battles.wild == wild0 end)
   end
 
-  -- PW_DETOUR=trainer: bank the party by crossing, then walk up to a trainer and talk to him with
-  -- nobody to send out. Stop this one with --to detour_trainer.
+  -- PW_DETOUR=trainer: talk to a trainer with nobody to send out.
   if DETOUR == 'trainer' then
     beat('detour_trainer', function()
       moves()
-      N.useHubPass(); N.crossGate(16)
-      N.useHubPass(); N.crossGate(11)
-      L('  home at ' .. N.mapName() .. ' party=' .. N.partyCount())
-      assert(N.partyCount() == 0, 'the party should still be boxed')
+      returnWithoutParty()
       assert(N.travel('ViridianForest_Frlg'))
       assert(N.talk(3), 'Bug Catcher Rick')
       N.settle()
@@ -296,13 +299,14 @@ return function(F, N, C, log)
   if DETOUR == 'ship' then
     beat('detour_ship', function()
       N.useHubPass()
-      N.crossGate(11)
+      N.crossStandardGate(11)
       local x, y = F.pos()
       L(string.format('  gate landed at %s (%d,%d)', N.mapName(), x, y))
-      assert(y < 33, 'landed at or past the ticket check')
+      assert(at('VermilionCity_Frlg') and x == 22 and y == 32, 'expected to land just north of the ticket check')
       N.push(1)
       N.idle(120); N.settle()
-      L('  after Down: ' .. N.mapName())
+      local _, after = F.pos()
+      assert(after < 33 and N.free(), 'ticket check did not turn us back')
     end, function() return at('VermilionCity_Frlg') end)
   end
 

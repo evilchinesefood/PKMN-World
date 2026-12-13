@@ -24,7 +24,8 @@ return {
       { beat = 'league_entry', ace = 56, limit = 2000 },
     },
     exclude = { 'SPECIES_TOGEPI', 'SPECIES_TOGETIC', 'SPECIES_TOGEKISS' },
-    noDetour = { 'VictoryRoad' },
+    -- League doors seal on entry. Use the Bag here; the lobby nurse is behind us.
+    noDetour = { 'VictoryRoad', 'JohtoPokemonLeague_' },
     catches = {
       { after = 'mom_farewell', map = 'Route31', species = 'SPECIES_MAREEP', budget = 500 },
       { after = 'route32_gate', map = 'Route32', species = 'SPECIES_WOOPER', budget = 400 },

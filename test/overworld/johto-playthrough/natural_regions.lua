@@ -32,6 +32,8 @@ return {
     noDetour = { 'VictoryRoad' },
     -- Route 24's grass is past the rival who just beat us. Use the patch west of town.
     grindMap = { bill = 'Route4_Frlg' },
+    -- After the Gold Teeth, go straight to the Gym. Do not buy another Safari entry.
+    startAnywhere = { 'koga' },
     -- Kanto's Victory Road spans four beats with no Center inside; it once entered at half HP.
     provision = { 'to_victory_road' },
     -- The Plateau lobby's Mart sells Full Restore and Revive, and nothing heals between League rooms.

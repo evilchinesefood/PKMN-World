@@ -170,7 +170,9 @@ local function replayAfterLoss(b, index, startMap, startX, startY)
       if not good then return false, why end
       if BEATS[i].done and not BEATS[i].done() then return false, BEATS[i].name .. ' did not finish on replay' end
     end
-  elseif N.mapName() ~= startMap and not walkBack(startMap, startX, startY) then
+  -- As before the first attempt, self-routing beats can start at the Center.
+  -- Walking back to the Safari Zone here charges another entry fee after Koga.
+  elseif N.mapName() ~= startMap and not (Nat and Nat.anywhere(b.name)) and not walkBack(startMap, startX, startY) then
     return false, 'could not get back to ' .. startMap
   end
   L('  playing ' .. b.name .. ' again after the loss')

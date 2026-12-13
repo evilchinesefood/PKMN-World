@@ -240,11 +240,10 @@ return function(F, N, C, log)
 
   -- The letter is delivered. Go straight to the gym after training instead of
   -- retracing the whole cave to Steven's room after every loss.
-  local function brawly()
+  beat('brawly', function()
     assert(N.travel('DewfordTown_Gym'))
     assert(N.talk(1))
-  end
-  beat('brawly', brawly, function() return badge(2) end, N.natural and { replay = brawly })
+  end, function() return badge(2) end)
 
   local function pick(idx)
     return function(t, k) if k == 'multi' then return idx end return N.defaultPolicy(t, k) end
@@ -463,7 +462,7 @@ return function(F, N, C, log)
   end, function() return at('LavaridgeTown') end)
 
   -- Hole/geyser chain (BFS-checked, avoids every buried trainer). Each landing tile is checked.
-  local function flannery()
+  beat('flannery', function()
     segBMoves()
     -- Leaving Lavaridge to train drops us over one-way ledges. Ride back
     -- up the mountain and descend Jagged Pass without repeating Maxie.
@@ -484,9 +483,7 @@ return function(F, N, C, log)
     hop(G2, 12, 12, G1, 12, 12)
     assert(N.talk(1, { side = 1 }))   -- Flannery (13,9) from (13,10)
     N.settle()
-  end
-  beat('flannery', flannery, function() return badge(4) and V('VAR_LAVARIDGE_TOWN_STATE') >= 1 end,
-    N.natural and { replay = flannery })
+  end, function() return badge(4) and V('VAR_LAVARIDGE_TOWN_STATE') >= 1 end)
 
   -- ON_FRAME VAR_LAVARIDGE_TOWN_STATE == 1: the rival walks out of the Herb Shop with the goggles.
   beat('go_goggles', function()

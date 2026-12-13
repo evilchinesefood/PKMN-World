@@ -84,6 +84,20 @@ local function save()
   return F.r16(S.gSaveAttemptStatus) == 1
 end
 
+-- A resident wanders between the two delivery stops. Let her move
+-- off the next tile before treating an obstructed route as a failure.
+local function walk(points, tag)
+  for _, p in ipairs(points) do
+    local reached = false
+    for _ = 1, 12 do
+      if F.leg(p[1], p[2]) then reached = true; break end
+      F.idle(60)
+    end
+    if not reached then F.shot(tag .. "_stuck"); return false end
+  end
+  return true
+end
+
 F.run(function()
   assert(F.boot(100), "Fresh game did not boot")
   flag(FLAG_SYS_POKEMON_GET, true)
@@ -98,13 +112,13 @@ F.run(function()
 
   assert(F.warpTo(0, 3, 7, 0, 0, 6, 0, 0, 1, CELADON_G, CELADON_M, "celadon"), "Celadon warp failed")
   F.dismiss(10)
-  assert(F.route({ { 11, 15 }, { 20, 15 } }, "florist"), "Could not reach the florist")
+  assert(walk({ { 11, 15 }, { 20, 15 } }, "florist"), "Could not reach the florist")
   F.check("florist starts the delivery", talk("Down", "start") and flag(FLAG_STARTED))
-  assert(F.route({ { 19, 15 }, { 19, 20 }, { 20, 20 } }, "resident2"), "Could not reach resident two")
+  assert(walk({ { 19, 15 }, { 19, 20 }, { 20, 20 } }, "resident2"), "Could not reach resident two")
   F.check("second resident takes flowers", talk("Right", "res2") and flag(FLAG_TWO))
-  assert(F.route({ { 17, 23 } }, "resident1"), "Could not reach resident one")
+  assert(walk({ { 17, 23 } }, "resident1"), "Could not reach resident one")
   F.check("first resident takes flowers", talk("Down", "res1") and flag(FLAG_ONE))
-  assert(F.route({ { 19, 23 }, { 19, 15 }, { 20, 15 } }, "florist_back"), "Could not return to the florist")
+  assert(walk({ { 19, 23 }, { 19, 15 }, { 20, 15 } }, "florist_back"), "Could not return to the florist")
   F.check("florist gives the Eevee", talk("Down", "gift", true) and flag(FLAG_UNLOCKED))
   F.check("full party: Eevee lands in the first PC slot", occupied(0) and boxed() == 1 and partyCount() == 6,
     string.format("boxed=%d party=%d", boxed(), partyCount()))

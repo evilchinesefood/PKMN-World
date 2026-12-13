@@ -48,12 +48,19 @@ local function playerGraphics()
   return F.r16(b + S.ObjectEvent.graphicsId)
 end
 
+-- Closing the start menu can leave a save prompt or a save in progress.
+-- The overworld callback runs during both, but movement is still locked.
+local function fieldReady()
+  return F.ow() and not active() and F.r32(S.sUsmMemory) == 0
+    and F.r8(S.sGlobalScriptContextStatus) == 2 and F.r8(S.sLockFieldControls) == 0
+end
+
 local function settle(tag)
   for _ = 1, 60 do
     if F.reportCrash(tag) then return false end
-    if not active() and F.ow() and F.r8(S.sGlobalScriptContextStatus) == 2 and F.r32(S.sUsmMemory) == 0 then
+    if fieldReady() then
       F.idle(30)
-      if not active() and F.ow() and F.r8(S.sGlobalScriptContextStatus) == 2 and F.r32(S.sUsmMemory) == 0 then return true end
+      if fieldReady() then return true end
     end
     F.press("B", 2); F.idle(30)
   end
@@ -95,7 +102,7 @@ local function mash(frames, tag)
     emu.frameadvance()
     if i % 200 == 0 then
       if F.reportCrash(tag .. "_" .. i) then return false end
-      if F.ow() and F.r32(S.sUsmMemory) == 0 and not active() and F.r8(S.sGlobalScriptContextStatus) == 2 then
+      if fieldReady() then
         backToFront()
       end
     end

@@ -823,6 +823,9 @@ return function(F, N, C, log)
     assert(N.travel('SeafloorCavern_Entrance'))
   end, function() return at('SeafloorCavern_Entrance') end)
 
+  -- A loss resets the Strength puzzle. Come in through the first room
+  -- and push the boulders again instead of walking straight to Archie.
+  local SEA_LOSS = N.natural and { replayFrom = 'seafloor_room1' }
   -- Rock Smash (5,10) on the way, then (5,11) south (east seals row 11) and (12,11) east.
   beat('seafloor_room1', function()
     segDMoves()
@@ -840,19 +843,19 @@ return function(F, N, C, log)
     assert(N.go(4, 6))
     for i = 1, 3 do shove(2, '(4,5) north ' .. i) end
     assert(N.takeWarp(6, 1))
-  end, function() return at('SeafloorCavern_Room6') end)
+  end, function() return at('SeafloorCavern_Room6') end, SEA_LOSS)
 
   -- Currents all the way across; the loop near (14,9) feeds the door (14,8) back to the Entrance.
   beat('seafloor_room6', function()
     segDMoves()
     assert(N.takeWarp(4, 1))
-  end, function() return at('SeafloorCavern_Room3') end)
+  end, function() return at('SeafloorCavern_Room3') end, SEA_LOSS)
 
   -- Shelly (9,5) and a grunt (5,5) both see row 5 at x 6-7: a double battle on the way.
   beat('seafloor_room3', function()
     segDMoves()
     assert(N.takeWarp(8, 1))
-  end, function() return at('SeafloorCavern_Room8') end)
+  end, function() return at('SeafloorCavern_Room8') end, SEA_LOSS)
 
   -- Twelve boulders around the exit: nine pushes, never one onto (5,3) below the door.
   beat('seafloor_room8', function()
@@ -863,7 +866,7 @@ return function(F, N, C, log)
       shove(p[3], 'room8 push ' .. i)
     end
     assert(N.takeWarp(5, 2))
-  end, function() return at('SeafloorCavern_Room9') end)
+  end, function() return at('SeafloorCavern_Room9') end, SEA_LOSS)
 
   -- Coord event (17,42): Archie, Kyogre, Maxie, then a warp to Route 128 (38,22), where the
   -- ON_FRAME Steven scene sets VAR_ROUTE128_STATE 2.
@@ -875,7 +878,7 @@ return function(F, N, C, log)
   end, function()
     return FL('FLAG_KYOGRE_ESCAPED_SEAFLOOR_CAVERN') and V('VAR_SOOTOPOLIS_CITY_STATE') >= 1
       and V('VAR_ROUTE128_STATE') >= 2 and at('Route128')
-  end)
+  end, SEA_LOSS)
 
   -- Sootopolis is entered only by Dive: Route 126 -> water door -> surface in the crater pool.
   -- Any arrival but a Fly to (43,32) plays the Dive branch of the legendaries scene (state 1 -> 2).

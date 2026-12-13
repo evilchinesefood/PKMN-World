@@ -3,6 +3,8 @@
 -- the debug pair.
 return {
   johto = {
+    -- Training west of Ice Path strands the runner behind the ice puzzle.
+    grindMap = { clair = 'Route45', elm_master_ball = 'Route45' },
     -- Otherwise a loss at Burned Tower can send us back to level 4 encounters at Violet.
     registerCenter = { burned_tower = true },
     gyms = {
@@ -65,9 +67,11 @@ return {
       { after = 'route110', map = 'Route110', species = 'SPECIES_ELECTRIKE', budget = 400 },
     },
     -- Dewford has no grass. Train in Granite Cave, or in Victory Road from the League.
-    grindMap = { brawly = 'GraniteCave_1F', flannery = 'FieryPath', juan = 'Route121' },
+    grindMap = { brawly = 'GraniteCave_1F', flannery = 'FieryPath', juan = 'Route121',
+      -- Train on the entrance side of the puzzle. The mainland grass is across the sea.
+      seafloor_room3 = 'SeafloorCavern_Room1', kyogre_awakens = 'SeafloorCavern_Room1' },
     leagueTraining = { EverGrandeCity_PokemonLeague_1F = 'VictoryRoad_1F' },
-    grindCaves = { GraniteCave_1F = true, FieryPath = true, VictoryRoad_1F = true },
+    grindCaves = { SeafloorCavern_Room1 = true, GraniteCave_1F = true, FieryPath = true, VictoryRoad_1F = true },
     exclude = { 'SPECIES_CASTFORM', 'SPECIES_WYNAUT', 'SPECIES_WOBBUFFET' },
     -- Leave Magma Hideout via the scripted Strength pushes and Mossdeep Gym via
     -- the exit pad before looking for a Center. The travel planner cannot do either.

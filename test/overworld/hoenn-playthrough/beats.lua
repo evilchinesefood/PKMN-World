@@ -1057,6 +1057,13 @@ return function(F, N, C, log)
   -- corridor to the (9,14) ladder, so the walk there runs his battle.
   beat('victory_road', function()
     segDMoves()
+    if N.natural then
+      -- The south Center is close to Wally. Otherwise a loss can send us
+      -- as far as Lilycove, across the sea and away from the training area.
+      assert(N.travel('EverGrandeCity_PokemonCenter_1F'))
+      assert(N.natural.heal(true, 'before Victory Road', true))
+      assert(N.travel('VictoryRoad_1F'))
+    end
     -- Starting from 1F even with Wally beaten: a whiteout resets every boulder and rock on the way.
     if at('VictoryRoad_1F') then
       assert(N.takeWarp(9, 14), '1F -> B1F (8,3)')

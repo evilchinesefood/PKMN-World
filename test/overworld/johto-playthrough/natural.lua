@@ -731,6 +731,8 @@ return function(F, N, S, here)
 
   -- Top up the Potions at the nearest Mart when the wallet allows it.
   function Nat.restock(target)
+    -- South Ever Grande has no shop. The League counter is beyond the puzzle.
+    if N.mapName() == 'EverGrandeCity_PokemonCenter_1F' then return end
     local stocked = potionsCarried() >= (target or CFG.potionTarget or 6)
     if noDetour() or not N.free() or (stocked and not (shopMap(N.mapName()) and qty(C.ITEM_REVIVE) < 4)) then return end
     local money = N.money()
@@ -912,7 +914,7 @@ return function(F, N, S, here)
     end
     local wo = pace(trained, budget, mapGood(map), { fight = true, policy = N.defaultPolicy })
     grinding = false
-    if nearby then assert(N.travel(origin), 'return to the League after training') end
+    if nearby then assert(N.travel(origin), 'return from Victory Road after training') end
     local spent = N.steps - s0
     stats.grindSteps = stats.grindSteps + spent
     local _, now = Nat.level()

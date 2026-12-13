@@ -544,6 +544,10 @@ return function(F, N, C, log)
   beat('kimono_dances', function()
     fieldMoves()
     assert(N.travel('EcruteakCity'))
+    if N.natural then
+      assert(N.natural.heal(true, 'before Kimono Girls', true))
+      assert(N.travel('EcruteakCity'))
+    end
     assert(N.go(39, 41)); N.settle()      -- Silver bursts out of the theater
     assert(N.travel('EcruteakCity_Theater'))
     if V('VAR_ECRUTEAK_CITY_THEATER') == 6 then

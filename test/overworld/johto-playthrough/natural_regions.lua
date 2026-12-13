@@ -8,7 +8,8 @@ return {
     -- Otherwise a loss at Burned Tower can send us back to level 4 encounters at Violet.
     registerCenter = { burned_tower = true },
     -- Amphy is healed. A trip to the Gym can start downstairs or at the nurse.
-    startAnywhere = { 'jasmine' },
+    -- Return straight to the theater after a loss instead of visiting Elm again.
+    startAnywhere = { 'jasmine', 'kimono_dances' },
     gyms = {
       { beat = 'falkner', ace = 11, limit = 1000 }, { beat = 'bugsy', ace = 16, limit = 1000 },
       { beat = 'whitney', ace = 21, limit = 1000 }, { beat = 'morty', ace = 25, limit = 1000 },
@@ -76,14 +77,18 @@ return {
     grindMap = { brawly = 'GraniteCave_1F', flannery = 'FieryPath', juan = 'SootopolisCity',
       -- Train on the entrance side of the puzzle. The mainland grass is across the sea.
       seafloor_room3 = 'SeafloorCavern_Room1', kyogre_awakens = 'SeafloorCavern_Room1' },
-    leagueTraining = { EverGrandeCity_PokemonLeague_1F = 'VictoryRoad_1F' },
+    -- The south Center and the League each have a nearby entrance to 1F.
+    leagueTraining = {
+      EverGrandeCity_PokemonCenter_1F = 'VictoryRoad_1F',
+      EverGrandeCity_PokemonLeague_1F = 'VictoryRoad_1F',
+    },
     grindCaves = { SeafloorCavern_Room1 = true, GraniteCave_1F = true, FieryPath = true, VictoryRoad_1F = true },
     exclude = { 'SPECIES_CASTFORM', 'SPECIES_WYNAUT', 'SPECIES_WOBBUFFET' },
     -- Leave Magma Hideout via the scripted Strength pushes and Mossdeep Gym via
     -- the exit pad before looking for a Center. The travel planner cannot do either.
     noDetour = { 'Sootopolis', 'SeafloorCavern', 'CaveOfOrigin', 'SkyPillar', 'VictoryRoad', 'MossdeepCity_Gym', 'MagmaHideout' },
     -- Beats that open with their own travel, so a Center trip need not walk back to the last tile.
-    startAnywhere = { 'brawly', 'jagged_pass', 'flannery', 'go_goggles', 'tate_liza', 'juan' },
+    startAnywhere = { 'brawly', 'jagged_pass', 'flannery', 'go_goggles', 'tate_liza', 'juan', 'victory_road' },
     done = {},
   },
 }

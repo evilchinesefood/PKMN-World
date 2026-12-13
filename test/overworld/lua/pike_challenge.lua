@@ -155,6 +155,12 @@ local function pickSlots(slots)
   return not inPartyMenu()
 end
 
+local function pointToMove(slot)
+  F.press("Up", 2); F.idle(4); F.press("Left", 2); F.idle(4)
+  if slot % 2 == 1 then F.press("Right", 2); F.idle(4) end
+  if slot >= 2 then F.press("Down", 2); F.idle(4) end
+end
+
 local switchKey = F.forcedSwitchKeys()
 -- lose: the mirror of the normal steering, as frontier_facility.lua does it. The foes stay at full
 -- HP and the player's battlers are held at 1, so the room's battle is lost to real attacks.
@@ -174,11 +180,25 @@ local function steerBattle(f, lose)
     elseif F.r16(a + S.BattlePokemon.hp) > 0 and mx > 0 then F.w16(a + S.BattlePokemon.hp, mx) end
   end
   if f % 20 ~= 0 then F.idle(1); return end
-  if (F.r32(S.gBattlerControllerFuncs) & ~1) == (S.HandleInputChooseMove & ~1) then
-    local slot = (f // 20) % 4
-    F.press("Up", 2); F.idle(4); F.press("Left", 2); F.idle(4)
-    if slot % 2 == 1 then F.press("Right", 2); F.idle(4) end
-    if slot >= 2 then F.press("Down", 2); F.idle(4) end
+  for b = 0, math.min(F.battlers(), 4) - 1, 2 do
+    if (F.r32(S.gBattlerControllerFuncs + 4 * b) & ~1) == (S.HandleInputChooseMove & ~1) then
+      if b == 0 then pointToMove((f // 20) % 4) end
+      -- The no-PP message can take exactly two cursor cycles, repeating the same empty
+      -- move forever. Check the actual cursor for either ally in a double battle.
+      local mon = S.gBattleMons + b * S.BattlePokemon.size
+      local pp = mon + S.BattlePokemon.pp
+      local cursor = F.r8(S.gMoveSelectionCursor + b)
+      if F.r8(pp + cursor) == 0 then
+        for slot = 0, 3 do
+          if F.r16(mon + S.BattlePokemon.moves + slot * 2) ~= 0 and F.r8(pp + slot) > 0 then
+            F.L(string.format("  Pike: battler %d out of PP in slot %d, choosing slot %d", b, cursor, slot))
+            pointToMove(slot)
+            break
+          end
+        end
+      end
+      break
+    end
   end
   F.press("A", 2)
 end

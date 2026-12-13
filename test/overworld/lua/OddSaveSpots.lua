@@ -214,7 +214,7 @@ local function saveContinue(tag, how, extra, quick)
   end
   local saved = driveSave(quick and function() before = snapshot(extra, true); F.shot(tag .. "_before") end)
   F.check(tag .. ": saved", saved == "done", saved)
-  if not before then return false end
+  if saved ~= "done" or not before then return false end
   if how == "power" then client.reboot_core() else softReset() end
   F.idle(60)
   local booted = F.boot(nil, true)
@@ -359,6 +359,14 @@ F.run(function()
       for x = 35, 40 do t[#t + 1] = string.format("%03X", tileAt(x, 6)) end
       return "row6=" .. table.concat(t, ",")
     end
+    -- A wild battle can interrupt the walk or the next step after Continue.
+    -- The level 30 lead repels the local encounters. Re-read the save pointer after reboot.
+    local VAR_REPEL_STEP_COUNT = 0x4021
+    local function setRepel(steps)
+      if F.valid() then F.w16(F.sb1() + S.SaveBlock1.vars + (VAR_REPEL_STEP_COUNT - 0x4000) * 2, steps) end
+    end
+    local prior = var(VAR_REPEL_STEP_COUNT)
+    setRepel(20)
     local fresh = row()
     F.check("ash: walked into the ash", F.route({ { 38, 6 } }, "ash"), at())
     F.idle(60)
@@ -366,10 +374,11 @@ F.run(function()
     F.L("  ash before " .. fresh .. " / walked " .. walked)
     F.check("ash: volcanic ash is falling", weather() == WEATHER_VOLCANIC_ASH, "weather=" .. weather())
     F.check("ash: the walked grass lost its ash", walked ~= fresh)
-    if not saveContinue("ash", "power", row) then return end
+    if not saveContinue("ash", "power", row) then setRepel(prior); return end
     local t0 = tileAt(39, 6)
     F.check("ash: walks on", F.step("Right"), at())
     F.idle(60)
+    setRepel(prior)
     F.check("ash: the next step still clears the ash", tileAt(39, 6) ~= t0,
       string.format("%03X -> %03X", t0, tileAt(39, 6)))
   end)

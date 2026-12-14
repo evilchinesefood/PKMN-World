@@ -24,7 +24,7 @@
 -- everything, leaves, comes back and reads everything again.
 --
 -- PW_DECOR_ONLY=<text> runs matching maps, PW_DECOR_LIST=<a,b,c> runs the named maps,
--- PW_DECOR_WARP=<0..9> enters by another warp, PW_DECOR_WARPS=<n> re-enters by warps 1 to n for
+-- PW_DECOR_WARP=<id> enters by another warp, PW_DECOR_WARPS=<n> re-enters by warps 1 to n for
 -- whatever the first entry could not reach, PW_DECOR_BASE=<n> reseeds, PW_DECOR_FRAMES=<n> sets the
 -- walk's frame budget per map (default 3000), PW_DECOR_TALK=0 skips the talk phase and
 -- PW_DECOR_FIRST / PW_DECOR_LAST bound the map indexes. The whole list needs the runner's
@@ -113,13 +113,9 @@ local function setClock(targetHour)
   F.w8(S.sHoursOverride, 0)
 end
 
-local function d3(n) return (n // 100) % 10, (n // 10) % 10, n % 10 end
 local function warp(g, m, w, tag)
-  local gh, gt, go = d3(g)
-  local mh, mt, mo = d3(m)
-  local wh, wt, wo = d3(w)
   for _ = 1, 3 do
-    if F.warpTo(gh, gt, go, mh, mt, mo, wh, wt, wo, g, m, tag) then return true end
+    if F.warpById(g, m, w, tag, runScript) then return true end
     for _ = 1, 6 do F.press("B", 2); F.idle(20) end
     local x0, y0 = F.pos()
     for _, d in ipairs({ "Down", "Left", "Up", "Right" }) do
@@ -860,10 +856,11 @@ F.run(function()
           local other = (l[2] == 100) and { 0, 0 } or { 100, 0 }
           for w = 1, n do
             if left == 0 or frozen then break end
-            if warp(other[1], other[2], 0, tag .. " out") and warp(l[2], l[3], w, tag .. " warp " .. w) then
-              settle(3000)
-              left = talkAll(tag, l[2], l[3], done)
-            end
+            local entry = tag .. " warp " .. w
+            local reached = warp(other[1], other[2], 0, tag .. " out") and warp(l[2], l[3], w, entry)
+            if not F.check(entry .. ": reached the requested entrance", reached, state()) then break end
+            settle(3000)
+            left = talkAll(tag, l[2], l[3], done)
           end
         end
         if i <= TOP and not frozen then

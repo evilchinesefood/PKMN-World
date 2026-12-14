@@ -79,15 +79,11 @@ local function createMon(species, level, moves)
   runScript(b)
 end
 
-local function d3(n) return (n // 100) % 10, (n // 10) % 10, n % 10 end
 -- On a spinner's stop tile the debug chord opens the Start menu instead, so a failed warp steps to
 -- another tile (a spinner can carry a step straight back) and tries again.
 local function warp(g, m, w, tag)
-  local gh, gt, go = d3(g)
-  local mh, mt, mo = d3(m)
-  local wh, wt, wo = d3(w)
   for _ = 1, 3 do
-    if F.warpTo(gh, gt, go, mh, mt, mo, wh, wt, wo, g, m, tag) then return true end
+    if F.warpById(g, m, w, tag, runScript) then return true end
     for _ = 1, 6 do F.press("B", 2); F.idle(20) end
     local px, py = F.pos()
     F.L(string.format("  warp retry: cb2=%08X (%d,%d) avatar=%02X lock=%d script=%d", F.cb2(), px, py, F.r8(S.gPlayerAvatar),

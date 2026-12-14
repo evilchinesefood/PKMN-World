@@ -6980,7 +6980,10 @@ live map grid to a tile each can be read from, faces it and presses A. Each read
 with the text the game showed and takes a screenshot of the first box once it has printed. A target
 with no path logs `UNREACHED`; an object template with nothing on its tile logs `ABSENT`.
 `PW_DECOR_WARPS=<n>` re-enters by warps 1 to n and tries what is left, which reaches other rooms and
-islands. After every read it checks: no crash screen, control returns, the game keeps running, the
+islands. The walker checks the entrance ID on arrival. It uses individual Up presses in the debug
+menu through ID 10 and the field script's warp command above that limit. For example, set
+`PW_DECOR_LIST=SSTidalRooms` and `PW_DECOR_WARPS=11` to include both of the last two cabins.
+After every read it checks: no crash screen, control returns, the game keeps running, the
 player object sits on the saved tile and on a passable block, and a surfing player floats on water.
 
 **Walk phase** (the first `PW_DECOR_TOP` maps, default 30). A walker plans a path to a random warp or
@@ -6995,7 +6998,7 @@ that tree's runner. `PW_DECOR_STAGE=continue` with the first 131072 bytes of tha
 Continue on the new ROM, checks the field and that no object shares a tile, reads everything, leaves,
 re-enters and reads everything again.
 
-Other knobs: `PW_DECOR_LIST=<a,b,c>`, `PW_DECOR_FIRST` / `PW_DECOR_LAST`, `PW_DECOR_WARP=<0..9>`,
+Other knobs: `PW_DECOR_LIST=<a,b,c>`, `PW_DECOR_FIRST` / `PW_DECOR_LAST`, `PW_DECOR_WARP=<id>`,
 `PW_DECOR_BASE=<seed>`, `PW_DECOR_FRAMES`, `PW_DECOR_TALK=0`. The whole list needs
 `--env PW_MAX_FRAMES=900000` and about 40 minutes; run it in ranges.
 

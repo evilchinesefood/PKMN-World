@@ -65,12 +65,8 @@ local function createMon(species, level, moves)
   runScript(b)
 end
 
-local function d3(n) return (n // 100) % 10, (n // 10) % 10, n % 10 end
 local function warp(g, m, w, tag)
-  local gh, gt, go = d3(g)
-  local mh, mt, mo = d3(m)
-  local wh, wt, wo = d3(w)
-  return F.warpTo(gh, gt, go, mh, mt, mo, wh, wt, wo, g, m, tag)
+  return F.warpById(g, m, w, tag, runScript)
 end
 
 local function count() return F.r8(S.gPartiesCount) end

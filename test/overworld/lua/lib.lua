@@ -536,6 +536,32 @@ function M.new(S, name, opts)
   end
   self.warpTo = warpTo
 
+  -- For suites that target a particular entrance within a map. The debug warp ID field
+  -- ignores Left and Right and caps the number of Up presses at 10. For larger IDs the
+  -- suite supplies its field-script runner to execute warp, waitstate, end.
+  function self.warpById(g, m, w, tag, runScript)
+    if w < 0 or w > 127 or w % 1 ~= 0 then return false end -- WarpData.warpId is signed
+    if w <= 10 then
+      local function digits(n) return (n // 100) % 10, (n // 10) % 10, n % 10 end
+      local gh, gt, go = digits(g)
+      local mh, mt, mo = digits(m)
+      if not warpTo(gh, gt, go, mh, mt, mo, 0, 0, w, g, m, tag) then return false end
+      if w == 0 then return true end -- also used to reach maps without warp events
+    else
+      if not standing() or r8(S.sGlobalScriptContextStatus) ~= 2 then return false end
+      runScript({ 0x39, g, m, w, 0xFF, 0xFF, 0xFF, 0xFF, 0x27, 0x02 })
+      idle(220)
+      if not ow() or grp() ~= g or mapn() ~= m then return false end
+    end
+    -- Many rooms share a map. An invalid ID can even leave the right ID in the save but
+    -- land the player at the map center, so check the live event count too.
+    local id = rs8(sb1() + S.SaveBlock1.mapGroup + 2)
+    local n = r8(r32(S.gMapHeader + S.MapHeader.events) + S.MapEvents.warpCount)
+    local x, y = pos()
+    L(string.format("  %s: entrance %d, expected %d (%d,%d)", tag, id, w, x, y))
+    return id == w and w < n
+  end
+
   -- cursor-verified multichoice: read menu.c's sMenu.cursorPos instead of counting blind Downs
   local function mcur() return rs8(S.sMenu + 2) end
   self.mcur = mcur

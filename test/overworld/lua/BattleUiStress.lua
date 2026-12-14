@@ -2710,7 +2710,7 @@ end
 function sceneHpSync2()
   local MV4 = { FINAL_GAMBIT = 515, DOUBLE_EDGE = 38, BRAVE_BIRD = 413, HEAD_SMASH = 457 }
   local IT4 = { LIFE_ORB = 479, ROCKY_HELMET = 496 }
-  local AB4 = { ROUGH_SKIN = 24, AFTERMATH = 106 }
+  local AB4 = { ROUGH_SKIN = 24, NO_GUARD = 99, AFTERMATH = 106 }
 
   -- Sets a battler's HP in the battle and in its party slot, then redraws both boxes through Battle Status.
   local function setHp(b, value, tag)
@@ -2790,7 +2790,8 @@ function sceneHpSync2()
   local HPSYNC2_CASES = {
     { name = "player double_edge recoil", side = 0, move = MV4.DOUBLE_EDGE, hp0 = 10, watch = { 0 } },
     { name = "player brave_bird recoil", side = 0, move = MV4.BRAVE_BIRD, hp0 = 10, watch = { 0 } },
-    { name = "player head_smash recoil", side = 0, move = MV4.HEAD_SMASH, hp0 = 10, watch = { 0 } },
+    -- Head Smash has 80 accuracy. Force a hit so this case always tests a recoil faint.
+    { name = "player head_smash recoil", side = 0, move = MV4.HEAD_SMASH, hp0 = 10, ability0 = AB4.NO_GUARD, watch = { 0 } },
     { name = "foe double_edge recoil", side = 1, move = MV4.DOUBLE_EDGE, hp1 = 10, foeLevel = 100, watch = { 1 } },
     { name = "player life_orb", side = 0, move = MV.TACKLE, hp0 = 20, item0 = IT4.LIFE_ORB, watch = { 0 } },
     { name = "foe life_orb", side = 1, move = MV.TACKLE, hp1 = 20, item1 = IT4.LIFE_ORB, foeLevel = 100, watch = { 1 } },

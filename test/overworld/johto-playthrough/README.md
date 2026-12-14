@@ -214,8 +214,11 @@ Electrike (Hoenn). A Togepi Egg and gift Pokemon stay in the party but are not c
 On a Route 110 loss that sends the team back to Dewford, the runner sails with Mr. Briney
 and visits the Slateport nurse to set a mainland return point. A loss on Mt. Chimney
 repeats the trip through Fiery Path and the cable car ride. These two journeys need
-scripted transport that the walking planner cannot find. In Johto, the Center search
-includes `CianwoodPokecenter` so the runner can heal on the island before Chuck.
+scripted transport that the walking planner cannot find.
+
+In Johto, the runner trains on Route 30 after losing to the rival in Cherrygrove.
+Heading east toward Route 29 would start the rematch before reaching grass. The
+Center search includes `CianwoodPokecenter` so the runner can heal on the island before Chuck.
 
 In Hoenn, the runner waits until it has pushed the Magma Hideout boulders and left the
 hideout before looking for a Center. On the north side of Ever Grande it uses the League

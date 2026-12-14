@@ -7,7 +7,7 @@
 -- and every Safari Ball is thrown from the action menu. In each zone, battle after battle:
 --   - the chain is 0 on arrival;
 --   - a catch adds one to the chain, a Pokemon that flees and a RUN set it to 0;
---   - the next search starts at once, right after the battle, with no step taken;
+--   - R responds right after the battle without taking a step, even when a scan finds no target;
 --   - the search window shows the chain, its caught mark follows the catch, and the search level
 --     stays 0 (USE_DEXNAV_SEARCH_LEVELS is FALSE, include/config/dexnav.h);
 --   - after two catches in a row (the chain at 2) a RUN ends the chain, and the game goes on with
@@ -285,11 +285,19 @@ local function dexNavWalk(z, tag, beforeLast, onSearch)
   setVar(VAR_DEXNAV_SPECIES, z.species)
   setVar(VAR_REPEL_STEP_COUNT, 250)
   F.w8(S.gParties + 0x54, 100) -- the Repel compares the lead's level byte
+  local startSteps = steps()
   for attempt = 1, 12 do
     awaitControl(300)
     F.press("R", 2)
     local p
     for _ = 1, 120 do F.idle(1); p = dnPtr(); if p and F.r16(p + 0) == z.species then break end; p = nil end
+    -- TryStartHiddenMonFieldEffect rolls for each nearby tile. A "not
+    -- found nearby" reply is a completed scan, even if several miss in a row.
+    if attempt == 1 then
+      local miss = scriptLive() and decodeStr(S.gStringVar4):find("found nearby", 1, true) ~= nil
+      F.check(tag .. ": R responded without a step", steps() == startSteps and (p ~= nil or miss),
+        string.format("steps=%d->%d, target=%s", startSteps, steps(), tostring(p ~= nil)))
+    end
     if p then
       local tx, ty = F.rs16(p + 18) - 7, F.rs16(p + 20) - 7
       local x, y = F.pos()
@@ -419,7 +427,7 @@ local function scChain(z, bag)
   local c0 = chain()
   F.check(tag .. ": the chain is 0 on arrival", c0 == 0, "chain=" .. c0)
   local want, caught, fled, battles, bad = 0, 0, 0, 0, {}
-  local okWindow, okMark, okLevel, okAtOnce = true, true, true, true
+  local okWindow, okMark, okLevel = true, true, true
   local log = {}
   while battles < 16 and want < 2 do
     battles = battles + 1
@@ -429,7 +437,6 @@ local function scChain(z, bag)
       win = windowNow(p); presses = attempt
     end)
     if not F.check(tag .. ": DexNav battle " .. battles .. " starts", started and win ~= nil, where()) then return end
-    if battles > 1 and presses > 2 then okAtOnce = false end
     if win.shown ~= want then okWindow = false end
     if win.owned ~= (caught > 0) then okMark = false end
     if win.level ~= 0 then okLevel = false end
@@ -454,7 +461,6 @@ local function scChain(z, bag)
   F.check(tag .. ": the search window shows the chain", okWindow, table.concat(log, " | "))
   F.check(tag .. ": the search window's caught mark follows the catch", okMark, table.concat(log, " | "))
   F.check(tag .. ": the search level stays 0", okLevel, table.concat(log, " | "))
-  F.check(tag .. ": each next search starts at once after the battle", okAtOnce, table.concat(log, " | "))
   if want < 2 then return end
   -- A RUN ends the chain; the game goes on with the balls left.
   local win

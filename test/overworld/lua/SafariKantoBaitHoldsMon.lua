@@ -4,12 +4,10 @@
 -- thing under test, and it is measured the only way a player can measure it: feed the same wild
 -- Pokemon bait on every single turn and see whether it still runs away.
 --
--- Each battle is fed BAIT for a fixed input budget, then abandoned by walking out of the zone, so a
--- Pokemon that never flees costs the same time as one that does. The assertion is over the whole
--- run, not one battle: a mon that is eating must not run. The wild side's per-turn action is
--- HandleAction_WatchesCarefully, which is what prints "is eating!" and ticks the bait counter down,
--- so topping the counter up every turn keeps the mon eating for the whole battle.
---
+-- The wild side chooses its action before the player commits a throw. On the opening turn it
+-- can already have chosen to flee. A first throw that sticks leaves at least one turn of bait
+-- after HandleAction_WatchesCarefully, so every subsequent choice is made while eating.
+
 -- Run via: test/overworld/mgba-run.sh test/overworld/lua/SafariKantoBaitHoldsMon.lua <rom>
 local here = (debug.getinfo(1, "S").source:sub(2)):match("^(.*[/\\])") or ""
 package.path = here .. "?.lua;" .. package.path
@@ -17,7 +15,7 @@ local S = require("symbols")
 local F = require("lib").new(S, "SafariKantoBaitHoldsMon")
 
 local FLAG_SYS_SAFARI_MODE = 0x948 + 0x2C
-local B_OUTCOME_MON_FLED = 6
+local B_OUTCOME_RAN, B_OUTCOME_MON_FLED = 4, 6
 local ROW_GIVE, ROW_MON_BASIC = 3, 1
 
 -- Kanto: entrance 45/0, zone 35/63. Coordinates are SafariStress's, which walk this ground already.
@@ -27,8 +25,7 @@ local K = {
   grassPath = { { 26, 29 }, { 33, 29 }, { 33, 28 } }, grass = { { 33, 28 }, { 34, 28 } },
 }
 
--- How many battles must survive a full feed before the suite is willing to answer. Fleeing is a
--- per-turn roll, so one quiet battle proves nothing and a run of them proves a great deal.
+-- Count choices made while eating. The opening throw is extra in each battle.
 local TARGET_TURNS = tonumber(os.getenv("PW_BAIT_TURNS") or "") or 50
 local TURNS_PER_BATTLE = tonumber(os.getenv("PW_BAIT_PER_BATTLE") or "") or 10
 local MAX_BATTLES = tonumber(os.getenv("PW_BAIT_BATTLES") or "") or 14
@@ -100,6 +97,7 @@ end
 
 -- Shuttle the grass band until a wild battle starts. Returns true once the field is gone.
 local function findBattle()
+  if not F.ow() then return true end
   for i = 1, 300 do
     local g = K.grass[(i % 2) + 1]
     F.leg(g[1], g[2])
@@ -110,11 +108,10 @@ local function findBattle()
   return false
 end
 
--- The action menu is a 2x2 (BALL BAIT / ROCK RUN) whose cursor is an XOR toggle, not a clamp:
--- Left and Right both flip bit 0, Up and Down both flip bit 1. Mashing one direction therefore
--- walks BALL, BAIT, BALL, BAIT and throws Safari Balls, which is how this suite first measured
--- itself instead of the game. Drive it by reading the cursor.
+-- BALL / BAIT above ROCK / RUN. The cursor stops at the edge of each
+-- row or column, so move towards the requested tile on each axis.
 local ACTION_BAIT, ACTION_RUN = 1, 3
+local showedRun = false
 local function cursor() return F.r8(S.gActionSelectionCursor) end
 
 -- Put the cursor on `slot` and press A, paging any message that is in the way first.
@@ -130,9 +127,10 @@ local function selectAction(slot)
       live = cursor() ~= c0
     end
     if live then
-      if (cursor() & 2) ~= (slot & 2) then F.press("Up", 2); F.idle(8) end
-      if (cursor() & 1) ~= (slot & 1) then F.press("Right", 2); F.idle(8) end
+      if (cursor() & 2) ~= (slot & 2) then F.press((slot & 2) == 0 and "Up" or "Down", 2); F.idle(8) end
+      if (cursor() & 1) ~= (slot & 1) then F.press((slot & 1) == 0 and "Left" or "Right", 2); F.idle(8) end
       if cursor() == slot then
+        if slot == ACTION_RUN and not showedRun then F.shot("choose_run"); showedRun = true end
         F.press("A", 2); F.idle(44)
         return true
       end
@@ -184,22 +182,32 @@ for b = 1, MAX_BATTLES do
     break
   end
   battles = battles + 1
-  local turns = feedBait(TURNS_PER_BATTLE)
-  fedTurns = fedTurns + turns
-  local outcome = F.ow() and F.outcome() or 0
+  local turns = feedBait(TURNS_PER_BATTLE + 1)
+  fedTurns = fedTurns + math.max(0, turns - 1)
+  -- selectAction returns during the animation. Let the final throw resolve before
+  -- checking the outcome or a flee on the last measured turn would go unnoticed.
+  if not F.ow() then runAway() end
+  if not F.check("battle " .. b .. " returned to the field", F.ow(), where()) then break end
+  -- A second encounter can start on the grass as soon as the field is live.
+  -- Record this battle before waiting for the overworld to settle.
+  local outcome = F.outcome()
   outcomes[#outcomes + 1] = string.format("%dt/o%d", turns, outcome)
-  if outcome == B_OUTCOME_MON_FLED then
+  if outcome == B_OUTCOME_MON_FLED and turns == 1 then
+    F.L(string.format("  battle %d: fled on the opening turn, before bait could affect the choice", b))
+  elseif outcome == B_OUTCOME_MON_FLED then
     fled = fled + 1
     F.shot("fled_while_eating_" .. b)
-    F.L(string.format("  battle %d: the mon RAN after %d turns of bait", b, turns))
+    F.L(string.format("  battle %d: the mon RAN after %d turns while eating", b, turns - 1))
   else
-    if not F.ow() then held = held + 1; runAway() end
+    F.check("a full feeding ended with the player choosing RUN", outcome == B_OUTCOME_RAN and turns == TURNS_PER_BATTLE + 1,
+      string.format("turns=%d outcome=%d", turns, outcome))
+    held = held + 1
   end
-  settle("B", 300)
+  F.idle(70)
 end
 
 F.L("  bait battles: outcomes " .. table.concat(outcomes, ","))
-F.check("only BAIT was ever chosen, and it costs no Safari Ball", balls() == ballsAtStart,
+F.check("only BAIT was ever thrown, and it costs no Safari Ball", balls() == ballsAtStart,
   string.format("battles=%d turns=%d balls=%d->%d", battles, fedTurns, ballsAtStart, balls()))
 F.check("enough fed turns to answer the question", fedTurns >= TARGET_TURNS,
   string.format("turns=%d want=%d over %d battles", fedTurns, TARGET_TURNS, battles))

@@ -1240,11 +1240,14 @@ return function(F, S)
     N.avoid = {}
     local tag = opts.tag or 'walk'
     local noPath = 0
+    local m0, g0 = F.mapn(), F.grp()
     for attempt = 1, (opts.attempts or 60) do
       if not N.free() then N.settle(opts) end
+      -- A warp can finish while a battle or a script settles between attempts.
+      -- Do not plan a path to the old coordinates on the destination map.
+      if F.mapn() ~= m0 or F.grp() ~= g0 then return opts.allowWarp == true, 'warped' end
       local x, y = F.pos()
       if goal(x, y, N.surfing()) then idle(4); return true end
-      local m0, g0 = F.mapn(), F.grp()
       local grid = liveGrid()
       -- Mid surf-mount/dismount the avatar flag and the tile disagree; let the animation finish.
       for _ = 1, 20 do
@@ -1944,12 +1947,29 @@ return function(F, S)
   -- Walk onto a specific warp tile on this map and make it fire. True when we went somewhere.
   function N.takeWarp(x, y, opts)
     local g0, m0 = F.grp(), F.mapn()
+    -- Being far from the requested tile can also mean we could never reach it.
+    -- For a same-map pad, check the paired landing tile from the map header.
+    local warps = header(g0, m0).warps
+    local dest
+    for _, w in ipairs(warps) do
+      if w.x == x and w.y == y and w.g == g0 and w.m == m0 then
+        dest = warps[w.warpId + 1]
+        break
+      end
+    end
+    local sx, sy = F.pos()
+    local function arrived()
+      if F.grp() ~= g0 or F.mapn() ~= m0 then return true end
+      if not dest then return false end
+      local px, py = F.pos()
+      return px == dest.x and py == dest.y and (px ~= sx or py ~= sy)
+    end
     for attempt = 1, 3 do
       N.passGoal = { [x .. ',' .. y] = true }
       N.walk(function(px, py) return px == x and py == y end, { tag = string.format('warp(%d,%d)', x, y), allowWarp = true })
       N.passGoal = nil
       idle(30)
-      if F.grp() ~= g0 or F.mapn() ~= m0 then break end
+      if arrived() then break end
       local px, py = F.pos()
       if px == x and py == y then
         if N.pushWarp() then waitStill(60); break end
@@ -1958,9 +1978,7 @@ return function(F, S)
     end
     waitStill(60)
     if not N.free() then N.settle(opts) end
-    local px, py = F.pos()
-    -- Success is a map change or an internal warp (we are no longer on, or next to, the warp tile).
-    return F.grp() ~= g0 or F.mapn() ~= m0 or math.abs(px - x) + math.abs(py - y) > 1
+    return arrived()
   end
 
   function N.travel(target, opts)

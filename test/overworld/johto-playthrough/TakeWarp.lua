@@ -1,0 +1,46 @@
+-- python3 test/overworld/johto-playthrough/run.py --suite TakeWarp.lua
+-- Stage each map with the debug menu, then test travel by controller input.
+local here = (debug.getinfo(1, 'S').source:sub(2)):match('^(.*[/\\])')
+package.path = here .. '?.lua;' .. here .. '../lua/?.lua;' .. assert(os.getenv('PW_PLAY_LUA')) .. '/?.lua;' .. package.path
+local S = require('symbols')
+local F = require('lib').new(S, 'TakeWarp')
+local N = require('nav')(F, S)
+local C = require('pwconst')
+
+local function region(id)
+  F.w8(F.sb2() + S.SaveBlock2.currentRegion, id)
+  F.w32(S.gCurrentRegion, id)
+end
+
+F.run(function()
+  assert(F.boot(100))
+  region(2)
+  assert(N.giveMon({ species = C.SPECIES_MEWTWO, level = 100,
+    moves = { C.MOVE_PSYSTRIKE, C.MOVE_AURA_SPHERE, C.MOVE_ICE_BEAM, C.MOVE_FLAMETHROWER } }))
+  N.setMetLevel(0, 5)
+  assert(F.warpTo(0, 8, 4, 0, 2, 6, 0, 0, 1, 84, 26, 'switches'))
+  N.settle()
+  assert(N.go(33, 2))
+  F.shot('closed')
+  local crossed = N.takeWarp(30, 11)
+  local x, y = F.pos()
+  F.check('closed shutters keep the player upstairs',
+    N.mapName() == 'GoldenrodCity_UndergroundSwitches' and x == 33 and y == 2)
+  F.check('an unreachable exit reports failure', not crossed)
+  F.shot('blocked')
+  F.check('the entrance still leads back to the tunnel',
+    N.takeWarp(34, 2) and N.mapName() == 'GoldenrodCity_UndergroundTunnel')
+  F.shot('tunnel')
+
+  region(1)
+  assert(F.warpTo(0, 4, 8, 0, 0, 3, 0, 0, 1, 48, 3, 'saffron'))
+  N.settle()
+  local pad = N.takeWarp(18, 20)
+  x, y = F.pos()
+  F.check('a teleport pad can succeed on the same map',
+    pad and N.mapName() == 'SaffronCity_Gym_Frlg' and x == 28 and y == 23,
+    string.format('%s (%d,%d)', N.mapName(), x, y))
+  F.check('control returns after the pad', N.free())
+  F.shot('pad')
+  F.finish()
+end)

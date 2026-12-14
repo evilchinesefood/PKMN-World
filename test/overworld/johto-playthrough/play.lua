@@ -169,6 +169,13 @@ local function replayAfterLoss(b, index, startMap, startX, startY)
       local good, why = pcall(BEATS[i].run)
       if not good then return false, why end
       if BEATS[i].done and not BEATS[i].done() then return false, BEATS[i].name .. ' did not finish on replay' end
+      -- Replaying the League skips Nat.beforeBeat. Once the door closes,
+      -- use the same Bag supplies between opponents as on a first attempt.
+      if Nat and BEATS[i].name:match('^e4_') then
+        if not N.free() then N.settle() end
+        local used = Nat.fieldHeal()
+        if used > 0 then L('NAT field heal after replaying ' .. BEATS[i].name .. ': ' .. used .. ' items, party ' .. Nat.partyText()) end
+      end
     end
   -- As before the first attempt, self-routing beats can start at the Center.
   -- Walking back to the Safari Zone here charges another entry fee after Koga.

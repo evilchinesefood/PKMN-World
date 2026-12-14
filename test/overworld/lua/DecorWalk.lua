@@ -53,9 +53,10 @@ local FIRST = tonumber(os.getenv("PW_DECOR_FIRST") or "") or 1
 local LAST = tonumber(os.getenv("PW_DECOR_LAST") or "") or 9999
 local OBJ_EVENT_ID_FOLLOWER = 0xFE
 local VAR_REPEL_STEP_COUNT = 0x4021
+local FLAG_SET_WALL_CLOCK = 0x51
 local ITEM_MACH_BIKE = 707
 local AVATAR_BIKES, AVATAR_SURFING = 0x06, 0x08
-local CONTEXT_SHUTDOWN = 2
+local CONTEXT_RUNNING = 0
 -- MB_POND_WATER, MB_INTERIOR_DEEP_WATER, MB_DEEP_WATER, MB_SOOTOPOLIS_DEEP_WATER, MB_OCEAN_WATER
 local SURFABLE = { [16] = true, [17] = true, [18] = true, [20] = true, [21] = true }
 
@@ -145,8 +146,10 @@ local function assistBattle(i)
     end
   end
 end
+-- The clock viewer can return with the script waiting and field input unlocked.
+-- Match ScriptContext_IsEnabled and ChaosWalk, which check for a running script.
 local function hasControl()
-  return F.ow() and F.r8(S.sLockFieldControls) == 0 and F.r8(S.sGlobalScriptContextStatus) == CONTEXT_SHUTDOWN
+  return F.ow() and F.r8(S.sLockFieldControls) == 0 and F.r8(S.sGlobalScriptContextStatus) ~= CONTEXT_RUNNING
 end
 
 local frame = 0
@@ -313,9 +316,8 @@ local function settle(limit)
     local k
     if inBattle() then k = (i % 8 < 2) and "A" or nil
     elseif not hasControl() and i % 30 < 2 then
-      -- B closes most things. Once B has changed nothing for 90 frames, cycle Up, A, B, B: Up then
-      -- A answers YES on a wall clock (its prompt opens on NO), and B still backs out of a menu
-      -- that A only walked deeper into.
+      -- B closes most things. Once B has changed nothing for 90 frames, cycle Up, A, B, B. Up then A
+      -- accepts prompts that open on NO. B still backs out if A opened a submenu.
       local cyc = { "Up", "A", "B", "B" }
       k = (still >= 90) and cyc[(i // 30) % 4 + 1] or "B"
     end
@@ -810,6 +812,9 @@ F.run(function()
   end
   if not F.boot(HUB_GROUP) then F.check("boot to the hub", false); F.finish(); return end
   for i = 0, 7 do setFlag(0x94F + i); setFlag(0xA40 + 0x0B + i); setFlag(0x6000 + 0x3F8 + i) end
+  -- The region intros set the clock before the player can reach Kurt's house.
+  -- Otherwise its wall clock runs the Littleroot bedroom scene in the wrong room.
+  setFlag(FLAG_SET_WALL_CLOCK)
   for id = 875, 880 do addItem(id, 1) end
   addItem(ITEM_MACH_BIKE, 1)
   -- Ice Beam leads: a foe that Traces Water Absorb heals from Surf and an A mash never wins.

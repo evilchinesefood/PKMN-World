@@ -1,8 +1,10 @@
 #include "global.h"
 #include "test/test.h"
 #include "battle.h"
+#include "battle_controllers.h"
 #include "battle_main.h"
 #include "battle_message.h"
+#include "battle_scripts.h"
 #include "battle_setup.h"
 #include "item.h"
 #include "main_menu.h"
@@ -620,6 +622,51 @@ TEST("Map names fit in popup")
         }
     }
     EXPECT_LE(GetStringWidth(fontId, GetPopUpMapName(mapName, Overworld_GetMapHeaderByGroupAndId(mapGroup, mapNum)), 0), widthPx);
+}
+
+TEST("Battle Palace reports each battler's original move restriction after another item activates")
+{
+    gBattleTypeFlags = BATTLE_TYPE_PALACE;
+    gBattlersCount = 2;
+    gBattleStruct = AllocZeroed(sizeof(*gBattleStruct));
+    gBattleResources = AllocZeroed(sizeof(*gBattleResources));
+    gBattleMons[0] = (struct BattlePokemon){.moves = {MOVE_PROTECT, MOVE_FALSE_SWIPE}, .pp = {10, 40}, .item = ITEM_CHOICE_SCARF};
+    gBattleMons[1] = (struct BattlePokemon){.moves = {MOVE_PROTECT}, .pp = {10}, .item = ITEM_ASSAULT_VEST};
+    gBattleStruct->choicedMove[0] = MOVE_FALSE_SWIPE;
+    TrySetCantSelectMoveBattleScript(0);
+    TrySetCantSelectMoveBattleScript(1);
+    EXPECT(gPalaceSelectionBattleScripts[0] == BattleScript_SelectingNotAllowedMoveChoiceItemInPalace);
+    EXPECT(gPalaceSelectionBattleScripts[1] == BattleScript_SelectingNotAllowedMoveAssaultVestInPalace);
+
+    // The global move is the rejected selection. An intervening action can also remove a lock.
+    gCurrentMove = MOVE_PROTECT;
+    gLastUsedItem = ITEM_QUICK_CLAW;
+    gBattleMons[0].item = ITEM_NONE;
+    gBattleStruct->choicedMove[0] = MOVE_NONE;
+    gBattlerAttacker = 0;
+    BtlController_EmitPrintString(0, B_COMM_TO_CONTROLLER, STRINGID_ITEMALLOWSONLYYMOVE);
+    const struct BattleMsgData *msg = (const void *)&gBattleResources->bufferA[0][4];
+    EXPECT_EQ(msg->currentMove, MOVE_FALSE_SWIPE);
+    EXPECT_EQ(msg->lastItem, ITEM_CHOICE_SCARF);
+    EXPECT_EQ(gCurrentMove, MOVE_PROTECT);
+
+    gBattlerAttacker = 1;
+    BtlController_EmitPrintString(1, B_COMM_TO_CONTROLLER, STRINGID_ASSAULTVESTDOESNTALLOW);
+    msg = (const void *)&gBattleResources->bufferA[1][4];
+    EXPECT_EQ(msg->lastItem, ITEM_ASSAULT_VEST);
+
+    gBattleMons[1].item = ITEM_NONE;
+    gBattleMons[1].ability = ABILITY_GORILLA_TACTICS;
+    gBattleMons[1].moves[1] = MOVE_ROCK_SMASH;
+    gBattleStruct->choicedMove[1] = MOVE_ROCK_SMASH;
+    TrySetCantSelectMoveBattleScript(1);
+    EXPECT(gPalaceSelectionBattleScripts[1] == BattleScript_SelectingNotAllowedMoveGorillaTacticsInPalace);
+    gCurrentMove = MOVE_PROTECT;
+    BtlController_EmitPrintString(1, B_COMM_TO_CONTROLLER, STRINGID_ABILITYALLOWSONLYMOVE);
+    EXPECT_EQ(msg->currentMove, MOVE_ROCK_SMASH);
+    EXPECT_EQ(gCurrentMove, MOVE_PROTECT);
+    FREE_AND_SET_NULL(gBattleResources);
+    FREE_AND_SET_NULL(gBattleStruct);
 }
 
 extern u16 sBattlerAbilities[MAX_BATTLERS_COUNT];

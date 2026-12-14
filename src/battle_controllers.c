@@ -1023,6 +1023,16 @@ void BtlController_EmitPrintString(enum BattlerId battler, u32 bufferId, enum St
     stringInfo->itemEffectBattler = gPotentialItemEffectBattler;
     stringInfo->moveType = GetMoveType(gCurrentMove);
 
+    // Palace selection errors are printed during the turn. Keep the attempted move
+    // for move-end processing, but report the lock and item from selection time.
+    if (gBattleTypeFlags & BATTLE_TYPE_PALACE)
+    {
+        if (stringID == STRINGID_ITEMALLOWSONLYYMOVE || stringID == STRINGID_ABILITYALLOWSONLYMOVE)
+            stringInfo->currentMove = gBattleStruct->palaceRestriction[gBattlerAttacker].lockedMove;
+        if (stringID == STRINGID_ITEMALLOWSONLYYMOVE || stringID == STRINGID_ASSAULTVESTDOESNTALLOW)
+            stringInfo->lastItem = gBattleStruct->palaceRestriction[gBattlerAttacker].item;
+    }
+
     for (i = 0; i < MAX_BATTLERS_COUNT; i++)
         stringInfo->abilities[i] = gBattleMons[i].ability;
     for (i = 0; i < TEXT_BUFF_ARRAY_COUNT; i++)

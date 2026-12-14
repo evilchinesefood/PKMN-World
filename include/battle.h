@@ -763,6 +763,11 @@ struct BattleStruct
         u8 slot;
         u8 level; // Zero when no levelled Pokémon was boxed.
     } boxedLevelUp;
+    // A faster battler can change or remove the item before the Palace prints the restriction.
+    struct {
+        u16 item;
+        u16 lockedMove;
+    } palaceRestriction[MAX_BATTLERS_COUNT];
 };
 
 struct AiBattleData

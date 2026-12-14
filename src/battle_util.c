@@ -1529,6 +1529,8 @@ u32 TrySetCantSelectMoveBattleScript(enum BattlerId battler)
         gLastUsedItem = gBattleMons[battler].item;
         if (gBattleTypeFlags & BATTLE_TYPE_PALACE)
         {
+            gBattleStruct->palaceRestriction[battler].item = gBattleMons[battler].item;
+            gBattleStruct->palaceRestriction[battler].lockedMove = *choicedMove;
             gPalaceSelectionBattleScripts[battler] = BattleScript_SelectingNotAllowedMoveChoiceItemInPalace;
             gProtectStructs[battler].palaceUnableToUseMove = TRUE;
         }
@@ -1547,6 +1549,7 @@ u32 TrySetCantSelectMoveBattleScript(enum BattlerId battler)
         gLastUsedItem = gBattleMons[battler].item;
         if (gBattleTypeFlags & BATTLE_TYPE_PALACE)
         {
+            gBattleStruct->palaceRestriction[battler].item = gBattleMons[battler].item;
             gPalaceSelectionBattleScripts[battler] = BattleScript_SelectingNotAllowedMoveAssaultVestInPalace;
             gProtectStructs[battler].palaceUnableToUseMove = TRUE;
         }
@@ -1563,6 +1566,7 @@ u32 TrySetCantSelectMoveBattleScript(enum BattlerId battler)
         gLastUsedItem = gBattleMons[battler].item;
         if (gBattleTypeFlags & BATTLE_TYPE_PALACE)
         {
+            gBattleStruct->palaceRestriction[battler].lockedMove = *choicedMove;
             gPalaceSelectionBattleScripts[battler] = BattleScript_SelectingNotAllowedMoveGorillaTacticsInPalace;
             gProtectStructs[battler].palaceUnableToUseMove = TRUE;
         }

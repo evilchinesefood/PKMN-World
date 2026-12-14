@@ -76,10 +76,12 @@ end
 local function hasControl()
   return F.ow() and F.r8(S.sLockFieldControls) == 0 and F.r8(S.sGlobalScriptContextStatus) ~= CONTEXT_RUNNING
 end
-local function partySum()
-  local s = 0
-  for i = 0, 6 * 100 - 1, 4 do s = (s + F.r32(S.gParties + i)) & 0xFFFFFFFF end
-  return s
+local function partySnapshot()
+  local bytes = { string.char(F.r8(S.gPartiesCount)) }
+  for i = 0, 6 * 100 - 1, 4 do
+    bytes[#bytes + 1] = string.pack("<I4", F.r32(S.gParties + i))
+  end
+  return table.concat(bytes)
 end
 
 -- The state MossdeepCity_SpaceCenter_2F's victory script leaves behind.
@@ -94,10 +96,12 @@ local rng = seed
 local function rand(n) rng = (rng * 1103515245 + 12345) & 0x7FFFFFFF; return rng % n end
 local MASH = { "A", "B", "Start", "Select", "L", "R", "Up", "Down", "Left", "Right" }
 
--- Pace a row until the phone rings. Returns the steps taken and whether a call was answered.
+-- Walking can legitimately change friendship every 128 steps. Include the
+-- step that triggers the call in the comparison, but not the walk up to it.
 local function paceUntilCall(row, tag, mash)
   local x0, x1, y = row[1], row[2], row[3]
   local steps, dir = 0, "Left"
+  local party
   for _ = 1, 700 do
     if F.reportCrash(tag) then return steps, false end
     if not hasControl() then
@@ -119,8 +123,9 @@ local function paceUntilCall(row, tag, mash)
         if hasControl() then break end
         F.press("B", 2); F.idle(16)
       end
-      return steps, hasControl()
+      return steps, hasControl(), party
     end
+    if getVar(VAR_RIVAL_RAYQUAZA_CALL_STEP_COUNTER) == 249 then party = partySnapshot() end
     local x = F.pos()
     if x <= x0 then dir = "Right" elseif x >= x1 then dir = "Left" end
     if F.step(dir) then steps = steps + 1 end
@@ -150,15 +155,15 @@ local function run(tag, map, door, row, mash)
   F.dismiss(20)
   local before = storyHoennObjective(tag .. "_before")
   F.check(tag .. ": before the call Story points past the Space Center", before == "hoenn.dive", tostring(before))
-  local sum, money = partySum(), F.money()
-  local steps, answered = paceUntilCall(row, tag, mash)
+  local money = F.money()
+  local steps, answered, party = paceUntilCall(row, tag, mash)
   F.check(tag .. ": the rival's call rang and was answered", answered, where() .. " steps=" .. steps)
   F.check(tag .. ": the call came on its 250-step count", steps >= 240 and steps <= 252, "steps=" .. steps)
   F.check(tag .. ": the call cleared its arming flag", not flagGet(FLAG_DEFEATED_MAGMA_SPACE_CENTER))
   F.check(tag .. ": control returned after the call", hasControl(), where())
-  F.check(tag .. ": the field is walkable after the call", F.ensureFree(), where())
-  F.check(tag .. ": party unchanged by the call", partySum() == sum)
+  F.check(tag .. ": party unchanged by the call", partySnapshot() == party)
   F.check(tag .. ": money unchanged by the call", F.money() == money, F.money() .. " vs " .. money)
+  F.check(tag .. ": the field is walkable after the call", F.ensureFree(), where())
   local objective = storyHoennObjective(tag)
   F.L("  " .. tag .. ": Hoenn Story objective after the call = " .. tostring(objective))
   F.check(tag .. ": Story does not send the player back to the saved Space Center",

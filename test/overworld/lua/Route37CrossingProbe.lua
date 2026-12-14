@@ -56,21 +56,6 @@ local function obj(localId)
   return nil
 end
 
--- Route37's corridor is tall grass -- wild encounters interrupt F.step (coords don't change, so
--- it reports "blocked" even though nothing is actually obstructing the tile). Mash B then A until
--- back in the overworld (memory: "the settle loop must mash A as well as B; a wild battle does
--- not exit on B alone" -- route37-red-crash-unfound.md).
-local function settleBattle()
-  if F.ow() then return true end
-  F.L("  wild encounter interrupted movement, settling...")
-  for _ = 1, 400 do
-    if F.ow() then F.idle(20); return true end
-    F.press("B", 2); F.idle(4)
-    F.press("A", 2); F.idle(6)
-  end
-  return F.ow()
-end
-
 -- F.leg gives up (and calls reportCrash) the first time step() reports "blocked", which is
 -- exactly what a wild-battle interrupt looks like from the outside. Retry through any number of
 -- encounters as long as we keep landing back in the overworld.
@@ -78,7 +63,7 @@ local function legSafe(tx, ty, tries)
   for _ = 1, (tries or 8) do
     if F.leg(tx, ty) then return true end
     if not F.ow() then
-      if not settleBattle() then return false end
+      if not F.runFromWild() then return false end
     else
       return false -- genuinely blocked (not a battle) -- leg() already logged + shot it
     end
@@ -164,7 +149,7 @@ F.run(function()
       local moved = F.step(dir)
       if F.reportCrash(tag .. "_" .. i) then crashed = true; break end
       if not moved and not F.ow() then
-        if not settleBattle() then F.L("  never returned from battle, stopping"); break end
+        if not F.runFromWild() then F.L("  never returned from battle, stopping"); break end
         if F.reportCrash(tag .. "_" .. i .. "_postbattle") then crashed = true; break end
         moved = true -- treat as a non-blocking interruption, keep walking
       end
@@ -210,6 +195,7 @@ F.run(function()
     -- mons VULPIX(17,7)/PIDGEY(18,7)) so UpdateJohtoDayNightFlags-driven spawns are exercised too.
     if not crashedN then
       local deeper = { {15, 21}, {17, 21}, {17, 13}, {17, 10} }
+      local reached = 0
       for _, wp in ipairs(deeper) do
         if not legSafe(wp[1], wp[2]) then
           F.L(string.format("  post-crossing walk stuck heading to (%d,%d), pos=(%d,%d)", wp[1], wp[2], F.pos()))
@@ -218,9 +204,11 @@ F.run(function()
         end
         if F.reportCrash("deep_" .. wp[1] .. "_" .. wp[2]) then break end
         local oe, sp = census()
+        reached = reached + 1
         local dx, dy = F.pos()
         F.L(string.format("  deep at (%d,%d) objEvents=%d/16 sprites=%d/64", dx, dy, oe, sp))
       end
+      F.check("reached every waypoint deeper into Route 37", reached == #deeper)
       F.check("no crash walking deeper into Route 37 post-crossing", not F.reportCrash("deep_final"))
       F.shot("post_deep_walk")
     end

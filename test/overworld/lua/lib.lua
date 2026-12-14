@@ -339,6 +339,31 @@ function M.new(S, name, opts)
   local function tap(btn) press(btn, 2); idle(30) end
   self.idle, self.press, self.tap = idle, press, tap
 
+  -- A grass encounter can interrupt a field walk. Alternating A and B picks
+  -- Fight, which can leave even a high-level lead asleep for several turns.
+  function self.runFromWild()
+    local sawWild, showedRun = false, false
+    for _ = 1, 400 do
+      if self.noteCrash("wild_run") then return false end
+      if ow() and r8(S.sLockFieldControls) == 0 then break end
+      -- ShouldHoldBAutoRun can resolve the battle before the menu opens.
+      if cb2() == (S.BattleMainCB2 & ~1) and (self.battleFlags() & 8) == 0 and self.outcome() == 0 then
+        sawWild = true
+      end
+      local key = self.wildRunKey()
+      if key == "A" and not showedRun then
+        self.shot("wild_run")
+        showedRun = true
+      end
+      press(key or "B", 2)
+      idle(12)
+    end
+    idle(20)
+    return self.check("escaped the wild encounter and regained field control",
+      sawWild and self.outcome() == 4 and ow() and r8(S.sLockFieldControls) == 0,
+      "outcome=" .. self.outcome())
+  end
+
   -- Select a named graphical menu action, including after saved icon reordering
   -- or a new icon becoming available. The caller has already opened Start.
   function self.selectStartIcon(icon)

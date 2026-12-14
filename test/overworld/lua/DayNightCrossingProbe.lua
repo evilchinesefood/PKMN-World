@@ -167,22 +167,11 @@ local function logCensus(tag)
 end
 
 -- ---- movement (proven in Route37CrossingProbe.lua) ---------------------------------------------
-local function settleBattle()
-  if F.ow() then return true end
-  F.L("  wild encounter interrupted movement, settling...")
-  for _ = 1, 400 do
-    if F.ow() then F.idle(20); return true end
-    F.press("B", 2); F.idle(4)
-    F.press("A", 2); F.idle(6)
-  end
-  return F.ow()
-end
-
 local function legSafe(tx, ty, tries)
   for _ = 1, (tries or 8) do
     if F.leg(tx, ty) then return true end
     if not F.ow() then
-      if not settleBattle() then return false end
+      if not F.runFromWild() then return false end
     else
       return false
     end
@@ -247,7 +236,7 @@ local function runScenario(direction, alignment, targetNight)
   local moved = F.step(dir)
   if checkCrash(tag .. "_crossing_step") then return end
   if not moved and not F.ow() then
-    if not settleBattle() then F.L("  never returned from battle during crossing; aborting scenario"); return end
+    if not F.runFromWild() then F.L("  never returned from battle during crossing; aborting scenario"); return end
     if checkCrash(tag .. "_crossing_step_postbattle") then return end
   end
   local crossedOE, crossedSP = logCensus(tag .. "_crossed")
@@ -268,7 +257,7 @@ local function runScenario(direction, alignment, targetNight)
     local mv = F.step(dir)
     if checkCrash(tag .. "_deep_" .. i) then crashedHere = true; break end
     if not mv and not F.ow() then
-      if not settleBattle() then break end
+      if not F.runFromWild() then break end
       if checkCrash(tag .. "_deep_" .. i .. "_postbattle") then crashedHere = true; break end
     end
     local oe, sp = logCensus(tag .. "_deep_" .. i)
@@ -359,7 +348,7 @@ F.run(function()
   F.L(string.format("  %d ok / %d crashed / %d skipped / %d total scenarios", nOk, nCrash, nSkip, #results))
   F.check("no scenario crashed across the full alignment x direction x polarity matrix",
     nCrash == 0 and not crashedGlobal, string.format("%d crashed", nCrash))
-  F.check("every attempted scenario completed (none skipped for reachability)", nSkip == 0)
+  F.check("all 12 scenarios completed without skips", nSkip == 0 and nOk == 12, nOk .. "/12")
 
   F.finish()
 end)

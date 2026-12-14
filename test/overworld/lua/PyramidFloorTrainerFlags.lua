@@ -93,20 +93,33 @@ end
 
 -- Win the battle on screen: the player's battlers held at full HP, the foes at 1, as every other
 -- facility suite steers so a long fight cannot stall the run.
+local PARTY_MENU_ACTION, PARTY_ACTION_SEND_OUT = 11, 1
 local function fightItOut(tag)
+  local partyKey, showedSwitch = F.forcedSwitchKeys(), false
   for f = 1, 30000 do
-    if not inBattle() then return true end
+    -- A faint also leaves BattleMainCB2. Wait for the field, and choose
+    -- a replacement on the forced-switch screen as on the seven-floor climb.
+    if F.ow() then return true end
     if f % 20 == 0 and F.reportCrash(tag) then return false end
-    for b = 1, 3, 2 do
-      local a = S.gBattleMons + b * S.BattlePokemon.size
-      if F.r16(a + S.BattlePokemon.hp) > 1 then F.w16(a + S.BattlePokemon.hp, 1) end
+    if inBattle() then
+      for b = 1, 3, 2 do
+        local a = S.gBattleMons + b * S.BattlePokemon.size
+        if F.r16(a + S.BattlePokemon.hp) > 1 then F.w16(a + S.BattlePokemon.hp, 1) end
+      end
+      for b = 0, 2, 2 do
+        local a = S.gBattleMons + b * S.BattlePokemon.size
+        local mx = F.r16(a + S.BattlePokemon.maxHP)
+        if F.r16(a + S.BattlePokemon.hp) > 0 and mx > 0 then F.w16(a + S.BattlePokemon.hp, mx) end
+      end
+      if f % 20 == 0 then F.press("A", 2) else F.idle(1) end
+    elseif inPartyMenu() and f % 20 == 0 then
+      if F.r8(S.gPartyMenu + PARTY_MENU_ACTION) == PARTY_ACTION_SEND_OUT then
+        if not showedSwitch then F.shot(tag .. "_switch"); showedSwitch = true end
+        F.press(partyKey(), 2)
+      else F.press("B", 2) end
+    else
+      F.idle(1)
     end
-    for b = 0, 2, 2 do
-      local a = S.gBattleMons + b * S.BattlePokemon.size
-      local mx = F.r16(a + S.BattlePokemon.maxHP)
-      if F.r16(a + S.BattlePokemon.hp) > 0 and mx > 0 then F.w16(a + S.BattlePokemon.hp, mx) end
-    end
-    if f % 20 == 0 then F.press("A", 2) else F.idle(1) end
   end
   return false
 end
@@ -228,15 +241,19 @@ F.run(function()
       if not tx then F.L("    trainer " .. id .. " is neither spawned nor placed"); stuck = true; break end
       if math.abs(px - tx) + math.abs(py - ty) == 1 then adjacent = true; break end
       local function nextTo(x, y) return math.abs(x - tx) + math.abs(y - ty) == 1 end
-      local dir = P.firstStep(nextTo)
+      local dir = P.firstStep(nextTo, false, not triedHigher)
       if not dir then
         -- A wild Pokemon or another trainer standing in a one-tile corridor blocks the only route
         -- for as long as it stands there, so let the floor's objects wander and plan again.
         for _ = 1, 8 do
           F.idle(30)
-          dir = P.firstStep(nextTo)
+          dir = P.firstStep(nextTo, false, not triedHigher)
           if dir then break end
         end
+      end
+      if not dir then
+        -- A corridor can offer no side approach. Still try to reach the trainer.
+        dir = P.firstStep(nextTo)
       end
       if not dir then
         wallsBlock = P.firstStep(nextTo, true) == nil
@@ -268,7 +285,11 @@ F.run(function()
       local dir = (tx > px and "Right") or (tx < px and "Left") or (ty > py and "Down") or "Up"
       F.face(dir)
       attempts = attempts + 1
-      if higher then triedHigher = true end
+      local before = P.battledFlags()
+      if higher then
+        triedHigher = true
+        F.shot(tag .. "_talk")
+      end
       F.w8(S.gStringVar4, 0xFF)
       F.press("A", 2)
       -- ★ Both answers print text first -- a battle prints the trainer's intro speech, a refusal
@@ -323,7 +344,7 @@ F.run(function()
           hints[#hints] or ""))
       end
       F.check(string.format("%s: a trainer whose own bit was clear battled when talked to", tag), started,
-        string.format("local id %d, flags before %02X", id, P.battledFlags()))
+        string.format("local id %d, flags before %02X", id, before))
     end
   end
 
@@ -343,9 +364,14 @@ F.run(function()
   F.check("the floor hands the field back", C.awaitControl(F, S, "end", 6000))
   F.shot("after_fights")
   F.check("still on the Pyramid floor", F.grp() == FRONTIER and F.mapn() == FLOOR, where())
-  F.check("the floor is still walkable", P.firstStep(function(x, y)
-    local px, py = F.pos(); return math.abs(x - px) + math.abs(y - py) == 1
-  end) ~= nil)
+  -- The partner can occupy the only open tile. Try a real step back through
+  -- it instead of counting its sprite as a wall.
+  local walked = false
+  for _, dir in ipairs({ "Up", "Down", "Left", "Right" }) do
+    if F.step(dir) then walked = true; break end
+  end
+  F.check("the floor is still walkable", walked, where())
+  F.shot("after_step")
   F.check("the campaign survived the Pyramid floor", C.campaign(F, S) == R.id,
     "currentRegion=" .. C.campaign(F, S))
   F.check("the eight " .. R.name .. " badges survived", C.ownBadges(F, S) == 8,

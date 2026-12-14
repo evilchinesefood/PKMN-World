@@ -122,12 +122,24 @@ function M.new(F, S)
   -- Pass ignoreObjects to ask the other question -- whether the floor's own walls allow a route at
   -- all -- which separates a corridor a wild Pokemon happens to be standing in from a walled-off
   -- part of the floor.
-  P.firstStep = function(accept, ignoreObjects)
+  -- During a direct challenge, approach from the side if possible so a trainer
+  -- does not start the battle before the player can speak to them.
+  P.firstStep = function(accept, ignoreObjects, avoidSight)
     local px, py = F.pos()
     local blocked = {}
     if not ignoreObjects then
       for _, o in ipairs(P.objects()) do
         if not o.hidden then blocked[o.y * 1000 + o.x] = true end
+        if avoidSight and not o.hidden and P.isTrainer(o.localId) and not P.battled(o.localId) then
+          local ptr = S.gObjectEvents + o.slot * S.ObjectEvent.stride
+          local facing = F.r8(ptr + S.ObjectEvent.facing) & 15
+          local delta = ({ 1000, -1000, -1, 1 })[facing]
+          if delta then
+            for i = 1, F.r8(ptr + 0x1D) do  -- ObjectEvent.trainerRange_berryTreeId
+              blocked[o.y * 1000 + o.x + i * delta] = true
+            end
+          end
+        end
       end
     end
     local seen = { [py * 1000 + px] = true }

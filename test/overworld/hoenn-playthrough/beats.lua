@@ -461,6 +461,12 @@ return function(F, N, C, log)
   -- Down the arrow warp (20,41), Jagged Pass ledges, arrow warp (14,40), Route 112 (6,46), west.
   beat('jagged_pass', function()
     segBMoves()
+    -- A loss on the way to the Lavaridge nurse can send us back to Fallarbor.
+    -- The planner can reach the station, but only the attendant can take us up.
+    if N.natural and not at('LavaridgeTown') and not N.route('LavaridgeTown') then
+      rideCableCarUp()
+      assert(at('MtChimney_CableCarStation'), 'cable car back up')
+    end
     assert(N.travel('LavaridgeTown'))
   end, function() return at('LavaridgeTown') end)
 

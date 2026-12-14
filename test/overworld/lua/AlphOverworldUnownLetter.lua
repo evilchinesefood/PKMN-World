@@ -93,9 +93,9 @@ local function speciesLetter(sp)
     local n = sp - SPECIES_UNOWN_B + 1
     return LETTERS:sub(n + 1, n + 1)
   end
-  return "?"
+  return nil  -- "?" is itself a valid Unown form.
 end
-local function isUnown(sp) return speciesLetter(sp) ~= "?" end
+local function isUnown(sp) return speciesLetter(sp) ~= nil end
 
 -- Overworld wild Pokemon next to the player (the follower excluded).
 local function touching()
@@ -172,11 +172,12 @@ F.run(function()
   if not F.check("setup: stand in B1F's south room", warp(G, B1F, 14, 28)) then F.finish(); return end
 
   local met = 0
-  for _ = 1, 400 do
-    if met >= BATTLES then break end
+  for _ = 1, BATTLES do
     local toucher
     local waited = 0
-    while F.ow() and waited < 12000 do
+    -- A wandering second form can take over 26,000 frames to reach
+    -- the player. Stay still so only a visible contact can start a battle.
+    while F.ow() and waited < 36000 do
       toucher = touching() or toucher
       F.idle(1); waited = waited + 1
       if not touching() and F.ow() then toucher = nil end

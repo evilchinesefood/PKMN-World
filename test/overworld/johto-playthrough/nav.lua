@@ -60,13 +60,25 @@ return function(F, S)
   function N.itemCount(id) return F.itemCount(id) end
 
   ---------------------------------------------------------------- text
+  -- Bytes following 0xFC, including the command itself. Match RenderText in
+  -- src/text.c: SPEAKER (0x19) consumes a name ID, PLAY_BGM consumes two bytes.
+  local CTRL_LEN = {
+    [0] = 1, 2, 2, 2, 4, 2, 2, 1, 2, 1, 1, 3, 2, 2, 2, 1,
+          3, 2, 2, 2, 2, 1, 1, 1, 1, 2, 2, 2, 4,
+  }
   local function decode(addr, max)
-    local t, i = {}, 0
-    while i < (max or 400) do
+    local t, i, limit = {}, 0, max or 400
+    while i < limit do
       local b = r8(addr + i)
       if b == 0xFF then break
       elseif b == 0xFE or b == 0xFA or b == 0xFB then t[#t + 1] = ' '
-      elseif b == 0xFC then i = i + 1   -- control code + one argument (good enough for logs)
+      elseif b == 0xFC then
+        if i + 1 >= limit then break end
+        i = i + (CTRL_LEN[r8(addr + i + 1)] or 1)
+      elseif b == 0xF8 or b == 0xF9 then
+        if i + 1 >= limit then break end
+        i = i + 1
+        t[#t + 1] = CH[b * 256 + r8(addr + i)] or ''
       elseif b == 0xFD then i = i + 1; t[#t + 1] = '{VAR}'
       else t[#t + 1] = CH[b] or '' end
       i = i + 1

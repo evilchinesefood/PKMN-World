@@ -139,5 +139,9 @@ for line in (ROOT / 'charmap.txt').read_text(errors='replace').splitlines():
     if m:
         ch = m.group(1).replace('\\', '\\\\').replace('"', '\\"')
         chars.setdefault(int(m.group(2), 16), ch)
+    # Two-byte button and symbol tokens share their encodings with some sound IDs.
+    token = re.match(r'^([A-Z0-9_]+)\s*=\s*(F[89]) ([0-9A-F]{2})\b', line)
+    if token and not token[1].startswith(('SE_', 'MUS_')):
+        chars[int(token[2] + token[3], 16)] = '{' + token[1] + '}'
 (out / 'pwchar.lua').write_text('return {\n' + ''.join(
     f'[{k}]="{v}",\n' for k, v in sorted(chars.items())) + '}\n')

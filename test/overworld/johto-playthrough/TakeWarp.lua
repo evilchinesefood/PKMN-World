@@ -66,5 +66,20 @@ F.run(function()
     descended and N.mapName() == 'JohtoVictoryRoad_B1F' and x == 8 and y == 3)
   F.check('no further approach to the upstairs ladder after descending', not wrongFloor)
   F.shot('basement')
+
+  -- A wanderer blocked (7,5) on the way out of Dewford's Pokémon Center.
+  -- That coordinate also lies on the only path through the Gym to Brawly.
+  region(3)
+  assert(F.warpTo(0, 0, 0, 0, 1, 1, 0, 0, 1, 0, 11, 'dewford'))
+  N.settle()
+  N.region = { lo = 0, hi = 33 }
+  local target = { tile = { 4, 4 } }
+  N.avoid = {}
+  F.check('a clear route through the Gym exists', N.route('DewfordTown_Gym', target) ~= nil)
+  N.avoid['7,5'] = true
+  local entered = N.travel('DewfordTown_Gym', target)
+  F.check('a blocked tile in the Center does not hide the route inside the Gym',
+    entered and N.mapName() == 'DewfordTown_Gym')
+  F.shot('gym')
   F.finish()
 end)

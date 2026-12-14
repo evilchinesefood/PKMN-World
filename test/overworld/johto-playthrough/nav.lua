@@ -1987,13 +1987,24 @@ return function(F, S)
   function N.travel(target, opts)
     opts = opts or {}
     local tg = MAPS[target]
+    local function atTarget()
+      return F.grp() == tg.g and F.mapn() == tg.m and (not opts.tile or reachesTile(floodLive(), opts.tile))
+    end
     for hop = 1, 60 do
       if not N.free() then N.settle(opts) end
       N.rememberMap()
       if N.natural then N.natural.maybeHeal() end
       if N.resetAvoid then N.avoid = {} end
-      if F.grp() == tg.g and F.mapn() == tg.m and (not opts.tile or reachesTile(floodLive(), opts.tile)) then return true end
+      if atTarget() then return true end
       local ex = N.route(target, opts)
+      -- A bump on the last walk can hide a path at the same coordinates on
+      -- another map. Retry without those temporary blocks before ignoring
+      -- any off-map objects. Keep the original route when it worked.
+      if not ex and next(N.avoid) then
+        N.avoid = {}
+        if atTarget() then return true end
+        ex = N.route(target, opts)
+      end
       if not ex then
         -- Objects scripts have moved since (setobjectxyperm) still sit on their template tiles in
         -- the static view of maps we have not seen this session: plan once without them.

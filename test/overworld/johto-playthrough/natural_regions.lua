@@ -109,7 +109,7 @@ return {
     -- the exit pad before looking for a Center. The travel planner cannot do either.
     noDetour = { 'Sootopolis', 'SeafloorCavern', 'CaveOfOrigin', 'SkyPillar', 'VictoryRoad', 'MossdeepCity_Gym', 'MagmaHideout' },
     -- Beats that open with their own travel, so a Center trip need not walk back to the last tile.
-    startAnywhere = { 'brawly', 'jagged_pass', 'flannery', 'go_goggles', 'tate_liza', 'juan', 'victory_road' },
+    startAnywhere = { 'brawly', 'sail_slateport', 'jagged_pass', 'flannery', 'go_goggles', 'tate_liza', 'juan', 'victory_road' },
     done = {},
   },
 }

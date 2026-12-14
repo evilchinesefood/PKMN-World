@@ -26,6 +26,8 @@ Underground block the route to Storage, so the runner must report that it stayed
 It can still walk back to the tunnel. A teleport pad in Saffron Gym tests a successful warp
 within the same map. A ladder on Johto Victory Road changes floors during the delay before
 a retry. The runner must stop at the landing without seeking the upstairs tile again.
+In Dewford, the test checks that a temporary obstruction in the Pokémon Center cannot
+block a path at the same coordinates inside the Gym.
 
 `hard_tier_battles.lua` fights all 42 trainers that have a `Difficulty: Hard` party (every gym
 leader, both Elite Fours, Wallace, Steven and the Kanto champion rematch) on the HARD tier, with
@@ -212,7 +214,8 @@ The mode sets Exp. Share on and Hard Mode off by writing the save, and Exp stays
 Teams are Chikorita, Mareep, Wooper (Johto); Squirtle, Rattata, Geodude (Kanto); Torchic, Mudkip,
 Electrike (Hoenn). A Togepi Egg and gift Pokemon stay in the party but are not counted as team.
 
-On a Route 110 loss that sends the team back to Dewford, the runner sails with Mr. Briney
+After beating Brawly, the runner can go straight from the nurse to Mr. Briney without
+returning to the Gym. On a Route 110 loss that sends the team back to Dewford, it sails
 and visits the Slateport nurse to set a mainland return point. A loss on Mt. Chimney
 repeats the trip through Fiery Path and the cable car ride. These two journeys need
 scripted transport that the walking planner cannot find.

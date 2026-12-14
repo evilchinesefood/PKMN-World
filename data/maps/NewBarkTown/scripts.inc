@@ -235,7 +235,7 @@ NewBarkTown_Text_FatManState3:
 
 NewBarkTown_Text_LassState2:
 	.string "Wait, {PLAYER}!\p"
-	.string "Go see PROF. ELM at the lab\n"
+	.string "Go see PROF.ELM at the lab\n"
 	.string "before you leave town!\p"
 	.string "Wild POKéMON jump out of the grass\n"
 	.string "on the way to the next town.$"

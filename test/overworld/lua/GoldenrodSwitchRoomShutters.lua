@@ -32,6 +32,8 @@
 --             the exit warp.
 --   leave     press a panel, leave by the entrance warp, come back: the room resets to shut.
 --   continuesave  solve the room, save on the spot, soft reset and Continue.
+--   partial   save after 3 -> 2, then finish with panel 1 after Continue.
+--   west      reopen the west chambers after solving, save inside and walk back out after Continue.
 --   mash      a seeded mash of every button but the soft-reset chord in front of a shut shutter.
 --
 -- Run via test/overworld/mgba-run.sh test/overworld/lua/GoldenrodSwitchRoomShutters.lua <rom>
@@ -514,6 +516,17 @@ cases.leave = function()
   F.shot("leave_back")
 end
 
+local function saveAndContinue(tag)
+  local sx, sy = F.pos()
+  if not F.check(tag .. ": saved in the switch room", driveSave() == "done", at()) then return false end
+  softReset(); F.idle(60)
+  if not F.check(tag .. ": continued to the field", F.boot(nil, true)) then return false end
+  settle(1500)
+  local cx, cy = F.pos()
+  return F.check(tag .. ": Continue comes back on the same tile",
+    inRoom() and cx == sx and cy == sy, string.format("%s, saved at (%d,%d)", at(), sx, sy))
+end
+
 cases.continuesave = function()
   reseed("continuesave")
   if not enter("continuesave") then return end
@@ -523,14 +536,7 @@ cases.continuesave = function()
     end
   end
   F.check("continuesave: the room is completed before saving", jFlag(FLAG_COMPLETED_SWITCHES))
-  local sx, sy = F.pos()
-  F.check("continuesave: saved in the switch room", driveSave() == "done", at())
-  softReset(); F.idle(60)
-  F.check("continuesave: continued to the field", F.boot(nil, true))
-  settle(1500)
-  local cx, cy = F.pos()
-  F.check("continuesave: Continue comes back on the same tile",
-    inRoom() and cx == sx and cy == sy, string.format("%s, saved at (%d,%d)", at(), sx, sy))
+  if not saveAndContinue("continuesave") then return end
   F.check("continuesave: the room is still completed after Continue", jFlag(FLAG_COMPLETED_SWITCHES))
   checkDoors("continuesave", SOLVED_OPEN)
   F.check("continuesave: the route to the exit warp survives Continue",
@@ -538,6 +544,39 @@ cases.continuesave = function()
   F.check("continuesave: the player is on a walkable tile", walkableHere(), at())
   F.check("continuesave: control returns after Continue", hasControl(), at())
   F.shot("continuesave_after")
+end
+
+cases.partial = function()
+  reseed("partial")
+  if not enter("partial") then return end
+  for _, n in ipairs({ 3, 2 }) do
+    if not F.check("partial: pressed panel " .. n, pressPanel(n, "partial"), at()) then return end
+  end
+  if not saveAndContinue("partial") then return end
+  F.check("partial: no shortcut to the exit", not jFlag(FLAG_COMPLETED_SWITCHES) and not planTo(EXIT_X, EXIT_Y), at())
+  checkDoors("partial", { [2] = true, [3] = true })
+  F.shot("partial_after")
+  F.check("partial: panel 1 finishes the saved sequence",
+    pressPanel(1, "partial") and jFlag(FLAG_COMPLETED_SWITCHES) and planTo(EXIT_X, EXIT_Y) ~= nil, at())
+  checkDoors("partial_solved", SOLVED_OPEN)
+end
+
+cases.west = function()
+  reseed("west")
+  if not enter("west") then return end
+  -- After solving the room, turn panel 3 off and on to reach the item on the left.
+  for _, n in ipairs({ 3, 2, 1, 3, 3 }) do
+    if not F.check("west: pressed panel " .. n, pressPanel(n, "west"), at()) then return end
+  end
+  if not F.check("west: walked inside the solved room's west chamber",
+      jFlag(FLAG_COMPLETED_SWITCHES) and walkTo(8, 10, "west_in"), at()) then return end
+  F.shot("west_before")
+  if not saveAndContinue("west") then return end
+  F.shot("west_after")
+  F.check("west: room is still completed", jFlag(FLAG_COMPLETED_SWITCHES))
+  checkDoors("west", { [1] = true, [4] = true })
+  F.check("west: walked back to panel 3 after Continue", walkTo(5, 2, "west_out") and hasControl(), at())
+  F.shot("west_out")
 end
 
 cases.mash = function()
@@ -592,7 +631,7 @@ F.run(function()
   F.check("setup: one Pokemon in the party", F.r8(S.gPartiesCount) == 1)
   local base = F.out .. "GoldenrodSwitchRoomShutters_base.ss"
   client.savestate(base)
-  for _, name in ipairs({ "closed", "toggle", "sequence", "leave", "continuesave", "mash" }) do
+  for _, name in ipairs({ "closed", "toggle", "sequence", "leave", "continuesave", "partial", "west", "mash" }) do
     if not ONLY or name:find(ONLY, 1, true) then
       client.loadstate(base); F.idle(10)
       local ok, err = pcall(cases[name])

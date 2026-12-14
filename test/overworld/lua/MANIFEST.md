@@ -9935,11 +9935,12 @@ engine's own rule instead.
 
 The scenarios walk in and try to leave the panel corridor untouched, press a panel twice to open a
 shutter and shut it again, solve 3 -> 2 -> 1 and walk the opened route out through the exit warp,
-leave mid-puzzle by the entrance arrow warp and come back, save and Continue on a solved room, and
-mash every button but the soft-reset chord in front of a shut shutter. Each one ends by checking
-that every shutter still does what it is drawn as. `--env PW_GSR_SEED=<n>`,
-`--env PW_GSR_ONLY=<scenario>`. Measured **120/120** on `bb98186946`; seeds 1 and 7 both passed.
-No defect found.
+leave mid-puzzle by the entrance arrow warp and come back, save and Continue in a solved room, and
+mash buttons in front of a shut shutter. The `partial` case saves after 3 → 2 and completes the
+sequence with panel 1 on Continue. The `west` case solves the puzzle, reopens the west shutters
+and saves behind them. Continue used to seal the player inside. The test checks the doors and
+walks back to panel 3. Use `--env PW_GSR_SEED=<n>` or `--env PW_GSR_ONLY=<scenario>` to run a
+specific seed or scenario.
 
 ### `CianwoodGymBoulders.lua`
 

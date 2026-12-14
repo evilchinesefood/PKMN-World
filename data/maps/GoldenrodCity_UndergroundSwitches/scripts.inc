@@ -1,18 +1,96 @@
 .set LOCALID_GOLDENROD_UNDERGROUND_SILVER, 7
 
+@ The same panel flags can give different door patterns depending on which was
+@ pressed last. A map-local variable survives Continue and resets on re-entry.
+.set VAR_GOLDENROD_SHUTTERS, VAR_TEMP_F
+.set GOLDENROD_SHUTTERS_CLOSED, 1
+.set GOLDENROD_SHUTTERS_UPPER, 2
+.set GOLDENROD_SHUTTERS_WEST, 3
+.set GOLDENROD_SHUTTERS_CENTER_EAST, 4
+.set GOLDENROD_SHUTTERS_SOLVED, 5
+
 GoldenrodCity_UndergroundSwitches_MapScripts::
+	map_script MAP_SCRIPT_ON_TRANSITION, GoldenrodUnderground1_OnTransition
 	map_script MAP_SCRIPT_ON_LOAD, GoldenrodUnderground1_OnLoad
 	.byte 0
 
-GoldenrodUnderground1_OnLoad::
-	call_if_set FLAG_COMPLETED_SWITCHES, GoldenrodUnderground1_ClearTheWay
+GoldenrodUnderground1_OnTransition:
 	clearflag FLAG_GOLDENROD_SWITCH_1
 	clearflag FLAG_GOLDENROD_SWITCH_2
 	clearflag FLAG_GOLDENROD_SWITCH_3
 	clearflag FLAG_GOLDENROD_SWITCH_ORDER
 	end
 
+GoldenrodUnderground1_OnLoad::
+	call GoldenrodUnderground1_RestoreShutters
+	end
+
+GoldenrodUnderground1_RestoreShutters:
+	goto_if_eq VAR_GOLDENROD_SHUTTERS, GOLDENROD_SHUTTERS_CLOSED, GoldenrodUnderground1_CloseAll
+	goto_if_eq VAR_GOLDENROD_SHUTTERS, GOLDENROD_SHUTTERS_UPPER, GoldenrodUnderground1_OpenUpper
+	goto_if_eq VAR_GOLDENROD_SHUTTERS, GOLDENROD_SHUTTERS_WEST, GoldenrodUnderground1_OpenWest
+	goto_if_eq VAR_GOLDENROD_SHUTTERS, GOLDENROD_SHUTTERS_CENTER_EAST, GoldenrodUnderground1_OpenCenterEast
+	goto_if_eq VAR_GOLDENROD_SHUTTERS, GOLDENROD_SHUTTERS_SOLVED, GoldenrodUnderground1_ClearTheWay
+
+	@ A fresh visit or a save from before the layout was recorded. The solved
+	@ route closes both west shutters, so check for a player behind them first.
+	getplayerxy VAR_TEMP_B, VAR_TEMP_C
+	goto_if_lt VAR_TEMP_C, 7, GoldenrodUnderground1_AtPanels
+	goto_if_lt VAR_TEMP_B, 12, GoldenrodUnderground1_OpenWest
+	goto_if_set FLAG_COMPLETED_SWITCHES, GoldenrodUnderground1_ClearTheWay
+	goto_if_set FLAG_GOLDENROD_SWITCH_ORDER, GoldenrodUnderground1_OpenCenterEast
+	goto GoldenrodUnderground1_OpenUpper
+
+GoldenrodUnderground1_AtPanels:
+	goto_if_set FLAG_COMPLETED_SWITCHES, GoldenrodUnderground1_ClearTheWay
+	goto_if_set FLAG_GOLDENROD_SWITCH_ORDER, GoldenrodUnderground1_OpenCenterEast
+	goto_if_set FLAG_GOLDENROD_SWITCH_3, GoldenrodUnderground1_OpenWest
+	goto_if_set FLAG_GOLDENROD_SWITCH_2, GoldenrodUnderground1_OpenUpper
+	goto_if_set FLAG_GOLDENROD_SWITCH_1, GoldenrodUnderground1_OpenUpper
+	return
+
+GoldenrodUnderground1_CloseAll:
+	setvar VAR_GOLDENROD_SHUTTERS, GOLDENROD_SHUTTERS_CLOSED
+	call GoldenrodCity_UndergroundSwitches_EventScript_CreateWall1
+	call GoldenrodCity_UndergroundSwitches_EventScript_CreateWall2
+	call GoldenrodCity_UndergroundSwitches_EventScript_CreateWall3
+	call GoldenrodCity_UndergroundSwitches_EventScript_CreateWall4
+	call GoldenrodCity_UndergroundSwitches_EventScript_CreateWall5
+	call GoldenrodCity_UndergroundSwitches_EventScript_CreateWall6
+	return
+
+GoldenrodUnderground1_OpenUpper:
+	setvar VAR_GOLDENROD_SHUTTERS, GOLDENROD_SHUTTERS_UPPER
+	call GoldenrodCity_UndergroundSwitches_EventScript_RemoveWall1
+	call GoldenrodCity_UndergroundSwitches_EventScript_RemoveWall2
+	call GoldenrodCity_UndergroundSwitches_EventScript_RemoveWall3
+	call GoldenrodCity_UndergroundSwitches_EventScript_CreateWall4
+	call GoldenrodCity_UndergroundSwitches_EventScript_CreateWall5
+	call GoldenrodCity_UndergroundSwitches_EventScript_CreateWall6
+	return
+
+GoldenrodUnderground1_OpenWest:
+	setvar VAR_GOLDENROD_SHUTTERS, GOLDENROD_SHUTTERS_WEST
+	call GoldenrodCity_UndergroundSwitches_EventScript_RemoveWall1
+	call GoldenrodCity_UndergroundSwitches_EventScript_RemoveWall4
+	call GoldenrodCity_UndergroundSwitches_EventScript_CreateWall2
+	call GoldenrodCity_UndergroundSwitches_EventScript_CreateWall3
+	call GoldenrodCity_UndergroundSwitches_EventScript_CreateWall5
+	call GoldenrodCity_UndergroundSwitches_EventScript_CreateWall6
+	return
+
+GoldenrodUnderground1_OpenCenterEast:
+	setvar VAR_GOLDENROD_SHUTTERS, GOLDENROD_SHUTTERS_CENTER_EAST
+	call GoldenrodCity_UndergroundSwitches_EventScript_CreateWall1
+	call GoldenrodCity_UndergroundSwitches_EventScript_RemoveWall2
+	call GoldenrodCity_UndergroundSwitches_EventScript_RemoveWall3
+	call GoldenrodCity_UndergroundSwitches_EventScript_CreateWall4
+	call GoldenrodCity_UndergroundSwitches_EventScript_CreateWall5
+	call GoldenrodCity_UndergroundSwitches_EventScript_CreateWall6
+	return
+
 GoldenrodUnderground1_ClearTheWay::
+	setvar VAR_GOLDENROD_SHUTTERS, GOLDENROD_SHUTTERS_SOLVED
 	call GoldenrodCity_UndergroundSwitches_EventScript_CreateWall1
 	call GoldenrodCity_UndergroundSwitches_EventScript_RemoveWall2
 	call GoldenrodCity_UndergroundSwitches_EventScript_RemoveWall3
@@ -20,7 +98,6 @@ GoldenrodUnderground1_ClearTheWay::
 	call GoldenrodCity_UndergroundSwitches_EventScript_RemoveWall5
 	call GoldenrodCity_UndergroundSwitches_EventScript_CreateWall6
 	return
-
 
 @ 3->2->1
 
@@ -32,12 +109,7 @@ GoldenrodCity_UndergroundSwitches_EventScript_Panel1::
 	playse SE_BANG
 	msgbox GoldenrodUnderground_Text_Switch1Off, MSGBOX_DEFAULT
 	closemessage
-	call GoldenrodCity_UndergroundSwitches_EventScript_CreateWall1
-	call GoldenrodCity_UndergroundSwitches_EventScript_CreateWall2
-	call GoldenrodCity_UndergroundSwitches_EventScript_CreateWall3
-	call GoldenrodCity_UndergroundSwitches_EventScript_CreateWall4
-	call GoldenrodCity_UndergroundSwitches_EventScript_CreateWall5
-	call GoldenrodCity_UndergroundSwitches_EventScript_CreateWall6
+	call GoldenrodUnderground1_CloseAll
 	special DrawWholeMapView
 	waitse
 	release
@@ -50,12 +122,7 @@ GoldenrodCity_UndergroundSwitches_EventScript_Panel1Activate:: @unlock basic
 	playse SE_BANG
 	msgbox GoldenrodUnderground_Text_Switch1, MSGBOX_DEFAULT
 	closemessage
-	call GoldenrodCity_UndergroundSwitches_EventScript_RemoveWall1
-	call GoldenrodCity_UndergroundSwitches_EventScript_RemoveWall2
-	call GoldenrodCity_UndergroundSwitches_EventScript_RemoveWall3
-	call GoldenrodCity_UndergroundSwitches_EventScript_CreateWall4	
-	call GoldenrodCity_UndergroundSwitches_EventScript_CreateWall5
-	call GoldenrodCity_UndergroundSwitches_EventScript_CreateWall6	
+	call GoldenrodUnderground1_OpenUpper
 	special DrawWholeMapView
 	waitse
 	release
@@ -67,12 +134,7 @@ GoldenrodCity_UndergroundSwitches_EventScript_Panel1ActivateCorrect:: @unlock th
 	setflag FLAG_COMPLETED_SWITCHES
 	msgbox GoldenrodUnderground_Text_Switch1, MSGBOX_DEFAULT
 	closemessage
-	call GoldenrodCity_UndergroundSwitches_EventScript_CreateWall1
-	call GoldenrodCity_UndergroundSwitches_EventScript_RemoveWall2
-	call GoldenrodCity_UndergroundSwitches_EventScript_RemoveWall3
-	call GoldenrodCity_UndergroundSwitches_EventScript_CreateWall4
-	call GoldenrodCity_UndergroundSwitches_EventScript_RemoveWall5
-	call GoldenrodCity_UndergroundSwitches_EventScript_CreateWall6
+	call GoldenrodUnderground1_ClearTheWay
 	special DrawWholeMapView
 	waitse
 	release
@@ -86,12 +148,7 @@ GoldenrodCity_UndergroundSwitches_EventScript_Panel2:: @lock all
 	playse SE_BANG
 	msgbox GoldenrodUnderground_Text_Switch2Off, MSGBOX_DEFAULT
 	closemessage
-	call GoldenrodCity_UndergroundSwitches_EventScript_CreateWall1
-	call GoldenrodCity_UndergroundSwitches_EventScript_CreateWall2
-	call GoldenrodCity_UndergroundSwitches_EventScript_CreateWall3
-	call GoldenrodCity_UndergroundSwitches_EventScript_CreateWall4
-	call GoldenrodCity_UndergroundSwitches_EventScript_CreateWall5
-	call GoldenrodCity_UndergroundSwitches_EventScript_CreateWall6
+	call GoldenrodUnderground1_CloseAll
 	special DrawWholeMapView
 	waitse
 	release
@@ -104,12 +161,7 @@ GoldenrodCity_UndergroundSwitches_EventScript_Panel2Activate:: @unlock basic
 	playse SE_BANG
 	msgbox GoldenrodUnderground_Text_Switch2, MSGBOX_DEFAULT
 	closemessage
-	call GoldenrodCity_UndergroundSwitches_EventScript_RemoveWall1
-	call GoldenrodCity_UndergroundSwitches_EventScript_RemoveWall2
-	call GoldenrodCity_UndergroundSwitches_EventScript_RemoveWall3
-	call GoldenrodCity_UndergroundSwitches_EventScript_CreateWall4	
-	call GoldenrodCity_UndergroundSwitches_EventScript_CreateWall5
-	call GoldenrodCity_UndergroundSwitches_EventScript_CreateWall6	
+	call GoldenrodUnderground1_OpenUpper
 	special DrawWholeMapView
 	waitse
 	release
@@ -120,12 +172,7 @@ GoldenrodCity_UndergroundSwitches_EventScript_Panel2ActivateWrong:: @unlock basi
 	playse SE_BANG
 	msgbox GoldenrodUnderground_Text_Switch2, MSGBOX_DEFAULT
 	closemessage
-	call GoldenrodCity_UndergroundSwitches_EventScript_RemoveWall1
-	call GoldenrodCity_UndergroundSwitches_EventScript_RemoveWall2
-	call GoldenrodCity_UndergroundSwitches_EventScript_RemoveWall3
-	call GoldenrodCity_UndergroundSwitches_EventScript_CreateWall4	
-	call GoldenrodCity_UndergroundSwitches_EventScript_CreateWall5
-	call GoldenrodCity_UndergroundSwitches_EventScript_CreateWall6	
+	call GoldenrodUnderground1_OpenUpper
 	special DrawWholeMapView
 	waitse
 	release
@@ -137,12 +184,7 @@ GoldenrodCity_UndergroundSwitches_EventScript_Panel2ActivateCorrect:: @unlock it
 	playse SE_CLICK
 	msgbox GoldenrodUnderground_Text_Switch2, MSGBOX_DEFAULT
 	closemessage
-	call GoldenrodCity_UndergroundSwitches_EventScript_CreateWall1
-	call GoldenrodCity_UndergroundSwitches_EventScript_RemoveWall2
-	call GoldenrodCity_UndergroundSwitches_EventScript_RemoveWall3
-	call GoldenrodCity_UndergroundSwitches_EventScript_CreateWall4	
-	call GoldenrodCity_UndergroundSwitches_EventScript_CreateWall5
-	call GoldenrodCity_UndergroundSwitches_EventScript_CreateWall6	
+	call GoldenrodUnderground1_OpenCenterEast
 	special DrawWholeMapView
 	waitse
 	release
@@ -158,12 +200,7 @@ GoldenrodCity_UndergroundSwitches_EventScript_Panel3:: @lock all
 	playse SE_BANG
 	msgbox GoldenrodUnderground_Text_Switch3Off, MSGBOX_DEFAULT
 	closemessage
-	call GoldenrodCity_UndergroundSwitches_EventScript_CreateWall1
-	call GoldenrodCity_UndergroundSwitches_EventScript_CreateWall2
-	call GoldenrodCity_UndergroundSwitches_EventScript_CreateWall3
-	call GoldenrodCity_UndergroundSwitches_EventScript_CreateWall4
-	call GoldenrodCity_UndergroundSwitches_EventScript_CreateWall5
-	call GoldenrodCity_UndergroundSwitches_EventScript_CreateWall6
+	call GoldenrodUnderground1_CloseAll
 	special DrawWholeMapView
 	waitse
 	release
@@ -175,12 +212,7 @@ GoldenrodCity_UndergroundSwitches_EventScript_Panel3Activate:: @unlock item 1
 	playse SE_CLICK
 	msgbox GoldenrodUnderground_Text_Switch3, MSGBOX_DEFAULT
 	closemessage
-	call GoldenrodCity_UndergroundSwitches_EventScript_RemoveWall1
-	call GoldenrodCity_UndergroundSwitches_EventScript_RemoveWall4
-	call GoldenrodCity_UndergroundSwitches_EventScript_CreateWall2
-	call GoldenrodCity_UndergroundSwitches_EventScript_CreateWall3
-	call GoldenrodCity_UndergroundSwitches_EventScript_CreateWall5
-	call GoldenrodCity_UndergroundSwitches_EventScript_CreateWall6
+	call GoldenrodUnderground1_OpenWest
 	special DrawWholeMapView
 	waitse
 	release

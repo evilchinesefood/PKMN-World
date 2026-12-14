@@ -227,7 +227,7 @@ end
 local function cb(addr) return F.cb2() == (addr & ~1) end
 local function inBattle() return cb(S.BattleMainCB2) end
 local function fightItOut(tag)
-  local partyKey = F.forcedSwitchKeys()
+  local partyKey, nextSlot = F.forcedSwitchKeys(), 0
   for f = 1, 40000 do
     -- The forced switch after a faint runs the party screen inside the battle.
     if inPartyMenu() then
@@ -247,7 +247,26 @@ local function fightItOut(tag)
       end
     end
     if not inPartyMenu() then
-      if f % 30 == 0 then F.press("A", 2) else F.idle(1) end
+      if f % 30 ~= 0 then F.idle(1)
+      elseif (F.r32(S.gBattlerControllerFuncs) & ~1) == (S.HandleInputChooseMove & ~1) then
+        -- Slot one can be a status move, and PP is replenished above.
+        -- Try each move so one harmless choice cannot stall the battle.
+        local count = 0
+        for i = 0, 3 do
+          if F.r16(S.gBattleMons + S.BattlePokemon.moves + 2 * i) ~= 0 then count = count + 1 end
+        end
+        nextSlot = nextSlot % math.max(1, count)
+        local cursor = F.r8(S.gMoveSelectionCursor)
+        if cursor == nextSlot then
+          F.press("A", 2)
+          nextSlot = nextSlot + 1
+        elseif (cursor & 1) ~= 0 and (nextSlot & 1) == 0 then
+          -- Cross on the top row if only three moves are available.
+          F.press("Left", 2)
+        elseif (cursor & 2) ~= (nextSlot & 2) then
+          F.press(nextSlot < 2 and "Up" or "Down", 2)
+        else F.press("Right", 2) end
+      else F.press("A", 2) end
     end
   end
   F.shot(tag .. "_stuck")

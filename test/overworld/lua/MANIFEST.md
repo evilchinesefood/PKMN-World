@@ -7679,16 +7679,17 @@ land at the region's respawn. A rollback must retain the previous count, party m
 and SaveBlock3. The main menu may report OK or load the previous save. It must never report
 CORRUPT or EMPTY. Only a cut during the write can produce a save error window.
 
-**Segments C and D read the records back through the PC**, with real input on the Center's HALL OF
-FAME row, and judge what must hold however much of the write the flash kept: one record per
-committed induction, oldest first, none repeated, the newest one the last induction that wrote both
-Hall of Fame sectors whole, never more records than entries, and every record holding the three
-Rayquaza that were inducted (so a garbled team cannot pass as a record). Segment D plays two
-inductions back to back with a cut in the second, then the viewer over a torn Hall of Fame sector
-and over the induction that rewrote it. Segment E cuts the power through the post-Hall-of-Fame warp
-home, which saves nothing, so Continue must land there again with the record untouched. Segment F
-sweeps the same write in Kanto, whose induction screen is the other file (`hall_of_fame_frlg.c`),
-and in Johto.
+**Segments C and D read the records through the PC** with real input on the Center's
+HALL OF FAME row. For a readable list, check the oldest entry first, reject repeated
+inductions, and require the newest record to match the last induction to write both sectors
+in full. The number of records must never exceed the number of entries. Each record must
+contain the three Rayquaza that were inducted. Segment D plays two inductions back to back
+with a cut in the second. It also checks the damage warning after a torn sector and verifies
+that the next induction starts a clean list. The viewer rejects the damaged buffer, so its
+unshown bytes are excluded from the record checks. Segment E cuts power during the warp
+home, which saves nothing. Continue must land there again with the record untouched.
+Segment F sweeps the same write in Kanto (`hall_of_fame_frlg.c`) and Johto and checks that
+the Viridian PC displays a readable list after Kanto's final clean induction.
 
 **★ A soft reset cannot tear this write, and no guard makes that true: the loop does.** `ReadKeys`
 checks the chord, and `TrySavingData` blocks the main loop for the whole flash write, so the chord
@@ -7709,11 +7710,12 @@ champion battle hung the fight for 120,000 frames: the level no longer matched t
 the first knock-out ran about eighty level-ups. The mark is now written after the win, and
 `LeagueLossRetry` was run unchanged as the control that cleared the harness. The "data is
 corrupted" viewer screen is `Task_HofPC_ExitOnButtonPress`, which prints `gText_AButtonExit` and
-takes **only A**, and an exit loop that presses only B strands every later case, so the suite tries B
-then A and uses which key worked as the detector for which screen the player is on (B for the
-records list, A for the corrupted one). And the first Hoenn induction plays Birch's doorstep scene,
-which walks the player into his lab, so the landing has to be sampled right after Continue rather
-than after control returns.
+takes **only A**. The test tries B first, then A, and checks which key leaves the viewer.
+B must close a readable list. Only A should close the damage warning. Both screens lead
+back to the PC menu, so the test checks the viewer callback before closing the menu and
+checking field control. The first Hoenn induction plays Birch's doorstep scene, which walks
+the player into his lab, so the landing has to be sampled right after Continue,
+before control returns.
 
 Knobs: `PW_HOF_ONLY=<text>` runs matching segments ("A" to "F"), `PW_HOF_SEED=<n>` reseeds the
 mash, `PW_HOF_STEP=<n>` keeps every n-th frame offset of the slot write (default 4, about four cuts

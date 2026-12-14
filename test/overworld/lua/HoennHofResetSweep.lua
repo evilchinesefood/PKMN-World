@@ -600,7 +600,7 @@ local function tamperRecords(tag)
   end
 end
 
-local function viewRecords(tag, wantLast, allowCorrupt, pc)
+local function viewRecords(tag, wantLast, expectCorrupt, pc)
   pc = pc or OLDALE_PC
   awaitControl(4000, 4)
   if not F.check(tag .. ": the Center PC reached", warpScript(pc[1], pc[2], pc[3], pc[4], tag), where()) then return end
@@ -633,38 +633,34 @@ local function viewRecords(tag, wantLast, allowCorrupt, pc)
   tamperRecords(tag)
   local marks, buf, shape = hofTeamMarks()
   local got = table.concat(marks, ",")
-  F.L(string.format("  %s: viewer records by trial: [%s] (buffer %08X); %d Hall of Fame entries; committed [%s]",
+  F.L(string.format("  %s: viewer buffer by trial: [%s] (buffer %08X); %d Hall of Fame entries; committed [%s]",
     tag, got, buf, hofCount(), table.concat(committed, ",")))
-  if allowCorrupt and #marks == 0 then
-    F.L("  " .. tag .. ": the viewer found no readable records (the torn write), which it must say and leave")
-  else
-    F.check(tag .. ": the viewer opened on the records", #marks > 0,
+  -- The buffer may hold complete teams even on the corrupted-data screen.
+  -- Inspect the viewer itself before treating those bytes as visible records.
+  F.check(tag .. ": the Hall of Fame viewer is active", isHof(F.cb2()), string.format("cb2=%08X", F.cb2()))
+  if not expectCorrupt then
+    F.check(tag .. ": the records buffer is populated", #marks > 0,
       string.format("buffer=%08X cb2=%08X", buf, F.cb2()))
+    judgeRecords(tag, marks, wantLast, shape)
   end
-  judgeRecords(tag, marks, wantLast, shape)
   -- Which key closes it is the screen the player is on: the records list leaves on B
   -- (Task_HofPC_HandleInput), the "data is corrupted" screen ignores B and leaves on A only
   -- (Task_HofPC_ExitOnButtonPress, as in pokeemerald).
+  -- The viewer returns to the PC menu first. Requiring field control here
+  -- would keep pressing A in that menu and could open another screen.
   local closedBy
-  for _ = 1, 8 do
-    F.press("B", 2); F.idle(50)
-    if hasControl() then closedBy = "B"; break end
-  end
-  if not closedBy then
-    for _ = 1, 12 do
-      F.press("A", 2); F.idle(50)
-      if hasControl() then closedBy = "A"; break end
+  for _, key in ipairs({ "B", "A" }) do
+    for _ = 1, 8 do
+      F.press(key, 2); F.idle(50)
+      if not isHof(F.cb2()) then closedBy = key; break end
     end
+    if closedBy then break end
   end
-  F.L(string.format("  %s: the viewer closed on %s", tag, tostring(closedBy)))
+  local want = expectCorrupt and "A" or "B"
+  F.check(tag .. (expectCorrupt and ": only A leaves the corrupted-data screen" or ": B leaves the records list"),
+    closedBy == want, "closed on " .. tostring(closedBy))
   awaitControl(4000)
   F.check(tag .. ": the viewer closes back to the field with control", hasControl(), where())
-  if not allowCorrupt then
-    F.check(tag .. ": the records list is the screen shown, and B leaves it", closedBy == "B",
-      "closed on " .. tostring(closedBy))
-  else
-    F.L("  " .. tag .. ": a torn Hall of Fame sector shows the corrupted-data screen, which only A leaves")
-  end
   F.check(tag .. ": the field is walkable after the viewer",
     F.step("Down") or F.step("Up") or F.step("Left") or F.step("Right"), where())
 end
@@ -980,8 +976,8 @@ F.run(function()
       { kind = "power", when = atWrite(120), shot = true }, false)
     if d1 and d1.saved then viewRecords("D2 the viewer after a rolled back induction", d1.mark) end
     -- A cut inside the Hall of Fame sectors: the slot committed, so the player is a champion with
-    -- one more entry, but the records themselves may be unreadable. Whatever the viewer shows, it
-    -- must say so and come back, and the next induction must record cleanly on top of it.
+    -- one more entry. The viewer must report the damaged records and close on A.
+    -- The next induction must record cleanly on top of them.
     local hofCut = cal and ((cal.writeSpan or 275) - 10) or 265
     local d3 = trial("D3 third induction, power cut inside the Hall of Fame sectors",
       { kind = "power", when = atWrite(hofCut), shot = true }, false)
@@ -1056,7 +1052,7 @@ F.run(function()
       trial("F " .. reg.name .. " mashed induction, reset after the write", { kind = "reset", when = afterWrite(120) }, true)
       local last = trial("F " .. reg.name .. " clean induction after the cuts", nil, false)
       if reg == KANTO then
-        viewRecords("F the Viridian PC viewer", last and last.saved and last.mark or nil, true, VIRIDIAN_PC)
+        viewRecords("F the Viridian PC viewer", last and last.saved and last.mark or nil, false, VIRIDIAN_PC)
       end
     end
     R = HOENN

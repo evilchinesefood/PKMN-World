@@ -83,7 +83,9 @@ return {
     },
     -- Mainland grass is across the sea. Train on the water in each Gym's
     -- own city and register at the local nurse once Wallace opens Sootopolis.
-    registerCenter = { juan = true },
+    -- A full party can reach Brawly without visiting the island nurse.
+    -- A loss would then leave the walking planner across the sea in Rustboro.
+    registerCenter = { brawly = true, juan = true },
     surfTraining = { MossdeepCity = true, SootopolisCity = true },
     -- Dewford has no grass. Train in Granite Cave, or in Victory Road from the League.
     grindMap = { brawly = 'GraniteCave_1F', flannery = 'FieryPath', tate_liza = 'MossdeepCity', juan = 'SootopolisCity',

@@ -285,7 +285,7 @@ F.run(function()
     local ok = mashOut("lass_exit")
     local x, y = F.pos()
     F.check("lass: sends us back to Elm without denying the starter",
-      ok and x == 1 and y == 12 and has(heard(), "PROF. ELM", "lab") and lacks(heard(), "without a POKeMON"), heard())
+      ok and x == 1 and y == 12 and has(heard(), "PROF.ELM", "lab") and lacks(heard(), "without a POKeMON"), heard())
   end
 
   -- Goldenrod Bike Shop.

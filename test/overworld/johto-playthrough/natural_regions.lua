@@ -30,6 +30,9 @@ return {
     -- Once past the badge check, use the Bag until the League lobby.
     -- The Elite Four doors then seal behind us.
     noDetour = { 'ReceptionGate', 'VictoryRoad', 'JohtoPokemonLeague_' },
+    -- The lobby clerk sells Full Restores and Revives. The next standalone
+    -- Mart is back across the reset Victory Road puzzle.
+    shopMaps = { 'JohtoIndigoPlateau_PokemonCenter' },
     catches = {
       { after = 'mom_farewell', map = 'Route31', species = 'SPECIES_MAREEP', budget = 500 },
       { after = 'route32_gate', map = 'Route32', species = 'SPECIES_WOOPER', budget = 400 },
@@ -96,6 +99,8 @@ return {
       EverGrandeCity_PokemonCenter_1F = 'VictoryRoad_1F',
       EverGrandeCity_PokemonLeague_1F = 'VictoryRoad_1F',
     },
+    -- Only the League side of Ever Grande has a counter for supplies.
+    shopMaps = { 'EverGrandeCity_PokemonLeague_1F' },
     grindCaves = { SeafloorCavern_Room1 = true, GraniteCave_1F = true, FieryPath = true, VictoryRoad_1F = true },
     exclude = { 'SPECIES_CASTFORM', 'SPECIES_WYNAUT', 'SPECIES_WOBBUFFET' },
     -- Leave Magma Hideout via the scripted Strength pushes and Mossdeep Gym via

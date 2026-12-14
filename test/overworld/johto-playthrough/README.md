@@ -188,7 +188,8 @@ The mode sets Exp. Share on and Hard Mode off by writing the save, and Exp stays
 - heals at Centers, on the way between maps and before each beat when the team is hurt, and in
   full before a beat listed in `provision` (one that enters a stretch with no way back to a Center)
 - buys Potions at Marts and uses them in battle and, where no Center is reachable, from the Bag;
-  the shops in `shopMaps` (the Indigo Plateau lobby) also sell Full Restores and Revives
+  the runner also buys Full Restores and Revives at the three League counters in `shopMaps`
+  (both Indigo Plateau lobbies and the League side of Ever Grande)
 - uses available healing items between Elite Four opponents when replaying the League after a loss
 - keeps up to three Potions while travelling solo in Hoenn so the runner can still buy Balls for
   the Route 101 catch. It can buy a single Ball with 600 on hand and keep 400 in reserve. If all Balls

@@ -549,6 +549,11 @@ return function(F, N, S, here)
   end
   -- Centers, nearest first by map hops over warps and connections from where we stand.
   local function centersByHops()
+    -- On the Slateport side of Route 110, walking north to a nurse
+    -- crosses the mandatory rival battle even when the party needs healing.
+    if N.mapName() == 'Route110' and select(2, F.pos()) > 56 and N.var(C.VAR_ROUTE110_STATE) == 0 then
+      return { 'SlateportCity_PokemonCenter_1F' }
+    end
     -- Route 4's Center is west of the one-way ledges. From the grass
     -- next to Cerulean, the Center in town is on the reachable side.
     if N.mapName() == 'Route4_Frlg' then

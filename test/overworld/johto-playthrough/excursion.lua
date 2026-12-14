@@ -93,8 +93,17 @@ return function(F, N, C)
     return c == (S.CB2_UpdatePartyMenu & ~1) or c == (S.CB2_InitPartyMenu & ~1)
   end
 
+  -- MapHeader (global.fieldmap.h): Dig shares the Escape Rope flag.
+  -- See constants/map_types.h and Overworld_MapTypeAllowsTeleportAndFly.
+  local TOWN, CITY, ROUTE, OCEAN_ROUTE = 1, 2, 3, 6
+  local function mapAllowsExit(tag)
+    if tag == 'dig' then return F.r8(S.gMapHeader + 0x1B) & 2 ~= 0 end
+    local mapType = F.r8(S.gMapHeader + 0x18)
+    return mapType == TOWN or mapType == CITY or mapType == ROUTE or mapType == OCEAN_ROUTE
+  end
+
   -- A field move from the party menu: the mon in `slot`, its first field move (the row under
-  -- SUMMARY), then YES at the leave-the-area prompt.
+  -- SUMMARY), then YES at the leave-the-area prompt or B to dismiss a map refusal.
   function E.fieldMove(slot, tag)
     N.settle()
     for _ = 1, 20 do
@@ -119,8 +128,22 @@ return function(F, N, C)
     N.press('A', 2); N.idle(40)
     N.press('Down', 2); N.idle(14)
     F.shot(tag .. '_field_move')
-    N.press('A', 2); N.idle(40)
     local g, m = F.grp(), F.mapn()
+    N.press('A', 2); N.idle(40)
+    if not mapAllowsExit(tag) then
+      -- On a refusal there is no YES/NO box. A would reopen the menu and
+      -- the next confirmation would enter Summary instead of returning.
+      local reply = N.message()
+      F.shot(tag .. '_refused')
+      for _ = 1, 12 do
+        if F.ow() and not usm() and F.r8(S.sLockFieldControls) == 0 then break end
+        N.press('B', 2); N.idle(30)
+      end
+      E.waitUnlocked()
+      F.check(tag .. ' refused here with control back', reply:find('use that here', 1, true) ~= nil
+        and F.grp() == g and F.mapn() == m and N.free() and not usm(), reply)
+      return
+    end
     for _ = 1, 120 do
       if F.grp() ~= g or F.mapn() ~= m or not inParty() then break end
       N.press('Up', 2); N.idle(6); N.press('A', 2); N.idle(16)
@@ -130,8 +153,8 @@ return function(F, N, C)
       N.idle(5)
     end
     E.waitUnlocked()
+    assert(F.grp() ~= g or F.mapn() ~= m, tag .. ' moved the player')
     L('  ' .. tag .. ' landed at ' .. N.mapName())
-    return F.grp() ~= g or F.mapn() ~= m
   end
 
   local function yesNoOpen()
@@ -272,12 +295,12 @@ return function(F, N, C)
     elseif exit == 'hubbag' then
       E.hubPassBag()
       E.away(home, other, false)
-    elseif exit == 'dig' or exit == 'teleport' then
-      assert(E.fieldMove(N.partyCount() - 1, exit), exit .. ' moved the player')
-      N.useHubPass()
-      E.away(home, other, false)
-    elseif exit == 'rope' then
-      if E.escapeRope() then L('  roped out to ' .. N.mapName()) end
+    elseif exit == 'dig' or exit == 'teleport' or exit == 'rope' then
+      if exit == 'rope' then
+        if E.escapeRope() then L('  roped out to ' .. N.mapName()) end
+      else
+        E.fieldMove(N.partyCount() - 1, exit)
+      end
       if N.mapName():find('^Underwater') then
         E.hubPassRefused('underwater')
         N.press('B'); N.idle(30); N.settle()   -- B surfaces where light filters down
@@ -305,7 +328,7 @@ return function(F, N, C)
 
   -- Insert a detour beat named detour_<event> in front of beat `before`. spec: before, home, other,
   -- into (walk part way in), items (ids that must survive), refuse(E) (checks before leaving),
-  -- surface (how to come up after an underwater rope landing), outside and fly (walk outdoors,
+  -- surface (how to come up after an underwater escape), outside and fly (walk outdoors,
   -- then Fly to that mapsec on the way back), check (what the planner can't do, such as the cable car).
   function E.insert(B, detour, specs)
     local event, exit, other = E.parse(detour)

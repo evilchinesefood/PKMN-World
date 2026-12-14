@@ -122,8 +122,10 @@ python3 test/overworld/johto-playthrough/run.py --campaign kanto --from card_key
 Exits are `hubsel` and `hubbag` (the Hub Pass by SELECT or from the Bag; the way back uses the
 other), `rope`, `dig` and `teleport` (then the Hub Pass), and `stay`, which only runs the event's
 refusal check. Dig and Teleport give a Lv30 Diglett or Abra first. Each detour checks that the same
-team comes back in order, money is unchanged, and the event's key items are kept. A rope that the
-map refuses is checked to leave the rope in the Bag and hand control back, then the Hub Pass is used.
+team comes back in order, money is unchanged, and the event's key items are kept. If the map
+disallows Dig or Teleport, the runner checks the refusal message, closes it and verifies control
+on the same map. A refused Escape Rope must also stay in the Bag. If Dig or an Escape Rope leads
+underwater, the runner checks that the Hub Pass refuses there and surfaces before using it again.
 
 Events: Kanto `ss_anne` (before the captain), `ss_anne2` (after him, ship still in), `hideout`,
 `tower`, `silph`; Johto `slowpoke_well`, `radio1` (before Petrel), `radio2` (before Archer),

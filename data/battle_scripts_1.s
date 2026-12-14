@@ -3471,7 +3471,10 @@ BattleScript_EncoredMove::
 	endselectionscript
 
 BattleScript_EncoredMoveInPalace::
-	printselectionstring STRINGID_PKMNGOTENCOREDMOVE
+	@ Palace restrictions run during the turn, after move selection.
+	@ The previous action may have changed the battler named in the message.
+	copybyte sBATTLER, gBattlerAttacker
+	printstring STRINGID_PKMNGOTENCOREDMOVE
 BattleScript_SelectingUnusableMoveInPalace::
 	moveendto MOVEEND_NEXT_TARGET
 	end

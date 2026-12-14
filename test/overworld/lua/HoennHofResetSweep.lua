@@ -271,7 +271,17 @@ local function toMainMenu(tag)
     menu = findTask(S.Task_HandleMainMenuInput)
     if menu then break end
     if findTask(S.Task_WaitForSaveFileErrorWindow) then
-      if not errSeen then errSeen = true; F.shot(tag .. "_save_error") end
+      if not errSeen then
+        errSeen = true
+        -- The task starts before the window is visible. Let the warning finish
+        -- printing before taking its screenshot and pressing A.
+        for _ = 1, 240 do
+          if F.r32(S.sFirstTextPrinter) == 0 then break end
+          F.idle(1)
+        end
+        F.idle(2) -- Let the last window copy reach the screen.
+        F.shot(tag .. "_save_error")
+      end
       joypad.set({ A = true }); emu.frameadvance(); joypad.set({}); F.idle(8)
     else
       local b = MASH[(f // 20) % #MASH + 1]

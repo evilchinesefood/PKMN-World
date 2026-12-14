@@ -549,6 +549,18 @@ return function(F, N, S, here)
   end
   -- Centers, nearest first by map hops over warps and connections from where we stand.
   local function centersByHops()
+    -- Route 4's Center is west of the one-way ledges. From the grass
+    -- next to Cerulean, the Center in town is on the reachable side.
+    if N.mapName() == 'Route4_Frlg' then
+      local reach = N.floodLive()
+      if reach['107,10'] and not reach['12,6'] then return { 'CeruleanCity_PokemonCenter_1F_Frlg' } end
+    end
+    -- The rocks in Rusturf Tunnel block the Verdanturf exit until
+    -- Rock Smash. Check the two approaches with the rocks in place.
+    if N.mapName() == 'RusturfTunnel' and not N.canSmash then
+      local reach = N.floodLive(true)
+      if reach['4,9'] and not reach['29,15'] then return { 'RustboroCity_PokemonCenter_1F' } end
+    end
     -- The nearest Centers on the map graph are beyond the Route 28 guard
     -- or the Victory Road puzzles. Route 26 has a house that heals the party.
     if N.mapName() == 'Route26' or N.mapName() == 'Route26North' then return { 'Route26_House1' } end

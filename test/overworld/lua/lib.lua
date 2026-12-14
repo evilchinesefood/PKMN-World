@@ -178,6 +178,21 @@ function M.new(S, name, opts)
   self.battleFlags = function() return r32(S.gBattleTypeFlags) end
   self.outcome = function() return r8(S.gBattleOutcome) end
 
+  -- One real button towards Run on a wild singles action menu. The
+  -- caller pages text between prompts and checks the actual outcome.
+  self.wildRunKey = function()
+    if cb2() ~= (S.BattleMainCB2 & ~1) or (self.battleFlags() & 8) ~= 0 then return nil end -- trainer
+    local ctrl = r32(S.gBattlerControllerFuncs) & ~1
+    for _, fn in ipairs(S.ActionInputFunctions) do
+      if ctrl == (fn & ~1) then
+        local slot = r8(S.gActionSelectionCursor)
+        if slot == 3 then return "A" end
+        return (slot & 1) == 0 and "Right" or "Down"
+      end
+    end
+    return nil
+  end
+
   -- A key function for the in-battle party menu, made for the forced switch after a faint, which
   -- refuses B and opens on the fainted Pokemon. It steers gPartyMenu.slotId (struct PartyMenu +9)
   -- to the first live non-Egg member off the field (the menu holds gParties in battle order, so

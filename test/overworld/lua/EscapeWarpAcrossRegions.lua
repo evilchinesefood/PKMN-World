@@ -498,6 +498,26 @@ local function staleKantoWarp()
   F.L(string.format("  Mossdeep: escape warp %s region %d heal %s", escape(), region(), heal()))
 end
 
+-- A D-pad tap on Route 127 can start an ordinary Surf encounter. B alone
+-- cannot close the battle menu. After the mash, pick Run with the controller
+-- and still require both a successful escape and control back on the field.
+local function afterMash()
+  local choseRun = false
+  for i = 1, 3600 do
+    if hasControl() then break end
+    if i % 30 == 0 then
+      local key = F.wildRunKey()
+      if key == "A" and not choseRun then
+        F.shot("ending_run")
+        choseRun = true
+      end
+      F.press(key or "B", 2)
+    else F.idle(1) end
+  end
+  if choseRun then F.check("ending: ran from the Surf encounter", F.outcome() == 4, "outcome=" .. F.outcome()) end
+  return hasControl()
+end
+
 local function marineCase()
   staleKantoWarp()
   base = snapshot()
@@ -555,7 +575,7 @@ local function marineCase()
   joypad.set({})
   F.check("ending: the Escape Rope was used", opened and ropeCount() == ropes - 1, ropes .. "->" .. ropeCount())
   F.check("ending: no crash screen", not F.crashScreen(), "seed " .. MASH_SEED)
-  F.check("ending: control returns on Route 127", awaitControl(1800) and mapIs(ROUTE127)
+  F.check("ending: control returns on Route 127", afterMash() and mapIs(ROUTE127)
     and not (F.grp() == g0 and F.mapn() == m0), where() .. " seed " .. MASH_SEED)
   F.check("ending: the weather ended and its spot was cleared",
     W.varGet(VAR_ABNORMAL_WEATHER_LOCATION) == 0 and W.varGet(VAR_SHOULD_END_ABNORMAL_WEATHER) == 0,

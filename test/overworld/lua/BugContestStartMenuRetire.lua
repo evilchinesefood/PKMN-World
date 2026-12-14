@@ -509,6 +509,28 @@ local function throwBalls(tag)
   return outcome
 end
 
+-- A Repel stops new grass rolls but an already visible Pokemon can
+-- still reach the player while the field settles. Keep the catch and
+-- leave that extra encounter with Run before saving either branch.
+local function backOnField(tag)
+  local ran = false
+  for i = 1, 3600 do
+    if F.ow() and F.r8(S.sLockFieldControls) == 0 and F.r8(S.sGlobalScriptContextStatus) ~= 0 then
+      if ran then F.check(tag .. ": ran from the extra encounter", F.outcome() == 4, "outcome=" .. F.outcome()) end
+      return true
+    end
+    if i % 20 == 0 then
+      local key = F.wildRunKey()
+      if key == "A" and not ran then
+        F.shot(tag .. "_run")
+        ran = true
+      end
+      F.press(key or "B", 2)
+    else F.idle(1) end
+  end
+  return false
+end
+
 local function scJudged()
   local tag = "judged"
   if not enterWithChoice(tag) then return end
@@ -519,11 +541,12 @@ local function scJudged()
     drain(20)
   end
   if not F.check(tag .. ": a contest Pokemon was caught for real", caught and count() == 2, "party=" .. partyList()) then return end
-  drain(20)
-  -- No random grass battle on the attendant branch's walk back: a Repel against the level-100 lead.
-  -- Set before the savestate, so both branches carry it.
-  setVar(VAR_REPEL_STEP_COUNT, 250)
   local catch = species(1)
+  -- Both branches start from the same free field with a Repel and the same catch.
+  setVar(VAR_REPEL_STEP_COUNT, 250)
+  drain(20)
+  if not F.check(tag .. ": back in the contest with the catch", backOnField(tag)
+    and inContest() and contestMode() and count() == 2 and species(1) == catch, where()) then return end
   F.L(string.format("  %s: caught species %d, max HP %d", tag, catch, F.r16(S.gParties + MON + S.Pokemon.maxHP)))
   local ss = F.out .. "BugContestStartMenuRetire_judged.ss"
   client.savestate(ss)

@@ -33,9 +33,8 @@
 --     comes back from the save LoadPlayerParty restores, healed, and the three that entered have no
 --     held item -- ClearPyramidPartyHeldItems clears exactly those three, which is what the Pyramid
 --     has always done with items picked up on its floors.
---   * no Battle Point was paid, the challenge status is cleared, the Pyramid's own win streak never
---     moved (IncrementWinStreak runs per FLOOR climbed, in BattlePyramid_WarpToNextFloor, and this
---     run climbs none) and STREAK_PYRAMID_50 is cleared.
+--   * no Battle Point was paid, the challenge status is cleared, the Pyramid's recorded streak counts only
+--     floors climbed before the loss, and STREAK_PYRAMID_50 is cleared.
 --   * the campaign, the eight badges in their own bank, the empty other banks, the champion flag
 --     and HARD difficulty all survive the loss.
 --
@@ -217,6 +216,10 @@ F.run(function()
   end
   if not F.check("reached the first Pyramid floor in control", arrived, where()) then F.finish(); return end
   F.shot("on_the_floor")
+  -- When nobody is nearby the search heads for the exit. The stairs can
+  -- advance the floor counter before we meet the intended opponent.
+  local climbed = 0
+  F.check("the challenge began on the first floor", P.floor() == 0, "floor=" .. P.floor())
   local entrants = {}
   for i = 0, MAX_FRONTIER_PARTY_SIZE - 1 do
     entrants[i + 1] = F.r16(F.sb2() + SELECTED_PARTY_MONS + 2 * i)
@@ -392,6 +395,11 @@ F.run(function()
   for s = 1, 600 do
     if F.reportCrash("floor_" .. s) then break end
     steps = s
+    if P.floor() ~= climbed then
+      climbed = climbed + 1
+      F.check("the stairs advanced one floor", P.floor() == climbed, "floor=" .. P.floor())
+      F.shot("climbed_" .. climbed)
+    end
     if inBattle() then
       local flags = F.r32(S.gBattleTypeFlags)
       if ((flags & BATTLE_TYPE_TRAINER) ~= 0) == (KIND == "trainer") then
@@ -560,9 +568,9 @@ F.run(function()
     string.format("%d -> %d", bp0, F.r16(F.sb2() + BP)))
   F.check("the challenge status is cleared", F.r8(F.sb2() + STATUS) == 0,
     "status=" .. F.r8(F.sb2() + STATUS))
-  F.check("a run that climbed no floor leaves no Pyramid win streak",
-    F.r16(F.sb2() + PYRAMID_STREAK) == streak0,
-    string.format("%d -> %d", streak0, F.r16(F.sb2() + PYRAMID_STREAK)))
+  F.check("the recorded streak counts only floors climbed before the loss",
+    F.r16(F.sb2() + PYRAMID_STREAK) == streak0 + climbed,
+    string.format("%d -> %d, climbed %d", streak0, F.r16(F.sb2() + PYRAMID_STREAK), climbed))
   F.check("the lost challenge cleared STREAK_PYRAMID_50",
     (F.r32(F.sb2() + WIN_STREAK_FLAGS) & STREAK_PYRAMID_50) == 0,
     string.format("winStreakActiveFlags=%08X", F.r32(F.sb2() + WIN_STREAK_FLAGS)))

@@ -96,16 +96,21 @@ end
 -- `steps` counts pages and not frames. `picks` is the cursor row wanted from each menu, in order;
 -- the menu probe is tried BEFORE the A press every pass so a blind A can never take a menu row.
 local function converse(tag, steps, picks)
-  local pages, last, picked, done = {}, nil, 0, false
+  local pages, last, picked, done, request = {}, nil, 0, false, ""
   for i = 1, (steps or 200) do
     local t = C.decode(F, S.gStringVar4, 220)
     if t ~= "" and t ~= last then pages[#pages + 1] = t; last = t end
     if i > 3 and free() then done = true; break end
     if picks and picked < #picks and F.menuLive() then
+      -- The two-row Apprentice menus do not wrap. menuLive has moved down
+      -- to the second row. Go back up and verify it before accepting.
+      if picked == 0 then request = C.decode(F, S.gStringVar4, 1024):lower() end
+      local target = picks[picked + 1]
+      if F.mcur() ~= target then F.press(target == 0 and "Up" or "Down", 2); F.idle(10) end
+      if not F.check(tag .. ": selected menu row " .. target, F.mcur() == target, "cursor=" .. F.mcur()) then break end
       picked = picked + 1
-      if not F.pick(picks[picked], string.format("%s_menu%d", tag, picked), 14) then
-        F.L(string.format("  %s: menu %d would not take row %d", tag, picked, picks[picked]))
-      end
+      F.shot(tag .. "_menu" .. picked)
+      F.press("A", 2); F.idle(45)
     else
       F.press("A", 2); F.idle(26)
     end
@@ -113,7 +118,7 @@ local function converse(tag, steps, picks)
   F.shot(tag)
   F.L(string.format("  %s said (%d pages, control back=%s): %s", tag, #pages, tostring(done),
     table.concat(pages, " // "):sub(1, 900)))
-  return pages, picked, done
+  return pages, picked, done, request
 end
 
 local function joined(pages) return table.concat(pages, " "):lower() end
@@ -152,13 +157,16 @@ local function caseApprentice()
   F.tap("A")
   -- Yes to teaching (VAR_RESULT 1 is the reject branch, so row 0), then Lv 50 (row 0 is
   -- gText_Lv50, row 1 gText_OpenLevel).
-  local pages, picked = converse("apprentice_first_meeting", 220, { 0, 0 })
+  local pages, picked, done, request = converse("apprentice_first_meeting", 220, { 0, 0 })
   C.awaitControl(F, S, "after_apprentice", 4000)
 
-  local text = joined(pages)
-  F.check("the first-meeting conversation ran", #pages >= 2, "#pages=" .. #pages)
+  F.check("the first-meeting conversation ran", done and #pages >= 2, "#pages=" .. #pages)
   F.check("both of his menus came up live", picked == 2, "menus taken=" .. picked)
-  F.check("he asked to be taught", text:find("teach") ~= nil, table.concat(pages, " // "):sub(1, 300))
+  -- Each of the 16 introductions uses its own wording. Check the full
+  -- request at the first question, before the reply and level prompt.
+  local asked = request:find("teach") or request:find("advice") or request:find("apprentice")
+      or request:find("wisdom") or request:find("my master") or request:find("my mentor")
+  F.check("the Apprentice asked to be taught", asked ~= nil, request:sub(-160))
   local mode1, species1 = apprenticeLvlMode(), apprenticeSpecies()
   F.check("picking Lv 50 wrote lvlMode = APPRENTICE_LVL_MODE_50", mode1 == APPRENTICE_LVL_MODE_50,
     "lvlMode=" .. mode1 .. " (0 unassigned, 1 Lv50, 2 Open)")

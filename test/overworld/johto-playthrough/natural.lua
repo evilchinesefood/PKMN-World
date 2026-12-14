@@ -619,8 +619,13 @@ return function(F, N, S, here)
     local from = N.mapName()
     local steps0 = N.steps
     healing = true
+    -- Fortree looks closest on the map graph, but Team Aqua blocks the
+    -- bridge until the Institute is clear. Its first-floor bed heals for free.
+    -- A bed cannot register a new respawn point.
+    local bed = 'Route119_WeatherInstitute_1F'
+    local rest = not setRespawn and (from == bed or from == 'Route119_WeatherInstitute_2F')
     local reached
-    for _, center in ipairs(centersByHops()) do
+    for _, center in ipairs(rest and { bed } or centersByHops()) do
       local ok, res = pcall(N.travel, center, { policy = N.defaultPolicy })
       if ok and res and N.mapName() == center then reached = center; break end
       if not ok and res == N.WHITEOUT then healing = false; error(res, 0) end
@@ -639,10 +644,13 @@ return function(F, N, S, here)
     end
     -- The woman in the rest house is object 1 and has no counter.
     local target = reached == 'Route26_House1' and 1 or { nurseAt[1], nurseAt[2] + 1 }
+    if reached == bed then target = { 1, 3 } end
     local ok = N.talk(target, { side = 1 })
+    if reached == bed then ok = ok and not needCenter(true) end
     if not ok then BLOCKED[from] = true end   -- walking back here again would loop forever
     stats.centerTrips = stats.centerTrips + 1
-    L(string.format('NAT center %s (%s) from %s: nurse talk %s, steps %d, party %s', reached, why or 'hp', from, tostring(ok),
+    L(string.format('NAT center %s (%s) from %s: %s %s, steps %d, party %s', reached, why or 'hp', from,
+      reached == bed and 'bed rest' or 'nurse talk', tostring(ok),
       N.steps - steps0, Nat.partyText()))
     return ok
   end

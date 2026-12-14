@@ -384,18 +384,13 @@ end
 -- that the decode landed on the right bytes rather than on plausible garbage. Since save format 16
 -- the met location's ninth bit is bit 3 of the box header's flags byte (+19), and a stored value
 -- whose low byte is 0xFD-0xFF swaps that bit (0xFD-0xFF alone are the special encounters).
-local SUBSTRUCT_ORDER = {
-  [0] = { 0, 1, 2, 3 }, { 0, 1, 3, 2 }, { 0, 2, 1, 3 }, { 0, 3, 1, 2 }, { 0, 2, 3, 1 }, { 0, 3, 2, 1 },
-  { 1, 0, 2, 3 }, { 1, 0, 3, 2 }, { 2, 0, 1, 3 }, { 3, 0, 1, 2 }, { 2, 0, 3, 1 }, { 3, 0, 2, 1 },
-  { 1, 2, 0, 3 }, { 1, 3, 0, 2 }, { 2, 1, 0, 3 }, { 3, 1, 0, 2 }, { 2, 3, 0, 1 }, { 3, 2, 0, 1 },
-  { 1, 2, 3, 0 }, { 1, 3, 2, 0 }, { 2, 1, 3, 0 }, { 3, 1, 2, 0 }, { 2, 3, 1, 0 }, { 3, 2, 1, 0 },
-}
 local function substruct3Word0(slot)
   local mon = S.gParties + slot * S.Pokemon.size
-  local key = F.r32(mon) ~ F.r32(mon + 4)
-  local order = SUBSTRUCT_ORDER[F.r32(mon) % 24]
-  local at = 0
-  for k = 1, 4 do if order[k] == 3 then at = k - 1 end end
+  local personality = F.r32(mon)
+  local key = personality ~ F.r32(mon + 4)
+  -- The ROM maps each substruct type to its physical slot. For some
+  -- personalities, searching for 3 in the inverse order reads EVs instead.
+  local at = F.r8(S.sSubstructOffsets + 3 * 24 + personality % 24)
   return F.r32(mon + 32 + at * 12) ~ key
 end
 -- GetMonData decrypts a box in place for the length of the call, so a read that lands inside one

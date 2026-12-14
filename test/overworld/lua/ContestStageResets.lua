@@ -352,10 +352,14 @@ F.run(function()
   local saved = snapshot()
   F.L("  lobby save " .. fmt(saved))
 
-  local won, chosen = false, {}
+  local won = false
   for try = 1, 6 do
     local done, turns, picks = contest(saved, true)
-    for _, c in ipairs(picks) do chosen[#chosen + 1] = tostring(c) end
+    -- Every attempt starts over at the desk, including the Egg refusal.
+    if MODE == "eggs" then
+      F.check("Eggs: an Egg was picked first, then slot 6 on try " .. try,
+        #picks == 2 and picks[1] == 0 and picks[2] == 5, table.concat(picks, ","))
+    end
     F.L(string.format("  try %d: done=%s turns=%d ribbon=%d painting=%d at %s frame=%d", try, tostring(done), turns,
       rank(monAddr(), CAT), flagGet(PAINTING_FLAG[CAT]), where(), emu.framecount()))
     if not done then break end
@@ -372,7 +376,6 @@ F.run(function()
     F.check("Held: the Luxury Ball waits at the counter", varGet(VAR_PRIZE_PICKUP) == 4 and luxuryBalls() == 0,
       string.format("pickup=%d luxury=%d", varGet(VAR_PRIZE_PICKUP), luxuryBalls()))
   elseif MODE == "eggs" then
-    F.check("Eggs: an Egg was picked first, then slot 6", table.concat(chosen, ",") == "0,5", table.concat(chosen, ","))
     F.check("Eggs: the five Eggs did not change", hashRange(S.gParties, 5 * MON) == eggs)
     F.check("Eggs: the ribbon went to slot 6", rib1 == ((rib0 & ~7) | 4), string.format("%04X vs %04X", rib1, rib0))
   end

@@ -24,7 +24,8 @@ python3 test/overworld/johto-playthrough/run.py --suite hard_tier_battles.lua --
 `TakeWarp.lua` tests how the playthrough detects an exit. The closed shutters in Goldenrod
 Underground block the route to Storage, so the runner must report that it stayed in the room.
 It can still walk back to the tunnel. A teleport pad in Saffron Gym tests a successful warp
-within the same map.
+within the same map. A ladder on Johto Victory Road changes floors during the delay before
+a retry. The runner must stop at the landing without seeking the upstairs tile again.
 
 `hard_tier_battles.lua` fights all 42 trainers that have a `Difficulty: Hard` party (every gym
 leader, both Elite Fours, Wallace, Steven and the Kanto champion rematch) on the HARD tier, with

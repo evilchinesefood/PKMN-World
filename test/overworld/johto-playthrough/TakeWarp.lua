@@ -42,5 +42,29 @@ F.run(function()
     string.format('%s (%d,%d)', N.mapName(), x, y))
   F.check('control returns after the pad', N.free())
   F.shot('pad')
+
+  -- This ladder finishes changing floors during the wait before a retry.
+  -- Reusing the upstairs coordinates downstairs can send us off the landing.
+  region(2)
+  assert(F.warpTo(0, 9, 9, 0, 0, 0, 0, 0, 4, 99, 0, 'victory_road'))
+  N.settle()
+  assert(F.step('Down'))
+  x, y = F.pos()
+  F.check('next to the first-floor ladder',
+    N.mapName() == 'JohtoVictoryRoad_1F' and x == 9 and y == 15)
+  F.shot('beside_ladder')
+  local walk = N.walk
+  local wrongFloor = false
+  function N.walk(...)
+    if N.mapName() ~= 'JohtoVictoryRoad_1F' then wrongFloor = true end
+    return walk(...)
+  end
+  local descended = N.takeWarp(9, 14)
+  N.walk = walk
+  x, y = F.pos()
+  F.check('the ladder reaches the basement',
+    descended and N.mapName() == 'JohtoVictoryRoad_B1F' and x == 8 and y == 3)
+  F.check('no further approach to the upstairs ladder after descending', not wrongFloor)
+  F.shot('basement')
   F.finish()
 end)

@@ -1974,7 +1974,10 @@ return function(F, S)
       if px == x and py == y then
         if N.pushWarp() then waitStill(60); break end
       end
-      idle(60)   -- something (a wandering Pokémon) was in the way: try again
+      -- Allow a wanderer to move aside. A slower ladder can also finish
+      -- changing floors here, before the next walk starts.
+      idle(60)
+      if arrived() then break end
     end
     waitStill(60)
     if not N.free() then N.settle(opts) end

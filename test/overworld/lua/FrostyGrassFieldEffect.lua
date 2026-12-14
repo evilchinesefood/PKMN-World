@@ -10,8 +10,8 @@
 -- frames after the step begins, every TallGrass sprite must sit in an OBJ palette slot tagged with the
 -- expected palette whose colors equal the authored .pal file read from the repository, and the drawn
 -- (faded) colors must equal those colors after the overworld's time tint, recomputed here with
--- TimeMixPalettes' arithmetic from gTimeBlend. The player then stands still until an overworld wild
--- encounter spawns in the grass, and its JumpTallGrass hop is checked the same way. Last, R starts a
+-- TimeMixPalettes' arithmetic from gTimeBlend. Wait for a wild encounter in the grass, re-entering
+-- the map if the spawn slots fill on bare ground. Check its JumpTallGrass hop the same way. R starts a
 -- DexNav search for a species of the map, and the shaking grass it draws is checked the same way.
 --   * Mt. Silver frosty grass at 12:00 and 22:00: frosty_grass.pal, tinted at night;
 --   * Route 101 green grass at 12:00 and 22:00 (control): general_1.pal, unchanged.
@@ -182,6 +182,21 @@ local function runAway()
   F.idle(60)
 end
 
+-- An encounter can start between closing the Start menu and pressing R
+-- again. Wait through the transition and run before trying another search.
+local function fieldReady()
+  for _ = 1, 900 do
+    if F.ow() and F.r8(S.sLockFieldControls) == 0 and F.r8(S.sGlobalScriptContextStatus) ~= CONTEXT_RUNNING then return true end
+    if inBattle() then
+      runAway()
+      if inBattle() then return false end
+    else
+      F.idle(1)
+    end
+  end
+  return false
+end
+
 -- Every live sprite drawn from `template`, as { slot = OBJ palette slot, tag = that slot's tag }.
 local function spritesOf(template)
   local found = {}
@@ -254,7 +269,12 @@ local function run(c)
     checkPalette(tag .. " rustle", grass, palTag, file)
   end
   local hops
-  for i = 1, 3600 do
+  for i = 1, 5400 do
+    -- Snow is also encounter terrain. All four slots can fill off the
+    -- grass, so re-enter the map if no grass hop has appeared.
+    if i % 900 == 0 and i < 5400 and F.ow() and F.r8(S.sLockFieldControls) == 0 then
+      if not warpToCoords(grp, map, x, y, tag) then break end
+    end
     F.idle(1)
     if F.reportCrash(tag) then break end
     if inBattle() then runAway() end
@@ -267,14 +287,11 @@ local function run(c)
     F.shot(tag .. "_spawn_hop")
     checkPalette(tag .. " spawn hop", hops, palTag, file)
   end
-  for _ = 1, 600 do
-    if not inBattle() then break end
-    runAway()
-  end
   -- A land search can also hide the Pokemon on a plain snow tile, so search again until it picks grass.
-  setVar(VAR_DEXNAV_SPECIES, species)
   local shaking, searched, ended = {}, false, true
   for _ = 1, 8 do
+    if not fieldReady() then break end
+    setVar(VAR_DEXNAV_SPECIES, species)
     F.press("R", 2)
     for _ = 1, 240 do
       F.idle(1)
@@ -288,10 +305,23 @@ local function run(c)
       F.shot(tag .. "_dexnav")
       checkPalette(tag .. " DexNav shaking grass", shaking, palTag, file)
     end
-    F.press("Start", 2); F.idle(60); F.press("B", 2); F.idle(60)
+    -- A search without a free spot can put up the "couldn't be
+    -- found nearby" message instead. Dismiss it before trying again.
+    if F.ow() and F.r8(S.sLockFieldControls) == 0 then
+      F.press("Start", 2); F.idle(60)
+    end
+    F.press("B", 2); F.idle(60)
+    for _ = 1, 12 do
+      if not F.ow() or F.r8(S.sGlobalScriptContextStatus) ~= CONTEXT_RUNNING then break end
+      F.press("B", 2); F.idle(20)
+    end
+    if not fieldReady() then ended = false; break end
     ended = ended and not flag(FLAG_SYS_DEXNAV_SEARCHING)
     if #shaking > 0 then break end
   end
+  -- The next debug warp starts by tapping R. Unregister our search
+  -- so that R cannot launch it again before the R+Start chord.
+  setVar(VAR_DEXNAV_SPECIES, 0)
   F.check(tag .. ": R starts a DexNav search", searched)
   F.check(tag .. ": a search shakes the grass", #shaking > 0)
   F.check(tag .. ": the Start menu ends each search", ended)

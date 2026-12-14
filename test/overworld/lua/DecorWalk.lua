@@ -408,11 +408,14 @@ end
 
 -- Press A at what the player faces and page through whatever opens. A answers the first two
 -- prompts, then B backs out of the rest (shops, move tutors, a card game).
-local function read(tag)
+local function read(tag, inContest)
   if hasControl() then F.w8(S.gStringVar4, 0xFF); F.press("A", 2) end
-  local parts, last, opened = {}, nil, false
+  local parts, last, opened, decline = {}, nil, false, false
   for i = 1, 5400 do
     local s = shownText()
+    -- The walker warps in with six ordinary party members and no contest catches.
+    -- Decline retirement. BugContestStartMenuRetire checks judging after a real catch.
+    if inContest and s:find("ATTENDANT: Would you like to end", 1, true) then decline = true end
     if s ~= last then last = s; if #s > 0 and #parts < 12 then parts[#parts + 1] = s end end
     if not hasControl() then opened = true end
     if i == 130 and opened then F.shot(tag) end
@@ -422,12 +425,13 @@ local function read(tag)
       joypad.set((i % 8 < 2) and { A = true } or {})
     else
       -- Past 500 frames B backs out of menus; every fourth press is A, for a screen only A leaves.
-      joypad.set((i > 130 and i % 24 == 0) and { [(i > 500 and (i // 24) % 4 ~= 0) and "B" or "A"] = true } or {})
+      local back = decline or (i > 500 and (i // 24) % 4 ~= 0)
+      joypad.set((i > 130 and i % 24 == 0) and { [back and "B" or "A"] = true } or {})
     end
     emu.frameadvance()
   end
   F.idle(10)
-  return opened, table.concat(parts, " | ")
+  return opened, table.concat(parts, " | "), decline
 end
 
 local STAND = {
@@ -472,12 +476,16 @@ local function talkAll(tag, g, m, done)
                 F.idle(16)
               end
               local label = string.format("%s_%s_%d_%d", tag, t.what, t.x, t.y)
-              local opened, text = read(label)
+              local opened, text, declined = read(label, tag == "NationalPark_BugContest")
               count = count + 1
               if not opened then silent = silent + 1 end
               F.L(string.format("  TALK %s %s (%d,%d) from (%d,%d) %s opened=%s: %s", tag, t.what, t.x, t.y, sx, sy, s[3], tostring(opened), text))
               if F.reportCrash(label) then F.check(label .. ": no crash", false, state()); frozen = true; return end
               local back = settle(9000)
+              if declined then
+                F.check(label .. ": declined retirement", text:find("Enjoy the Contest!", 1, true) ~= nil, text)
+                if back then F.shot(label .. "_back") end
+              end
               if not back then F.shot(label .. "_stuck") end
               F.check(label .. ": control returns", back, state())
               if not back then frozen = true; return end

@@ -12,7 +12,7 @@
 --   side_east     - the east attendant, entered facing east; retire with the attendant inside.
 --   side_north    - the east attendant entered facing north.
 --   time_up       - the 8-minute clock runs out; "Time's up!" on the next step.
---   last_ball     - the last contest ball is thrown; a catch is judged and sent to the PC.
+--   last_ball     - throw the last ball; run if the Pokemon breaks free, otherwise judge the catch.
 --   whiteout      - the lead faints (Self-Destruct) and the player whites out of the contest.
 --   soft_reset    - save at the gate, enter, soft reset (the contest has no SAVE) and Continue.
 --   retire_save   - retire, then save at the gate and Continue.
@@ -44,7 +44,7 @@ local USM_ICO_PARTY, USM_ICO_SAVE = 1, 7
 local MON = S.Pokemon.size
 local POCKET_POKE_BALLS, ITEM_SAFARI_BALL = 1, 23
 local MOVE_SELF_DESTRUCT = 120
-local B_OUTCOME_CAUGHT = 7
+local B_OUTCOME_RAN, B_OUTCOME_CAUGHT = 4, 7
 local TIME_LIMIT = 60 * 60 * 8
 local MAIN_VBLANK_COUNTER1 = 0x20 -- struct Main.vblankCounter1 (include/main.h)
 local SENTINEL = 0xFFFF
@@ -318,15 +318,21 @@ end
 -- out or it is caught; page the rest with B (which declines the nickname). Returns the outcome.
 local function throwBalls(tag)
   waitBattlers()
-  local outcome = 0
+  local outcome, threw, ran = 0, false, false
   for i = 1, 9000 do
     if F.outcome() ~= 0 then outcome = F.outcome() end
     if not inBattle() then break end
-    if isAction() then
+    local key = threw and safariCount() == 0 and F.wildRunKey()
+    if key then
+      -- The last ball can fail even at 1 HP asleep. Leave the battle
+      -- with Run so the contest can end after the failed throw.
+      if key == "A" and not ran then F.shot(tag .. "_run"); ran = true end
+      F.press(key, 2); F.idle(key == "A" and 30 or 10)
+    elseif isAction() then
       F.idle(20)
       F.w16(S.gBattleMons + S.BattlePokemon.size + S.BattlePokemon.hp, 1)
       F.w32(S.gBattleMons + S.BattlePokemon.size + S.BattlePokemon.status1, 3)
-      if F.r8(S.gLastUsedBallMenuPresent) ~= 0 then F.press("R", 2); F.idle(30) else F.idle(10) end
+      if F.r8(S.gLastUsedBallMenuPresent) ~= 0 then F.press("R", 2); threw = true; F.idle(30) else F.idle(10) end
     elseif i % 15 == 0 then
       F.press("B", 2); joypad.set({})
     else
@@ -334,6 +340,8 @@ local function throwBalls(tag)
     end
     if i % 120 == 0 and F.reportCrash(tag .. "_battle") then break end
   end
+  F.check(tag .. ": the last ball was spent and the battle ended", threw and safariCount() == 0 and not inBattle()
+    and (outcome == B_OUTCOME_CAUGHT or (ran and outcome == B_OUTCOME_RAN)), "outcome=" .. outcome)
   return outcome
 end
 
@@ -435,7 +443,11 @@ local function scLastBall()
   F.L(string.format("  %s: outcome=%d party=%d balls=%d", tag, out, count(), safariCount()))
   local said = pageToGate(tag)
   ended(tag, said, "contest is over", "the last ball")
-  F.check(tag .. ": a catch was judged", out ~= B_OUTCOME_CAUGHT or said:find("judge", 1, true) ~= nil, "outcome=" .. out)
+  if out == B_OUTCOME_CAUGHT then
+    F.check(tag .. ": a catch was judged", said:find("judge", 1, true) ~= nil, said)
+  else
+    F.check(tag .. ": no catch forfeits the contest", said:find("forfeit", 1, true) ~= nil, said)
+  end
   afterContest(tag)
 end
 

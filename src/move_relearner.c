@@ -483,11 +483,6 @@ static void RebuildMoveList(void)
 {
     DestroyListMenuTask(sMoveRelearnerStruct->moveListMenuTask, &sMoveRelearnerScrollState.listOffset, &sMoveRelearnerScrollState.listRow);
     CreateLearnableMovesList();
-    if (sMoveRelearnerScrollState.listOffset + sMoveRelearnerScrollState.listRow >= sMoveRelearnerStruct->numMenuChoices)
-    {
-        sMoveRelearnerScrollState.listOffset = 0;
-        sMoveRelearnerScrollState.listRow = 0;
-    }
     sMoveRelearnerStruct->moveListMenuTask = ListMenuInit(&gMultiuseListMenuTemplate, sMoveRelearnerScrollState.listOffset, sMoveRelearnerScrollState.listRow);
     DrawRelearnerCategoryHeader();
 }
@@ -841,6 +836,21 @@ static void CreateLearnableMovesList(void)
     sMoveRelearnerStruct->menuItems[sMoveRelearnerStruct->numMenuChoices].id = LIST_CANCEL;
     sMoveRelearnerStruct->numMenuChoices++;
     sMoveRelearnerStruct->numToShowAtOnce = LoadMoveRelearnerMovesList(sMoveRelearnerStruct->menuItems, sMoveRelearnerStruct->numMenuChoices);
+
+    // Learning a move can shorten the last page even when the cursor is still
+    // valid. Keep the selected index, but never draw rows past Cancel.
+    u16 selected = sMoveRelearnerScrollState.listOffset + sMoveRelearnerScrollState.listRow;
+    u16 lastPage = sMoveRelearnerStruct->numMenuChoices - sMoveRelearnerStruct->numToShowAtOnce;
+    if (selected >= sMoveRelearnerStruct->numMenuChoices)
+    {
+        sMoveRelearnerScrollState.listOffset = 0;
+        sMoveRelearnerScrollState.listRow = 0;
+    }
+    else if (sMoveRelearnerScrollState.listOffset > lastPage)
+    {
+        sMoveRelearnerScrollState.listOffset = lastPage;
+        sMoveRelearnerScrollState.listRow = selected - lastPage;
+    }
 }
 
 void MoveRelearnerShowHideHearts(s32 move)

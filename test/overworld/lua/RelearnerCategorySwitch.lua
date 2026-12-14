@@ -14,6 +14,7 @@
 --             cycle skips TM from then on; the TM is still in the Bag (TMs are reusable);
 --   learn     teaching a Tutor move removes it from the list, the cursor stays inside the list, and
 --             Select away and back shows the shorter list;
+--   last page teaching the final Tutor move leaves one Cancel row at the bottom of the page;
 --   b         B pressed on the same frame as Select, and B soon after Select, ask to stop; No keeps
 --             the new category's list; Select under the prompt changes nothing;
 --   forget    on the four-move Charizard a Level-up move goes through the forget-move screen and
@@ -327,6 +328,29 @@ local function learnPart()
   F.check("forget: leaving returns control", backToField())
 end
 
+local function lastPagePart()
+  setParty({ { 10, 52, 108 } })
+  if not F.check("last page: the relearner opens", openRelearner(0, "last_page"), describe()) then return end
+  for _ = 1, 4 do if state() == TUTOR then break end; select() end
+  local n, visible = count(), 6
+  if not F.check("last page: the Tutor list scrolls", state() == TUTOR and n > visible, describe()) then return end
+  for _ = 1, n - 2 do tap("Down", 20) end
+  local off, row = cursor()
+  if not F.check("last page: on the final move", off + row == n - 2, describe()) then return end
+  local move = rowId(n - 2)
+  F.shot("last_page_before")
+  if not F.check("last page: the list returns", teach("last_page"), describe()) then return end
+  F.idle(30)
+  F.shot("last_page_after")
+  off, row = cursor()
+  F.check("last page: the taught move left the list", knows(0, move) and count() == n - 1, describe())
+  F.check("last page: Cancel is the last visible row", off + visible == count() and rowId(off + visible - 1) == LIST_CANCEL, describe())
+  tap("Up")
+  off, row = cursor()
+  F.check("last page: Up from Cancel reaches the last move", off + row == count() - 2 and rowId(off + row) ~= LIST_CANCEL, describe())
+  F.check("last page: leaving returns control", backToField())
+end
+
 local function mashPart()
   seen = {}
   setParty({ { 10, 52, 108 } })
@@ -386,6 +410,7 @@ F.run(function()
   cyclePart()
   tmPart()
   learnPart()
+  lastPagePart()
   mashPart()
   F.check("no crash", not F.crashScreen())
   F.finish()

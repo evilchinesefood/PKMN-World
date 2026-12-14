@@ -518,6 +518,10 @@ local function mailCase(name)
   local wd = { tag = tag .. " withdraw", answers = d.single and { "yes" } or { "no", "yes", "yes" } }
   local before = F.money()
   back = talk(wd)
+  -- The trip back can relocate the save block. Look up the active
+  -- Day Care again before checking that the paid withdrawal cleared it.
+  dc = d.dc()
+  F.shot(tag .. "_withdrawn")
   F.L("  " .. tag .. " withdraw said: " .. saidAll(wd) .. string.format(" paid=%d after %d steps", before - F.money(), steps))
   local ri, rm = findInParty(function(m) return m.pid == pid end)
   zi = findInParty(function(m) return m.pid == zubatPid end)

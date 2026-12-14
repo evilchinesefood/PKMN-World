@@ -131,7 +131,22 @@ local function opponent()
            pid = F.r32(b) }
 end
 
--- Battle driver: Nuzzle with A for `hits` turns, then hold B to run. Returns what was seen.
+-- Holding B while pulsing A can select Fight, then Nuzzle, on a later meeting.
+-- Only press A on Run. Advance text with B until the action menu takes input.
+local function fleeKey()
+  local controller = F.r32(S.gBattlerControllerFuncs) & ~1
+  for _, fn in ipairs(S.ActionInputFunctions) do
+    if controller == (fn & ~1) then
+      local cursor = F.r8(S.gActionSelectionCursor)
+      if cursor & 1 == 0 then return "Right" end
+      if cursor & 2 == 0 then return "Down" end
+      return "A"
+    end
+  end
+  return "B"
+end
+
+-- Nuzzle on the first encounter only. Return the opponent as it was on entry.
 local function battle(hits, shotTag)
   local seen = { roamer = false, flags = 0, opp = nil }
   for _ = 1, 600 do
@@ -150,7 +165,7 @@ local function battle(hits, shotTag)
       if i % 25 == 0 then F.press("A", 2) else F.idle(1) end
       turnsA = turnsA + 1
     else
-      joypad.set({ B = true, A = (i % 40) < 3 or nil }); emu.frameadvance()
+      if i % 16 == 0 then F.press(fleeKey(), 2) else F.idle(1) end
     end
     if i % 300 == 0 and F.reportCrash("battle") then break end
     if os.getenv("PW_ROAM_TRACE") and i % 150 == 0 and i < 1500 then F.shot("battle_" .. i) end
@@ -186,7 +201,17 @@ local function seekLati(slot, budget, pin, wantObject)
     if pin then pinRoamer(slot, ROUTE117) end
     local px, py = F.pos()
     local o, ox, oy = latiObject()
-    if o and wantObject then return "object" end
+    if wantObject then
+      -- Generated encounters can only appear between steps. Give them time
+      -- to spawn before taking another step into a random grass battle.
+      for _ = 1, 180 do
+        if o then return "object" end
+        if not hasControl() then break end
+        F.idle(1)
+        o, ox, oy = latiObject()
+      end
+      if o then return "object" end
+    end
     local tx, ty
     if o then tx, ty = ox, oy else tx, ty = PATROL[wp][1], PATROL[wp][2] end
     if not o and px == tx and py == ty then wp = wp % #PATROL + 1
@@ -279,10 +304,13 @@ F.run(function()
   local function saveAndContinue(tag, how)
     local before = roamer(slot)
     local saved = driveSave()
-    F.check(tag .. ": saved on Route 117", saved == "done", saved)
+    if not F.check(tag .. ": saved on Route 117", saved == "done", saved) then return end
     if how == "power" then client.reboot_core() else softReset() end
     F.idle(60)
     local booted = F.boot(nil, true)
+    -- Contact can start a battle before field controls unlock. Inspect the
+    -- restored object on arrival, then verify the opponent in that battle.
+    local restored = { latiObject() }
     F.check(tag .. ": continued to the field on Route 117", booted and mapIs(ROUTE117), where())
     awaitControl(600)
     local mg, mn = roamerMap(slot)
@@ -291,20 +319,23 @@ F.run(function()
     F.check(tag .. ": the roamer kept its HP and status across Continue",
       cont.active and cont.hp == before.hp and cont.status == before.status and cont.personality == before.personality,
       fmtRoamer(cont))
-    return before
+    return before, restored
   end
   local function checkMeeting(tag, b, met, before)
     F.check(tag .. ": it is the roamer, on its saved HP and status",
-      b and b.roamer and b.opp.hp == before.hp and (b.opp.status & 0xFF) == before.status,
+      b and b.roamer and b.opp.pid == before.personality and b.opp.hp == before.hp and (b.opp.status & 0xFF) == before.status,
       b and string.format("flags=%08X opp hp=%d status=%X lv=%d", b.flags, b.opp.hp, b.opp.status, b.opp.level) or met)
     local r = roamer(slot)
-    F.check(tag .. ": Latias still roams afterwards, still paralysed", r.active and r.status == before.status, fmtRoamer(r))
+    F.check(tag .. ": fled with Latias still roaming on the same HP and status",
+      b and b.back and r.active and r.personality == before.personality and r.hp == before.hp
+        and r.status == before.status, fmtRoamer(r))
   end
 
   -- Save on Route 117 with the roamer on Route 117, continue, and meet it again in the grass.
   scenario("grass", "soft", function(how)
     pinRoamer(slot, ROUTE117)
     local before = saveAndContinue("grass", how)
+    if not before then return end
     local b, met = meetLati(slot, 0, 600, true, "grass_battle")
     checkMeeting("grass", b, met, before)
     awaitControl(600)
@@ -326,8 +357,9 @@ F.run(function()
       F.check(tag .. ": the overworld Latias is out", seen == "object" and o ~= nil and cat == slot,
         string.format("%s cat=%s", seen, tostring(cat)))
       if not o then return end
-      local before = saveAndContinue(tag, how)
-      local o2, ox2, oy2, cat2 = latiObject()
+      local before, restored = saveAndContinue(tag, how)
+      if not before then return end
+      local o2, ox2, oy2, cat2 = table.unpack(restored)
       F.check(tag .. ": the save restored the overworld Latias", o2 ~= nil and cat2 == slot,
         string.format("at (%s,%s) cat=%s", tostring(ox2), tostring(oy2), tostring(cat2)))
       if not o2 then return end

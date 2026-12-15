@@ -56,6 +56,7 @@ local VAR_REPEL_STEP_COUNT = 0x4021
 local FLAG_SET_WALL_CLOCK = 0x51
 local ITEM_MACH_BIKE = 707
 local AVATAR_BIKES, AVATAR_SURFING = 0x06, 0x08
+local MB_COUNTER = 128
 local CONTEXT_RUNNING = 0
 -- MB_POND_WATER, MB_INTERIOR_DEEP_WATER, MB_DEEP_WATER, MB_SOOTOPOLIS_DEEP_WATER, MB_OCEAN_WATER
 local SURFABLE = { [16] = true, [17] = true, [18] = true, [20] = true, [21] = true }
@@ -476,6 +477,11 @@ local function talkAll(tag, g, m, done)
         local reached, retry = false, false
         for _, s in ipairs(STAND[t.kind]) do
           local sx, sy = t.x + s[1], t.y + s[2]
+          -- The game checks one tile beyond an empty counter for a clerk.
+          -- Sign events still require the player to stand next to the sign.
+          if (t.id or t.template) and behaviorAt(sx, sy) == MB_COUNTER and not objectOn(sx, sy) then
+            sx, sy = sx + s[1], sy + s[2]
+          end
           local px, py = F.pos()
           local path = (px == sx and py == sy) and {} or (ok(sx, sy) and not objectOn(sx, sy)) and plan(sx, sy, ok) or nil
           if path and #path < 400 and walkPath(path) then

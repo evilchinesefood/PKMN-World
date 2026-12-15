@@ -790,8 +790,11 @@ return function(F, S)
 
   local function chooseMove(slot)
     local cur = r8(P.gMoveSelectionCursor + N.activeBattler)
+    -- Cross diagonally through the top row. With only three moves, Right from
+    -- the lower left is ignored, so Right then Up selects the first move.
+    if cur >= 2 and slot < 2 then press('Up', 2); idle(6) end
     if (cur & 1) ~= (slot & 1) then press((slot & 1) == 1 and 'Right' or 'Left', 2); idle(6) end
-    if (cur & 2) ~= (slot & 2) then press((slot & 2) == 2 and 'Down' or 'Up', 2); idle(6) end
+    if cur < 2 and slot >= 2 then press('Down', 2); idle(6) end
     press('A', 2); idle(30)
   end
 

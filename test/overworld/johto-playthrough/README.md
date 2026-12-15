@@ -19,12 +19,17 @@ python3 test/overworld/johto-playthrough/run.py --from pryce --resume-dir /path/
 python3 test/overworld/johto-playthrough/run.py --suite kurt_fast_ball.lua
 python3 test/overworld/johto-playthrough/run.py --suite TakeWarp.lua
 python3 test/overworld/johto-playthrough/run.py --suite MessageText.lua
+python3 test/overworld/johto-playthrough/run.py --suite BattleMoveCursor.lua
 python3 test/overworld/johto-playthrough/run.py --suite hard_tier_battles.lua --timeout 7000
 ```
 
 `MessageText.lua` checks the text read by the runner. It reads Bruno’s and Agatha’s introductions
 from the ROM, checks button and symbol names, and verifies that music, color and speaker
 parameters stay out of the dialogue.
+
+`BattleMoveCursor.lua` gives Geodude three moves and starts a wild battle. The driver
+crosses between Rock Polish and Defense Curl in both directions. The test checks the
+cursor before each selection and the move the game used on the previous turn.
 
 `TakeWarp.lua` tests how the playthrough detects an exit. The closed shutters in Goldenrod
 Underground block the route to Storage, so the runner must report that it stayed in the room.

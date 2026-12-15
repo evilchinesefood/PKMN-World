@@ -109,7 +109,10 @@ return {
     -- the exit pad before looking for a Center. The travel planner cannot do either.
     noDetour = { 'Sootopolis', 'SeafloorCavern', 'CaveOfOrigin', 'SkyPillar', 'VictoryRoad', 'MossdeepCity_Gym', 'MagmaHideout' },
     -- Beats that open with their own travel, so a Center trip need not walk back to the last tile.
-    startAnywhere = { 'brawly', 'sail_slateport', 'jagged_pass', 'flannery', 'go_goggles', 'tate_liza', 'juan', 'victory_road' },
+    -- After receiving Castform or the Magma Emblem, a loss need not send us back up
+    -- the Weather Institute stairs or Mt. Pyre. Head to Route 119 or the cable car.
+    startAnywhere = { 'brawly', 'sail_slateport', 'jagged_pass', 'flannery', 'go_goggles',
+      'route119_rival', 'jagged_pass_open', 'tate_liza', 'juan', 'victory_road' },
     done = {},
   },
 }

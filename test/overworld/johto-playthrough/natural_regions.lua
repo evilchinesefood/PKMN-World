@@ -111,8 +111,10 @@ return {
     -- Beats that open with their own travel, so a Center trip need not walk back to the last tile.
     -- After receiving Castform or the Magma Emblem, a loss need not send us back up
     -- the Weather Institute stairs or Mt. Pyre. Head to Route 119 or the cable car.
+    -- Once Groudon awakens, losing on the way out of Magma Hideout leaves us
+    -- free to go straight to Stern. The hideout itself still needs the cable car.
     startAnywhere = { 'brawly', 'sail_slateport', 'jagged_pass', 'flannery', 'go_goggles',
-      'route119_rival', 'jagged_pass_open', 'tate_liza', 'juan', 'victory_road' },
+      'route119_rival', 'jagged_pass_open', 'slateport_harbor', 'tate_liza', 'juan', 'victory_road' },
     done = {},
   },
 }

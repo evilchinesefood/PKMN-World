@@ -6976,9 +6976,11 @@ first warp with a Lv100 party under a long Repel, every badge, the HM tools and 
 
 **Talk phase.** It reads the header's sign events, the live objects and the header's object templates
 (an object far from the camera has no live slot until the player walks near), plans a path over the
-live map grid to a tile each can be read from, faces it and presses A. Each read logs a `TALK` line
-with the text the game showed and takes a screenshot of the first box once it has printed. A target
-with no path logs `UNREACHED`; an object template with nothing on its tile logs `ABSENT`.
+live map grid to a tile each can be read from, faces it and presses A. The walker treats undefined
+border tiles as blocked. It checks the object's local ID and position again before pressing A and
+retries if the object moved. Each read logs a `TALK` line with the text the game showed and takes a
+screenshot of the first box once it has printed. A target with no path logs `UNREACHED`. If no
+matching object is active when the walker reaches its tile, the walker logs `ABSENT`.
 `PW_DECOR_WARPS=<n>` re-enters by warps 1 to n and tries what is left, which reaches other rooms and
 islands. The walker checks the entrance ID on arrival. It uses individual Up presses in the debug
 menu through ID 10 and the field script's warp command above that limit. For example, set

@@ -184,7 +184,10 @@ end
 local function blockAt(x, y)
   local w, h, p = grid()
   if p < 0x02000000 or w <= 0 or x + 7 < 0 or y + 7 < 0 or x + 7 >= w or y + 7 >= h then return -1 end
-  return F.r16(p + 2 * ((x + 7) + (y + 7) * w))
+  local block = F.r16(p + 2 * ((x + 7) + (y + 7) * w))
+  -- MapGridGetCollisionAt blocks MAPGRID_UNDEFINED even though its collision bits are clear.
+  if block == S.Metatiles.idMask then return -1 end
+  return block
 end
 local function passable(x, y) local b = blockAt(x, y); return b >= 0 and ((b >> 10) & 3) == 0 end
 local function behaviorAt(x, y)
@@ -440,6 +443,15 @@ local STAND = {
   [0] = { { 0, 1, "Up" }, { 0, -1, "Down" }, { -1, 0, "Right" }, { 1, 0, "Left" } },
   [1] = { { 0, 1, "Up" } }, [2] = { { 0, -1, "Down" } }, [3] = { { -1, 0, "Right" } }, [4] = { { 1, 0, "Left" } },
 }
+-- A moving object can leave its tile while we cross the room. A follower or a different
+-- visitor can then answer in its place. Signs stay fixed, even when an object passes by.
+local function liveTarget(t)
+  if not t.id and not t.template then return t end
+  for _, o in ipairs(objects()) do
+    if o.what == t.what then return o end
+  end
+end
+
 -- done collects what was read, so a second call from another warp tries only the rest. Returns
 -- how many targets it could not reach.
 local function talkAll(tag, g, m, done)
@@ -451,31 +463,36 @@ local function talkAll(tag, g, m, done)
     for _, o in ipairs(objects()) do list[#list + 1] = o end
     for _, o in ipairs(templates()) do list[#list + 1] = o end
     local fresh = 0
-    for _, t in ipairs(list) do
-      if not done[t.what] and not tried[t.what] and not frozen then
-        tried[t.what] = true; fresh = fresh + 1
+    for _, entry in ipairs(list) do
+      if not done[entry.what] and not tried[entry.what] and not frozen then
+        tried[entry.what] = true; fresh = fresh + 1
         if F.grp() ~= g or F.mapn() ~= m or not hasControl() then
           settle(3000)
           if F.grp() ~= g or F.mapn() ~= m then
             if not warp(g, m, WARP, tag) then F.check(tag .. ": warped back in", false, state()); return end
           end
         end
-        local reached = false
+        local t = liveTarget(entry) or entry
+        local reached, retry = false, false
         for _, s in ipairs(STAND[t.kind]) do
           local sx, sy = t.x + s[1], t.y + s[2]
           local px, py = F.pos()
           local path = (px == sx and py == sy) and {} or (ok(sx, sy) and not objectOn(sx, sy)) and plan(sx, sy, ok) or nil
           if path and #path < 400 and walkPath(path) then
             px, py = F.pos()
-            if px == sx and py == sy and hasControl() and t.template and not objectOn(t.x, t.y) then
-              -- Hidden by its flag, or it walked off: nothing to read at the header's tile.
-              F.L(string.format("  ABSENT %s %s (%d,%d)", tag, t.what, t.x, t.y))
-              absent = absent + 1; done[t.what] = true; reached = true
-              break
-            elseif px == sx and py == sy and hasControl() then
+            if px == sx and py == sy and hasControl() then
               if (F.r8(playerObj() + S.ObjectEvent.facing) & 0xF) ~= FACING[s[3]] then
                 joypad.set({ [s[3]] = true }); emu.frameadvance(); joypad.set({ [s[3]] = true }); emu.frameadvance()
                 F.idle(16)
+              end
+              local now = liveTarget(t)
+              if not now then
+                F.L(string.format("  ABSENT %s %s (%d,%d)", tag, t.what, t.x, t.y))
+                absent = absent + 1; done[t.what] = true; reached = true
+                break
+              elseif now.x ~= t.x or now.y ~= t.y then
+                retry = round < 3
+                break
               end
               local label = string.format("%s_%s_%d_%d", tag, t.what, t.x, t.y)
               local opened, text, declined = read(label, tag == "NationalPark_BugContest")
@@ -498,7 +515,9 @@ local function talkAll(tag, g, m, done)
           end
           if F.grp() ~= g or F.mapn() ~= m then break end
         end
-        if not reached then
+        if retry then
+          tried[t.what] = nil
+        elseif not reached then
           unreached = unreached + 1
           F.L(string.format("  UNREACHED %s %s (%d,%d) kind=%d from (%d,%d)", tag, t.what, t.x, t.y, t.kind, F.pos()))
         end

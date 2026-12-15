@@ -132,9 +132,13 @@ end
 
 -- Walk to where the beat began. The planner has no Fly or cable car, so a respawn across the map
 -- may need the debug warp, which leaves the story state the loss produced untouched.
-local function walkBack(map, x, y)
+local function walkBack(b, map, x, y)
+  if N.mapName() == map or (Nat and Nat.anywhere(b.name)) then return true end
   L(string.format('  walking back to %s (%d,%d)', map, x, y))
-  local walked = pcall(function() assert(N.travel(map, { tile = { x, y } })) end)
+  local walked, err = pcall(function() assert(N.travel(map, { tile = { x, y } })) end)
+  -- A trainer on the way back can send us to the Center again. Count that
+  -- loss in the same bounded retry loop instead of warping past the trainer.
+  if not walked and err == N.WHITEOUT then return false, err end
   if not (walked and N.mapName() == map) then
     local m, digit = require('pwmaps')[map], function(n, place) return (n // place) % 10 end
     L('  planner could not get there; debug warp to ' .. map)
@@ -179,8 +183,9 @@ local function replayAfterLoss(b, index, startMap, startX, startY)
     end
   -- As before the first attempt, self-routing beats can start at the Center.
   -- Walking back to the Safari Zone here charges another entry fee after Koga.
-  elseif N.mapName() ~= startMap and not (Nat and Nat.anywhere(b.name)) and not walkBack(startMap, startX, startY) then
-    return false, 'could not get back to ' .. startMap
+  else
+    local back, why = walkBack(b, startMap, startX, startY)
+    if not back then return false, why or 'could not get back to ' .. startMap end
   end
   L('  playing ' .. b.name .. ' again after the loss')
   return pcall(b.run)
@@ -192,10 +197,12 @@ local function playNaturalBeat(b, index)
   local preOk, preErr = pcall(Nat.beforeBeat, b)
   if not preOk and preErr ~= N.WHITEOUT then return false, preErr end
   -- A beat assumes it starts where the last one ended; a Center trip must not change that.
-  if N.mapName() ~= startMap and not Nat.anywhere(b.name) and not walkBack(startMap, startX, startY) then
+  local ok, err = walkBack(b, startMap, startX, startY)
+  if ok then
+    ok, err = pcall(b.run)
+  elseif err ~= N.WHITEOUT then
     return false, 'could not get back to ' .. startMap
   end
-  local ok, err = pcall(b.run)
   local attempts = 0
   while not ok and err == N.WHITEOUT do
     attempts = attempts + 1

@@ -268,6 +268,42 @@ TEST("Hyper Training increases stats without affecting IVs")
     EXPECT_EQ(spdef - 3 + MAX_PER_STAT_IVS, GetMonData(&mon, MON_DATA_SPDEF));
 }
 
+TEST("A fainted Pokemon stays fainted through PC storage after its max HP changes")
+{
+    struct Pokemon mon, withdrawn;
+    u32 oldEvs, newEvs, oldMaxHP, hp = 0;
+    PARAMETRIZE { oldEvs = 0; newEvs = 4; }
+    PARAMETRIZE { oldEvs = 4; newEvs = 0; }
+
+    CreateMonWithIVs(&mon, SPECIES_QUAGSIRE, 100, 0, OTID_STRUCT_PRESET(0), 0);
+    SetMonData(&mon, MON_DATA_HP_EV, &oldEvs);
+    CalculateMonStats(&mon);
+    oldMaxHP = GetMonData(&mon, MON_DATA_MAX_HP);
+    SetMonData(&mon, MON_DATA_HP, &hp);
+    SetMonData(&mon, MON_DATA_HP_EV, &newEvs);
+    CalculateMonStats(&mon);
+
+    EXPECT_NE(GetMonData(&mon, MON_DATA_MAX_HP), oldMaxHP);
+    EXPECT_EQ(GetMonData(&mon, MON_DATA_HP), 0);
+    EXPECT_EQ(GetMonData(&mon, MON_DATA_HP_LOST), GetMonData(&mon, MON_DATA_MAX_HP));
+    BoxMonToMon(&mon.box, &withdrawn);
+    EXPECT_EQ(GetMonData(&withdrawn, MON_DATA_HP), 0);
+}
+
+TEST("PC withdrawal preserves the last HP and handles excess damage in older deposits")
+{
+    struct Pokemon mon, withdrawn;
+    u32 damage, hp, maxHP;
+    CreateMonWithIVs(&mon, SPECIES_QUAGSIRE, 42, 0, OTID_STRUCT_PRESET(0), 0);
+    maxHP = GetMonData(&mon, MON_DATA_MAX_HP);
+    PARAMETRIZE { damage = maxHP - 1; hp = 1; }
+    PARAMETRIZE { damage = maxHP + 1; hp = 0; }
+    SetBoxMonData(&mon.box, MON_DATA_HP_LOST, &damage);
+    BoxMonToMon(&mon.box, &withdrawn);
+    EXPECT_EQ(GetMonData(&withdrawn, MON_DATA_HP), hp);
+    EXPECT_EQ(GetMonData(&withdrawn, MON_DATA_HP_LOST), maxHP - hp);
+}
+
 TEST("Status1 round-trips through BoxPokemon")
 {
     u32 status1;

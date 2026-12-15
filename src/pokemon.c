@@ -1441,14 +1441,9 @@ void CalculateMonStats(struct Pokemon *mon)
         gBattleScripting.levelUpHP = 1;
     SetMonData(mon, MON_DATA_MAX_HP, &newMaxHP);
 
-    // Since a Pokémon's maxHP data could either not have
-    // been initialized at this point or this Pokémon is
-    // just fainted, the check for oldMaxHP is important.
-    if (currentHP == 0 && oldMaxHP != 0)
-        return;
-
-    // Only add to currentHP if newMaxHP went up.
-    if (newMaxHP > oldMaxHP)
+    // A new Pokémon starts at full HP. A fainted one must stay at zero, but
+    // still needs SetMonData below to refresh the damage stored in its box.
+    if (newMaxHP > oldMaxHP && (currentHP != 0 || oldMaxHP == 0))
         currentHP += newMaxHP - oldMaxHP;
 
     // Ensure currentHP does not surpass newMaxHP.
@@ -1460,16 +1455,17 @@ void CalculateMonStats(struct Pokemon *mon)
 
 void BoxMonToMon(const struct BoxPokemon *src, struct Pokemon *dest)
 {
-    u32 value = 0;
+    u32 hpLost, maxHP, value = MAIL_NONE;
     dest->box = *src;
     dest->status = GetBoxMonData(&dest->box, MON_DATA_STATUS);
     dest->hp = 0;
     dest->maxHP = 0;
-    value = MAIL_NONE;
     SetMonData(dest, MON_DATA_MAIL, &value);
-    value = GetBoxMonData(&dest->box, MON_DATA_HP_LOST);
+    hpLost = GetBoxMonData(&dest->box, MON_DATA_HP_LOST);
     CalculateMonStats(dest);
-    value = GetMonData(dest, MON_DATA_MAX_HP) - value;
+    // Older deposits can retain damage from before a drop in maximum HP.
+    maxHP = GetMonData(dest, MON_DATA_MAX_HP);
+    value = hpLost < maxHP ? maxHP - hpLost : 0;
     SetMonData(dest, MON_DATA_HP, &value);
 }
 

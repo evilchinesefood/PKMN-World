@@ -402,7 +402,17 @@ return function(F, N, C, log)
     return V('VAR_MAHOGANY_TOWN_STATE') < 13, 'hideout state ' .. V('VAR_MAHOGANY_TOWN_STATE')
   end })
 
+  -- From a distant Center the planner cannot always see through the shop
+  -- to B2F. Walk each part of the return trip with its live map loaded.
+  local function returnToHideout()
+    fieldMoves()
+    for _, map in ipairs({ 'Mahoganytown', 'MahoganyTown_Shop', 'MahoganyHideout_B1F', 'MahoganyHideout_B2F' }) do
+      assert(N.travel(map), 'back to ' .. map)
+    end
+  end
+
   beat('hideout_electrodes', function()
+    if not at('MahoganyHideout_B2F') then returnToHideout() end
     assert(N.talkFrom(12, 15, 3)); assert(N.talkFrom(12, 12, 3)); assert(N.talkFrom(12, 9, 3))
     assert(V('VAR_ELECTRODES_FAINTED') == 3, 'three Electrodes')
     assert(N.go(14, 17)); N.settle()   -- Lance's Whirlpool gift
@@ -686,14 +696,8 @@ return function(F, N, C, log)
     -- archer starts from 3F with takeWarp, so walk back up there first.
     radio2 = { before = 'archer', home = 'johto', other = 'kanto', items = { C.ITEM_CARD_KEY, C.ITEM_BASEMENT_KEY },
       check = function() fieldMoves(); assert(N.travel('GoldenrodCity_RadioTower_3F')) end },
-    -- From the Violet City Center the planner finds no single route to B3F; in stages it does.
     rocket_base = { before = 'hideout_passwords', home = 'johto', other = 'kanto',
-      check = function()
-        fieldMoves()
-        for _, map in ipairs({ 'Mahoganytown', 'MahoganyTown_Shop', 'MahoganyHideout_B1F', 'MahoganyHideout_B2F' }) do
-          assert(N.travel(map), 'back to ' .. map)
-        end
-      end },
+      check = returnToHideout },
   })
 
   return B

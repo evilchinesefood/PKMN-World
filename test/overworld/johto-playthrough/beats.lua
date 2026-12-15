@@ -186,8 +186,15 @@ return function(F, N, C, log)
     assert(N.go(26, 43)); N.settle()
   end, function() return V('VAR_ILEX_FOREST_FARFETCHD') >= 3 and V('VAR_AZALEA_TOWN_STATE') >= 7 end)
 
+  -- Cut trees stay gone after a whiteout. Walk through the tile so the
+  -- navigator uses Cut only when the tree is still in the way.
+  local function passCutTree(x, y)
+    N.canCut = FL('FLAG_JOHTO_BADGE_2')
+    assert(N.go(x, y), 'could not pass the Cut tree')
+  end
+
   beat('ilex_cut', function()
-    assert(N.talk({ 32, 40 }, { side = 1 }))   -- the Cut tree
+    passCutTree(32, 40)
     assert(N.travel('Route34'))                -- the Kimono Girl trigger is on the way
   end, function() return V('VAR_ILEX_FOREST_FARFETCHD') >= 4 and at('Route34') end)
 
@@ -225,7 +232,7 @@ return function(F, N, C, log)
 
   beat('route35_cut', function()
     assert(N.travel('Route35'))
-    assert(N.talk({ 31, 6 }, { side = 1 }))
+    passCutTree(31, 6)
     assert(N.travel('Route36'))
   end, function() return at('Route36') end)
 

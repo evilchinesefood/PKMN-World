@@ -66,20 +66,35 @@ return function(F, S)
     [0] = 1, 2, 2, 2, 4, 2, 2, 1, 2, 1, 1, 3, 2, 2, 2, 1,
           3, 2, 2, 2, 2, 1, 1, 1, 1, 2, 2, 2, 4,
   }
+  local function matches(addr, tail, remaining)
+    if #tail > remaining then return false end
+    for j, b in ipairs(tail) do
+      if r8(addr + j) ~= b then return false end
+    end
+    return true
+  end
   local function decode(addr, max)
     local t, i, limit = {}, 0, max or 400
+    local japanese = false
     while i < limit do
       local b = r8(addr + i)
       if b == 0xFF then break
       elseif b == 0xFE or b == 0xFA or b == 0xFB then t[#t + 1] = ' '
       elseif b == 0xFC then
         if i + 1 >= limit then break end
-        i = i + (CTRL_LEN[r8(addr + i + 1)] or 1)
+        local command = r8(addr + i + 1)
+        if command == 0x15 then japanese = true
+        elseif command == 0x16 then japanese = false end
+        i = i + (CTRL_LEN[command] or 1)
       elseif b == 0xF8 or b == 0xF9 then
         if i + 1 >= limit then break end
         i = i + 1
         t[#t + 1] = CH[b * 256 + r8(addr + i)] or ''
       elseif b == 0xFD then i = i + 1; t[#t + 1] = '{VAR}'
+      elseif japanese then t[#t + 1] = CH.japanese[b] or CH[b] or ''
+      elseif CH.sequences[b] and matches(addr + i, CH.sequences[b], limit - i - 1) then
+        t[#t + 1] = CH.sequences[b].name
+        i = i + #CH.sequences[b]
       else t[#t + 1] = CH[b] or '' end
       i = i + 1
     end

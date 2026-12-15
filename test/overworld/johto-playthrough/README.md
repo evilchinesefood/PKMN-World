@@ -25,7 +25,8 @@ python3 test/overworld/johto-playthrough/run.py --suite hard_tier_battles.lua --
 
 `MessageText.lua` checks the text read by the runner. It reads Bruno’s and Agatha’s introductions
 from the ROM, checks button and symbol names, and verifies that music, color and speaker
-parameters stay out of the dialogue.
+parameters stay out of the dialogue. It also checks that English trainer abbreviations,
+Pokéblock labels and shop spacing use the correct font when a message switches languages.
 
 `BattleMoveCursor.lua` gives Geodude three moves and starts a wild battle. The driver
 crosses between Rock Polish and Defense Curl in both directions. The test checks the

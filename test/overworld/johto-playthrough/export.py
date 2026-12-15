@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Export ELF symbols, C constants and map ids for the Johto playthrough harness.
 
-    export.py <out_dir>    -> <out_dir>/pwsym.lua, pwconst.lua, pwmaps.lua
+    export.py <out_dir>    -> pwsym.lua, pwconst.lua, pwmaps.lua, pwoff.lua, pwchar.lua
 
 Everything is read from the build being tested (pokemonworld.elf and the headers it was built
 from), so no address or constant is copied from another build.
@@ -132,16 +132,42 @@ assert (offs['sb1_flags'], offs['sb1_vars'], offs['sb1_money']) == (5524, 6042, 
 (out / 'pwoff.lua').write_text('return {\n' + ''.join(f'{k}={v},\n' for k, v in sorted(offs.items())) + '}\n')
 print('offsets:', offs)
 
-# Charmap for decoding on-screen text (gStringVar4) in logs and prompt policies.
-chars = {}
+# The same bytes can name English symbols and Japanese letters. Keep the
+# Japanese font separate so an English {PKMN} never decodes as two kana.
+chars, japanese, sequences = {}, {}, {}
+spacing = {'NBSP': ' ', 'ZWS': '', 'UNK_SPACER': ' '}
+font = chars
 for line in (ROOT / 'charmap.txt').read_text(errors='replace').splitlines():
+    if line == '@ Hiragana':
+        font = japanese
     m = re.match(r"^'(.+?)'\s*=\s*([0-9A-Fa-f]{2})\s*$", line)
     if m:
         ch = m.group(1).replace('\\', '\\\\').replace('"', '\\"')
-        chars.setdefault(int(m.group(2), 16), ch)
+        font.setdefault(int(m.group(2), 16), ch)
+    # Named glyphs precede the kana tables. PK can also stand alone, so
+    # consume a multi-byte glyph only when its entire spelling matches.
+    glyph = re.fullmatch(r'([A-Z0-9_]+)\s*=\s*([0-9A-F]{2}(?: [0-9A-F]{2})*)', line)
+    if font is chars and glyph:
+        name = glyph[1]
+        code = bytes.fromhex(glyph[2])
+        if code[0] < 0xF7:
+            if len(code) == 1:
+                chars[code[0]] = spacing.get(name, '{' + name + '}')
+            else:
+                sequences[code[0]] = (name, code[1:])
     # Two-byte button and symbol tokens share their encodings with some sound IDs.
     token = re.match(r'^([A-Z0-9_]+)\s*=\s*(F[89]) ([0-9A-F]{2})\b', line)
     if token and not token[1].startswith(('SE_', 'MUS_')):
         chars[int(token[2] + token[3], 16)] = '{' + token[1] + '}'
-(out / 'pwchar.lua').write_text('return {\n' + ''.join(
-    f'[{k}]="{v}",\n' for k, v in sorted(chars.items())) + '}\n')
+
+
+def char_entries(table):
+    return ''.join(f'[{k}]="{v}",\n' for k, v in sorted(table.items()))
+
+
+with (out / 'pwchar.lua').open('w') as f:
+    f.write('return {\n' + char_entries(chars))
+    f.write('japanese={\n' + char_entries(japanese) + '},\nsequences={\n')
+    for first, (name, tail) in sorted(sequences.items()):
+        f.write(f'[{first}]={{name="{{{name}}}",' + ','.join(map(str, tail)) + '},\n')
+    f.write('},\n}\n')

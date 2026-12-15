@@ -496,8 +496,14 @@ return function(F, N, C, log)
   beat('snorlax', function()
     moves()
     assert(N.travel('Route12_Frlg', { tile = { 14, 69 } }))
-    assert(N.talk(5, { side = 2 }), 'Snorlax')
-    N.settle()
+    -- The encounter clears the road even on a whiteout. On replay, walk onto
+    -- its tile. After a Johto Hall of Fame respawn only the wake flag stays set.
+    if FL('FLAG_WOKE_UP_ROUTE_12_SNORLAX') and FL('FLAG_HIDE_ROUTE_12_SNORLAX') then
+      assert(N.go(14, 70), 'Route 12 still blocked after waking Snorlax')
+    else
+      assert(N.talk(5, { side = 2 }), 'Snorlax')
+      N.settle()
+    end
   end, function() return FL('FLAG_WOKE_UP_ROUTE_12_SNORLAX') end)
 
   beat('to_fuchsia', function()

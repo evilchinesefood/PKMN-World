@@ -77,8 +77,16 @@ local function pre(F, S, tag)
   F.L(string.format("  %s: entering levels %s", tag, table.concat(state.entering, ",")))
 end
 
+local function actionMenuReady(F, S)
+  local ctrl = F.r32(S.gBattlerControllerFuncs) & ~1
+  for _, fn in ipairs(S.ActionInputFunctions) do
+    if ctrl == (fn & ~1) then return true end
+  end
+  return false
+end
+
 -- Called on every battle frame before the driver steers.
-local function onTurn(F, S, tag, battles, f)
+local function onTurn(F, S, tag, battles)
   local n = F.r8(S.gBattlersCount)
   if n == 0 then return end
 
@@ -93,7 +101,7 @@ local function onTurn(F, S, tag, battles, f)
   end
 
   -- The line the battle is printing right now, read once a frame: the disobedience check and the
-  -- BAG attempt below both key on it.
+  -- round screenshot below both key on it.
   -- The party slot the battle sent out first, read once the first battle has a live battler 0.
   if battles == 1 and state.firstOut == nil
      and F.r16(S.gBattleMons + S.BattlePokemon.maxHP) > 0 then
@@ -120,14 +128,10 @@ local function onTurn(F, S, tag, battles, f)
     end
   end
 
-  -- Pick BAG out of the FIGHT/BAG/POKeMON/RUN menu once, with real input, on a frame the driver
-  -- only idles on. The menu is live when the battle is asking what the lead will do and the move
-  -- menu has not taken over; HandleInputChooseAction itself is three static copies in the ELF, so
-  -- the screen's own question is the signal.
-  local asking = state.line and state.line:lower():find("will") and state.line:find("do")
-  if state.wantBag and not state.bag and (state.bagTries or 0) < 8 and f % 20 == 7 and asking
-     and F.r8(S.gActionSelectionCursor) == 0
-     and (F.r32(S.gBattlerControllerFuncs) & ~1) ~= (S.HandleInputChooseMove & ~1) then
+  -- The prompt is buffered before the action menu takes input and can still
+  -- be present after FIGHT. Wait for the player's actual input handler.
+  if state.wantBag and not state.bag and (state.bagTries or 0) < 8
+     and F.r8(S.gActionSelectionCursor) == 0 and actionMenuReady(F, S) then
     state.bagTries = (state.bagTries or 0) + 1
     F.press("Right", 2)
     for _ = 1, 10 do
@@ -151,6 +155,7 @@ local function onTurn(F, S, tag, battles, f)
 
   -- One screenshot of a real round, taken while the battle is asking what to do: the intro fade
   -- and the send-out animation are both over by then, so the frame is not a black one.
+  local asking = state.line and state.line:lower():find("will") and state.line:find("do")
   if state.shot == 0 and asking then state.shot = 1; F.shot(tag .. "_round") end
 
   -- The champion's state must hold while the battle runs.
@@ -456,8 +461,8 @@ local function case(name, fac, extra)
   for k, v in pairs(extra or {}) do c[k] = v end
   local edge = c.edge and EDGES[c.edge]
   if edge then
-    c.onTurn = function(F, S, tag, battles, f)
-      onTurn(F, S, tag, battles, f)
+    c.onTurn = function(F, S, tag, battles)
+      onTurn(F, S, tag, battles)
       watchField(F, S)
       if battles == 1 and not state.edgeSet and F.r16(S.gBattleMons + S.BattlePokemon.maxHP) > 0 then
         state.edgeSet = true

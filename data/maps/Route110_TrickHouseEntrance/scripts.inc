@@ -548,6 +548,12 @@ Route110_TrickHouseEntrance_EventScript_LeftOnJourneyNote2::
 	releaseall
 	end
 
+@ Continue restores only the tiles around the saved position. All eight
+@ puzzles use these stairs once the player has entered the secret code.
+Route110_TrickHousePuzzle_EventScript_RestoreStairs::
+	setmetatile 13, 1, METATILE_TrickHousePuzzle_Stairs_Down, FALSE
+	end
+
 Route110_TrickHousePuzzle_EventScript_Door::
 	lockall
 	switch VAR_TRICK_HOUSE_LEVEL

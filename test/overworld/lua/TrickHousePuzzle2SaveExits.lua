@@ -7,6 +7,7 @@
 -- room, the tile, the party, the rope and the switch unchanged. A save three tiles below the
 -- switch, a soft reset and Continue must restore the pressed switch and its shutter (ON_RESUME
 -- from the saved VAR_TEMP_1), and the player must walk across the closed pit, the only way on.
+-- After the code opens the door, the stairs must survive a save outside the door's map view.
 -- Out through the start door and back in through the scroll, every switch is up again. Then the
 -- Timer Ball with the Balls pocket full: the Trick Master keeps it (prize pickup 1), waits by the
 -- scroll after the corridor, refuses again while the pocket is full and hands it over once there
@@ -722,6 +723,21 @@ local function midPuzzleCase()
   if not warpScript(GRP, puzzleMap(1), 13, 2) then return end
   F.face("Up"); readMashed(tag .. "_door", newSaid())
   F.check(tag .. ": puzzle 2 door open", varGet(VAR_PUZZLE2) == 2, vars())
+  -- Save eight columns from the stairs. A closer save would include them
+  -- in the saved map view even if the map forgot to restore the open door.
+  local away = walk({ { 13, 3 }, { 10, 3 }, { 10, 5 }, { 8, 5 }, { 8, 4 }, { 5, 4 } }, tag .. "_away")
+  if not F.check(tag .. ": walked beyond the stairs' saved view", away, where()) then return end
+  if not F.check(tag .. ": saved away from the open stairs", driveSave() == "done") then return end
+  softReset()
+  F.idle(60)
+  if not F.check(tag .. ": continued in puzzle 2", F.boot(nil, true) and awaitControl(600)
+      and F.grp() == GRP and F.mapn() == puzzleMap(1), where()) then return end
+  local back = walk({ { 8, 4 }, { 8, 5 }, { 10, 5 }, { 10, 3 }, { 13, 3 }, { 13, 2 } }, tag .. "_back")
+  if not F.check(tag .. ": walked back to the stairs", back, where()) then return end
+  F.shot(tag .. "_stairs")
+  local tile = metatileAt(13, 1)
+  if not F.check(tag .. ": unlocked stairs survived Continue", varGet(VAR_PUZZLE2) == 2
+      and tile == 0x20B and not liveCollision(13, 1), string.format("tile=%03X %s", tile, vars())) then return end
   F.press("Up", 16)
   local arrived = waitMap(GRP, MAP_END, 400)
   awaitControl(900)

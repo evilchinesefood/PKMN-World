@@ -1,6 +1,11 @@
 Route110_TrickHousePuzzle5_MapScripts::
+	map_script MAP_SCRIPT_ON_LOAD, Route110_TrickHousePuzzle5_OnLoad
 	map_script MAP_SCRIPT_ON_TRANSITION, Route110_TrickHousePuzzle5_OnTransition
 	.byte 0
+
+Route110_TrickHousePuzzle5_OnLoad:
+	goto_if_eq VAR_TRICK_HOUSE_PUZZLE_5_STATE, 2, Route110_TrickHousePuzzle_EventScript_RestoreStairs
+	end
 
 Route110_TrickHousePuzzle5_OnTransition:
 	setvar VAR_TEMP_1, 0

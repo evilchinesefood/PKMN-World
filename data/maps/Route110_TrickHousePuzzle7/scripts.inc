@@ -85,6 +85,7 @@ Route110_TrickHousePuzzle7_EventScript_TeleportedTransition::
 
 Route110_TrickHousePuzzle7_OnLoad:
 	call_if_eq VAR_TRICK_HOUSE_PUZZLE_7_STATE_2, 1, Route110_TrickHousePuzzle7_EventScript_UpdateSwitchMetatiles
+	goto_if_eq VAR_TRICK_HOUSE_PUZZLE_7_STATE, 2, Route110_TrickHousePuzzle_EventScript_RestoreStairs
 	end
 
 Route110_TrickHousePuzzle7_OnFrame:

@@ -3,11 +3,7 @@ Route110_TrickHousePuzzle1_MapScripts::
 	.byte 0
 
 Route110_TrickHousePuzzle1_OnLoad:
-	goto_if_eq VAR_TRICK_HOUSE_PUZZLE_1_STATE, 2, Route110_TrickHousePuzzle1_EventScript_OpenDoor
-	end
-
-Route110_TrickHousePuzzle1_EventScript_OpenDoor::
-	setmetatile 13, 1, METATILE_TrickHousePuzzle_Stairs_Down, FALSE
+	goto_if_eq VAR_TRICK_HOUSE_PUZZLE_1_STATE, 2, Route110_TrickHousePuzzle_EventScript_RestoreStairs
 	end
 
 Route110_TrickHousePuzzle1_EventScript_Scroll::

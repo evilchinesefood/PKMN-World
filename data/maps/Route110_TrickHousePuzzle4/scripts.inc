@@ -1,5 +1,10 @@
 Route110_TrickHousePuzzle4_MapScripts::
+	map_script MAP_SCRIPT_ON_LOAD, Route110_TrickHousePuzzle4_OnLoad
 	.byte 0
+
+Route110_TrickHousePuzzle4_OnLoad:
+	goto_if_eq VAR_TRICK_HOUSE_PUZZLE_4_STATE, 2, Route110_TrickHousePuzzle_EventScript_RestoreStairs
+	end
 
 Route110_TrickHousePuzzle4_EventScript_Scroll::
 	lockall

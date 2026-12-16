@@ -1,7 +1,12 @@
 Route110_TrickHousePuzzle3_MapScripts::
+	map_script MAP_SCRIPT_ON_LOAD, Route110_TrickHousePuzzle3_OnLoad
 	map_script MAP_SCRIPT_ON_RESUME, Route110_TrickHousePuzzle3_OnResume
 	map_script MAP_SCRIPT_ON_TRANSITION, Route110_TrickHousePuzzle3_OnTransition
 	.byte 0
+
+Route110_TrickHousePuzzle3_OnLoad:
+	goto_if_eq VAR_TRICK_HOUSE_PUZZLE_3_STATE, 2, Route110_TrickHousePuzzle_EventScript_RestoreStairs
+	end
 
 Route110_TrickHousePuzzle3_OnResume:
 	call Route110_TrickHousePuzzle3_EventScript_UpdateButtonMetatiles

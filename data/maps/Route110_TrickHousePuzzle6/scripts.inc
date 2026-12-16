@@ -1,7 +1,12 @@
 Route110_TrickHousePuzzle6_MapScripts::
+	map_script MAP_SCRIPT_ON_LOAD, Route110_TrickHousePuzzle6_OnLoad
 	map_script MAP_SCRIPT_ON_TRANSITION, Route110_TrickHousePuzzle6_OnTransition
 	map_script MAP_SCRIPT_ON_WARP_INTO_MAP_TABLE, Route110_TrickHousePuzzle6_OnWarp
 	.byte 0
+
+Route110_TrickHousePuzzle6_OnLoad:
+	goto_if_eq VAR_TRICK_HOUSE_PUZZLE_6_STATE, 2, Route110_TrickHousePuzzle_EventScript_RestoreStairs
+	end
 
 Route110_TrickHousePuzzle6_OnTransition:
 	special RotatingGate_InitPuzzle

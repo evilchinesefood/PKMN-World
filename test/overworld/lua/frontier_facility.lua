@@ -129,6 +129,26 @@ local function pickMons(n)
   return not inPartyMenu()
 end
 
+local function aimMove(slot)
+  F.press("Up", 2); F.idle(4); F.press("Left", 2); F.idle(4)
+  if slot % 2 == 1 then F.press("Right", 2); F.idle(4) end
+  if slot >= 2 then F.press("Down", 2); F.idle(4) end
+end
+
+local function chooseMove(b, slot)
+  aimMove(slot)
+  -- With fewer than four moves, the cursor can stay put. Check its actual
+  -- slot because the no-PP message can send us back on the same 20-frame
+  -- cycle and leave us picking the exhausted move forever.
+  local cursor = F.r8(S.gMoveSelectionCursor + b)
+  local pp = S.gBattleMons + b * S.BattlePokemon.size + S.BattlePokemon.pp
+  if cursor >= 4 or F.r8(pp + cursor) > 0 then return end
+  for offset = 1, 3 do
+    local other = (cursor + offset) % 4
+    if F.r8(pp + other) > 0 then aimMove(other); return end
+  end
+end
+
 -- judge: every battler is held at full HP, so each Arena matchup runs its three turns to the referee.
 -- judge == "weak" holds only the foes there and leaves the player's Pokemon to take their damage.
 -- lose: the mirror of the normal steering. The foes stay at full HP and the player's battlers are
@@ -149,16 +169,13 @@ local function steerBattle(f, judge, lose)
     elseif judge ~= "weak" and F.r16(a + S.BattlePokemon.hp) > 0 and mx > 0 then F.w16(a + S.BattlePokemon.hp, mx) end
   end
   if f % 20 ~= 0 then F.idle(1); return end
-  local choosing = false
-  for b = 0, math.min(F.r8(S.gBattlersCount), 4) - 1, 2 do
-    if (F.r32(S.gBattlerControllerFuncs + 4 * b) & ~1) == (S.HandleInputChooseMove & ~1) then choosing = true end
-  end
-  if cb(S.BattleMainCB2) and choosing then
-    -- Walk the cursor over all four moves so an immunity or an evasion loop cannot stall the bot.
-    local slot = (f // 20) % 4
-    F.press("Up", 2); F.idle(4); F.press("Left", 2); F.idle(4)
-    if slot % 2 == 1 then F.press("Right", 2); F.idle(4) end
-    if slot >= 2 then F.press("Down", 2); F.idle(4) end
+  if cb(S.BattleMainCB2) then
+    for b = 0, math.min(F.r8(S.gBattlersCount), 4) - 1, 2 do
+      if (F.r32(S.gBattlerControllerFuncs + 4 * b) & ~1) == (S.HandleInputChooseMove & ~1) then
+        chooseMove(b, (f // 20) % 4)
+        break
+      end
+    end
   end
   F.press("A", 2)
 end

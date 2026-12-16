@@ -11,7 +11,10 @@ return {
     grindCaves = { JohtoVictoryRoad_1F = true },
     -- The rival blocks the road east to Route 29. Train north of Cherrygrove.
     -- Training west of Ice Path strands the runner behind the ice puzzle.
-    grindMap = { rival_and_police = 'Route30', clair = 'Route45', elm_master_ball = 'Route45' },
+    grindMap = {
+      rival_and_police = 'Route30',
+      clair = 'Route45', dragons_den = 'Route45', den_exit = 'Route45', elm_master_ball = 'Route45',
+    },
     -- Even at full HP, register locally. A loss can send us to Violet, leaving
     -- us at low-level encounters or on the wrong side of Ice Path.
     registerCenter = { burned_tower = true, clair = true },
@@ -19,8 +22,10 @@ return {
     -- Amphy is healed. A trip to the Gym can start downstairs or at the nurse.
     -- Elm calls on the way out of Pryce's Gym. After healing, head into town
     -- from the Center without trying to cross the ice back to Pryce.
+    -- Head straight to Dragon's Den after losing on the way to the shrine.
+    -- On den_exit, retrace the route through the cave to trigger Clair's scene.
     -- Return straight to the theater after a loss instead of visiting Elm again.
-    startAnywhere = { 'rival_and_police', 'jasmine', 'hideout_electrodes', 'elm_radio_call', 'kimono_dances' },
+    startAnywhere = { 'rival_and_police', 'jasmine', 'hideout_electrodes', 'elm_radio_call', 'dragons_den', 'kimono_dances' },
     gyms = {
       { beat = 'falkner', ace = 11, limit = 1000 }, { beat = 'bugsy', ace = 16, limit = 1000 },
       { beat = 'whitney', ace = 21, limit = 1000 }, { beat = 'morty', ace = 25, limit = 1000 },

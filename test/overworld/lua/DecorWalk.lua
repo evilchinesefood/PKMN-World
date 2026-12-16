@@ -322,8 +322,11 @@ local function settle(limit)
     elseif not hasControl() and i % 30 < 2 then
       -- B closes most things. Once B has changed nothing for 90 frames, cycle Up, A, B, B. Up then A
       -- accepts prompts that open on NO. B still backs out if A opened a submenu.
+      -- On the Trainer Card, B turns the card face up and another B closes it.
+      -- An intervening A can keep flipping the card back over indefinitely.
+      local onCard = F.cb2() == (S.CB2_TrainerCard & ~1)
       local cyc = { "Up", "A", "B", "B" }
-      k = (still >= 90) and cyc[(i // 30) % 4 + 1] or "B"
+      k = (still >= 90 and not onCard) and cyc[(i // 30) % 4 + 1] or "B"
     end
     joypad.set(k and { [k] = true } or {})
     emu.frameadvance()

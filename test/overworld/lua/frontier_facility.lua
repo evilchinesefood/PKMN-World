@@ -207,6 +207,21 @@ local function follower()
   end
 end
 
+-- The Tower corridor has no warp events. Check the scripted destination,
+-- not the door the player comes out of at x=8. field_door.c stores the
+-- map-grid coordinates in Task_AnimateDoor's data[6] and data[7].
+local function towerDoorOpening()
+  local x = F.r16(S.gSpecialVar_0x8006) == 1 and 15 or 12
+  local offset = S.BackupMapLayout.mapOffset
+  for i = 0, S.Task.count - 1 do
+    local task = S.gTasks + i * S.Task.stride
+    if F.r8(task + S.Task.isActive) ~= 0 and (F.r32(task + S.Task.func) & ~1) == S.Task_AnimateDoor
+       and F.r16(task + S.Task.data + 2 * 6) == x + offset
+       and F.r16(task + S.Task.data + 2 * 7) == 1 + offset then return true end
+  end
+  return false
+end
+
 local function runCase(c, base)
   local fac = FACILITIES[c.fac]
   local tag = c.name
@@ -253,8 +268,13 @@ local function runCase(c, base)
     if pc >= S.BattleScript_ArenaDoJudgment and pc < S.BattleScript_ArenaJudgmentPlayerLoses then return "judge" end
   end
   local domeMenus = 0
+  local tower = c.fac == "tower" or c.fac == "tower_doubles"
+  local doorOpened = false
   for f = 1, 150000 do
     if F.reportCrash(tag .. "_" .. f) then break end
+    if tower and not doorOpened and battles == 0 and F.ow() and F.grp() == FRONTIER and F.mapn() == 7 then
+      doorOpened = towerDoorOpening()
+    end
     if cb(S.CB2_SelectScreen) then
       rentals.rentThree(F)
       rented = personalities()
@@ -401,6 +421,7 @@ local function runCase(c, base)
     end
   end
   F.shot(tag .. "_end")
+  if tower then F.check(tag .. ": the destination door opened in the Tower corridor", doorOpened) end
 
   local streak = F.r16(F.sb2() + fac.streak + 2 * lvl)
   local status = F.r8(F.sb2() + STATUS)

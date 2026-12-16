@@ -25,6 +25,7 @@ local BASE = tonumber(os.getenv("PW_TOWER_BASE") or "") or 0x7070
 local MON = S.Pokemon.size
 local CONTEXT_RUNNING, CONTEXT_SHUTDOWN = 0, 2
 local LOBBY = { 36, 10 }
+local CLERK_TILE = { 14, 11 }
 local OUTSIDE = { 37, 58 }
 local HILL = { 26, 60 }
 
@@ -85,15 +86,17 @@ local function seedFor(tag)
   return h
 end
 
--- A seeded mash of A, B, Start, L, R and the D-pad; aOnly mashes A alone, so a Yes/No prompt
--- keeps its default answer.
+-- Assign each random draw to the same button across Lua processes. The nurse's
+-- Yes/No prompt gets only A so it keeps the default answer.
+local MASH = { { "A", 25 }, { "B", 30 }, { "Start", 6 }, { "L", 6 }, { "R", 6 } }
+local A_ONLY = { { "A", 30 } }
 local function mash(frames, until_, aOnly)
   for i = 1, frames do
     if i % 10 == 0 and F.reportCrash("mash") then return false end
     if until_ and i > 30 and until_() then break end
     local t = {}
-    for b, p in pairs(aOnly and { A = 30 } or { A = 25, B = 30, Start = 6, L = 6, R = 6 }) do
-      if rnd() % 100 < p then t[b] = true end
+    for _, button in ipairs(aOnly and A_ONLY or MASH) do
+      if rnd() % 100 < button[2] then t[button[1]] = true end
     end
     if t.R and t.Start then t.R = nil end
     if not aOnly and rnd() % 100 < 25 then t[DIRS[rnd() % 4 + 1]] = true end
@@ -192,12 +195,14 @@ F.run(function()
   F.check("nurse: the party is healed", hp(0) == maxHp(0) and hp(1) == maxHp(1),
     string.format("hp %d/%d %d/%d", hp(0), maxHp(0), hp(1), maxHp(1)))
 
-  F.check("walk below the clerk's counter", F.route({ { 14, 11 } }, "clerk"))
+  F.check("walk below the clerk's counter", F.route({ CLERK_TILE }, "clerk"))
   interact("clerk", "Up", 2500)
   F.check("mart: 0 money buys nothing", F.money() == 0, "money=" .. F.money())
 
   F.check("lobby: the floors stay sealed", inLobby())
-  F.check("walk to the door", F.route({ { 9, 11 }, { 9, 15 } }, "exit"))
+  -- The last shop input can step south. Return to the counter aisle before
+  -- walking west, since the wandering trainer can occupy (11..13, 12).
+  F.check("walk to the door", F.route({ CLERK_TILE, { 9, 11 }, { 9, 15 } }, "exit"))
   for _ = 1, 20 do joypad.set({ Down = true }); emu.frameadvance() end
   joypad.set({})
   for _ = 1, 200 do if F.grp() == OUTSIDE[1] and F.mapn() == OUTSIDE[2] and F.ow() then break end F.idle(4) end

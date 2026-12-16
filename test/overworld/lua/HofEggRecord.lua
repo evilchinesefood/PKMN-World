@@ -110,10 +110,12 @@ for _, k in ipairs({ "CB2_Intro", "CB2_InitTitleScreen", "CB2_WorldTitleScreen",
 end
 
 local DIRS = { "Up", "Down", "Left", "Right" }
+-- A fixed order assigns each seeded draw to the same button across runs.
+local MASH = { { "A", 30 }, { "B", 25 }, { "Start", 8 }, { "Select", 8 }, { "L", 8 }, { "R", 8 } }
 local function mashFrame()
   local t = {}
-  for b, p in pairs({ A = 30, B = 25, Start = 8, Select = 8, L = 8, R = 8 }) do
-    if rnd() % 100 < p then t[b] = true end
+  for _, button in ipairs(MASH) do
+    if rnd() % 100 < button[2] then t[button[1]] = true end
   end
   if t.R and t.Start then t.R = nil end
   if t.A and t.B and t.Start and t.Select then t.Select = nil end

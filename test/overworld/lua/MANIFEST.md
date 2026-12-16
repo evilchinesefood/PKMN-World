@@ -5998,8 +5998,10 @@ event with real input under a seeded mash of A, B, Start, L, R and the D-pad (ne
 board must open no blank records screen (window 0's ink after the fade), the entry trigger must
 walk the player back below the counter, the nurse must heal across her counter, the clerk's mart
 must take nothing from an empty wallet, the floors stay sealed and the door returns to Seven Island.
-Control: the Trainer Hill board still prints its TIME BOARD (6,373 inked pixels). Unfixed **27/28**
-(the blank board, also on the pre-removal ROM), fixed **28/28**. `PW_TOWER_BASE=<n>` reseeds.
+The Trainer Hill board still prints its Time Board. The original blank board scored **27/28**
+and the corrected lobby scored **28/28**. `PW_TOWER_BASE=<n>` reseeds the inputs. Buttons consume
+random draws in a fixed order. If the last shop input moves the player, the walk returns to the
+clerk's tile on row 11 before heading west, clear of the trainer who wanders below that aisle.
 
 ### `HofEggRecord.lua`
 

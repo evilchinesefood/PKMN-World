@@ -1719,7 +1719,9 @@ return function(F, S)
     local frontier = { { k = startK, g = g0, m = m0, x = sx, y = sy, d = 0 } }
     local visited = 0
     while #frontier > 0 and visited < 3000 do
-      table.sort(frontier, function(a, b) return a.d < b.d end)
+      -- Connection tiles come from pairs(reach), whose order varies across Lua processes.
+      -- Break equal costs by map and entry tile so replays take the same path past trainers.
+      table.sort(frontier, function(a, b) return a.d < b.d or (a.d == b.d and a.k < b.k) end)
       local n = table.remove(frontier, 1)
       visited = visited + 1
       if N.debugRoute == 'pop' then L(string.format('    pop %s(%d,%d) d=%d', N.mapName(n.g, n.m), n.x, n.y, n.d)) end

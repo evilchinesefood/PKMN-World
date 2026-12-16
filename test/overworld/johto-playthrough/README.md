@@ -18,6 +18,7 @@ python3 test/overworld/johto-playthrough/run.py                  # the whole cam
 python3 test/overworld/johto-playthrough/run.py --from pryce --resume-dir /path/to/prior/case
 python3 test/overworld/johto-playthrough/run.py --suite kurt_fast_ball.lua
 python3 test/overworld/johto-playthrough/run.py --suite TakeWarp.lua
+python3 test/overworld/johto-playthrough/run.py --suite RouteExitTie.lua
 python3 test/overworld/johto-playthrough/run.py --suite MessageText.lua
 python3 test/overworld/johto-playthrough/run.py --suite BattleMoveCursor.lua
 python3 test/overworld/johto-playthrough/run.py --suite hard_tier_battles.lua --timeout 7000
@@ -31,6 +32,10 @@ Pokéblock labels and shop spacing use the correct font when a message switches 
 `BattleMoveCursor.lua` gives Geodude three moves and starts a wild battle. The driver
 crosses between Rock Polish and Defense Curl in both directions. The test checks the
 cursor before each selection and the move the game used on the previous turn.
+
+`RouteExitTie.lua` checks two equally short crossings from Route 120 to Route 121. The planner
+must choose the same entry tile in either iteration order and still use the other crossing
+when the first is blocked.
 
 `TakeWarp.lua` tests how the playthrough detects an exit. The closed shutters in Goldenrod
 Underground block the route to Storage, so the runner must report that it stayed in the room.

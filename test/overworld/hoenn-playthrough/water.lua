@@ -113,7 +113,13 @@ return function(F, N, C)
         launch[#launch + 1] = { x = x, y = y, cost = cost }
       end
     end
-    table.sort(launch, function(a, b) return a.cost < b.cost end)
+    -- pairs(reach) has no stable order. At Sootopolis, two equally close tiles
+    -- lead to the same underwater warp but require different controller inputs.
+    table.sort(launch, function(a, b)
+      if a.cost ~= b.cost then return a.cost < b.cost end
+      if a.x ~= b.x then return a.x < b.x end
+      return a.y < b.y
+    end)
     local hops = {}
     if fixed then
       local to = MAPS[fixed.map]

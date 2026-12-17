@@ -26,6 +26,10 @@ code makes older checkpoints crash on load, so after one, run the campaign from 
   tutorial, a savestate search over the Mauville Gym switches, the Lavaridge Gym holes, the
   Fortree Gym rotating gates, the Petalburg Gym doors, Strength pushes, and Juan's ice floor.
 - `water.lua` adds Dive and emerge, and lets `N.travel` plan routes through underwater maps.
+- `WaterLaunchTie.lua` checks that the planner consistently picks the same Dive tile outside
+  the Cave of Origin. It then blocks that tile and checks that the other equally close tile
+  reaches the same landing.
+  Run `python3 test/overworld/johto-playthrough/run.py --campaign hoenn --suite ../hoenn-playthrough/WaterLaunchTie.lua`.
 - `probe_dive.lua` proves the Dive routes into Seafloor Cavern and Sootopolis. It uses debug
   warps and badges, because it tests the swimming, not the story.
 - `owe_approach_around_blocker.lua` is the #398 regression. It stages the Rusturf Tunnel freeze, with

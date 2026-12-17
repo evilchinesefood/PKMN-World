@@ -3,10 +3,12 @@
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor
+import errno
 import json
 import os
 from pathlib import Path
 import re
+import signal
 import struct
 import subprocess
 import sys
@@ -75,8 +77,7 @@ def main():
     shared = out / "shared"
     records = []
 
-    def run(label, mode, expected, *, extra=(), bundled=True, selected_rom=rom,
-            reason=None):
+    def run(label, mode, *, reason=None, extra=(), bundled=True, selected_rom=rom):
         env = os.environ.copy()
         env.update(MGBA_HEADLESS=str(fake), FAKE_MODE=mode)
         env.update({key: "INHERITED_BAD_VALUE" for key in INHERITED})
@@ -87,31 +88,49 @@ def main():
         result = subprocess.run(command, cwd=ROOT, env=env, capture_output=True,
                                 text=True)
         output = result.stdout + result.stderr
-        ok = (result.returncode == 0) == expected
-        if reason:
-            ok = ok and reason in output
-        record = {"case": label, "expected_pass": expected,
+        # A missing fixture or a setup failure must not count as a successful
+        # rejection of corrupt data. NativeRunner reports case failures on stderr.
+        if reason is None:
+            ok = result.returncode == 0
+        else:
+            ok = result.returncode == 1 and any(
+                line.startswith("CASE FAILED: ") and reason in line
+                for line in result.stderr.splitlines()
+            )
+        record = {"case": label, "expected_pass": reason is None, "expected_reason": reason,
                   "returncode": result.returncode, "ok": ok, "output": output}
         print(f"{'PASS' if ok else 'FAIL'} {label} rc={result.returncode}", flush=True)
         return record
 
-    for mode in ("none", "wrongname", "wronghash", "zero", "partial", "fail",
-                 "nonzero", "timeout", "crash"):
-        records.append(run(mode, mode, False))
-    records.append(run("inherited-selectors", "env", True))
+    expected_failures = {
+        "none": "expected exactly SmokeBoot.PASS; found []",
+        "wrongname": "expected exactly SmokeBoot.PASS; found ['Wrong.PASS']",
+        "wronghash": "wrong-ROM PASS sentinel",
+        "zero": "positive, equal assertion counts",
+        "partial": "positive, equal assertion counts",
+        "fail": "case wrote a FAIL sentinel",
+        "nonzero": "emulator exited 7",
+        "timeout": "emulator timed out after",
+        "crash": f"emulator exited {-signal.SIGTERM}",
+    }
+    for mode, reason in expected_failures.items():
+        records.append(run(mode, mode, reason=reason))
+    records.append(run("inherited-selectors", "env"))
     stale = shared / "SmokeBoot.PASS"
     stale.write_text("STALE SENTINEL MUST SURVIVE")
-    record = run("stale-sibling", "none", False)
+    record = run("stale-sibling", "none", reason=expected_failures["none"])
     record["ok"] = record["ok"] and stale.read_text() == "STALE SENTINEL MUST SURVIVE"
     records.append(record)
     with ThreadPoolExecutor(max_workers=2) as pool:
-        records.extend(pool.map(lambda n: run(f"concurrent-{n}", "good", True),
+        records.extend(pool.map(lambda n: run(f"concurrent-{n}", "good"),
                                 range(2)))
-    records.append(run("missing-fixture", "good", False,
-                       extra=(str(out / "missing.srm"),)))
+    missing = str(out / "missing.srm")
+    records.append(run("missing-fixture", "good", extra=(missing,),
+                       reason=f"{os.strerror(errno.ENOENT)}: {missing!r}"))
     corrupt = out / "corrupt.srm"
     corrupt.write_bytes(bytes(131072))
-    records.append(run("corrupt-fixture", "good", False, extra=(str(corrupt),)))
+    records.append(run("corrupt-fixture", "good", extra=(str(corrupt),),
+                       reason="failed signature or checksum"))
     # A complete set of correct sector checksums can still mix two saves.
     mixed = out / "mixed.srm"
     flash = bytearray(SavePatch.FLASH_SIZE)
@@ -119,13 +138,13 @@ def main():
         offset = (i + 1) * SavePatch.SECTOR_SIZE - SavePatch.FOOTER
         struct.pack_into("<HHII", flash, offset, i, 0, SavePatch.SIGNATURE, 2 if i else 4)
     mixed.write_bytes(flash)
-    records.append(run("mixed-counter-fixture", "good", False, extra=(str(mixed),),
-                       reason="counters"))
+    records.append(run("mixed-counter-fixture", "good", extra=(str(mixed),),
+                       reason="inconsistent or wrong-parity counters"))
     wrong_rom = out / "wrong.gba"
     data = bytearray(rom.read_bytes())
     data[1024] ^= 1
     wrong_rom.write_bytes(data)
-    records.append(run("wrong-rom-elf-pair", "good", False, bundled=False,
+    records.append(run("wrong-rom-elf-pair", "good", bundled=False,
                        selected_rom=wrong_rom, reason="ROM/ELF mismatch"))
     wrong_symbols = out / "wrong-symbols.lua"
     text, count = re.subn(r"(gMain\s*=\s*)0x[0-9a-fA-F]+", r"\g<1>0x00000000",
@@ -133,25 +152,26 @@ def main():
     if count != 1:
         raise ValueError("generated symbols did not contain gMain")
     wrong_symbols.write_text(text)
-    records.append(run("wrong-symbols", "good", False, bundled=False,
+    records.append(run("wrong-symbols", "good", bundled=False,
                        extra=("--symbols", str(wrong_symbols)),
                        reason="symbols do not match"))
-    records.append(run("wrong-rom-with-bundle", "good", False,
+    records.append(run("wrong-rom-with-bundle", "good",
                        selected_rom=wrong_rom, reason="ROM does not match"))
-    records.append(run("wrong-elf-with-bundle", "good", False,
+    records.append(run("wrong-elf-with-bundle", "good",
                        extra=("--elf", str(wrong_rom)), reason="ELF does not match"))
-    records.append(run("wrong-symbols-with-bundle", "good", False,
+    records.append(run("wrong-symbols-with-bundle", "good",
                        extra=("--symbols", str(wrong_symbols)), reason="symbols do not match"))
     trailer = out / "trailer.srm"
     trailer.write_bytes((HERE / "lua/fixtures/v3.srm").read_bytes() + b"trailer")
-    records.append(run("unsupported-fixture-trailer", "good", False,
-                       extra=(str(trailer),), reason="raw"))
+    records.append(run("unsupported-fixture-trailer", "good",
+                       extra=(str(trailer),), reason="fixture must be a raw"))
     legacy = HERE / "lua/fixtures/v3.srm"
-    records.append(run("historical-refusal-fixture", "good", True, extra=(str(legacy),)))
+    records.append(run("historical-refusal-fixture", "good", extra=(str(legacy),)))
     bad_legacy = out / "changed-v3.srm"
     historical = bytearray(legacy.read_bytes()); historical[100] ^= 1
     bad_legacy.write_bytes(historical)
-    records.append(run("corrupt-historical-fixture", "good", False, extra=(str(bad_legacy),)))
+    records.append(run("corrupt-historical-fixture", "good", extra=(str(bad_legacy),),
+                       reason="failed signature or checksum"))
     directories = [re.search(r"^case-dir: (.+)$", r["output"], re.MULTILINE)
                    for r in records]
     unique = all(directories) and len({m[1] for m in directories}) == len(records)

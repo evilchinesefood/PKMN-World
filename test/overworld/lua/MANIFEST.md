@@ -1031,9 +1031,13 @@ occupation flag.
 
 ### `JohtoWhirlpool.lua`
 
-Issue #160: Whirlpool / Glacier Badge. Without `FLAG_JOHTO_BADGE_7` the tile refuses with the
-swirling-water message; with it, `applymovement` slides three tiles in the facing direction and
-walks over the 2×2 invisible Archer blockers. Dragon's Den Cavern, from the dock, is the bed.
+Issue #160 covers Whirlpool and the Glacier Badge. Without `FLAG_JOHTO_BADGE_7`, the whirlpool
+shows the swirling-water message. With the badge, the player slides three tiles over the 2×2
+invisible blockers. The test crosses both whirlpools in Dragon's Den Cavern and enters the shrine.
+It releases the D-pad as each tile starts and checks both the player object and saved coordinates.
+The old controller changed movement flags, reached (37,47) with the save still at (30,47), then
+rewrote the save to continue. The new walk reaches the door at (31,47) without that correction.
+Measured **16/16** at four clock settings.
 
 ### `JohtoWhiteoutHeal.lua`
 

@@ -77,13 +77,18 @@ local function regionVarSet(id, v)
   F.w16(F.sb3() + S.SaveBlock3.regionVars + (id - REGION_VARS_START) * 2, v)
 end
 
+local function playerPos()
+  local obj = S.gObjectEvents + F.r8(S.gPlayerAvatar + 5) * S.ObjectEvent.stride
+  return F.rs16(obj + S.ObjectEvent.x) - MAP_OFFSET, F.rs16(obj + S.ObjectEvent.y) - MAP_OFFSET
+end
 local function here()
   local x, y = F.pos()
-  return string.format("grp=%d map=%d pos=(%d,%d)", F.grp(), F.mapn(), x, y)
+  return string.format("grp=%d map=%d pos=(%d,%d) obj=(%d,%d)", F.grp(), F.mapn(), x, y, playerPos())
 end
 local function at(t)
   local x, y = F.pos()
-  return x == t[1] and y == t[2]
+  local ox, oy = playerPos()
+  return x == t[1] and y == t[2] and ox == x and oy == y
 end
 local function surfing()
   return (F.r8(S.gPlayerAvatar) & PLAYER_AVATAR_FLAG_SURFING) ~= 0
@@ -167,48 +172,17 @@ local function despawnOwMons()
   return n
 end
 
-local function playerObj()
-  for i = 0, 15 do
-    local b = S.gObjectEvents + i * S.ObjectEvent.stride
-    if (F.r8(b) & 1) == 1 and F.r8(b + S.ObjectEvent.localId) == ID_PLAYER then
-      return b
-    end
-  end
-  return S.gObjectEvents
-end
-
-local function parkFollower()
-  for i = 0, 15 do
-    local b = S.gObjectEvents + i * S.ObjectEvent.stride
-    if (F.r8(b) & 1) == 1 and F.r8(b + S.ObjectEvent.localId) == ID_FOLLOWER then
-      F.w16(b + S.ObjectEvent.x, PARK_X)
-      F.w16(b + S.ObjectEvent.y, PARK_Y)
-      F.w16(b + OBJ_PREV_X, PARK_X)
-      F.w16(b + OBJ_PREV_X + 2, PARK_Y)
-      F.w8(b + S.ObjectEvent.flags1, F.r8(b + S.ObjectEvent.flags1) | 0x20)
-    end
-  end
-end
-
--- applymovement-while-surfing leaves player byte0=0xC1 (heldMovementActive+Finished)
--- with action FACE_RIGHT, rewritten every frame. F.step is then a no-op until the
--- bits are cleared on the SAME frame as the input.
-local clearHeldEachStep = false
+-- A long press can surf two tiles. Release as soon as the first tile starts
+-- and let the engine finish it without changing the player's movement state.
 local function stepSafe(dir)
   despawnOwMons()
   if crash("step_" .. dir) then return false end
-  if not clearHeldEachStep then return F.step(dir) end
   local x0, y0 = F.pos()
-  local pob = playerObj()
   for _ = 1, 40 do
-    F.w8(pob + 0x1C, 0xFF)
-    F.w8(pob, F.r8(pob) & ~0xC0)
-    joypad.set({ [dir] = true }); emu.frameadvance()
+    F.press(dir, 1)
     local x, y = F.pos()
     if x ~= x0 or y ~= y0 then
-      -- Tile has started. Stop poking heldMovement and stop holding the key;
-      -- let the engine finish this one tile.
-      for _ = 1, 16 do joypad.set({}); emu.frameadvance() end
+      F.idle(16)
       return true
     end
   end
@@ -440,10 +414,8 @@ F.run(function()
   local xAfter, yAfter = F.pos()
   F.shot("with_badge_slid")
   dumpAround("after_slide")
-  local slid = (xAfter == WP1_LAND[1] and yAfter == WP1_LAND[2])
-            or (math.abs(xAfter - xBefore) + math.abs(yAfter - yBefore) == 3)
   F.check("with FLAG_JOHTO_BADGE_7 the player slides 3 tiles to the far side",
-    slid, string.format("(%d,%d)->(%d,%d) want (%d,%d)",
+    at(WP1_LAND), string.format("(%d,%d)->(%d,%d) want (%d,%d)",
       xBefore, yBefore, xAfter, yAfter, WP1_LAND[1], WP1_LAND[2]))
 
   -- Shrine path: cross the (15,39) whirlpool (already badged) and walk to (31,47).
@@ -453,12 +425,7 @@ F.run(function()
   -- landing tile jumped 3 tiles (another slide_right) to (29,22).
   F.idle(180)
   local px, py = F.pos()
-  local pob = playerObj()
-  F.L(string.format("  post-slide settle %s obj=(%d,%d) byte0=0x%02X action=0x%02X",
-    here(), F.rs16(pob + S.ObjectEvent.x) - 7, F.rs16(pob + S.ObjectEvent.y) - 7,
-    F.r8(pob), F.r8(pob + 0x1C)))
-  clearHeldEachStep = true
-  px, py = F.pos()
+  F.L("  post-slide settle " .. here())
   -- Drive south first onto the y=23 water band, then west. Never walk left on
   -- y=22 -- that is back into the 2x2.
   local toWp2 = routeSafe({ { px, py + 1 }, { 23, py + 1 }, { 23, 29 }, { 22, 29 },
@@ -480,27 +447,13 @@ F.run(function()
       if x == WP2_LAND[1] and y == WP2_LAND[2] then break end
     end
     F.idle(80)
-    clearHeldEachStep = true
     local a1x, a1y = F.pos()
     F.shot("wp2_slid")
     F.check("the shrine-path whirlpool also slides 3 tiles south",
       a1x == WP2_LAND[1] and a1y == WP2_LAND[2],
       string.format("(%d,%d)->(%d,%d)", a0x, a0y, a1x, a1y))
     if at(WP2_LAND) then
-      parkFollower()
       local toDoor = routeSafe({ { 15, 48 }, { 24, 48 }, { 24, 47 }, { 31, 47 } }, "to_shrine")
-      if not (toDoor and at(SHRINE_FRONT)) then
-        -- Hammer-step can leave SaveBlock1 behind the object. Collision uses the
-        -- object, so resync the save pos and retry from where the sprite actually is.
-        local pob = playerObj()
-        local ox = F.rs16(pob + S.ObjectEvent.x) - 7
-        local oy = F.rs16(pob + S.ObjectEvent.y) - 7
-        F.w16(F.sb1() + S.SaveBlock1.x, ox)
-        F.w16(F.sb1() + S.SaveBlock1.y, oy)
-        F.L(string.format("  resynced SaveBlock to obj (%d,%d)", ox, oy))
-        parkFollower()
-        toDoor = routeSafe({ SHRINE_FRONT }, "to_shrine_retry")
-      end
       F.check("walked to the shrine door's south tile (31,47) after the crossing",
         toDoor and at(SHRINE_FRONT), here())
       F.shot("shrine_front")
@@ -509,10 +462,6 @@ F.run(function()
       F.check("shrine door tile (31,46) is MB_ANIMATED_DOOR",
         beh == MB_ANIMATED_DOOR,
         string.format("metatile=0x%03X behavior=%d", mid, beh))
-      -- From (30,47) the door is one tile north-east; try Up if already on (31,47),
-      -- otherwise Right then Up.
-      parkFollower()
-      if not at(SHRINE_FRONT) then stepSafe("Right") end
       F.face("Up")
       F.idle(10)
       stepSafe("Up")

@@ -4576,10 +4576,14 @@ Manual (about 160 seconds, needs `--timeout 1200 --env PW_MAX_FRAMES=1500000`). 
 all five contest categories through the real contest flow. Setup maxes a Milotic's conditions and
 sheen, gives it each category's Hyper ribbon (substructs re-encrypted with a fresh checksum) and leaves
 `FLAG_HIDE_LILYCOVE_MUSEUM_CURATOR` and `VAR_LILYCOVE_MUSEUM_2F_STATE` as following the 1F curator does.
-Each category: receptionist, Enter, Master Rank, category, Milotic, a different move each turn, accept
-the artist. A category is retried until a win scores the artist's 800 points; each must leave the
-Master ribbon and the painting flag. The museum 2F must then hang five different paintings and the
-curator must give the Glass Ornament. Measured **27/27**; no defect found.
+Each entry checks that the player stops at (14,4) in front of the desk. The old route tried to step
+onto the counter at (14,3) and reported a blocked path even when registration succeeded. The test
+now waits the same 34 frames before talking to preserve the contest timing. Choose Enter, Master
+Rank, the category and Milotic, use a different move each turn and accept the artist's offer.
+Each category gets up to ten tries to win with the artist's 800 points and earn the Master ribbon
+and painting flag. On 2F, both halves of each painting must match its category. Comparing only
+neighboring left tiles missed duplicates and damaged right halves. The curator must then give the
+Glass Ornament. Measured **24/24** across seven entries. The count varies with retries.
 
 ### `RelearnerFanfareMusic.lua`
 

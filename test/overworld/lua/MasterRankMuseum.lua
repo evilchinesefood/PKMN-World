@@ -65,7 +65,13 @@ end
 local function contest(cat)
   local tag = CATS[cat]
   F.check(tag .. ": warp to the lobby", F.warpTo(0, 1, 3, 0, 0, 4, 0, 0, 0, 13, 4, tag))
-  F.route({ { 14, 5 }, { 14, 3 } }, tag); F.face("Up")
+  -- The receptionist is at (14,2) behind the counter at (14,3).
+  local atDesk = F.route({ { 14, 5 }, { 14, 4 } }, tag)
+  if not F.check(tag .. ": reached the contest desk", atDesk, where()) then return false end
+  -- Preserve the contest RNG timing of the old blocked step (30 held frames and 4 idle).
+  F.idle(34)
+  F.shot(tag .. "_desk")
+  F.face("Up")
   F.press("A", 2); F.idle(30)
   local wants = { 0, 3, cat }
   local mc, sawContest, sawPainting, sawYesNo, lastShot, turns = 0, false, false, 0, 0, 0
@@ -131,11 +137,21 @@ F.run(function()
   F.idle(120); F.shot("museum_2f")
   local w = F.r32(S.gBackupMapLayout); local map = F.r32(S.gBackupMapLayout + 8)
   local function mt(x, y) return F.r16(map + ((x + 7) + (y + 7) * w) * 2) & 0x3FF end
-  local frames = { { 10, 6 }, { 18, 6 }, { 14, 10 }, { 6, 10 }, { 2, 6 } }
-  local hung = {}
-  for i, p in ipairs(frames) do hung[i] = string.format("%03X", mt(p[1], p[2])) end
-  F.check("museum: five different paintings hang in the five frames", #hung == 5 and hung[1] ~= hung[2] and hung[2] ~= hung[3]
-    and hung[3] ~= hung[4] and hung[4] ~= hung[5] and hung[1] ~= hung[5], table.concat(hung, " "))
+  -- Left and right metatiles from the museum's Set*Painting scripts, in contest order.
+  local frames = {
+    { 10,  6, 0x25E, 0x25F }, -- Cool
+    { 18,  6, 0x25C, 0x25D }, -- Beauty
+    { 14, 10, 0x260, 0x261 }, -- Cute
+    {  6, 10, 0x25A, 0x25B }, -- Smart
+    {  2,  6, 0x262, 0x263 }, -- Tough
+  }
+  local hung, complete = {}, true
+  for i, p in ipairs(frames) do
+    local left, right = mt(p[1], p[2]), mt(p[1] + 1, p[2])
+    hung[i] = string.format("%s=%03X/%03X", CATS[i - 1], left, right)
+    if left ~= p[3] or right ~= p[4] then complete = false end
+  end
+  F.check("museum: five different paintings hang in the five frames", complete, table.concat(hung, " "))
   F.route({ { 13, 8 }, { 11, 8 } }, "curator"); F.face("Left")
   F.press("A", 2)
   for _ = 1, 200 do F.idle(15); if scriptDone() then break end; F.press("A", 2) end

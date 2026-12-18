@@ -404,8 +404,8 @@ MauvilleCity_PokemonCenter_1F_Text_EggsHatchedAction::
 MauvilleCity_PokemonCenter_1F_Text_EggsHatchedStory::
 	.string "This is a tale of a TRAINER\n"
 	.string "named {STR_VAR_3}.\p"
-	.string "This TRAINER hatched {STR_VAR_1} POKéMON\n"
-	.string "from EGGS!\p"
+	.string "This TRAINER hatched {STR_VAR_1}\n"
+	.string "POKéMON from EGGS!\p"
 	.string "{STR_VAR_3} is a legendary warmer\n"
 	.string "of EGGS!$"
 

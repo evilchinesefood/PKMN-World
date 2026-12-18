@@ -376,6 +376,9 @@ class Values:
             "player": [g * player for g in typed],
             "tv_nickname": [g * TV_NICKNAME_LENGTH for g in typed],
             "nickname": self.kinds["species"] + [g * mon for g in typed],
+            "ev": [enc("255")],  # MAX_PER_STAT_EVS is 252 or 255
+            "iv": [enc("31")],
+            "game_stat": [enc(f"{0xFFFFFF:,}")],  # IncrementGameStat cap, printed with commas
             "number": [enc("65535")],
             "amount": [enc("999,999")],  # an amount with its commas, up to the money cap
         })
@@ -528,6 +531,12 @@ def tmhm_constants(prefix):
 
 # Buffers filled where the script cannot see: by a macro's caller or by C. Each names its source.
 HINTS = {
+    # StorytellerDisplayStory prints the recorded trainer's stat and name.
+    "MauvilleCity_PokemonCenter_1F_Text_EggsHatchedStory": {"STR_VAR_1": ("game_stat", set),
+                                                            "STR_VAR_3": ("player", set)},
+    # Script_GetChosenMon* in script_pokemon_util.c fills all three buffers with decimal stats.
+    **{f"Debug_EventScript_Text_{side}{stat}s": {f"STR_VAR_{n}": (stat.lower(), set) for n in (1, 2, 3)}
+       for side in ("Offensive", "Defensive") for stat in ("EV", "IV")},
     # EventScript_ObtainedTMHMMessage: the TM or HM, and the move BufferTMHMMoveName names.
     "gText_ObtainedTheTMHM": {"STR_VAR_1": ("item", lambda: tmhm_constants("ITEM_")),
                               "STR_VAR_2": ("move", lambda: tmhm_constants("MOVE_"))},

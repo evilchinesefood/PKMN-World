@@ -120,10 +120,6 @@ ContestLiveUpdates_Text_ValiantEffortButLost	{STR_VAR_1} should learn from this 
 ContestLiveUpdates_Text_ValiantEffortButLost	{STR_VAR_1} turned in a valiant effort,	upstream-unresolved
 ContestLiveUpdates_Text_WonBothRounds	Spectator: The {STR_VAR_2} was tops in	upstream-unresolved
 Debug_EventScript_TellTheTime_Text_0	{STR_VAR_1}, {STR_VAR_2}:{STR_VAR_3}	upstream-cut
-Debug_EventScript_Text_DefensiveEVs	HP EVs: {STR_VAR_1}, DEF EVs: {STR_VAR_2}, SPDEF EVs: {STR_VAR_3}	upstream-cut
-Debug_EventScript_Text_DefensiveIVs	HP IVs: {STR_VAR_1}, DEF IVs: {STR_VAR_2}, SPDEF IVs: {STR_VAR_3}	upstream-cut
-Debug_EventScript_Text_OffensiveEVs	ATK EVs: {STR_VAR_1}, SPATK EVs: {STR_VAR_2}, SPEED EVs: {STR_VAR_3}	upstream-cut
-Debug_EventScript_Text_OffensiveIVs	ATK IVs: {STR_VAR_1}, SPATK IVs: {STR_VAR_2}, SPEED IVs: {STR_VAR_3}	upstream-cut
 Debug_PokemonStorageSize	{PKMN}Storage size: {STR_VAR_1}b/{STR_VAR_2}b.	upstream-cut
 Debug_SaveBlock1Size	SaveBlock1 size: {STR_VAR_1}b/{STR_VAR_2}b.	upstream-cut
 Debug_SaveBlock2Size	SaveBlock2 size: {STR_VAR_1}b/{STR_VAR_2}b.	upstream-cut
@@ -211,7 +207,6 @@ MatchCall_PersonalizedText42	My {STR_VAR_2} has grown even more	upstream-cut
 MatchCall_WildBattleText2	I tried to catch a nice {STR_VAR_2}	upstream-cut
 MatchCall_WildBattleText3	this {STR_VAR_2}, but it took off.	upstream-unresolved
 MauvilleCity_PokemonCenter_1F_Text_CheckedClockStory	{STR_VAR_3} must be a punctual TRAINER	upstream-cut
-MauvilleCity_PokemonCenter_1F_Text_EggsHatchedStory	This TRAINER hatched {STR_VAR_1} POKéMON	upstream-cut
 MauvilleCity_PokemonCenter_1F_Text_PokemonEvolvedStory	This TRAINER made {STR_VAR_1} POKéMON	upstream-unresolved
 MauvilleCity_PokemonCenter_1F_Text_SafariGamesStory	{STR_VAR_3} is a TRAINER whose wild side	upstream-cut
 MauvilleCity_PokemonCenter_1F_Text_SlotJackpotsStory	{STR_VAR_3} is a TRAINER who was lucky	upstream-unresolved

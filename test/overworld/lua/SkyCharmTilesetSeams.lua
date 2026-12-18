@@ -10,6 +10,8 @@
 --     garbage. Ecruteak City checks a corner, two edges at once. Violet City checks a step across a
 --     seam into Route 31's own closed strip, refused one tile before the edge.
 --   open: three seams that draw correctly, one per region, still fly to the edge and across.
+--   border: fly from Route 39 to Route 38 and back. The four rows above the farm must look
+--     exactly as they did before crossing, with no leftover soil from Route 38.
 --   old save: a real save made on the ROM before this change, landed in Route 5's sealed pocket at
 --     (24,39), now inside the closed strip. It continues on foot, the pocket walks, the Sky Charm
 --     lifts off, every step that goes deeper or sideways inside the strip is refused, and flight
@@ -267,6 +269,38 @@ local function oldSave()
   F.check(tag .. ": walkable after the landing", F.step("Up") and F.step("Down"), where())
 end
 
+-- At row zero, the top four full rows of border are metatile rows 3..6 in the camera's
+-- circular buffer. Read all three layers, compensating for the camera's scroll position.
+local function farmBorder()
+  local left, top = F.r8(S.sFieldCameraOffset + 2), F.r8(S.sFieldCameraOffset + 3)
+  local tiles = {}
+  for _, buf in ipairs({ S.gOverworldTilemapBuffer_Bg1, S.gOverworldTilemapBuffer_Bg2, S.gOverworldTilemapBuffer_Bg3 }) do
+    local base = F.r32(buf)
+    for y = 6, 13 do
+      local row = (top + y) % 32 * 32
+      for x = 0, 29 do
+        tiles[#tiles + 1] = F.r16(base + (row + (left + x) % 32) * 2)
+      end
+    end
+  end
+  return table.concat(tiles, ",")
+end
+
+local function farmRoundTrip()
+  if not start("farm_border", 85, 2, 36, 20) then return end
+  if not F.check("farm: reach Route 39's northeast corner",
+    flyTo("y", 0) and flyTo("x", 39) and at(85, 2, 39, 0) and flying(), where()) then return end
+  F.shot("farm_before")
+  local before = farmBorder()
+  pressOn("Right", 9)
+  if not F.check("farm: fly east into Route 38", at(85, 1, 8, 0) and flying(), where()) then return end
+  pressOn("Left", 9)
+  if not F.check("farm: return to the same corner", at(85, 2, 39, 0) and flying(), where()) then return end
+  F.check("farm: Route 39's border is unchanged after the round trip", farmBorder() == before)
+  F.idle(24) -- Let the route name finish sliding in for the screenshot.
+  F.shot("farm_return")
+end
+
 F.run(function()
   if not F.boot(HUB) then F.check("boot", false); F.finish(); return end
   for i = 0, 6 * S.Pokemon.size - 4, 4 do F.w32(S.gParties + i, 0) end
@@ -284,6 +318,7 @@ F.run(function()
   cases[#cases + 1] = { "ecruteak_corner", ecruteakCorner }
   for _, c in ipairs(OPEN) do cases[#cases + 1] = { c[1], function() openSeam(c) end } end
   cases[#cases + 1] = { "old_save", oldSave }
+  cases[#cases + 1] = { "farm_border", farmRoundTrip }
   for _, c in ipairs(cases) do
     if want(c[1]) then
       F.L("== " .. c[1])

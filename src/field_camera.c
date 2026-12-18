@@ -120,9 +120,30 @@ static void DrawWholeMapViewInternal(int x, int y, const struct MapLayout *mapLa
     }
 }
 
+// MoveMapViewToBackup keeps the overlapping cells when crossing a connection.
+// A gap outside both maps uses the current map's border, so its old tiles can
+// be wrong even though the grid cell is still undefined (e.g. Routes 38/39).
+static void RedrawMapBorder(s32 x, s32 y)
+{
+    const u16 *row = gBackupMapLayout.map + y * gBackupMapLayout.width + x;
+
+    for (s32 i = 0; i < MAP_OFFSET_H; i++)
+    {
+        for (s32 j = 0; j < MAP_OFFSET_W; j++)
+        {
+            if (row[j] == MAPGRID_UNDEFINED)
+                CurrentMapDrawMetatileAt(x + j, y + i);
+        }
+        row += gBackupMapLayout.width;
+    }
+}
+
 static void RedrawMapSlicesForCameraUpdate(struct FieldCameraOffset *cameraOffset, int x, int y)
 {
     const struct MapLayout *mapLayout = gMapHeader.mapLayout;
+
+    if (gCamera.active)
+        RedrawMapBorder(gSaveBlock1Ptr->pos.x, gSaveBlock1Ptr->pos.y);
 
     if (x > 0)
         RedrawMapSliceWest(cameraOffset, mapLayout);

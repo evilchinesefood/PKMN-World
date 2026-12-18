@@ -5648,6 +5648,11 @@ east and south are refused, four steps north reach (24,35), flight cannot drop b
 the old save moved along the strip and back into it), fixed 75/75. `PW_SEAM_CASE=<text>` runs matching
 cases.
 
+The `farm_border` case flies along the north edge of Routes 39 and 38. It records the four full rows
+above the farm at (39,0), flies nine steps east, then returns to the same spot. All 720 tile entries
+across the three background layers must match the first view. This catches strips of Route 38 soil
+left above Route 39 when the camera scrolls back across the connection.
+
 A flier may no longer land in a sealed pocket outside every strip and walk into one on foot (#1162):
 `SkyCharmSealedPockets.lua` covers the eight maps that showed it, and the harmless pockets that stay landable.
 

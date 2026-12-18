@@ -846,7 +846,8 @@ static bool8 IsCoordInIncomingConnectingMap(s32 coord, s32 srcMax, s32 destMax, 
     else
         max = srcMax;
 
-    if (min <= coord && coord <= max)
+    // The first tile past this connection can belong to the next map on the same side.
+    if (min <= coord && coord < max)
         return TRUE;
 
     return FALSE;

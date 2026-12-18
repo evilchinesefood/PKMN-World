@@ -10,6 +10,7 @@
 --     garbage. Ecruteak City checks a corner, two edges at once. Violet City checks a step across a
 --     seam into Route 31's own closed strip, refused one tile before the edge.
 --   open: three seams that draw correctly, one per region, still fly to the edge and across.
+--   split: fly across the last row of one neighbour and the first row of the next.
 --   border: fly from Route 39 to Route 38 and back. The four rows above the farm must look
 --     exactly as they did before crossing, with no leftover soil from Route 38.
 --   old save: a real save made on the ROM before this change, landed in Route 5's sealed pocket at
@@ -209,6 +210,14 @@ local OPEN = {
   { "johto_route30_cherrygrove", 75, 3, 24, 53, { "x", 10 }, 10, 57, "Down", 75, 1, 19, 0 },
 }
 
+-- Two maps share the same side of each route. The junctions are above impassable terrain.
+local SPLIT = {
+  { "split_route111_route113", 0, 26, 0, 10, { "y", 19 }, 0, 19, "Left", 0, 28, 99, 19 },
+  { "split_route111_route112", 0, 26, 0, 28, { "y", 20 }, 0, 20, "Left", 0, 27, 39, 0 },
+  { "split_route124_route125", 0, 39, 73, 44, { "y", 39 }, 79, 39, "Right", 0, 40, 0, 39 },
+  { "split_route124_mossdeep", 0, 39, 73, 44, { "y", 40 }, 79, 40, "Right", 0, 6, 0, 0 },
+}
+
 local function openSeam(c)
   local tag, g, m, ex, ey, dir = c[1], c[2], c[3], c[7], c[8], c[9]
   if not start(tag, g, m, c[4], c[5]) then return end
@@ -319,6 +328,13 @@ F.run(function()
   for _, c in ipairs(OPEN) do cases[#cases + 1] = { c[1], function() openSeam(c) end } end
   cases[#cases + 1] = { "old_save", oldSave }
   cases[#cases + 1] = { "farm_border", farmRoundTrip }
+  for _, c in ipairs(SPLIT) do
+    cases[#cases + 1] = { c[1], function()
+      openSeam(c)
+      F.idle(40)
+      F.shot(c[1] .. "_arrival")
+    end }
+  end
   for _, c in ipairs(cases) do
     if want(c[1]) then
       F.L("== " .. c[1])

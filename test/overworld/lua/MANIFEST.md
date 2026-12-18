@@ -5653,6 +5653,11 @@ above the farm at (39,0), flies nine steps east, then returns to the same spot. 
 across the three background layers must match the first view. This catches strips of Route 38 soil
 left above Route 39 when the camera scrolls back across the connection.
 
+The four `split_` cases check where two maps share one side of a route. Fly west from Route 111
+at rows 19 and 20 to reach the last row of Route 113 and the first row of Route 112. Fly east
+from Route 124 at rows 39 and 40 to reach the last row of Route 125 and the first row of
+Mossdeep City. Each check requires the exact map and tile, with the player still flying.
+
 A flier may no longer land in a sealed pocket outside every strip and walk into one on foot (#1162):
 `SkyCharmSealedPockets.lua` covers the eight maps that showed it, and the harmless pockets that stay landable.
 

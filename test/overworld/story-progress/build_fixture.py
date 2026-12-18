@@ -5,7 +5,11 @@ import hashlib
 import json
 import re
 import subprocess
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from NativeRunner import arm_tool
 
 p = argparse.ArgumentParser()
 p.add_argument('--out', type=Path, required=True)
@@ -16,12 +20,12 @@ root = Path(__file__).resolve().parents[3]
 here = Path(__file__).resolve().parent
 rom_path = a.rom or root/'pokemonworld.gba'
 elf_path = a.elf or root/'pokemonworld.elf'
-nm = '/opt/devkitpro/devkitARM/bin/arm-none-eabi-nm'
+nm = arm_tool('nm')
 subprocess.run(['python3', str(root/'test/overworld/visual-features/build_fixture.py'),
                 '--repo', str(root), '--rom', str(rom_path),
                 '--elf', str(elf_path), '--out', str(a.out),
                 '--source', str(here/'fixture.c')], check=True)
-objcopy = '/opt/devkitpro/devkitARM/bin/arm-none-eabi-objcopy'
+objcopy = arm_tool('objcopy')
 raw = a.out/'production-unpadded.bin'
 subprocess.run([objcopy, '-O', 'binary', str(elf_path), str(raw)], check=True)
 raw_size = raw.stat().st_size

@@ -4,7 +4,11 @@ import argparse
 import re
 import shutil
 import subprocess
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from NativeRunner import arm_tool
 
 p = argparse.ArgumentParser()
 p.add_argument('elf', type=Path)
@@ -28,7 +32,7 @@ for line in a.elf.with_suffix('.map').read_text().splitlines():
         if start and size:
             ranges.setdefault(m[3], []).append((start, start + size))
 syms = {}
-for line in subprocess.check_output(['/opt/devkitpro/devkitARM/bin/arm-none-eabi-nm', '-S', str(a.elf)], text=True).splitlines():
+for line in subprocess.check_output([arm_tool('nm'), '-S', str(a.elf)], text=True).splitlines():
     m = line.split()
     if len(m) != 4 or m[3] not in names:
         continue

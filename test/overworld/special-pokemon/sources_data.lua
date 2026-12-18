@@ -7,7 +7,7 @@ return {
     SquadOne = {index = 5, localId = 9, x = 10, y = 20, facing = "Up"},
     SquadTwo = {index = 6, localId = 10, x = 16, y = 21, facing = "Up"},
     KilnHelper = {index = 7, localId = 4, x = 8, y = 7, facing = "Up"},
-    WellHelper = {index = 8, localId = 14, x = 54, y = 9, facing = "Down"},
+    WellHelper = {index = 8, localId = 14, x = 54, y = 12, facing = "Up"},
     Florist = {index = 9, localId = 16, x = 20, y = 17, facing = "Up"},
     FlowerResidentOne = {index = 10, localId = 17, x = 17, y = 25, facing = "Up"},
     FlowerResidentTwo = {index = 11, localId = 18, x = 21, y = 21, facing = "Up"},

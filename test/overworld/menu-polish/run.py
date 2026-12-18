@@ -4,6 +4,10 @@ import argparse
 import os
 from pathlib import Path
 import subprocess
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from NativeRunner import arm_tool
 
 parser = argparse.ArgumentParser()
 parser.add_argument('--out', type=Path, required=True)
@@ -18,7 +22,7 @@ run('python3', repo / 'test/overworld/visual-features/build_fixture.py',
     '--repo', repo, '--rom', repo / 'pokemonworld.gba', '--elf', repo / 'pokemonworld.elf',
     '--out', fixture, '--source', repo / 'test/overworld/world-menu-theme/fixture.c')
 symbols = subprocess.check_output([
-    '/opt/devkitpro/devkitARM/bin/arm-none-eabi-nm', str(repo / 'pokemonworld.elf')], text=True)
+    arm_tool('nm'), str(repo / 'pokemonworld.elf')], text=True)
 names = ['gPlttBufferFaded', 'CB2_ContinueSavedGame', 'CB2_NewGameScene', 'CB2_InitOptionMenu']
 resolved = {name: next(line.split()[0] for line in symbols.splitlines() if line.endswith(' ' + name))
             for name in names}

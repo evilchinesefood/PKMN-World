@@ -2,8 +2,11 @@
 """Run collection behavior checks against a fixture linked to the input ROM."""
 import argparse
 from pathlib import Path
-import shutil
 import subprocess
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from NativeRunner import arm_tool
 
 ROOT = Path(__file__).resolve().parents[3]
 HERE = Path(__file__).resolve().parent
@@ -22,7 +25,7 @@ def main():
     fixture = args.out / 'fixture'
     run('python3', HERE / '../visual-features/build_fixture.py', '--repo', ROOT,
         '--rom', args.rom, '--elf', args.elf, '--source', HERE / 'mechanics_fixture.c', '--out', fixture)
-    nm = shutil.which('arm-none-eabi-nm') or '/opt/devkitpro/devkitARM/bin/arm-none-eabi-nm'
+    nm = arm_tool('nm')
     symbols = {}
     for line in subprocess.check_output([nm, '-S', str(args.elf)], text=True).splitlines():
         fields = line.split()

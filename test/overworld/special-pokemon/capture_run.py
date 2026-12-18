@@ -4,10 +4,13 @@ import argparse
 from pathlib import Path
 import re
 import subprocess
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from NativeRunner import arm_tool
 
 ROOT = Path(__file__).resolve().parents[3]
 HERE = Path(__file__).resolve().parent
-NM = '/opt/devkitpro/devkitARM/bin/arm-none-eabi-nm'
 
 
 def run(*args):
@@ -31,7 +34,7 @@ def main():
             start, size = (int(value, 16) for value in match.groups())
             ranges.append((start, start + size))
     symbols = {}
-    for line in subprocess.check_output([NM, '-S', args.elf], text=True).splitlines():
+    for line in subprocess.check_output([arm_tool('nm'), '-S', args.elf], text=True).splitlines():
         fields = line.split()
         if len(fields) != 4:
             continue

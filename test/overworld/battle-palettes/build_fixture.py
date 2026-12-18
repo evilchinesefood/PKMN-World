@@ -3,6 +3,10 @@
 import argparse
 from pathlib import Path
 import subprocess
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from NativeRunner import arm_tool
 
 p = argparse.ArgumentParser()
 p.add_argument('--repo', type=Path, required=True)
@@ -20,7 +24,7 @@ names = set('gPlttBufferUnfaded gTimeBlend gFieldStatuses gBattleEnvironment gBa
 names |= {'gBattleEnvironmentPalette_' + n for n in '''TallGrass LongGrass Sand Water PondWater Underwater Rock Cave
     Building BuildingGym BuildingAqua Frontier StadiumSidney StadiumPhoebe StadiumGlacia StadiumDrake'''.split()}
 syms = {}
-for line in subprocess.check_output(['/opt/devkitpro/devkitARM/bin/arm-none-eabi-nm', '-S', str(a.elf)], text=True).splitlines():
+for line in subprocess.check_output([arm_tool('nm'), '-S', str(a.elf)], text=True).splitlines():
     m = line.split()
     if len(m) == 4 and m[3] in names:
         assert m[3] not in syms, m[3]

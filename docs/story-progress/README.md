@@ -111,16 +111,17 @@ capture fixture and run it against its matching symbol table:
 python3 test/overworld/story-progress/build_fixture.py --out /tmp/pw-story
 test/overworld/mgba-run.sh test/overworld/story-progress/capture.lua \
   /tmp/pw-story/VerifyFeatures.gba --elf /tmp/pw-story/VerifyFeatures.elf \
-  --env PW_FEATURE_LIB=/tmp/pw-story/lua --out /tmp/pw-story-capture
+  --env PW_FEATURE_LIB=/tmp/pw-story/lua --case-name StoryProgress \
+  --timeout 3600 --out /tmp/pw-story-capture
 ```
 
 The fixture is linked into verified unused ROM padding, never into the shipping
 ROM. Native screenshots are unretouched. Layout checks use the production font
-routine for all 820 objective fields, reject fields above three lines and check
-screen navigation/restore behavior. State comparison uses decrypted bag data:
-the normal return-to-field path relocates and re-encrypts the save blocks.
-See the evidence for
-the recorded build, hashes, checks and screenshots.
+routine for all five fields of each compiled objective, reject fields above
+three lines and check screen navigation and restoration. State comparison uses
+decrypted bag data because returning to the field relocates and re-encrypts
+the save blocks. See the evidence for the recorded build, hashes, checks and
+screenshots.
 
 These checks establish targeted resolver/UI behavior. They do not certify full
 continuous campaign or post-game playthroughs or every conceivable damaged save.

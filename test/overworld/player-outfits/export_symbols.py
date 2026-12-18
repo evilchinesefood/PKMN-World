@@ -3,7 +3,11 @@
 import argparse
 from pathlib import Path
 import subprocess
+import sys
 import re
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from NativeRunner import arm_tool
 
 p = argparse.ArgumentParser(description=__doc__)
 p.add_argument('elf', type=Path)
@@ -16,7 +20,7 @@ for line in a.elf.with_suffix('.map').read_text().splitlines():
     if m:
         start, size = int(m[1], 16), int(m[2], 16)
         ranges.append((start, start+size))
-for line in subprocess.check_output(['/opt/devkitpro/devkitARM/bin/arm-none-eabi-nm', '-S', a.elf], text=True).splitlines():
+for line in subprocess.check_output([arm_tool('nm'), '-S', a.elf], text=True).splitlines():
     fields = line.split()
     if len(fields) == 4:
         if fields[3] == 'HandleInputChooseAction' and not any(lo <= int(fields[0],16) < hi for lo,hi in ranges):

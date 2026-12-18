@@ -11269,7 +11269,13 @@ the move, the slide back and the campaign split. The dark caves (Granite Cave B1
 run no script: Flash has no facing or map prompt. Rock Climb and Defog are off at build time and no
 tileset holds an `MB_ROCK_CLIMB` metatile, so neither has a target.
 
-Traps: the follower jumps to the obstacle and walks the player back one tile, so a cleared tile
+The Kanto facing suite also starts on Route 15's upper path, reachable with the Sky Charm.
+The player steps east onto Route 14 and uses Cut with the lead Pokémon still on Route 15.
+Swapping them took the player back across the border before the script could remove the tree.
+The check requires the tree to disappear on Route 14 and walks onto its tile. Set
+`PW_FMBM_ONLY=kanto_cut_border` to run this case alone.
+
+Within a map the follower jumps to the obstacle and walks the player back one tile, so a cleared tile
 is reached with `F.leg`, not one step. The question's first page ends in `\p`, which waits for a
 press even at Instant speed. Holding Up while already facing a waterfall steps onto it, and the
 current pushes the surfer back facing Down (`ForcedMovement_PushedSouthByCurrent`, as in

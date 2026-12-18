@@ -6885,7 +6885,11 @@ void IsFollowerFieldMoveUser(struct ScriptContext *ctx)
     if (var == NULL)
         return;
     *var = FALSE;
-    if (follower && obj && !obj->invisible)
+    // The follower swaps places with the player before the script removes the obstacle.
+    // Crossing a connection would change maps mid-script (e.g. Route 15 into Route 14).
+    // Use the normal field move animation there and keep the target on the active map.
+    if (follower && obj && !obj->invisible
+     && GetMapBorderIdAt(obj->currentCoords.x, obj->currentCoords.y) == CONNECTION_NONE)
     {
         u16 followIndex = ((u32)follower - (u32)gParties[B_TRAINER_PLAYER]) / sizeof(struct Pokemon);
         *var = userIndex == followIndex;

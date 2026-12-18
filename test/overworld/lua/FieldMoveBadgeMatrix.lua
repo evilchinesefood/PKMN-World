@@ -477,10 +477,11 @@ local function setCampaign()
   F.w8(F.sb2() + S.SaveBlock2.currentRegion, REGION_ID[REGION])
 end
 
-local function objectAt(x, y)
+local function objectAt(x, y, localId)
   for i = 0, 15 do
     local b = S.gObjectEvents + i * S.ObjectEvent.stride
-    if (F.r8(b) & 1) == 1 and F.rs16(b + S.ObjectEvent.x) == x + 7 and F.rs16(b + S.ObjectEvent.y) == y + 7 then
+    if (F.r8(b) & 1) == 1 and F.rs16(b + S.ObjectEvent.x) == x + 7 and F.rs16(b + S.ObjectEvent.y) == y + 7
+      and (not localId or F.r8(b + S.ObjectEvent.localId) == localId) then
       return true
     end
   end
@@ -1034,6 +1035,26 @@ local function flashSite(where)
     string.format("%d/%d flashLevel=%d ran=%s", F.grp(), F.mapn(), level, tostring(ran)))
 end
 
+-- Start on Route 15's upper path, reachable with the Sky Charm, and walk east to the tree.
+-- Swapping with a follower still on Route 15 changes maps before removeobject runs.
+local function borderCut()
+  local tag = "kanto_cut_border"
+  party("knows")
+  if not F.check("border Cut: start west of the tree", warpToCoords(37, 33, 63, 7, tag)) then return end
+  setCampaign()
+  putBadges({ [GATE.kanto.cut] = true }, false)
+  instantText()
+  repel()
+  if not F.check("border Cut: cross to Route 14", F.leg(71, 7) and F.step("Right") and F.mapn() == 32) then return end
+  F.idle(40)
+  F.check("border Cut: tree ahead and follower on Route 15", objectAt(1, 47) and objectAt(-1, 47, 0xFE))
+  local texts, asked = interact(tag, "yes")
+  F.check("border Cut: lead used Cut", asked and texts[2] == string.format(TEXT.cut.used, leadNick()))
+  F.shot(tag .. "_after")
+  F.check("border Cut: tree removed on Route 14", F.mapn() == 32 and not objectAt(1, 47) and freeOnField())
+  F.check("border Cut: walk onto the cleared tile", F.mapn() == 32 and F.leg(1, 47))
+end
+
 local function runFacing()
   F.check("the case names a campaign this suite knows", GATE[REGION] ~= nil, REGION)
   F.w8(F.sb2() + S.SaveBlock2.currentRegion, REGION_ID[REGION])
@@ -1052,6 +1073,7 @@ local function runFacing()
   for _, where in ipairs(REGIONS) do
     if want(where .. "_flash") then flashSite(where) end
   end
+  if REGION == "kanto" and want("kanto_cut_border") then borderCut() end
   F.L(string.format("  frames used: %d", emu.framecount()))
   F.check("the field is walkable after the matrix", freeOnField())
   F.check("no crash screen", not F.crashScreen())

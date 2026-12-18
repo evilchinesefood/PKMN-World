@@ -493,18 +493,18 @@ STORY_OBJECTIVE(sJohtoVioletGift, "johto.violet-gift", STORY_PIN(VIOLET_CITY),
     "Make room for his Exp. Share.");
 
 STORY_OBJECTIVE(sJohtoHideoutPasswords, "johto.hideout-passwords", STORY_PIN(MAHOGANY_TOWN),
-    "The locked hideout room",
+    "The boss' quarters",
     "Lance explained the room's\ntwo-password lock.",
     "Learn both passwords.",
     "Rocket Hideout, B3F\nRooms near the locked door",
     "Talk to defeated Rockets.");
 
 STORY_OBJECTIVE(sJohtoHideoutDoor, "johto.hideout-door", STORY_PIN(MAHOGANY_TOWN),
-    "The locked hideout room",
+    "The boss' quarters",
     "You learned both passwords.",
-    "Open the locked room.",
-    "Rocket Hideout, B3F\nNorthern locked room",
-    "Use the passwords at the door.");
+    "Speak to the man inside.",
+    "Rocket Hideout, B3F\nNorth room",
+    "If the door is locked,\nuse both passwords.");
 
 STORY_OBJECTIVE(sJohtoHideoutMurkrow, "johto.hideout-murkrow", STORY_PIN(MAHOGANY_TOWN),
     "The voice-locked door",

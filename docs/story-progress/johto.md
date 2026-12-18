@@ -105,7 +105,10 @@ The corresponding objectives are `elm`, `starter`, `elm-directions`, `mr-pokemon
   `data/maps/MahoganyHideout_B2F/scripts.inc`: states 5/6 use the spoiler-free `hideout` exploration lead. Lance reveals
   the two-password lock before writing state 7; states 7/8 use
   `hideout-passwords` until the actual `VAR_ROCKET_PASSWORD = 2` door predicate
-  allows `hideout-door`. The revealed Murkrow sequence occupies states 9–11
+  allows `hideout-door`. Silver leaves before the door opens. Opening it sets
+  `FLAG_HIDE_ROCKETHIDEOUT3_GATE` and leaves the scene and password count
+  unchanged. The reminder covers both sides of the door until the player
+  speaks to the man in the boss' quarters. The revealed Murkrow sequence occupies states 9–11
   (`hideout-murkrow`); state 12 proves the voice-locked gate opened
   (`hideout-room`). No password or bird hint is shown before its saved reveal.
   State 13 is the generator task. `VAR_ELECTRODES_FAINTED = 3` means the player's

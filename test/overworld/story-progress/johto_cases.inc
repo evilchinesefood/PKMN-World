@@ -30,6 +30,7 @@ static void JohtoMiddle(void)
 static void TestJohto(void)
 {
     unsigned i;
+    struct StoryProgress progress;
     Reset();
     SetStarted(REGION_JOHTO);
     Expect(REGION_JOHTO, "johto.elm");
@@ -143,6 +144,19 @@ static void TestJohto(void)
     Expect(REGION_JOHTO, "johto.hideout-passwords");
     SetVar(VAR_ROCKET_PASSWORD, 2);
     Expect(REGION_JOHTO, "johto.hideout-door");
+    SetVar(VAR_MAHOGANY_TOWN_STATE, 8); // Silver leaves before the player opens the door.
+    Expect(REGION_JOHTO, "johto.hideout-door");
+    StoryProgress_Resolve(REGION_JOHTO, &progress);
+    Assert(strstr((const char *)progress.objective->why, "passwords") != NULL,
+           "The player still needs the passwords at the closed door");
+    SetFlag(FLAG_HIDE_ROCKETHIDEOUT3_GATE);
+    Expect(REGION_JOHTO, "johto.hideout-door");
+    StoryProgress_Resolve(REGION_JOHTO, &progress);
+    Assert(strstr((const char *)progress.objective->action, "the man inside") != NULL,
+           "The player can already enter the room and speak to the man inside");
+    SetVar(VAR_MAHOGANY_TOWN_STATE, 9);
+    Expect(REGION_JOHTO, "johto.hideout-murkrow");
+    ClearFlag(FLAG_HIDE_ROCKETHIDEOUT3_GATE);
     SetVar(VAR_MAHOGANY_TOWN_STATE, 13);
     Expect(REGION_JOHTO, "johto.generator");
     SetVar(VAR_ELECTRODES_FAINTED, 3);

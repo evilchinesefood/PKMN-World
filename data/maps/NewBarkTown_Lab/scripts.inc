@@ -781,8 +781,8 @@ NewBarkTown_Lab_Text_ElmStudyingEgg:
 	.string "about that EGG!$"
 
 NewBarkTown_Lab_Text_ElmWaitingEggHatch:
-	.string "ELM: Hey, has that EGG changed\n"
-	.string "any?$"
+	.string "ELM: After the EGG hatches,\n"
+	.string "put it first in your party!$"
 
 NewBarkTown_Lab_Text_ShowTogepi1:
 	.string "ELM: {PLAYER}, you look great!$"
@@ -795,8 +795,7 @@ NewBarkTown_Lab_Text_ShowTogepi3:
 	.string "are born from EGGS…\p"
 	.string "No, perhaps not all POKéMON\n"
 	.string "are.\p"
-	.string "Wow, there's still a lot of\n"
-	.string "research to be done.$"
+	.string "Wow, so much research to do!$"
 
 NewBarkTown_Lab_Text_ElmGiveEverstone1:
 	.string "Thanks, {PLAYER}! You're helping\n"

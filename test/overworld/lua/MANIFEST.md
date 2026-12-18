@@ -5341,8 +5341,10 @@ and get directions back to Elm at the west exit after returning with a starter v
 The suite also covers the NPC and sign scripts changed in ce646ce30b, each driven through its real trigger
 with a seeded A/B mash, Yes/No answers steered by the menu cursor. Elm's first directions after the
 starter must promise no phone number and leave `FLAG_ENABLE_PROF_BIRCH_MATCH_CALL` clear (the owner
-removed Johto's PROF. BIRCH contact); later visits repeat them, and after Togepi he asks about the
-POKeDEX without sending the player to a phone (unfixed 57/62, fixed 62/62). The Goldenrod bike clerk is refused (no bike, flag
+removed Johto's PROF. BIRCH contact). Later visits repeat the directions. On two visits after the
+Goldenrod call, Elm asks the player to put the hatchling first in the party, leaving the Everstone available.
+After seeing Togepi he asks about the POKeDEX without sending the player to a phone (unfixed 57/62,
+fixed 62/62). The Goldenrod bike clerk is refused (no bike, flag
 clear), accepted with a full Key Items pocket (the debug fill leaves 7 of 99 slots free, so the suite
 tops them up and swaps out any Mach Bike stack: the BAG is full line, no bike, flag clear) and accepted
 with room (one Mach Bike, flag set); his thanks and the second clerk's line must name the Mach Bike

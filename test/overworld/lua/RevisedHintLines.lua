@@ -4,8 +4,8 @@
 -- New Bark side door: directs the player to the lab entrance. Pallet lab: the rival tells the
 -- player where to look for Oak before the grass scene.
 -- New Bark lab: Elm's first directions promise no phone number and leave PROF. BIRCH's match-call
--- flag clear, later visits repeat the directions, and after Togepi Elm asks about the POKeDEX
--- without sending the player to a phone.
+-- flag clear. After Goldenrod he explains the party order for showing him the hatchling.
+-- After seeing Togepi he asks about the POKeDEX without sending the player to a phone.
 -- Goldenrod Bike Shop: the clerk refused (No), then accepted with a full Key Items pocket (bag
 -- full, no bike, flag clear), then accepted with room (Mach Bike, flag set). Talking again shows
 -- a line that fits either shop bike, also for a Hoenn-first rider holding only Rydel's Acro Bike,
@@ -445,6 +445,13 @@ F.run(function()
   flag(FLAG_HIDE_LAB_UNKNOWN_0x380, true)
   advice("birch_route103", 1, 4, 6, 5, { "ROUTE 103", "north of OLDALE TOWN", "level up", "CENTER" },
     { "Gone home" }, 2)
+
+  -- Return to Elm after the Goldenrod call without the hatchling in front.
+  var(VAR_NEWBARKTOWN_LABSTATE, 6)
+  var(VAR_GOLDENROD_CITY_STATE, 1)
+  flag(FLAG_SHOWN_ELM_TOGEPI, false)
+  advice("elm_egg", 76, 0, 3, 3, { "EGG hatches", "first in your party" }, { "changed any" }, 2)
+  F.check("elm: asking for directions leaves the reward available", not flagGet(FLAG_SHOWN_ELM_TOGEPI))
   F.check("no crash screen", not F.reportCrash("end"))
   F.finish()
 end)

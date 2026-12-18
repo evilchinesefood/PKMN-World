@@ -167,6 +167,12 @@ not skip the conversation.
   respects both. An eight-badge migrated save with no final-scene evidence
   gets `league-check`, a conservative Elm/theater check, without inventing an
   invitation or reconstructing unsaved events.
+- Passing the badge check in `data/maps/ReceptionGate/scripts.inc` sets
+  `VAR_ROUTE27_STATE` to 2. The map marker moves from Route 27 to Victory
+  Road (`victory-road`). On arrival outdoors, `data/maps/JohtoIndigoPlateau/scripts.inc`
+  sets `FLAG_VISITED_INDIGO_PLATEAU`. The reminder now points to the League
+  entrance (`league-entry`) even before the first visit to the Pokémon Center.
+  Both steps require all eight badges and the completed theater scene.
 - `data/maps/JohtoIndigoPlateau_PokemonCenter/scripts.inc` sets League state 1
   on entry, including retries after losing (`league-entry`). The Johto League
   Will/Koga/Bruno/Karen room scripts advance to 2/3/4/5 (`league-next`), and

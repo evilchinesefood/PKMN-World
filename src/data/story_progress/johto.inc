@@ -408,6 +408,14 @@ STORY_OBJECTIVE(sJohtoLeague,
     "East of New Bark Town\nRoutes 27 and 26",
     "Use Surf and Waterfall.\nPrepare your team for battle.");
 
+STORY_OBJECTIVE(sJohtoVictoryRoad,
+    "johto.victory-road", STORY_PIN(JOHTO_VICTORY_ROAD),
+    "The Pokémon League",
+    "You passed the badge check.",
+    "Cross Victory Road.\nHead for Indigo Plateau.",
+    "Victory Road\nNorth of Route 26",
+    "Use Strength, Rock Smash,\nSurf and Waterfall.");
+
 STORY_OBJECTIVE(sJohtoLeagueNext,
     "johto.league-next", STORY_PIN(JOHTO_INDIGO_PLATEAU),
     "The Pokémon League",
@@ -580,7 +588,14 @@ static const struct StoryObjective *ResolveJohto(void)
         // The theater writes lab state 9 before its state-7 departure, but an
         // older/stale invitation must not rewind the stronger local scene.
         if (theater >= 8)
+        {
+            // The outdoor map records arrival before the Center starts the League scene.
+            if (F(FLAG_VISITED_INDIGO_PLATEAU))
+                return &sJohtoLeagueEntry;
+            if (V(VAR_ROUTE27_STATE) == 2)
+                return &sJohtoVictoryRoad;
             return &sJohtoLeague;
+        }
         if (theater == 7)
         {
             if (V(VAR_COMPLETED_LUGIA) == 2)
@@ -601,7 +616,7 @@ static const struct StoryObjective *ResolveJohto(void)
             return &sJohtoKimono;
         // ReceptionGate requires the theater's final scene, in addition to
         // all badges. Badge possession alone cannot complete this prerequisite.
-        return theater >= 8 ? &sJohtoLeague : &sJohtoLeagueCheck;
+        return &sJohtoLeagueCheck;
     }
 
     pastViolet = laterBadge || azalea >= 3 || farfetchd >= 3

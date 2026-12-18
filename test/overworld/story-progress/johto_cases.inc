@@ -209,6 +209,14 @@ static void TestJohto(void)
     SetVar(VAR_ECRUTEAK_CITY_THEATER, 8);
     Expect(REGION_JOHTO, "johto.league"); // Completed theater outranks stale labstate8.
     SetVar(VAR_NEWBARKTOWN_LABSTATE, 9);
+    SetVar(VAR_ROUTE27_STATE, 1);
+    Expect(REGION_JOHTO, "johto.league"); // First steps on Route 27, before the badge check.
+    SetVar(VAR_ROUTE27_STATE, 2);
+    Expect(REGION_JOHTO, "johto.victory-road");
+    SetFlag(FLAG_VISITED_INDIGO_PLATEAU);
+    Expect(REGION_JOHTO, "johto.league-entry"); // Outside, before entering the Center.
+    ClearFlag(FLAG_VISITED_INDIGO_PLATEAU);
+    SetVar(VAR_ROUTE27_STATE, 0); // Active League scenes also work without the travel flags.
     SetVar(VAR_LEAGUE_STATE, 1);
     Expect(REGION_JOHTO, "johto.league-entry");
     for (i = 2; i <= 5; i++)
@@ -235,6 +243,9 @@ static void TestJohto(void)
     SetStarted(REGION_JOHTO);
     JohtoBadges(8);
     Expect(REGION_JOHTO, "johto.league-check"); // Theater gate needs explicit state8.
+    SetVar(VAR_ROUTE27_STATE, 2);
+    SetFlag(FLAG_VISITED_INDIGO_PLATEAU);
+    Expect(REGION_JOHTO, "johto.league-check"); // An old visit cannot finish the theater.
     SetVar(VAR_LEAGUE_STATE, 2);
     SetVar(VAR_BLACKTHORN_CITY_STATE, 3); // Old scene cannot outrank active gauntlet.
     Expect(REGION_JOHTO, "johto.league-next");

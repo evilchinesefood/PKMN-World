@@ -10880,6 +10880,7 @@ static void SetStatChangeFlags(struct StatChange *st, u32 flags)
     st->stickyWeb = SET_FLAG(STAT_CHANGE_STICKY_WEB);
     st->mirrorHerbActivation = SET_FLAG(STAT_CHANGE_MIRROR_HERB);
     st->opportunistActivation = SET_FLAG(STAT_CHANGE_OPPORTUNIST);
+    st->zPower = SET_FLAG(STAT_CHANGE_Z_POWER);
 }
 #undef SET_FLAG
 

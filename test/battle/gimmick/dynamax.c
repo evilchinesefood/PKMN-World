@@ -1894,5 +1894,25 @@ SINGLE_BATTLE_TEST("Dynamax: Gravity does not prevent a Max Move derived from a 
     }
 }
 
-TO_DO_BATTLE_TEST("Dynamax: Contrary inverts stat-lowering Max Moves, without showing a message")
-TO_DO_BATTLE_TEST("Dynamax: Contrary inverts stat-increasing Max Moves, without showing a message")
+SINGLE_BATTLE_TEST("Dynamax: Contrary reverses Max Strike's Speed drop and Max Knuckle's Attack boost silently")
+{
+    enum Move move;
+    PARAMETRIZE { move = MOVE_SCRATCH; }
+    PARAMETRIZE { move = MOVE_FORCE_PALM; }
+
+    GIVEN {
+        PLAYER(SPECIES_SPINDA) { Ability(ABILITY_CONTRARY); }
+        OPPONENT(SPECIES_SPINDA) { Ability(ABILITY_CONTRARY); }
+    } WHEN {
+        TURN { MOVE(player, move, gimmick: GIMMICK_DYNAMAX); }
+    } SCENE {
+        ANIMATION(ANIM_TYPE_MOVE, move == MOVE_SCRATCH ? MOVE_MAX_STRIKE : MOVE_MAX_KNUCKLE, player);
+        NONE_OF {
+            ABILITY_POPUP(player, ABILITY_CONTRARY);
+            ABILITY_POPUP(opponent, ABILITY_CONTRARY);
+        }
+    } THEN {
+        EXPECT_EQ(opponent->statStages[STAT_SPEED], DEFAULT_STAT_STAGE + (move == MOVE_SCRATCH));
+        EXPECT_EQ(player->statStages[STAT_ATK], DEFAULT_STAT_STAGE - (move == MOVE_FORCE_PALM));
+    }
+}

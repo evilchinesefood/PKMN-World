@@ -451,7 +451,7 @@ void SetZEffect(const u8 *nextInstr)
     switch (effect)
     {
     case Z_EFFECT_RESET_STATS:
-        for (i = 0; i < NUM_BATTLE_STATS - 1; i++)
+        for (i = STAT_ATK; i < NUM_BATTLE_STATS; i++)
         {
             if (gBattleMons[gBattlerAttacker].statStages[i] < DEFAULT_STAT_STAGE)
                 gBattleMons[gBattlerAttacker].statStages[i] = DEFAULT_STAT_STAGE;
@@ -533,7 +533,7 @@ void SetZEffect(const u8 *nextInstr)
         stage = effect - Z_EFFECT_ATK_UP_1 + 1;
         SetStatChange(gBattlerAttacker, STAT_ATK, stage);
         BattleScriptPush(nextInstr);
-        gBattlescriptCurrInstr = BattleScript_MoveEffectStatChange;
+        gBattlescriptCurrInstr = BattleScript_ZPowerStatChange;
         break;
     case Z_EFFECT_DEF_UP_1:
     case Z_EFFECT_DEF_UP_2:
@@ -541,7 +541,7 @@ void SetZEffect(const u8 *nextInstr)
         stage = effect - Z_EFFECT_DEF_UP_1 + 1;
         SetStatChange(gBattlerAttacker, STAT_DEF, stage);
         BattleScriptPush(nextInstr);
-        gBattlescriptCurrInstr = BattleScript_MoveEffectStatChange;
+        gBattlescriptCurrInstr = BattleScript_ZPowerStatChange;
         break;
     case Z_EFFECT_SPD_UP_1:
     case Z_EFFECT_SPD_UP_2:
@@ -549,7 +549,7 @@ void SetZEffect(const u8 *nextInstr)
         stage = effect - Z_EFFECT_SPD_UP_1 + 1;
         SetStatChange(gBattlerAttacker, STAT_SPEED, stage);
         BattleScriptPush(nextInstr);
-        gBattlescriptCurrInstr = BattleScript_MoveEffectStatChange;
+        gBattlescriptCurrInstr = BattleScript_ZPowerStatChange;
         break;
     case Z_EFFECT_SPATK_UP_1:
     case Z_EFFECT_SPATK_UP_2:
@@ -557,7 +557,7 @@ void SetZEffect(const u8 *nextInstr)
         stage = effect - Z_EFFECT_SPATK_UP_1 + 1;
         SetStatChange(gBattlerAttacker, STAT_SPATK, stage);
         BattleScriptPush(nextInstr);
-        gBattlescriptCurrInstr = BattleScript_MoveEffectStatChange;
+        gBattlescriptCurrInstr = BattleScript_ZPowerStatChange;
         break;
     case Z_EFFECT_SPDEF_UP_1:
     case Z_EFFECT_SPDEF_UP_2:
@@ -565,7 +565,7 @@ void SetZEffect(const u8 *nextInstr)
         stage = effect - Z_EFFECT_SPDEF_UP_1 + 1;
         SetStatChange(gBattlerAttacker, STAT_SPDEF, stage);
         BattleScriptPush(nextInstr);
-        gBattlescriptCurrInstr = BattleScript_MoveEffectStatChange;
+        gBattlescriptCurrInstr = BattleScript_ZPowerStatChange;
         break;
 
     case Z_EFFECT_ACC_UP_1:
@@ -574,7 +574,7 @@ void SetZEffect(const u8 *nextInstr)
         stage = effect - Z_EFFECT_ACC_UP_1 + 1;
         SetStatChange(gBattlerAttacker, STAT_ACC, stage);
         BattleScriptPush(nextInstr);
-        gBattlescriptCurrInstr = BattleScript_MoveEffectStatChange;
+        gBattlescriptCurrInstr = BattleScript_ZPowerStatChange;
         break;
     case Z_EFFECT_EVSN_UP_1:
     case Z_EFFECT_EVSN_UP_2:
@@ -582,7 +582,7 @@ void SetZEffect(const u8 *nextInstr)
         stage = effect - Z_EFFECT_EVSN_UP_1 + 1;
         SetStatChange(gBattlerAttacker, STAT_EVASION, stage);
         BattleScriptPush(nextInstr);
-        gBattlescriptCurrInstr = BattleScript_MoveEffectStatChange;
+        gBattlescriptCurrInstr = BattleScript_ZPowerStatChange;
         break;
     default:
         gBattlescriptCurrInstr = nextInstr;

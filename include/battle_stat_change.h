@@ -29,7 +29,8 @@ struct StatChange
     u32 ignoreCertainFailure:1; // for mirror armor and substitute
     u32 mirrorHerbActivation:1;
     u32 opportunistActivation:1;
-    u32 padding:17;
+    u32 zPower:1;
+    u32 padding:16;
 };
 
 extern u32 const sAccurateStatOrder[NUM_BATTLE_STATS];

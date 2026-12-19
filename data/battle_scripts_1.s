@@ -3633,7 +3633,8 @@ BattleScript_PerishSongCountGoesDown::
 BattleScript_AllStatsUpZMove::
 	printfromtable gZEffectStringIds
 	waitmessage B_WAIT_TIME_LONG
-	trybattlerstatchange BS_ATTACKER, STAT_CHANGE_NO_FLAGS
+BattleScript_ZPowerStatChange::
+	trybattlerstatchange BS_ATTACKER, STAT_CHANGE_Z_POWER
 	return
 
 BattleScript_RapidSpinAway::

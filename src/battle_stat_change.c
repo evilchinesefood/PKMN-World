@@ -260,7 +260,8 @@ enum StatChangeResult TryStatChange(struct BattleCalcValues *cv, struct StatChan
         st->stage = st->statStageQueue[i].stage;
         st->statStageQueue[i].done = TRUE;
 
-        if (cv->move == MOVE_NONE)
+        // Contrary and Simple affect the underlying move, but not its Z-Power bonus.
+        if (cv->move == MOVE_NONE && !st->zPower)
             AdjustStatStage(cv, st);
 
         if (st->stage < 0)

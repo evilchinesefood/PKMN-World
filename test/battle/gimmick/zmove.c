@@ -82,6 +82,8 @@ SINGLE_BATTLE_TEST("(Z-MOVE) Z_EFFECT_RESET_STATS clears a battler's negative st
         OPPONENT(SPECIES_WOBBUFFET);
     } WHEN {
         TURN { MOVE(player, MOVE_SWORDS_DANCE); MOVE(opponent, MOVE_SCREECH); }
+        TURN { MOVE(opponent, MOVE_SAND_ATTACK); }
+        TURN { MOVE(opponent, MOVE_SWEET_SCENT); }
         TURN { MOVE(player, MOVE_LEECH_SEED, gimmick: GIMMICK_Z_MOVE); }
     } SCENE {
         ANIMATION(ANIM_TYPE_MOVE, MOVE_SWORDS_DANCE, player);
@@ -90,6 +92,8 @@ SINGLE_BATTLE_TEST("(Z-MOVE) Z_EFFECT_RESET_STATS clears a battler's negative st
     } THEN {
         EXPECT_EQ(player->statStages[STAT_ATK], DEFAULT_STAT_STAGE + 2);
         EXPECT_EQ(player->statStages[STAT_DEF], DEFAULT_STAT_STAGE);
+        EXPECT_EQ(player->statStages[STAT_ACC], DEFAULT_STAT_STAGE);
+        EXPECT_EQ(player->statStages[STAT_EVASION], DEFAULT_STAT_STAGE);
     }
 }
 
@@ -991,6 +995,73 @@ SINGLE_BATTLE_TEST("Z-Move: Z-Belch can be selected without eating a Berry")
     }
 }
 
-TO_DO_BATTLE_TEST("(Z-MOVE) Stat changes from status Z-Moves are not inverted by Contrary")
-TO_DO_BATTLE_TEST("(Z-MOVE) Stat changes from Extreme Evoboost are inverted by Contrary")
-TO_DO_BATTLE_TEST("(Z-MOVE) Stat changes from Clangorous Soulblaze are inverted by Contrary")
+SINGLE_BATTLE_TEST("(Z-MOVE) Z-Power bonuses ignore Contrary and Simple")
+{
+    enum Move move;
+    enum Ability ability;
+    for (u32 i = 0; i < 2; i++) {
+        PARAMETRIZE { ability = ABILITY_CONTRARY; move = i == 0 ? MOVE_SPLASH : MOVE_CELEBRATE; }
+        PARAMETRIZE { ability = ABILITY_SIMPLE; move = i == 0 ? MOVE_SPLASH : MOVE_CELEBRATE; }
+    }
+
+    GIVEN {
+        ASSUME(GetMoveZEffect(MOVE_SPLASH) == Z_EFFECT_ATK_UP_3);
+        ASSUME(GetMoveZEffect(MOVE_CELEBRATE) == Z_EFFECT_ALL_STATS_UP_1);
+        PLAYER(ability == ABILITY_CONTRARY ? SPECIES_SPINDA : SPECIES_BIBAREL) { Ability(ability); Item(ITEM_NORMALIUM_Z); }
+        OPPONENT(SPECIES_WOBBUFFET);
+    } WHEN {
+        TURN { MOVE(player, move, gimmick: GIMMICK_Z_MOVE); }
+    } SCENE {
+        ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_ZMOVE_ACTIVATE, player);
+        ANIMATION(ANIM_TYPE_MOVE, move, player);
+    } THEN {
+        EXPECT_EQ(player->statStages[STAT_ATK], DEFAULT_STAT_STAGE + (move == MOVE_SPLASH ? 3 : 1));
+        for (u32 stat = STAT_DEF; stat <= STAT_SPDEF; stat++)
+            EXPECT_EQ(player->statStages[stat], DEFAULT_STAT_STAGE + (move == MOVE_CELEBRATE ? 1 : 0));
+    }
+}
+
+SINGLE_BATTLE_TEST("(Z-MOVE) Z-Power skips Contrary and Simple only for the bonus, not Curse itself")
+{
+    enum Ability ability;
+    PARAMETRIZE { ability = ABILITY_CONTRARY; }
+    PARAMETRIZE { ability = ABILITY_SIMPLE; }
+
+    GIVEN {
+        ASSUME(GetMoveZEffect(MOVE_CURSE) == Z_EFFECT_CURSE);
+        PLAYER(ability == ABILITY_CONTRARY ? SPECIES_SPINDA : SPECIES_BIBAREL) { Ability(ability); Item(ITEM_GHOSTIUM_Z); }
+        OPPONENT(SPECIES_WOBBUFFET);
+    } WHEN {
+        TURN { MOVE(player, MOVE_CURSE, gimmick: GIMMICK_Z_MOVE); }
+    } THEN {
+        s32 change = ability == ABILITY_CONTRARY ? -1 : 2;
+        EXPECT_EQ(player->statStages[STAT_ATK], DEFAULT_STAT_STAGE + 1 + change);
+        EXPECT_EQ(player->statStages[STAT_DEF], DEFAULT_STAT_STAGE + change);
+        EXPECT_EQ(player->statStages[STAT_SPEED], DEFAULT_STAT_STAGE - change);
+    }
+}
+
+SINGLE_BATTLE_TEST("(Z-MOVE) Contrary reverses Extreme Evoboost and Clangorous Soulblaze")
+{
+    enum Move move;
+    PARAMETRIZE { move = MOVE_LAST_RESORT; }
+    PARAMETRIZE { move = MOVE_CLANGING_SCALES; }
+
+    GIVEN {
+        if (move == MOVE_LAST_RESORT)
+            PLAYER(SPECIES_EEVEE) { Item(ITEM_EEVIUM_Z); }
+        else
+            PLAYER(SPECIES_KOMMO_O) { Item(ITEM_KOMMONIUM_Z); Ability(ABILITY_OVERCOAT); }
+        OPPONENT(SPECIES_SPINDA) { Ability(ABILITY_CONTRARY); }
+    } WHEN {
+        TURN { MOVE(opponent, MOVE_SKILL_SWAP); }
+        TURN { MOVE(player, move, gimmick: GIMMICK_Z_MOVE); }
+    } SCENE {
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_SKILL_SWAP, opponent);
+        ANIMATION(ANIM_TYPE_MOVE, move == MOVE_LAST_RESORT ? MOVE_EXTREME_EVOBOOST : MOVE_CLANGOROUS_SOULBLAZE, player);
+    } THEN {
+        EXPECT_EQ(player->ability, ABILITY_CONTRARY);
+        for (u32 stat = STAT_ATK; stat <= STAT_SPDEF; stat++)
+            EXPECT_EQ(player->statStages[stat], DEFAULT_STAT_STAGE - (move == MOVE_LAST_RESORT ? 2 : 1));
+    }
+}

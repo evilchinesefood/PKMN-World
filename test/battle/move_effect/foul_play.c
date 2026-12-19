@@ -28,6 +28,39 @@ SINGLE_BATTLE_TEST("Foul Play uses the target's Attack stat and stat stages of t
     }
 }
 
-TO_DO_BATTLE_TEST("Foul Play uses the user's attack modifiers - Held Item")
-TO_DO_BATTLE_TEST("Foul Play uses the user's attack modifiers - Ability")
-TO_DO_BATTLE_TEST("Foul Play uses the user's attack modifiers - Burn")
+SINGLE_BATTLE_TEST("Foul Play applies the user's Choice Band, Huge Power and burn to the target's Attack")
+{
+    enum Item item = ITEM_NONE;
+    enum Ability ability = ABILITY_PICKUP;
+    u32 status = STATUS1_NONE, damage;
+    bool32 onTarget = FALSE;
+
+    PARAMETRIZE { damage = 97; }
+    PARAMETRIZE { item = ITEM_CHOICE_BAND; damage = 144; }
+    PARAMETRIZE { ability = ABILITY_HUGE_POWER; damage = 192; }
+    PARAMETRIZE { status = STATUS1_BURN; damage = 48; }
+    PARAMETRIZE { item = ITEM_CHOICE_BAND; onTarget = TRUE; damage = 97; }
+    PARAMETRIZE { ability = ABILITY_HUGE_POWER; onTarget = TRUE; damage = 97; }
+    PARAMETRIZE { status = STATUS1_BURN; onTarget = TRUE; damage = 97; }
+
+    GIVEN {
+        ASSUME(GetMovePower(MOVE_FOUL_PLAY) == 95);
+        PLAYER(SPECIES_DIGGERSBY) {
+            Level(100); Attack(10);
+            Item(onTarget ? ITEM_NONE : item);
+            Ability(onTarget ? ABILITY_PICKUP : ability);
+            Status1(onTarget ? STATUS1_NONE : status);
+        }
+        OPPONENT(SPECIES_DIGGERSBY) {
+            Attack(250); Defense(210);
+            Item(onTarget ? item : ITEM_NONE);
+            Ability(onTarget ? ability : ABILITY_PICKUP);
+            Status1(onTarget ? status : STATUS1_NONE);
+        }
+    } WHEN {
+        TURN { MOVE(player, MOVE_FOUL_PLAY, WITH_RNG(RNG_DAMAGE_MODIFIER, 0)); }
+    } SCENE {
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_FOUL_PLAY, player);
+        HP_BAR(opponent, damage: damage);
+    }
+}

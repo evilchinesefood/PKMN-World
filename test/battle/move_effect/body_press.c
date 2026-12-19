@@ -120,8 +120,30 @@ SINGLE_BATTLE_TEST("Body Press uses Special Defense stat Stages in Wonder Room",
 }
 
 // Could be split into multiple tests or maybe to separate files based on the modifier?
-TO_DO_BATTLE_TEST("Body Press's damage is influenced by all other Attack modifiers that are not stat stages");
-TO_DO_BATTLE_TEST("Body Press's damage is NOT influenced by any other Defense besides stat stages");
 
 // Unconfirmed by Bulbapedia:
 // - Defeatist interaction
+
+SINGLE_BATTLE_TEST("Body Press applies Attack multipliers to Defense and ignores Eviolite's Defense boost")
+{
+    enum Item item = ITEM_NONE;
+    enum Ability ability = ABILITY_THICK_FAT;
+    u32 status = STATUS1_NONE, damage;
+
+    PARAMETRIZE { damage = 82; }
+    PARAMETRIZE { item = ITEM_EVIOLITE; damage = 82; }
+    PARAMETRIZE { item = ITEM_CHOICE_BAND; damage = 122; }
+    PARAMETRIZE { ability = ABILITY_HUGE_POWER; damage = 162; }
+    PARAMETRIZE { status = STATUS1_BURN; damage = 41; }
+
+    GIVEN {
+        ASSUME(GetMovePower(MOVE_BODY_PRESS) == 80);
+        PLAYER(SPECIES_MARILL) { Level(100); Attack(10); Defense(250); Ability(ability); Item(item); Status1(status); }
+        OPPONENT(SPECIES_LUVDISC) { Defense(210); }
+    } WHEN {
+        TURN { MOVE(player, MOVE_BODY_PRESS, WITH_RNG(RNG_DAMAGE_MODIFIER, 0)); }
+    } SCENE {
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_BODY_PRESS, player);
+        HP_BAR(opponent, damage: damage);
+    }
+}

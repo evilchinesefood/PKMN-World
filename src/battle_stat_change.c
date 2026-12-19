@@ -1033,6 +1033,7 @@ static void SetAdditionalEffectsOnStatChange(struct BattleCalcValues *cv, struct
         {
             gBattleMons[cv->battlerDef].volatiles.noRetreat = TRUE;
             gBattleMons[cv->battlerDef].volatiles.escapePrevention = TRUE;
+            gBattleMons[cv->battlerDef].volatiles.battlerPreventingEscape = cv->battlerDef;
             st->moveScript = BattleScript_NoRetreatMessage;
         }
         break;

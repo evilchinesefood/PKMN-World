@@ -1,7 +1,6 @@
 #include "global.h"
 #include "test/battle.h"
-
-TO_DO_BATTLE_TEST("TODO: Write No Retreat (Move Effect) test titles")
+#include "battle_util.h"
 
 SINGLE_BATTLE_TEST("No Retreat raises user's Atk/Def/Sp.Atk/Sp.Def/Speed unless No Retreat was already used by user")
 {
@@ -77,5 +76,49 @@ SINGLE_BATTLE_TEST("No Retreat won't activate Protean if it fails due to already
             ANIMATION(ANIM_TYPE_MOVE, MOVE_NO_RETREAT, player);
             ABILITY_POPUP(player, ABILITY_PROTEAN);
         }
+    }
+}
+
+SINGLE_BATTLE_TEST("No Retreat keeps its user trapped when the opponent switches or faints")
+{
+    bool32 faint;
+    PARAMETRIZE { faint = FALSE; }
+    PARAMETRIZE { faint = TRUE; }
+
+    GIVEN {
+        PLAYER(SPECIES_WOBBUFFET) { HP(1); }
+        PLAYER(SPECIES_WYNAUT);
+        OPPONENT(SPECIES_FALINKS);
+        OPPONENT(SPECIES_WOBBUFFET);
+    } WHEN {
+        TURN { MOVE(opponent, MOVE_NO_RETREAT); }
+        if (faint)
+            TURN { MOVE(opponent, MOVE_SCRATCH); SEND_OUT(player, 1); }
+        else
+            TURN { SWITCH(player, 1); }
+    } SCENE {
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_NO_RETREAT, opponent);
+        SEND_IN_MESSAGE("Wynaut");
+    } THEN {
+        EXPECT(opponent->volatiles.noRetreat);
+        EXPECT(!CanBattlerEscape(GetBattlerAtPosition(B_POSITION_OPPONENT_LEFT)));
+    }
+}
+
+SINGLE_BATTLE_TEST("Baton Pass transfers No Retreat's escape prevention and stat boosts")
+{
+    GIVEN {
+        PLAYER(SPECIES_FALINKS);
+        PLAYER(SPECIES_WYNAUT);
+        OPPONENT(SPECIES_WOBBUFFET);
+    } WHEN {
+        TURN { MOVE(player, MOVE_NO_RETREAT); }
+        TURN { MOVE(player, MOVE_BATON_PASS); SEND_OUT(player, 1); }
+    } SCENE {
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_NO_RETREAT, player);
+        SEND_IN_MESSAGE("Wynaut");
+    } THEN {
+        EXPECT(!CanBattlerEscape(GetBattlerAtPosition(B_POSITION_PLAYER_LEFT)));
+        EXPECT_EQ(player->statStages[STAT_ATK], DEFAULT_STAT_STAGE + 1);
     }
 }

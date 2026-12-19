@@ -463,7 +463,6 @@ struct DynamaxData
 {
     u16 dynamaxTurns[MAX_BATTLERS_COUNT];
     u16 baseMoves[MAX_BATTLERS_COUNT]; // base move of Max Move
-    u16 lastUsedBaseMove;
 };
 
 struct BattleGimmickData
@@ -673,6 +672,7 @@ struct BattleStruct
     enum Move baseMove; // z-move / dynamax base move
     struct ZMoveData zmove;
     struct DynamaxData dynamax;
+    enum Move lastMoveForCopycat;
     struct BattleGimmickData gimmick;
     const u8 *trainerSlideMsg;
     enum Ability tracedAbility[MAX_BATTLERS_COUNT];

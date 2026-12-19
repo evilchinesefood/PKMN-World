@@ -10377,7 +10377,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
         .name = COMPOUND_STRING("Copycat"),
         .description = COMPOUND_STRING(
             "The user mimics the last\n"
-            "move used by a foe."),
+            "move used in battle."),
         .effect = EFFECT_COPYCAT,
         .power = 0,
         .type = TYPE_NORMAL,

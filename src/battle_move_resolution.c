@@ -570,8 +570,6 @@ static enum CancelerResult CancelerCallSubmove(struct BattleCalcValues *cv)
     {
         if (GetActiveGimmick(cv->battlerAtk) == GIMMICK_Z_MOVE && !IsBattleMoveStatus(calledMove))
             calledMove = GetTypeBasedZMove(calledMove);
-        if (cv->moveEffect == EFFECT_COPYCAT && IsMaxMove(calledMove))
-            calledMove = gBattleStruct->dynamax.lastUsedBaseMove;
 
         gBattleStruct->submoveAnnouncement = SUBMOVE_SUCCESS;
         gCalledMove = calledMove;
@@ -3042,6 +3040,16 @@ static enum MoveEndResult MoveEndUpdateLastMoves(struct BattleCalcValues *cv)
         RestoreTarget();
     }
 
+    // Copycat follows the announced move even on a miss, immunity, switch or self-KO.
+    // Round and the Fusion moves still need the last successful move in gLastUsedMove.
+    if (!gBattleStruct->unableToUseMove
+     && gChosenMove != MOVE_UNAVAILABLE
+     && !gSpecialStatuses[cv->battlerAtk].dancerUsedMove)
+    {
+        gBattleStruct->lastMoveForCopycat = IsMaxMove(cv->move)
+            ? gBattleStruct->dynamax.baseMoves[cv->battlerAtk] : cv->move;
+    }
+
     enum BattleMoveEffects originalEffect = GetMoveEffect(GetOriginallyUsedMove(gChosenMove));
     if (IsBattlerAlive(cv->battlerAtk) // Why do we need to check if user fainted? We just want to set with what move the target got hit
      && originalEffect != EFFECT_BATON_PASS
@@ -3070,11 +3078,7 @@ static enum MoveEndResult MoveEndUpdateLastMoves(struct BattleCalcValues *cv)
          && !IsBattlerUnaffectedByMove(cv->battlerDef)
          && gChosenMove != MOVE_UNAVAILABLE
          && !gSpecialStatuses[cv->battlerAtk].dancerUsedMove)
-        {
             gLastUsedMove = cv->move;
-            if (IsMaxMove(cv->move))
-                gBattleStruct->dynamax.lastUsedBaseMove = gBattleStruct->dynamax.baseMoves[cv->battlerAtk];
-        }
 
         if (!gBattleStruct->unableToUseMove
          && !IsBattlerUnaffectedByMove(cv->battlerDef)
@@ -5206,7 +5210,7 @@ static enum Move GetAssistMove(void)
     }
 
     if (chooseableMovesNo)
-        move = validMoves[Random() % chooseableMovesNo];
+        move = validMoves[RandomUniform(RNG_ASSIST, 0, MAX_u16) % chooseableMovesNo];
 
     return move;
 }
@@ -5264,13 +5268,11 @@ static enum Move GetSleepTalkMove(void)
 
 static enum Move GetCopycatMove(void)
 {
-    if (gLastUsedMove == MOVE_NONE
-     || gLastUsedMove == MOVE_UNAVAILABLE
-     || IsMoveCopycatBanned(gLastUsedMove)
-     || IsZMove(gLastUsedMove))
+    enum Move move = gBattleStruct->lastMoveForCopycat;
+    if (move == MOVE_NONE || move == MOVE_UNAVAILABLE || IsMoveCopycatBanned(move) || IsZMove(move))
         return MOVE_NONE;
 
-    return gLastUsedMove;
+    return move;
 }
 
 static enum Move GetMeFirstMove(void)

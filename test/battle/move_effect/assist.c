@@ -6,14 +6,8 @@ ASSUMPTIONS
     ASSUME(GetMoveEffect(MOVE_ASSIST) == EFFECT_ASSIST);
 }
 
-TO_DO_BATTLE_TEST("Assist randomly calls a move from any party member");
-TO_DO_BATTLE_TEST("Assist counts all instances of the same move as separate");
-TO_DO_BATTLE_TEST("Assist can call moves with no PP left");
-TO_DO_BATTLE_TEST("Assist can call moves from a fainted party member");
-TO_DO_BATTLE_TEST("Assist can call moves that are blocked to its partners"); // Eg. double battle parter blocked by Disable
 TO_DO_BATTLE_TEST("Assist can only call the original moves of a Transformed partner (Gen4 only)");
 TO_DO_BATTLE_TEST("Assist cannot call a Mimicked move (Gen4 only)");
-TO_DO_BATTLE_TEST("Assist can call a Mimicked move but not the original Mimic (Gen5+)");
 TO_DO_BATTLE_TEST("Assist can call moves in unhatched Eggs (Gen5 only)");
 TO_DO_BATTLE_TEST("Assist can be used by wild Pokémon in Wild Double Battles, even if the partner faints");
 TO_DO_BATTLE_TEST("Assist called move does not get boosted by Normalize");
@@ -76,5 +70,96 @@ DOUBLE_BATTLE_TEST("Assist can only call the current moves of a Transformed part
         ANIMATION(ANIM_TYPE_MOVE, MOVE_ASSIST, playerLeft);
         ANIMATION(ANIM_TYPE_MOVE, MOVE_SCRATCH, playerLeft);
         ANIMATION(ANIM_TYPE_MOVE, MOVE_SCRATCH, opponentLeft);
+    }
+}
+
+SINGLE_BATTLE_TEST("Assist can call a move with no PP or from a fainted party member")
+{
+    bool32 fainted;
+    PARAMETRIZE { fainted = FALSE; }
+    PARAMETRIZE { fainted = TRUE; }
+
+    GIVEN {
+        PLAYER(SPECIES_WOBBUFFET) { Moves(MOVE_ASSIST); }
+        PLAYER(SPECIES_WYNAUT) { HP(fainted ? 0 : 100); MovesWithPP({MOVE_SCRATCH, fainted ? 5 : 0}); }
+        OPPONENT(SPECIES_WOBBUFFET);
+    } WHEN {
+        TURN { MOVE(player, MOVE_ASSIST); }
+    } SCENE {
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_ASSIST, player);
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_SCRATCH, player);
+        HP_BAR(opponent);
+    } THEN {
+        EXPECT_EQ(GetMonData(&gParties[B_TRAINER_PLAYER][1], MON_DATA_PP1), fainted ? 5 : 0);
+    }
+}
+
+DOUBLE_BATTLE_TEST("Assist can use an active ally's disabled move")
+{
+    GIVEN {
+        PLAYER(SPECIES_WOBBUFFET) { Moves(MOVE_ASSIST, MOVE_CELEBRATE); }
+        PLAYER(SPECIES_WYNAUT) { Moves(MOVE_SCRATCH, MOVE_PROTECT); }
+        OPPONENT(SPECIES_WOBBUFFET);
+        OPPONENT(SPECIES_WYNAUT);
+    } WHEN {
+        TURN { MOVE(playerRight, MOVE_SCRATCH, target: opponentLeft); MOVE(opponentLeft, MOVE_DISABLE, target: playerRight); }
+        TURN { MOVE(playerRight, MOVE_PROTECT); MOVE(playerLeft, MOVE_ASSIST); }
+    } SCENE {
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_SCRATCH, playerRight);
+        MESSAGE("Wynaut's Scratch was disabled!");
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_ASSIST, playerLeft);
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_SCRATCH, playerLeft);
+    }
+}
+
+DOUBLE_BATTLE_TEST("Assist uses an ally's current Mimic slot rather than the original Mimic")
+{
+    GIVEN {
+        ASSUME(IsMoveAssistBanned(MOVE_MIMIC));
+        PLAYER(SPECIES_WOBBUFFET) { Moves(MOVE_ASSIST); }
+        PLAYER(SPECIES_WYNAUT) { Moves(MOVE_MIMIC); }
+        OPPONENT(SPECIES_WOBBUFFET);
+        OPPONENT(SPECIES_WYNAUT);
+    } WHEN {
+        TURN {
+            MOVE(opponentLeft, MOVE_SCRATCH, target: playerRight);
+            MOVE(playerRight, MOVE_MIMIC, target: opponentLeft);
+            MOVE(playerLeft, MOVE_ASSIST);
+        }
+    } SCENE {
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_SCRATCH, opponentLeft);
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_MIMIC, playerRight);
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_ASSIST, playerLeft);
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_SCRATCH, playerLeft);
+    } THEN {
+        EXPECT_EQ(playerRight->moves[0], MOVE_SCRATCH);
+    }
+}
+
+SINGLE_BATTLE_TEST("Assist gives repeated moves separate slots across all party members")
+{
+    u32 roll;
+    // Both Scratch slots must be present, and the final party member must be reachable.
+    PARAMETRIZE { roll = 0; }
+    PARAMETRIZE { roll = 1; }
+    PARAMETRIZE { roll = 2; }
+    PARAMETRIZE { roll = 3; }
+    PARAMETRIZE { roll = 4; }
+    PARAMETRIZE { roll = 5; }
+
+    GIVEN {
+        PLAYER(SPECIES_WOBBUFFET) { Moves(MOVE_ASSIST, MOVE_SURF); }
+        PLAYER(SPECIES_WYNAUT) { Moves(MOVE_SCRATCH); }
+        PLAYER(SPECIES_WYNAUT) { Moves(MOVE_PROTECT); }
+        PLAYER(SPECIES_WYNAUT) { Moves(MOVE_SCRATCH); }
+        PLAYER(SPECIES_WYNAUT) { Moves(MOVE_ENDURE); }
+        PLAYER(SPECIES_WYNAUT) { Moves(MOVE_POUND); }
+        OPPONENT(SPECIES_WOBBUFFET);
+    } WHEN {
+        TURN { MOVE(player, MOVE_ASSIST, WITH_RNG(RNG_ASSIST, roll)); }
+    } SCENE {
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_ASSIST, player);
+        ANIMATION(ANIM_TYPE_MOVE, roll % 3 == 2 ? MOVE_POUND : MOVE_SCRATCH, player);
+        HP_BAR(opponent);
     }
 }

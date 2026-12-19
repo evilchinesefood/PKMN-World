@@ -258,6 +258,7 @@ enum RandomTag
     RNG_RANDOM_BERRY,
     RNG_RANDOM_BALL,
     RNG_SURVIVAL,
+    RNG_ASSIST,
 };
 
 #define RandomWeighted(tag, ...) \

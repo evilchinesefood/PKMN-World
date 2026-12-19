@@ -212,34 +212,48 @@ local function awaitBattle(tag, frames)
   end
   return false
 end
--- Instant text, and Battle Style SET (optionsU16 bit 9). Without SET, RED asks "will you switch?"
--- between every Pokemon and a pure-A driver answers YES and strands in the party screen.
+-- Text speed 3 is instant. Setting all three bits selects 7, which falls back to FAST.
+-- Battle Style SET (bit 9) keeps the driver out of voluntary switch prompts.
 local function instantText()
   local a = F.sb2() + S.SaveBlock2.optionsU16
-  F.w16(a, F.r16(a) | 0x0007 | 0x0200)
+  F.w16(a, (F.r16(a) & ~7) | 3 | (1 << 9))
 end
--- Press A only; a directional press would drift the battle menu out of FIGHT.
-local function pureA(tag, budget, until_)
+-- Keep A on FIGHT. Even at full HP the lead can faint, so steer the mandatory
+-- replacement menu with the shared switch helper before resuming the fight.
+local function driveSweep(tag, budget, until_)
+  local switchKey = F.forcedSwitchKeys()
   for f = 1, budget do
     if f % 20 == 0 and F.reportCrash(tag) then return false, "crash" end
-    if until_() then return true, "done" end
-    if f % 3 == 0 then F.press("A", 2) else F.idle(2) end
+    if until_() then
+      F.L(string.format("  %s: battle complete in %d iterations", tag, f))
+      return true, "done"
+    end
+    if f % 3 == 0 then
+      local key = F.cb2() == (S.CB2_UpdatePartyMenu & ~1) and switchKey() or "A"
+      F.press(key, 2)
+    else
+      F.idle(2)
+    end
   end
   return false, "budget"
 end
 -- RED's six are Lv75 to Lv93 with perfect IVs and two FULL RESTOREs, so he out-heals any single
 -- move slot and a blind A-sweep loses. Winning is not the subject here; what the win sets is. The
 -- fight is therefore decided through the engine's own faint path, exactly as LeagueLossRetry's
--- champion rematch does: every foe on the field is held at 1 HP and the player's side topped up,
--- while the driver still presses A on the real battle menu.
+-- champion rematch does. Keep the foes at 1 HP and the player's active Pokemon healthy so
+-- Ice Beam freezes and Sleep Powder cannot exhaust the sweep. Only the two assisted wins use
+-- this loop. The player still picks FIGHT and attacks through the real battle menu.
 local function sweep(tag, budget)
-  return pureA(tag, budget or 80000, function()
+  return driveSweep(tag, budget or 80000, function()
     if inBattle() then
       for b = 0, F.battlers() - 1 do
         local a = S.gBattleMons + b * S.BattlePokemon.size
         local hp = F.r16(a + S.BattlePokemon.hp)
         if b % 2 == 1 and hp > 1 then F.w16(a + S.BattlePokemon.hp, 1) end
-        if b % 2 == 0 and hp > 0 then F.w16(a + S.BattlePokemon.hp, F.r16(a + S.BattlePokemon.maxHP)) end
+        if b % 2 == 0 and hp > 0 then
+          F.w16(a + S.BattlePokemon.hp, F.r16(a + S.BattlePokemon.maxHP))
+          F.w32(a + S.BattlePokemon.status1, 0)
+        end
       end
       return false
     end

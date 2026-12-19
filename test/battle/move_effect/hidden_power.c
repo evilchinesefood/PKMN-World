@@ -134,8 +134,6 @@ SINGLE_BATTLE_TEST("Hidden Power's type is determined by IVs")
     }
 }
 
-TO_DO_BATTLE_TEST("Hidden Power's power is determined by IVs before Gen6");
-
 SINGLE_BATTLE_TEST("Hidden Power always triggers Counter instead of Mirror Coat (Gen 1-3)")
 {
     u8 hp, atk, def, spa, spd, spe;
@@ -176,5 +174,28 @@ SINGLE_BATTLE_TEST("Hidden Power always triggers Counter instead of Mirror Coat 
         MESSAGE("But it failed!");
         ANIMATION(ANIM_TYPE_MOVE, MOVE_HIDDEN_POWER, player);
         ANIMATION(ANIM_TYPE_MOVE, MOVE_COUNTER, opponent);
+    }
+}
+
+SINGLE_BATTLE_TEST("Hidden Power uses the second bit of each IV before Gen 6 and has 60 power thereafter")
+{
+    u32 gen, iv, power;
+    PARAMETRIZE { gen = GEN_5; iv = 0; power = 30; }
+    PARAMETRIZE { gen = GEN_5; iv = 2; power = 70; }
+    PARAMETRIZE { gen = GEN_6; iv = 0; power = 60; }
+    PARAMETRIZE { gen = GEN_6; iv = 2; power = 60; }
+    GIVEN {
+        WITH_CONFIG(B_HIDDEN_POWER_DMG, gen);
+        // Even IVs keep Hidden Power Fighting in all four cases.
+        PLAYER(SPECIES_WOBBUFFET) {
+            HPIV(iv); AttackIV(iv); DefenseIV(iv); SpeedIV(iv); SpAttackIV(iv); SpDefenseIV(iv);
+            Level(100); SpAttack(250);
+        }
+        OPPONENT(SPECIES_MAGIKARP) { HP(200); MaxHP(200); SpDefense(210); }
+    } WHEN {
+        TURN { MOVE(player, MOVE_HIDDEN_POWER, WITH_RNG(RNG_DAMAGE_MODIFIER, 0)); }
+    } SCENE {
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_HIDDEN_POWER, player);
+        HP_BAR(opponent, damage: power + 2);
     }
 }

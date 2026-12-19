@@ -6425,7 +6425,7 @@ static inline u32 CalcMoveBasePower(struct DamageContext *ctx)
         break;
     case EFFECT_HIDDEN_POWER:
     {
-        if (B_HIDDEN_POWER_DMG < GEN_6)
+        if (GetConfig(B_HIDDEN_POWER_DMG) < GEN_6)
         {
             u8 powerBits = ((gBattleMons[battlerAtk].hpIV & 2) >> 1)
                          | ((gBattleMons[battlerAtk].attackIV & 2) << 0)
@@ -6435,6 +6435,10 @@ static inline u32 CalcMoveBasePower(struct DamageContext *ctx)
                          | ((gBattleMons[battlerAtk].spDefenseIV & 2) << 4);
 
             basePower = (40 * powerBits) / 63 + 30;
+        }
+        else if (B_HIDDEN_POWER_DMG < GEN_6) // The move table has the variable-power placeholder.
+        {
+            basePower = 60;
         }
         break;
     }

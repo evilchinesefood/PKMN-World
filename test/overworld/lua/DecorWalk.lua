@@ -308,6 +308,14 @@ local function playTime()
   return F.r8(sb2 + 0x10) * 3600 + F.r8(sb2 + 0x11) * 60 + F.r8(sb2 + 0x12)
 end
 
+-- A Battle Net fight can require a replacement after a faint. B cannot cancel the
+-- forced switch, and the usual A, B sequence closes Send Out before confirming it.
+local PARTY_MENU_ACTION, PARTY_ACTION_SEND_OUT = 11, 1
+local switchKey = F.forcedSwitchKeys()
+local function needsReplacement()
+  return F.cb2() == (S.CB2_UpdatePartyMenu & ~1) and F.r8(S.gPartyMenu + PARTY_MENU_ACTION) == PARTY_ACTION_SEND_OUT
+end
+
 -- Wait for the field, with B for anything left open and A once B has changed nothing.
 local function settle(limit)
   local calm, still, last = 0, 0, ""
@@ -319,6 +327,8 @@ local function settle(limit)
     if now == last then still = still + 1 else still, last = 0, now end
     local k
     if inBattle() then k = (i % 8 < 2) and "A" or nil
+    elseif needsReplacement() then
+      if i % 30 == 0 then k = switchKey() end
     elseif not hasControl() and i % 30 < 2 then
       -- B closes most things. Once B has changed nothing for 90 frames, cycle Up, A, B, B. Up then A
       -- accepts prompts that open on NO. B still backs out if A opened a submenu.
@@ -432,6 +442,8 @@ local function read(tag, inContest)
     if inBattle() then
       assistBattle(i)
       joypad.set((i % 8 < 2) and { A = true } or {})
+    elseif needsReplacement() then
+      joypad.set(i % 24 == 0 and { [switchKey()] = true } or {})
     else
       -- Past 500 frames B backs out of menus; every fourth press is A, for a screen only A leaves.
       local back = decline or (i > 500 and (i // 24) % 4 ~= 0)

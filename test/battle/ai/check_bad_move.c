@@ -445,3 +445,23 @@ AI_SINGLE_BATTLE_TEST("AI checks Camouflage against the active terrain before th
         }
     }
 }
+
+AI_SINGLE_BATTLE_TEST("AI applies the configured Dark Void species restriction")
+{
+    u32 gen;
+    PARAMETRIZE { gen = GEN_6; }
+    PARAMETRIZE { gen = GEN_7; }
+    GIVEN {
+        WITH_CONFIG(B_DARK_VOID_FAIL, gen);
+        AI_FLAGS(AI_FLAG_CHECK_BAD_MOVE);
+        PLAYER(SPECIES_WOBBUFFET);
+        OPPONENT(SPECIES_SMEARGLE) { Moves(MOVE_DARK_VOID, MOVE_SCRATCH); }
+    } WHEN {
+        TURN {
+            if (gen == GEN_7)
+                SCORE_LT(opponent, MOVE_DARK_VOID, MOVE_SCRATCH);
+            else
+                SCORE_EQ(opponent, MOVE_DARK_VOID, MOVE_SCRATCH);
+        }
+    }
+}

@@ -7259,8 +7259,13 @@ static void Cmd_normalisebuffs(void)
 {
     CMD_ARGS();
 
+    u32 gen = GetConfig(B_UPDATED_MOVE_DATA);
     for (enum BattlerId i = 0; i < gBattlersCount; i++)
+    {
         TryResetBattlerStatChanges(i);
+        if (gen == GEN_1 || gen == GEN_4)
+            gBattleMons[i].volatiles.focusEnergy = FALSE;
+    }
 
     gBattlescriptCurrInstr = cmd->nextInstr;
 }

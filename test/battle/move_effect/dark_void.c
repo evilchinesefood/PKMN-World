@@ -37,6 +37,42 @@ SINGLE_BATTLE_TEST("Dark Void inflicts 1-3 turns of sleep")
     }
 }
 
-TO_DO_BATTLE_TEST("Dark Void can only be used by Darkrai (Gen7+)");
-TO_DO_BATTLE_TEST("Dark Void can be used by Pokémon other than Darkrai (Gen4-6)");
-TO_DO_BATTLE_TEST("Dark Void can be used by a Pokémon transformed into Darkrai");
+SINGLE_BATTLE_TEST("Dark Void is restricted to Darkrai from Gen 7")
+{
+    u32 gen;
+    PARAMETRIZE { gen = GEN_7; }
+    PARAMETRIZE { gen = GEN_6; }
+    GIVEN {
+        WITH_CONFIG(B_DARK_VOID_FAIL, gen);
+        PLAYER(SPECIES_SMEARGLE);
+        OPPONENT(SPECIES_WOBBUFFET);
+    } WHEN {
+        TURN { MOVE(player, MOVE_DARK_VOID); }
+    } SCENE {
+        if (gen == GEN_7) {
+            NOT ANIMATION(ANIM_TYPE_MOVE, MOVE_DARK_VOID, player);
+            MESSAGE("But Smeargle can't use the move!");
+        } else {
+            ANIMATION(ANIM_TYPE_MOVE, MOVE_DARK_VOID, player);
+            STATUS_ICON(opponent, sleep: TRUE);
+        }
+    }
+}
+
+SINGLE_BATTLE_TEST("A Pokémon transformed into Darkrai can use Dark Void")
+{
+    GIVEN {
+        WITH_CONFIG(B_DARK_VOID_FAIL, GEN_7);
+        PLAYER(SPECIES_DITTO) { Ability(ABILITY_LIMBER); }
+        OPPONENT(SPECIES_DARKRAI) { Moves(MOVE_CELEBRATE, MOVE_DARK_VOID); }
+    } WHEN {
+        TURN { MOVE(player, MOVE_TRANSFORM); MOVE(opponent, MOVE_CELEBRATE); }
+        TURN { MOVE(player, MOVE_DARK_VOID); MOVE(opponent, MOVE_CELEBRATE); }
+    } SCENE {
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_TRANSFORM, player);
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_DARK_VOID, player);
+        STATUS_ICON(opponent, sleep: TRUE);
+    } THEN {
+        EXPECT_EQ(player->species, SPECIES_DARKRAI);
+    }
+}

@@ -1,5 +1,6 @@
 #include "global.h"
 #include "test/battle.h"
+#include "battle_environment.h"
 #include "battle_ai_util.h"
 #include "move.h"
 
@@ -416,5 +417,31 @@ AI_SINGLE_BATTLE_TEST("AI avoids toxic when it can not poison target")
         OPPONENT(SPECIES_WOBBUFFET) { Moves(MOVE_CELEBRATE, MOVE_TOXIC); }
     } WHEN {
         TURN { SCORE_EQ(opponent, MOVE_CELEBRATE, MOVE_TOXIC); } // Both get -10
+    }
+}
+
+AI_SINGLE_BATTLE_TEST("AI checks Camouflage against the active terrain before the battle environment")
+{
+    enum Species species;
+    enum Ability ability;
+    bool32 canChange;
+    PARAMETRIZE { species = SPECIES_PIKACHU; ability = ABILITY_ELECTRIC_SURGE; canChange = FALSE; }
+    PARAMETRIZE { species = SPECIES_EEVEE; ability = ABILITY_ELECTRIC_SURGE; canChange = TRUE; }
+    PARAMETRIZE { species = SPECIES_PIKACHU; ability = ABILITY_LIGHTNING_ROD; canChange = TRUE; }
+    PARAMETRIZE { species = SPECIES_EEVEE; ability = ABILITY_LIGHTNING_ROD; canChange = FALSE; }
+
+    GIVEN {
+        ASSUME(gBattleEnvironmentInfo[BATTLE_ENVIRONMENT_PLAIN].camouflageType == TYPE_NORMAL);
+        Environment(BATTLE_ENVIRONMENT_PLAIN);
+        AI_FLAGS(AI_FLAG_CHECK_BAD_MOVE);
+        PLAYER(SPECIES_PINCURCHIN) { Ability(ability); }
+        OPPONENT(species) { Moves(MOVE_CAMOUFLAGE, MOVE_SCRATCH); }
+    } WHEN {
+        TURN {
+            if (!canChange)
+                SCORE_LT(opponent, MOVE_CAMOUFLAGE, MOVE_SCRATCH);
+            else
+                SCORE_EQ(opponent, MOVE_CAMOUFLAGE, MOVE_SCRATCH);
+        }
     }
 }

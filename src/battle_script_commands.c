@@ -9647,18 +9647,10 @@ static void Cmd_tryrecycleitem(void)
     }
 }
 
-bool32 CanCamouflage(enum BattlerId battler)
+static enum Type GetCamouflageType(enum BattlerId battler)
 {
-    if (IS_BATTLER_OF_TYPE(battler, gBattleEnvironmentInfo[gBattleEnvironment].camouflageType))
-        return FALSE;
-    return TRUE;
-}
+    enum Type environmentType;
 
-static void Cmd_settypetoenvironment(void)
-{
-    CMD_ARGS(const u8 *failInstr);
-
-    u8 environmentType;
     switch (gFieldStatuses & STATUS_FIELD_TERRAIN_ANY)
     {
     case STATUS_FIELD_ELECTRIC_TERRAIN:
@@ -9678,7 +9670,23 @@ static void Cmd_settypetoenvironment(void)
         break;
     }
 
-    if (!IS_BATTLER_OF_TYPE(gBattlerAttacker, environmentType) && GetActiveGimmick(gBattlerAttacker) != GIMMICK_TERA)
+    if (IS_BATTLER_OF_TYPE(battler, environmentType) || GetActiveGimmick(battler) == GIMMICK_TERA)
+        return TYPE_NONE;
+
+    return environmentType;
+}
+
+bool32 CanCamouflage(enum BattlerId battler)
+{
+    return GetCamouflageType(battler) != TYPE_NONE;
+}
+
+static void Cmd_settypetoenvironment(void)
+{
+    CMD_ARGS(const u8 *failInstr);
+
+    enum Type environmentType = GetCamouflageType(gBattlerAttacker);
+    if (environmentType != TYPE_NONE)
     {
         SET_BATTLER_TYPE(gBattlerAttacker, environmentType);
         PREPARE_TYPE_BUFFER(gBattleTextBuff1, environmentType);

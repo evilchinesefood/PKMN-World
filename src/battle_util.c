@@ -2240,8 +2240,9 @@ bool32 CanPsychicTerrainProtectTarget(struct DamageContext *ctx, s32 movePriorit
 
 bool32 CanTargetBlockPranksterMove(struct DamageContext *ctx, s32 movePriority)
 {
+    // The move selected with Prankster can call a damaging move, e.g. via Nature Power.
     if (movePriority <= 0
-     || !IsBattleMoveStatus(ctx->move)
+     || !IsBattleMoveStatus(ctx->chosenMove)
      || !BlocksPrankster(ctx->move, ctx->battlerAtk, ctx->battlerDef, TRUE)
      || (IsBattleMoveStatus(ctx->move) && (ctx->abilities[ctx->battlerDef] == ABILITY_MAGIC_BOUNCE || gProtectStructs[ctx->battlerDef].bounceMove)))
         return FALSE;

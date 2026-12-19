@@ -61,20 +61,23 @@ DOUBLE_BATTLE_TEST("Prankster-affected moves affect Ally Dark-type Pokémon")
 SINGLE_BATTLE_TEST("Prankster-affected moves called via Assist don't affect Dark-type Pokémon (Gen 7+)")
 {
     u32 gen;
-    PARAMETRIZE { gen = GEN_6; }
-    PARAMETRIZE { gen = GEN_7; }
+    enum Move move;
+    PARAMETRIZE { gen = GEN_6; move = MOVE_CONFUSE_RAY; }
+    PARAMETRIZE { gen = GEN_7; move = MOVE_CONFUSE_RAY; }
+    PARAMETRIZE { gen = GEN_6; move = MOVE_SCRATCH; }
+    PARAMETRIZE { gen = GEN_7; move = MOVE_SCRATCH; }
     GIVEN {
         WITH_CONFIG(B_PRANKSTER_DARK_TYPES, gen);
         PLAYER(SPECIES_UMBREON);
         OPPONENT(SPECIES_VOLBEAT) { Ability(ABILITY_PRANKSTER); }
-        OPPONENT(SPECIES_WOBBUFFET) { Moves(MOVE_CONFUSE_RAY); }
+        OPPONENT(SPECIES_WOBBUFFET) { Moves(move); }
     } WHEN {
         TURN { MOVE(opponent, MOVE_ASSIST); }
     } SCENE {
         if (gen == GEN_6) {
-            ANIMATION(ANIM_TYPE_MOVE, MOVE_CONFUSE_RAY, opponent);
+            ANIMATION(ANIM_TYPE_MOVE, move, opponent);
         } else {
-            NOT ANIMATION(ANIM_TYPE_MOVE, MOVE_CONFUSE_RAY, opponent);
+            NOT ANIMATION(ANIM_TYPE_MOVE, move, opponent);
             MESSAGE("It doesn't affect Umbreon…");
         }
     }
@@ -250,6 +253,47 @@ SINGLE_BATTLE_TEST("Prankster-affected moves that are bounced back by Magic Boun
     }
 }
 
-TO_DO_BATTLE_TEST("Prankster-affected moves called via Nature Power don't affect Dark-type Pokémon");
-TO_DO_BATTLE_TEST("Prankster increases the priority of status Z-Moves by 1");
-TO_DO_BATTLE_TEST("Prankster increases the priority of Extreme Evoboost by 1");
+SINGLE_BATTLE_TEST("Nature Power called with Prankster cannot hit a Dark-type opponent")
+{
+    enum Ability ability;
+    u32 gen;
+    PARAMETRIZE { gen = GEN_6; ability = ABILITY_PRANKSTER; }
+    PARAMETRIZE { gen = GEN_7; ability = ABILITY_PRANKSTER; }
+    PARAMETRIZE { gen = GEN_7; ability = ABILITY_SWARM; }
+    GIVEN {
+        WITH_CONFIG(B_PRANKSTER_DARK_TYPES, gen);
+        PLAYER(SPECIES_VOLBEAT) { Ability(ability); }
+        OPPONENT(SPECIES_UMBREON);
+    } WHEN {
+        TURN { MOVE(opponent, MOVE_ELECTRIC_TERRAIN); }
+        TURN { MOVE(player, MOVE_NATURE_POWER); }
+    } SCENE {
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_ELECTRIC_TERRAIN, opponent);
+        if (gen == GEN_7 && ability == ABILITY_PRANKSTER) {
+            MESSAGE("It doesn't affect the opposing Umbreon…");
+            NOT HP_BAR(opponent);
+        } else {
+            HP_BAR(opponent);
+        }
+    }
+}
+
+SINGLE_BATTLE_TEST("(Z-MOVE) Prankster gives a status Z-Move one stage of priority")
+{
+    enum Move move;
+    PARAMETRIZE { move = MOVE_SCRATCH; }
+    PARAMETRIZE { move = MOVE_QUICK_ATTACK; }
+    GIVEN {
+        PLAYER(SPECIES_VOLBEAT) { Ability(ABILITY_PRANKSTER); Speed(1); Item(ITEM_NORMALIUM_Z); }
+        OPPONENT(SPECIES_WOBBUFFET) { Speed(2); }
+    } WHEN {
+        TURN { MOVE(player, MOVE_CELEBRATE, gimmick: GIMMICK_Z_MOVE); MOVE(opponent, move); }
+    } SCENE {
+        if (move == MOVE_QUICK_ATTACK)
+            ANIMATION(ANIM_TYPE_MOVE, move, opponent);
+        ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_ZMOVE_ACTIVATE, player);
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_CELEBRATE, player);
+        if (move == MOVE_SCRATCH)
+            ANIMATION(ANIM_TYPE_MOVE, move, opponent);
+    }
+}

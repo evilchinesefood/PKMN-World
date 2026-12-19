@@ -38,8 +38,6 @@ SINGLE_BATTLE_TEST("Burn Up fails if the user isn't a Fire-type")
     }
 }
 
-TO_DO_BATTLE_TEST("Burn Up doesn't thaw the user if it fails due to the user not being Fire-type")
-
 SINGLE_BATTLE_TEST("Burn Up fails if the user has Protean/Libero and is not a Fire-type")
 {
     GIVEN {
@@ -58,8 +56,6 @@ SINGLE_BATTLE_TEST("Burn Up fails if the user has Protean/Libero and is not a Fi
         MESSAGE("But it failed!");
     }
 }
-
-TO_DO_BATTLE_TEST("(TERA) Burn Up user does not lose their Fire type if they've Terastallized into Fire type")
 
 SINGLE_BATTLE_TEST("Burn Up user loses its Fire-type if enemy faints")
 {
@@ -131,5 +127,46 @@ SINGLE_BATTLE_TEST("Double Shock user loses its Electric-type if enemy faints")
         ANIMATION(ANIM_TYPE_MOVE, MOVE_DOUBLE_SHOCK, player);
         HP_BAR(opponent, hp: 0);
         MESSAGE("Pikachu used up all its electricity!");
+    }
+}
+
+SINGLE_BATTLE_TEST("Burn Up cannot thaw a non-Fire user when the move fails")
+{
+    enum Species species;
+    PARAMETRIZE { species = SPECIES_WOBBUFFET; }
+    PARAMETRIZE { species = SPECIES_CYNDAQUIL; }
+    GIVEN {
+        PLAYER(species) { Status1(STATUS1_FREEZE); }
+        OPPONENT(SPECIES_WOBBUFFET);
+    } WHEN {
+        TURN { MOVE(player, MOVE_BURN_UP, WITH_RNG(RNG_FROZEN, FALSE)); }
+    } SCENE {
+        if (species == SPECIES_CYNDAQUIL)
+            ANIMATION(ANIM_TYPE_MOVE, MOVE_BURN_UP, player);
+        else
+            NOT ANIMATION(ANIM_TYPE_MOVE, MOVE_BURN_UP, player);
+    } THEN {
+        EXPECT_EQ(player->status1 & STATUS1_FREEZE, species == SPECIES_CYNDAQUIL ? 0 : STATUS1_FREEZE);
+    }
+}
+
+SINGLE_BATTLE_TEST("(TERA) Burn Up and Double Shock retain the matching Tera type and can be repeated")
+{
+    enum Species species;
+    enum Move move;
+    enum Type type;
+    PARAMETRIZE { species = SPECIES_CYNDAQUIL; move = MOVE_BURN_UP; type = TYPE_FIRE; }
+    PARAMETRIZE { species = SPECIES_PIKACHU; move = MOVE_DOUBLE_SHOCK; type = TYPE_ELECTRIC; }
+    GIVEN {
+        PLAYER(species) { TeraType(type); }
+        OPPONENT(SPECIES_WOBBUFFET) { HP(800); MaxHP(800); }
+    } WHEN {
+        TURN { MOVE(player, move, gimmick: GIMMICK_TERA); }
+        TURN { MOVE(player, move); }
+    } SCENE {
+        ANIMATION(ANIM_TYPE_MOVE, move, player);
+        HP_BAR(opponent);
+        ANIMATION(ANIM_TYPE_MOVE, move, player);
+        HP_BAR(opponent);
     }
 }

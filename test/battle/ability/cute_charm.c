@@ -46,8 +46,6 @@ SINGLE_BATTLE_TEST("Cute Charm cannot infatuate same gender")
     }
 }
 
-TO_DO_BATTLE_TEST("Cute Charm cannot infatuate if either Pokémon are Gender-unknown")
-
 SINGLE_BATTLE_TEST("Cute Charm triggers 1/3 times (Gen3) or 30% (Gen 4+) of the time")
 {
     u32 config, passes, trials;
@@ -67,5 +65,33 @@ SINGLE_BATTLE_TEST("Cute Charm triggers 1/3 times (Gen3) or 30% (Gen 4+) of the 
         ANIMATION(ANIM_TYPE_STATUS, B_ANIM_STATUS_INFATUATION, player);
         MESSAGE("Wobbuffet fell in love!");
         MESSAGE("Wobbuffet is in love with the opposing Clefairy!");
+    }
+}
+
+SINGLE_BATTLE_TEST("Cute Charm cannot infatuate a genderless attacker or trigger on a genderless holder")
+{
+    bool32 swap;
+    PARAMETRIZE { swap = FALSE; }
+    PARAMETRIZE { swap = TRUE; }
+    GIVEN {
+        PLAYER(SPECIES_MAGNEMITE);
+        OPPONENT(SPECIES_CLEFAIRY) { Gender(MON_FEMALE); Ability(ABILITY_CUTE_CHARM); }
+    } WHEN {
+        if (swap) {
+            TURN { MOVE(player, MOVE_SKILL_SWAP); }
+            TURN { MOVE(opponent, MOVE_SCRATCH, WITH_RNG(RNG_CUTE_CHARM, TRUE)); }
+        } else {
+            TURN { MOVE(player, MOVE_SCRATCH, WITH_RNG(RNG_CUTE_CHARM, TRUE)); }
+        }
+    } SCENE {
+        if (swap)
+            ANIMATION(ANIM_TYPE_MOVE, MOVE_SKILL_SWAP, player);
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_SCRATCH, swap ? opponent : player);
+        NONE_OF {
+            ABILITY_POPUP(swap ? player : opponent, ABILITY_CUTE_CHARM);
+            ANIMATION(ANIM_TYPE_STATUS, B_ANIM_STATUS_INFATUATION, swap ? opponent : player);
+        }
+    } THEN {
+        EXPECT_EQ(swap ? player->ability : opponent->ability, ABILITY_CUTE_CHARM);
     }
 }

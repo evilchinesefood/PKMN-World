@@ -118,5 +118,33 @@ DOUBLE_BATTLE_TEST("Corrosive Gas destroys foes and ally's items if they have on
     }
 }
 
-TO_DO_BATTLE_TEST("Corrosive Gas doesn't destroy the item of a Pokemon behind a Substitute");
-TO_DO_BATTLE_TEST("Corrosive Gas doesn't destroy items if they change the Pokémon's form"); // Giratina, Genesect, Silvally, Zacian, Zamazenta. Bulbapedia hasn't confirmed Arceus or Ogerpon, but it's a safe assumption that they will also fail.
+SINGLE_BATTLE_TEST("Corrosive Gas leaves an item intact behind a Substitute")
+{
+    GIVEN {
+        PLAYER(SPECIES_WOBBUFFET) { Speed(1); }
+        OPPONENT(SPECIES_WOBBUFFET) { Speed(2); Item(ITEM_POTION); }
+    } WHEN {
+        TURN { MOVE(opponent, MOVE_SUBSTITUTE); MOVE(player, MOVE_CORROSIVE_GAS); }
+    } SCENE {
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_SUBSTITUTE, opponent);
+        MESSAGE("Wobbuffet used Corrosive Gas!");
+    } THEN {
+        EXPECT_EQ(opponent->item, ITEM_POTION);
+    }
+}
+
+SINGLE_BATTLE_TEST("Corrosive Gas preserves a Plate only when it changes its holder's form")
+{
+    enum Species species;
+    PARAMETRIZE { species = SPECIES_ARCEUS; }
+    PARAMETRIZE { species = SPECIES_WOBBUFFET; }
+
+    GIVEN {
+        PLAYER(SPECIES_WOBBUFFET);
+        OPPONENT(species) { Item(ITEM_SKY_PLATE); }
+    } WHEN {
+        TURN { MOVE(player, MOVE_CORROSIVE_GAS); }
+    } THEN {
+        EXPECT_EQ(opponent->item, species == SPECIES_ARCEUS ? ITEM_SKY_PLATE : ITEM_NONE);
+    }
+}

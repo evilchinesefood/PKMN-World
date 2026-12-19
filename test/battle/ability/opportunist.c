@@ -39,7 +39,6 @@ SINGLE_BATTLE_TEST("Opportunist only copies foe's positive stat changes in a tur
     }
 }
 
-
 DOUBLE_BATTLE_TEST("Opportunist raises Attack only once when partner has Intimidate against Contrary foe in a double battle", s16 damageLeft, s16 damageRight)
 {
     enum Ability abilityLeft, abilityRight;
@@ -209,7 +208,6 @@ DOUBLE_BATTLE_TEST("Opportunist copies the stat increase of each opposing mon")
     }
 }
 
-
 DOUBLE_BATTLE_TEST("Opportunist copies the stat of each Pokémon that were raised at the same time")
 {
     GIVEN {
@@ -352,5 +350,28 @@ DOUBLE_BATTLE_TEST("Opportunist activates before Mirror Herb during the end turn
     }
 }
 
-TO_DO_BATTLE_TEST("Opportunist copies stat changes from the opponent's X Attack and other stat-boosting items.")
+SINGLE_BATTLE_TEST("Opportunist copies the stat boost from a trainer's X item")
+{
+    enum Item item;
+    u32 stat;
+    PARAMETRIZE { item = ITEM_X_ATTACK; stat = STAT_ATK; }
+    PARAMETRIZE { item = ITEM_X_DEFENSE; stat = STAT_DEF; }
+    PARAMETRIZE { item = ITEM_X_SP_ATK; stat = STAT_SPATK; }
+    PARAMETRIZE { item = ITEM_X_SP_DEF; stat = STAT_SPDEF; }
+    PARAMETRIZE { item = ITEM_X_SPEED; stat = STAT_SPEED; }
+    PARAMETRIZE { item = ITEM_X_ACCURACY; stat = STAT_ACC; }
 
+    GIVEN {
+        PLAYER(SPECIES_WOBBUFFET);
+        OPPONENT(SPECIES_ESPATHRA) { Ability(ABILITY_OPPORTUNIST); }
+    } WHEN {
+        TURN { USE_ITEM(player, item); }
+    } SCENE {
+        ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_STATS_CHANGE, player);
+        ABILITY_POPUP(opponent, ABILITY_OPPORTUNIST);
+        ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_STATS_CHANGE, opponent);
+    } THEN {
+        EXPECT_GT(player->statStages[stat], DEFAULT_STAT_STAGE);
+        EXPECT_EQ(opponent->statStages[stat], player->statStages[stat]);
+    }
+}

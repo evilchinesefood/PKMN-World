@@ -1,5 +1,7 @@
 #include "global.h"
 #include "test/battle.h"
+#include "item_use.h"
+#include "party_menu.h"
 
 SINGLE_BATTLE_TEST("Revive restores a fainted battler's HP to half")
 {
@@ -163,7 +165,8 @@ DOUBLE_BATTLE_TEST("Revive does not grant a mon its pre-death status condition")
         TURN { MOVE(opponentLeft, MOVE_SCRATCH, target: playerRight); }
         TURN { USE_ITEM(playerLeft, ITEM_REVIVE, partyIndex: 1); SKIP_TURN(playerRight); }
     } THEN {
-        EXPECT_EQ(opponentRight->status1, 0);
+        EXPECT_GT(playerRight->hp, 0);
+        EXPECT_EQ(playerRight->status1, STATUS1_NONE);
     }
 }
 
@@ -263,4 +266,20 @@ SINGLE_BATTLE_TEST("Revive keeps Mimikyu Busted forms and Eiscue Noice in their 
     }
 }
 
-TO_DO_BATTLE_TEST("Revive won't restore a battler's HP if it hasn't fainted")
+SINGLE_BATTLE_TEST("Revive can only be selected for a fainted Pokemon, even at 1 HP")
+{
+    GIVEN {
+        PLAYER(SPECIES_WOBBUFFET);
+        PLAYER(SPECIES_WYNAUT) { HP(1); }
+        PLAYER(SPECIES_ABRA) { HP(0); }
+        OPPONENT(SPECIES_WOBBUFFET);
+    } WHEN {
+        TURN { MOVE(player, MOVE_CELEBRATE); }
+    } THEN {
+        for (u32 slot = 0; slot < 3; slot++)
+        {
+            gPartyMenu.slotId = slot;
+            EXPECT_EQ(CannotUseItemsInBattle(ITEM_REVIVE, &gParties[B_TRAINER_PLAYER][slot]), slot != 2);
+        }
+    }
+}

@@ -1,5 +1,7 @@
 #include "global.h"
 #include "test/battle.h"
+#include "item_use.h"
+#include "party_menu.h"
 
 SINGLE_BATTLE_TEST("Ether restores the PP of one of a battler's moves by 10 ")
 {
@@ -65,31 +67,37 @@ SINGLE_BATTLE_TEST("Max Elixir restores the PP of all of a battler's moves fully
     }
 }
 
-TO_DO_BATTLE_TEST("Ether won't work if the selected move has all its PP")
-
-TO_DO_BATTLE_TEST("Elixir can be used if at least one move is missing PP in any slot") // The test system can't currently test this, in a test the item is used without running useability checks
-/*
+// USE_ITEM bypasses the party menu, so check its real gate on a reserve
+// whose move PP has not been changed by taking a turn.
+SINGLE_BATTLE_TEST("Ether requires missing PP on the selected move, Elixir accepts any depleted slot")
 {
-    u8 move1PP;
-    u8 move2PP;
-    u8 move3PP;
-    u8 move4PP;
-    PARAMETRIZE { move1PP = 30; move2PP = 30; move3PP = 20; move4PP = 10; }
-    PARAMETRIZE { move1PP = 40; move2PP = 20; move3PP = 20; move4PP = 10; }
-    PARAMETRIZE { move1PP = 40; move2PP = 30; move3PP = 10; move4PP = 10; }
-    PARAMETRIZE { move1PP = 40; move2PP = 30; move3PP = 20; move4PP = 0; }
+    u32 depleted = 0;
+    // Also try a completely full moveset.
+    for (u32 slot = 0; slot <= MAX_MON_MOVES; slot++)
+        PARAMETRIZE { depleted = slot; }
+
     GIVEN {
-        ASSUME(gItemsInfo[ITEM_ELIXIR].battleUsage == EFFECT_ITEM_RESTORE_PP);
-        ASSUME(gItemsInfo[ITEM_ELIXIR].type == ITEM_USE_PARTY_MENU);
-        PLAYER(SPECIES_WOBBUFFET) { MovesWithPP({MOVE_MEDITATE, move1PP}, {MOVE_AGILITY, move2PP}, {MOVE_PSYBEAM, move3PP}, {MOVE_TRICK, move4PP}); }
+        PLAYER(SPECIES_WOBBUFFET);
+        PLAYER(SPECIES_WYNAUT) { Moves(MOVE_SCRATCH, MOVE_CONFUSION, MOVE_GROWL, MOVE_TRICK); }
         OPPONENT(SPECIES_WOBBUFFET);
     } WHEN {
-        TURN { USE_ITEM(player, ITEM_ELIXIR, partyIndex: 0); }
+        TURN { MOVE(player, MOVE_CELEBRATE); }
     } THEN {
-        EXPECT_EQ(player->pp[0], 40);
-        EXPECT_EQ(player->pp[1], 30);
-        EXPECT_EQ(player->pp[2], 20);
-        EXPECT_EQ(player->pp[3], 10);
+        struct Pokemon *mon = &gParties[B_TRAINER_PLAYER][1];
+        gPartyMenu.slotId = 1;
+        if (depleted < MAX_MON_MOVES)
+        {
+            u8 pp = GetMonData(mon, MON_DATA_PP1 + depleted) - 1;
+            SetMonData(mon, MON_DATA_PP1 + depleted, &pp);
+        }
+
+        for (u32 slot = 0; slot < MAX_MON_MOVES; slot++)
+        {
+            gPartyMenu.data1 = slot;
+            EXPECT_EQ(CannotUseItemsInBattle(ITEM_ETHER, mon), slot != depleted);
+            EXPECT_EQ(CannotUseItemsInBattle(ITEM_MAX_ETHER, mon), slot != depleted);
+        }
+        EXPECT_EQ(CannotUseItemsInBattle(ITEM_ELIXIR, mon), depleted == MAX_MON_MOVES);
+        EXPECT_EQ(CannotUseItemsInBattle(ITEM_MAX_ELIXIR, mon), depleted == MAX_MON_MOVES);
     }
 }
-*/

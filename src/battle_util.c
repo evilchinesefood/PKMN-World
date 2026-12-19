@@ -8778,6 +8778,11 @@ bool32 TryBattleFormChange(enum BattlerId battler, enum FormChanges method, enum
         TryToSetBattleFormChangeMoves(mon, method);
         SetMonData(mon, MON_DATA_SPECIES, &targetSpecies);
         gBattleMons[battler].species = targetSpecies;
+        if (targetSpecies == SPECIES_GENGAR_MEGA)
+        {
+            gBattleMons[battler].volatiles.telekinesis = FALSE;
+            gBattleMons[battler].volatiles.telekinesisTimer = 0;
+        }
         RecalcBattlerStats(battler, mon, method == FORM_CHANGE_BATTLE_GIGANTAMAX);
         return TRUE;
     }

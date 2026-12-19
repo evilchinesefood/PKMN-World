@@ -3634,7 +3634,9 @@ static enum MoveEndResult MoveEndMoveBlock(struct BattleCalcValues *cv)
 
                 gBattleMons[battlerDef].volatiles.smackDown = TRUE;
                 gBattleMons[battlerDef].volatiles.telekinesis = FALSE;
+                gBattleMons[battlerDef].volatiles.telekinesisTimer = 0;
                 gBattleMons[battlerDef].volatiles.magnetRise = FALSE;
+                gBattleMons[battlerDef].volatiles.magnetRiseTimer = 0;
 
                 if (onAir)
                 {

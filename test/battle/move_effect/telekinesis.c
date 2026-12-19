@@ -73,6 +73,68 @@ SINGLE_BATTLE_TEST("Telekinesis makes the target immune to Ground-type attacks")
     }
 }
 
-TO_DO_BATTLE_TEST("Baton Pass passes Telekinesis' effect");
-//Bulbapedia doesn't confirm what happens with Diglett, Dugtrio, Sandygast and Palossand, so it needs to be tested in-game.
-TO_DO_BATTLE_TEST("Baton Pass removes Telekinesis' effect disappears if the switching-in mon is Mega Gengar");
+SINGLE_BATTLE_TEST("Baton Pass preserves only the remaining turns of Telekinesis")
+{
+    GIVEN {
+        PLAYER(SPECIES_WOBBUFFET);
+        PLAYER(SPECIES_WYNAUT);
+        OPPONENT(SPECIES_WOBBUFFET);
+    } WHEN {
+        TURN { MOVE(opponent, MOVE_TELEKINESIS); }
+        TURN { MOVE(player, MOVE_BATON_PASS); SEND_OUT(player, 1); }
+        TURN { MOVE(opponent, MOVE_EARTHQUAKE); }
+        TURN { MOVE(opponent, MOVE_EARTHQUAKE); }
+    } SCENE {
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_TELEKINESIS, opponent);
+        SEND_IN_MESSAGE("Wynaut");
+        MESSAGE("The opposing Wobbuffet used Earthquake!");
+        MESSAGE("It doesn't affect Wynaut…");
+        MESSAGE("The opposing Wobbuffet used Earthquake!");
+        HP_BAR(player);
+    } THEN {
+        EXPECT(!player->volatiles.telekinesis);
+    }
+}
+
+// Baton Pass to Diglett, Dugtrio, Sandygast and Palossand still needs cartridge confirmation.
+SINGLE_BATTLE_TEST("Baton Pass cannot lift Mega Gengar with Telekinesis")
+{
+    GIVEN {
+        PLAYER(SPECIES_GENGAR) { Item(ITEM_GENGARITE); }
+        PLAYER(SPECIES_WYNAUT);
+        OPPONENT(SPECIES_WOBBUFFET);
+    } WHEN {
+        TURN { MOVE(player, MOVE_CELEBRATE, gimmick: GIMMICK_MEGA); }
+        TURN { SWITCH(player, 1); MOVE(opponent, MOVE_TELEKINESIS); }
+        TURN { MOVE(player, MOVE_BATON_PASS); SEND_OUT(player, 0); MOVE(opponent, MOVE_EARTHQUAKE); }
+    } SCENE {
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_TELEKINESIS, opponent);
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_BATON_PASS, player);
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_EARTHQUAKE, opponent);
+        HP_BAR(player);
+    } THEN {
+        EXPECT_EQ(player->species, SPECIES_GENGAR_MEGA);
+        EXPECT(!player->volatiles.telekinesis);
+        EXPECT(!player->volatiles.telekinesisTimer);
+    }
+}
+
+SINGLE_BATTLE_TEST("Mega Evolving into Mega Gengar ends an existing Telekinesis")
+{
+    GIVEN {
+        PLAYER(SPECIES_GENGAR) { Item(ITEM_GENGARITE); }
+        OPPONENT(SPECIES_WOBBUFFET);
+    } WHEN {
+        TURN { MOVE(opponent, MOVE_TELEKINESIS); }
+        TURN { MOVE(player, MOVE_CELEBRATE, gimmick: GIMMICK_MEGA); MOVE(opponent, MOVE_EARTHQUAKE); }
+    } SCENE {
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_TELEKINESIS, opponent);
+        ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_MEGA_EVOLUTION, player);
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_EARTHQUAKE, opponent);
+        HP_BAR(player);
+    } THEN {
+        EXPECT_EQ(player->species, SPECIES_GENGAR_MEGA);
+        EXPECT(!player->volatiles.telekinesis);
+        EXPECT(!player->volatiles.telekinesisTimer);
+    }
+}

@@ -12716,7 +12716,9 @@ void BS_GravityOnAirborneMons(void)
     NATIVE_ARGS();
     gBattleMons[gBattlerTarget].volatiles.semiInvulnerable = STATE_NONE;
     gBattleMons[gBattlerTarget].volatiles.magnetRise = FALSE;
+    gBattleMons[gBattlerTarget].volatiles.magnetRiseTimer = 0;
     gBattleMons[gBattlerTarget].volatiles.telekinesis = FALSE;
+    gBattleMons[gBattlerTarget].volatiles.telekinesisTimer = 0;
     gBattlescriptCurrInstr = cmd->nextInstr;
 }
 

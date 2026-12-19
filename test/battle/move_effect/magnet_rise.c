@@ -54,4 +54,44 @@ SINGLE_BATTLE_TEST("Magnet Rise fails if the user is Grounded by Smack Down")
     }
 }
 
-TO_DO_BATTLE_TEST("TODO: Write Magnet Rise (Move Effect) test titles")
+SINGLE_BATTLE_TEST("Baton Pass preserves only the remaining turns of Magnet Rise")
+{
+    GIVEN {
+        PLAYER(SPECIES_WOBBUFFET);
+        PLAYER(SPECIES_WYNAUT);
+        OPPONENT(SPECIES_WOBBUFFET);
+    } WHEN {
+        TURN { MOVE(player, MOVE_MAGNET_RISE); }
+        TURN { MOVE(player, MOVE_BATON_PASS); SEND_OUT(player, 1); }
+        TURN {}
+        TURN {}
+        TURN { MOVE(opponent, MOVE_EARTHQUAKE); }
+        TURN { MOVE(opponent, MOVE_EARTHQUAKE); }
+    } SCENE {
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_MAGNET_RISE, player);
+        SEND_IN_MESSAGE("Wynaut");
+        MESSAGE("The opposing Wobbuffet used Earthquake!");
+        MESSAGE("It doesn't affect Wynaut…");
+        MESSAGE("The opposing Wobbuffet used Earthquake!");
+        HP_BAR(player);
+    } THEN {
+        EXPECT(!player->volatiles.magnetRise);
+    }
+}
+
+SINGLE_BATTLE_TEST("Magnet Rise ending on both sides names the correct Pokemon each time")
+{
+    GIVEN {
+        PLAYER(SPECIES_WOBBUFFET) { Speed(100); }
+        OPPONENT(SPECIES_WYNAUT) { Speed(50); }
+    } WHEN {
+        TURN { MOVE(player, MOVE_MAGNET_RISE); MOVE(opponent, MOVE_MAGNET_RISE); }
+        TURN {}
+        TURN {}
+        TURN {}
+        TURN {}
+    } SCENE {
+        MESSAGE("Wobbuffet's electromagnetism wore off!");
+        MESSAGE("The opposing Wynaut's electromagnetism wore off!");
+    }
+}

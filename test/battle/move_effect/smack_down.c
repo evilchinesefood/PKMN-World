@@ -140,3 +140,20 @@ DOUBLE_BATTLE_TEST("Thousand Arrows will ground both targets")
         MESSAGE("The opposing Flygon fell straight down!");
     }
 }
+
+SINGLE_BATTLE_TEST("Smack Down prevents a second grounding message after Telekinesis")
+{
+    GIVEN {
+        PLAYER(SPECIES_WOBBUFFET);
+        OPPONENT(SPECIES_WYNAUT);
+    } WHEN {
+        TURN { MOVE(opponent, MOVE_TELEKINESIS); }
+        TURN { MOVE(opponent, MOVE_SMACK_DOWN); }
+        TURN { MOVE(opponent, MOVE_EARTHQUAKE); }
+    } SCENE {
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_TELEKINESIS, opponent);
+        MESSAGE("Wobbuffet fell straight down!");
+        HP_BAR(player);
+        NOT MESSAGE("Wobbuffet was freed from the telekinesis!");
+    }
+}

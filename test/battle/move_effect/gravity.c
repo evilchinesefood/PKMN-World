@@ -82,3 +82,28 @@ AI_DOUBLE_BATTLE_TEST("AI uses Gravity")
         TURN { NOT_EXPECT_MOVE(opponentLeft, MOVE_GRAVITY); }
     }
 }
+
+SINGLE_BATTLE_TEST("Gravity and Smack Down end both levitation effects and their timers")
+{
+    enum Move groundingMove;
+
+    PARAMETRIZE { groundingMove = MOVE_GRAVITY; }
+    PARAMETRIZE { groundingMove = MOVE_SMACK_DOWN; }
+
+    GIVEN {
+        PLAYER(SPECIES_WOBBUFFET);
+        OPPONENT(SPECIES_WYNAUT);
+    } WHEN {
+        TURN { MOVE(player, MOVE_MAGNET_RISE); MOVE(opponent, MOVE_TELEKINESIS); }
+        TURN { MOVE(opponent, groundingMove); }
+    } SCENE {
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_MAGNET_RISE, player);
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_TELEKINESIS, opponent);
+        ANIMATION(ANIM_TYPE_MOVE, groundingMove, opponent);
+    } THEN {
+        EXPECT(!player->volatiles.magnetRise);
+        EXPECT(!player->volatiles.telekinesis);
+        EXPECT(!player->volatiles.magnetRiseTimer);
+        EXPECT(!player->volatiles.telekinesisTimer);
+    }
+}

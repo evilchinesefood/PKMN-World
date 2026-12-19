@@ -3198,9 +3198,11 @@ void SwitchInClearSetData(enum BattlerId battler, struct Volatiles *volatilesCop
          * ...etc
          */
 
-        enum BattlerId i;
         if (gBattleMons[battler].volatiles.powerTrick)
-            SWAP(gBattleMons[battler].attack, gBattleMons[battler].defense, i);
+        {
+            u16 temp;
+            SWAP(gBattleMons[battler].attack, gBattleMons[battler].defense, temp);
+        }
 
         if (gBattleMons[battler].volatiles.gastroAcid && gAbilitiesInfo[gBattleMons[battler].ability].cantBeSuppressed)
             gBattleMons[battler].volatiles.gastroAcid = FALSE;
@@ -3233,6 +3235,11 @@ void SwitchInClearSetData(enum BattlerId battler, struct Volatiles *volatilesCop
         gBattleMons[battler].volatiles.battlerPreventingEscape = volatilesCopy->battlerPreventingEscape;
         gBattleMons[battler].volatiles.embargoTimer = volatilesCopy->embargoTimer;
         gBattleMons[battler].volatiles.healBlockTimer = volatilesCopy->healBlockTimer;
+        gBattleMons[battler].volatiles.magnetRiseTimer = volatilesCopy->magnetRiseTimer;
+        if (gBattleMons[battler].species == SPECIES_GENGAR_MEGA)
+            gBattleMons[battler].volatiles.telekinesis = FALSE;
+        else
+            gBattleMons[battler].volatiles.telekinesisTimer = volatilesCopy->telekinesisTimer;
     }
     else if (effect == EFFECT_SHED_TAIL)
     {

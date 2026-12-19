@@ -6225,7 +6225,7 @@ static inline u32 CalcMoveBasePower(struct DamageContext *ctx)
     u32 i;
     u32 basePower = GetMovePower(move);
     u32 moveEffect = GetMoveEffect(move);
-    u32 weight, speed;
+    u32 weight;
 
     if (GetActiveGimmick(battlerAtk) == GIMMICK_Z_MOVE)
         return GetZMovePower(ctx->baseMove);
@@ -6344,23 +6344,26 @@ static inline u32 CalcMoveBasePower(struct DamageContext *ctx)
         basePower += (CountBattlerStatIncreases(battlerAtk, TRUE) * 20);
         break;
     case EFFECT_ELECTRO_BALL:
-        speed = GetBattlerTotalSpeedStat(battlerAtk, ctx->abilities[battlerAtk], ctx->holdEffects[battlerAtk]) / GetBattlerTotalSpeedStat(battlerDef, ctx->abilities[battlerDef], ctx->holdEffects[battlerDef]);
-        if (speed >= ARRAY_COUNT(sSpeedDiffPowerTable))
-            speed = ARRAY_COUNT(sSpeedDiffPowerTable) - 1;
-        basePower = sSpeedDiffPowerTable[speed];
-        break;
+        {
+            u32 attackerSpeed = GetBattlerTotalSpeedStat(battlerAtk, ctx->abilities[battlerAtk], ctx->holdEffects[battlerAtk]);
+            u32 defenderSpeed = GetBattlerTotalSpeedStat(battlerDef, ctx->abilities[battlerDef], ctx->holdEffects[battlerDef]);
+            // Modifiers can round Speed to zero. Electro Ball then has its lowest power.
+            u32 ratio = defenderSpeed == 0 ? 0 : attackerSpeed / defenderSpeed;
+            basePower = sSpeedDiffPowerTable[min(ratio, ARRAY_COUNT(sSpeedDiffPowerTable) - 1)];
+            break;
+        }
     case EFFECT_GYRO_BALL:
         {
             u32 attackerSpeed = GetBattlerTotalSpeedStat(battlerAtk, ctx->abilities[battlerAtk], ctx->holdEffects[battlerAtk]);
-            if (attackerSpeed == 0)
+            // Gens 4-5 substitute 1 Speed. Later games set the move's power to 1 instead.
+            if (attackerSpeed == 0 && GetConfig(B_UPDATED_MOVE_DATA) >= GEN_6)
             {
                 basePower = 1;
             }
             else
             {
-                basePower = ((25 * GetBattlerTotalSpeedStat(battlerDef, ctx->abilities[ctx->battlerDef], ctx->holdEffects[ctx->battlerDef])) / attackerSpeed) + 1;
-                if (basePower > 150)
-                    basePower = 150;
+                u32 defenderSpeed = GetBattlerTotalSpeedStat(battlerDef, ctx->abilities[battlerDef], ctx->holdEffects[battlerDef]);
+                basePower = min(150, 25 * defenderSpeed / max(1, attackerSpeed) + 1);
             }
             break;
         }

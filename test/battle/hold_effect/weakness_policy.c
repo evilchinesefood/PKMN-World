@@ -28,4 +28,32 @@ SINGLE_BATTLE_TEST("Weakness Policy does not activate if Disguise blocks the dam
     }
 }
 
-TO_DO_BATTLE_TEST("TODO: Write Weakness Policy (Hold Effect) test titles")
+SINGLE_BATTLE_TEST("Weakness Policy raises both attacking stats once after super effective damage")
+{
+    bool32 effective;
+    PARAMETRIZE { effective = FALSE; }
+    PARAMETRIZE { effective = TRUE; }
+
+    GIVEN {
+        PLAYER(SPECIES_WOBBUFFET);
+        OPPONENT(SPECIES_WOBBUFFET) { Item(ITEM_WEAKNESS_POLICY); }
+    } WHEN {
+        TURN { MOVE(player, MOVE_SCRATCH); }
+        if (effective) {
+            TURN { MOVE(player, MOVE_BITE); }
+            TURN { MOVE(player, MOVE_BITE); }
+        }
+    } SCENE {
+        HP_BAR(opponent);
+        if (effective) {
+            ANIMATION(ANIM_TYPE_MOVE, MOVE_BITE, player);
+            ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_HELD_ITEM_EFFECT, opponent);
+            ANIMATION(ANIM_TYPE_MOVE, MOVE_BITE, player);
+        }
+        NOT ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_HELD_ITEM_EFFECT, opponent);
+    } THEN {
+        EXPECT_EQ(opponent->statStages[STAT_ATK], DEFAULT_STAT_STAGE + (effective ? 2 : 0));
+        EXPECT_EQ(opponent->statStages[STAT_SPATK], DEFAULT_STAT_STAGE + (effective ? 2 : 0));
+        EXPECT_EQ(opponent->item, effective ? ITEM_NONE : ITEM_WEAKNESS_POLICY);
+    }
+}

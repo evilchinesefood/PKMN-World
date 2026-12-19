@@ -46,4 +46,25 @@ SINGLE_BATTLE_TEST("Rocky Helmet does not trigger contact damage again after a l
     }
 }
 
-TO_DO_BATTLE_TEST("TODO: Write Rocky Helmet (Hold Effect) test titles")
+SINGLE_BATTLE_TEST("Rocky Helmet removes one sixth of the attacker's maximum HP only on contact")
+{
+    enum Move move;
+    PARAMETRIZE { move = MOVE_SCRATCH; }
+    PARAMETRIZE { move = MOVE_WATER_GUN; }
+
+    GIVEN {
+        PLAYER(SPECIES_WOBBUFFET) { MaxHP(180); HP(120); }
+        OPPONENT(SPECIES_WYNAUT) { Item(ITEM_ROCKY_HELMET); }
+    } WHEN {
+        TURN { MOVE(player, move); }
+    } SCENE {
+        HP_BAR(opponent);
+        if (move == MOVE_SCRATCH)
+            HP_BAR(player, hp: 90);
+        else
+            NOT HP_BAR(player);
+    } THEN {
+        EXPECT_EQ(player->hp, move == MOVE_SCRATCH ? 90 : 120);
+        EXPECT_EQ(opponent->item, ITEM_ROCKY_HELMET);
+    }
+}

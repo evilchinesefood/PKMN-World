@@ -1,14 +1,11 @@
 #include "global.h"
 #include "test/battle.h"
+#include "battle_util.h"
 
 ASSUMPTIONS
 {
     ASSUME(GetMoveEffect(MOVE_GRAVITY) == EFFECT_GRAVITY);
 }
-
-TO_DO_BATTLE_TEST("Gravity causes certain moves to fail") // Fly, Jump Kick, High Jump Kick, Splash, Bounce, Magnet Rise, Telekinesis, Sky Drop, Flying Press, Floaty Fall
-TO_DO_BATTLE_TEST("Gravity increases accuracy of all moves by 5/3 (~1.67)")
-TO_DO_BATTLE_TEST("Gravity causes all battlers to become grounded")
 
 DOUBLE_BATTLE_TEST("Gravity cancels Fly and Sky Drop if they are in the air")
 {
@@ -105,5 +102,74 @@ SINGLE_BATTLE_TEST("Gravity and Smack Down end both levitation effects and their
         EXPECT(!player->volatiles.telekinesis);
         EXPECT(!player->volatiles.magnetRiseTimer);
         EXPECT(!player->volatiles.telekinesisTimer);
+    }
+}
+
+SINGLE_BATTLE_TEST("Gravity prevents selecting all ten moves that require taking to the air")
+{
+    enum Move move = MOVE_NONE;
+    static const enum Move moves[] = {
+        MOVE_FLY, MOVE_JUMP_KICK, MOVE_HIGH_JUMP_KICK, MOVE_SPLASH, MOVE_BOUNCE,
+        MOVE_MAGNET_RISE, MOVE_TELEKINESIS, MOVE_SKY_DROP, MOVE_FLYING_PRESS, MOVE_FLOATY_FALL,
+    };
+    for (u32 j = 0; j < ARRAY_COUNT(moves); j++)
+        PARAMETRIZE { move = moves[j]; }
+
+    GIVEN {
+        PLAYER(SPECIES_WOBBUFFET) { Moves(MOVE_CELEBRATE, move, MOVE_SCRATCH, MOVE_PROTECT); }
+        OPPONENT(SPECIES_WYNAUT);
+    } WHEN {
+        TURN { MOVE(opponent, MOVE_GRAVITY); }
+    } SCENE {
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_GRAVITY, opponent);
+    } THEN {
+        enum BattlerId battler = GetBattlerAtPosition(B_POSITION_PLAYER_LEFT);
+        EXPECT_EQ(CheckMoveLimitations(battler, 0, MOVE_LIMITATION_GRAVITY), 1 << 1);
+    }
+}
+
+SINGLE_BATTLE_TEST("Gravity multiplies the accuracy of Sing by five thirds")
+{
+    bool32 gravity;
+    PARAMETRIZE { gravity = FALSE; }
+    PARAMETRIZE { gravity = TRUE; }
+    PASSES_RANDOMLY(gravity ? 55 * 5 / 3 : 55, 100, RNG_ACCURACY);
+
+    GIVEN {
+        ASSUME(GetMoveAccuracy(MOVE_SING) == 55);
+        PLAYER(SPECIES_WOBBUFFET);
+        OPPONENT(SPECIES_WYNAUT);
+    } WHEN {
+        if (gravity)
+            TURN { MOVE(opponent, MOVE_GRAVITY); }
+        TURN { MOVE(player, MOVE_SING); }
+    } SCENE {
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_SING, player);
+        STATUS_ICON(opponent, sleep: TRUE);
+    }
+}
+
+DOUBLE_BATTLE_TEST("Gravity lets Earthquake hit Flying types, Levitate and Air Balloon on both sides")
+{
+    GIVEN {
+        PLAYER(SPECIES_WOBBUFFET);
+        PLAYER(SPECIES_PIDGEY);
+        OPPONENT(SPECIES_WEEZING) { Ability(ABILITY_LEVITATE); }
+        OPPONENT(SPECIES_WYNAUT) { Item(ITEM_AIR_BALLOON); }
+    } WHEN {
+        TURN { MOVE(playerLeft, MOVE_EARTHQUAKE); }
+        TURN { MOVE(playerRight, MOVE_GRAVITY); MOVE(playerLeft, MOVE_EARTHQUAKE); }
+    } SCENE {
+        NONE_OF {
+            HP_BAR(playerRight);
+            HP_BAR(opponentLeft);
+            HP_BAR(opponentRight);
+        }
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_GRAVITY, playerRight);
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_EARTHQUAKE, playerLeft);
+    } THEN {
+        EXPECT(playerRight->hp < playerRight->maxHP);
+        EXPECT(opponentLeft->hp < opponentLeft->maxHP);
+        EXPECT(opponentRight->hp < opponentRight->maxHP);
     }
 }

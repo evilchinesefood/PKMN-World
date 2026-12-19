@@ -4995,6 +4995,8 @@ static void SetActionsAndBattlersTurnOrder(void)
     s32 turnOrderId = 0;
     enum BattlerId battler, battler2;
 
+    // A miss or immunity on the new turn must not revive a Round or Fusion combo.
+    gLastUsedMove = MOVE_NONE;
     RecordedBattle_StartTurnActions();
 
     if (gBattleTypeFlags & BATTLE_TYPE_SAFARI)

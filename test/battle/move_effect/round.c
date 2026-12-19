@@ -133,3 +133,24 @@ DOUBLE_BATTLE_TEST("Round usages beyond the first one has double base power even
         EXPECT_MUL_EQ(damage[0], Q_4_12(2.0), damage[1]);
     }
 }
+
+SINGLE_BATTLE_TEST("An immunity cannot carry Round's power boost into a new turn")
+{
+    s16 control, damage;
+    GIVEN {
+        PLAYER(SPECIES_WOBBUFFET) { Speed(2); }
+        OPPONENT(SPECIES_GASTLY) { Speed(1); }
+    } WHEN {
+        TURN { MOVE(opponent, MOVE_ROUND); }
+        TURN { MOVE(player, MOVE_SCRATCH); MOVE(opponent, MOVE_ROUND); }
+    } SCENE {
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_ROUND, opponent);
+        HP_BAR(player, captureDamage: &control);
+        MESSAGE("Wobbuffet used Scratch!");
+        NOT HP_BAR(opponent);
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_ROUND, opponent);
+        HP_BAR(player, captureDamage: &damage);
+    } THEN {
+        EXPECT_EQ(control, damage);
+    }
+}

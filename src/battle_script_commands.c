@@ -1659,6 +1659,8 @@ static void MoveDamageDataHpUpdate(enum BattlerId battler, u32 scriptBattler, co
             {
                 gBattleStruct->moveDamage[battler] = gBattleMons[battler].hp;
                 gBattleMons[battler].hp = 0;
+                if (GetMoveEffect(gCurrentMove) == EFFECT_OHKO)
+                    gBattleStruct->moveResultFlags[battler] |= MOVE_RESULT_ONE_HIT_KO;
             }
 
             hpLost = hpBefore - gBattleMons[battler].hp;
@@ -1747,6 +1749,10 @@ static void Cmd_effectivenesssound(void)
         return;
 
     u32 moveResultFlags = gBattleStruct->moveResultFlags[gBattlerTarget];
+
+    // Use the original flags for sound, but never print effectiveness for an OHKO move.
+    if (GetMoveEffect(gCurrentMove) == EFFECT_OHKO)
+        gBattleStruct->moveResultFlags[gBattlerTarget] &= ~(MOVE_RESULT_SUPER_EFFECTIVE | MOVE_RESULT_NOT_VERY_EFFECTIVE);
 
     if (IsDoubleSpreadMove())
     {

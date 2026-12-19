@@ -7739,8 +7739,9 @@ s32 DoFixedDamageMoveCalc(struct DamageContext *ctx)
 {
     s32 dmg = INT32_MAX;
     s32 randDamage;
+    enum BattleMoveEffects effect = GetMoveEffect(ctx->move);
 
-    switch (GetMoveEffect(ctx->move))
+    switch (effect)
     {
     case EFFECT_LEVEL_DAMAGE:
         dmg = gBattleMons[ctx->battlerAtk].level;
@@ -7801,7 +7802,10 @@ s32 DoFixedDamageMoveCalc(struct DamageContext *ctx)
         }
         break;
     case EFFECT_OHKO:
-        dmg = gBattleMons[ctx->battlerDef].hp;
+        // Only in Gen 3 can a Substitute have more HP than the damage dealt.
+        dmg = GetConfig(B_UPDATED_MOVE_DATA) == GEN_3
+            ? gBattleMons[ctx->battlerDef].hp
+            : gBattleMons[ctx->battlerDef].maxHP;
         break;
     case EFFECT_BIDE:
         dmg = gBideDmg[ctx->battlerAtk] * 2;
@@ -7813,7 +7817,9 @@ s32 DoFixedDamageMoveCalc(struct DamageContext *ctx)
     if (dmg == INT32_MAX)
         return dmg;
 
-    gBattleStruct->moveResultFlags[ctx->battlerDef] &= ~(MOVE_RESULT_NOT_VERY_EFFECTIVE | MOVE_RESULT_SUPER_EFFECTIVE);
+    // One-hit KO moves retain type information until the impact sound plays.
+    if (effect != EFFECT_OHKO)
+        gBattleStruct->moveResultFlags[ctx->battlerDef] &= ~(MOVE_RESULT_NOT_VERY_EFFECTIVE | MOVE_RESULT_SUPER_EFFECTIVE);
     gSpecialStatuses[ctx->battlerDef].criticalHit = FALSE;
 
     if (dmg == 0)

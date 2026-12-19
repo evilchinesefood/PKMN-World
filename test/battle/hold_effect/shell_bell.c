@@ -171,7 +171,6 @@ SINGLE_BATTLE_TEST("Shell Bell does not activate on Future Sight if the original
     }
 }
 
-
 SINGLE_BATTLE_TEST("Shell Bell does not activate on Future Sight if the original user is on the field")
 {
     s16 damage = 0;
@@ -289,5 +288,31 @@ SINGLE_BATTLE_TEST("Shell Bell recovers only 1 damage if the move only did 1 dam
     }
 }
 
-TO_DO_BATTLE_TEST("If a Pokémon steals a Shell Bell with Thief or Covet, it will recover HP for the use of that move that stole the Shell Bell")
-TO_DO_BATTLE_TEST("If a Pokémon steals a Shell Bell with Magician, it will recover HP for the use of that move that stole the Shell Bell")
+SINGLE_BATTLE_TEST("A Shell Bell stolen with Thief, Covet or Magician heals the user on the stealing hit")
+{
+    enum Move move;
+    s16 dealt, healed;
+    PARAMETRIZE { move = MOVE_THIEF; }
+    PARAMETRIZE { move = MOVE_COVET; }
+    PARAMETRIZE { move = MOVE_SCRATCH; }
+
+    GIVEN {
+        ASSUME(GetItemHoldEffectParam(ITEM_SHELL_BELL) == 8);
+        PLAYER(SPECIES_DELPHOX) { Ability(move == MOVE_SCRATCH ? ABILITY_MAGICIAN : ABILITY_BLAZE); HP(50); }
+        OPPONENT(SPECIES_WOBBUFFET) { Item(ITEM_SHELL_BELL); }
+    } WHEN {
+        TURN { MOVE(player, move); }
+    } SCENE {
+        ANIMATION(ANIM_TYPE_MOVE, move, player);
+        HP_BAR(opponent, captureDamage: &dealt);
+        if (move == MOVE_SCRATCH)
+            ABILITY_POPUP(player, ABILITY_MAGICIAN);
+        MESSAGE("Delphox stole the opposing Wobbuffet's Shell Bell!");
+        HP_BAR(player, captureDamage: &healed);
+    } THEN {
+        EXPECT_EQ(player->item, ITEM_SHELL_BELL);
+        EXPECT_EQ(opponent->item, ITEM_NONE);
+        EXPECT_EQ(healed, -(dealt / 8));
+        EXPECT_EQ(player->hp, 50 + dealt / 8);
+    }
+}

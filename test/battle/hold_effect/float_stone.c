@@ -29,4 +29,26 @@ SINGLE_BATTLE_TEST("Float Stone halves the holder's weight", s16 damage)
     }
 }
 
-TO_DO_BATTLE_TEST("Float Stone doesn't affect Heavy Ball's multiplier")
+WILD_BATTLE_TEST("Heavy Ball uses species weight even when Float Stone halves the target's battle weight")
+{
+    enum Item item;
+    u32 odds;
+    PARAMETRIZE { item = ITEM_NONE; }
+    PARAMETRIZE { item = ITEM_FLOAT_STONE; }
+
+    GIVEN {
+        WITH_CONFIG(B_MISSING_BADGE_CATCH_MALUS, GEN_7);
+        ASSUME(B_HEAVY_BALL_MODIFIER >= GEN_7);
+        ASSUME(GetSpeciesWeight(SPECIES_SNORLAX) >= 3000);
+        ASSUME(GetSpeciesWeight(SPECIES_SNORLAX) / 2 < 3000);
+        ASSUME(gSpeciesInfo[SPECIES_SNORLAX].catchRate == 25);
+        PLAYER(SPECIES_WOBBUFFET);
+        OPPONENT(SPECIES_SNORLAX) { Item(item); }
+    } WHEN {
+        TURN { USE_ITEM(player, ITEM_HEAVY_BALL); }
+    } SCENE {
+        CATCHING_CHANCE(&odds);
+    } THEN {
+        EXPECT_EQ(odds, (25 + 30) / 3);
+    }
+}

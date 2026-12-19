@@ -360,6 +360,48 @@ DOUBLE_BATTLE_TEST("Ability Shield on fainted ally does not block Receiver/Power
 }
 
 // These currently do not activate, but probably should do held item animation + message
-TO_DO_BATTLE_TEST("Ability Shield prevents the user's Trace from changing its ability");
-TO_DO_BATTLE_TEST("Ability Shield protects against Wandering Spirit");
-TO_DO_BATTLE_TEST("Ability Shield protects against Mummy/Lingering Aroma");
+
+SINGLE_BATTLE_TEST("Ability Shield stops the holder's own Trace from copying an opposing ability")
+{
+    enum Item item;
+    PARAMETRIZE { item = ITEM_NONE; }
+    PARAMETRIZE { item = ITEM_ABILITY_SHIELD; }
+
+    GIVEN {
+        PLAYER(SPECIES_RALTS) { Ability(ABILITY_TRACE); Item(item); }
+        OPPONENT(SPECIES_WOBBUFFET) { Ability(ABILITY_SHADOW_TAG); }
+    } WHEN {
+        TURN {}
+    } SCENE {
+        if (item == ITEM_NONE)
+            ABILITY_POPUP(player, ABILITY_TRACE);
+        else
+            NOT ABILITY_POPUP(player, ABILITY_TRACE);
+    } THEN {
+        EXPECT_EQ(player->ability, item == ITEM_NONE ? ABILITY_SHADOW_TAG : ABILITY_TRACE);
+    }
+}
+
+SINGLE_BATTLE_TEST("Ability Shield prevents Mummy, Lingering Aroma and Wandering Spirit from changing the attacker's ability")
+{
+    enum Species species;
+    enum Ability ability;
+    PARAMETRIZE { species = SPECIES_YAMASK; ability = ABILITY_MUMMY; }
+    PARAMETRIZE { species = SPECIES_OINKOLOGNE; ability = ABILITY_LINGERING_AROMA; }
+    PARAMETRIZE { species = SPECIES_YAMASK_GALAR; ability = ABILITY_WANDERING_SPIRIT; }
+
+    GIVEN {
+        ASSUME(MoveMakesContact(MOVE_AQUA_JET));
+        PLAYER(SPECIES_SQUIRTLE) { Item(ITEM_ABILITY_SHIELD); Ability(ABILITY_TORRENT); }
+        OPPONENT(species) { Ability(ability); }
+    } WHEN {
+        TURN { MOVE(player, MOVE_AQUA_JET); }
+    } SCENE {
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_AQUA_JET, player);
+        HP_BAR(opponent);
+        NOT ABILITY_POPUP(opponent, ability);
+    } THEN {
+        EXPECT_EQ(player->ability, ABILITY_TORRENT);
+        EXPECT_EQ(opponent->ability, ability);
+    }
+}

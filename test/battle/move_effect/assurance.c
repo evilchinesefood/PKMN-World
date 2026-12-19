@@ -55,8 +55,43 @@ SINGLE_BATTLE_TEST("Assurance doubles in power if the target has been damaged in
     }
 }
 
-TO_DO_BATTLE_TEST("Assurance doubles in power if the target has been damaged in the same turn - Recoil");
-TO_DO_BATTLE_TEST("Assurance doubles in power if the target has been damaged in the same turn - Crash");
-TO_DO_BATTLE_TEST("Assurance doubles in power if the target has been damaged in the same turn - Confusion");
-TO_DO_BATTLE_TEST("Assurance doubles in power if the target has been damaged in the same turn - Rocky Helmet");
+SINGLE_BATTLE_TEST("Assurance doubles after recoil, crash damage, a confusion self-hit or Rocky Helmet, for one turn")
+{
+    enum Move move;
+    s16 before, boosted, after;
+    PARAMETRIZE { move = MOVE_DOUBLE_EDGE; }
+    PARAMETRIZE { move = MOVE_HIGH_JUMP_KICK; }
+    PARAMETRIZE { move = MOVE_CELEBRATE; } // Confusion
+    PARAMETRIZE { move = MOVE_SCRATCH; } // Rocky Helmet
 
+    GIVEN {
+        PLAYER(SPECIES_WOBBUFFET) { Speed(2); HP(1000); MaxHP(1000); }
+        OPPONENT(SPECIES_WOBBUFFET) { Speed(1); if (move == MOVE_SCRATCH) Item(ITEM_ROCKY_HELMET); }
+    } WHEN {
+        TURN { MOVE(player, MOVE_CELEBRATE); MOVE(opponent, MOVE_ASSURANCE); }
+        if (move == MOVE_CELEBRATE)
+            TURN { MOVE(player, MOVE_CELEBRATE); MOVE(opponent, MOVE_CONFUSE_RAY); }
+        TURN {
+            if (move == MOVE_HIGH_JUMP_KICK)
+                MOVE(player, move, WITH_RNG(RNG_ACCURACY, FALSE));
+            else if (move == MOVE_CELEBRATE)
+                MOVE(player, move, WITH_RNG(RNG_CONFUSION, TRUE));
+            else
+                MOVE(player, move);
+            MOVE(opponent, MOVE_ASSURANCE);
+        }
+        TURN { MOVE(player, MOVE_CELEBRATE, WITH_RNG(RNG_CONFUSION, FALSE)); MOVE(opponent, MOVE_ASSURANCE); }
+    } SCENE {
+        HP_BAR(player, captureDamage: &before);
+        if (move == MOVE_CELEBRATE)
+            MESSAGE("It hurt itself in its confusion!");
+        HP_BAR(player);
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_ASSURANCE, opponent);
+        HP_BAR(player, captureDamage: &boosted);
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_ASSURANCE, opponent);
+        HP_BAR(player, captureDamage: &after);
+    } THEN {
+        EXPECT_MUL_EQ(before, Q_4_12(2.0), boosted);
+        EXPECT_EQ(before, after);
+    }
+}

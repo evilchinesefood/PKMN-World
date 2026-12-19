@@ -82,10 +82,6 @@ SINGLE_BATTLE_TEST("Fury Cutter's base power resets if the it is used again but 
     }
 }
 
-TO_DO_BATTLE_TEST("Fury Cutter's power is reset if the user misses")
-TO_DO_BATTLE_TEST("Fury Cutter's power is reset if the user is switched out")
-TO_DO_BATTLE_TEST("Fury Cutter's power is reset if the trainer uses an item")
-
 SINGLE_BATTLE_TEST("Fury Cutter counter is the same for both hits of Parental Bond")
 {
     s16 damage[4];
@@ -127,5 +123,43 @@ SINGLE_BATTLE_TEST("Fury Cutter's base power resets if original user is forced t
         HP_BAR(opponent, captureDamage: &damage[1]);
     } THEN {
         EXPECT_EQ(damage[0], damage[1]);
+    }
+}
+
+SINGLE_BATTLE_TEST("Fury Cutter loses its boost after a miss, switching out and back, or using a Bag item")
+{
+    enum { MISS, SWITCH_OUT, BAG_ITEM } interruption;
+    s16 first, second, last;
+    PARAMETRIZE { interruption = MISS; }
+    PARAMETRIZE { interruption = SWITCH_OUT; }
+    PARAMETRIZE { interruption = BAG_ITEM; }
+
+    GIVEN {
+        PLAYER(SPECIES_CROBAT) { HP(120); MaxHP(180); }
+        PLAYER(SPECIES_WYNAUT);
+        OPPONENT(SPECIES_LINOONE) { HP(900); MaxHP(900); }
+    } WHEN {
+        TURN { MOVE(player, MOVE_FURY_CUTTER); }
+        TURN { MOVE(player, MOVE_FURY_CUTTER); }
+        if (interruption == MISS) {
+            TURN { MOVE(player, MOVE_FURY_CUTTER, WITH_RNG(RNG_ACCURACY, FALSE)); }
+        } else if (interruption == SWITCH_OUT) {
+            TURN { SWITCH(player, 1); }
+            TURN { SWITCH(player, 0); }
+        } else {
+            TURN { USE_ITEM(player, ITEM_POTION, partyIndex: 0); }
+        }
+        TURN { MOVE(player, MOVE_FURY_CUTTER); }
+    } SCENE {
+        HP_BAR(opponent, captureDamage: &first);
+        HP_BAR(opponent, captureDamage: &second);
+        if (interruption == MISS)
+            MESSAGE("The opposing Linoone avoided the attack!");
+        else if (interruption == BAG_ITEM)
+            HP_BAR(player, damage: -20);
+        HP_BAR(opponent, captureDamage: &last);
+    } THEN {
+        EXPECT_MUL_EQ(first, Q_4_12(2.0), second);
+        EXPECT_EQ(last, first);
     }
 }

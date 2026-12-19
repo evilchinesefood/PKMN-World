@@ -341,4 +341,26 @@ SINGLE_BATTLE_TEST("Corrosion does not make Toxic Spikes poison a Corrosion user
     }
 }
 
-TO_DO_BATTLE_TEST("Dynamax: Corrosion can poison Poison/Steel types if the Pokémon uses G-Max Malodor")
+DOUBLE_BATTLE_TEST("(DYNAMAX) Corrosion lets G-Max Malodor poison both Poison- and Steel-type foes")
+{
+    enum Ability ability;
+    PARAMETRIZE { ability = ABILITY_CORROSION; }
+    PARAMETRIZE { ability = ABILITY_OBLIVIOUS; }
+    GIVEN {
+        PLAYER(SPECIES_GARBODOR) { GigantamaxFactor(TRUE); }
+        PLAYER(SPECIES_SALANDIT) { Ability(ability); }
+        OPPONENT(SPECIES_EKANS) { HP(400); MaxHP(400); Ability(ABILITY_INTIMIDATE); }
+        OPPONENT(SPECIES_MAGNEMITE);
+    } WHEN {
+        TURN { MOVE(playerRight, MOVE_SKILL_SWAP, target: playerLeft); }
+        TURN { MOVE(playerLeft, MOVE_POISON_STING, gimmick: GIMMICK_DYNAMAX, target: opponentLeft); }
+    } SCENE {
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_SKILL_SWAP, playerRight);
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_G_MAX_MALODOR, playerLeft);
+        HP_BAR(opponentLeft);
+    } THEN {
+        EXPECT_EQ(playerLeft->ability, ability);
+        EXPECT_EQ(opponentLeft->status1, ability == ABILITY_CORROSION ? STATUS1_POISON : STATUS1_NONE);
+        EXPECT_EQ(opponentRight->status1, ability == ABILITY_CORROSION ? STATUS1_POISON : STATUS1_NONE);
+    }
+}

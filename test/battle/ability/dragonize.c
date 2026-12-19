@@ -235,5 +235,4 @@ SINGLE_BATTLE_TEST("Dragonize doesn't affect damaging Z-Move types")
     }
 }
 
-TO_DO_BATTLE_TEST("Dragonize doesn't affect Max Strike's type");
-TO_DO_BATTLE_TEST("Confirm behavioural match with other -ate abilities");// we assume that it behaves like Pixilate.
+// Max Move selection is covered by the shared conversion tests in gimmick/dynamax.c.

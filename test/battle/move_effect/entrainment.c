@@ -73,4 +73,22 @@ SINGLE_BATTLE_TEST("Entrainment causes primal weather to revert")
     }
 }
 
-TO_DO_BATTLE_TEST("Entrainment fails on Dynamaxed Pokémon");
+SINGLE_BATTLE_TEST("(DYNAMAX) Entrainment fails while its target is Dynamaxed")
+{
+    bool32 dynamax;
+    PARAMETRIZE { dynamax = FALSE; }
+    PARAMETRIZE { dynamax = TRUE; }
+    GIVEN {
+        PLAYER(SPECIES_WOBBUFFET) { Ability(ABILITY_TELEPATHY); }
+        OPPONENT(SPECIES_PSYDUCK) { Ability(ABILITY_DAMP); }
+    } WHEN {
+        TURN { MOVE(opponent, MOVE_SCRATCH, gimmick: dynamax ? GIMMICK_DYNAMAX : GIMMICK_NONE); MOVE(player, MOVE_ENTRAINMENT); }
+    } SCENE {
+        if (dynamax)
+            MESSAGE("But it failed!");
+        else
+            ANIMATION(ANIM_TYPE_MOVE, MOVE_ENTRAINMENT, player);
+    } THEN {
+        EXPECT_EQ(opponent->ability, dynamax ? ABILITY_DAMP : ABILITY_TELEPATHY);
+    }
+}

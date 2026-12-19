@@ -1916,3 +1916,62 @@ SINGLE_BATTLE_TEST("Dynamax: Contrary reverses Max Strike's Speed drop and Max K
         EXPECT_EQ(player->statStages[STAT_ATK], DEFAULT_STAT_STAGE - (move == MOVE_FORCE_PALM));
     }
 }
+
+SINGLE_BATTLE_TEST("(DYNAMAX) Move-type abilities select the corresponding Max or G-Max move from a Normal attack")
+{
+    enum Species user, donor;
+    enum Ability ability;
+    enum Move expected;
+    PARAMETRIZE { user = SPECIES_WOBBUFFET; donor = SPECIES_SALAMENCE_MEGA; ability = ABILITY_AERILATE; expected = MOVE_MAX_AIRSTREAM; }
+    PARAMETRIZE { user = SPECIES_WOBBUFFET; donor = SPECIES_SYLVEON; ability = ABILITY_PIXILATE; expected = MOVE_MAX_STARFALL; }
+    PARAMETRIZE { user = SPECIES_WOBBUFFET; donor = SPECIES_AMAURA; ability = ABILITY_REFRIGERATE; expected = MOVE_MAX_HAILSTORM; }
+    PARAMETRIZE { user = SPECIES_WOBBUFFET; donor = SPECIES_GEODUDE_ALOLA; ability = ABILITY_GALVANIZE; expected = MOVE_MAX_LIGHTNING; }
+    PARAMETRIZE { user = SPECIES_WOBBUFFET; donor = SPECIES_FERALIGATR_MEGA; ability = ABILITY_DRAGONIZE; expected = MOVE_MAX_WYRMWIND; }
+    PARAMETRIZE { user = SPECIES_ALCREMIE; donor = SPECIES_SYLVEON; ability = ABILITY_PIXILATE; expected = MOVE_G_MAX_FINALE; }
+    PARAMETRIZE { user = SPECIES_LAPRAS; donor = SPECIES_AMAURA; ability = ABILITY_REFRIGERATE; expected = MOVE_G_MAX_RESONANCE; }
+    PARAMETRIZE { user = SPECIES_PIKACHU; donor = SPECIES_GEODUDE_ALOLA; ability = ABILITY_GALVANIZE; expected = MOVE_G_MAX_VOLT_CRASH; }
+    PARAMETRIZE { user = SPECIES_TOXTRICITY_AMPED; donor = SPECIES_GEODUDE_ALOLA; ability = ABILITY_GALVANIZE; expected = MOVE_G_MAX_STUN_SHOCK; }
+
+    GIVEN {
+        PLAYER(user) { GigantamaxFactor(user != SPECIES_WOBBUFFET); }
+        OPPONENT(donor) { Ability(ability); HP(600); MaxHP(600); }
+    } WHEN {
+        TURN { MOVE(opponent, MOVE_SKILL_SWAP); }
+        TURN { MOVE(player, MOVE_SCRATCH, gimmick: GIMMICK_DYNAMAX); }
+    } SCENE {
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_SKILL_SWAP, opponent);
+        ANIMATION(ANIM_TYPE_MOVE, expected, player);
+        HP_BAR(opponent);
+    } THEN {
+        EXPECT_EQ(player->ability, ability);
+    }
+}
+
+SINGLE_BATTLE_TEST("(DYNAMAX) HP recalculation preserves Skill Swap and Soak through entry and expiry")
+{
+    bool32 gmax, expire;
+    PARAMETRIZE { gmax = FALSE; expire = FALSE; }
+    PARAMETRIZE { gmax = TRUE; expire = FALSE; }
+    PARAMETRIZE { gmax = FALSE; expire = TRUE; }
+    PARAMETRIZE { gmax = TRUE; expire = TRUE; }
+    GIVEN {
+        PLAYER(SPECIES_PIKACHU) { GigantamaxFactor(gmax); }
+        OPPONENT(SPECIES_PSYDUCK) { Ability(ABILITY_DAMP); HP(600); MaxHP(600); }
+    } WHEN {
+        TURN { MOVE(opponent, MOVE_SKILL_SWAP); }
+        TURN { MOVE(opponent, MOVE_SOAK); }
+        TURN { MOVE(player, MOVE_SCRATCH, gimmick: GIMMICK_DYNAMAX); }
+        if (expire) {
+            TURN { MOVE(player, MOVE_SCRATCH); }
+            TURN { MOVE(player, MOVE_SCRATCH); }
+        }
+    } SCENE {
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_SKILL_SWAP, opponent);
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_SOAK, opponent);
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_MAX_STRIKE, player);
+    } THEN {
+        EXPECT_EQ(player->ability, ABILITY_DAMP);
+        EXPECT_EQ(player->types[0], TYPE_WATER);
+        EXPECT_EQ(player->types[1], TYPE_WATER);
+    }
+}

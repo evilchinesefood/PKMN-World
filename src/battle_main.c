@@ -6291,11 +6291,12 @@ enum Type GetDynamicMoveType(struct Pokemon *mon, enum Move move, enum BattlerId
     }
     else if (moveType == TYPE_NORMAL
           && ability != ABILITY_NORMALIZE
-          && gimmick != GIMMICK_DYNAMAX
+          && moveEffect != EFFECT_MAX_MOVE
           && gimmick != GIMMICK_Z_MOVE)
     {
         u32 ateType = TrySetAteType(move, battler, ability);
-        if (ateType != TYPE_NONE && state == MON_IN_BATTLE)
+        // The base move determines the Max Move, which does not inherit the power boost.
+        if (ateType != TYPE_NONE && state == MON_IN_BATTLE && gimmick != GIMMICK_DYNAMAX)
             gBattleStruct->battlerState[battler].ateBoost = TRUE;
         return ateType;
     }

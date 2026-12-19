@@ -282,5 +282,4 @@ SINGLE_BATTLE_TEST("Aerilate doesn't affect damaging Z-Move types")
     }
 }
 
-TO_DO_BATTLE_TEST("Aerilate doesn't affect Max Strike's type");
-TO_DO_BATTLE_TEST("(DYNAMAX) Aerilate turns Max Strike into Max Airstream"); // All other -ate abilities do this, so interpolating this as no Aerilate mon is available in a Dynamax game
+// Max Move selection is covered by the shared conversion tests in gimmick/dynamax.c.

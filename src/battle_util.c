@@ -8811,6 +8811,9 @@ bool32 TryBattleFormChange(enum BattlerId battler, enum FormChanges method, enum
             gBattleMons[battler].volatiles.telekinesisTimer = 0;
         }
         RecalcBattlerStats(battler, mon, method == FORM_CHANGE_BATTLE_GIGANTAMAX);
+        // Dynamax changes HP, but keeps in-battle abilities and types on entry and exit.
+        if (method != FORM_CHANGE_BATTLE_GIGANTAMAX && !gSpeciesInfo[currentSpecies].isGigantamax)
+            CopyMonAbilityAndTypesToBattleMon(battler, mon);
         return TRUE;
     }
 
@@ -9553,7 +9556,6 @@ void RecalcBattlerStats(enum BattlerId battler, struct Pokemon *mon, bool32 isDy
         }
     }
     CopyMonLevelAndBaseStatsToBattleMon(battler, mon);
-    CopyMonAbilityAndTypesToBattleMon(battler, mon);
 }
 
 void RemoveConfusionStatus(enum BattlerId battler)

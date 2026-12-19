@@ -275,6 +275,7 @@ end
 local STEP = { Up = { 0, -1 }, Down = { 0, 1 }, Left = { -1, 0 }, Right = { 1, 0 } }
 local ORDER = { "Up", "Down", "Left", "Right" }
 local FACING = { Down = 1, Up = 2, Left = 3, Right = 4 }
+local function facing(dir) return (F.r8(playerObj() + S.ObjectEvent.facing) & 0xF) == FACING[dir] end
 -- ok(x, y) says which tiles the route may cross. Tiles holding an object are never crossed.
 local function plan(tx, ty, ok)
   local w = grid()
@@ -507,9 +508,15 @@ local function talkAll(tag, g, m, done)
           if path and #path < 400 and walkPath(path) then
             px, py = F.pos()
             if px == sx and py == sy and onMap() and hasControl() then
-              if (F.r8(playerObj() + S.ObjectEvent.facing) & 0xF) ~= FACING[s[3]] then
+              if not facing(s[3]) then
                 joypad.set({ [s[3]] = true }); emu.frameadvance(); joypad.set({ [s[3]] = true }); emu.frameadvance()
                 F.idle(16)
+                -- Turning can start a door warp before A is pressed. Only a sign
+                -- that opened on contact can already be running its own script.
+                local readingSign = not t.id and not t.template and F.r8(S.sGlobalScriptContextStatus) == CONTEXT_RUNNING
+                if not onMap() or (not hasControl() and not readingSign) then break end
+                px, py = F.pos()
+                if px ~= sx or py ~= sy or not facing(s[3]) then break end
               end
               local now = liveTarget(t)
               if not now then

@@ -145,8 +145,6 @@ SINGLE_BATTLE_TEST("Final Gambit does not faint user if target is immune")
 //     }
 // }
 
-TO_DO_BATTLE_TEST("Final Gambit doesn't trigger the user's Focus Band")
-TO_DO_BATTLE_TEST("Final Gambit triggers the target's Focus Band")
 TO_DO_BATTLE_TEST("Final Gambit fails in Max Raids")
 TO_DO_BATTLE_TEST("Final Gambit fails in Tera Raids")
 
@@ -231,6 +229,26 @@ SINGLE_BATTLE_TEST("Final Gambit's target survives with Focus Sash, Sturdy or En
             ABILITY_POPUP(opponent, ABILITY_STURDY);
         if (protection == ENDURE)
             MESSAGE("The opposing Wobbuffet endured the hit!");
+        MESSAGE("Wobbuffet fainted!");
+    } THEN {
+        EXPECT_EQ(opponent->hp, 1);
+        EXPECT_EQ(GetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_HP), 0);
+    }
+}
+
+SINGLE_BATTLE_TEST("Final Gambit can trigger the target's Focus Band but never the user's")
+{
+    GIVEN {
+        PLAYER(SPECIES_WOBBUFFET) { HP(80); Item(ITEM_FOCUS_BAND); }
+        PLAYER(SPECIES_WYNAUT);
+        OPPONENT(SPECIES_WOBBUFFET) { HP(20); Item(ITEM_FOCUS_BAND); }
+    } WHEN {
+        TURN { MOVE(player, MOVE_FINAL_GAMBIT, WITH_RNG(RNG_SURVIVAL, 0)); SEND_OUT(player, 1); }
+    } SCENE {
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_FINAL_GAMBIT, player);
+        HP_BAR(opponent, hp: 1);
+        MESSAGE("The opposing Wobbuffet hung on using its Focus Band!");
+        NOT MESSAGE("Wobbuffet hung on using its Focus Band!");
         MESSAGE("Wobbuffet fainted!");
     } THEN {
         EXPECT_EQ(opponent->hp, 1);

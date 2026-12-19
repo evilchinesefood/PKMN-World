@@ -8079,7 +8079,8 @@ s32 GetAdjustedDamage(struct DamageContext *ctx, s32 damage)
         return damage;
 
     bool32 enduredHit = FALSE;
-    u32 rand = Random() % 100;
+    // Keep the original 16-bit draw shared by Focus Band and affection.
+    u32 rand = RandomUniform(RNG_SURVIVAL, 0, MAX_u16) % 100;
     u32 affectionScore = GetBattlerAffectionHearts(ctx->battlerDef);
 
     if (gBattleMons[ctx->battlerDef].volatiles.endured)

@@ -83,11 +83,13 @@ SINGLE_BATTLE_TEST("Focus Punch activates when Focus Band/Focus Sash blocks OHKO
         PLAYER(SPECIES_WOBBUFFET) { Item(item); };
         OPPONENT(SPECIES_WOBBUFFET) {};
     } WHEN {
-        TURN { MOVE(player, MOVE_FOCUS_PUNCH); MOVE(opponent, MOVE_FISSURE); }
+        TURN { MOVE(player, MOVE_FOCUS_PUNCH); MOVE(opponent, MOVE_FISSURE, WITH_RNG(RNG_SURVIVAL, 0)); }
     } SCENE {
         ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_FOCUS_PUNCH_SETUP, player);
         MESSAGE("Wobbuffet is tightening its focus!");
         ANIMATION(ANIM_TYPE_MOVE, MOVE_FISSURE, opponent);
+        if (item == ITEM_FOCUS_BAND)
+            MESSAGE("Wobbuffet hung on using its Focus Band!");
 
         if (item) {
             MESSAGE("Wobbuffet used Focus Punch!");
@@ -150,11 +152,13 @@ SINGLE_BATTLE_TEST("Focus Punch does not activate when Focus Band/Focus Sash/Stu
         PLAYER(SPECIES_WOBBUFFET) { Item(item); Ability(ability); MaxHP(100); HP(100); };
         OPPONENT(SPECIES_WOBBUFFET) {};
     } WHEN {
-        TURN { MOVE(player, MOVE_FOCUS_PUNCH); MOVE(opponent, MOVE_SEISMIC_TOSS); }
+        TURN { MOVE(player, MOVE_FOCUS_PUNCH); MOVE(opponent, MOVE_SEISMIC_TOSS, WITH_RNG(RNG_SURVIVAL, 0)); }
     } SCENE {
         ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_FOCUS_PUNCH_SETUP, player);
         MESSAGE("Wobbuffet is tightening its focus!");
         ANIMATION(ANIM_TYPE_MOVE, MOVE_SEISMIC_TOSS, opponent);
+        if (item == ITEM_FOCUS_BAND)
+            MESSAGE("Wobbuffet hung on using its Focus Band!");
         MESSAGE("Wobbuffet lost its focus and couldn't move!");
         NONE_OF {
             MESSAGE("Wobbuffet used Focus Punch!");

@@ -1238,6 +1238,11 @@ static enum CancelerResult CancelerMoveFailure(struct BattleCalcValues *cv)
 
     switch (cv->moveEffect)
     {
+    case EFFECT_BEAK_BLAST:
+        // Encore can change the move after the start-of-turn setup has already run.
+        if (GetMoveEffect(gChosenMoveByBattler[cv->battlerAtk]) != EFFECT_BEAK_BLAST)
+            battleScript = BattleScript_ButItFailed;
+        break;
     case EFFECT_FLING:
         if (!CanFling(cv->battlerAtk, cv->abilities[cv->battlerAtk]))
             battleScript = BattleScript_ButItFailed;

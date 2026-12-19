@@ -222,6 +222,59 @@ DOUBLE_BATTLE_TEST("Beak Blast doesn't burn if the target is protected by Quick 
     }
 }
 
-TO_DO_BATTLE_TEST("Beak Blast's charging message is shown regardless if it would've missed");
-TO_DO_BATTLE_TEST("Beak Blast fails if it's forced by Encore after choosing a different move");
-TO_DO_BATTLE_TEST("Bulletproof is immune to Beak Blast but not to the burn it causes");
+SINGLE_BATTLE_TEST("Beak Blast shows its charging turn before a failed accuracy check")
+{
+    GIVEN {
+        PLAYER(SPECIES_TOUCANNON) { Ability(ABILITY_SKILL_LINK); }
+        OPPONENT(SPECIES_WOBBUFFET);
+    } WHEN {
+        TURN { MOVE(opponent, MOVE_SAND_ATTACK); MOVE(player, MOVE_BEAK_BLAST, WITH_RNG(RNG_ACCURACY, FALSE)); }
+    } SCENE {
+        MESSAGE("Toucannon started heating up its beak!");
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_SAND_ATTACK, opponent);
+        MESSAGE("Toucannon used Beak Blast!");
+        MESSAGE("The opposing Wobbuffet avoided the attack!");
+        NOT HP_BAR(opponent);
+    }
+}
+
+SINGLE_BATTLE_TEST("Bulletproof blocks Beak Blast but a contact attack during setup still burns")
+{
+    GIVEN {
+        PLAYER(SPECIES_TOUCANNON);
+        OPPONENT(SPECIES_CHESPIN) { Ability(ABILITY_BULLETPROOF); HP(320); MaxHP(320); }
+    } WHEN {
+        TURN { MOVE(opponent, MOVE_SCRATCH); MOVE(player, MOVE_BEAK_BLAST); }
+    } SCENE {
+        ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_BEAK_BLAST_SETUP, player);
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_SCRATCH, opponent);
+        STATUS_ICON(opponent, burn: TRUE);
+        ABILITY_POPUP(opponent, ABILITY_BULLETPROOF);
+        NOT ANIMATION(ANIM_TYPE_MOVE, MOVE_BEAK_BLAST, player);
+    } THEN {
+        EXPECT(opponent->status1 & STATUS1_BURN);
+        EXPECT_EQ(opponent->hp, 320 - 320 / 16);
+    }
+}
+
+SINGLE_BATTLE_TEST("Beak Blast forced by Encore fails if the user did not prepare it")
+{
+    GIVEN {
+        PLAYER(SPECIES_TOUCANNON) { Speed(1); }
+        OPPONENT(SPECIES_WOBBUFFET) { Speed(2); HP(600); MaxHP(600); }
+    } WHEN {
+        TURN { MOVE(player, MOVE_BEAK_BLAST); }
+        TURN { MOVE(opponent, MOVE_ENCORE); MOVE(player, MOVE_CELEBRATE); }
+    } SCENE {
+        ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_BEAK_BLAST_SETUP, player);
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_BEAK_BLAST, player);
+        HP_BAR(opponent);
+        NOT ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_BEAK_BLAST_SETUP, player);
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_ENCORE, opponent);
+        MESSAGE("But it failed!");
+        NONE_OF {
+            ANIMATION(ANIM_TYPE_MOVE, MOVE_BEAK_BLAST, player);
+            HP_BAR(opponent);
+        }
+    }
+}

@@ -758,15 +758,13 @@ static bool32 IsMirrorArmorReflected(struct BattleCalcValues *cv, struct StatCha
 
         if (st->stickyWeb)
         {
-            if (GetConfig(B_MIRROR_ARMOR_STICKY_WEB) >= GEN_9)
+            u32 setter = gSideTimers[GetBattlerSide(cv->battlerDef)].stickyWebBattlerId;
+            if (GetConfig(B_MIRROR_ARMOR_STICKY_WEB) >= GEN_9 || setter >= gBattlersCount)
             {
                 st->script = BattleScript_AbilityPopUp;
                 return TRUE;
             }
-            else if (gSideTimers[GetBattlerSide(cv->battlerDef)].stickyWebBattlerId != 0xFF)
-            {
-                gBattleScripting.battler = gSideTimers[GetBattlerSide(cv->battlerDef)].stickyWebBattlerId;
-            }
+            gBattleScripting.battler = setter;
         }
         else
         {

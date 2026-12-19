@@ -6636,20 +6636,17 @@ static void ReloadBattlerSprites(enum BattlerId battler, struct Pokemon *party)
     }
 }
 
-#define TRY_SIDE_TIMER_BATTLER_ID_SWAP(battlerAtk, battlerPartner, side, field)    \
-    if (gSideTimers[side].field == battlerAtk)                      \
-        gSideTimers[side].field = battlerPartner;                   \
-    else if (gSideTimers[side].field == battlerPartner)             \
-        gSideTimers[side].field = battlerAtk;
-
 static void TrySwapStickyWebBattlerId(enum BattlerId battlerAtk, enum BattlerId battlerPartner)
 {
-    u32 oppSide = GetBattlerSide(GetOppositeBattler(battlerAtk));
-
-    // if we've set sticky web on the opposing side, need to swap stickyWebBattlerId for mirror armor
-    TRY_SIDE_TIMER_BATTLER_ID_SWAP(battlerAtk, battlerPartner, oppSide, stickyWebBattlerId);
+    // Court Change can put the web on the setter's own side.
+    for (u32 side = 0; side < NUM_BATTLE_SIDES; side++)
+    {
+        if (gSideTimers[side].stickyWebBattlerId == battlerAtk)
+            gSideTimers[side].stickyWebBattlerId = battlerPartner;
+        else if (gSideTimers[side].stickyWebBattlerId == battlerPartner)
+            gSideTimers[side].stickyWebBattlerId = battlerAtk;
+    }
 }
-#undef TRY_SIDE_TIMER_BATTLER_ID_SWAP
 
 static void TrySwapWishBattlerIds(enum BattlerId battlerAtk, enum BattlerId battlerPartner)
 {

@@ -147,13 +147,17 @@ DOUBLE_BATTLE_TEST("Sticky Web has correct interactions with Mirror Armor - the 
 
 DOUBLE_BATTLE_TEST("Sticky Web has correct interactions with Mirror Armor - no one has their Speed lowered if the set upper switched")
 {
+    u32 config;
     u16 speedPlayer, speedOpponent;
 
     // We need to make sure Sticky Web user saves for both sides, so it doesn't matter who sets it first.
-    PARAMETRIZE { speedPlayer = 5; speedOpponent = 10; }
-    PARAMETRIZE { speedPlayer = 10; speedOpponent = 5; }
+    PARAMETRIZE { config = GEN_8; speedPlayer = 5; speedOpponent = 10; }
+    PARAMETRIZE { config = GEN_8; speedPlayer = 10; speedOpponent = 5; }
+    PARAMETRIZE { config = GEN_9; speedPlayer = 5; speedOpponent = 10; }
+    PARAMETRIZE { config = GEN_9; speedPlayer = 10; speedOpponent = 5; }
 
     GIVEN {
+        WITH_CONFIG(B_MIRROR_ARMOR_STICKY_WEB, config);
         PLAYER(SPECIES_SQUIRTLE) { Speed(speedPlayer); }
         PLAYER(SPECIES_CHARMANDER) { Speed(speedPlayer); }
         PLAYER(SPECIES_CORVIKNIGHT) { Ability(ABILITY_MIRROR_ARMOR); Item(ITEM_IRON_BALL); Speed(speedOpponent); } // Iron Ball, so that flying type Corviknight is affected by Sticky Web.
@@ -191,13 +195,16 @@ DOUBLE_BATTLE_TEST("Sticky Web has correct interactions with Mirror Armor - no o
 
 DOUBLE_BATTLE_TEST("Sticky Web has correct interactions with Mirror Armor - no one has their Speed lowered if the set upper fainted")
 {
+    u32 config;
     bool8 hasReplacement;
 
-    // We need to make sure Sticky Web user saves for both sides, so it doesn't matter who sets it first.
-    PARAMETRIZE { hasReplacement = TRUE; }
-    PARAMETRIZE { hasReplacement = FALSE; }
+    PARAMETRIZE { config = GEN_8; hasReplacement = TRUE; }
+    PARAMETRIZE { config = GEN_8; hasReplacement = FALSE; }
+    PARAMETRIZE { config = GEN_9; hasReplacement = TRUE; }
+    PARAMETRIZE { config = GEN_9; hasReplacement = FALSE; }
 
     GIVEN {
+        WITH_CONFIG(B_MIRROR_ARMOR_STICKY_WEB, config);
         ASSUME(GetMoveEffect(MOVE_MEMENTO) == EFFECT_MEMENTO);
         PLAYER(SPECIES_SQUIRTLE) { Speed(5); }
         PLAYER(SPECIES_CHARMANDER) { Speed(5); }

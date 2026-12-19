@@ -1,8 +1,6 @@
 #include "global.h"
 #include "test/battle.h"
 
-TO_DO_BATTLE_TEST("Conversion 2's type change considers Inverse Battles");
-
 SINGLE_BATTLE_TEST("Conversion 2 randomly changes the type of the user to a type that resists the last move that hit the user (Gen 1-4)")
 {
     GIVEN {
@@ -240,5 +238,30 @@ SINGLE_BATTLE_TEST("Conversion 2 fails if last hit by a Stellar-type move (Gen 1
         // turn 2
         MESSAGE("The opposing Wobbuffet used Conversion 2!");
         MESSAGE("But it failed!");
+    }
+}
+
+SINGLE_BATTLE_TEST("Conversion 2 chooses an inverse resistance and fails if the last move has none")
+{
+    enum Move move;
+    PARAMETRIZE { move = MOVE_THUNDER_SHOCK; }
+    PARAMETRIZE { move = MOVE_SCRATCH; }
+    GIVEN {
+        FLAG_SET(B_FLAG_INVERSE_BATTLE);
+        PLAYER(SPECIES_PORYGON) { Speed(1); }
+        OPPONENT(SPECIES_WOBBUFFET) { Speed(2); }
+    } WHEN {
+        TURN { MOVE(opponent, move); MOVE(player, MOVE_CONVERSION_2); }
+    } SCENE {
+        ANIMATION(ANIM_TYPE_MOVE, move, opponent);
+        if (move == MOVE_THUNDER_SHOCK)
+            ANIMATION(ANIM_TYPE_MOVE, MOVE_CONVERSION_2, player);
+        else
+            MESSAGE("But it failed!");
+    } THEN {
+        if (move == MOVE_THUNDER_SHOCK)
+            EXPECT(player->types[0] == TYPE_WATER || player->types[0] == TYPE_FLYING);
+        else
+            EXPECT_EQ(player->types[0], TYPE_NORMAL);
     }
 }

@@ -2,7 +2,6 @@
 #include "test/battle.h"
 
 TO_DO_BATTLE_TEST("Conversion changes the user's types to the target's current types (Gen 1)");
-TO_DO_BATTLE_TEST("Conversion changes the user's types randomly to one of the user's move (Gen 2-5)");
 
 SINGLE_BATTLE_TEST("(TERA) Conversion fails if used by a Terastallized Pokemon")
 {
@@ -73,5 +72,28 @@ SINGLE_BATTLE_TEST("Before Gen 6 Conversion skips moves sharing a current type a
     } THEN {
         EXPECT_EQ(player->types[0], gen >= GEN_6 ? TYPE_NORMAL : GetMoveType(last));
         EXPECT_EQ(player->types[1], player->types[0]);
+    }
+}
+
+SINGLE_BATTLE_TEST("Conversion can select a type from any eligible move slot before Gen 6")
+{
+    u32 slot = 0;
+    for (u32 i = 0; i < MAX_MON_MOVES; i++)
+        PARAMETRIZE { slot = i; }
+    GIVEN {
+        WITH_CONFIG(B_UPDATED_CONVERSION, GEN_5);
+        PLAYER(SPECIES_PORYGON) {
+            Moves(slot == 0 ? MOVE_WATER_GUN : MOVE_SCRATCH,
+                  slot == 1 ? MOVE_WATER_GUN : MOVE_GROWL,
+                  slot == 2 ? MOVE_WATER_GUN : MOVE_CONVERSION,
+                  slot == 3 ? MOVE_WATER_GUN : slot == 2 ? MOVE_CONVERSION : MOVE_SPLASH);
+        }
+        OPPONENT(SPECIES_WOBBUFFET);
+    } WHEN {
+        TURN { MOVE(player, MOVE_CONVERSION); }
+    } SCENE {
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_CONVERSION, player);
+    } THEN {
+        EXPECT_EQ(player->types[0], TYPE_WATER);
     }
 }

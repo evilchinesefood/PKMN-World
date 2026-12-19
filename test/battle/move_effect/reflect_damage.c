@@ -270,13 +270,43 @@ TO_DO_BATTLE_TEST("Reflect Damage: Counter can only counter Normal and Fighting-
 TO_DO_BATTLE_TEST("Reflect Damage: Counter can hit ghost-type Pokémon (Gen 1)");
 TO_DO_BATTLE_TEST("Reflect Damage: Counter can return damage dealt to a substitute (Gen 1)");
 
-// Gen 2-3
-TO_DO_BATTLE_TEST("Reflect Damage: Counter can counter Hidden Power regardless of type (Gen 2-3)");
-
-// Gen 2+
-TO_DO_BATTLE_TEST("Reflect Damage: Counter can only counter physical moves (Gen 2+)");
-TO_DO_BATTLE_TEST("Reflect Damage: Counter cannot hit ghost-type Pokémon (Gen 2+)");
-TO_DO_BATTLE_TEST("Reflect Damage: Counter cannot return damage dealt to a substitute (Gen 2+)");
+// Gen 2-3 Counter against Hidden Power is covered in hidden_power.c.
+SINGLE_BATTLE_TEST("Counter only returns physical damage dealt to the user and respects Ghost immunity")
+{
+    enum Move move;
+    enum Species species;
+    bool32 substitute;
+    PARAMETRIZE { move = MOVE_SCRATCH; species = SPECIES_WOBBUFFET; substitute = FALSE; }
+    PARAMETRIZE { move = MOVE_SWIFT; species = SPECIES_WOBBUFFET; substitute = FALSE; }
+    PARAMETRIZE { move = MOVE_SCRATCH; species = SPECIES_GASTLY; substitute = FALSE; }
+    PARAMETRIZE { move = MOVE_SCRATCH; species = SPECIES_WOBBUFFET; substitute = TRUE; }
+    GIVEN {
+        PLAYER(SPECIES_WOBBUFFET) { HP(400); MaxHP(400); }
+        OPPONENT(species);
+    } WHEN {
+        if (substitute)
+            TURN { MOVE(player, MOVE_SUBSTITUTE); }
+        TURN { MOVE(opponent, move); MOVE(player, MOVE_COUNTER); }
+    } SCENE {
+        if (substitute)
+            ANIMATION(ANIM_TYPE_MOVE, MOVE_SUBSTITUTE, player);
+        ANIMATION(ANIM_TYPE_MOVE, move, opponent);
+        if (substitute) {
+            NONE_OF {
+                HP_BAR(player);
+                HP_BAR(opponent);
+            }
+        } else {
+            HP_BAR(player);
+            if (move == MOVE_SCRATCH && species != SPECIES_GASTLY) {
+                ANIMATION(ANIM_TYPE_MOVE, MOVE_COUNTER, player);
+                HP_BAR(opponent);
+            } else {
+                NOT HP_BAR(opponent);
+            }
+        }
+    }
+}
 
 // Triple Battles required to test
 //TO_DO_BATTLE_TEST("Reflect Damage: Counter can hit non-adjacent opponents if they were the last Pokémon to hit the user");

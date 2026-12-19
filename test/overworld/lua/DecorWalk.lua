@@ -474,7 +474,17 @@ local function talkAll(tag, g, m, done)
   done = done or {}
   local tried, silent, unreached, absent, count = {}, 0, 0, 0, 0
   local function ok(x, y) return land(x, y) end
+  local function onMap() return F.grp() == g and F.mapn() == m end
+  local function restoreMap()
+    if not onMap() or not hasControl() then settle(3000) end
+    if onMap() or warp(g, m, WARP, tag) then return true end
+    F.check(tag .. ": warped back in", false, state())
+    return false
+  end
   for round = 1, 3 do
+    -- The last step of the previous round can cross a connection. Read the
+    -- header only after returning, since local IDs repeat on adjacent maps.
+    if not restoreMap() then return 0 end
     local list = signs()
     for _, o in ipairs(objects()) do list[#list + 1] = o end
     for _, o in ipairs(templates()) do list[#list + 1] = o end
@@ -482,12 +492,7 @@ local function talkAll(tag, g, m, done)
     for _, entry in ipairs(list) do
       if not done[entry.what] and not tried[entry.what] and not frozen then
         tried[entry.what] = true; fresh = fresh + 1
-        if F.grp() ~= g or F.mapn() ~= m or not hasControl() then
-          settle(3000)
-          if F.grp() ~= g or F.mapn() ~= m then
-            if not warp(g, m, WARP, tag) then F.check(tag .. ": warped back in", false, state()); return end
-          end
-        end
+        if not restoreMap() then return 0 end
         local t = liveTarget(entry) or entry
         local reached, retry = false, false
         for _, s in ipairs(STAND[t.kind]) do
@@ -501,7 +506,7 @@ local function talkAll(tag, g, m, done)
           local path = (px == sx and py == sy) and {} or (ok(sx, sy) and not objectOn(sx, sy)) and plan(sx, sy, ok) or nil
           if path and #path < 400 and walkPath(path) then
             px, py = F.pos()
-            if px == sx and py == sy and hasControl() then
+            if px == sx and py == sy and onMap() and hasControl() then
               if (F.r8(playerObj() + S.ObjectEvent.facing) & 0xF) ~= FACING[s[3]] then
                 joypad.set({ [s[3]] = true }); emu.frameadvance(); joypad.set({ [s[3]] = true }); emu.frameadvance()
                 F.idle(16)
@@ -534,7 +539,7 @@ local function talkAll(tag, g, m, done)
               break
             end
           end
-          if F.grp() ~= g or F.mapn() ~= m then break end
+          if not onMap() then break end
         end
         if retry then
           tried[t.what] = nil
@@ -904,8 +909,8 @@ F.run(function()
         end
         if TALK then
           local done = {}
-          local left = talkAll(tag, l[2], l[3], done)
           local n = math.min(#warps() - 1, WARPS)
+          local left = talkAll(tag, l[2], l[3], done)
           local other = (l[2] == 100) and { 0, 0 } or { 100, 0 }
           for w = 1, n do
             if left == 0 or frozen then break end

@@ -52,8 +52,6 @@ DOUBLE_BATTLE_TEST("Instruct fails if move is banned by Instruct")
     }
 }
 
-TO_DO_BATTLE_TEST("Instruct fails if target is in the middle of Bide");
-
 DOUBLE_BATTLE_TEST("Instruct fails if target is preparing Focus Punch, Beak Blast or Shell Trap")
 {
     u32 move, Anim;
@@ -417,5 +415,26 @@ DOUBLE_BATTLE_TEST("Instruct message references the correct battlers")
         }
         MESSAGE("Sceptile followed the opposing Wynaut's instructions!");
         ANIMATION(ANIM_TYPE_MOVE, MOVE_SCRATCH, playerRight);
+    }
+}
+
+SINGLE_BATTLE_TEST("Instruct fails during the storing turn of Bide without interrupting it")
+{
+    GIVEN {
+        PLAYER(SPECIES_WOBBUFFET);
+        OPPONENT(SPECIES_WYNAUT);
+    } WHEN {
+        TURN { MOVE(player, MOVE_BIDE); MOVE(opponent, MOVE_SCRATCH); }
+        TURN { SKIP_TURN(player); MOVE(opponent, MOVE_INSTRUCT); }
+        TURN { SKIP_TURN(player); }
+    } SCENE {
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_BIDE, player);
+        HP_BAR(player);
+        MESSAGE("Wobbuffet is storing energy!");
+        MESSAGE("The opposing Wynaut used Instruct!");
+        NOT ANIMATION(ANIM_TYPE_MOVE, MOVE_INSTRUCT, opponent);
+        MESSAGE("But it failed!");
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_BIDE, player);
+        HP_BAR(opponent);
     }
 }

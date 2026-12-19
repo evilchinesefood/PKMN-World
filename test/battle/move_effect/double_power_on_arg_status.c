@@ -29,8 +29,6 @@ SINGLE_BATTLE_TEST("Hex deals double damage to foes with a status", s16 damage)
     }
 }
 
-TO_DO_BATTLE_TEST("Hex deals double damage to Pokémon with Comatose")
-
 SINGLE_BATTLE_TEST("Venoshock's power doubles if the target is poisoned/badly poisoned", s16 damage)
 {
     u32 status1;
@@ -50,5 +48,27 @@ SINGLE_BATTLE_TEST("Venoshock's power doubles if the target is poisoned/badly po
     } FINALLY {
         EXPECT_MUL_EQ(results[0].damage, Q_4_12(2.0), results[1].damage);
         EXPECT_MUL_EQ(results[0].damage, Q_4_12(2.0), results[2].damage);
+    }
+}
+
+SINGLE_BATTLE_TEST("Hex counts Comatose as sleep even without a sleep status")
+{
+    enum Species species;
+    PARAMETRIZE { species = SPECIES_TEDDIURSA; }
+    PARAMETRIZE { species = SPECIES_KOMALA; }
+    GIVEN {
+        ASSUME(GetMovePower(MOVE_HEX) == 65);
+        PLAYER(SPECIES_WOBBUFFET) { Level(100); SpAttack(250); }
+        OPPONENT(species) {
+            Ability(species == SPECIES_KOMALA ? ABILITY_COMATOSE : ABILITY_PICKUP);
+            Item(ITEM_RING_TARGET); SpDefense(210);
+        }
+    } WHEN {
+        TURN { MOVE(player, MOVE_HEX, WITH_RNG(RNG_DAMAGE_MODIFIER, 0)); }
+    } SCENE {
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_HEX, player);
+        HP_BAR(opponent, damage: species == SPECIES_KOMALA ? 132 : 67);
+    } THEN {
+        EXPECT_EQ(opponent->status1, STATUS1_NONE);
     }
 }

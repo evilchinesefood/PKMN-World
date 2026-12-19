@@ -440,4 +440,23 @@ SINGLE_BATTLE_TEST("Roost does not suppress the ungrounded effect of Telekinesis
 // Tested in ORAS
 // Transform does not copy the Roost "status" either.
 // Probably better as a Transform test.
-TO_DO_BATTLE_TEST("Roost's suppression does not prevent others who are Transforming into the user from copying its Flying-type");
+
+SINGLE_BATTLE_TEST("Transform copies the Flying type while Roost suppresses it for the original user")
+{
+    GIVEN {
+        PLAYER(SPECIES_PIDGEY) { HP(100); MaxHP(200); Speed(2); }
+        OPPONENT(SPECIES_DITTO) { Ability(ABILITY_LIMBER); Speed(1); }
+    } WHEN {
+        TURN { MOVE(player, MOVE_ROOST); MOVE(opponent, MOVE_TRANSFORM); }
+        TURN { MOVE(player, MOVE_EARTHQUAKE); }
+    } SCENE {
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_ROOST, player);
+        HP_BAR(player, damage: -100);
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_TRANSFORM, opponent);
+        MESSAGE("Pidgey used Earthquake!");
+        NOT HP_BAR(opponent);
+    } THEN {
+        EXPECT_EQ(opponent->types[0], TYPE_NORMAL);
+        EXPECT_EQ(opponent->types[1], TYPE_FLYING);
+    }
+}

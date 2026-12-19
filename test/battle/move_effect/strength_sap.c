@@ -141,8 +141,6 @@ SINGLE_BATTLE_TEST("Strength Sap fails if target is at -6 Atk")
     }
 }
 
-TO_DO_BATTLE_TEST("Strength Sap will restore hp if target has Contrary and is at +6 Atk")
-
 SINGLE_BATTLE_TEST("Strength Sap restores more HP if Big Root is held", s16 hp)
 {
     enum Item item;
@@ -182,11 +180,11 @@ SINGLE_BATTLE_TEST("Strength Sap will not drain users hp due to Liquid Ooze if u
     }
 }
 
-SINGLE_BATTLE_TEST("Strength Sap does not fail if target has Contrary and is at +6 Atk")
+SINGLE_BATTLE_TEST("Strength Sap heals from the boosted Attack of a Contrary target already at +6")
 {
     GIVEN {
-        PLAYER(SPECIES_SNIVY) { Ability(ABILITY_CONTRARY); }
-        OPPONENT(SPECIES_WYNAUT);
+        PLAYER(SPECIES_SNIVY) { Ability(ABILITY_CONTRARY); Attack(60); }
+        OPPONENT(SPECIES_WYNAUT) { HP(10); MaxHP(300); }
     } WHEN {
         TURN { MOVE(opponent, MOVE_CHARM); }
         TURN { MOVE(opponent, MOVE_CHARM); }
@@ -197,6 +195,10 @@ SINGLE_BATTLE_TEST("Strength Sap does not fail if target has Contrary and is at 
         ANIMATION(ANIM_TYPE_MOVE, MOVE_CHARM, opponent);
         ANIMATION(ANIM_TYPE_MOVE, MOVE_CHARM, opponent);
         ANIMATION(ANIM_TYPE_MOVE, MOVE_STRENGTH_SAP, opponent);
+        HP_BAR(opponent, damage: -240);
+    } THEN {
+        EXPECT_EQ(player->statStages[STAT_ATK], MAX_STAT_STAGE);
+        EXPECT_EQ(opponent->hp, 250);
     }
 }
 

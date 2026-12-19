@@ -27,5 +27,30 @@ SINGLE_BATTLE_TEST("MinimizeDoubleDamage flag makes moves cause double damage to
     }
 }
 
-// Remember to add ASSUME(B_MINIMIZE_DMG_ACC >= GEN_6)
-TO_DO_BATTLE_TEST("MinimizeDoubleDamage flag allows moves to skip accuracy checks towards Minimized targets")
+SINGLE_BATTLE_TEST("Minimize lets Stomp and Steamroller bypass the accuracy check")
+{
+    enum Move move;
+    bool32 minimize;
+    PARAMETRIZE { move = MOVE_STOMP; minimize = FALSE; }
+    PARAMETRIZE { move = MOVE_STOMP; minimize = TRUE; }
+    PARAMETRIZE { move = MOVE_STEAMROLLER; minimize = FALSE; }
+    PARAMETRIZE { move = MOVE_STEAMROLLER; minimize = TRUE; }
+
+    GIVEN {
+        ASSUME(B_MINIMIZE_DMG_ACC >= GEN_6);
+        ASSUME(MoveIncreasesPowerToMinimizedTargets(move));
+        PLAYER(SPECIES_WOBBUFFET);
+        OPPONENT(SPECIES_WYNAUT);
+    } WHEN {
+        TURN { MOVE(opponent, minimize ? MOVE_MINIMIZE : MOVE_DOUBLE_TEAM); }
+        TURN { MOVE(player, move, hit: FALSE); }
+    } SCENE {
+        if (minimize) {
+            ANIMATION(ANIM_TYPE_MOVE, move, player);
+            HP_BAR(opponent);
+        } else {
+            MESSAGE("The opposing Wynaut avoided the attack!");
+            NOT HP_BAR(opponent);
+        }
+    }
+}

@@ -117,8 +117,6 @@ SINGLE_BATTLE_TEST("Wake-Up Slap gets increased power against sleeping targets")
     }
 }
 
-TO_DO_BATTLE_TEST("Wake-Up Slap gets increased power against Pokémon with Comatose")
-
 DOUBLE_BATTLE_TEST("Sparkling Aria cures burns from all Pokemon on the field and behind substitutes")
 {
     GIVEN {
@@ -135,5 +133,30 @@ DOUBLE_BATTLE_TEST("Sparkling Aria cures burns from all Pokemon on the field and
         MESSAGE("The opposing Wobbuffet's burn was cured!");
         MESSAGE("Wobbuffet's burn was cured!");
         MESSAGE("The opposing Wynaut's burn was cured!");
+    }
+}
+
+SINGLE_BATTLE_TEST("Wake-Up Slap doubles in power against Comatose without curing it", s16 damage)
+{
+    enum Ability ability;
+    PARAMETRIZE { ability = ABILITY_LIMBER; }
+    PARAMETRIZE { ability = ABILITY_COMATOSE; }
+
+    GIVEN {
+        PLAYER(SPECIES_WOBBUFFET);
+        if (ability == ABILITY_COMATOSE)
+            OPPONENT(SPECIES_KOMALA) { Ability(ABILITY_COMATOSE); Defense(150); }
+        else
+            OPPONENT(SPECIES_PERSIAN) { Ability(ABILITY_LIMBER); Defense(150); }
+    } WHEN {
+        TURN { MOVE(player, MOVE_WAKE_UP_SLAP); }
+    } SCENE {
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_WAKE_UP_SLAP, player);
+        HP_BAR(opponent, captureDamage: &results[i].damage);
+        NOT STATUS_ICON(opponent, sleep: FALSE);
+    } THEN {
+        EXPECT_EQ(opponent->ability, ability);
+    } FINALLY {
+        EXPECT_MUL_EQ(results[0].damage, UQ_4_12(2.0), results[1].damage);
     }
 }

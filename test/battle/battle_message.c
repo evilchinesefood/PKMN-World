@@ -294,25 +294,38 @@ AI_ONE_VS_TWO_BATTLE_TEST("Battle Message: STRINGID_INTROMSG, STRINGID_INTROSEND
     }
 }
 
-TO_DO_BATTLE_TEST("Battle Message: Switch-out message changes based on conditions")
-/*{
+SINGLE_BATTLE_TEST("Battle Message: Switch-out praise reflects how much HP the opponent lost")
+{
+    u32 damage;
+    PARAMETRIZE { damage = 0; }
+    PARAMETRIZE { damage = 1; }
+    PARAMETRIZE { damage = 29; }
+    PARAMETRIZE { damage = 30; }
+    PARAMETRIZE { damage = 69; }
+    PARAMETRIZE { damage = 70; }
+
     GIVEN {
-        PLAYER(SPECIES_WYNAUT);
+        PLAYER(SPECIES_WYNAUT) { Level(damage ? damage : 1); }
         PLAYER(SPECIES_WOBBUFFET);
-        OPPONENT(SPECIES_WOBBUFFET);
+        OPPONENT(SPECIES_WOBBUFFET) { MaxHP(200); HP(100); }
     } WHEN {
+        if (damage)
+            TURN { MOVE(player, MOVE_SEISMIC_TOSS); }
         TURN { SWITCH(player, 1); }
     } SCENE {
-        if (???)
+        if (damage)
+            HP_BAR(opponent, hp: 100 - damage);
+        if (damage == 0)
             MESSAGE("Wynaut, that's enough! Come back!");
-        else if (???)
+        else if (damage < 30)
             MESSAGE("Wynaut, come back!");
-        else if (???)
-            MESSAGE("Wynaut, OK! Come back!");
+        else if (damage < 70)
+            MESSAGE("OK, Wynaut! Come back!");
         else
-            MESSAGE("Wynaut, good! Come back!");
+            MESSAGE("Good job, Wynaut! Come back!");
+        SEND_IN_MESSAGE("Wobbuffet");
     }
-}*/
+}
 
 SINGLE_BATTLE_TEST("Battle Message: Ribbon titles identify the player lead and its voluntary or forced replacement")
 {

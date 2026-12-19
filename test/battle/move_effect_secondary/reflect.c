@@ -33,4 +33,20 @@ SINGLE_BATTLE_TEST("Baddy Bad sets up Reflect when it was succesful")
     }
 }
 
-TO_DO_BATTLE_TEST("Baddy Bad can still damage the target when Reflect is already set up");
+SINGLE_BATTLE_TEST("Baddy Bad damages the target without resetting an active Reflect")
+{
+    GIVEN {
+        PLAYER(SPECIES_WOBBUFFET);
+        OPPONENT(SPECIES_WOBBUFFET);
+    } WHEN {
+        TURN { MOVE(player, MOVE_REFLECT); }
+        TURN { MOVE(player, MOVE_BADDY_BAD); }
+    } SCENE {
+        MESSAGE("Reflect made your team stronger against physical moves!");
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_BADDY_BAD, player);
+        HP_BAR(opponent);
+        NOT MESSAGE("Reflect made your team stronger against physical moves!");
+    } THEN {
+        EXPECT_EQ(gSideTimers[B_SIDE_PLAYER].reflectTimer, 3);
+    }
+}

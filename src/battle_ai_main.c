@@ -443,6 +443,10 @@ void ReconsiderGimmick(enum BattlerId battlerAtk, enum BattlerId battlerDef, enu
 
     if (gBattleStruct->gimmick.usableGimmick[battlerAtk] == GIMMICK_TERA && GetMoveEffect(move) == EFFECT_PROTECT)
         SetAIUsingGimmick(battlerAtk, NO_GIMMICK);
+
+    if (gBattleStruct->gimmick.usableGimmick[battlerAtk] == GIMMICK_DYNAMAX
+     && AI_GetMoveForScoring(battlerAtk, battlerDef, move, USE_GIMMICK, gFieldStatuses) == move)
+        SetAIUsingGimmick(battlerAtk, NO_GIMMICK);
 }
 
 static u32 ChooseMoveOrAction(enum BattlerId battler)
@@ -769,6 +773,7 @@ void CalcBattlerAiMovesData(struct AiLogicData *aiData, enum BattlerId battlerAt
 
         // Also get effectiveness of status moves
         dmg = AI_CalcDamage(move, battlerAtk, battlerDef, &effectiveness, USE_GIMMICK, NO_GIMMICK, weather, fieldStatus);
+        move = AI_GetMoveForScoring(battlerAtk, battlerDef, move, USE_GIMMICK, fieldStatus);
         aiData->moveAccuracy[battlerAtk][battlerDef][moveIndex] = Ai_SetMoveAccuracy(aiData, battlerAtk, battlerDef, move);
 
         aiData->simulatedDmg[battlerAtk][battlerDef][moveIndex] = dmg;
@@ -1101,7 +1106,7 @@ static inline void BattleAI_DoAIProcessing(struct AiThinkingStruct *aiThink, enu
         if (gBattleMons[battlerAtk].pp[aiThink->movesetIndex] == 0)
             aiThink->moveConsidered = MOVE_NONE;
         else
-            aiThink->moveConsidered = gBattleMons[battlerAtk].moves[aiThink->movesetIndex];
+            aiThink->moveConsidered = AI_GetMoveForScoring(battlerAtk, battlerDef, gBattleMons[battlerAtk].moves[aiThink->movesetIndex], USE_GIMMICK, gFieldStatuses);
 
         // There is no point in calculating scores for all 3 battlers(2 opponents + 1 ally) with certain moves.
         if (aiThink->moveConsidered != MOVE_NONE
@@ -1166,7 +1171,7 @@ void BattleAI_DoAIProcessing_PredictedSwitchin(struct AiThinkingStruct *aiThink,
         if (gBattleMons[battlerAtk].pp[aiThink->movesetIndex] == 0)
             aiThink->moveConsidered = MOVE_NONE;
         else
-            aiThink->moveConsidered = gBattleMons[battlerAtk].moves[aiThink->movesetIndex];
+            aiThink->moveConsidered = AI_GetMoveForScoring(battlerAtk, battlerDef, gBattleMons[battlerAtk].moves[aiThink->movesetIndex], USE_GIMMICK, gFieldStatuses);
 
         // There is no point in calculating scores for all 3 battlers(2 opponents + 1 ally) with certain moves.
         if (aiThink->moveConsidered != MOVE_NONE
@@ -3997,7 +4002,7 @@ static bool32 ShouldCompareMove(enum BattlerId battlerAtk, enum BattlerId battle
         return FALSE;
     if (GetNoOfHitsToKOBattler(battlerAtk, battlerDef, moveIndex, AI_ATTACKING, DONT_CONSIDER_ENDURE) == 0)
         return FALSE;
-    if (gAiThinkingStruct->aiFlags[battlerAtk] & (AI_FLAG_RISKY | AI_FLAG_PREFER_HIGHEST_DAMAGE_MOVE) && IsBestDmgMove(battlerAtk, battlerDef, AI_ATTACKING, move))
+    if (gAiThinkingStruct->aiFlags[battlerAtk] & (AI_FLAG_RISKY | AI_FLAG_PREFER_HIGHEST_DAMAGE_MOVE) && IsBestDmgMoveAtIndex(battlerAtk, battlerDef, AI_ATTACKING, moveIndex))
         return FALSE;
     return TRUE;
 }
@@ -4010,9 +4015,14 @@ static void AI_CompareDamagingMoves(enum BattlerId battlerAtk, enum BattlerId ba
     bool32 multipleBestMoves = FALSE;
     s32 noOfHits[MAX_MON_MOVES];
     s32 leastHits = 1000;
-    enum Move *moves = GetMovesArray(battlerAtk);
+    enum Move *baseMoves = GetMovesArray(battlerAtk);
+    enum Move moves[MAX_MON_MOVES];
     enum Move predictedMove = GetPredictedMove(battlerAtk, battlerDef, gAiLogicData);
     bool32 moveIsFaster[MAX_MON_MOVES];
+
+    // Different base slots can produce the same Max Move with different power and category.
+    for (u32 i = 0; i < MAX_MON_MOVES; i++)
+        moves[i] = AI_GetMoveForScoring(battlerAtk, battlerDef, baseMoves[i], USE_GIMMICK, gFieldStatuses);
 
     for (u32 currId = 0; currId < MAX_MON_MOVES; currId++)
     {
@@ -4141,7 +4151,7 @@ static void AI_CompareDamagingMoves(enum BattlerId battlerAtk, enum BattlerId ba
                     case MOVE_NEUTRAL_COMPARISON:
                         break;
                     }
-                    switch (CompareMoveEffects(moves[currId], moves[compareId], battlerAtk, battlerDef, noOfHits[currId]))
+                    switch (CompareMoveEffects(moves, currId, compareId, battlerAtk, battlerDef, noOfHits[currId]))
                     {
                     case MOVE_WON_COMPARISON:
                         tempMoveScores[currId] += MathUtil_Exponent(MAX_MON_MOVES, PRIORITY_EFFECT);
@@ -4224,13 +4234,6 @@ static s32 AI_CalcMoveEffectScore(enum BattlerId battlerAtk, enum BattlerId batt
     enum BattlerId battlerDefPartner = GetPartnerBattler(battlerDef);
     enum MoveTarget moveTarget = AI_GetBattlerMoveTargetType(battlerAtk, move);
     bool32 moveTargetsBothOpponents = hasTwoOpponents && (IsSpreadMove(moveTarget) || moveTarget == TARGET_ALL_BATTLERS || moveTarget == TARGET_FIELD);
-
-    // The AI should understand that while Dynamaxed, status moves function like Protect.
-    if (GetActiveGimmick(battlerAtk) == GIMMICK_DYNAMAX && GetMoveCategory(move) == DAMAGE_CATEGORY_STATUS)
-    {
-        move = MOVE_MAX_GUARD;
-        moveEffect = EFFECT_PROTECT;
-    }
 
     // check status move preference
     if (gAiThinkingStruct->aiFlags[battlerAtk] & AI_FLAG_PREFER_STATUS_MOVES && IsBattleMoveStatus(move) && effectiveness != UQ_4_12(0.0))
@@ -4865,7 +4868,7 @@ static s32 AI_CalcMoveEffectScore(enum BattlerId battlerAtk, enum BattlerId batt
                     ADJUST_SCORE(DECENT_EFFECT);
                 }
             }
-            else if (IsBestDmgMove(battlerAtk, battlerDef, AI_ATTACKING, move))
+            else if (IsBestDmgMoveAtIndex(battlerAtk, battlerDef, AI_ATTACKING, movesetIndex))
             {
                 ADJUST_SCORE(BEST_EFFECT);
             }
@@ -5940,7 +5943,7 @@ static s32 AI_CheckViability(enum BattlerId battlerAtk, enum BattlerId battlerDe
         else
         {
             if (gAiThinkingStruct->aiFlags[battlerAtk] & (AI_FLAG_RISKY | AI_FLAG_PREFER_HIGHEST_DAMAGE_MOVE)
-                && IsBestDmgMove(battlerAtk, battlerDef, AI_ATTACKING, move))
+                && IsBestDmgMoveAtIndex(battlerAtk, battlerDef, AI_ATTACKING, gAiThinkingStruct->movesetIndex))
                 ADJUST_SCORE(BEST_DAMAGE_MOVE);
         }
     }

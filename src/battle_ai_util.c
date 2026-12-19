@@ -8,6 +8,7 @@
 #include "battle_ai_main.h"
 #include "battle_stat_change.h"
 #include "battle_controllers.h"
+#include "battle_dynamax.h"
 #include "battle_factory.h"
 #include "battle_setup.h"
 #include "event_data.h"
@@ -859,7 +860,11 @@ static s32 HandleKOThroughBerryReduction(struct DamageContext *ctx, s32 dmg)
     {
         // Only indicate move is ignoring berry resist if it doesn't already OHKO even if resisted
         if (dmg < gBattleMons[ctx->battlerDef].hp)
-            gAiLogicData->resistBerryAffected[ctx->battlerAtk][ctx->battlerDef][GetMoveIndex(ctx->battlerAtk, ctx->move)] = TRUE;
+        {
+            u32 index = GetMoveIndex(ctx->battlerAtk, ctx->baseMove);
+            if (index < MAX_MON_MOVES)
+                gAiLogicData->resistBerryAffected[ctx->battlerAtk][ctx->battlerDef][index] = TRUE;
+        }
 
         // Ignore resist berry if appropriate
         u32 berryModifier = gAiLogicData->abilities[ctx->battlerDef] == ABILITY_RIPEN ? 4 : 2;
@@ -886,15 +891,48 @@ static s32 AI_ApplyModifiersAfterDmgRoll(struct DamageContext *ctx, s32 dmg)
     return dmg;
 }
 
+enum Move AI_GetMoveForScoring(enum BattlerId battlerAtk, enum BattlerId battlerDef, enum Move move, enum AIConsiderGimmick considerGimmick, u32 fieldStatuses)
+{
+    if (move == MOVE_NONE)
+        return move;
+
+    if (GetActiveGimmick(battlerAtk) != GIMMICK_DYNAMAX)
+    {
+        if (considerGimmick != USE_GIMMICK || gBattleStruct->gimmick.usableGimmick[battlerAtk] != GIMMICK_DYNAMAX)
+            return move;
+
+        // Keep the one chance to flinch with Fake Out before committing to three Max Moves.
+        if (GetMoveEffect(move) == EFFECT_FIRST_TURN_ONLY && IsBattlersFirstTurn(battlerAtk)
+         && !Ai_IsPriorityBlocked(battlerAtk, battlerDef, move, gAiLogicData)
+         && !IsPsychicTerrainAffected(battlerDef, gAiLogicData->abilities[battlerDef], gAiLogicData->holdEffects[battlerDef], fieldStatuses)
+         && IsFlinchGuaranteed(battlerAtk, battlerDef, move))
+            return move;
+    }
+
+    // GetMaxMove resolves the dynamic type and can prime a Gem. This is only a preview.
+    enum Type savedType = gBattleStruct->dynamicMoveType;
+    bool32 savedAteBoost = gBattleStruct->battlerState[battlerAtk].ateBoost;
+    bool32 savedGemBoost = gSpecialStatuses[battlerAtk].gemBoost;
+    u32 savedGemParam = gSpecialStatuses[battlerAtk].gemParam;
+    enum Move maxMove = GetMaxMove(battlerAtk, move);
+    gBattleStruct->dynamicMoveType = savedType;
+    gBattleStruct->battlerState[battlerAtk].ateBoost = savedAteBoost;
+    gSpecialStatuses[battlerAtk].gemBoost = savedGemBoost;
+    gSpecialStatuses[battlerAtk].gemParam = savedGemParam;
+    return maxMove;
+}
+
 struct SimulatedDamage AI_CalcDamage(enum Move move, enum BattlerId battlerAtk, enum BattlerId battlerDef, uq4_12_t *typeEffectiveness, enum AIConsiderGimmick considerGimmickAtk, enum AIConsiderGimmick considerGimmickDef, u32 weather, u32 fieldStatuses)
 {
     struct SimulatedDamage simDamage = {0};
-    enum BattleMoveEffects moveEffect = GetMoveEffect(move);
+    enum DamageCategory savedCategory = gBattleStruct->categoryOverride;
     bool32 toggledGimmickAtk = FALSE;
     bool32 toggledGimmickDef = FALSE;
     struct AiLogicData *aiData = gAiLogicData;
     gAiLogicData->aiCalcInProgress = TRUE;
     enum Move baseMove = move;
+    move = AI_GetMoveForScoring(battlerAtk, battlerDef, baseMove, considerGimmickAtk, fieldStatuses);
+    enum BattleMoveEffects moveEffect = GetMoveEffect(move);
 
     if (moveEffect == EFFECT_HIT_ENEMY_HEAL_ALLY
      && battlerDef == GetPartnerBattler(battlerAtk))
@@ -910,11 +948,12 @@ struct SimulatedDamage AI_CalcDamage(enum Move move, enum BattlerId battlerAtk, 
     }
 
     // Temporarily enable gimmicks for damage calcs if planned
-    if (gBattleStruct->gimmick.usableGimmick[battlerAtk] && GetActiveGimmick(battlerAtk) == GIMMICK_NONE
-        && gBattleStruct->gimmick.usableGimmick[battlerAtk] != GIMMICK_NONE && considerGimmickAtk == USE_GIMMICK)
+    enum Gimmick gimmickAtk = gBattleStruct->gimmick.usableGimmick[battlerAtk];
+    if (gimmickAtk != GIMMICK_NONE && GetActiveGimmick(battlerAtk) == GIMMICK_NONE && considerGimmickAtk == USE_GIMMICK
+     && (gimmickAtk != GIMMICK_DYNAMAX || IsMaxMove(move)))
     {
         toggledGimmickAtk = TRUE;
-        SetActiveGimmick(battlerAtk, gBattleStruct->gimmick.usableGimmick[battlerAtk]);
+        SetActiveGimmick(battlerAtk, gimmickAtk);
     }
 
     if (gBattleStruct->gimmick.usableGimmick[battlerDef] && GetActiveGimmick(battlerDef) == GIMMICK_NONE
@@ -924,6 +963,8 @@ struct SimulatedDamage AI_CalcDamage(enum Move move, enum BattlerId battlerAtk, 
         SetActiveGimmick(battlerDef, gBattleStruct->gimmick.usableGimmick[battlerDef]);
     }
 
+    if (IsMaxMove(move))
+        gBattleStruct->categoryOverride = GetMoveCategory(baseMove);
     SetDynamicMoveCategory(battlerAtk, battlerDef, move);
     SetTypeBeforeUsingMove(move, battlerAtk);
 
@@ -1027,6 +1068,7 @@ struct SimulatedDamage AI_CalcDamage(enum Move move, enum BattlerId battlerAtk, 
     *typeEffectiveness = ctx.typeEffectivenessModifier;
 
     // Undo temporary settings
+    gBattleStruct->categoryOverride = savedCategory;
     gBattleStruct->dynamicMoveType = 0;
     gBattleStruct->swapDamageCategory = FALSE;
     if (toggledGimmickAtk)
@@ -1278,8 +1320,10 @@ static bool32 AI_IsMoveEffectInMinus(enum BattlerId battlerAtk, enum BattlerId b
 }
 
 // Checks if one of the moves has side effects or perks, assuming equal dmg or equal no of hits to KO
-enum MoveComparisonResult CompareMoveEffects(enum Move move1, enum Move move2, enum BattlerId battlerAtk, enum BattlerId battlerDef, s32 noOfHitsToKo)
+enum MoveComparisonResult CompareMoveEffects(const enum Move *moves, u32 index1, u32 index2, enum BattlerId battlerAtk, enum BattlerId battlerDef, s32 noOfHitsToKo)
 {
+    enum Move move1 = moves[index1];
+    enum Move move2 = moves[index2];
     bool32 effect1minus, effect1plus, effect2minus, effect2plus;
     enum Ability defAbility = gAiLogicData->abilities[battlerDef];
     enum Ability atkAbility = gAiLogicData->abilities[battlerAtk];
@@ -1298,11 +1342,11 @@ enum MoveComparisonResult CompareMoveEffects(enum Move move1, enum Move move2, e
     }
 
     // Check additional effects.
-    gAiThinkingStruct->movesetIndex = GetMoveIndex(battlerAtk, move1);
+    gAiThinkingStruct->movesetIndex = index1;
     effect1minus = AI_IsMoveEffectInMinus(battlerAtk, battlerDef, move1, noOfHitsToKo);
     effect1plus = AI_IsMoveEffectInPlus(battlerAtk, battlerDef, move1, noOfHitsToKo);
 
-    gAiThinkingStruct->movesetIndex = GetMoveIndex(battlerAtk, move2);
+    gAiThinkingStruct->movesetIndex = index2;
     effect2plus = AI_IsMoveEffectInPlus(battlerAtk, battlerDef, move2, noOfHitsToKo);
     effect2minus = AI_IsMoveEffectInMinus(battlerAtk, battlerDef, move2, noOfHitsToKo);
 
@@ -1601,10 +1645,10 @@ u32 GetMoveIndex(enum BattlerId battler, enum Move move)
     return MAX_MON_MOVES;
 }
 
-bool32 IsBestDmgMove(enum BattlerId battlerAtk, enum BattlerId battlerDef, enum DamageCalcContext calcContext, enum Move move)
+bool32 IsBestDmgMoveAtIndex(enum BattlerId battlerAtk, enum BattlerId battlerDef, enum DamageCalcContext calcContext, u32 index)
 {
     enum Move bestMoves[MAX_MON_MOVES] = {MOVE_NONE};
-    u32 index = GetMoveIndex(battlerAtk, move);
+    enum Move move = GetMovesArray(battlerAtk)[index];
 
     if (CanIndexMoveFaintTarget(battlerAtk, battlerDef, index, calcContext))
         return TRUE;
@@ -3751,7 +3795,9 @@ bool32 ShouldTrap(enum BattlerId battlerAtk, enum BattlerId battlerDef, enum Mov
 
 bool32 IsFlinchGuaranteed(enum BattlerId battlerAtk, enum BattlerId battlerDef, enum Move move)
 {
-    if (!MoveHasAdditionalEffect(move, MOVE_EFFECT_FLINCH))
+    if (!MoveHasAdditionalEffect(move, MOVE_EFFECT_FLINCH)
+     || IsSheerForceAffected(move, gAiLogicData->abilities[battlerAtk])
+     || GetActiveGimmick(battlerDef) == GIMMICK_DYNAMAX)
         return FALSE;
 
     enum Move predictedMove = GetPredictedMove(battlerAtk, battlerDef, gAiLogicData);
@@ -4161,7 +4207,7 @@ bool32 AreMovesEquivalent(enum BattlerId battlerAtk, enum BattlerId battlerAtkPa
     enum BattlerId battlerDef = gBattleStruct->moveTarget[battlerAtk];
 
     // We don't care the effect is basically the same; we would use this move anyway.
-    if (IsBestDmgMove(battlerAtk, battlerDef, AI_ATTACKING, move))
+    if (IsBestDmgMoveAtIndex(battlerAtk, battlerDef, AI_ATTACKING, gAiThinkingStruct->movesetIndex))
         return FALSE;
 
     u32 atkEffect = GetAIEffectGroupFromMove(battlerAtk, move);

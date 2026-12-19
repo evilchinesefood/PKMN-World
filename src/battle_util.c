@@ -8151,17 +8151,24 @@ static inline void MulByTypeEffectiveness(struct DamageContext *ctx, uq4_12_t *m
         if (ctx->updateFlags)
             RecordItemEffectBattle(ctx->battlerDef, HOLD_EFFECT_RING_TARGET);
     }
-    else if ((ctx->moveType == TYPE_FIGHTING || ctx->moveType == TYPE_NORMAL) && defType == TYPE_GHOST && gBattleMons[ctx->battlerDef].volatiles.foresight && mod == UQ_4_12(0.0))
+    else if ((ctx->moveType == TYPE_FIGHTING || ctx->moveType == TYPE_NORMAL) && defType == TYPE_GHOST && mod == UQ_4_12(0.0))
     {
-        mod = UQ_4_12(1.0);
-    }
-    else if ((ctx->moveType == TYPE_FIGHTING || ctx->moveType == TYPE_NORMAL) && defType == TYPE_GHOST
-        && (ctx->abilities[ctx->battlerAtk] == ABILITY_SCRAPPY || ctx->abilities[ctx->battlerAtk] == ABILITY_MINDS_EYE)
-        && mod == UQ_4_12(0.0))
-    {
-        mod = UQ_4_12(1.0);
-        if (ctx->updateFlags)
-            RecordAbilityBattle(ctx->battlerAtk, ctx->abilities[ctx->battlerAtk]);
+        enum BattlerId attacker = ctx->battlerAtk;
+        // Contact can replace the ability between strikes of the same attack.
+        if (gBattleMons[ctx->battlerDef].volatiles.foresight
+         || (ctx->updateFlags && gSpecialStatuses[attacker].multiHitOn && gSpecialStatuses[attacker].bypassedGhostImmunity))
+        {
+            mod = UQ_4_12(1.0);
+        }
+        else if (ctx->abilities[attacker] == ABILITY_SCRAPPY || ctx->abilities[attacker] == ABILITY_MINDS_EYE)
+        {
+            mod = UQ_4_12(1.0);
+            if (ctx->updateFlags)
+            {
+                gSpecialStatuses[attacker].bypassedGhostImmunity = TRUE;
+                RecordAbilityBattle(attacker, ctx->abilities[attacker]);
+            }
+        }
     }
 
     if (ctx->moveType == TYPE_PSYCHIC && defType == TYPE_DARK && gBattleMons[ctx->battlerDef].volatiles.miracleEye && mod == UQ_4_12(0.0))

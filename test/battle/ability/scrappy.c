@@ -94,18 +94,32 @@ SINGLE_BATTLE_TEST("Scrappy doesn't bypass a Ghost-type's Wonder Guard")
 
 SINGLE_BATTLE_TEST("Scrappy will bypass Ghost-type's even if the Ability is replaced mid attack")
 {
-    KNOWN_FAILING; // The test might pass on upcoming
+    enum Move move;
+    enum Ability ability;
+
+    PARAMETRIZE { ability = ABILITY_SCRAPPY;   move = MOVE_DOUBLE_HIT; }
+    PARAMETRIZE { ability = ABILITY_SCRAPPY;   move = MOVE_DOUBLE_KICK; }
+    PARAMETRIZE { ability = ABILITY_MINDS_EYE; move = MOVE_DOUBLE_HIT; }
+
     GIVEN {
         ASSUME(GetMoveType(MOVE_DOUBLE_HIT) == TYPE_NORMAL);
-        ASSUME(GetMoveStrikeCount(MOVE_DOUBLE_HIT) == 2);
-        PLAYER(SPECIES_KANGASKHAN) { Ability(ABILITY_SCRAPPY); }
+        ASSUME(GetMoveType(MOVE_DOUBLE_KICK) == TYPE_FIGHTING);
+        ASSUME(GetMoveStrikeCount(move) == 2);
+        ASSUME(MoveMakesContact(move));
+        PLAYER(SPECIES_KANGASKHAN) { Ability(ability); }
         OPPONENT(SPECIES_COFAGRIGUS) { Ability(ABILITY_MUMMY); }
     } WHEN {
-        TURN { MOVE(player, MOVE_DOUBLE_HIT); }
+        TURN { MOVE(player, move); }
+        TURN { MOVE(player, move); }
     } SCENE {
-        ANIMATION(ANIM_TYPE_MOVE, MOVE_DOUBLE_HIT, player);
+        ANIMATION(ANIM_TYPE_MOVE, move, player);
         HP_BAR(opponent);
-        ANIMATION(ANIM_TYPE_MOVE, MOVE_DOUBLE_HIT, player);
+        MESSAGE("Kangaskhan acquired Mummy!");
+        ANIMATION(ANIM_TYPE_MOVE, move, player);
         HP_BAR(opponent);
+        NOT HP_BAR(opponent);
+        MESSAGE("It doesn't affect the opposing Cofagrigus…");
+    } THEN {
+        EXPECT_EQ(player->ability, ABILITY_MUMMY);
     }
 }

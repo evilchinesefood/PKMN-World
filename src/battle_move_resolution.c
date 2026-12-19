@@ -3333,6 +3333,7 @@ static enum MoveEndResult MoveEndMultihitMove(struct BattleCalcValues *cv)
     gMultiHitCounter = 0;
     gSpecialStatuses[cv->battlerAtk].parentalBondState = PARENTAL_BOND_OFF;
     gSpecialStatuses[cv->battlerAtk].multiHitOn = 0;
+    gSpecialStatuses[cv->battlerAtk].bypassedGhostImmunity = FALSE;
     gBattleScripting.moveendState++;
     return result;
 }

@@ -289,4 +289,30 @@ SINGLE_BATTLE_TEST("Contrary does not invert stat changes that have been Baton-p
     }
 }
 
-TO_DO_BATTLE_TEST("Contrary inverts stat changes from X Attack and other stat-boosting items.")
+SINGLE_BATTLE_TEST("Contrary reverses all six X items with the correct stage count")
+{
+    enum Stat stat = STAT_ATK;
+    enum Item item = ITEM_NONE;
+    u32 gen = 0;
+    for (u32 j = GEN_6; j <= GEN_7; j++) {
+        PARAMETRIZE { gen = j; item = ITEM_X_ATTACK; stat = STAT_ATK; }
+        PARAMETRIZE { gen = j; item = ITEM_X_DEFENSE; stat = STAT_DEF; }
+        PARAMETRIZE { gen = j; item = ITEM_X_SPEED; stat = STAT_SPEED; }
+        PARAMETRIZE { gen = j; item = ITEM_X_SP_ATK; stat = STAT_SPATK; }
+        PARAMETRIZE { gen = j; item = ITEM_X_SP_DEF; stat = STAT_SPDEF; }
+        PARAMETRIZE { gen = j; item = ITEM_X_ACCURACY; stat = STAT_ACC; }
+    }
+
+    GIVEN {
+        WITH_CONFIG(B_X_ITEMS_BUFF, gen);
+        PLAYER(SPECIES_SPINDA) { Ability(ABILITY_CONTRARY); }
+        OPPONENT(SPECIES_WOBBUFFET);
+    } WHEN {
+        TURN { USE_ITEM(player, item); }
+    } THEN {
+        for (u32 j = STAT_ATK; j < NUM_BATTLE_STATS; j++) {
+            u32 loss = j == stat ? (gen == GEN_6 ? 1 : 2) : 0;
+            EXPECT_EQ(player->statStages[j], DEFAULT_STAT_STAGE - loss);
+        }
+    }
+}

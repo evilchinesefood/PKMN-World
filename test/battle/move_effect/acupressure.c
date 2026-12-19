@@ -163,11 +163,56 @@ DOUBLE_BATTLE_TEST("Acupressure will target self if both side allies fainted")
     }
 }
 
-TO_DO_BATTLE_TEST("Acupressure fails on the user if all of its stats are maximized");
-TO_DO_BATTLE_TEST("Acupressure fails on the ally if all of its stats are maximized");
-TO_DO_BATTLE_TEST("Acupressure doesn't try to increase a stat that has been maximized");
-TO_DO_BATTLE_TEST("Acupressure increases one of its stats by 2 stages at random");
-
 // Triple Battles required to test
 //TO_DO_BATTLE_TEST("Acupressure works on the ally if the user targeted itself but switched positions via Triple Battle shift before execution");
 //TO_DO_BATTLE_TEST("Acupressure fails on the user if it targeted its ally but switched positions via Triple Battle shift before execution");
+
+SINGLE_BATTLE_TEST("Acupressure raises exactly one eligible stat by two stages")
+{
+    GIVEN {
+        PLAYER(SPECIES_WOBBUFFET);
+        OPPONENT(SPECIES_WOBBUFFET);
+    } WHEN {
+        TURN { MOVE(player, MOVE_ACUPRESSURE, target: player); }
+    } THEN {
+        u32 raised = 0;
+        for (u32 j = STAT_ATK; j < NUM_BATTLE_STATS; j++) {
+            if (player->statStages[j] == DEFAULT_STAT_STAGE + 2)
+                raised++;
+            else
+                EXPECT_EQ(player->statStages[j], DEFAULT_STAT_STAGE);
+        }
+        EXPECT_EQ(raised, 1);
+    }
+}
+
+DOUBLE_BATTLE_TEST("Acupressure excludes maximized stats and fails on a fully boosted user or ally")
+{
+    GIVEN {
+        PLAYER(SPECIES_WOBBUFFET);
+        PLAYER(SPECIES_WYNAUT);
+        OPPONENT(SPECIES_WOBBUFFET);
+        OPPONENT(SPECIES_WYNAUT);
+    } WHEN {
+        // Seven stats need three boosts each. In the eleventh turn only one boost is possible.
+        for (u32 j = 0; j < 12; j++) {
+            TURN {
+                MOVE(playerLeft, MOVE_ACUPRESSURE, target: playerLeft);
+                MOVE(playerRight, MOVE_ACUPRESSURE, target: playerLeft);
+            }
+        }
+    } SCENE {
+        for (u32 j = 0; j < 21; j++)
+            ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_STATS_CHANGE, playerLeft);
+        NOT ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_STATS_CHANGE, playerLeft);
+        MESSAGE("Wobbuffet used Acupressure!");
+        NOT ANIMATION(ANIM_TYPE_MOVE, MOVE_ACUPRESSURE, playerLeft);
+        MESSAGE("Wynaut used Acupressure!");
+        NOT ANIMATION(ANIM_TYPE_MOVE, MOVE_ACUPRESSURE, playerRight);
+    } THEN {
+        for (u32 j = STAT_ATK; j < NUM_BATTLE_STATS; j++) {
+            EXPECT_EQ(playerLeft->statStages[j], MAX_STAT_STAGE);
+            EXPECT_EQ(playerRight->statStages[j], DEFAULT_STAT_STAGE);
+        }
+    }
+}

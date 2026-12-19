@@ -17,6 +17,23 @@ AI_SINGLE_BATTLE_TEST("AI prefers priority moves if it's slower and can kill tar
     }
 }
 
+AI_SINGLE_BATTLE_TEST("AI checks the target's grounding for priority KOs in Psychic Terrain")
+{
+    enum Species species;
+    enum Move move;
+    PARAMETRIZE { species = SPECIES_PIDGEY;    move = MOVE_QUICK_ATTACK; }
+    PARAMETRIZE { species = SPECIES_ZIGZAGOON; move = MOVE_STRENGTH; }
+
+    GIVEN {
+        AI_FLAGS(AI_FLAG_CHECK_BAD_MOVE | AI_FLAG_CHECK_VIABILITY | AI_FLAG_TRY_TO_FAINT);
+        PLAYER(species) { HP(1); Speed(100); }
+        PLAYER(SPECIES_WOBBUFFET) { Speed(100); }
+        OPPONENT(SPECIES_INDEEDEE_F) { Speed(1); Ability(ABILITY_PSYCHIC_SURGE); Moves(MOVE_QUICK_ATTACK, MOVE_STRENGTH); }
+    } WHEN {
+        TURN { EXPECT_MOVE(opponent, move); SEND_OUT(player, 1); }
+    }
+}
+
 AI_SINGLE_BATTLE_TEST("AI will choose a random move if it's faster and can kill target")
 {
     GIVEN {

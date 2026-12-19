@@ -481,6 +481,7 @@ static bool32 IsMoveBad(struct DamageContext *ctx, u32 moveIndex)
 static bool32 ShouldSwitchIfAllMovesBad(struct SwitchAiContext *switchContext)
 {
     struct DamageContext ctx = {0};
+    ctx.fieldStatuses = gFieldStatuses;
     ctx.battlerAtk = switchContext->battler;
     ctx.battlerDef = switchContext->opposingBattler;
     ctx.abilities[ctx.battlerAtk] = gAiLogicData->abilities[ctx.battlerAtk];
@@ -836,6 +837,7 @@ static bool32 CanPalafinZeroSafelyUseHitEscape(enum BattlerId battlerAtk, enum M
         return FALSE;
 
     struct DamageContext ctx = {0};
+    ctx.fieldStatuses = gFieldStatuses;
     ctx.aiCalc = TRUE;
     ctx.battlerAtk = battlerAtk;
     ctx.move = ctx.chosenMove = ctx.baseMove = move;
@@ -1177,6 +1179,7 @@ static bool32 ShouldSwitchIfBadChoiceLock(struct SwitchAiContext *switchContext)
     enum Move choicedMove = gBattleStruct->choicedMove[switchContext->battler];
 
     struct DamageContext ctx = {0};
+    ctx.fieldStatuses = gFieldStatuses;
     ctx.battlerAtk = switchContext->battler;
     ctx.battlerDef = switchContext->opposingBattler;
     ctx.move = ctx.chosenMove = ctx.baseMove = choicedMove;

@@ -1946,6 +1946,7 @@ static enum CancelerResult CancelerTookAttack(struct BattleCalcValues *cv)
 
 static void SetDamageContextValues(struct DamageContext *ctx, struct BattleCalcValues *cv)
 {
+    ctx->fieldStatuses = gFieldStatuses;
     ctx->battlerAtk = cv->battlerAtk;
     ctx->battlerDef = cv->battlerDef;
     ctx->move = cv->move;

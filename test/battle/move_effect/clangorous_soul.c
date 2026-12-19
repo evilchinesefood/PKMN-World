@@ -49,4 +49,27 @@ SINGLE_BATTLE_TEST("Clangorous Soul fails if the user's HP is less or equal than
     }
 }
 
-TO_DO_BATTLE_TEST("Clangorous Soul fails if Attack, Defense, Sp. Attack, Sp. Defense and Speed are all maxed out");
+SINGLE_BATTLE_TEST("Clangorous Soul fails without spending HP when all five stats are maximized")
+{
+    GIVEN {
+        PLAYER(SPECIES_BIBAREL) { Ability(ABILITY_SIMPLE); HP(300); MaxHP(300); }
+        OPPONENT(SPECIES_WOBBUFFET);
+    } WHEN {
+        TURN { MOVE(player, MOVE_SHELL_SMASH); }
+        TURN { MOVE(player, MOVE_SHELL_SMASH); }
+        for (u32 turn = 0; turn < 5; turn++)
+            TURN { MOVE(player, MOVE_COSMIC_POWER); }
+        TURN { MOVE(player, MOVE_CLANGOROUS_SOUL); }
+    } SCENE {
+        MESSAGE("Bibarel used Clangorous Soul!");
+        NOT HP_BAR(player);
+        MESSAGE("But it failed!");
+    } THEN {
+        EXPECT_EQ(player->hp, 300);
+        EXPECT_EQ(player->statStages[STAT_ATK], MAX_STAT_STAGE);
+        EXPECT_EQ(player->statStages[STAT_SPATK], MAX_STAT_STAGE);
+        EXPECT_EQ(player->statStages[STAT_SPEED], MAX_STAT_STAGE);
+        EXPECT_EQ(player->statStages[STAT_DEF], MAX_STAT_STAGE);
+        EXPECT_EQ(player->statStages[STAT_SPDEF], MAX_STAT_STAGE);
+    }
+}

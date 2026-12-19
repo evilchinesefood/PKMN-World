@@ -33,11 +33,55 @@ SINGLE_BATTLE_TEST("Flatter on a foe with Own Tempo prevents confusion, changes 
         ABILITY_POPUP(opponent, ABILITY_OWN_TEMPO);
         MESSAGE("The opposing Slowpoke cannot be confused!");
         MESSAGE("The opposing Slowpoke's Defense rose!");
+    } THEN {
+        EXPECT_EQ(opponent->statStages[STAT_SPATK], DEFAULT_STAT_STAGE + 1);
+        EXPECT(opponent->volatiles.confusionTurns == 0);
     }
 }
 
-TO_DO_BATTLE_TEST("Flatter raises the target's Sp. Atk even if they're already confused")
-TO_DO_BATTLE_TEST("Flatter raises the target's Sp. Atk even when protected by Safeguard")
-TO_DO_BATTLE_TEST("Flatter raises the target's Sp. Atk even when protected Own Tempo")
-TO_DO_BATTLE_TEST("Flatter confuses the target even when they have their Sp. Atk maxed")
-TO_DO_BATTLE_TEST("Flatter confuses the target even when at -6 Sp. Atk and has Contrary")
+SINGLE_BATTLE_TEST("Flatter raises its target's stat through Safeguard and existing confusion")
+{
+    bool32 safeguard;
+    PARAMETRIZE { safeguard = TRUE; }
+    PARAMETRIZE { safeguard = FALSE; }
+
+    GIVEN {
+        PLAYER(SPECIES_WOBBUFFET) { Speed(1); }
+        OPPONENT(SPECIES_WYNAUT) { Speed(2); }
+    } WHEN {
+        if (safeguard)
+            TURN { MOVE(opponent, MOVE_SAFEGUARD); }
+        else
+            TURN { MOVE(player, MOVE_CONFUSE_RAY, WITH_RNG(RNG_CONFUSION_TURNS, 4)); }
+        TURN { MOVE(opponent, MOVE_CELEBRATE, WITH_RNG(RNG_CONFUSION, FALSE)); MOVE(player, MOVE_FLATTER); }
+    } SCENE {
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_FLATTER, player);
+        ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_STATS_CHANGE, opponent);
+        NOT MESSAGE("The opposing Wynaut became confused!");
+    } THEN {
+        EXPECT_EQ(opponent->statStages[STAT_SPATK], DEFAULT_STAT_STAGE + 1);
+        EXPECT(opponent->volatiles.confusionTurns == (safeguard ? 0 : 3));
+    }
+}
+
+SINGLE_BATTLE_TEST("Flatter still confuses at the upper stat limit or the lower limit with Contrary")
+{
+    enum Ability ability;
+    PARAMETRIZE { ability = ABILITY_TANGLED_FEET; }
+    PARAMETRIZE { ability = ABILITY_CONTRARY; }
+
+    GIVEN {
+        PLAYER(SPECIES_WOBBUFFET) { Speed(1); }
+        OPPONENT(SPECIES_SPINDA) { Speed(2); Ability(ability); }
+    } WHEN {
+        for (u32 turn = 0; turn < 3; turn++)
+            TURN { MOVE(opponent, MOVE_NASTY_PLOT); }
+        TURN { MOVE(opponent, MOVE_CELEBRATE); MOVE(player, MOVE_FLATTER); }
+    } SCENE {
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_FLATTER, player);
+        MESSAGE("The opposing Spinda became confused!");
+    } THEN {
+        EXPECT_EQ(opponent->statStages[STAT_SPATK], ability == ABILITY_CONTRARY ? MIN_STAT_STAGE : MAX_STAT_STAGE);
+        EXPECT(opponent->volatiles.confusionTurns > 0);
+    }
+}

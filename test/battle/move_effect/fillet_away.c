@@ -73,5 +73,23 @@ SINGLE_BATTLE_TEST("Fillet Away's HP cost doesn't trigger effects that trigger o
     }
 }
 
-TO_DO_BATTLE_TEST("Fillet Away fails if the user's Attack, Sp. Atk and Speed are all maxed out")
-
+SINGLE_BATTLE_TEST("Fillet Away fails without spending HP when Attack, Sp. Atk and Speed are maximized")
+{
+    GIVEN {
+        PLAYER(SPECIES_BIBAREL) { Ability(ABILITY_SIMPLE); HP(300); MaxHP(300); }
+        OPPONENT(SPECIES_WOBBUFFET);
+    } WHEN {
+        TURN { MOVE(player, MOVE_SHELL_SMASH); }
+        TURN { MOVE(player, MOVE_SHELL_SMASH); }
+        TURN { MOVE(player, MOVE_FILLET_AWAY); }
+    } SCENE {
+        MESSAGE("Bibarel used Fillet Away!");
+        NOT HP_BAR(player);
+        MESSAGE("But it failed!");
+    } THEN {
+        EXPECT_EQ(player->hp, 300);
+        EXPECT_EQ(player->statStages[STAT_ATK], MAX_STAT_STAGE);
+        EXPECT_EQ(player->statStages[STAT_SPATK], MAX_STAT_STAGE);
+        EXPECT_EQ(player->statStages[STAT_SPEED], MAX_STAT_STAGE);
+    }
+}

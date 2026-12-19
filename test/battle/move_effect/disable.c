@@ -5,8 +5,6 @@
 TO_DO_BATTLE_TEST("Disable prevents the target from using a random move (Gen 1)");
 TO_DO_BATTLE_TEST("Disable lasts 0-7 turns (Gen 1)");
 TO_DO_BATTLE_TEST("Disable lasts 2-8 turns (Gen 2)");
-TO_DO_BATTLE_TEST("Disable lasts 2-5 turns (Gen 3)");
-TO_DO_BATTLE_TEST("Disable lasts 4-7 turns (Gen 4)");
 TO_DO_BATTLE_TEST("Disable's timer only counts down when trying to use a move (Gen 1-2)");
 
 DOUBLE_BATTLE_TEST("Disable works even if the target's last move failed")
@@ -110,7 +108,7 @@ SINGLE_BATTLE_TEST("Disable fails when the last move was Struggle")
 SINGLE_BATTLE_TEST("Faster Disable stops an already chosen move for four turns including item use")
 {
     GIVEN {
-        ASSUME(B_DISABLE_TURNS >= GEN_5);
+        WITH_CONFIG(B_DISABLE_TURNS, GEN_5);
         PLAYER(SPECIES_WOBBUFFET) { HP(10); }
         OPPONENT(SPECIES_WYNAUT);
     } WHEN {
@@ -217,5 +215,30 @@ SINGLE_BATTLE_TEST("Disable still allows Metronome and Mirror Move to call the d
         HP_BAR(opponent);
     } THEN {
         EXPECT(player->volatiles.disabledMove == MOVE_SCRATCH);
+    }
+}
+
+SINGLE_BATTLE_TEST("Disable lasts 2 to 5 turns in Gen 3 and 4 to 7 turns in Gen 4")
+{
+    u32 gen = GEN_3, turns = 2;
+    for (u32 j = 0; j < 4; j++) {
+        PARAMETRIZE { gen = GEN_3; turns = 2 + j; }
+        PARAMETRIZE { gen = GEN_4; turns = 4 + j; }
+    }
+    PASSES_RANDOMLY(1, 4, RNG_DISABLE_TURNS);
+
+    GIVEN {
+        WITH_CONFIG(B_DISABLE_TURNS, gen);
+        PLAYER(SPECIES_WOBBUFFET);
+        OPPONENT(SPECIES_WYNAUT);
+    } WHEN {
+        TURN { MOVE(player, MOVE_SCRATCH); MOVE(opponent, MOVE_DISABLE); }
+        for (u32 j = 1; j < turns; j++)
+            TURN { MOVE(player, MOVE_CELEBRATE); }
+    } SCENE {
+        MESSAGE("Wobbuffet's Scratch was disabled!");
+        for (u32 j = 1; j < turns; j++)
+            ANIMATION(ANIM_TYPE_MOVE, MOVE_CELEBRATE, player);
+        MESSAGE("Wobbuffet's move is no longer disabled!");
     }
 }

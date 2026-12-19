@@ -8778,6 +8778,8 @@ bool32 TryBattleFormChange(enum BattlerId battler, enum FormChanges method, enum
         TryToSetBattleFormChangeMoves(mon, method);
         SetMonData(mon, MON_DATA_SPECIES, &targetSpecies);
         gBattleMons[battler].species = targetSpecies;
+        if (GetConfig(B_AUTOTOMIZE_FORM_CHANGE) >= GEN_6)
+            gBattleMons[battler].volatiles.autotomizeCount = 0;
         if (targetSpecies == SPECIES_GENGAR_MEGA)
         {
             gBattleMons[battler].volatiles.telekinesis = FALSE;
@@ -10382,10 +10384,11 @@ u32 GetTotalAccuracy(enum BattlerId battlerAtk, enum BattlerId battlerDef, enum 
     if (defAbility == ABILITY_UNAWARE)
         accStage = DEFAULT_STAT_STAGE;
 
-    if (gBattleMons[battlerDef].volatiles.foresight || gBattleMons[battlerDef].volatiles.miracleEye)
-        buff = accStage;
-    else
-        buff = accStage + DEFAULT_STAT_STAGE - evasionStage;
+    if ((gBattleMons[battlerDef].volatiles.foresight || gBattleMons[battlerDef].volatiles.miracleEye)
+     && (evasionStage > DEFAULT_STAT_STAGE || GetConfig(B_FORESIGHT_EVASION) < GEN_4))
+        evasionStage = DEFAULT_STAT_STAGE;
+
+    buff = accStage + DEFAULT_STAT_STAGE - evasionStage;
 
     if (buff < MIN_STAT_STAGE)
         buff = MIN_STAT_STAGE;

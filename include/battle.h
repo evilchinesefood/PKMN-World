@@ -145,6 +145,13 @@ struct SpecialStatus
     // End of byte
 };
 
+enum FollowMeKind
+{
+    FOLLOW_ME_NONE,
+    FOLLOW_ME_NORMAL,
+    FOLLOW_ME_POWDER,
+};
+
 struct SideTimer
 {
     u16 reflectTimer;
@@ -162,9 +169,9 @@ struct SideTimer
     u16 tailwindTimer;
     u16 luckyChantTimer;
     // Timers below this point are not swapped by Court Change
-    u8 followmeTimer:4;
-    u8 followmeTarget:3;
-    u8 followmePowder:1; // Rage powder, does not affect grass type Pokémon.
+    enum BattlerId followMeTarget:3;
+    enum FollowMeKind followMeFirst:2;
+    enum FollowMeKind followMePartner:2;
     u8 retaliateTimer;
     u16 damageNonTypesTimer;
     enum Type damageNonTypesType;

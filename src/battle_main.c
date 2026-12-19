@@ -3163,6 +3163,7 @@ void SwitchInClearSetData(enum BattlerId battler, struct Volatiles *volatilesCop
     enum BattleMoveEffects effect = GetMoveEffect(gCurrentMove);
 
     ClearIllusionMon(battler);
+    ClearFollowMeTarget(battler);
     if (effect != EFFECT_BATON_PASS)
     {
         for (enum Stat i = 0; i < NUM_BATTLE_STATS; i++)
@@ -5149,8 +5150,11 @@ static void TurnValuesCleanUp(bool8 beforeEndTurnEffects)
             gBattleMons[i].volatiles.endured = FALSE;
     }
 
-    gSideTimers[B_SIDE_PLAYER].followmeTimer = 0;
-    gSideTimers[B_SIDE_OPPONENT].followmeTimer = 0;
+    for (u32 side = 0; side < NUM_BATTLE_SIDES; side++)
+    {
+        gSideTimers[side].followMeFirst = FOLLOW_ME_NONE;
+        gSideTimers[side].followMePartner = FOLLOW_ME_NONE;
+    }
 
     ClearPursuitValues();
     ClearDamageCalcResults();

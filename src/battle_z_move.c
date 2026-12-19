@@ -502,8 +502,7 @@ void SetZEffect(const u8 *nextInstr)
         }
         break;
     case Z_EFFECT_FOLLOW_ME:
-        gSideTimers[GetBattlerSide(gBattlerAttacker)].followmeTimer = 1;
-        gSideTimers[GetBattlerSide(gBattlerAttacker)].followmeTarget = gBattlerAttacker;
+        SetFollowMeTarget(gBattlerAttacker, FALSE);
         gBattleCommunication[MULTISTRING_CHOOSER] = B_MSG_Z_FOLLOW_ME;
         BattleScriptPush(nextInstr);
         gBattlescriptCurrInstr = BattleScript_ZEffectPrintString;

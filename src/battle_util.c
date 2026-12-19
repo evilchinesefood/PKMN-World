@@ -5601,9 +5601,8 @@ u32 GetBattleMoveTarget(enum Move move, enum MoveTarget moveTarget)
     case TARGET_OPPONENT:
     case TARGET_RANDOM:
         side = (GetBattlerSide(gBattlerAttacker) ^ BIT_SIDE);
-        if (IsAffectedByFollowMe(gBattlerAttacker, side, move))
-            targetBattler = gSideTimers[side].followmeTarget;
-        else
+        targetBattler = GetFollowMeTarget(gBattlerAttacker, side, move);
+        if (targetBattler == MAX_BATTLERS_COUNT)
             targetBattler = SetRandomTarget(gBattlerAttacker);
         break;
     case TARGET_DEPENDS:

@@ -794,27 +794,100 @@ static inline bool32 IsSmartTargetMoveConsecutiveHit(enum BattlerId battlerAtk, 
     return FALSE;
 }
 
-bool32 IsAffectedByFollowMe(enum BattlerId battlerAtk, enum BattleSide defSide, enum Move move)
+static bool32 CanTwoTurnMoveFireThisTurn(enum Move move, enum HoldEffect holdEffect, enum Ability ability)
 {
+    enum BattleMoveEffects effect = GetMoveEffect(move);
+    if (effect == EFFECT_GEOMANCY || gBattleMoveEffects[effect].semiInvulnerableEffect)
+        return FALSE;
+
+    u32 weather = GetWeather();
+    u32 attackerWeather = GetAttackerWeather(holdEffect, ability, weather);
+    u32 isMoveWeatherAffected = GetMoveTwoTurnAttackWeather(move);
+
+    return (attackerWeather & isMoveWeatherAffected)
+        || IsBattlerWeatherAffected(holdEffect, weather, isMoveWeatherAffected);
+}
+
+void SetFollowMeTarget(enum BattlerId battler, bool32 powder)
+{
+    struct SideTimer *side = &gSideTimers[GetBattlerSide(battler)];
+    enum FollowMeKind kind = powder ? FOLLOW_ME_POWDER : FOLLOW_ME_NORMAL;
+
+    // The first eligible user wins. Rage Powder eligibility depends on the attacker.
+    if (side->followMeFirst == FOLLOW_ME_NONE || side->followMeTarget == battler)
+    {
+        side->followMeTarget = battler;
+        side->followMeFirst = kind;
+    }
+    else
+    {
+        side->followMePartner = kind;
+    }
+}
+
+void ClearFollowMeTarget(enum BattlerId battler)
+{
+    struct SideTimer *side = &gSideTimers[GetBattlerSide(battler)];
+    if (side->followMeFirst == FOLLOW_ME_NONE)
+        return;
+
+    if (side->followMeTarget == battler)
+    {
+        if (side->followMePartner != FOLLOW_ME_NONE)
+            side->followMeTarget = GetPartnerBattler(battler);
+        side->followMeFirst = side->followMePartner;
+    }
+    side->followMePartner = FOLLOW_ME_NONE;
+}
+
+static bool32 CanDrawMove(enum BattlerId battlerAtk, enum BattlerId target, enum Move move, enum FollowMeKind kind)
+{
+    if (!IsBattlerAlive(target) && !IsSmartTargetMoveConsecutiveHit(battlerAtk, move))
+        return FALSE;
+
+    return kind != FOLLOW_ME_POWDER || IsAffectedByPowderMove(battlerAtk, GetBattlerAbility(battlerAtk), GetBattlerHoldEffect(battlerAtk));
+}
+
+enum BattlerId GetFollowMeTarget(enum BattlerId battlerAtk, enum BattleSide defSide, enum Move move)
+{
+    const struct SideTimer *side = &gSideTimers[defSide];
+    if (side->followMeFirst == FOLLOW_ME_NONE)
+        return MAX_BATTLERS_COUNT;
+
     enum Ability ability = GetBattlerAbility(battlerAtk);
     enum BattleMoveEffects effect = GetMoveEffect(move);
 
+    if (effect == EFFECT_SNIPE_SHOT
+     || effect == EFFECT_SKY_DROP
+     || (effect == EFFECT_FUTURE_SIGHT && GetConfig(B_UPDATED_MOVE_DATA) >= GEN_6)
+     || (effect == EFFECT_PURSUIT && IsPursuitTargetSet())
+     || IsAbilityAndRecord(battlerAtk, ability, ABILITY_PROPELLER_TAIL)
+     || IsAbilityAndRecord(battlerAtk, ability, ABILITY_STALWART))
+        return MAX_BATTLERS_COUNT;
 
-    if (gSideTimers[defSide].followmeTimer == 0
-        || (!IsBattlerAlive(gSideTimers[defSide].followmeTarget) && !IsSmartTargetMoveConsecutiveHit(battlerAtk, move))
-        || effect == EFFECT_SNIPE_SHOT
-        || effect == EFFECT_SKY_DROP
-        || IsAbilityAndRecord(battlerAtk, ability, ABILITY_PROPELLER_TAIL)
-        || IsAbilityAndRecord(battlerAtk, ability, ABILITY_STALWART))
-        return FALSE;
+    // Do not overwrite the selected target while charging a two-turn move.
+    if (gBattleMoveEffects[effect].twoTurnEffect && !gBattleMons[battlerAtk].volatiles.multipleTurns)
+    {
+        enum HoldEffect holdEffect = GetBattlerHoldEffect(battlerAtk);
+        if (holdEffect != HOLD_EFFECT_POWER_HERB && !CanTwoTurnMoveFireThisTurn(move, holdEffect, ability))
+            return MAX_BATTLERS_COUNT;
+    }
 
-    if (effect == EFFECT_PURSUIT && IsPursuitTargetSet())
-        return FALSE;
+    if (CanDrawMove(battlerAtk, side->followMeTarget, move, side->followMeFirst))
+        return side->followMeTarget;
 
-    if (gSideTimers[defSide].followmePowder && !IsAffectedByPowderMove(battlerAtk, ability, GetBattlerHoldEffect(battlerAtk)))
-        return FALSE;
+    if (side->followMePartner != FOLLOW_ME_NONE)
+    {
+        enum BattlerId partner = GetPartnerBattler(side->followMeTarget);
+        if (CanDrawMove(battlerAtk, partner, move, side->followMePartner))
+            return partner;
+    }
+    return MAX_BATTLERS_COUNT;
+}
 
-    return TRUE;
+static bool32 IsAffectedByFollowMe(enum BattlerId battlerAtk, enum BattleSide defSide, enum Move move)
+{
+    return GetFollowMeTarget(battlerAtk, defSide, move) != MAX_BATTLERS_COUNT;
 }
 
 static bool32 HandleMoveTargetRedirection(struct BattleCalcValues *cv, enum MoveTarget moveTarget)
@@ -832,11 +905,11 @@ static bool32 HandleMoveTargetRedirection(struct BattleCalcValues *cv, enum Move
             cv->battlerDef = gBattleStruct->moveTarget[cv->battlerAtk] = gProtectStructs[cv->battlerAtk].specialBattlerId;
     }
 
-    if (IsAffectedByFollowMe(cv->battlerAtk, side, cv->move)
-     && (moveTarget == TARGET_SELECTED || moveTarget == TARGET_SMART || cv->moveEffect == EFFECT_REFLECT_DAMAGE)
-     && !IsBattlerAlly(cv->battlerAtk, gSideTimers[side].followmeTarget))
+    enum BattlerId followMeTarget = GetFollowMeTarget(cv->battlerAtk, side, cv->move);
+    if (followMeTarget != MAX_BATTLERS_COUNT
+     && (moveTarget == TARGET_SELECTED || moveTarget == TARGET_SMART || moveTarget == TARGET_RANDOM || cv->moveEffect == EFFECT_REFLECT_DAMAGE))
     {
-        gBattleStruct->moveTarget[cv->battlerAtk] = cv->battlerDef = gSideTimers[side].followmeTarget; // follow me moxie fix
+        gBattleStruct->moveTarget[cv->battlerAtk] = cv->battlerDef = followMeTarget;
         return TRUE;
     }
 
@@ -847,7 +920,7 @@ static bool32 HandleMoveTargetRedirection(struct BattleCalcValues *cv, enum Move
 
     if (currTargetCantAbsorb
      && IsDoubleBattle()
-     && gSideTimers[side].followmeTimer == 0
+     && followMeTarget == MAX_BATTLERS_COUNT
      && moveTarget != TARGET_USER
      && moveTarget != TARGET_ALL_BATTLERS
      && moveTarget != TARGET_FIELD
@@ -1230,7 +1303,7 @@ static enum CancelerResult CancelerMoveFailure(struct BattleCalcValues *cv)
             battleScript = BattleScript_ButItFailed;
         break;
     case EFFECT_FOLLOW_ME:
-        if (B_UPDATED_MOVE_DATA >= GEN_8 && !(gBattleTypeFlags & BATTLE_TYPE_DOUBLE))
+        if (GetConfig(B_UPDATED_MOVE_DATA) >= GEN_8 && !(gBattleTypeFlags & BATTLE_TYPE_DOUBLE))
             battleScript = BattleScript_ButItFailed;
         break;
     case EFFECT_LAST_RESORT:
@@ -1663,19 +1736,6 @@ static enum CancelerResult CancelerProtean(struct BattleCalcValues *cv)
     return CANCELER_RESULT_SUCCESS;
 }
 
-static bool32 CanTwoTurnMoveFireThisTurn(struct BattleCalcValues *cv)
-{
-    if (cv->moveEffect == EFFECT_GEOMANCY || gBattleMoveEffects[cv->moveEffect].semiInvulnerableEffect)
-        return FALSE;
-
-    u32 weather = GetWeather();
-    u32 attackerWeather = GetAttackerWeather(cv->holdEffects[cv->battlerAtk], cv->abilities[cv->battlerAtk], weather);
-    u32 isMoveWeatherAffected = GetMoveTwoTurnAttackWeather(cv->move);
-
-    return (attackerWeather & isMoveWeatherAffected)
-        || IsBattlerWeatherAffected(cv->holdEffects[cv->battlerAtk], weather, isMoveWeatherAffected);
-}
-
 static enum CancelerResult HandleSkyDropResult(struct BattleCalcValues *cv)
 {
     if (gBattleMons[cv->battlerAtk].volatiles.multipleTurns) // Second turn
@@ -1731,8 +1791,7 @@ static enum CancelerResult HandleSkyDropResult(struct BattleCalcValues *cv)
     gBattleMons[cv->battlerAtk].volatiles.skyDropTarget = cv->battlerDef + 1;
     gBattleMons[cv->battlerAtk].volatiles.semiInvulnerable = STATE_SKY_DROP_ATTACKER;
     gBattleMons[cv->battlerDef].volatiles.semiInvulnerable = STATE_SKY_DROP_TARGET;
-    if (gSideTimers[GetBattlerSide(cv->battlerDef)].followmeTimer != 0 && gSideTimers[GetBattlerSide(cv->battlerDef)].followmeTarget == cv->battlerDef)
-        gSideTimers[GetBattlerSide(cv->battlerDef)].followmeTimer = 0;
+    ClearFollowMeTarget(cv->battlerDef);
 
     gBattlescriptCurrInstr = BattleScript_SkyDropCharging;
     return CANCELER_RESULT_RUN_SCRIPT_AND_INCREMENT;
@@ -1770,7 +1829,7 @@ static enum CancelerResult CancelerCharging(struct BattleCalcValues *cv)
     }
     else // Try move this turn. Otherwise use next turn
     {
-        if (CanTwoTurnMoveFireThisTurn(cv))
+        if (CanTwoTurnMoveFireThisTurn(cv->move, cv->holdEffects[cv->battlerAtk], cv->abilities[cv->battlerAtk]))
         {
             gBattleScripting.animTurn = 1;
             gBattleScripting.animTargetsHit = 0;

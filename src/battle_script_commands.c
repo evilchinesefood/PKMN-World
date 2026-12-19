@@ -8785,9 +8785,7 @@ static void Cmd_setforcedtarget(void)
 {
     CMD_ARGS();
 
-    gSideTimers[GetBattlerSide(gBattlerTarget)].followmeTimer = 1;
-    gSideTimers[GetBattlerSide(gBattlerTarget)].followmeTarget = gBattlerTarget;
-    gSideTimers[GetBattlerSide(gBattlerTarget)].followmePowder = IsPowderMove(gCurrentMove);
+    SetFollowMeTarget(gBattlerTarget, IsPowderMove(gCurrentMove));
     gBattlescriptCurrInstr = cmd->nextInstr;
 }
 

@@ -10472,9 +10472,10 @@ Three scenes, all triggered with real input on the real script:
 
 ### `IntroStoryGuide.lua`
 
-Boots a new game, advances to page three of the controls guide and checks all four lines of
-the START and L/R instructions against the rendered font. The guide points to Story and explains
-how to read more hints. `StoryTrackerHintButtons.lua` exercises the corresponding menu.
+Boots a new game and checks all 13 lines on pages two and three of the controls guide against
+the rendered font. The D-pad panel needs 49 pixels to include the shadow under the g in
+"headings." The START and L/R instructions point to Story and explain how to read more hints.
+`StoryTrackerHintButtons.lua` exercises the corresponding menu.
 
 ### `ControlsGuideTopBarPalette.lua`
 

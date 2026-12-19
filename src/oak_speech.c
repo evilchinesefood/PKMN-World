@@ -211,13 +211,15 @@ enum
 
 static const struct WindowTemplate sControlsGuide_WindowTemplate_Page2[NUM_CONTROLS_GUIDE_PAGES_2_3_WINDOWS + 1] =
 {
+    // Three lines at 17-pixel spacing need 49 pixels for the last g's shadow.
+    // Reserve seven tile rows and start the A and B panels after them.
     [CONTROLS_GUIDE_PAGES_2_3_WINDOW_TOP] =
     {
         .bg = 0,
         .tilemapLeft = 6,
         .tilemapTop = 3,
         .width = 24,
-        .height = 6,
+        .height = 7,
         .paletteNum = 15,
         .baseBlock = 1
     },
@@ -229,7 +231,7 @@ static const struct WindowTemplate sControlsGuide_WindowTemplate_Page2[NUM_CONTR
         .width = 24,
         .height = 4,
         .paletteNum = 15,
-        .baseBlock = 146
+        .baseBlock = 170
     },
     [CONTROLS_GUIDE_PAGES_2_3_WINDOW_BOTTOM] =
     {
@@ -239,7 +241,7 @@ static const struct WindowTemplate sControlsGuide_WindowTemplate_Page2[NUM_CONTR
         .width = 24,
         .height = 4,
         .paletteNum = 15,
-        .baseBlock = 243
+        .baseBlock = 267
     },
     DUMMY_WIN_TEMPLATE
 };

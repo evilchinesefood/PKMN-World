@@ -245,20 +245,27 @@ SINGLE_BATTLE_TEST("Destiny Bond lasts until the user's next action and bypasses
     }
 }
 
-SINGLE_BATTLE_TEST("Destiny Bond cannot take down a replacement when the Future Sight user has switched out")
+SINGLE_BATTLE_TEST("Destiny Bond cannot take down a replacement when the delayed attacker has switched out")
 {
+    enum Move move;
+    PARAMETRIZE { move = MOVE_FUTURE_SIGHT; }
+    PARAMETRIZE { move = MOVE_DOOM_DESIRE; }
+
     GIVEN {
         PLAYER(SPECIES_WOBBUFFET) { HP(1); }
         PLAYER(SPECIES_WYNAUT);
         OPPONENT(SPECIES_WOBBUFFET);
         OPPONENT(SPECIES_SQUIRTLE);
     } WHEN {
-        TURN { MOVE(opponent, MOVE_FUTURE_SIGHT); }
+        TURN { MOVE(opponent, move); }
         TURN { SWITCH(opponent, 1); }
         TURN { MOVE(player, MOVE_DESTINY_BOND); SEND_OUT(player, 1); }
     } SCENE {
         ANIMATION(ANIM_TYPE_MOVE, MOVE_DESTINY_BOND, player);
-        MESSAGE("Wobbuffet took the Future Sight attack!");
+        if (move == MOVE_FUTURE_SIGHT)
+            MESSAGE("Wobbuffet took the Future Sight attack!");
+        else
+            MESSAGE("Wobbuffet took the Doom Desire attack!");
         MESSAGE("Wobbuffet fainted!");
         NOT MESSAGE("Wobbuffet took its attacker down with it!");
     } THEN {

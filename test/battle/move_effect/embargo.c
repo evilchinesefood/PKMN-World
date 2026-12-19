@@ -1,5 +1,6 @@
 #include "global.h"
 #include "test/battle.h"
+#include "battle_ai_items.h"
 
 ASSUMPTIONS
 {
@@ -27,21 +28,29 @@ SINGLE_BATTLE_TEST("Embargo blocks the effect of an affected Pokémon's held ite
 
 SINGLE_BATTLE_TEST("Embargo blocks an affected Pokémon's trainer from using items")
 {
-    // As of writing, the battle tests system doesn't perform all the operations involved
-    // in the action of an NPC using an item in battle.
-    KNOWN_FAILING;
+    enum Move move;
+    PARAMETRIZE { move = MOVE_CELEBRATE; }
+    PARAMETRIZE { move = MOVE_EMBARGO; }
+
     GIVEN {
         ASSUME(gItemsInfo[ITEM_POTION].battleUsage == EFFECT_ITEM_RESTORE_HP);
         PLAYER(SPECIES_WOBBUFFET);
         OPPONENT(SPECIES_WOBBUFFET) { HP(1); }
     } WHEN {
-        TURN { MOVE(player, MOVE_EMBARGO); }
-        TURN { USE_ITEM(opponent, ITEM_POTION, partyIndex: 0); }
+        TURN { MOVE(player, move); }
     } SCENE {
-        MESSAGE("Wobbuffet used Embargo!");
-        MESSAGE("The opposing Wobbuffet can't use items anymore!");
+        if (move == MOVE_EMBARGO)
+        {
+            MESSAGE("Wobbuffet used Embargo!");
+            MESSAGE("The opposing Wobbuffet can't use items anymore!");
+        }
     } THEN {
+        // USE_ITEM forces an action, bypassing the trainer's item selection.
+        enum BattlerId battler = GetBattlerAtPosition(B_POSITION_OPPONENT_LEFT);
+        gBattleHistory->trainerItems[0] = ITEM_POTION;
         EXPECT_EQ(opponent->hp, 1);
+        EXPECT_EQ(ShouldUseItem(battler), move != MOVE_EMBARGO);
+        EXPECT_EQ(gBattleHistory->trainerItems[0], move == MOVE_EMBARGO ? ITEM_POTION : ITEM_NONE);
     }
 }
 

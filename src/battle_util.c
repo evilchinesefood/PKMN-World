@@ -6101,15 +6101,32 @@ u32 GetMoveTargetCount(struct DamageContext *ctx)
     }
 }
 
-static const u8 sFlailHpScaleToPowerTable[] =
+static u32 CalcFlailBasePower(enum BattlerId battler)
 {
-    1, 200,
-    4, 150,
-    9, 100,
-    16, 80,
-    32, 40,
-    48, 20
-};
+    // Only Gen 4 measured the remaining HP on a 64-pixel bar.
+    static const struct
+    {
+        u8 maxPixels;
+        u8 maxPixelsGen4;
+        u8 power;
+    } thresholds[] =
+    {
+        {  1,  1, 200 },
+        {  4,  5, 150 },
+        {  9, 12, 100 },
+        { 16, 21,  80 },
+        { 32, 42,  40 },
+    };
+    bool32 gen4 = GetConfig(B_UPDATED_MOVE_DATA) == GEN_4;
+    u32 pixels = GetScaledHPFraction(gBattleMons[battler].hp, gBattleMons[battler].maxHP, gen4 ? 64 : 48);
+
+    for (u32 i = 0; i < ARRAY_COUNT(thresholds); i++)
+    {
+        if (pixels <= (gen4 ? thresholds[i].maxPixelsGen4 : thresholds[i].maxPixels))
+            return thresholds[i].power;
+    }
+    return 20;
+}
 
 // format: min. weight (hectograms), base power
 static const u16 sWeightToDamageTable[] =
@@ -6209,7 +6226,7 @@ static inline u32 CalcMoveBasePower(struct DamageContext *ctx)
     u32 i;
     u32 basePower = GetMovePower(move);
     u32 moveEffect = GetMoveEffect(move);
-    u32 weight, hpFraction, speed;
+    u32 weight, speed;
 
     if (GetActiveGimmick(battlerAtk) == GIMMICK_Z_MOVE)
         return GetZMovePower(ctx->baseMove);
@@ -6230,13 +6247,7 @@ static inline u32 CalcMoveBasePower(struct DamageContext *ctx)
         basePower = gBattleMons[battlerAtk].hp * basePower / gBattleMons[battlerAtk].maxHP;
         break;
     case EFFECT_FLAIL:
-        hpFraction = GetScaledHPFraction(gBattleMons[battlerAtk].hp, gBattleMons[battlerAtk].maxHP, 48);
-        for (i = 0; i < sizeof(sFlailHpScaleToPowerTable); i += 2)
-        {
-            if (hpFraction <= sFlailHpScaleToPowerTable[i])
-                break;
-        }
-        basePower = sFlailHpScaleToPowerTable[i + 1];
+        basePower = CalcFlailBasePower(battlerAtk);
         break;
     case EFFECT_RETURN:
         basePower = 10 * (gBattleMons[battlerAtk].friendship) / 25;

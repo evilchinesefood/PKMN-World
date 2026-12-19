@@ -2994,6 +2994,7 @@ static enum MoveEndResult MoveEndFaintBlock(struct BattleCalcValues *cv)
             break;
         case FAINT_BLOCK_TRY_DESTINY_BOND: // Checked before FAINT_BLOCK_FAINT_TARGET but occurs after since volatiles are cleared on faint
             if (gBattleMons[cv->battlerDef].volatiles.destinyBond
+             && cv->moveEffect != EFFECT_FUTURE_SIGHT
              && IsBattlerTurnDamaged(cv->battlerDef, EXCLUDING_SUBSTITUTES)
              && IsBattlerAlive(cv->battlerAtk)
              && GetActiveGimmick(cv->battlerAtk) != GIMMICK_DYNAMAX

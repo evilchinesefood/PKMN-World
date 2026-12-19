@@ -145,13 +145,95 @@ SINGLE_BATTLE_TEST("Final Gambit does not faint user if target is immune")
 //     }
 // }
 
-TO_DO_BATTLE_TEST("Final Gambit doesn't faint the user if it misses")
 TO_DO_BATTLE_TEST("Final Gambit doesn't trigger the user's Focus Band")
-TO_DO_BATTLE_TEST("Final Gambit doesn't trigger the user's Focus Sash")
-TO_DO_BATTLE_TEST("Final Gambit doesn't trigger the user's Sturdy")
 TO_DO_BATTLE_TEST("Final Gambit triggers the target's Focus Band")
-TO_DO_BATTLE_TEST("Final Gambit triggers the target's Focus Sash")
-TO_DO_BATTLE_TEST("Final Gambit triggers the target's Sturdy")
-TO_DO_BATTLE_TEST("Final Gambit triggers the target's Endure")
 TO_DO_BATTLE_TEST("Final Gambit fails in Max Raids")
 TO_DO_BATTLE_TEST("Final Gambit fails in Tera Raids")
+
+SINGLE_BATTLE_TEST("Final Gambit leaves the user unharmed on a miss")
+{
+    GIVEN {
+        PLAYER(SPECIES_WOBBUFFET) { HP(75); }
+        OPPONENT(SPECIES_WOBBUFFET);
+    } WHEN {
+        TURN { MOVE(opponent, MOVE_SAND_ATTACK); }
+        TURN { MOVE(player, MOVE_FINAL_GAMBIT, hit: FALSE); }
+    } SCENE {
+        MESSAGE("The opposing Wobbuffet avoided the attack!");
+        NONE_OF {
+            HP_BAR(player);
+            HP_BAR(opponent);
+        }
+    } THEN {
+        EXPECT_EQ(player->hp, 75);
+        EXPECT_EQ(opponent->hp, opponent->maxHP);
+    }
+}
+
+SINGLE_BATTLE_TEST("Final Gambit bypasses the user's Focus Sash and Sturdy")
+{
+    bool32 sturdy;
+    PARAMETRIZE { sturdy = FALSE; }
+    PARAMETRIZE { sturdy = TRUE; }
+
+    GIVEN {
+        WITH_CONFIG(B_STURDY, GEN_5);
+        if (sturdy)
+            PLAYER(SPECIES_ARON) { MaxHP(100); HP(100); Ability(ABILITY_STURDY); }
+        else
+            PLAYER(SPECIES_WOBBUFFET) { MaxHP(100); HP(100); Item(ITEM_FOCUS_SASH); }
+        PLAYER(SPECIES_WYNAUT);
+        OPPONENT(SPECIES_WOBBUFFET) { MaxHP(300); HP(300); }
+    } WHEN {
+        TURN { MOVE(player, MOVE_FINAL_GAMBIT); SEND_OUT(player, 1); }
+    } SCENE {
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_FINAL_GAMBIT, player);
+        HP_BAR(opponent, damage: 100);
+        HP_BAR(player, hp: 0);
+        NONE_OF {
+            ABILITY_POPUP(player, ABILITY_STURDY);
+            ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_HELD_ITEM_EFFECT, player);
+        }
+    } THEN {
+        EXPECT_EQ(GetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_HP), 0);
+        EXPECT_EQ(player->species, SPECIES_WYNAUT);
+    }
+}
+
+SINGLE_BATTLE_TEST("Final Gambit's target survives with Focus Sash, Sturdy or Endure")
+{
+    enum { SASH, STURDY, ENDURE } protection;
+    PARAMETRIZE { protection = SASH; }
+    PARAMETRIZE { protection = STURDY; }
+    PARAMETRIZE { protection = ENDURE; }
+
+    GIVEN {
+        WITH_CONFIG(B_STURDY, GEN_5);
+        PLAYER(SPECIES_WOBBUFFET) { HP(150); }
+        PLAYER(SPECIES_WYNAUT);
+        if (protection == STURDY)
+            OPPONENT(SPECIES_ARON) { MaxHP(100); HP(100); Ability(ABILITY_STURDY); }
+        else
+            OPPONENT(SPECIES_WOBBUFFET) { MaxHP(100); HP(100); Item(protection == SASH ? ITEM_FOCUS_SASH : ITEM_NONE); }
+    } WHEN {
+        TURN {
+            if (protection == ENDURE)
+                MOVE(opponent, MOVE_ENDURE);
+            MOVE(player, MOVE_FINAL_GAMBIT);
+            SEND_OUT(player, 1);
+        }
+    } SCENE {
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_FINAL_GAMBIT, player);
+        HP_BAR(opponent, hp: 1);
+        if (protection == SASH)
+            MESSAGE("The opposing Wobbuffet hung on using its Focus Sash!");
+        if (protection == STURDY)
+            ABILITY_POPUP(opponent, ABILITY_STURDY);
+        if (protection == ENDURE)
+            MESSAGE("The opposing Wobbuffet endured the hit!");
+        MESSAGE("Wobbuffet fainted!");
+    } THEN {
+        EXPECT_EQ(opponent->hp, 1);
+        EXPECT_EQ(GetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_HP), 0);
+    }
+}

@@ -6,7 +6,7 @@ ASSUMPTIONS
     ASSUME(GetMoveEffect(MOVE_FOCUS_PUNCH) == EFFECT_FOCUS_PUNCH);
 }
 
-SINGLE_BATTLE_TEST("Focus Punch activates only if not damaged")
+SINGLE_BATTLE_TEST("Focus Punch loses focus after direct damage but not after a status move")
 {
     enum Move move;
     bool32 activate;
@@ -277,12 +277,6 @@ SINGLE_BATTLE_TEST("Focus Punch failing occurs before flinching (Gen 5+)")
     }
 }
 
-TO_DO_BATTLE_TEST("Focus Punch activates when the user is hit by a status move");
-TO_DO_BATTLE_TEST("Focus Punch losing focus is considered as the last move used (Gen 3-4)"); //Eg. Encore
-TO_DO_BATTLE_TEST("Focus Punch losing focus is not considered as the last move used (Gen 5+)"); //Eg. Encore
-TO_DO_BATTLE_TEST("Focus Punch's initial message is not considered as using the move for Zoom Lens");
-TO_DO_BATTLE_TEST("Focus Punch will use the selected move's priority when being Encored into Focus Punch");
-
 SINGLE_BATTLE_TEST("Focus Punch's initial message is not shown if the user selected a different move and was Encored into using Focus Punch")
 {
     GIVEN {
@@ -434,5 +428,70 @@ AI_SINGLE_BATTLE_TEST("AI won't use status moves if the player's best attacking 
         OPPONENT(SPECIES_CLEFABLE) { Moves(MOVE_PLAY_ROUGH, MOVE_SWORDS_DANCE); }
     } WHEN {
         TURN { MOVE(player, MOVE_FOCUS_PUNCH); EXPECT_MOVE(opponent, MOVE_PLAY_ROUGH); }
+    }
+}
+
+SINGLE_BATTLE_TEST("Encore counts an interrupted Focus Punch as the last move only through Gen 4")
+{
+    u32 gen;
+    PARAMETRIZE { gen = GEN_3; }
+    PARAMETRIZE { gen = GEN_4; }
+    PARAMETRIZE { gen = GEN_5; }
+    PARAMETRIZE { gen = GEN_9; }
+
+    GIVEN {
+        WITH_CONFIG(B_FOCUS_PUNCH_FAILURE, gen);
+        PLAYER(SPECIES_WOBBUFFET) { Speed(1); }
+        OPPONENT(SPECIES_WYNAUT) { Speed(2); }
+    } WHEN {
+        TURN { MOVE(player, MOVE_SCRATCH); }
+        TURN { MOVE(opponent, MOVE_POUND); MOVE(player, MOVE_FOCUS_PUNCH); }
+        TURN { MOVE(opponent, MOVE_ENCORE); MOVE(player, MOVE_CELEBRATE); }
+    } SCENE {
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_SCRATCH, player);
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_POUND, opponent);
+        MESSAGE("Wobbuffet lost its focus and couldn't move!");
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_ENCORE, opponent);
+        ANIMATION(ANIM_TYPE_MOVE, gen < GEN_5 ? MOVE_FOCUS_PUNCH : MOVE_SCRATCH, player);
+        HP_BAR(opponent);
+    }
+}
+
+SINGLE_BATTLE_TEST("The Focus Punch setup message does not activate the opponent's Zoom Lens")
+{
+    PASSES_RANDOMLY(55, 100, RNG_ACCURACY);
+    GIVEN {
+        ASSUME(GetMoveAccuracy(MOVE_SING) == 55);
+        PLAYER(SPECIES_WOBBUFFET) { Item(ITEM_ZOOM_LENS); }
+        OPPONENT(SPECIES_WYNAUT);
+    } WHEN {
+        TURN { MOVE(player, MOVE_SING); MOVE(opponent, MOVE_FOCUS_PUNCH); }
+    } SCENE {
+        ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_FOCUS_PUNCH_SETUP, opponent);
+        MESSAGE("The opposing Wynaut is tightening its focus!");
+        STATUS_ICON(opponent, sleep: TRUE);
+    }
+}
+
+DOUBLE_BATTLE_TEST("Encore into Focus Punch uses the selected move's priority")
+{
+    GIVEN {
+        ASSUME(GetMovePriority(MOVE_FOCUS_PUNCH) < GetMovePriority(MOVE_SCRATCH));
+        PLAYER(SPECIES_WOBBUFFET) { Speed(3); }
+        PLAYER(SPECIES_WYNAUT) { Speed(1); }
+        OPPONENT(SPECIES_WOBBUFFET) { Speed(4); }
+        OPPONENT(SPECIES_WYNAUT) { Speed(2); }
+    } WHEN {
+        TURN { MOVE(playerLeft, MOVE_FOCUS_PUNCH, target: opponentLeft); }
+        TURN {
+            MOVE(opponentLeft, MOVE_ENCORE, target: playerLeft);
+            MOVE(playerLeft, MOVE_SCRATCH, target: opponentLeft);
+            MOVE(opponentRight, MOVE_POUND, target: playerLeft);
+        }
+    } SCENE {
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_FOCUS_PUNCH, playerLeft);
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_ENCORE, opponentLeft);
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_FOCUS_PUNCH, playerLeft);
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_POUND, opponentRight);
     }
 }

@@ -54,9 +54,91 @@ SINGLE_BATTLE_TEST("Aurora Veil wont prevent Protean activation when it fails du
     }
 }
 
-TO_DO_BATTLE_TEST("Aurora Veil reduces damage done to the user by half in singles")
-TO_DO_BATTLE_TEST("Aurora Veil reduces damage done to the user by roughly a third in doubles")
-TO_DO_BATTLE_TEST("Aurora Veil's damage reduction is ignored by Critical Hits")
-TO_DO_BATTLE_TEST("Aurora Veil's damage reduction doesn't stack with Reflect or Light Screen")
-TO_DO_BATTLE_TEST("Aurora Veil doesn't reduce confusion damage")
-TO_DO_BATTLE_TEST("Aurora Veil doesn't reduce damage done by moves that do direct damage") // Bide, Counter, Endeavor, Final Gambit, Metal Burst, Mirror Coat, Psywave, Seismic Toss, Sonic Boom, Super Fang
+SINGLE_BATTLE_TEST("Aurora Veil halves damage once in singles and never reduces critical hits")
+{
+    enum Move attack, screen;
+    bool32 crit;
+    s16 control, veiled, both;
+    PARAMETRIZE { attack = MOVE_SCRATCH; screen = MOVE_REFLECT; crit = FALSE; }
+    PARAMETRIZE { attack = MOVE_WATER_GUN; screen = MOVE_LIGHT_SCREEN; crit = FALSE; }
+    PARAMETRIZE { attack = MOVE_SCRATCH; screen = MOVE_REFLECT; crit = TRUE; }
+    PARAMETRIZE { attack = MOVE_WATER_GUN; screen = MOVE_LIGHT_SCREEN; crit = TRUE; }
+
+    GIVEN {
+        PLAYER(SPECIES_WOBBUFFET) { Speed(2); }
+        OPPONENT(SPECIES_WOBBUFFET) { Speed(1); }
+    } WHEN {
+        TURN { MOVE(player, MOVE_SNOWSCAPE); MOVE(opponent, attack, criticalHit: crit); }
+        TURN { MOVE(player, MOVE_AURORA_VEIL); MOVE(opponent, attack, criticalHit: crit); }
+        TURN { MOVE(player, screen); MOVE(opponent, attack, criticalHit: crit); }
+    } SCENE {
+        HP_BAR(player, captureDamage: &control);
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_AURORA_VEIL, player);
+        HP_BAR(player, captureDamage: &veiled);
+        ANIMATION(ANIM_TYPE_MOVE, screen, player);
+        HP_BAR(player, captureDamage: &both);
+    } THEN {
+        if (crit)
+            EXPECT_EQ(veiled, control);
+        else
+            EXPECT_MUL_EQ(control, Q_4_12(0.5), veiled);
+        EXPECT_EQ(veiled, both);
+    }
+}
+
+DOUBLE_BATTLE_TEST("Aurora Veil reduces both kinds of damage by one third for both allies in doubles")
+{
+    s16 left, right, leftVeiled, rightVeiled;
+    GIVEN {
+        PLAYER(SPECIES_WOBBUFFET) { Speed(4); }
+        PLAYER(SPECIES_WYNAUT) { Speed(3); }
+        OPPONENT(SPECIES_WOBBUFFET) { Speed(2); }
+        OPPONENT(SPECIES_WYNAUT) { Speed(1); }
+    } WHEN {
+        TURN {
+            MOVE(playerLeft, MOVE_SNOWSCAPE);
+            MOVE(opponentLeft, MOVE_SCRATCH, target: playerLeft);
+            MOVE(opponentRight, MOVE_WATER_GUN, target: playerRight);
+        }
+        TURN {
+            MOVE(playerLeft, MOVE_AURORA_VEIL);
+            MOVE(opponentLeft, MOVE_SCRATCH, target: playerLeft);
+            MOVE(opponentRight, MOVE_WATER_GUN, target: playerRight);
+        }
+    } SCENE {
+        HP_BAR(playerLeft, captureDamage: &left);
+        HP_BAR(playerRight, captureDamage: &right);
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_AURORA_VEIL, playerLeft);
+        HP_BAR(playerLeft, captureDamage: &leftVeiled);
+        HP_BAR(playerRight, captureDamage: &rightVeiled);
+    } THEN {
+        EXPECT_MUL_EQ(left, Q_4_12(0.667), leftVeiled);
+        EXPECT_MUL_EQ(right, Q_4_12(0.667), rightVeiled);
+    }
+}
+
+SINGLE_BATTLE_TEST("Aurora Veil leaves confusion and fixed damage unchanged", s16 selfDamage)
+{
+    bool32 veil;
+    PARAMETRIZE { veil = FALSE; }
+    PARAMETRIZE { veil = TRUE; }
+
+    GIVEN {
+        PLAYER(SPECIES_WOBBUFFET);
+        OPPONENT(SPECIES_WOBBUFFET) { Level(60); }
+    } WHEN {
+        TURN { MOVE(player, MOVE_SNOWSCAPE); }
+        TURN { MOVE(player, veil ? MOVE_AURORA_VEIL : MOVE_CELEBRATE); }
+        TURN { MOVE(opponent, MOVE_SEISMIC_TOSS); }
+        TURN { MOVE(opponent, MOVE_CONFUSE_RAY); MOVE(player, MOVE_POUND, WITH_RNG(RNG_CONFUSION, TRUE)); }
+    } SCENE {
+        if (veil)
+            ANIMATION(ANIM_TYPE_MOVE, MOVE_AURORA_VEIL, player);
+        HP_BAR(player, damage: 60);
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_CONFUSE_RAY, opponent);
+        HP_BAR(player, captureDamage: &results[i].selfDamage);
+        NOT ANIMATION(ANIM_TYPE_MOVE, MOVE_POUND, player);
+    } FINALLY {
+        EXPECT_EQ(results[0].selfDamage, results[1].selfDamage);
+    }
+}

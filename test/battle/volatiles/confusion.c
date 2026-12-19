@@ -83,3 +83,24 @@ SINGLE_BATTLE_TEST("Confusion damage Breaks Ice Face")
         EXPECT_EQ(player->species, SPECIES_EISCUE_NOICE);
     }
 }
+
+SINGLE_BATTLE_TEST("Baton Pass transfers the remaining confusion turns")
+{
+    GIVEN {
+        PLAYER(SPECIES_WOBBUFFET);
+        PLAYER(SPECIES_WYNAUT);
+        OPPONENT(SPECIES_WOBBUFFET);
+    } WHEN {
+        TURN { MOVE(player, MOVE_CELEBRATE); MOVE(opponent, MOVE_CONFUSE_RAY, WITH_RNG(RNG_CONFUSION_TURNS, 3)); }
+        TURN { MOVE(player, MOVE_BATON_PASS, WITH_RNG(RNG_CONFUSION, FALSE)); SEND_OUT(player, 1); }
+        TURN { MOVE(player, MOVE_CELEBRATE, WITH_RNG(RNG_CONFUSION, TRUE)); }
+    } SCENE {
+        MESSAGE("Wobbuffet became confused!");
+        SEND_IN_MESSAGE("Wynaut");
+        MESSAGE("Wynaut is confused!");
+        MESSAGE("It hurt itself in its confusion!");
+        HP_BAR(player);
+    } THEN {
+        EXPECT(player->volatiles.confusionTurns == 1);
+    }
+}

@@ -69,4 +69,24 @@ SINGLE_BATTLE_TEST("Substitute's HP cost doesn't trigger effects that trigger on
     }
 }
 
-TO_DO_BATTLE_TEST("Baton Pass passes Substitutes");
+SINGLE_BATTLE_TEST("Baton Pass keeps the remaining HP of a damaged Substitute")
+{
+    GIVEN {
+        PLAYER(SPECIES_WOBBUFFET) { MaxHP(400); HP(400); }
+        PLAYER(SPECIES_WYNAUT) { MaxHP(160); HP(160); }
+        OPPONENT(SPECIES_WOBBUFFET) { Level(30); }
+    } WHEN {
+        TURN { MOVE(player, MOVE_SUBSTITUTE); MOVE(opponent, MOVE_SEISMIC_TOSS); }
+        TURN { MOVE(player, MOVE_BATON_PASS); SEND_OUT(player, 1); MOVE(opponent, MOVE_SEISMIC_TOSS); }
+    } SCENE {
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_SUBSTITUTE, player);
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_SEISMIC_TOSS, opponent);
+        SEND_IN_MESSAGE("Wynaut");
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_SEISMIC_TOSS, opponent);
+        NOT HP_BAR(player);
+    } THEN {
+        EXPECT(player->volatiles.substitute);
+        EXPECT(player->volatiles.substituteHP == 40);
+        EXPECT_EQ(player->hp, 160);
+    }
+}

@@ -48,3 +48,25 @@ SINGLE_BATTLE_TEST("Mimic fails if target has not used any move yet")
         }
     }
 }
+
+SINGLE_BATTLE_TEST("Baton Pass does not transfer a move copied with Mimic")
+{
+    GIVEN {
+        PLAYER(SPECIES_WOBBUFFET) { Moves(MOVE_MIMIC, MOVE_BATON_PASS); }
+        PLAYER(SPECIES_WYNAUT) { Moves(MOVE_POUND, MOVE_CELEBRATE); }
+        OPPONENT(SPECIES_WOBBUFFET);
+    } WHEN {
+        TURN { MOVE(opponent, MOVE_SCRATCH); MOVE(player, MOVE_MIMIC); }
+        TURN { MOVE(player, moveSlot: 0); }
+        TURN { MOVE(player, MOVE_BATON_PASS); SEND_OUT(player, 1); }
+        TURN { MOVE(player, moveSlot: 0); }
+    } SCENE {
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_MIMIC, player);
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_SCRATCH, player);
+        SEND_IN_MESSAGE("Wynaut");
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_POUND, player);
+    } THEN {
+        EXPECT_EQ(player->moves[0], MOVE_POUND);
+        EXPECT_EQ(GetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_MOVE1), MOVE_MIMIC);
+    }
+}

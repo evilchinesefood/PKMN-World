@@ -106,7 +106,72 @@ SINGLE_BATTLE_TEST("Leech Seeded recovers health through Substitute")
     }
 }
 
-TO_DO_BATTLE_TEST("Leech Seed doesn't affect already seeded targets")
-TO_DO_BATTLE_TEST("Leech Seed's effect is paused until a new battler replaces the original user's position") // Faint, can't be replaced, then revived.
-TO_DO_BATTLE_TEST("Leech Seed's effect pause still prevents it from being seeded again")
-TO_DO_BATTLE_TEST("Baton Pass passes Leech Seed's effect");
+SINGLE_BATTLE_TEST("Baton Pass transfers Leech Seed and Sappy Seed and recalculates drain from the new target")
+{
+    enum Move seed;
+    s16 damage, healing;
+    PARAMETRIZE { seed = MOVE_LEECH_SEED; }
+    PARAMETRIZE { seed = MOVE_SAPPY_SEED; }
+
+    GIVEN {
+        PLAYER(SPECIES_WOBBUFFET);
+        PLAYER(SPECIES_WYNAUT) { MaxHP(160); HP(160); }
+        OPPONENT(SPECIES_WOBBUFFET) { HP(1); }
+    } WHEN {
+        TURN { MOVE(opponent, seed); }
+        TURN { MOVE(player, MOVE_BATON_PASS); SEND_OUT(player, 1); }
+    } SCENE {
+        MESSAGE("Wobbuffet was seeded!");
+        SEND_IN_MESSAGE("Wynaut");
+        HP_BAR(player, captureDamage: &damage);
+        HP_BAR(opponent, captureDamage: &healing);
+        MESSAGE("Wynaut's health is sapped by Leech Seed!");
+    } THEN {
+        EXPECT_EQ(damage, 20);
+        EXPECT_EQ(healing, -20);
+    }
+}
+
+DOUBLE_BATTLE_TEST("Leech Seed cannot be replaced and pauses while its user's position is empty")
+{
+    bool32 faint;
+    PARAMETRIZE { faint = FALSE; }
+    PARAMETRIZE { faint = TRUE; }
+
+    GIVEN {
+        PLAYER(SPECIES_WOBBUFFET) { HP(1); }
+        PLAYER(SPECIES_WYNAUT) { HP(1); }
+        OPPONENT(SPECIES_WOBBUFFET) { MaxHP(160); HP(160); }
+        OPPONENT(SPECIES_WYNAUT);
+    } WHEN {
+        TURN {
+            MOVE(playerLeft, MOVE_LEECH_SEED, target: opponentLeft);
+            if (faint)
+                MOVE(opponentRight, MOVE_SCRATCH, target: playerLeft);
+        }
+        TURN {
+            if (faint)
+                SKIP_TURN(playerLeft);
+            MOVE(playerRight, MOVE_LEECH_SEED, target: opponentLeft);
+        }
+        if (faint)
+            TURN { SKIP_TURN(playerLeft); MOVE(playerRight, MOVE_REVIVAL_BLESSING, partyIndex: 0); }
+    } SCENE {
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_LEECH_SEED, playerLeft);
+        if (faint) {
+            MESSAGE("Wobbuffet fainted!");
+            NOT HP_BAR(opponentLeft);
+        }
+        MESSAGE("Wynaut used Leech Seed!");
+        MESSAGE("The opposing Wobbuffet avoided the attack!");
+        if (faint) {
+            NOT HP_BAR(opponentLeft);
+            ANIMATION(ANIM_TYPE_MOVE, MOVE_REVIVAL_BLESSING, playerRight);
+        }
+        HP_BAR(opponentLeft);
+        HP_BAR(playerLeft);
+    } THEN {
+        EXPECT_EQ(opponentLeft->hp, faint ? 140 : 120);
+        EXPECT_EQ(playerRight->hp, 1);
+    }
+}

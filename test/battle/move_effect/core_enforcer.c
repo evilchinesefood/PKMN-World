@@ -107,3 +107,22 @@ DOUBLE_BATTLE_TEST("Core Enforcer hits both opposing targets")
         HP_BAR(opponentRight);
     }
 }
+
+SINGLE_BATTLE_TEST("Baton Pass transfers Core Enforcer's ability suppression to the recipient")
+{
+    GIVEN {
+        PLAYER(SPECIES_WOBBUFFET);
+        PLAYER(SPECIES_WEEZING) { Ability(ABILITY_LEVITATE); }
+        OPPONENT(SPECIES_WOBBUFFET);
+    } WHEN {
+        TURN { MOVE(player, MOVE_CELEBRATE); MOVE(opponent, MOVE_CORE_ENFORCER); }
+        TURN { MOVE(player, MOVE_BATON_PASS); SEND_OUT(player, 1); MOVE(opponent, MOVE_EARTHQUAKE); }
+    } SCENE {
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_CORE_ENFORCER, opponent);
+        SEND_IN_MESSAGE("Weezing");
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_EARTHQUAKE, opponent);
+        HP_BAR(player);
+    } THEN {
+        EXPECT(player->volatiles.gastroAcid);
+    }
+}

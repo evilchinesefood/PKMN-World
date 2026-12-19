@@ -67,5 +67,41 @@ SINGLE_BATTLE_TEST("Focus Energy multiplies crit chance by 4 with gen 1 crit cha
     }
 }
 
-TO_DO_BATTLE_TEST("Focus Energy fails if critical hit stage was already increased by Dragon Cheer")
-TO_DO_BATTLE_TEST("Baton Pass passes Focus Energy's effect");
+DOUBLE_BATTLE_TEST("Focus Energy fails on a Pokemon already boosted by Dragon Cheer")
+{
+    GIVEN {
+        PLAYER(SPECIES_WOBBUFFET);
+        PLAYER(SPECIES_WYNAUT);
+        OPPONENT(SPECIES_WOBBUFFET);
+        OPPONENT(SPECIES_WYNAUT);
+    } WHEN {
+        TURN { MOVE(playerLeft, MOVE_DRAGON_CHEER, target: playerRight); MOVE(playerRight, MOVE_FOCUS_ENERGY); }
+    } SCENE {
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_DRAGON_CHEER, playerLeft);
+        MESSAGE("Wynaut used Focus Energy!");
+        MESSAGE("But it failed!");
+    } THEN {
+        EXPECT(playerRight->volatiles.dragonCheer);
+        EXPECT(!playerRight->volatiles.focusEnergy);
+    }
+}
+
+SINGLE_BATTLE_TEST("Baton Pass transfers Focus Energy without stacking it")
+{
+    GIVEN {
+        PLAYER(SPECIES_WOBBUFFET);
+        PLAYER(SPECIES_WYNAUT);
+        OPPONENT(SPECIES_WOBBUFFET);
+    } WHEN {
+        TURN { MOVE(player, MOVE_FOCUS_ENERGY); }
+        TURN { MOVE(player, MOVE_BATON_PASS); SEND_OUT(player, 1); }
+        TURN { MOVE(player, MOVE_FOCUS_ENERGY); }
+    } SCENE {
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_FOCUS_ENERGY, player);
+        SEND_IN_MESSAGE("Wynaut");
+        MESSAGE("Wynaut used Focus Energy!");
+        MESSAGE("But it failed!");
+    } THEN {
+        EXPECT(player->volatiles.focusEnergy);
+    }
+}

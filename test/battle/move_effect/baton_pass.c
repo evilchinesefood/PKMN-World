@@ -25,40 +25,100 @@ SINGLE_BATTLE_TEST("Baton Pass used after Memento works correctly")
     }
 }
 
-TO_DO_BATTLE_TEST("Baton Pass switches out the user");
-TO_DO_BATTLE_TEST("Baton Pass fails if there's no valid party Pokémon left");
-TO_DO_BATTLE_TEST("Baton Pass passes both positive and negative stat changes");
-TO_DO_BATTLE_TEST("AI doesn't choose Baton Pass if the Ace Pokémon is the last one available to switch in");
-TO_DO_BATTLE_TEST("Baton Pass doesn't pass non-volatile status conditions"); // Status1
-TO_DO_BATTLE_TEST("Baton Pass doesn't pass infatuation");
-TO_DO_BATTLE_TEST("Baton Pass doesn't pass type changes");
-TO_DO_BATTLE_TEST("Baton Pass doesn't pass ability changes");
+SINGLE_BATTLE_TEST("Baton Pass switches the user out and carries both raised and lowered stats")
+{
+    GIVEN {
+        PLAYER(SPECIES_WOBBUFFET) { Status1(STATUS1_BURN); }
+        PLAYER(SPECIES_WYNAUT);
+        OPPONENT(SPECIES_WOBBUFFET);
+    } WHEN {
+        TURN { MOVE(player, MOVE_SWORDS_DANCE); MOVE(opponent, MOVE_LEER); }
+        TURN { MOVE(player, MOVE_BATON_PASS); SEND_OUT(player, 1); }
+    } SCENE {
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_BATON_PASS, player);
+        SEND_IN_MESSAGE("Wynaut");
+    } THEN {
+        EXPECT_EQ(player->species, SPECIES_WYNAUT);
+        EXPECT_EQ(player->statStages[STAT_ATK], DEFAULT_STAT_STAGE + 2);
+        EXPECT_EQ(player->statStages[STAT_DEF], DEFAULT_STAT_STAGE - 1);
+        EXPECT_EQ(player->status1, STATUS1_NONE);
+        EXPECT(GetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_STATUS) & STATUS1_BURN);
+    }
+}
 
-//
-// Move these to the corresponding effect files.
-//
-TO_DO_BATTLE_TEST("Baton Pass passes confusion status");                                                    // test/battle/volatiles/confusion.c
+SINGLE_BATTLE_TEST("Baton Pass fails without a conscious replacement and leaves the user able to act")
+{
+    bool32 hasReserve;
+    PARAMETRIZE { hasReserve = FALSE; }
+    PARAMETRIZE { hasReserve = TRUE; }
 
-TO_DO_BATTLE_TEST("Baton Pass passes Fairy lock's escape prevention effect");                               // test/battle/move_effect/fairy_lock.c
-TO_DO_BATTLE_TEST("Baton Pass passes Focus Energy's effect");                                               // test/battle/move_effect/focus_energy.c
-TO_DO_BATTLE_TEST("Baton Pass passes Heal Block's effect");                                                 // test/battle/move_effect/heal_block.c
-TO_DO_BATTLE_TEST("Baton Pass doesn't pass Imprison's effect");                                             // test/battle/move_effect/imprison.c
-TO_DO_BATTLE_TEST("Baton Pass passes Ingrain's effect");                                                    // test/battle/move_effect/ingrain.c
-TO_DO_BATTLE_TEST("Baton Pass passes Magnet Rise's effect");                                                // test/battle/move_effect/magnet_rise.c
-TO_DO_BATTLE_TEST("Baton Pass doesn't pass Mimic's learnt move");                                           // test/battle/move_effect/mimic.c
-TO_DO_BATTLE_TEST("Baton Pass passes Minimize's evasion but not the weakness to stomping moves");           // test/battle/move_effect/minimize.c
-TO_DO_BATTLE_TEST("Baton Pass passes No Retreat's escape prevention effect");                               // test/battle/move_effect/no_retreat.c
-TO_DO_BATTLE_TEST("Baton Pass passes Octolock's escape prevention effect");                                 // test/battle/move_effect/octolock.c
-TO_DO_BATTLE_TEST("Baton Pass passes Perish Song's effect");                                                // test/battle/move_effect/perish_song.c
-TO_DO_BATTLE_TEST("Baton Pass passes Power Trick's effect");                                                // test/battle/move_effect/power_trick.c
-TO_DO_BATTLE_TEST("Baton Pass doesn't pass Rollout's multiplier");                                          // test/battle/move_effect/rollout.c
-TO_DO_BATTLE_TEST("Baton Pass passes Sappy Seed's effect");                                                 // test/battle/move_effect/sappy_seed.c
-TO_DO_BATTLE_TEST("Baton Pass doesn't pass Transformations");                                               // test/battle/move_effect/transform.c
-TO_DO_BATTLE_TEST("Baton Pass doesn't pass Yawn's effect");                                                 // test/battle/move_effect/yawn.c
+    GIVEN {
+        PLAYER(SPECIES_WOBBUFFET);
+        if (hasReserve)
+            PLAYER(SPECIES_WYNAUT) { HP(0); }
+        OPPONENT(SPECIES_WOBBUFFET);
+    } WHEN {
+        TURN { MOVE(player, MOVE_BATON_PASS); }
+        TURN { MOVE(player, MOVE_SCRATCH); }
+    } SCENE {
+        MESSAGE("Wobbuffet used Baton Pass!");
+        MESSAGE("But it failed!");
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_SCRATCH, player);
+        HP_BAR(opponent);
+    } THEN {
+        EXPECT_EQ(player->species, SPECIES_WOBBUFFET);
+    }
+}
 
-TO_DO_BATTLE_TEST("Baton Pass passes Core Enforcer's effect");                                              // test/battle/move_effect_secondary/core_enforcer.c
-TO_DO_BATTLE_TEST("Baton Pass passes escape prevention secondary effect");                                  // test/battle/move_effect_secondary/prevent_escape.c (Thousand Waves, Spirit Shackle, Anchor Shot)
-TO_DO_BATTLE_TEST("Baton Pass doesn't pass escape prevention secondary effect if it's used by the user");   // test/battle/move_effect_secondary/prevent_escape.c (Thousand Waves, Spirit Shackle, Anchor Shot)
+SINGLE_BATTLE_TEST("Baton Pass leaves type and ability changes with the outgoing Pokemon")
+{
+    GIVEN {
+        PLAYER(SPECIES_WOBBUFFET);
+        PLAYER(SPECIES_PIKACHU) { Ability(ABILITY_STATIC); }
+        OPPONENT(SPECIES_WYNAUT);
+    } WHEN {
+        TURN { MOVE(opponent, MOVE_SOAK); }
+        TURN { MOVE(opponent, MOVE_WORRY_SEED); }
+        TURN { MOVE(player, MOVE_BATON_PASS); SEND_OUT(player, 1); }
+    } SCENE {
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_SOAK, opponent);
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_WORRY_SEED, opponent);
+        SEND_IN_MESSAGE("Pikachu");
+    } THEN {
+        EXPECT_EQ(player->types[0], TYPE_ELECTRIC);
+        EXPECT_EQ(player->types[1], TYPE_ELECTRIC);
+        EXPECT_EQ(player->ability, ABILITY_STATIC);
+    }
+}
+
+SINGLE_BATTLE_TEST("Baton Pass does not transfer infatuation")
+{
+    GIVEN {
+        PLAYER(SPECIES_NIDOQUEEN);
+        PLAYER(SPECIES_WYNAUT) { Gender(MON_FEMALE); }
+        OPPONENT(SPECIES_NIDOKING);
+    } WHEN {
+        TURN { MOVE(player, MOVE_CELEBRATE); MOVE(opponent, MOVE_ATTRACT); }
+        TURN { MOVE(player, MOVE_BATON_PASS, WITH_RNG(RNG_INFATUATION, FALSE)); SEND_OUT(player, 1); }
+    } SCENE {
+        MESSAGE("Nidoqueen fell in love!");
+        SEND_IN_MESSAGE("Wynaut");
+    } THEN {
+        EXPECT(!player->volatiles.infatuation);
+    }
+}
+
+AI_SINGLE_BATTLE_TEST("AI chooses a knockout over an unboosted Baton Pass into its last ace")
+{
+    GIVEN {
+        AI_FLAGS(AI_FLAG_CHECK_BAD_MOVE | AI_FLAG_CHECK_VIABILITY | AI_FLAG_TRY_TO_FAINT | AI_FLAG_SMART_MON_CHOICES | AI_FLAG_ACE_POKEMON);
+        PLAYER(SPECIES_WOBBUFFET) { HP(1); }
+        OPPONENT(SPECIES_WYNAUT) { Moves(MOVE_BATON_PASS, MOVE_SCRATCH); }
+        OPPONENT(SPECIES_PIKACHU);
+    } WHEN {
+        TURN { EXPECT_MOVE(opponent, MOVE_SCRATCH); }
+    }
+}
 
 // Unconfirmed by Bulbapedia, should be tested in-game:
 // - Nightmare

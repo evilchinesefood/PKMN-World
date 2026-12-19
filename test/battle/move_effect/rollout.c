@@ -1,8 +1,6 @@
 #include "global.h"
 #include "test/battle.h"
 
-TO_DO_BATTLE_TEST("TODO: Write Rollout (Move Effect) test titles")
-
 SINGLE_BATTLE_TEST("Rollout's power doubles after each hit and resest after the 5th hit")
 {
     s16 damage[6];
@@ -68,5 +66,30 @@ SINGLE_BATTLE_TEST("Rollout resets if original user is forced to switch out")
     } SCENE {
         ANIMATION(ANIM_TYPE_MOVE, MOVE_ROLLOUT, player);
         ANIMATION(ANIM_TYPE_MOVE, MOVE_CELEBRATE, player);
+    }
+}
+
+SINGLE_BATTLE_TEST("Baton Pass after an interrupted Rollout starts the recipient at base power")
+{
+    s16 damage[3];
+    GIVEN {
+        PLAYER(SPECIES_WOBBUFFET);
+        PLAYER(SPECIES_WOBBUFFET);
+        OPPONENT(SPECIES_STEELIX);
+    } WHEN {
+        TURN { MOVE(player, MOVE_ROLLOUT); }
+        TURN { SKIP_TURN(player); }
+        TURN { MOVE(opponent, MOVE_PROTECT); SKIP_TURN(player); }
+        TURN { MOVE(player, MOVE_BATON_PASS); SEND_OUT(player, 1); }
+        TURN { MOVE(player, MOVE_ROLLOUT); }
+    } SCENE {
+        HP_BAR(opponent, captureDamage: &damage[0]);
+        HP_BAR(opponent, captureDamage: &damage[1]);
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_PROTECT, opponent);
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_BATON_PASS, player);
+        HP_BAR(opponent, captureDamage: &damage[2]);
+    } THEN {
+        EXPECT_MUL_EQ(damage[0], UQ_4_12(2.0), damage[1]);
+        EXPECT_EQ(damage[0], damage[2]);
     }
 }

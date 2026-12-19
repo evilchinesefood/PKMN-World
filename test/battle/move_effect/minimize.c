@@ -35,3 +35,31 @@ SINGLE_BATTLE_TEST("Minimize increases the user's Evasion by 2 stages (Gen5+) or
 }
 
 // Minimize's flag tests are handled in tests/battle/move_flags/minimize_double_damage.c
+
+SINGLE_BATTLE_TEST("Baton Pass keeps Minimize's evasion but removes the extra damage from Stomp", s16 damage)
+{
+    bool32 pass;
+    PARAMETRIZE { pass = FALSE; }
+    PARAMETRIZE { pass = TRUE; }
+
+    GIVEN {
+        PLAYER(SPECIES_WOBBUFFET);
+        PLAYER(SPECIES_WOBBUFFET);
+        OPPONENT(SPECIES_WYNAUT);
+    } WHEN {
+        TURN { MOVE(player, MOVE_MINIMIZE); }
+        if (pass)
+            TURN { MOVE(player, MOVE_BATON_PASS); SEND_OUT(player, 1); }
+        TURN { MOVE(opponent, MOVE_STOMP); }
+    } SCENE {
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_MINIMIZE, player);
+        if (pass)
+            ANIMATION(ANIM_TYPE_MOVE, MOVE_BATON_PASS, player);
+        HP_BAR(player, captureDamage: &results[i].damage);
+    } THEN {
+        EXPECT_EQ(player->statStages[STAT_EVASION], DEFAULT_STAT_STAGE + (B_MINIMIZE_EVASION >= GEN_5 ? 2 : 1));
+        EXPECT(player->volatiles.minimize == !pass);
+    } FINALLY {
+        EXPECT_MUL_EQ(results[1].damage, UQ_4_12(2.0), results[0].damage);
+    }
+}

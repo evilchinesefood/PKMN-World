@@ -102,8 +102,6 @@ DOUBLE_BATTLE_TEST("Dragon Cheer fails if critical hit stage was already increas
     }
 }
 
-TO_DO_BATTLE_TEST("Baton Pass passes Dragon Cheer's effect");
-
 AI_DOUBLE_BATTLE_TEST("AI uses Dragon Cheer")
 {
     u32 species;
@@ -124,5 +122,30 @@ AI_DOUBLE_BATTLE_TEST("AI uses Dragon Cheer")
             TURN { EXPECT_MOVE(opponentLeft, MOVE_DRAGON_CHEER); }
         else
             TURN {  NOT_EXPECT_MOVE(opponentLeft, MOVE_DRAGON_CHEER); }
+    }
+}
+
+DOUBLE_BATTLE_TEST("Baton Pass keeps Dragon Cheer's original critical hit boost when the recipient's type differs")
+{
+    enum Species user, recipient;
+    PARAMETRIZE { user = SPECIES_DRATINI; recipient = SPECIES_WYNAUT; }
+    PARAMETRIZE { user = SPECIES_WYNAUT; recipient = SPECIES_DRATINI; }
+
+    GIVEN {
+        PLAYER(SPECIES_WOBBUFFET);
+        PLAYER(user);
+        PLAYER(recipient);
+        OPPONENT(SPECIES_WOBBUFFET);
+        OPPONENT(SPECIES_WYNAUT);
+    } WHEN {
+        TURN { MOVE(playerLeft, MOVE_DRAGON_CHEER, target: playerRight); }
+        TURN { MOVE(playerRight, MOVE_BATON_PASS); SEND_OUT(playerRight, 2); }
+    } SCENE {
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_DRAGON_CHEER, playerLeft);
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_BATON_PASS, playerRight);
+    } THEN {
+        EXPECT_EQ(playerRight->species, recipient);
+        EXPECT(playerRight->volatiles.focusEnergy == (user == SPECIES_DRATINI));
+        EXPECT(playerRight->volatiles.dragonCheer == (user == SPECIES_WYNAUT));
     }
 }

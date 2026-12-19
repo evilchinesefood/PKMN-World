@@ -171,4 +171,25 @@ SINGLE_BATTLE_TEST("Transform returns the user to normal at the end of the battl
     }
 }
 
-TO_DO_BATTLE_TEST("TODO: Write Transform (Move Effect) test titles")
+SINGLE_BATTLE_TEST("Baton Pass copied through Transform does not transfer the copied species, ability or moves")
+{
+    GIVEN {
+        PLAYER(SPECIES_DITTO) { Ability(ABILITY_LIMBER); Moves(MOVE_TRANSFORM); }
+        PLAYER(SPECIES_WYNAUT) { Ability(ABILITY_SHADOW_TAG); Moves(MOVE_POUND, MOVE_CELEBRATE); }
+        OPPONENT(SPECIES_PIKACHU) { Ability(ABILITY_STATIC); Moves(MOVE_BATON_PASS, MOVE_CELEBRATE); }
+    } WHEN {
+        TURN { MOVE(player, MOVE_TRANSFORM); }
+        TURN { MOVE(player, moveSlot: 0); SEND_OUT(player, 1); }
+        TURN { MOVE(player, moveSlot: 0); }
+    } SCENE {
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_TRANSFORM, player);
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_BATON_PASS, player);
+        SEND_IN_MESSAGE("Wynaut");
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_POUND, player);
+    } THEN {
+        EXPECT(!player->volatiles.transformed);
+        EXPECT_EQ(player->species, SPECIES_WYNAUT);
+        EXPECT_EQ(player->ability, ABILITY_SHADOW_TAG);
+        EXPECT_EQ(player->moves[0], MOVE_POUND);
+    }
+}

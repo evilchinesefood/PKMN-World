@@ -127,4 +127,29 @@ SINGLE_BATTLE_TEST("Ingrain's effect is passed by Baton Pass")
     }
 }
 
-TO_DO_BATTLE_TEST("Red Card and forced switch moves (Roar/Whirlwind) cannot force out a rooted Pokémon");
+SINGLE_BATTLE_TEST("Ingrain blocks forced switching by Roar, Whirlwind and Red Card")
+{
+    enum Move move;
+    PARAMETRIZE { move = MOVE_ROAR; }
+    PARAMETRIZE { move = MOVE_WHIRLWIND; }
+    PARAMETRIZE { move = MOVE_SCRATCH; }
+
+    GIVEN {
+        PLAYER(SPECIES_WOBBUFFET);
+        PLAYER(SPECIES_WYNAUT);
+        OPPONENT(SPECIES_WOBBUFFET) { Item(move == MOVE_SCRATCH ? ITEM_RED_CARD : ITEM_NONE); }
+    } WHEN {
+        TURN { MOVE(player, MOVE_INGRAIN); }
+        if (move == MOVE_SCRATCH)
+            TURN { MOVE(player, MOVE_SCRATCH); }
+        else
+            TURN { MOVE(opponent, move); }
+    } SCENE {
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_INGRAIN, player);
+        if (move == MOVE_SCRATCH)
+            HP_BAR(opponent);
+    } THEN {
+        EXPECT_EQ(player->species, SPECIES_WOBBUFFET);
+        EXPECT(player->volatiles.root);
+    }
+}

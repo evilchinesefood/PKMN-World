@@ -1466,7 +1466,29 @@ DOUBLE_BATTLE_TEST("Dynamax: G-Max Chi Strike boosts allies' crit chance by 1 st
     }
 }
 
-TO_DO_BATTLE_TEST("Dynamax: Baton Pass doesn't pass G-Max Chi Strike's effect");
+DOUBLE_BATTLE_TEST("Dynamax: Baton Pass leaves G-Max Chi Strike's critical boost behind")
+{
+    GIVEN {
+        PLAYER(SPECIES_MACHAMP) { GigantamaxFactor(TRUE); }
+        PLAYER(SPECIES_MACHOP);
+        PLAYER(SPECIES_WYNAUT);
+        OPPONENT(SPECIES_WOBBUFFET);
+        OPPONENT(SPECIES_WOBBUFFET);
+    } WHEN {
+        TURN {
+            MOVE(playerLeft, MOVE_FORCE_PALM, target: opponentLeft, gimmick: GIMMICK_DYNAMAX);
+            MOVE(playerRight, MOVE_BATON_PASS);
+            SEND_OUT(playerRight, 2);
+        }
+    } SCENE {
+        MESSAGE("Machamp used G-Max Chi Strike!");
+        MESSAGE("Machop is getting pumped!");
+        SEND_IN_MESSAGE("Wynaut");
+    } THEN {
+        EXPECT(playerLeft->volatiles.bonusCritStages == 1);
+        EXPECT(playerRight->volatiles.bonusCritStages == 0);
+    }
+}
 
 DOUBLE_BATTLE_TEST("Dynamax: G-Max Depletion takes away 2 PP from the target's last move")
 {

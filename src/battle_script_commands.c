@@ -7500,7 +7500,7 @@ static void Cmd_tryconversiontypechange(void)
         return;
     }
 
-    if (B_UPDATED_CONVERSION >= GEN_6)
+    if (GetConfig(B_UPDATED_CONVERSION) >= GEN_6)
     {
         // Changes user's type to its first move's type
         for (moveChecked = 0; moveChecked < MAX_MON_MOVES; moveChecked++)
@@ -13236,7 +13236,9 @@ void BS_TrySoak(void)
     enum Type types[3];
     GetBattlerTypes(gBattlerTarget, FALSE, types);
     enum Type typeToSet = GetMoveArgType(gCurrentMove);
-    if ((types[0] == typeToSet && types[1] == typeToSet)
+    // An added type (e.g. Trick-or-Treat) still needs to be removed.
+    bool32 alreadyPure = types[0] == typeToSet && types[1] == typeToSet && types[2] == TYPE_MYSTERY;
+    if ((alreadyPure && (gCurrentMove != MOVE_SOAK || GetConfig(B_UPDATED_MOVE_DATA) >= GEN_6))
      || GetActiveGimmick(gBattlerTarget) == GIMMICK_TERA)
     {
         gBattlescriptCurrInstr = cmd->failInstr;

@@ -50,4 +50,49 @@ SINGLE_BATTLE_TEST("Rough Skin and Iron Barbs cause the attacker to take damage 
     }
 }
 
-TO_DO_BATTLE_TEST("TODO: Write Iron Barbs (Ability) test titles")
+SINGLE_BATTLE_TEST("Rough Skin and Iron Barbs do not hurt attackers that avoid contact or hit a Substitute")
+{
+    enum Species species;
+    enum Ability ability;
+    enum Move move;
+    bool32 substitute;
+    PARAMETRIZE { species = SPECIES_CARVANHA;   ability = ABILITY_ROUGH_SKIN; move = MOVE_WATER_GUN; substitute = FALSE; }
+    PARAMETRIZE { species = SPECIES_CARVANHA;   ability = ABILITY_ROUGH_SKIN; move = MOVE_SCRATCH;   substitute = TRUE; }
+    PARAMETRIZE { species = SPECIES_FERROTHORN; ability = ABILITY_IRON_BARBS; move = MOVE_WATER_GUN; substitute = FALSE; }
+    PARAMETRIZE { species = SPECIES_FERROTHORN; ability = ABILITY_IRON_BARBS; move = MOVE_SCRATCH;   substitute = TRUE; }
+    GIVEN {
+        ASSUME(MoveMakesContact(MOVE_SCRATCH));
+        ASSUME(!MoveMakesContact(MOVE_WATER_GUN));
+        PLAYER(SPECIES_WOBBUFFET);
+        OPPONENT(species) { Ability(ability); MaxHP(900); HP(900); }
+    } WHEN {
+        if (substitute)
+            TURN { MOVE(opponent, MOVE_SUBSTITUTE); MOVE(player, move); }
+        else
+            TURN { MOVE(player, move); }
+    } SCENE {
+        ANIMATION(ANIM_TYPE_MOVE, move, player);
+        NONE_OF {
+            ABILITY_POPUP(opponent, ability);
+            HP_BAR(player);
+        }
+    }
+}
+
+SINGLE_BATTLE_TEST("Rough Skin and Iron Barbs still hurt the attacker when their user faints")
+{
+    enum Species species;
+    enum Ability ability;
+    PARAMETRIZE { species = SPECIES_CARVANHA;   ability = ABILITY_ROUGH_SKIN; }
+    PARAMETRIZE { species = SPECIES_FERROTHORN; ability = ABILITY_IRON_BARBS; }
+    GIVEN {
+        PLAYER(SPECIES_WOBBUFFET) { MaxHP(400); HP(400); }
+        OPPONENT(species) { Ability(ability); HP(1); }
+        OPPONENT(SPECIES_WYNAUT);
+    } WHEN {
+        TURN { MOVE(player, MOVE_SCRATCH); SEND_OUT(opponent, 1); }
+    } SCENE {
+        ABILITY_POPUP(opponent, ability);
+        HP_BAR(player, damage: 50);
+    }
+}

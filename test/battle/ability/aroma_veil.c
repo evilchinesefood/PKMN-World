@@ -236,5 +236,29 @@ DOUBLE_BATTLE_TEST("Aroma Veil prevents Psychic Noise's effect")
     }
 }
 
-// Marked in Bulbapedia as need of research
-//TO_DO_BATTLE_TEST("Aroma Veil prevents G-Max Meltdown's effect");
+// Marked in Bulbapedia as need of research, so this assumes that it behaves like Torment.
+DOUBLE_BATTLE_TEST("Aroma Veil protects its side from G-Max Meltdown's torment")
+{
+    enum Ability ability;
+    PARAMETRIZE { ability = ABILITY_AROMA_VEIL; }
+    PARAMETRIZE { ability = ABILITY_HEALER; }
+    GIVEN {
+        ASSUME(MoveHasAdditionalEffect(MOVE_G_MAX_MELTDOWN, MOVE_EFFECT_TORMENT_SIDE));
+        PLAYER(SPECIES_MELMETAL) { GigantamaxFactor(TRUE); }
+        PLAYER(SPECIES_WOBBUFFET);
+        OPPONENT(SPECIES_AROMATISSE) { Ability(ability); MaxHP(900); HP(900); }
+        OPPONENT(SPECIES_WYNAUT);
+    } WHEN {
+        TURN { MOVE(playerLeft, MOVE_IRON_HEAD, target: opponentRight, gimmick: GIMMICK_DYNAMAX); }
+    } SCENE {
+        MESSAGE("Melmetal used G-Max Meltdown!");
+        if (ability == ABILITY_AROMA_VEIL) {
+            NONE_OF {
+                MESSAGE("The opposing Aromatisse was subjected to torment!");
+                MESSAGE("The opposing Wynaut was subjected to torment!");
+            }
+        }
+    } THEN {
+        EXPECT_EQ(opponentLeft->volatiles.torment == TRUE, ability == ABILITY_HEALER);
+    }
+}

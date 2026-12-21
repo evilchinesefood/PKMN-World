@@ -60,4 +60,21 @@ DOUBLE_BATTLE_TEST("Receiver copies ally's Soul Heart and immediately activates 
     }
 }
 
-TO_DO_BATTLE_TEST("TODO: Write Receiver (Ability) test titles")
+DOUBLE_BATTLE_TEST("Receiver does not copy an Ability that can't be copied")
+{
+    GIVEN {
+        ASSUME(gAbilitiesInfo[ABILITY_WONDER_GUARD].cantBeCopied);
+        ASSUME(GetMoveType(MOVE_SHADOW_CLAW) == TYPE_GHOST);
+        PLAYER(SPECIES_WOBBUFFET);
+        PLAYER(SPECIES_WOBBUFFET);
+        OPPONENT(SPECIES_PASSIMIAN) { Ability(ABILITY_RECEIVER); }
+        OPPONENT(SPECIES_SHEDINJA) { Ability(ABILITY_WONDER_GUARD); }
+    } WHEN {
+        TURN { MOVE(playerLeft, MOVE_SHADOW_CLAW, target: opponentRight); }
+    } SCENE {
+        MESSAGE("The opposing Shedinja fainted!");
+        NOT ABILITY_POPUP(opponentLeft, ABILITY_RECEIVER);
+    } THEN {
+        EXPECT_EQ(opponentLeft->ability, ABILITY_RECEIVER);
+    }
+}

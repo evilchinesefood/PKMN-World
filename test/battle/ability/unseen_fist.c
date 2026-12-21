@@ -13,8 +13,6 @@ ASSUMPTIONS
     ASSUME(GetMoveEffect(MOVE_SILK_TRAP) == EFFECT_PROTECT);
 }
 
-TO_DO_BATTLE_TEST("TODO: Write Unseen Fist (Ability) test titles")
-
 SINGLE_BATTLE_TEST("Unseen Fist ignores Protect when user has Protective Pads, but not with Punching Glove", s16 damage)
 {
     u32 item;
@@ -97,5 +95,27 @@ SINGLE_BATTLE_TEST("Unseen Fist continues bypassing protect effects after being 
     } THEN {
         EXPECT_EQ(player->ability, ABILITY_MUMMY);
         EXPECT_EQ(player->statStages[STAT_DEF], DEFAULT_STAT_STAGE);
+    }
+}
+
+SINGLE_BATTLE_TEST("Unseen Fist only lets contact moves through Protect")
+{
+    enum Move move;
+    enum Ability ability;
+    PARAMETRIZE { move = MOVE_SCRATCH;   ability = ABILITY_UNSEEN_FIST; }
+    PARAMETRIZE { move = MOVE_WATER_GUN; ability = ABILITY_UNSEEN_FIST; }
+    PARAMETRIZE { move = MOVE_SCRATCH;   ability = ABILITY_INNER_FOCUS; }
+    GIVEN {
+        ASSUME(!MoveMakesContact(MOVE_WATER_GUN));
+        PLAYER(SPECIES_URSHIFU) { Ability(ability); }
+        OPPONENT(SPECIES_WOBBUFFET);
+    } WHEN {
+        TURN { MOVE(opponent, MOVE_PROTECT); MOVE(player, move); }
+    } SCENE {
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_PROTECT, opponent);
+        if (move == MOVE_SCRATCH && ability == ABILITY_UNSEEN_FIST)
+            HP_BAR(opponent);
+        else
+            NOT HP_BAR(opponent);
     }
 }

@@ -1,4 +1,31 @@
 #include "global.h"
 #include "test/battle.h"
 
-TO_DO_BATTLE_TEST("TODO: Write Teravolt (Ability) test titles")
+SINGLE_BATTLE_TEST("Teravolt is announced on entry and lets moves ignore the target's Ability")
+{
+    enum Ability ability;
+    PARAMETRIZE { ability = ABILITY_TERAVOLT; }
+    PARAMETRIZE { ability = ABILITY_TELEPATHY; }
+    GIVEN {
+        ASSUME(gAbilitiesInfo[ABILITY_LEVITATE].breakable);
+        ASSUME(GetMoveType(MOVE_EARTHQUAKE) == TYPE_GROUND);
+        PLAYER(SPECIES_ZEKROM) { Ability(ability); }
+        OPPONENT(SPECIES_GASTLY) { Ability(ABILITY_LEVITATE); MaxHP(900); HP(900); }
+    } WHEN {
+        TURN { MOVE(player, MOVE_EARTHQUAKE); }
+    } SCENE {
+        if (ability == ABILITY_TERAVOLT) {
+            ABILITY_POPUP(player, ABILITY_TERAVOLT);
+            MESSAGE("Zekrom is radiating a bursting aura!");
+            NOT ABILITY_POPUP(opponent, ABILITY_LEVITATE);
+            ANIMATION(ANIM_TYPE_MOVE, MOVE_EARTHQUAKE, player);
+            HP_BAR(opponent);
+        } else {
+            NONE_OF {
+                ANIMATION(ANIM_TYPE_MOVE, MOVE_EARTHQUAKE, player);
+                HP_BAR(opponent);
+            }
+            ABILITY_POPUP(opponent, ABILITY_LEVITATE);
+        }
+    }
+}

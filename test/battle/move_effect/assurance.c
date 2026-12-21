@@ -229,3 +229,30 @@ SINGLE_BATTLE_TEST("Assurance ignores the HP paid for Shed Tail but not hazards 
             EXPECT_EQ(hits[0], hits[1]);
     }
 }
+
+SINGLE_BATTLE_TEST("Assurance does not double after HP a Ghost-type spent on Curse or a Pokemon spent on Fillet Away")
+{
+    enum Move move;
+    s16 hits[2];
+    PARAMETRIZE { move = MOVE_CURSE; }
+    PARAMETRIZE { move = MOVE_FILLET_AWAY; }
+
+    GIVEN {
+        ASSUME(GetMoveEffect(MOVE_CURSE) == EFFECT_CURSE);
+        ASSUME(GetMoveEffect(MOVE_FILLET_AWAY) == EFFECT_STAT_CHANGE_HALF_HP);
+        ASSUME(GetSpeciesType(SPECIES_DUSKNOIR, 0) == TYPE_GHOST);
+        PLAYER(SPECIES_DUSKNOIR) { Speed(2); HP(1000); MaxHP(1000); }
+        OPPONENT(SPECIES_WOBBUFFET) { Speed(1); HP(1000); MaxHP(1000); }
+    } WHEN {
+        TURN { MOVE(player, MOVE_CELEBRATE); MOVE(opponent, MOVE_ASSURANCE); }
+        TURN { MOVE(player, move); MOVE(opponent, MOVE_ASSURANCE); }
+    } SCENE {
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_ASSURANCE, opponent);
+        HP_BAR(player, captureDamage: &hits[0]);
+        ANIMATION(ANIM_TYPE_MOVE, move, player);
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_ASSURANCE, opponent);
+        HP_BAR(player, captureDamage: &hits[1]);
+    } THEN {
+        EXPECT_EQ(hits[0], hits[1]);
+    }
+}

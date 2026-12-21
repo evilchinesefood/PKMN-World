@@ -1561,7 +1561,9 @@ static bool32 IsHpChangePartOfMove(enum Move move)
     {
     case EFFECT_BELLY_DRUM:
     case EFFECT_CLANGOROUS_SOUL:
+    case EFFECT_CURSE:
     case EFFECT_PAIN_SPLIT:
+    case EFFECT_STAT_CHANGE_HALF_HP: // Fillet Away
     case EFFECT_SUBSTITUTE:
         return TRUE;
     case EFFECT_SHED_TAIL:

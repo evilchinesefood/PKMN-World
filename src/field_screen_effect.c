@@ -312,6 +312,17 @@ void FieldCB_WarpExitFadeFromWhite(void)
     LockPlayerFieldControls();
 }
 
+// CONTINUE puts the player back on the saved tile. No warp led there, so a door tile must not walk
+// the player out of it.
+void FieldCB_ContinueFadeFromBlack(void)
+{
+    Overworld_PlaySpecialMapMusic();
+    FadeInFromBlack();
+    gExitStairsMovementDisabled = FALSE;
+    CreateTask(Task_ExitNonDoor, 10);
+    LockPlayerFieldControls();
+}
+
 void FieldCB_WarpExitFadeFromBlack(void)
 {
     if (!OnTrainerHillEReaderChallengeFloor()) // always false

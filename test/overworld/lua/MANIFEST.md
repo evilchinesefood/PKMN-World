@@ -230,7 +230,7 @@ is clean; keep it that way.
 | [`SaveSectorCuts.lua`](#savesectorcutslua) | fresh new game | The power fails after every number of sector writes of a save, and once more with the next sector already erased; three more rows do it over a damaged cart and in both Hall of Fame inductions. |
 | [`SaveSlotRotation.lua`](#saveslotrotationlua) | fresh new game | 34 saves in a row checked in the flash itself, and the save counter's wrap past 0xFFFFFFFF. |
 | [`SaveEveryField.lua`](#saveeveryfieldlua) | fresh new game | A full game (Bag, item PC, 420 boxed Pokemon, records, flags and vars of the three regions) compared field by field across two saves, resets and CONTINUEs. |
-| [`ContinueOnDoorTile.lua`](#continueondoortilelua) | fresh new game | A save made standing on a door tile with no warp (Mahogany's shop, the Trainer Hill courtyard, the S.S. Aqua) continues on that tile. |
+| [`ContinueOnDoorTile.lua`](#continueondoortilelua) | fresh new game | A save made standing on a door tile with no warp (Mahogany's shop, the Trainer Hill courtyard, the S.S. Aqua) continues on that tile, and one made on stairs, pads, mats, escalators, in or under water or on the bike continues in place with its map name popup. |
 | [`OldSaveSweep.lua`](#oldsavesweeplua) | tracked fixtures, swapped in | Every tracked format 14, 15 and 16 save continued, compared field by field with its file, walked, saved and continued again; formats 3 and 13 refused. |
 | [`SaveAfterBadgesKanto.lua`](#saveafterbadgeskantolua) | fresh new game | Save, soft reset and CONTINUE straight after each gym leader's first defeat, one row per region. |
 | [`SaveWriteFailStress.lua`](#savewritefailstresslua) | fresh new game | Flash sectors that will not verify, will not erase or cannot be wiped, in Start-menu saves: the save-failed screen's texts, an intact heap on every screen, and what the next boot loads. |
@@ -3322,7 +3322,12 @@ memory setup; the saves and CONTINUEs are real input.
 `SetUpWarpExitTask` walks the player off a door tile after a warp. CONTINUE ran it too, so a save made
 on a door tile that no warp covers came back one tile further on: in the wall above the Trainer Hill
 courtyard's doorway, in the S.S. Aqua's stair rail, or a tile down in Mahogany's shop. Unfixed
-**19/25**. A case beside the courtyard's doorway is the control.
+**133/139**. A case beside the courtyard's doorway is the control.
+
+The other places are an arrival mat, a ladder, two kinds of warp pad, stairs both ways, the hub's
+escalators, open water, underwater, the Mach Bike and plain ground, reached by scripted warps. The
+tile, the avatar state and control must come back, and the map name popup must open on the maps that
+show one and stay away on the others.
 
 ### `OldSaveSweep.lua`
 

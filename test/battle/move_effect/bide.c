@@ -198,5 +198,28 @@ SINGLE_BATTLE_TEST("Bide doesn't deal damage through protect")
     }
 }
 
-TO_DO_BATTLE_TEST("Bide has +1 priority on following turns if called via a different move");
+SINGLE_BATTLE_TEST("Bide has +1 priority on following turns if called via a different move")
+{
+    GIVEN {
+        ASSUME(GetMoveEffect(MOVE_METRONOME) == EFFECT_METRONOME);
+        ASSUME(GetMovePriority(MOVE_BIDE) == 1);
+        PLAYER(SPECIES_WOBBUFFET) { Speed(1); MaxHP(1000); HP(1000); }
+        OPPONENT(SPECIES_WOBBUFFET) { Speed(2); }
+    } WHEN {
+        TURN { MOVE(player, MOVE_METRONOME, WITH_RNG(RNG_METRONOME, MOVE_BIDE)); MOVE(opponent, MOVE_SCRATCH); }
+        TURN { SKIP_TURN(player); MOVE(opponent, MOVE_SCRATCH); }
+        TURN { SKIP_TURN(player); MOVE(opponent, MOVE_CELEBRATE); }
+    } SCENE {
+        // Bide has not started yet, so the faster opponent moves first on turn 1.
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_SCRATCH, opponent);
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_METRONOME, player);
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_BIDE, player);
 
+        // On the following turns, Bide's +1 priority overrides the speed order.
+        MESSAGE("Wobbuffet is storing energy!");
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_SCRATCH, opponent);
+        MESSAGE("Wobbuffet unleashed its energy!");
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_BIDE, player);
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_CELEBRATE, opponent);
+    }
+}

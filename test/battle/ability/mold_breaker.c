@@ -44,4 +44,52 @@ DOUBLE_BATTLE_TEST("Mold Breaker will deactivate if user faints")
     }
 }
 
-TO_DO_BATTLE_TEST("TODO: Write more Mold Breaker (Ability) test titles")
+SINGLE_BATTLE_TEST("Mold Breaker is announced on entry and ignores breakable Abilities only")
+{
+    enum Ability ability;
+    PARAMETRIZE { ability = ABILITY_HYPER_CUTTER; }
+    PARAMETRIZE { ability = ABILITY_MOLD_BREAKER; }
+    GIVEN {
+        ASSUME(gAbilitiesInfo[ABILITY_LEVITATE].breakable);
+        ASSUME(!gAbilitiesInfo[ABILITY_ROUGH_SKIN].breakable);
+        ASSUME(GetMoveType(MOVE_EARTHQUAKE) == TYPE_GROUND);
+        ASSUME(MoveMakesContact(MOVE_SCRATCH));
+        PLAYER(SPECIES_PINSIR) { Ability(ability); }
+        OPPONENT(SPECIES_WEEZING) { Ability(ABILITY_LEVITATE); MaxHP(900); HP(900); }
+        OPPONENT(SPECIES_CARVANHA) { Ability(ABILITY_ROUGH_SKIN); MaxHP(900); HP(900); }
+    } WHEN {
+        TURN { MOVE(player, MOVE_EARTHQUAKE); }
+        TURN { SWITCH(opponent, 1); }
+        TURN { MOVE(player, MOVE_SCRATCH); }
+    } SCENE {
+        if (ability == ABILITY_MOLD_BREAKER) {
+            ABILITY_POPUP(player, ABILITY_MOLD_BREAKER);
+            MESSAGE("Pinsir breaks the mold!");
+            NOT ABILITY_POPUP(opponent, ABILITY_LEVITATE);
+            HP_BAR(opponent);
+        } else {
+            NOT HP_BAR(opponent);
+            ABILITY_POPUP(opponent, ABILITY_LEVITATE);
+        }
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_SCRATCH, player);
+        ABILITY_POPUP(opponent, ABILITY_ROUGH_SKIN);
+        HP_BAR(player);
+    }
+}
+
+SINGLE_BATTLE_TEST("Mold Breaker stops working while suppressed by Gastro Acid")
+{
+    GIVEN {
+        ASSUME(GetMoveEffect(MOVE_GASTRO_ACID) == EFFECT_GASTRO_ACID);
+        PLAYER(SPECIES_PINSIR) { Ability(ABILITY_MOLD_BREAKER); }
+        OPPONENT(SPECIES_WEEZING) { Ability(ABILITY_LEVITATE); MaxHP(900); HP(900); }
+    } WHEN {
+        TURN { MOVE(player, MOVE_EARTHQUAKE); MOVE(opponent, MOVE_GASTRO_ACID); }
+        TURN { MOVE(player, MOVE_EARTHQUAKE); }
+    } SCENE {
+        HP_BAR(opponent);
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_GASTRO_ACID, opponent);
+        NOT HP_BAR(opponent);
+        ABILITY_POPUP(opponent, ABILITY_LEVITATE);
+    }
+}

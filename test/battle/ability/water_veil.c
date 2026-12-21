@@ -1,8 +1,6 @@
 #include "global.h"
 #include "test/battle.h"
 
-TO_DO_BATTLE_TEST("TODO: Write Water Veil (Ability) test titles")
-
 SINGLE_BATTLE_TEST("Water Veil lets Rawst and Lum Berries cure Mold Breaker burns first")
 {
     enum Item item;
@@ -27,6 +25,49 @@ SINGLE_BATTLE_TEST("Water Veil lets Rawst and Lum Berries cure Mold Breaker burn
         NOT ABILITY_POPUP(player, ABILITY_WATER_VEIL);
     } THEN {
         EXPECT_EQ(player->item, ITEM_NONE);
+        EXPECT_EQ(player->status1, STATUS1_NONE);
+    }
+}
+
+SINGLE_BATTLE_TEST("Water Veil prevents burns but not other statuses")
+{
+    enum Move move;
+    PARAMETRIZE { move = MOVE_WILL_O_WISP; }
+    PARAMETRIZE { move = MOVE_THUNDER_WAVE; }
+    GIVEN {
+        ASSUME(GetMoveNonVolatileStatus(MOVE_WILL_O_WISP) == MOVE_EFFECT_BURN);
+        ASSUME(GetMoveNonVolatileStatus(MOVE_THUNDER_WAVE) == MOVE_EFFECT_PARALYSIS);
+        PLAYER(SPECIES_GOLDEEN) { Ability(ABILITY_WATER_VEIL); }
+        OPPONENT(SPECIES_WOBBUFFET);
+    } WHEN {
+        TURN { MOVE(opponent, move); }
+    } SCENE {
+        if (move == MOVE_WILL_O_WISP) {
+            NONE_OF {
+                ANIMATION(ANIM_TYPE_MOVE, MOVE_WILL_O_WISP, opponent);
+                STATUS_ICON(player, burn: TRUE);
+            }
+            ABILITY_POPUP(player, ABILITY_WATER_VEIL);
+        } else {
+            NOT ABILITY_POPUP(player, ABILITY_WATER_VEIL);
+            STATUS_ICON(player, paralysis: TRUE);
+        }
+    }
+}
+
+SINGLE_BATTLE_TEST("Water Veil cures an existing burn when obtained with Skill Swap")
+{
+    GIVEN {
+        ASSUME(GetMoveEffect(MOVE_SKILL_SWAP) == EFFECT_SKILL_SWAP);
+        PLAYER(SPECIES_WOBBUFFET) { Ability(ABILITY_TELEPATHY); Status1(STATUS1_BURN); }
+        OPPONENT(SPECIES_GOLDEEN) { Ability(ABILITY_WATER_VEIL); }
+    } WHEN {
+        TURN { MOVE(player, MOVE_SKILL_SWAP); }
+    } SCENE {
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_SKILL_SWAP, player);
+        ABILITY_POPUP(player, ABILITY_WATER_VEIL);
+        STATUS_ICON(player, burn: FALSE);
+    } THEN {
         EXPECT_EQ(player->status1, STATUS1_NONE);
     }
 }

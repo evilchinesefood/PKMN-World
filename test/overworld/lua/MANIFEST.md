@@ -4974,7 +4974,11 @@ step and then jumps the ledge, as in pokeemerald-expansion, so the check now acc
 tiles straight back across a ledge that jumps toward the player. From that frame it still fails a
 follower frozen there through the next step, one on the ledge tile, one two tiles along the row and
 one three tiles back. With both changes the default seed, 104729, 7, 31337, 1618033, 99991 and
-8675309 all score **82/82** on that ROM. Manual because the noise makes the route a function of
+8675309 all score **82/82** on that ROM. With
+`PW_CHAOS_BASE=20261221` the last walk ended on the Lilycove Quiz Lady's word screen, where A enters one word
+for ever (**81/82**, `QuizLadyWordEntry`). The wait now leaves that screen by its own prompt, B then Up and A for
+Yes, and still has to see the field with control inside the same 30,000 frames: **82/82** from the same frames.
+Manual because the noise makes the route a function of
 every frame count, so any
 build change re-rolls it. `PW_CHAOS_ONLY`, `PW_CHAOS_BASE`, `PW_CHAOS_HOPS`, `PW_CHAOS_FRAMES`,
 `PW_CHAOS_SAVE` (a savestate before each location) and `PW_CHAOS_LOAD` (replay one location from

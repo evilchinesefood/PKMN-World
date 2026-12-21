@@ -1767,13 +1767,13 @@ RegionHub_Text_TourStairs:
 	.string "Fair warning: the escalator only\n"
 	.string "admits a region's CHAMPION.$"
 
-@ The closing line MUST route the player back to the counter BEFORE boarding: the HUB PASS
-@ has an attendant backstop at the gates, but the POKeVIAL's only source is this counter —
-@ the old "come back at four badges" send-off walked new players away from it.
+@ The closing line MUST route the player back to the Curator BEFORE boarding: the HUB PASS
+@ has an attendant backstop at the gates, but he is the POKeVIAL's only source. He stands on
+@ open floor at (22,7), in view of the HOENN gate, so the line names that gate.
 RegionHub_Text_TourClosing:
 	.string "That's the whole hall.\p"
-	.string "One more thing - stop by my\n"
-	.string "counter before you board.\l"
+	.string "One more thing - see me by the\n"
+	.string "HOENN gate before you board.\l"
 	.string "Every traveler gets a HUB PASS\l"
 	.string "and a POKéVIAL from me.\p"
 	.string "Take the KANTO gate first - trust\n"

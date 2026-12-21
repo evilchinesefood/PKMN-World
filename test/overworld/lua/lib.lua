@@ -548,7 +548,9 @@ function M.new(S, name, opts)
       if not warpTo(gh, gt, go, mh, mt, mo, 0, 0, w, g, m, tag) then return false end
       if w == 0 then return true end -- also used to reach maps without warp events
     else
-      if not standing() or r8(S.sGlobalScriptContextStatus) ~= 2 then return false end
+      -- Only a running script (0) is in the way. A battle with a wild Pokemon from the map leaves its
+      -- finished script waiting (1) with the controls free until the next script starts.
+      if not standing() or r8(S.sGlobalScriptContextStatus) == 0 then return false end
       runScript({ 0x39, g, m, w, 0xFF, 0xFF, 0xFF, 0xFF, 0x27, 0x02 })
       idle(220)
       if not ow() or grp() ~= g or mapn() ~= m then return false end

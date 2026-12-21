@@ -123,6 +123,7 @@ local function assistBattle(i)
   end
 end
 
+local INPUTSTATE_EXIT_PROMPT = 4   -- src/easy_chat.c, sEasyChatScreen->inputState
 local frame, airFrames = 0, 0
 local function noisyFrame(dir)
   frame = frame + 1
@@ -369,7 +370,7 @@ local function location(tag, g, m, w, sky)
   -- Back to the field: control held for a second with no input, B to dismiss anything left open.
   -- A battle the walk started may still have all of its turns to go: a two-trainer double on
   -- Route 118, met on the walk's last step, took 8,477 frames to hand back the field.
-  local calm, still, last = 0, 0, ""
+  local calm, still, last, wordsSeen = 0, 0, "", false
   for i = 1, 30000 do
     if hasControl() then calm = calm + 1 else calm = 0 end
     if calm >= 60 then break end
@@ -380,7 +381,17 @@ local function location(tag, g, m, w, sky)
     -- Bag's error messages). A on every fourth press locked into a loop: A opened the Bag from the
     -- start menu, B closed it, and the next B fell in the fade before the start menu came back.
     local k = inBattle() and (i % 8 < 2 and "A" or nil)
-      or ((not hasControl() and i % 30 < 2) and (still >= 90 and "A" or "B") or nil)
+      or ((not hasControl() and i % 30 < 2) and ((still >= 90 or wordsSeen) and "A" or "B") or nil)
+    -- The word screen (Lilycove's Quiz Lady): state() reads the same on all of it, so the A above entered
+    -- one word for ever. B asks to leave; the prompt starts on No, so Up, then A. Her "Quit?" on the field
+    -- wants Yes too: B there opens the screen again.
+    if F.cb2() == S.CB2_EasyChatScreen then
+      if not wordsSeen then F.L("  the walk ended on the word screen: leaving it by its own prompt") end
+      wordsSeen = true
+      local asking = F.r8(F.r32(S.sEasyChatScreen) + 4) == INPUTSTATE_EXIT_PROMPT
+      local step = i % 60
+      k = asking and ((step >= 20 and step < 22 and "Up") or (step >= 40 and step < 42 and "A")) or (not asking and step < 2 and "B") or nil
+    end
     joypad.set(k and { [k] = true } or {})
     emu.frameadvance()
   end

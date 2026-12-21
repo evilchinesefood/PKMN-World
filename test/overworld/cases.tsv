@@ -895,3 +895,7 @@ FalknerTmWording	lua/FalknerTmWording.lua	fresh	0	required
 SeamCornerCrossing	lua/SeamCornerCrossing.lua	fresh	0	required
 SeamCrossingRedraw	lua/SeamCrossingRedraw.lua	fresh	0	required
 MoveAnimMonPosition	lua/MoveAnimMonPosition.lua	fresh	0	required
+MatchCallOldSaveRepair	lua/MatchCallOldSaveRepair.lua	fresh	0	required
+RegionLeftMidway	lua/RegionLeftMidway.lua	fresh	0	required
+TalkTwiceSameFrames	lua/TalkTwiceSameFrames.lua	fresh	0	required
+FollowerFlyFieldMove	lua/FollowerFlyFieldMove.lua	fresh	0	required

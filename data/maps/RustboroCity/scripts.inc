@@ -7,6 +7,7 @@ RustboroCity_OnTransition:
 	setflag FLAG_VISITED_RUSTBORO_CITY
 	call Common_EventScript_SetupRivalGfxId
 	call_if_eq VAR_RUSTBORO_CITY_STATE, 6, RustboroCity_EventScript_HideMapNamePopup
+	call_if_eq VAR_RUSTBORO_CITY_STATE, 8, RustboroCity_EventScript_RestoreSkippedMatchCall
 	getplayerxy VAR_TEMP_0, VAR_TEMP_1
 	goto_if_eq VAR_RUSTBORO_CITY_STATE, 6, RustboroCity_EventScript_PositionScientistForExit
 	end
@@ -19,6 +20,15 @@ RustboroCity_EventScript_PositionScientistForExit::
 RustboroCity_EventScript_PositionScientistLeftExit::
 	setobjectxyperm LOCALID_RUSTBORO_SCIENTIST, 11, 15
 	end
+
+@ Repairs a save that already exists. A HUB PASS out of Devon Corp used to skip the scientist at its door,
+@ and MR. BRINEY's sail then set state 8, past the only scene that teaches Match Call. Every other road to
+@ state 8 runs through that scene. Only the flags: playing it now would re-arm the rival's ambush.
+RustboroCity_EventScript_RestoreSkippedMatchCall::
+	goto_if_unset FLAG_RECEIVED_POKENAV, Common_EventScript_NopReturn
+	setflag FLAG_HAS_MATCH_CALL
+	setflag FLAG_ADDED_MATCH_CALL_TO_POKENAV
+	return
 
 RustboroCity_EventScript_HideMapNamePopup::
 	setflag FLAG_HIDE_MAP_NAME_POPUP

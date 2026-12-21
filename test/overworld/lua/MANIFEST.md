@@ -593,6 +593,10 @@ is clean; keep it that way.
 | [`SeamCornerCrossing.lua`](#seamcornercrossinglua) | fresh new game | Surfing over one map connection and straight into the next works where three maps meet: Olivine port to Olivine to Route 40, and Routes 128, 129 and 130 both ways round. |
 | [`SeamCrossingRedraw.lua`](#seamcrossingredrawlua) | fresh new game | After a map connection is crossed on foot, surfing or in flight, every tile in view is the one the new map's tilesets give for its cell: the Olivine port's sailboat, the Johto Safari Zone's entrance sign, Cherrygrove from Route 29. |
 | [`MoveAnimMonPosition.lua`](#moveanimmonpositionlua) | fresh new game | Accelerock, Quick Attack and Tackle, used by either side from eight starting frames, leave both Pokemon where they stood; a foe's Accelerock left it 6 pixels to the right. |
+| [`MatchCallOldSaveRepair.lua`](#matchcalloldsaverepairlua) | fresh new game | A save that lost Match Call to the old HUB PASS and Mr. Briney gets it on the next visit to Rustboro; a player who has not met Mr. Stone does not. |
+| [`RegionLeftMidway.lua`](#regionleftmidwaylua) | fresh new game | A HUB PASS out of a region in the middle of something, finished later: Oak's PARCEL and the MYSTERY EGG each carried through another region, Vermilion's trash cans and Mauville's floor switches left half done. |
+| [`TalkTwiceSameFrames.lua`](#talktwicesameframeslua) | fresh new game | A hammered in seven rhythms, two with a direction held, at three people who give something: one gift each time, control back, nobody frozen. |
+| [`FollowerFlyFieldMove.lua`](#followerflyfieldmovelua) | fresh new game | FLY from the party menu with a chosen Pokemon walking behind, carried by another Pokemon and by the follower itself, in all three regions: it lands in its ball and walks out behind on the first step, still the choice. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -4978,7 +4982,11 @@ step and then jumps the ledge, as in pokeemerald-expansion, so the check now acc
 tiles straight back across a ledge that jumps toward the player. From that frame it still fails a
 follower frozen there through the next step, one on the ledge tile, one two tiles along the row and
 one three tiles back. With both changes the default seed, 104729, 7, 31337, 1618033, 99991 and
-8675309 all score **82/82** on that ROM. Manual because the noise makes the route a function of
+8675309 all score **82/82** on that ROM. With
+`PW_CHAOS_BASE=20261221` the last walk ended on the Lilycove Quiz Lady's word screen, where A enters one word
+for ever (**81/82**, `QuizLadyWordEntry`). The wait now leaves that screen by its own prompt, B then Up and A for
+Yes, and still has to see the field with control inside the same 30,000 frames: **82/82** from the same frames.
+Manual because the noise makes the route a function of
 every frame count, so any
 build change re-rolls it. `PW_CHAOS_ONLY`, `PW_CHAOS_BASE`, `PW_CHAOS_HOPS`, `PW_CHAOS_FRAMES`,
 `PW_CHAOS_SAVE` (a savestate before each location) and `PW_CHAOS_LOAD` (replay one location from
@@ -15456,3 +15464,43 @@ move under test into one side's slots and plays the turn with real input, for ea
 Attack (the same animation without the lunges) and Tackle (a lunge alone) are controls. **Oracle:** both sprites'
 x2 and y2 after the turn equal those after Splash against Splash, and the user did move during the animation.
 **16/17** on the ROM before the fix (the foe's Accelerock, all eight turns), **17/17** after.
+
+### `MatchCallOldSaveRepair.lua`
+
+A HUB PASS out of Devon used to skip the scientist (`HubPassPendingExitScenes`), and Mr. Briney's sail then set
+`VAR_RUSTBORO_CITY_STATE` 8, past the only scene that teaches Match Call. `RustboroCity_OnTransition` now sets
+`FLAG_HAS_MATCH_CALL` and `FLAG_ADDED_MATCH_CALL_TO_POKENAV` for state 8 with `FLAG_RECEIVED_POKENAV`. Every other
+road to state 8 has run the scientist's scene, so the flags are set already. It does not play that scene: that
+would leave state 7 and arm the rival's ambush on a player who has sailed.
+The suite walks into Rustboro at state 0 and at state 5 with Johto's PokeNav (nothing may be taught), plays Mr.
+Stone's scene, leaves by script warp in place of the old pass, sails with Mr. Briney and walks in again. The two
+state 5 flags and the warps are set; the scenes, the talk, the voyage and the walks are real input. Measured
+**18/18** with the repair and **17/18** without. A save written in game on the ROM that had the bug, played
+through the real pass, also gets Match Call back.
+
+### `RegionLeftMidway.lua`
+
+Kanto, Kanto, Johto, Kanto, Johto, Hoenn, Hoenn, each crossing by the HUB PASS and the hub attendant. The Viridian
+clerk's PARCEL and Mr. Pokemon's MYSTERY EGG share the Bag across regions and must each be there once until Oak
+and Elm take their own. Vermilion's first lock is opened and the gym left: on the return both locks are shut with
+new cans, and they open the beams. Mauville's switch at (4,12) is pressed and the gym left: on the return the
+beams start over and the switch opens the way to Wattson. The story vars just before each scene, the gym trainers,
+a team after each first crossing and the warps to each door are set; the scenes, talks, cans, switches, passes
+and gates are real input. Coverage, no bug found: **48/48**; **47/48** with Mauville City's reset removed.
+
+### `TalkTwiceSameFrames.lua`
+
+Rustboro's Cutter (HM01), Route 1's clerk (Potion), who walks up and down, and Cherrygrove's fisherman (Mystic
+Water), who asks first. From one savestate in front of each, A is pressed as fast as every other frame through the
+gift and the talks that follow it. The walk up and every press are real input; a script warp shortens the road.
+`PW_TTF_ONLY=<cutter|clerk|fisherman>` runs one. Coverage, no bug found: **59/59**; **50/59** with the clerk's
+flag not kept (6 to 12 Potions).
+
+### `FollowerFlyFieldMove.lua`
+
+`FollowerChoiceOddMovement` covers the SKY CHARM's flight; this is the field move and its map. Pelipper is chosen
+with Follow; each region is flown once on Pidgeot and once back on Pelipper. As in pokeemerald-expansion, any
+arrival leaves the follower in its ball on the player's tile until the first step. The party, badges, region, the
+two Johto towns' visited flags and the warps to the first towns are set; Follow, the menus, the map cursor and the
+walks are real input. `PW_FFF_ONLY=<hoenn|kanto|johto>` runs one. Coverage, no bug found: **51/51**; **31/51**
+with the choice dropped on landing.

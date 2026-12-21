@@ -526,3 +526,21 @@ DOUBLE_BATTLE_TEST("Future Sight: Changing battler slots doesn't change the orig
         EXPECT_EQ(results[0].damage, results[1].damage);
     }
 }
+
+SINGLE_BATTLE_TEST("Copycat copies the last used move after Doom Desire lands")
+{
+    GIVEN {
+        PLAYER(SPECIES_WOBBUFFET) { Speed(3); Moves(MOVE_DOOM_DESIRE, MOVE_POUND, MOVE_CELEBRATE); }
+        OPPONENT(SPECIES_WYNAUT) { Speed(4); Moves(MOVE_COPYCAT, MOVE_CELEBRATE); }
+    } WHEN {
+        TURN { MOVE(opponent, MOVE_CELEBRATE); MOVE(player, MOVE_DOOM_DESIRE); }
+        TURN { MOVE(opponent, MOVE_CELEBRATE); MOVE(player, MOVE_CELEBRATE); }
+        TURN { MOVE(opponent, MOVE_CELEBRATE); MOVE(player, MOVE_POUND); }
+        TURN { MOVE(opponent, MOVE_COPYCAT); MOVE(player, MOVE_CELEBRATE); }
+    } SCENE {
+        MESSAGE("The opposing Wynaut took the Doom Desire attack!");
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_COPYCAT, opponent);
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_POUND, opponent);
+        HP_BAR(player);
+    }
+}

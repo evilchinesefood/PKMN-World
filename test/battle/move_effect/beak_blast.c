@@ -278,3 +278,21 @@ SINGLE_BATTLE_TEST("Beak Blast forced by Encore fails if the user did not prepar
         }
     }
 }
+
+SINGLE_BATTLE_TEST("Beak Blast keeps working while Encore locks a user that prepared it")
+{
+    GIVEN {
+        PLAYER(SPECIES_WOBBUFFET) { Speed(1); }
+        OPPONENT(SPECIES_WYNAUT) { Speed(2); }
+    } WHEN {
+        TURN { MOVE(player, MOVE_BEAK_BLAST); }
+        TURN { MOVE(opponent, MOVE_ENCORE); MOVE(player, MOVE_BEAK_BLAST); }
+        TURN { MOVE(opponent, MOVE_CELEBRATE); MOVE(player, MOVE_BEAK_BLAST); }
+    } SCENE {
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_BEAK_BLAST, player);
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_ENCORE, opponent);
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_BEAK_BLAST, player);
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_CELEBRATE, opponent);
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_BEAK_BLAST, player);
+    }
+}

@@ -160,6 +160,12 @@ static u8 WriteSaveSectorOrSlot(u16 sectorId, const struct SaveSectorLocation *l
         gSaveCounter++;
         status = SAVE_STATUS_OK;
 
+        // Erase the sector written last before writing the first. When this save replaces a damaged
+        // slot, the slot's old sectors can carry this save's counter in the same places, and a power
+        // cut would leave them completing the new ones: a mix of two saves that validates.
+        EraseFlashSector((NUM_SECTORS_PER_SLOT - 1 + gLastWrittenSector) % NUM_SECTORS_PER_SLOT
+                         + NUM_SECTORS_PER_SLOT * (gSaveCounter % NUM_SAVE_SLOTS));
+
         for (i = 0; i < NUM_SECTORS_PER_SLOT; i++)
             HandleWriteSector(i, locations);
 

@@ -870,3 +870,7 @@ RankingHallTitleCase	lua/RankingHallTitleCase.lua	fresh	0	required
 TvPokemonTodayNickname	lua/TvPokemonTodayNickname.lua	fresh	0	required
 GroomingSaleChooserBoxes	lua/GroomingSaleChooserBoxes.lua	fresh	0	required
 HubPassPendingExitScenes	lua/HubPassPendingExitScenes.lua	fresh	0	required
+ShipTrainerWhiteout	lua/ShipTrainerWhiteout.lua	fresh	0	required
+SightLineMenuFrames	lua/SightLineMenuFrames.lua	fresh	0	required
+StevenTagBattleLoss	lua/StevenTagBattleLoss.lua	fresh	0	required
+QuizLadyWordEntry	lua/QuizLadyWordEntry.lua	fresh	0	required

@@ -186,6 +186,8 @@ WANT = [
     # JohtoTradeOddEgg.lua: the Easy Chat screen the Route 34 Odd Egg question opens, and its
     # struct (currentPhrase at 0x3C) where the word picker leaves the chosen words.
     "CB2_EasyChatScreen", "sEasyChatScreen",
+    # QuizLadyWordEntry.lua makes the Lilycove lady the quiz one and reads her state and prize.
+    "InitLilycoveLady", "sQuizLadyPtr",
     "gSpecialVar_Result", "gSpecialVar_0x8004",
     # SafariFeederPair.lua asks the feeder lookup the wild nature roll uses and reads the loaded feeders.
     "GetPokeblockFeederWithinRange", "sPokeblockFeeders",

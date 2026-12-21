@@ -25,7 +25,7 @@ class Describe(unittest.TestCase):
                 self.assertIn("saveVersion", result.stdout)
 
     def test_warps_are_read_from_their_own_fields(self):
-        # A save made in Petalburg City (map 0/0) at (20,18) by a player last healed in Littleroot.
+        # A save made in Petalburg City (map 0/0) at (20,18).
         result = self.describe(HERE / "lua/fixtures/v15_p14_hoenn_feebas.srm")
         self.assertRegex(result.stdout, r"(?m)^  location +0/0 ")
         self.assertRegex(result.stdout, r"(?m)^  pos +\(20,18\)$")

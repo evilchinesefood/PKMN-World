@@ -4878,6 +4878,11 @@ static enum MoveResult StatChangeBeforeChange(struct BattleCalcValues *cv)
         }
         break;
     case EFFECT_MEMENTO:
+        if (IsSubstituteProtected(cv->battlerAtk, gBattlerTarget, cv->abilities[cv->battlerAtk], cv->move))
+        {
+            gBattlescriptCurrInstr = BattleScript_ButItFailed; // The user doesn't faint
+            return MOVE_RESULT_FAILURE;
+        }
         gBattleStruct->passiveHpUpdate[cv->battlerAtk] = gBattleMons[cv->battlerAtk].hp;
         BtlController_EmitHealthBarUpdate(cv->battlerAtk, B_COMM_TO_CONTROLLER, INSTANT_HP_BAR_DROP);
         MarkBattlerForControllerExec(cv->battlerAtk);

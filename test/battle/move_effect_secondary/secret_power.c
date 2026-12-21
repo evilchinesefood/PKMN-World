@@ -1,4 +1,5 @@
 #include "global.h"
+#include "battle_environment.h"
 #include "test/battle.h"
 
 ASSUMPTIONS
@@ -70,4 +71,24 @@ SINGLE_BATTLE_TEST("Secret Power lowers Sp. Atk in Misty Terrain")
     }
 }
 
-TO_DO_BATTLE_TEST("Secret Power doesn't inflict secondary effects when user fainted");
+SINGLE_BATTLE_TEST("Secret Power uses the terrain's effect in place of the location's")
+{
+    enum Move move;
+    PARAMETRIZE { move = MOVE_ELECTRIC_TERRAIN; }
+    PARAMETRIZE { move = MOVE_MISTY_TERRAIN; }
+
+    GIVEN {
+        ASSUME(gBattleEnvironmentInfo[BATTLE_ENVIRONMENT_SAND].secretPowerEffect == SECRET_POWER_ACC_MINUS_1);
+        PLAYER(SPECIES_WOBBUFFET);
+        OPPONENT(SPECIES_WOBBUFFET);
+        Environment(BATTLE_ENVIRONMENT_SAND);
+    } WHEN {
+        TURN { MOVE(opponent, move); MOVE(player, MOVE_SECRET_POWER, WITH_RNG(RNG_SECONDARY_EFFECT, TRUE)); }
+    } THEN {
+        EXPECT_EQ(opponent->statStages[STAT_ACC], DEFAULT_STAT_STAGE);
+        if (move == MOVE_ELECTRIC_TERRAIN)
+            EXPECT(opponent->status1 & STATUS1_PARALYSIS);
+        else
+            EXPECT_EQ(opponent->statStages[STAT_SPATK], DEFAULT_STAT_STAGE - 1);
+    }
+}

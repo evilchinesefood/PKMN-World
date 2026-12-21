@@ -597,6 +597,9 @@ is clean; keep it that way.
 | [`RegionLeftMidway.lua`](#regionleftmidwaylua) | fresh new game | A HUB PASS out of a region in the middle of something, finished later: Oak's PARCEL and the MYSTERY EGG each carried through another region, Vermilion's trash cans and Mauville's floor switches left half done. |
 | [`TalkTwiceSameFrames.lua`](#talktwicesameframeslua) | fresh new game | A hammered in seven rhythms, two with a direction held, at three people who give something: one gift each time, control back, nobody frozen. |
 | [`FollowerFlyFieldMove.lua`](#followerflyfieldmovelua) | fresh new game | FLY from the party menu with a chosen Pokemon walking behind, carried by another Pokemon and by the follower itself, in all three regions: it lands in its ball and walks out behind on the first step, still the choice. |
+| [`BattleTentLosses.lua`](#battletentlosseslua) | fresh new game | Losing at once, losing after a win, retiring, and REST with Continue then a loss in the Verdanturf tent: everything the player came in with is as it was. |
+| [`BattleTentLossesFallarbor.lua`](#battletentlosseslua) | fresh new game | The Fallarbor tent of `BattleTentLosses.lua`. |
+| [`BattleTentLossesSlateport.lua`](#battletentlosseslua) | fresh new game | The Slateport tent of `BattleTentLosses.lua`. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -15515,3 +15518,19 @@ the 32x32 icons `gSprites` holds in the party column, against `gParties`.
 Before the fix the column showed a copy of Box 1's first Pokemon (11/15): Withdraw left it over the real
 icon, and a Pokemon placed by Move stayed in the second row while A on the phantom opened its menu.
 Coverage: **15/15**.
+
+### `BattleTentLosses.lua`
+
+`FollowerChoiceTentLobby` loses one battle a tent and looks at the follower only. This suite plays four endings a
+tent, one after the other: lose battle 1; win one, lose the next, then a soft reset with no save of the player's
+own and Continue; win one and RETIRE, first answered No; win one, REST, the title, Continue and lose. After each:
+the lobby with control, the losing desk line and its closing line once each, the six Pokemon byte for byte in
+their order, money, Bag and last heal location unchanged, no prize, no map but the tent's three, and Pikachu still
+the choice and walking. Then out of the door on foot (status, the lobby's var and the level mode clear) and back in
+with nothing said again. A fifth challenge is entered as far as its first battle.
+The party of six with six items, the money, one warp to the tent's door and the HP of both sides in battle are
+set; Follow, the walks, picks, rentals, saves, moves, menus, resets and Continue are real input. This file plays
+Verdanturf; the Fallarbor and Slateport files run it for theirs. `PW_BTL_ONLY=<first|later|retire|rest>` plays one.
+Coverage, no bug found: **119/119**, **119/119** and **114/114**, about 81,000 to 95,000 frames each. Without
+`special LoadPlayerParty` on the way back, Verdanturf stops at 29/34 and Slateport gives 99/114; with Fallarbor's
+desk leaving the status at lost, 102/119, the line shown twice.

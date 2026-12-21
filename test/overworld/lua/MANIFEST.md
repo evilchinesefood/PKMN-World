@@ -14971,8 +14971,9 @@ within two tiles, up to twice a search; the search window kept the blank arrow i
 stayed on the edge it was given at the start, over the Pokemon when it moved to that side. Setup grants the
 Pokedex and the DexNav, marks Tentacool seen, sets the Hoenn and Johto trainer flags (a swimmer's sight would end
 the search), gives a Lapras with SURF and warps to the Route 124 shore. Real input from there: SURF from the
-party menu, the DexNav from the Start menu, R on Tentacool to register it, then up to 24 searches by R on the
-field, each chased step by step until two moves were seen and one of them landed where the window was.
+party menu, the DexNav from the Start menu, R on Tentacool to register it, then up to 96 searches by R on the
+field, each chased step by step until two moves were seen and one of them landed where the window was. A chase
+may end on foot in the shallows; the mount must match the tile the player stands on.
 **Oracle:** after each move, the arrow cell of the window's own pixel buffer (x 196-223, rows 0-11, text
 colour 15, read by its centroid; the reader is checked against the game's own arrow after every step) against
 the arrow the tile asks for, the window's tilemap top against the edge rule `AddSearchWindow` uses, and the

@@ -531,10 +531,28 @@ static bool32 InEliteFourRoom(void)
     return FALSE;
 }
 
+// Someone waits outside these rooms for the player to come out by the door. Leaving by HUB PASS skipped
+// Devon's scientist, and sailing with Mr. Briney then passed his scene by, so Match Call was lost for
+// good. Bill's walk to the boat starts from the gym door and ran over the roof and the sea instead.
+static bool32 IsSceneWaitingOutside(void)
+{
+    switch ((gSaveBlock1Ptr->location.mapGroup << 8) | gSaveBlock1Ptr->location.mapNum)
+    {
+    case MAP_RUSTBORO_CITY_DEVON_CORP_1F:
+    case MAP_RUSTBORO_CITY_DEVON_CORP_2F:
+    case MAP_RUSTBORO_CITY_DEVON_CORP_3F:
+        return VarGet(VAR_RUSTBORO_CITY_STATE) == 6;
+    case MAP_CINNABAR_ISLAND_GYM:
+        return VarGet(VAR_MAP_SCENE_CINNABAR_ISLAND) == 1;
+    }
+    return FALSE;
+}
+
 static bool32 CannotUseHubReturnHere(void)
 {
     return GetSafariZoneFlag()
         || InEliteFourRoom()
+        || IsSceneWaitingOutside()
         || FlagGet(FLAG_SYS_BUG_CONTEST_MODE)
         || InUnionRoom()
         || InMultiPartnerRoom()

@@ -572,6 +572,7 @@ is clean; keep it that way.
 | [`RankingHallTitleCase.lua`](#rankinghalltitlecaselua) | fresh new game | The Ranking Hall's ten boards title themselves in mixed case (#1307): each title row, both pages, is read from the screen in the ROM's font, "Battle Tower Single" ... "Lv. 50" to "Battle Pyramid" ... "Open Level". |
 | [`TvPokemonTodayNickname.lua`](#tvpokemontodaynicknamelua) | fresh new game | Pokemon Today (caught) keeps 10 letters of a 10-, 11- and 12-letter catch nickname and its ball byte (#1316): three real Master Ball catches named on the naming screen, the stored show read back. |
 | [`GroomingSaleChooserBoxes.lua`](#groomingsalechooserboxeslua) | fresh new game | The last plain-party-menu services open the R Boxes chooser (#1265): both haircut brothers, DAISY's grooming and the Lake of Rage Magikarp buyer serve a Pokemon withdrawn from the boxes, with party and box checksums; plus an Egg, a fainted Pokemon, a one-Pokemon party, the wrong species, B out of the boxes, a full party and Mail on a Magikarp sold. |
+| [`HubPassPendingExitScenes.lua`](#hubpasspendingexitsceneslua) | fresh new game | The HUB PASS is refused in Devon while its scientist waits outside with Match Call, and in Cinnabar Gym while Bill waits; both scenes then play at their own door. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -15248,3 +15249,15 @@ cue, R does nothing), **166/166** after, in about 20,500 frames.
 The Route 12 Magikarp measurer and the Water Path house's Heracross measurer stay on the plain party menu:
 each turns the player away before its chooser unless the party already holds the species
 (`DoesPlayerPartyContainSpecies`), so R Boxes could not reach a boxed one without a new party-and-boxes check.
+
+### `HubPassPendingExitScenes.lua`
+
+Two scenes start as the player walks out of a building, and a HUB PASS used inside skipped the door.
+Devon: Mr. Stone's own 3F scene sends the scientist to the door (`VAR_RUSTBORO_CITY_STATE` 6), who alone sets
+`FLAG_HAS_MATCH_CALL`. The gate then leads to Littleroot, Mr. Briney's cottage is reached without entering
+Rustboro, and his sail to Dewford writes state 8 over the scientist: Match Call was lost for good. Cinnabar:
+Bill's walk to the boat counts tiles from the gym or Center door, so coming ashore from Route 21 played it
+over the gym roof and the open sea. `IsSceneWaitingOutside` in `src/item_use.c` now refuses the pass there.
+The suite uses the pass and follows whichever way out it gets, so an unfixed ROM fails on the lost Match Call
+and on the walk's path. Blaine's two vars are written; Devon's scene, the pass, the gate, Briney's voyage,
+Surf, both exit scenes and the PokeNav tutorial are real input. Measured **19/19** fixed and **17/19** before.

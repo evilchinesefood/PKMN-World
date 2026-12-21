@@ -1554,6 +1554,23 @@ static void Cmd_healthbarupdate(void)
     gBattlescriptCurrInstr = cmd->nextInstr;
 }
 
+// HP a Pokemon pays for its own move or shares through Pain Split is not damage it took
+static bool32 IsHpChangePartOfMove(enum Move move)
+{
+    switch (GetMoveEffect(move))
+    {
+    case EFFECT_BELLY_DRUM:
+    case EFFECT_CLANGOROUS_SOUL:
+    case EFFECT_PAIN_SPLIT:
+    case EFFECT_SUBSTITUTE:
+        return TRUE;
+    case EFFECT_SHED_TAIL:
+        return gBattleScripting.moveendState != MOVEEND_COUNT; // Later damage is to the Pokemon switched in
+    default:
+        return FALSE;
+    }
+}
+
 static void PassiveDataHpUpdate(enum BattlerId battler, const u8 *nextInstr)
 {
     if (gBattleStruct->passiveHpUpdate[battler] < 0)
@@ -1570,7 +1587,8 @@ static void PassiveDataHpUpdate(enum BattlerId battler, const u8 *nextInstr)
         else
             gBattleMons[battler].hp = 0;
         // Since this is reset for the next turn, it should be fine to set it here.
-        gProtectStructs[battler].assuranceDoubled = TRUE;
+        if (!IsHpChangePartOfMove(gCurrentMove))
+            gProtectStructs[battler].assuranceDoubled = TRUE;
     }
 
     // Send updated HP

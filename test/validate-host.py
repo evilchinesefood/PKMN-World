@@ -37,6 +37,7 @@ CHECKS = (
     ("AuditHnsPortSymbols.py",),
     ("AuditHnsPortSymbols.py", "--source", "frlg"),
     ("SavePatch.py", "--check"),
+    ("TestSavePatch.py",),
     ("ValidateCelioGifts.py",),
     ("ValidateGreedyGifts.py",),
     ("AuditDupKeyGifts.py",),

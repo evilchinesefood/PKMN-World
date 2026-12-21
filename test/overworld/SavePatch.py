@@ -41,6 +41,12 @@ PROBED = {
     'SB3_SIZE':            ('sizeof(struct SaveBlock3)', 1408),
     'PK_SIZE':             ('sizeof(struct PokemonStorage)', 34144),
 
+    'SB1.pos':             ('offsetof(struct SaveBlock1, pos)', 0),
+    'SB1.location':        ('offsetof(struct SaveBlock1, location)', 4),
+    'SB1.continueGameWarp': ('offsetof(struct SaveBlock1, continueGameWarp)', 12),
+    'SB1.dynamicWarp':     ('offsetof(struct SaveBlock1, dynamicWarp)', 20),
+    'SB1.lastHealLocation': ('offsetof(struct SaveBlock1, lastHealLocation)', 28),
+    'SB1.escapeWarp':      ('offsetof(struct SaveBlock1, escapeWarp)', 36),
     'SB1.playerPartyCount': ('offsetof(struct SaveBlock1, playerPartyCount)', 564),
     'SB1.playerParty':     ('offsetof(struct SaveBlock1, playerParty)', 568),
     'PARTY_SIZE':          ('PARTY_SIZE', 6),
@@ -547,6 +553,7 @@ def describe(sv):
       f'Johto={sv.badges(V["FLAG_JOHTO_BADGE_1"])} Kanto={sv.badges(V["FLAG_KANTO_BADGE_1"])}'
       f'   champion H={sv.flag(V["FLAG_HOENN_CHAMPION"])} J={sv.flag(V["FLAG_JOHTO_CHAMPION"])} '
       f'K={sv.flag(V["FLAG_KANTO_CHAMPION"])}')
+    p(f'  pos                ({sv.s16(sv.sb1, V["SB1.pos"])},{sv.s16(sv.sb1, V["SB1.pos"] + 2)})')
     for field in WARPS:
         g, m, wid, x, y = sv.warp(field)
         p(f'  {field:18s} {g}/{m} warpId={wid} ({x},{y})')

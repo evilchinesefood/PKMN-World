@@ -14,7 +14,9 @@
 --   6. a Thunder Stone used from the bag on a party with an Egg of the same species in front of
 --      it (the Egg must never evolve, the Pikachu behind it must);
 --   7. the A+B+Start+Select soft reset in the middle of the scene, then Continue (the saved
---      party must load intact).
+--      party must load intact);
+--   8. a save on the first free frame after the evolution, then the soft reset and Continue (the
+--      evolved party must load, byte for byte what was in memory when it was saved).
 --
 -- HOW THE EVOLUTIONS ARE ARMED. A post-battle level-up evolution needs TryEvolvePokemon to find
 -- the slot's bit in gLeveledUpInBattle and the mon at or past its evolution level. The debug Give
@@ -833,6 +835,31 @@ F.run(function()
     F.check(tag .. ": the reset kept the pre-evolution species", speciesAt(0) == SPECIES.BULBASAUR, describe(0))
     F.check(tag .. ": no evolution scene is left behind", F.r32(S.sEvoStructPtr) == 0 and F.ow(),
       string.format("evo=%08X cb2=%08X", F.r32(S.sEvoStructPtr), F.cb2()))
+  end)
+
+  -- 8. Save straight after the scene, soft reset, Continue.
+  scenario("save after an evolution", function()
+    local tag = "save after an evolution"
+    local r = battleEvolve(tag, { templates.bulba16, filler }, 0x01, { minScenes = 1 })
+    if not sceneChecks(tag, r, 1) then return end
+    for _ = 1, 600 do
+      if F.r8(S.sLockFieldControls) == 0 then break end
+      F.press("B", 2); F.idle(4)
+    end
+    local party = { readSlot(0), readSlot(1) }
+    F.check(tag .. ": the lead evolved", speciesAt(0) == SPECIES.IVYSAUR, describe(0))
+    F.check(tag .. ": the game saved", saveGame())
+    softReset()
+    F.idle(60)
+    if not F.check(tag .. ": Continue reaches the field", F.boot(nil, true)) then return end
+    instantText()
+    local diffs = 0
+    for i = 0, 1 do
+      local now = readSlot(i)
+      for off = 1, MON do if now[off] ~= party[i + 1][off] then diffs = diffs + 1 end end
+    end
+    F.check(tag .. ": the evolved party loaded byte for byte", diffs == 0 and F.r8(S.gPartiesCount) == 2,
+      "bytes changed=" .. diffs .. " " .. describe(0))
   end)
 
   F.finish()

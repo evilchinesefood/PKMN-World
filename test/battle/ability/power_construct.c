@@ -1,8 +1,6 @@
 #include "global.h"
 #include "test/battle.h"
 
-TO_DO_BATTLE_TEST("TODO: Write Power Construct (Ability) test titles")
-
 SINGLE_BATTLE_TEST("Power Construct switches Zygarde's form when HP is below half")
 {
     u16 baseSpecies;

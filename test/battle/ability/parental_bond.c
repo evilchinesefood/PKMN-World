@@ -406,8 +406,6 @@ SINGLE_BATTLE_TEST("Parental Bond does not trigger Scale Shot effect on Drain Pu
     }
 }
 
-TO_DO_BATTLE_TEST("Parental Bond tests");
-
 // Temporary TODO: Convert Bulbapedia description into tests.
 /*
 In battle

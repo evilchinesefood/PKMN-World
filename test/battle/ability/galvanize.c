@@ -231,6 +231,4 @@ SINGLE_BATTLE_TEST("Galvanize doesn't affect damaging Z-Move types")
     }
 }
 
-//TO_DO_BATTLE_TEST("(DYNAMAX) Galvanize doesn't turn Max Strike into Max Lightning when used by Gigantamax Pikachu/Toxtricity, instead becoming G-Max Volt Crash/Stun Shock"); // Marked in Bulbapedia as "needs research", so this assumes that it behaves like Pixilate.
-
 // Max Move selection is covered by the shared conversion tests in gimmick/dynamax.c.

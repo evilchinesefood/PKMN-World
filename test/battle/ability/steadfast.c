@@ -53,5 +53,3 @@ DOUBLE_BATTLE_TEST("Steadfast doesn't activate if the user has already moved")
         EXPECT_EQ(playerLeft->statStages[STAT_SPEED], DEFAULT_STAT_STAGE);
     }
 }
-
-TO_DO_BATTLE_TEST("TODO: Write Steadfast (Ability) test titles")

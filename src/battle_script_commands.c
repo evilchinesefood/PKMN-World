@@ -2068,7 +2068,6 @@ u32 GetBattlerRawSpeedOrder(enum BattlerId battler)
     return i;
 }
 
-// battlerStealer steals the item of itemBattler
 // A caught wild Pokemon gets the item it started with back. Not if someone else has it now, or there would be two.
 static void ForgetWildMonOriginalItem(enum BattlerId battler)
 {
@@ -2076,6 +2075,7 @@ static void ForgetWildMonOriginalItem(enum BattlerId battler)
         gBattleStruct->itemLost[GetBattlerTrainer(battler)][gBattlerPartyIndexes[battler]].originalItem = ITEM_NONE;
 }
 
+// battlerStealer steals the item of itemBattler
 void StealTargetItem(enum BattlerId battlerStealer, enum BattlerId itemBattler)
 {
     gLastUsedItem = gBattleMons[itemBattler].item;

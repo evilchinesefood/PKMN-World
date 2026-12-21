@@ -71,7 +71,41 @@ DOUBLE_BATTLE_TEST("Analytic does not activate when not moving last with empty s
     }
 }
 
-TO_DO_BATTLE_TEST("Analytic takes into account modifications to speeed an priority (Gen 5-8)");       //Eg. Paralysis, Power Weight, Stall
+SINGLE_BATTLE_TEST("Analytic counts Speed and priority changes that make the user move last", s16 damage)
+{
+    enum { BASE, PARALYSIS, TRICK_ROOM, LAGGING_TAIL, FOE_PRIORITY, SPEED_DROP_NOT_LAST } how;
+    u32 speed = 100;
+    PARAMETRIZE { how = BASE; }
+    PARAMETRIZE { how = PARALYSIS; }
+    PARAMETRIZE { how = TRICK_ROOM; }
+    PARAMETRIZE { how = LAGGING_TAIL; }
+    PARAMETRIZE { how = FOE_PRIORITY; }
+    PARAMETRIZE { how = SPEED_DROP_NOT_LAST; speed = 300; }
+    GIVEN {
+        ASSUME(GetItemHoldEffect(ITEM_LAGGING_TAIL) == HOLD_EFFECT_LAGGING_TAIL);
+        ASSUME(GetMovePriority(MOVE_QUICK_ATTACK) > 0);
+        PLAYER(SPECIES_MAGNEMITE) {
+            Ability(ABILITY_ANALYTIC); Speed(speed);
+            if (how == PARALYSIS || how == SPEED_DROP_NOT_LAST) Status1(STATUS1_PARALYSIS);
+            if (how == LAGGING_TAIL) Item(ITEM_LAGGING_TAIL);
+        }
+        OPPONENT(SPECIES_WOBBUFFET) { Speed(90); }
+    } WHEN {
+        if (how == TRICK_ROOM)
+            TURN { MOVE(opponent, MOVE_TRICK_ROOM); }
+        TURN { MOVE(player, MOVE_SCRATCH); MOVE(opponent, how == FOE_PRIORITY ? MOVE_QUICK_ATTACK : MOVE_CELEBRATE); }
+    } SCENE {
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_SCRATCH, player);
+        HP_BAR(opponent, captureDamage: &results[i].damage);
+    } FINALLY {
+        EXPECT_MUL_EQ(results[0].damage, UQ_4_12(1.3), results[1].damage);
+        EXPECT_MUL_EQ(results[0].damage, UQ_4_12(1.3), results[2].damage);
+        EXPECT_MUL_EQ(results[0].damage, UQ_4_12(1.3), results[3].damage);
+        EXPECT_MUL_EQ(results[0].damage, UQ_4_12(1.3), results[4].damage);
+        EXPECT_EQ(results[0].damage, results[5].damage);
+    }
+}
+
 TO_DO_BATTLE_TEST("Analytic does not take into account modifications to speeed an priority (Gen 8)"); //Eg. Paralysis, Power Weight, Stall
 
 // Triple Battles needed to test

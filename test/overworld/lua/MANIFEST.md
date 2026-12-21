@@ -588,6 +588,8 @@ is clean; keep it that way.
 | [`SightLineMenuFrames.lua`](#sightlinemenuframeslua) | fresh new game | START, the registered HUB PASS, R or A pressed on every third frame of a step into a trainer's sight line (Hoenn, Kanto, Johto) or onto a story trigger (Route 22, Route 32): the menu closes and the scene still runs. |
 | [`StevenTagBattleLoss.lua`](#steventagbattlelosslua) | fresh new game | The Space Center tag battle beside Steven, lost and then won with slots 2, 4 and 6 of a full party: all six come back in order with their items, and the battle stays on offer after the loss. |
 | [`QuizLadyWordEntry.lua`](#quizladywordentrylua) | fresh new game | Lilycove's Quiz Lady: leaving her word screen half filled, her prize with a full Bag, and giving up the player's own quiz while choosing its prize or writing it. |
+| [`StoryDirectorOffice.lua`](#storydirectorofficelua) | fresh new game | Story's where line for the Radio Tower Director after the Rockets leave names the fifth floor office where he answers. |
+| [`FalknerTmWording.lua`](#falknertmwordinglua) | fresh new game | Falkner's TM32 speech, given by real input, reads "It increases a POKéMON's evasion." |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -15398,3 +15400,21 @@ right answer with a full Items pocket keeps the prize for the player, refuses it
 nine-word question is given up.
 Her offset in SaveBlock1 is measured from her own init and rebased on every read, because the block moves on
 each warp. Coverage, no bug found: **31/31**.
+
+### `StoryDirectorOffice.lua`
+
+Stress pass 24, lane `newplayer`. Archer's scene ends with the Director leaving "to my OFFICE" and Goldenrod
+state 10, when Story shows `johto.radio-director`. The stage and the hide flags that scene leaves are set by
+script. Story is opened by real input in the 5F studio and its Johto page is read; no Director is loaded
+there. The player is then warped to the office on the other side of 5F, where he stands and answers.
+
+Before the fix the line said "Radio Tower, top observation", a place the tower does not have (9/10).
+Coverage: **10/10**.
+
+### `FalknerTmWording.lua`
+
+Stress pass 24, lane `newplayer`. The Violet Gym is marked beaten with TM32 still owed, the state a full Bag at
+the badge leaves. The player is warped in front of Falkner and talks to him by real input; the TM must reach
+the Bag and the DOUBLE TEAM speech is read from the message buffer as it prints.
+
+Before the fix the speech said "It increase a POKéMON's evasion." (5/6). Coverage: **6/6**.

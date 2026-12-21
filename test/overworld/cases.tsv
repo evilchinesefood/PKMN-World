@@ -890,3 +890,5 @@ ShipTrainerWhiteout	lua/ShipTrainerWhiteout.lua	fresh	0	required
 SightLineMenuFrames	lua/SightLineMenuFrames.lua	fresh	0	required
 StevenTagBattleLoss	lua/StevenTagBattleLoss.lua	fresh	0	required
 QuizLadyWordEntry	lua/QuizLadyWordEntry.lua	fresh	0	required
+StoryDirectorOffice	lua/StoryDirectorOffice.lua	fresh	0	required
+FalknerTmWording	lua/FalknerTmWording.lua	fresh	0	required

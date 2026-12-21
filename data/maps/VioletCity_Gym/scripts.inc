@@ -112,7 +112,7 @@ VioletGym_Text_Falkner_TMExplain:
 	.string "By using a TM, a POKéMON will\n"
 	.string "instantly learn a new move.\p"
 	.string "TM32 contains DOUBLE TEAM.\p"
-	.string "It increase a POKéMON's evasion.\p"
+	.string "It increases a POKéMON's evasion.\p"
 	.string "In other words, your POKéMON\n"
 	.string "will be harder to hit.$"
 

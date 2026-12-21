@@ -6842,6 +6842,8 @@ static bool32 DefogClearHazards(enum BattleSide side, bool32 clear)
 bool32 TryDefogClear(enum BattlerId battlerAtk, bool32 clear)
 {
     s32 i;
+    enum BattleSide atkSide = GetBattlerSide(battlerAtk);
+    enum BattleSide targetSide = GetBattlerSide(gBattlerTarget); // The user's own side if it is aimed at an ally
 
     for (i = 0; i < NUM_BATTLE_SIDES; i++)
     {
@@ -6849,7 +6851,7 @@ bool32 TryDefogClear(enum BattlerId battlerAtk, bool32 clear)
         u32 *sideStatuses = &gSideStatuses[i];
         gBattleScripting.battler = i;
 
-        if (GetBattlerSide(battlerAtk) != i)
+        if (targetSide == i)
         {
             DEFOG_CLEAR(SIDE_STATUS_REFLECT, reflectTimer, BattleScript_SideStatusWoreOff, MOVE_REFLECT);
             DEFOG_CLEAR(SIDE_STATUS_LIGHTSCREEN, lightscreenTimer, BattleScript_SideStatusWoreOff, MOVE_LIGHT_SCREEN);
@@ -6857,7 +6859,7 @@ bool32 TryDefogClear(enum BattlerId battlerAtk, bool32 clear)
             DEFOG_CLEAR(SIDE_STATUS_AURORA_VEIL, auroraVeilTimer, BattleScript_SideStatusWoreOff, MOVE_AURORA_VEIL);
             DEFOG_CLEAR(SIDE_STATUS_SAFEGUARD, safeguardTimer, BattleScript_SideStatusWoreOff, MOVE_SAFEGUARD);
         }
-        if (GetConfig(B_DEFOG_EFFECT_CLEARING) >= GEN_6)
+        if (GetConfig(B_DEFOG_EFFECT_CLEARING) >= GEN_6 && (atkSide == i || targetSide == i))
         {
             if (DefogClearHazards(i, clear))
                 return TRUE;

@@ -6299,6 +6299,11 @@ static void Cmd_removeitem(void)
      && GetMoveEffect(gCurrentMove) != EFFECT_CORROSIVE_GAS)
         GetBattlerPartyState(battler)->usedHeldItem = itemId; // Remember if switched out
 
+    if (GetItemPocket(itemId) == POCKET_BERRIES
+     && gBattleStruct->flungItem != FLUNG_ITEM_REMOVED // Thrown, not eaten
+     && GetBattlerAbility(battler) == ABILITY_CUD_CHEW)
+        gBattleMons[battler].volatiles.cudChewTimer = 2;
+
     gBattleMons[battler].item = ITEM_NONE;
     gBattleStruct->battlerState[battler].canPickupItem = TRUE;
     gBattleStruct->adrenalineOrbActivated = FALSE;

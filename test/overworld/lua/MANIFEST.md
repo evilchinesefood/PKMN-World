@@ -15504,3 +15504,14 @@ arrival leaves the follower in its ball on the player's tile until the first ste
 two Johto towns' visited flags and the warps to the first towns are set; Follow, the menus, the map cursor and the
 walks are real input. `PW_FFF_ONLY=<hoenn|kanto|johto>` runs one. Coverage, no bug found: **51/51**; **31/51**
 with the choice dropped on landing.
+
+### `StorageEmptyPartyIcon.lua`
+
+Stress pass 24, lane `newplayer`. A hub gate boxes the carried party, so the storage screen can open with
+nobody in it. Setup gives two Pokemon through the debug menu, copies them to Box 1, empties the party and
+warps to the Oldale PC. Withdraw and Move Pokemon are then real input, each from an empty party. **Oracle:**
+the 32x32 icons `gSprites` holds in the party column, against `gParties`.
+
+Before the fix the column showed a copy of Box 1's first Pokemon (11/15): Withdraw left it over the real
+icon, and a Pokemon placed by Move stayed in the second row while A on the phantom opened its menu.
+Coverage: **15/15**.

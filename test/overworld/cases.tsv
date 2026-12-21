@@ -899,3 +899,4 @@ MatchCallOldSaveRepair	lua/MatchCallOldSaveRepair.lua	fresh	0	required
 RegionLeftMidway	lua/RegionLeftMidway.lua	fresh	0	required
 TalkTwiceSameFrames	lua/TalkTwiceSameFrames.lua	fresh	0	required
 FollowerFlyFieldMove	lua/FollowerFlyFieldMove.lua	fresh	0	required
+StorageEmptyPartyIcon	lua/StorageEmptyPartyIcon.lua	fresh	0	required

@@ -585,6 +585,7 @@ is clean; keep it that way.
 | [`StoryStevenBridge.lua`](#storystevenbridgelua) | fresh new game | Story's where line for Steven's hidden bridge names the side of Fortree that leads to Route 120, walked by real input as far as Steven. |
 | [`HubPassPendingExitScenes.lua`](#hubpasspendingexitsceneslua) | fresh new game | The HUB PASS is refused in Devon while its scientist waits outside with Match Call, and in Cinnabar Gym while Bill waits; both scenes then play at their own door. |
 | [`StoryDirectorOffice.lua`](#storydirectorofficelua) | fresh new game | Story's where line for the Radio Tower Director after the Rockets leave names the fifth floor office where he answers. |
+| [`FalknerTmWording.lua`](#falknertmwordinglua) | fresh new game | Falkner's TM32 speech, given by real input, reads "It increases a POKéMON's evasion." |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -15366,3 +15367,11 @@ there. The player is then warped to the office on the other side of 5F, where he
 
 Before the fix the line said "Radio Tower, top observation", a place the tower does not have (9/10).
 Coverage: **10/10**.
+
+### `FalknerTmWording.lua`
+
+Stress pass 24, lane `newplayer`. The Violet Gym is marked beaten with TM32 still owed, the state a full Bag at
+the badge leaves. The player is warped in front of Falkner and talks to him by real input; the TM must reach
+the Bag and the DOUBLE TEAM speech is read from the message buffer as it prints.
+
+Before the fix the speech said "It increase a POKéMON's evasion." (5/6). Coverage: **6/6**.

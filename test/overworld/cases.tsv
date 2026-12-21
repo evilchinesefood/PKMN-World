@@ -206,6 +206,13 @@ GoldenrodSceneStress	lua/GoldenrodSceneStress.lua	fresh	0	required
 HubPassLeagueRooms	lua/HubPassLeagueRooms.lua	fresh	0	required
 FrontierSavePowerCut	lua/FrontierSavePowerCut.lua	fresh	0	required
 SaveWritePowerCut	lua/SaveWritePowerCut.lua	fresh	0	required
+SaveSectorCuts	lua/SaveSectorCuts.lua	fresh	0	required
+SaveSectorCutsDamagedNewest	lua/SaveSectorCutsDamagedNewest.lua	fresh	0	required
+SaveSectorCutsBothDamaged	lua/SaveSectorCutsBothDamaged.lua	fresh	0	required
+SaveSectorCutsHallOfFame	lua/SaveSectorCutsHallOfFame.lua	fresh	0	required
+SaveSectorCutsHallOfFameHoenn	lua/SaveSectorCutsHallOfFameHoenn.lua	fresh	0	required
+SaveSlotRotation	lua/SaveSlotRotation.lua	fresh	0	required
+SaveEveryField	lua/SaveEveryField.lua	fresh	0	required
 SaveGateStress	lua/SaveGateStress.lua	fresh	0	required
 BadSectorBootStress	lua/BadSectorBootStress.lua	fresh	0	required
 SaveWriteFailStress	lua/SaveWriteFailStress.lua	fresh	0	required

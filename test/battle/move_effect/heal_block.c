@@ -34,3 +34,27 @@ SINGLE_BATTLE_TEST("Baton Pass keeps Heal Block on healing moves until the origi
         EXPECT_EQ(CheckMoveLimitations(battler, 0, MOVE_LIMITATION_HEAL_BLOCK), expire ? 0 : (1 << 0) | (1 << 2));
     }
 }
+
+DOUBLE_BATTLE_TEST("Heal Block still affects the other foe when one is behind a Substitute")
+{
+    enum Move leftMove, rightMove;
+
+    PARAMETRIZE { leftMove = MOVE_SUBSTITUTE; rightMove = MOVE_CELEBRATE; }
+    PARAMETRIZE { leftMove = MOVE_CELEBRATE; rightMove = MOVE_SUBSTITUTE; }
+    PARAMETRIZE { leftMove = MOVE_CELEBRATE; rightMove = MOVE_CELEBRATE; }
+
+    GIVEN {
+        PLAYER(SPECIES_WOBBUFFET);
+        PLAYER(SPECIES_WYNAUT);
+        OPPONENT(SPECIES_WOBBUFFET);
+        OPPONENT(SPECIES_WYNAUT);
+    } WHEN {
+        TURN { MOVE(opponentLeft, leftMove); MOVE(opponentRight, rightMove); }
+        TURN { MOVE(playerLeft, MOVE_HEAL_BLOCK); }
+    } SCENE {
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_HEAL_BLOCK, playerLeft);
+    } THEN {
+        EXPECT_EQ((u32)opponentLeft->volatiles.healBlock, leftMove != MOVE_SUBSTITUTE);
+        EXPECT_EQ((u32)opponentRight->volatiles.healBlock, rightMove != MOVE_SUBSTITUTE);
+    }
+}

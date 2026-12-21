@@ -171,6 +171,20 @@ static u8 WriteSaveSectorOrSlot(u16 sectorId, const struct SaveSectorLocation *l
 
         if (gDamagedSaveSectors)
         {
+            u32 slot = NUM_SECTORS_PER_SLOT * (gSaveCounter % NUM_SAVE_SLOTS);
+            u32 damaged = (gDamagedSaveSectors >> slot) & ((1 << NUM_SECTORS_PER_SLOT) - 1);
+
+            // Over a damaged slot, a sector that kept its old contents can carry this save's counter
+            // and complete it. Take back one sector that was written, so the slot cannot validate.
+            for (i = 0; damaged != 0 && i < NUM_SECTORS_PER_SLOT; i++)
+            {
+                if (!(damaged & (1 << i)))
+                {
+                    EraseFlashSector(slot + i);
+                    break;
+                }
+            }
+
             // At least one sector save failed
             status = SAVE_STATUS_ERROR;
             gLastWrittenSector = gLastKnownGoodSector;

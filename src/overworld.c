@@ -2475,7 +2475,7 @@ static void FieldCB_FadeTryShowMapPopup(void)
 {
     if (gMapHeader.showMapName == TRUE && SecretBaseMapPopupEnabled() == TRUE)
         ShowMapNamePopup();
-    FieldCB_WarpExitFadeFromBlack();
+    FieldCB_ContinueFadeFromBlack();
 }
 
 // An older save on this shore can contain the previous dock tiles, boat and

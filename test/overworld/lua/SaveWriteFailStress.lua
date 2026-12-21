@@ -28,10 +28,14 @@
 --                          a permanent and then a transient fault (see frontierSaves below).
 --   SaveWriteFailDamagedNewest  Start-menu saves over a cart whose newest slot has one damaged byte, so
 --                          the save rewrites a slot whose old sectors carry its own counter: the
---                          erase ahead of the save failing alone (the save completes), and the last
---                          and a middle sector dead, wipeable or not. The screen must report the
---                          failure and the next boot must load the older save, never the new
---                          sectors completed by the old one that could not be replaced.
+--                          erase ahead of the save failing alone (the save completes), and the
+--                          first, a middle, the last or every sector dead, wipeable or not, in
+--                          either slot. The screen must report the failure and the next boot must
+--                          load the older save, never the new sectors completed by the old one that
+--                          could not be replaced.
+--
+-- After a permanent fault in a Start-menu save no byte outside the slot being written may have changed,
+-- and once the fault is gone the next save must complete and load.
 --
 -- Run via test/overworld/mgba-run.sh test/overworld/lua/SaveWriteFailStress.lua <rom>, or a wrapper.
 
@@ -222,7 +226,34 @@ local function stepAside()
   return { F.pos() }
 end
 
+-- ---- what a failed save may touch ------------------------------------------------------------
+-- client.loadsave makes the loaded file the one the flash writes through to.
+local cart = LIVE
+local function image() local f = assert(io.open(cart, "rb")); local s = f:read("a"); f:close(); return s:sub(1, 32 * SECTOR) end
+-- A save writes slot counter % 2. Every byte outside that slot must survive a save that fails.
+local function onlySlotChanged(tag, before, slot, noneWritten)
+  F.idle(200)
+  local after, outside, inside = image(), {}, 0
+  for n = 0, 31 do
+    if before:sub(n * SECTOR + 1, (n + 1) * SECTOR) ~= after:sub(n * SECTOR + 1, (n + 1) * SECTOR) then
+      if n // 14 == slot then inside = inside + 1 else outside[#outside + 1] = n end
+    end
+  end
+  F.check(tag .. ": the failed save changes nothing outside its own slot", #outside == 0 and (inside > 0 or noneWritten),
+    string.format("%d changed in slot %d, outside: %s", inside, slot, table.concat(outside, ",")))
+end
+
 -- ---- Start-menu saves ------------------------------------------------------------------------
+-- With the fault gone, the next Start-menu save must complete and load.
+local function saveAgain(tag, tile, counter)
+  local st = startSave()
+  local v = toMenu(tag .. "_again")
+  F.check(tag .. ": the next save completes and loads cleanly",
+    st == "done" and v and v.status == OK and not v.err and v.counter == counter,
+    st .. (v and string.format(" status=%s counter=%d want %d", STATUS_NAME[v.status] or "?", v.counter, counter) or ""))
+  return v and continueTo(tag .. "_again", tile)
+end
+
 local function startMenuSaves()
   local tile1 = { F.pos() }
   local a = startSave()
@@ -247,6 +278,8 @@ local function startMenuSaves()
     local tileTry = stepAside()
     local sector = c.id == ALL and ALL or ((counter + 1) % 2) * 14 + (c.id + F.r16(S.gLastWrittenSector) + 1) % 14
     F.L(string.format("  %s: sector %s ret %d from counter %d", c.tag, sector == ALL and "all" or tostring(sector), c.ret, counter))
+    F.idle(200)
+    local before = image()
     install(S.ProgramFlashSector, 0, sector, c.ret)
     if c.unwipeable then install(S.ProgramFlashByte, 1, sector, 0) end
     local st = startSave()
@@ -263,67 +296,99 @@ local function startMenuSaves()
         v and string.format("status=%s counter=%d", STATUS_NAME[v.status] or "?", v.counter))
       tileSaved, counter = tileTry, counter + 1
     else
+      onlySlotChanged(c.tag, before, (counter + 1) % 2)
       F.check(c.tag .. ": the save before the fault loads", v and (v.status == OK or v.status == ERROR) and v.counter == counter,
         v and string.format("status=%s counter=%d", STATUS_NAME[v.status] or "?", v.counter))
     end
     if not v or not continueTo(c.tag, tileSaved) then break end
+    if not c.transient then
+      tileSaved, counter = stepAside(), counter + 1
+      if not saveAgain(c.tag, tileSaved, counter) then break end
+    end
   end
 end
 
 -- ---- Start-menu saves over a damaged newest slot -----------------------------------------------
 local function damagedNewest()
   local OUT = os.getenv("PW_OUT") or "./"
-  local function image(p) local f = assert(io.open(p, "rb")); local s = f:read("a"); f:close(); return s end
-  local tileOld = { F.pos() }
-  local a = startSave()
-  stepAside()
-  local b = startSave()
-  F.idle(200)
-  if not F.check("the hub game saves twice", a == "done" and b == "done" and F.r32(S.gSaveCounter) == 2, a .. "," .. b) then return end
-  local base = image(LIVE):sub(1, 32 * SECTOR)
-  -- Where each id sits in the newest slot (counter 2, sectors 0 to 13), and one bad byte in id 5.
-  local home = {}
-  for n = 0, 13 do home[string.unpack("<I2", base, n * SECTOR + 0xFF5)] = n end
-  local at = home[5] * SECTOR + 101
-  base = base:sub(1, at - 1) .. string.char(base:byte(at) ~ 0xFF) .. base:sub(at + 1)
+  local tiles, shots = {}, {}
+  for n = 1, 3 do
+    if n > 1 then stepAside() end
+    tiles[n] = { F.pos() }
+    local st = startSave()
+    F.idle(200)
+    if not F.check("save " .. n .. " of the hub game", st == "done" and F.r32(S.gSaveCounter) == n, st) then return end
+    shots[n] = image()
+  end
+  -- The cart whose newest save is number n (2 fills sectors 0 to 13, 3 fills 14 to 27), with one bad
+  -- byte in id 5, and where each id sits in that slot.
+  local function damaged(n)
+    local first, base, home = 14 * (n % 2), shots[n], {}
+    for k = first, first + 13 do home[string.unpack("<I2", base, k * SECTOR + 0xFF5)] = k end
+    local at = home[5] * SECTOR + 101
+    return base:sub(1, at - 1) .. string.char(base:byte(at) ~ 0xFF) .. base:sub(at + 1), home
+  end
+  -- id: the logical sector that is dead; at: the physical one, counted from the slot's first; neither:
+  -- every sector of the slot.
   local cases = {
-    { tag = "early_erase_fails", id = 13, eraseOnly = true },
-    { tag = "last_dead", id = 13 },
-    { tag = "last_unwipeable", id = 13, unwipeable = true },
-    { tag = "middle_dead", id = 7 },
-    { tag = "middle_unwipeable", id = 7, unwipeable = true },
+    { tag = "early_erase_fails", n = 2, id = 13, eraseOnly = true },
+    { tag = "last_dead", n = 2, id = 13 },
+    { tag = "last_unwipeable", n = 2, id = 13, unwipeable = true },
+    { tag = "middle_dead", n = 2, id = 7 },
+    { tag = "middle_unwipeable", n = 2, id = 7, unwipeable = true },
+    { tag = "first_unwipeable", n = 2, id = 0, unwipeable = true },
+    { tag = "slot0_low_unwipeable", n = 2, at = 0, unwipeable = true },
+    { tag = "slot0_high_unwipeable", n = 2, at = 13, unwipeable = true },
+    { tag = "slot0_all_dead", n = 2 },
+    { tag = "slot0_all_unwipeable", n = 2, unwipeable = true },
+    { tag = "slot1_low_unwipeable", n = 3, at = 0, unwipeable = true },
+    { tag = "slot1_high_unwipeable", n = 3, at = 13, unwipeable = true },
+    { tag = "slot1_all_dead", n = 3 },
+    { tag = "slot1_all_unwipeable", n = 3, unwipeable = true },
   }
   for _, c in ipairs(cases) do
+    local base, home = damaged(c.n)
+    local slot, tileOld = c.n % 2, tiles[c.n - 1]
+    local whole = not c.id and not c.at
+    local sector = whole and ALL or c.id and home[c.id] or 14 * slot + c.at
+    local bits = whole and 0x3FFF << (14 * slot) or 1 << sector
     local p = OUT .. c.tag .. ".sav"
     local f = assert(io.open(p, "wb")); f:write(base); f:close()
     client.loadsave(p)
+    cart = p
     local v = toMenu(c.tag .. "_start")
-    if not F.check(c.tag .. ": the boot falls back to the older save", v and v.status == ERROR and v.counter == 1) then return end
+    if not F.check(c.tag .. ": the boot falls back to the older save", v and v.status == ERROR and v.counter == c.n - 1) then return end
     if not continueTo(c.tag .. "_start", tileOld) then return end
     local tileTry = stepAside()
-    install(S.EraseFlashSector, 2, home[c.id], 1)
-    if not c.eraseOnly then install(S.ProgramFlashSector, 0, home[c.id], 1) end
-    if c.unwipeable then install(S.ProgramFlashByte, 1, home[c.id], 0) end
+    F.idle(200)
+    local before = image()
+    -- With the whole slot dead the erase stays real, so one aimed at the good slot would show.
+    if not whole then install(S.EraseFlashSector, 2, sector, 1) end
+    if not c.eraseOnly then install(S.ProgramFlashSector, 0, sector, 1) end
+    if c.unwipeable then install(S.ProgramFlashByte, 1, sector, 0) end
     local st = startSave()
     if c.eraseOnly then
       restore()
       F.check(c.tag .. ": the save completes", st == "done", st)
       v = toMenu(c.tag .. "_reboot")
-      F.check(c.tag .. ": the new save loads cleanly", v and v.status == OK and not v.err and v.counter == 2,
+      F.check(c.tag .. ": the new save loads cleanly", v and v.status == OK and not v.err and v.counter == c.n,
         v and string.format("status=%s counter=%d", STATUS_NAME[v.status] or "?", v.counter))
       if not v or not continueTo(c.tag, tileTry) then return end
     else
       if not F.check(c.tag .. ": the save opens the save-failed screen", st == "failscreen", st) then restore(); return end
-      local seen, damaged = followFailScreen(c.tag)
+      local seen, reported = followFailScreen(c.tag)
       restore()
       local want = c.unwipeable and "cannot_continue,return_to_title" or "return_to_title"
-      F.check(c.tag .. ": the screen reports the damaged sector", seen == want and damaged == 1 << home[c.id],
-        string.format("%s 0x%08X", seen, damaged))
+      F.check(c.tag .. ": the screen reports the damaged memory", seen == want and reported == bits,
+        string.format("%s 0x%08X want 0x%08X", seen, reported, bits))
+      onlySlotChanged(c.tag, before, slot, whole and c.unwipeable)
       v = toMenu(c.tag .. "_reboot")
-      F.check(c.tag .. ": the boot loads the older save and says so", v and v.status == ERROR and v.err and v.counter == 1,
+      -- A slot whose every sector is wiped reads as empty, so the older save then loads without a warning.
+      F.check(c.tag .. ": the boot loads the older save", v and v.counter == c.n - 1
+        and ((v.status == ERROR and v.err) or (whole and v.status == OK and not v.err)),
         v and string.format("status=%s window=%s counter=%d", STATUS_NAME[v.status] or "?", tostring(v.err), v.counter))
-      if v and v.counter ~= 1 then F.shot(c.tag .. "_mix") end
-      continueTo(c.tag, tileOld)
+      if v and v.counter ~= c.n - 1 then F.shot(c.tag .. "_mix") end
+      if v and continueTo(c.tag, tileOld) then saveAgain(c.tag, stepAside(), c.n) end
     end
   end
 end

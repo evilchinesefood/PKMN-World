@@ -230,14 +230,14 @@ is clean; keep it that way.
 | [`SaveSectorCuts.lua`](#savesectorcutslua) | fresh new game | The power fails after every number of sector writes of a save, and once more with the next sector already erased; three more rows do it over a damaged cart and in both Hall of Fame inductions. |
 | [`SaveSlotRotation.lua`](#saveslotrotationlua) | fresh new game | 34 saves in a row checked in the flash itself, and the save counter's wrap past 0xFFFFFFFF. |
 | [`SaveEveryField.lua`](#saveeveryfieldlua) | fresh new game | A full game (Bag, item PC, 420 boxed Pokemon, records, flags and vars of the three regions) compared field by field across two saves, resets and CONTINUEs. |
-| [`ContinueOnDoorTile.lua`](#continueondoortilelua) | fresh new game | A save made standing on a door tile with no warp (Mahogany's shop, the Trainer Hill courtyard, the S.S. Aqua) continues on that tile. |
+| [`ContinueOnDoorTile.lua`](#continueondoortilelua) | fresh new game | A save made standing on a door tile with no warp (Mahogany's shop, the Trainer Hill courtyard, the S.S. Aqua) continues on that tile, and one made on stairs, pads, mats, escalators, in or under water or on the bike continues in place with its map name popup. |
 | [`OldSaveSweep.lua`](#oldsavesweeplua) | tracked fixtures, swapped in | Every tracked format 14, 15 and 16 save continued, compared field by field with its file, walked, saved and continued again; formats 3 and 13 refused. |
 | [`SaveAfterBadgesKanto.lua`](#saveafterbadgeskantolua) | fresh new game | Save, soft reset and CONTINUE straight after each gym leader's first defeat, one row per region. |
 | [`SaveWriteFailStress.lua`](#savewritefailstresslua) | fresh new game | Flash sectors that will not verify, will not erase or cannot be wiped, in Start-menu saves: the save-failed screen's texts, an intact heap on every screen, and what the next boot loads. |
 | [`SaveWriteFailHofKanto.lua`](#savewritefailstresslua) | fresh new game | The same faults in the Kanto and Hoenn Hall of Fame inductions: the induction must reach its soft reset and keep its record. |
 | [`SaveWriteFailHofHoenn.lua`](#savewritefailstresslua) | fresh new game | A transient fault in the Hoenn induction after a clean Kanto one: the retry must keep both records. |
 | [`SaveWriteFailFrontier.lua`](#savewritefailstresslua) | fresh new game | The same faults in the Battle Tower lobby's SAVE_LINK save when a paused challenge resumes. |
-| [`SaveWriteFailDamagedNewest.lua`](#savewritefailstresslua) | fresh new game | A failing erase, and dead and unwipeable sectors, while a save replaces a damaged newest slot: the failure is reported and the older save loads whole. |
+| [`SaveWriteFailDamagedNewest.lua`](#savewritefailstresslua) | fresh new game | A failing erase, and dead and unwipeable sectors, while a save replaces a damaged newest slot: the failure is reported, the good slot is untouched, the older save loads whole and the next save works. |
 | [`SpecialSectorDamage.lua`](#specialsectordamagelua) | fresh new game | The Hall of Fame, Trainer Hill and recorded battle sectors damaged one at a time, then both Hall of Fame viewers and the Frontier Pass's Battle Record with real input. |
 | [`RelearnerHeartsMash.lua`](#relearnerheartsmashlua) | fresh new game | The move relearner's contest hearts checked every frame under seeded mashes of the summary relearner (both pages, the forget-move screen) and the Fallarbor, Blackthorn and Two Island relearners: none on the battle page or under a Yes/No, all 16 for a contest-page move, never stale; two Bs leave the summary relearner, B at a scripted give-up keeps the list. |
 | [`DexNavHudFrames.lua`](#dexnavhudframeslua) | fresh new game | DexNav's search HUD on a Hoenn, Kanto and Johto route with five Options frame types and four weathers: its frame tiles (0x223..) and palette 13 hold the ROM art, the message box and selected-frame tiles and palettes 14/15 stay untouched, and a sign, a walk and the Start menu leave BG0 clean. |
@@ -3325,7 +3325,12 @@ memory setup; the saves and CONTINUEs are real input.
 `SetUpWarpExitTask` walks the player off a door tile after a warp. CONTINUE ran it too, so a save made
 on a door tile that no warp covers came back one tile further on: in the wall above the Trainer Hill
 courtyard's doorway, in the S.S. Aqua's stair rail, or a tile down in Mahogany's shop. Unfixed
-**19/25**. A case beside the courtyard's doorway is the control.
+**133/139**. A case beside the courtyard's doorway is the control.
+
+The other places are an arrival mat, a ladder, two kinds of warp pad, stairs both ways, the hub's
+escalators, open water, underwater, the Mach Bike and plain ground, reached by scripted warps. The
+tile, the avatar state and control must come back, and the map name popup must open on the maps that
+show one and stay away on the others.
 
 ### `OldSaveSweep.lua`
 

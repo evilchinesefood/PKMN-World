@@ -679,3 +679,25 @@ AI_SINGLE_BATTLE_TEST("AI does not use Soak on a target that is already pure Wat
         TURN { SCORE_LT_VAL(opponent, MOVE_SOAK, AI_SCORE_DEFAULT); EXPECT_MOVE(opponent, MOVE_THUNDER_SHOCK); }
     }
 }
+
+AI_SINGLE_BATTLE_TEST("AI damage calcs weaken Earthquake by the terrain they are given, not by the one in play")
+{
+    bool32 inPlay;
+    PARAMETRIZE { inPlay = FALSE; }
+    PARAMETRIZE { inPlay = TRUE; }
+
+    GIVEN {
+        ASSUME(GetMoveEffect(MOVE_EARTHQUAKE) == EFFECT_EARTHQUAKE);
+        AI_FLAGS(AI_FLAG_CHECK_BAD_MOVE | AI_FLAG_TRY_TO_FAINT | AI_FLAG_CHECK_VIABILITY);
+        PLAYER(SPECIES_SNORLAX) { Moves(MOVE_GRASSY_TERRAIN, MOVE_CELEBRATE); }
+        OPPONENT(SPECIES_SNORLAX) { Moves(MOVE_EARTHQUAKE); }
+    } WHEN {
+        TURN { MOVE(player, inPlay ? MOVE_GRASSY_TERRAIN : MOVE_CELEBRATE); }
+    } THEN {
+        uq4_12_t effectiveness;
+        u32 none = AI_CalcDamage(MOVE_EARTHQUAKE, B_BATTLER_1, B_BATTLER_0, &effectiveness, NO_GIMMICK, NO_GIMMICK, 0, 0).maximum;
+        u32 grassy = AI_CalcDamage(MOVE_EARTHQUAKE, B_BATTLER_1, B_BATTLER_0, &effectiveness, NO_GIMMICK, NO_GIMMICK, 0, STATUS_FIELD_GRASSY_TERRAIN).maximum;
+        EXPECT_EQ((gFieldStatuses & STATUS_FIELD_GRASSY_TERRAIN) != 0, inPlay);
+        EXPECT_MUL_EQ(none, Q_4_12(0.5), grassy);
+    }
+}

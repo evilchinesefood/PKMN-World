@@ -239,10 +239,9 @@ local function blockers()
   return t
 end
 
--- First step of a shortest walk to (tx, ty), or nil.
-local function nextDir(grid, tx, ty)
+-- First step of a shortest walk to (tx, ty), or nil. `block` holds the tiles to walk around.
+local function nextDir(grid, tx, ty, block)
   local x0, y0 = F.pos()
-  local block = blockers()
   local function open(x, y)
     local row = grid[y + 1]
     if not row or x < 0 or x >= #row then return false end
@@ -360,7 +359,10 @@ end
 local function walkTo(grid, tx, ty)
   local x, y = F.pos()
   if x == tx and y == ty then return true end
-  local dir = nextDir(grid, tx, ty)
+  local dir = nextDir(grid, tx, ty, blockers())
+  -- The wild room is one lane wide, so a wandering wild Pokemon anywhere along it leaves no way
+  -- around. Walk up to it as a player would: the contact starts its battle and clears the lane.
+  if not dir and grid == GRID[WILD] then dir = nextDir(grid, tx, ty, {}) end
   if dir then F.step(dir) else F.idle(20) end
   return false
 end

@@ -3104,9 +3104,14 @@ static enum MoveEndResult MoveEndUpdateLastMoves(struct BattleCalcValues *cv)
         RestoreTarget();
     }
 
+    // Future Sight and Doom Desire land after every battler has acted. That hit is not a new use of the
+    // move, and its user may have left the field.
+    bool32 isDelayedHit = gCurrentTurnActionNumber >= gBattlersCount;
+
     // Copycat follows the announced move even on a miss, immunity, switch or self-KO.
     // Round and the Fusion moves still need the last successful move in gLastUsedMove.
-    if (!gBattleStruct->unableToUseMove
+    if (!isDelayedHit
+     && !gBattleStruct->unableToUseMove
      && gChosenMove != MOVE_UNAVAILABLE
      && !gSpecialStatuses[cv->battlerAtk].dancerUsedMove)
     {
@@ -3120,7 +3125,11 @@ static enum MoveEndResult MoveEndUpdateLastMoves(struct BattleCalcValues *cv)
      && originalEffect != EFFECT_HEALING_WISH
      && originalEffect != EFFECT_LUNAR_DANCE)
     {
-        if (!gBattleStruct->unableToUseMove)
+        if (isDelayedHit)
+        {
+            // Keep the attacker's own move history.
+        }
+        else if (!gBattleStruct->unableToUseMove)
         {
             if (!gSpecialStatuses[cv->battlerAtk].dancerUsedMove)
             {

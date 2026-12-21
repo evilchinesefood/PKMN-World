@@ -412,3 +412,38 @@ SINGLE_BATTLE_TEST("Toxic Chain does not trigger from Future Sight if the user i
         EXPECT(opponent->status1 == 0);
     }
 }
+
+SINGLE_BATTLE_TEST("Future Sight does not replace its user's last move when it lands")
+{
+    GIVEN {
+        PLAYER(SPECIES_WOBBUFFET) { Speed(3); Moves(MOVE_FUTURE_SIGHT, MOVE_POUND, MOVE_CELEBRATE); }
+        OPPONENT(SPECIES_WYNAUT) { Speed(2); Moves(MOVE_ENCORE, MOVE_CELEBRATE); }
+    } WHEN {
+        TURN { MOVE(player, MOVE_FUTURE_SIGHT); }
+        TURN { }
+        TURN { MOVE(player, MOVE_POUND); MOVE(opponent, MOVE_CELEBRATE); }
+    } SCENE {
+        MESSAGE("The opposing Wynaut took the Future Sight attack!");
+    } THEN {
+        EXPECT_EQ(gLastMoves[B_BATTLER_0], MOVE_POUND);
+        EXPECT_EQ(gLastResultingMoves[B_BATTLER_0], MOVE_POUND);
+    }
+}
+
+SINGLE_BATTLE_TEST("Future Sight does not give its last move to the Pokemon that replaced its user")
+{
+    GIVEN {
+        PLAYER(SPECIES_WOBBUFFET) { Speed(1); }
+        PLAYER(SPECIES_WYNAUT) { Speed(1); }
+        OPPONENT(SPECIES_WYNAUT) { Speed(2); }
+    } WHEN {
+        TURN { MOVE(player, MOVE_FUTURE_SIGHT); }
+        TURN { }
+        TURN { SWITCH(player, 1); MOVE(opponent, MOVE_CELEBRATE); }
+        TURN { MOVE(opponent, MOVE_ENCORE); MOVE(player, MOVE_CELEBRATE); }
+    } SCENE {
+        MESSAGE("The opposing Wynaut took the Future Sight attack!");
+        MESSAGE("The opposing Wynaut used Encore!");
+        MESSAGE("But it failed!");
+    }
+}

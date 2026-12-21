@@ -390,3 +390,22 @@ SINGLE_BATTLE_TEST("Copycat repeats a move blocked by Protect")
         HP_BAR(opponent);
     }
 }
+
+SINGLE_BATTLE_TEST("Copycat copies the last used move after Future Sight lands")
+{
+    GIVEN {
+        ASSUME(GetMoveEffect(MOVE_FUTURE_SIGHT) == EFFECT_FUTURE_SIGHT);
+        PLAYER(SPECIES_WOBBUFFET) { Speed(1); }
+        OPPONENT(SPECIES_WYNAUT) { Speed(2); }
+    } WHEN {
+        TURN { MOVE(player, MOVE_FUTURE_SIGHT); }
+        TURN { }
+        TURN { MOVE(opponent, MOVE_CELEBRATE); MOVE(player, MOVE_POUND); }
+        TURN { MOVE(opponent, MOVE_COPYCAT); }
+    } SCENE {
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_POUND, player);
+        MESSAGE("The opposing Wynaut took the Future Sight attack!");
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_COPYCAT, opponent);
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_POUND, opponent);
+    }
+}

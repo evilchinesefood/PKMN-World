@@ -322,3 +322,24 @@ SINGLE_BATTLE_TEST("Fissure does not announce a knockout for Endure or a Focus S
         EXPECT_EQ(opponent->hp, 1);
     }
 }
+
+DOUBLE_BATTLE_TEST("A one-hit KO redirected by Follow Me is announced once and not again for the next attack")
+{
+    GIVEN {
+        PLAYER(SPECIES_WOBBUFFET) { Speed(3); }
+        PLAYER(SPECIES_WOBBUFFET) { Speed(2); }
+        OPPONENT(SPECIES_WYNAUT) { Speed(5); }
+        OPPONENT(SPECIES_WYNAUT) { Speed(1); }
+        OPPONENT(SPECIES_WYNAUT) { Speed(4); }
+    } WHEN {
+        TURN { MOVE(opponentLeft, MOVE_FOLLOW_ME); MOVE(playerLeft, MOVE_FISSURE, target: opponentRight, hit: TRUE);
+               MOVE(playerRight, MOVE_POUND, target: opponentRight); SEND_OUT(opponentLeft, 2); }
+    } SCENE {
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_FISSURE, playerLeft);
+        HP_BAR(opponentLeft, hp: 0);
+        MESSAGE("It's a one-hit KO!");
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_POUND, playerRight);
+        HP_BAR(opponentRight);
+        NOT MESSAGE("It's a one-hit KO!");
+    }
+}

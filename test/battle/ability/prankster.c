@@ -297,3 +297,18 @@ SINGLE_BATTLE_TEST("(Z-MOVE) Prankster gives a status Z-Move one stage of priori
             ANIMATION(ANIM_TYPE_MOVE, move, opponent);
     }
 }
+
+SINGLE_BATTLE_TEST("A Prankster user Encored from a status move into an attack can hit a Dark-type Pokémon")
+{
+    GIVEN {
+        PLAYER(SPECIES_WHIMSICOTT) { Speed(1); Ability(ABILITY_PRANKSTER); Moves(MOVE_POUND, MOVE_COTTON_GUARD); }
+        OPPONENT(SPECIES_IMPIDIMP) { Speed(2); Ability(ABILITY_PRANKSTER); Moves(MOVE_ENCORE, MOVE_CELEBRATE); }
+    } WHEN {
+        TURN { MOVE(player, MOVE_POUND); }
+        TURN { MOVE(opponent, MOVE_ENCORE); MOVE(player, MOVE_COTTON_GUARD); }
+    } SCENE {
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_ENCORE, opponent);
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_POUND, player);
+        HP_BAR(opponent);
+    }
+}

@@ -640,7 +640,11 @@ static void MoveMapViewToBackup(enum Connection direction)
     {
         for (x = 0; x < x2; x++)
         {
-            sBackupMapData[x + x0 + width * (y + y0)] = mapView[i + x + MAP_OFFSET_W * (j + y)];
+            u16 block = mapView[i + x + MAP_OFFSET_W * (j + y)];
+
+            // A cell outside the last map and its neighbours may lie in one of this map's neighbours.
+            if (block != MAPGRID_UNDEFINED)
+                sBackupMapData[x + x0 + width * (y + y0)] = block;
         }
     }
 

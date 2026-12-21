@@ -584,6 +584,10 @@ is clean; keep it that way.
 | [`HubCuratorWhereabouts.lua`](#hubcuratorwhereaboutslua) | fresh new game | The World Transit tour's closing line names a place from which the Charm Curator is on screen, and he hands over the HUB PASS and the POKeVIAL there. |
 | [`StoryStevenBridge.lua`](#storystevenbridgelua) | fresh new game | Story's where line for Steven's hidden bridge names the side of Fortree that leads to Route 120, walked by real input as far as Steven. |
 | [`HubPassPendingExitScenes.lua`](#hubpasspendingexitsceneslua) | fresh new game | The HUB PASS is refused in Devon while its scientist waits outside with Match Call, and in Cinnabar Gym while Bill waits; both scenes then play at their own door. |
+| [`ShipTrainerWhiteout.lua`](#shiptrainerwhiteoutlua) | fresh new game | A whiteout to a trainer aboard the S.S. Anne, the S.S. Aqua (mid maiden voyage) and the S.S. Tidal (under way): a healed team, control, no cruise left running, and the voyage still on offer. |
+| [`SightLineMenuFrames.lua`](#sightlinemenuframeslua) | fresh new game | START, the registered HUB PASS, R or A pressed on every third frame of a step into a trainer's sight line (Hoenn, Kanto, Johto) or onto a story trigger (Route 22, Route 32): the menu closes and the scene still runs. |
+| [`StevenTagBattleLoss.lua`](#steventagbattlelosslua) | fresh new game | The Space Center tag battle beside Steven, lost and then won with slots 2, 4 and 6 of a full party: all six come back in order with their items, and the battle stays on offer after the loss. |
+| [`QuizLadyWordEntry.lua`](#quizladywordentrylua) | fresh new game | Lilycove's Quiz Lady: leaving her word screen half filled, her prize with a full Bag, and giving up the player's own quiz while choosing its prize or writing it. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -15360,3 +15364,37 @@ over the gym roof and the open sea. `IsSceneWaitingOutside` in `src/item_use.c` 
 The suite uses the pass and follows whichever way out it gets, so an unfixed ROM fails on the lost Match Call
 and on the walk's path. Blaine's two vars are written; Devon's scene, the pass, the gate, Briney's voyage,
 Surf, both exit scenes and the PokeNav tutorial are real input. Measured **19/19** fixed and **17/19** before.
+
+### `ShipTrainerWhiteout.lua`
+
+A level 2 Magikarp that only knows Splash loses to a real trainer aboard each region's ship. The Aqua is lost
+to Stanly at voyage state 2, whose defeat is what advances the story; its sailor then boards the player again
+from state 1. The Tidal is lost under way with its cruise counter running, then boarded again: the new voyage
+takes a whole leg (205 steps to the halfway call), not what was left of the old one. The voyage vars and the
+warp aboard are set; the talk or sight line, the fight, the whiteout, the boarding and the walk are real input.
+Coverage, no bug found: **37/37**.
+
+### `SightLineMenuFrames.lua`
+
+From one savestate per place, the player steps into Calvin's (Route 102), Ben's (Route 3) or Mikey's (Route 30)
+sight line, or onto Route 22's rival trigger or Route 32's guide trigger, with a button down for two frames
+starting at every third frame from 0 to 21. START and SELECT can win the frame and open a menu first, so the suite
+closes it and takes the step; either way the battle or scene must then run with the player on the same map.
+160 tries. `PW_SLF_ONLY=<name>` runs one place. Coverage, no bug found: **31/31**.
+
+### `StevenTagBattleLoss.lua`
+
+`LanceMultiOutcome` covers a forfeit of Johto's partner battle; this one loses Hoenn's outright. Six Pokemon
+with held items go in and slots 2, 4 and 6 are picked. After the loss the personality order, species, items,
+experience and moves of all six are compared with before (friendship is logged, since fainting lowers it), all
+are healed, and Steven's battle and empty house are unchanged. The foes' HP is lowered for the win only.
+Coverage, no bug found: **26/26**.
+
+### `QuizLadyWordEntry.lua`
+
+The Quiz Lady is there for one trainer ID in three and had no suite. Pressing only A on her word screen enters
+the same word for ever, which `ChaosWalk` once reported as a battle that never ended; B and Yes leave it. A
+right answer with a full Items pocket keeps the prize for the player, refuses it again, then gives exactly one. A prize picked for the player's own quiz stays in the Bag when the
+nine-word question is given up.
+Her offset in SaveBlock1 is measured from her own init and rebased on every read, because the block moves on
+each warp. Coverage, no bug found: **31/31**.

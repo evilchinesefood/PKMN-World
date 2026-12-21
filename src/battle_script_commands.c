@@ -3522,6 +3522,9 @@ static bool32 CanApplyAdditionalEffect(const struct AdditionalEffect *additional
     if (additionalEffect->preAttackEffect)
         return FALSE;
 
+    if (additionalEffect->moveEffect == MOVE_EFFECT_SECRET_POWER) // Waits for the end of the move, see MoveEndMoveBlock
+        return FALSE;
+
     if (additionalEffect->pledgeCombo && gBattleStruct->pledgeState != PLEDGE_COMBO_ATTACK)
         return FALSE;
 

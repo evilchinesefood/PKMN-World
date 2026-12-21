@@ -3558,6 +3558,24 @@ static enum MoveEndResult MoveEndSheerForce(struct BattleCalcValues *cv)
     return MOVEEND_RESULT_CONTINUE;
 }
 
+// Happens after the target's Abilities and items, so not if they made the user faint
+static bool32 TrySecretPowerEffect(struct BattleCalcValues *cv, enum BattlerId battlerDef)
+{
+    const u8 *moveEndScript = gBattlescriptCurrInstr;
+
+    if (!MoveHasAdditionalEffect(cv->move, MOVE_EFFECT_SECRET_POWER)
+     || !IsBattlerAlive(cv->battlerAtk)
+     || !IsBattlerTurnDamaged(battlerDef, EXCLUDING_SUBSTITUTES))
+        return FALSE;
+
+    u32 chance = CalcSecondaryEffectChance(cv->battlerAtk, cv->abilities[cv->battlerAtk], GetMoveAdditionalEffectById(cv->move, 0));
+    if (!RandomPercentage(RNG_SECONDARY_EFFECT, chance))
+        return FALSE;
+
+    SetMoveEffect(cv->battlerAtk, battlerDef, MOVE_EFFECT_SECRET_POWER, moveEndScript, NO_FLAGS);
+    return gBattlescriptCurrInstr != moveEndScript;
+}
+
 static enum MoveEndResult MoveEndMoveBlock(struct BattleCalcValues *cv)
 {
     enum MoveEndResult result = MOVEEND_RESULT_CONTINUE;
@@ -3571,6 +3589,9 @@ static enum MoveEndResult MoveEndMoveBlock(struct BattleCalcValues *cv)
 
         if (battlerDef == cv->battlerAtk)
             continue;
+
+        if (TrySecretPowerEffect(cv, battlerDef))
+            return MOVEEND_RESULT_RUN_SCRIPT;
 
         switch (cv->moveEffect)
         {

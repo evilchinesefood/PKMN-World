@@ -584,6 +584,7 @@ is clean; keep it that way.
 | [`HubCuratorWhereabouts.lua`](#hubcuratorwhereaboutslua) | fresh new game | The World Transit tour's closing line names a place from which the Charm Curator is on screen, and he hands over the HUB PASS and the POKeVIAL there. |
 | [`StoryStevenBridge.lua`](#storystevenbridgelua) | fresh new game | Story's where line for Steven's hidden bridge names the side of Fortree that leads to Route 120, walked by real input as far as Steven. |
 | [`HubPassPendingExitScenes.lua`](#hubpasspendingexitsceneslua) | fresh new game | The HUB PASS is refused in Devon while its scientist waits outside with Match Call, and in Cinnabar Gym while Bill waits; both scenes then play at their own door. |
+| [`StoryDirectorOffice.lua`](#storydirectorofficelua) | fresh new game | Story's where line for the Radio Tower Director after the Rockets leave names the fifth floor office where he answers. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -15355,3 +15356,13 @@ over the gym roof and the open sea. `IsSceneWaitingOutside` in `src/item_use.c` 
 The suite uses the pass and follows whichever way out it gets, so an unfixed ROM fails on the lost Match Call
 and on the walk's path. Blaine's two vars are written; Devon's scene, the pass, the gate, Briney's voyage,
 Surf, both exit scenes and the PokeNav tutorial are real input. Measured **19/19** fixed and **17/19** before.
+
+### `StoryDirectorOffice.lua`
+
+Stress pass 24, lane `newplayer`. Archer's scene ends with the Director leaving "to my OFFICE" and Goldenrod
+state 10, when Story shows `johto.radio-director`. The stage and the hide flags that scene leaves are set by
+script. Story is opened by real input in the 5F studio and its Johto page is read; no Director is loaded
+there. The player is then warped to the office on the other side of 5F, where he stands and answers.
+
+Before the fix the line said "Radio Tower, top observation", a place the tower does not have (9/10).
+Coverage: **10/10**.

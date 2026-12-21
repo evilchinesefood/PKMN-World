@@ -333,7 +333,7 @@ STORY_OBJECTIVE(sJohtoRadioDirector,
     "After the Radio Tower",
     "Team Rocket left the tower.",
     "Speak to the Director.",
-    "Goldenrod City\nRadio Tower, top observation",
+    "Goldenrod City\nRadio Tower, fifth floor office",
     "Make room for his gift.");
 
 STORY_OBJECTIVE(sJohtoClair,

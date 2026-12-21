@@ -573,6 +573,7 @@ is clean; keep it that way.
 | [`TvPokemonTodayNickname.lua`](#tvpokemontodaynicknamelua) | fresh new game | Pokemon Today (caught) keeps 10 letters of a 10-, 11- and 12-letter catch nickname and its ball byte (#1316): three real Master Ball catches named on the naming screen, the stored show read back. |
 | [`GroomingSaleChooserBoxes.lua`](#groomingsalechooserboxeslua) | fresh new game | The last plain-party-menu services open the R Boxes chooser (#1265): both haircut brothers, DAISY's grooming and the Lake of Rage Magikarp buyer serve a Pokemon withdrawn from the boxes, with party and box checksums; plus an Egg, a fainted Pokemon, a one-Pokemon party, the wrong species, B out of the boxes, a full party and Mail on a Magikarp sold. |
 | [`SeamCornerCrossing.lua`](#seamcornercrossinglua) | fresh new game | Surfing over one map connection and straight into the next works where three maps meet: Olivine port to Olivine to Route 40, and Routes 128, 129 and 130 both ways round. |
+| [`SeamCrossingRedraw.lua`](#seamcrossingredrawlua) | fresh new game | After a map connection is crossed on foot, surfing or in flight, every tile in view is the one the new map's tilesets give for its cell: the Olivine port's sailboat, the Johto Safari Zone's entrance sign, Cherrygrove from Route 29. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -15260,3 +15261,15 @@ over the third map's first cells. Surfing out of the Olivine port and west met a
 of Route 40 until the map was loaded again; so did Route 128 to 129 to 130 and back, as in the original games.
 The suite warps to a few cells from the first edge (setup), then crosses both edges with the D-pad. **6/9** on
 the ROM before the fix (each second edge refused), **9/9** after.
+
+### `SeamCrossingRedraw.lua`
+
+Stress pass 24, lane `visual`. A crossing loads the new map's secondary tileset but keeps the cells on screen,
+whose tile numbers belonged to the old one: north of the Olivine port the sailboat turned into scraps, and from
+the air so did Route 30's houses, seen past Cherrygrove City from Route 29. The camera now redraws the cells of
+a replaced tileset, and a crossing no longer keeps such cells of a map that is no neighbour of the new one: the
+border goes there, as when the map is loaded. After a real crossing (D-pad after a debug warp; the Cherrygrove
+case takes off with the Sky Charm on Select) the suite reads the loaded grid and the loaded map's metatiles and
+compares all 660 tile positions in view, on three layers, at the edge and three steps in, then loads the same
+spot afresh and compares the secondary metatiles in view. **21/31** before, **31/31** after. The pictures the
+tilesets hold are checked by `GenFlightSeams.py --check`.

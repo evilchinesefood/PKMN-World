@@ -870,3 +870,4 @@ RankingHallTitleCase	lua/RankingHallTitleCase.lua	fresh	0	required
 TvPokemonTodayNickname	lua/TvPokemonTodayNickname.lua	fresh	0	required
 GroomingSaleChooserBoxes	lua/GroomingSaleChooserBoxes.lua	fresh	0	required
 SeamCornerCrossing	lua/SeamCornerCrossing.lua	fresh	0	required
+SeamCrossingRedraw	lua/SeamCrossingRedraw.lua	fresh	0	required

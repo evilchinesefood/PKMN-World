@@ -448,6 +448,8 @@ struct PlayerAvatar
 struct Camera
 {
     bool8 active:1;
+    bool8 newTileset:1; // the crossing replaced the secondary tileset
+    bool8 filledGap:1; // the crossing filled in cells that lay outside every map before it
     s32 x;
     s32 y;
 };

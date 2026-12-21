@@ -603,6 +603,7 @@ static void MoveMapViewToBackup(enum Connection direction)
     s32 x2, y2;
     s32 x, y;
     s32 i, j;
+    u32 numPrimary = GetNumMetatilesInPrimary(gMapHeader.mapLayout);
 
     u16 *mapView = gSaveBlock1Ptr->mapView;
     
@@ -641,10 +642,19 @@ static void MoveMapViewToBackup(enum Connection direction)
         for (x = 0; x < x2; x++)
         {
             u16 block = mapView[i + x + MAP_OFFSET_W * (j + y)];
+            u16 *dest = &sBackupMapData[x + x0 + width * (y + y0)];
 
-            // A cell outside the last map and its neighbours may lie in one of this map's neighbours.
-            if (block != MAPGRID_UNDEFINED)
-                sBackupMapData[x + x0 + width * (y + y0)] = block;
+            if (block == MAPGRID_UNDEFINED)
+            {
+                // Outside the last map and its neighbours, but maybe inside one of this map's.
+                if (*dest != MAPGRID_UNDEFINED)
+                    gCamera.filledGap = TRUE;
+            }
+            else if (*dest != MAPGRID_UNDEFINED || !gCamera.newTileset || UNPACK_METATILE(block) < numPrimary)
+            {
+                // A neighbour of the last map only keeps cells that this map's tilesets can draw.
+                *dest = block;
+            }
         }
     }
 
@@ -765,8 +775,10 @@ bool8 CameraMove(s32 x, s32 y)
 {
     enum Connection direction;
     const struct MapConnection *connection;
+    const struct Tileset *oldTileset = gMapHeader.mapLayout->secondaryTileset;
     s32 old_x, old_y;
     gCamera.active = FALSE;
+    gCamera.filledGap = FALSE;
     direction = GetPostCameraMoveMapBorderId(x, y);
     if (direction == CONNECTION_NONE || direction == CONNECTION_INVALID)
     {
@@ -788,6 +800,7 @@ bool8 CameraMove(s32 x, s32 y)
         SetPositionFromConnection(connection, direction, x, y);
         LoadMapFromCameraTransition(connection->mapGroup, connection->mapNum);
         gCamera.active = TRUE;
+        gCamera.newTileset = (gMapHeader.mapLayout->secondaryTileset != oldTileset);
         gCamera.x = old_x - gSaveBlock1Ptr->pos.x;
         gCamera.y = old_y - gSaveBlock1Ptr->pos.y;
         gSaveBlock1Ptr->pos.x += x;

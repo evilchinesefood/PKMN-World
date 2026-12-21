@@ -1075,7 +1075,7 @@ static enum CancelerResult CancelerPPDeduction(struct BattleCalcValues *cv)
     }
     else if (moveTarget != TARGET_OPPONENTS_FIELD)
     {
-        if (cv->battlerAtk != cv->battlerDef && GetBattlerAbility(cv->battlerDef) == ABILITY_PRESSURE)
+        if (!IsBattlerAlly(cv->battlerAtk, cv->battlerDef) && GetBattlerAbility(cv->battlerDef) == ABILITY_PRESSURE)
              ppToDeduct++;
     }
 

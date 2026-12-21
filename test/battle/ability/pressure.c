@@ -68,3 +68,17 @@ SINGLE_BATTLE_TEST("Pressure's effect doesn't apply to Sticky Web")
         EXPECT_EQ(player->pp[0], 19);
     }
 }
+
+DOUBLE_BATTLE_TEST("Pressure does not increase allies' PP usage")
+{
+    GIVEN {
+        PLAYER(SPECIES_WOBBUFFET) { MovesWithPP({MOVE_HEAL_PULSE, 10}); }
+        PLAYER(SPECIES_ENTEI) { Ability(ABILITY_PRESSURE); HP(1); }
+        OPPONENT(SPECIES_WOBBUFFET);
+        OPPONENT(SPECIES_WOBBUFFET);
+    } WHEN {
+        TURN { MOVE(playerLeft, MOVE_HEAL_PULSE, target: playerRight); }
+    } THEN {
+        EXPECT_EQ(playerLeft->pp[0], 9);
+    }
+}

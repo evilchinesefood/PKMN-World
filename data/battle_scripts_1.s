@@ -912,7 +912,7 @@ BattleScript_EffectPsychoShift::
 BattleScript_EffectPsychoShiftCanWork:
 	jumpifsubstituteblocks BattleScript_ButItFailed
 	jumpifstatus BS_TARGET, STATUS1_ANY, BattleScript_ButItFailed
-	jumpifsafeguard BattleScript_SafeguardProtected
+	jumpifsafeguard BattleScript_SafeguardProtectedTarget
 	trypsychoshift BattleScript_ButItFailed, BattleScript_SleepClauseBlocked
 	attackanimation
 	waitanimation
@@ -1815,7 +1815,7 @@ BattleScript_EffectConfuse::
 	jumpifvolatile BS_TARGET, VOLATILE_CONFUSION, BattleScript_AlreadyConfused
 	jumpifterrainaffected BS_TARGET, STATUS_FIELD_MISTY_TERRAIN, BattleScript_MistyTerrainPrevents
 	accuracycheck
-	jumpifsafeguard BattleScript_SafeguardProtected
+	jumpifsafeguard BattleScript_SafeguardProtectedTarget
 	attackanimation
 	waitanimation
 	seteffectprimary BS_ATTACKER, BS_TARGET, MOVE_EFFECT_CONFUSION
@@ -3349,6 +3349,8 @@ BattleScript_GravityEnds::
 	waitmessage B_WAIT_TIME_LONG
 	return
 
+BattleScript_SafeguardProtectedTarget::
+	copybyte sBATTLER, gBattlerTarget
 BattleScript_SafeguardProtected::
 	pause B_WAIT_TIME_SHORT
 	printstring STRINGID_PKMNUSEDSAFEGUARD

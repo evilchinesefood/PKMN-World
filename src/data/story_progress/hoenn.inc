@@ -199,7 +199,7 @@ STORY_OBJECTIVE(sHoennDevonScope, "hoenn.devon_scope", STORY_PIN(ROUTE_120),
     "Fortree's hidden obstacle",
     "Fortree Gym has an obstacle.",
     "Meet Steven on Route 120.",
-    "Route 120\nBridge south of Fortree",
+    "Route 120\nBridge east of Fortree",
     "Learn to reveal the obstacle.");
 
 STORY_OBJECTIVE(sHoennWinona, "hoenn.winona", STORY_PIN(FORTREE_CITY),

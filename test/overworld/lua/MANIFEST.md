@@ -573,6 +573,7 @@ is clean; keep it that way.
 | [`TvPokemonTodayNickname.lua`](#tvpokemontodaynicknamelua) | fresh new game | Pokemon Today (caught) keeps 10 letters of a 10-, 11- and 12-letter catch nickname and its ball byte (#1316): three real Master Ball catches named on the naming screen, the stored show read back. |
 | [`GroomingSaleChooserBoxes.lua`](#groomingsalechooserboxeslua) | fresh new game | The last plain-party-menu services open the R Boxes chooser (#1265): both haircut brothers, DAISY's grooming and the Lake of Rage Magikarp buyer serve a Pokemon withdrawn from the boxes, with party and box checksums; plus an Egg, a fainted Pokemon, a one-Pokemon party, the wrong species, B out of the boxes, a full party and Mail on a Magikarp sold. |
 | [`HubCuratorWhereabouts.lua`](#hubcuratorwhereaboutslua) | fresh new game | The World Transit tour's closing line names a place from which the Charm Curator is on screen, and he hands over the HUB PASS and the POKeVIAL there. |
+| [`StoryStevenBridge.lua`](#storystevenbridgelua) | fresh new game | Story's where line for Steven's hidden bridge names the side of Fortree that leads to Route 120, walked by real input as far as Steven. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -15261,3 +15262,14 @@ returns the player to the arrival crest.
 
 Before the fix the line said "stop by my counter", but he stands on open floor at (22,7) and from the
 front desk he is not loaded (6/7). Coverage: **10/10**.
+
+### `StoryStevenBridge.lua`
+
+Stress pass 24, lane `newplayer`. Story's "Where / who" line at stage `hoenn.devon_scope`, followed
+literally from Fortree. The stage's flags are set by script and the woman trainer watching Route 120's row
+8 is marked beaten; Story is then opened by real input and its Hoenn page is read. The player walks to
+Fortree's last open tile on the side the line names, and one more step must be Route 120. The walk goes on
+to Steven on his bridge, who must answer.
+
+Before the fix the line said "Bridge south of Fortree". Fortree has no way out to the south: the step past
+its last tile stays in Fortree (6/7). Coverage: **9/9**.

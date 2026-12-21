@@ -4707,7 +4707,13 @@ static void TryAcupressureStatChange(struct BattleCalcValues *cv)
             statId = (Random() % (NUM_BATTLE_STATS - 1)) + 1;
         } while (!(bits & (1u << statId)));
 
-        SetStatChange(cv->battlerDef, statId, 2);
+        struct StatChange st = {
+            .stat = statId,
+            .stage = 2,
+            .onlyChecking = TRUE,
+        };
+        AdjustStatStage(cv, &st); // Contrary and Simple
+        SetStatChange(cv->battlerDef, st.stat, st.stage);
         gBattleStruct->moveResultFlags[cv->battlerDef] = MOVE_RESULT_ATTEMPT_STAT_CHANGE;
     }
     else

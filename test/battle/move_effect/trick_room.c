@@ -97,4 +97,30 @@ AI_MULTI_BATTLE_TEST("Trick Room does not fail if the chosen AI target has faint
     }
 }
 
-TO_DO_BATTLE_TEST("TODO: Write Trick Room (Move Effect) test titles")
+SINGLE_BATTLE_TEST("Trick Room used again restores the normal move order")
+{
+    GIVEN {
+        PLAYER(SPECIES_WOBBUFFET) { Speed(1); }
+        OPPONENT(SPECIES_WYNAUT) { Speed(10); }
+    } WHEN {
+        TURN { MOVE(player, MOVE_TRICK_ROOM); }
+        TURN {}
+        TURN { MOVE(player, MOVE_TRICK_ROOM); }
+        TURN {}
+    } SCENE {
+        // Turn 1
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_CELEBRATE, opponent);
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_TRICK_ROOM, player);
+        MESSAGE("Wobbuffet twisted the dimensions!");
+        // Turn 2
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_CELEBRATE, player);
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_CELEBRATE, opponent);
+        // Turn 3
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_CELEBRATE, opponent);
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_TRICK_ROOM, player);
+        MESSAGE("The twisted dimensions returned to normal!");
+        // Turn 4
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_CELEBRATE, opponent);
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_CELEBRATE, player);
+    }
+}

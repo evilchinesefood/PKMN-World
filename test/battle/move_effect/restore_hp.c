@@ -1,8 +1,6 @@
 #include "global.h"
 #include "test/battle.h"
 
-TO_DO_BATTLE_TEST("TODO: Write Recover/Slack Off/Heal Order (Move Effect) test titles")
-
 SINGLE_BATTLE_TEST("Recovery moves restore half of an odd max HP, rounded up from Gen 5")
 {
     enum Move move;
@@ -44,5 +42,40 @@ SINGLE_BATTLE_TEST("Purify restores half of the user's odd max HP, rounded up fr
     } THEN {
         EXPECT_EQ(player->hp, B_UPDATED_MOVE_DATA >= GEN_5 ? 51 : 50);
         EXPECT_EQ(opponent->status1, 0);
+    }
+}
+
+SINGLE_BATTLE_TEST("Recovery moves fail at full HP and heal when any HP is missing")
+{
+    enum Move move;
+    u32 hp;
+
+    PARAMETRIZE { move = MOVE_RECOVER;    hp = 100; }
+    PARAMETRIZE { move = MOVE_SLACK_OFF;  hp = 100; }
+    PARAMETRIZE { move = MOVE_HEAL_ORDER; hp = 100; }
+    PARAMETRIZE { move = MOVE_RECOVER;    hp = 99; }
+    PARAMETRIZE { move = MOVE_SLACK_OFF;  hp = 99; }
+    PARAMETRIZE { move = MOVE_HEAL_ORDER; hp = 99; }
+
+    GIVEN {
+        ASSUME(GetMoveEffect(move) == EFFECT_RESTORE_HP);
+        PLAYER(SPECIES_WOBBUFFET) { HP(hp); MaxHP(100); }
+        OPPONENT(SPECIES_WOBBUFFET);
+    } WHEN {
+        TURN { MOVE(player, move); }
+    } SCENE {
+        if (hp == 100) {
+            NONE_OF {
+                ANIMATION(ANIM_TYPE_MOVE, move, player);
+                HP_BAR(player);
+            }
+            MESSAGE("Wobbuffet's HP is full!");
+        } else {
+            ANIMATION(ANIM_TYPE_MOVE, move, player);
+            HP_BAR(player, damage: -1);
+            MESSAGE("Wobbuffet's HP was restored.");
+        }
+    } THEN {
+        EXPECT_EQ(player->hp, 100);
     }
 }

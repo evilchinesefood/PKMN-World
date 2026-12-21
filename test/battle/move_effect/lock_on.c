@@ -134,4 +134,65 @@ DOUBLE_BATTLE_TEST("Lock-On fails if a target has been locked on")
     }
 }
 
-TO_DO_BATTLE_TEST("TODO: Write Lock-On/Mind Reader (Move Effect) test titles")
+SINGLE_BATTLE_TEST("Lock-On and Mind Reader fail against a Substitute")
+{
+    enum Move move, setup;
+
+    PARAMETRIZE { move = MOVE_LOCK_ON;     setup = MOVE_SUBSTITUTE; }
+    PARAMETRIZE { move = MOVE_MIND_READER; setup = MOVE_SUBSTITUTE; }
+    PARAMETRIZE { move = MOVE_LOCK_ON;     setup = MOVE_CELEBRATE; }
+    PARAMETRIZE { move = MOVE_MIND_READER; setup = MOVE_CELEBRATE; }
+
+    GIVEN {
+        ASSUME(GetMoveEffect(MOVE_MIND_READER) == EFFECT_LOCK_ON);
+        PLAYER(SPECIES_WOBBUFFET);
+        OPPONENT(SPECIES_WOBBUFFET);
+    } WHEN {
+        TURN { MOVE(opponent, setup); MOVE(player, move); }
+    } SCENE {
+        ANIMATION(ANIM_TYPE_MOVE, setup, opponent);
+        if (setup == MOVE_SUBSTITUTE) {
+            NOT ANIMATION(ANIM_TYPE_MOVE, move, player);
+            MESSAGE("But it failed!");
+        } else {
+            ANIMATION(ANIM_TYPE_MOVE, move, player);
+            MESSAGE("Wobbuffet took aim at the opposing Wobbuffet!");
+        }
+    }
+}
+
+DOUBLE_BATTLE_TEST("Lock-On only helps against the target it was used on")
+{
+    PASSES_RANDOMLY(50, 100, RNG_ACCURACY);
+    GIVEN {
+        ASSUME(GetMoveAccuracy(MOVE_DYNAMIC_PUNCH) == 50);
+        PLAYER(SPECIES_WOBBUFFET);
+        PLAYER(SPECIES_WYNAUT);
+        OPPONENT(SPECIES_WOBBUFFET);
+        OPPONENT(SPECIES_WYNAUT);
+    } WHEN {
+        TURN { MOVE(playerLeft, MOVE_LOCK_ON, target: opponentLeft); }
+        TURN { MOVE(playerLeft, MOVE_DYNAMIC_PUNCH, target: opponentRight); }
+    } SCENE {
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_LOCK_ON, playerLeft);
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_DYNAMIC_PUNCH, playerLeft);
+    }
+}
+
+SINGLE_BATTLE_TEST("Lock-On does not let the next move through Protect")
+{
+    GIVEN {
+        PLAYER(SPECIES_WOBBUFFET);
+        OPPONENT(SPECIES_WOBBUFFET);
+    } WHEN {
+        TURN { MOVE(player, MOVE_LOCK_ON); }
+        TURN { MOVE(opponent, MOVE_PROTECT); MOVE(player, MOVE_SCRATCH); }
+    } SCENE {
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_LOCK_ON, player);
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_PROTECT, opponent);
+        NONE_OF {
+            ANIMATION(ANIM_TYPE_MOVE, MOVE_SCRATCH, player);
+            HP_BAR(opponent);
+        }
+    }
+}

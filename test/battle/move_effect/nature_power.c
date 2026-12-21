@@ -2,8 +2,6 @@
 #include "test/battle.h"
 #include "battle_environment.h"
 
-//TO_DO_BATTLE_TEST("TODO: Write Nature Power (Move Effect) test titles")
-
 SINGLE_BATTLE_TEST("Nature power plays a move correctly in any background")
 {
     u32 environment = 0;

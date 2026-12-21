@@ -115,4 +115,24 @@ DOUBLE_BATTLE_TEST("Synchronoise will fail for a typeless user even if a target 
     }
 }
 
-TO_DO_BATTLE_TEST("TODO: Write Synchronoise (Move Effect) test titles")
+DOUBLE_BATTLE_TEST("Synchronoise checks the target's current type rather than its species' type")
+{
+    GIVEN {
+        ASSUME(GetMoveEffect(MOVE_SOAK) == EFFECT_SOAK);
+        PLAYER(SPECIES_WOBBUFFET);
+        PLAYER(SPECIES_BULBASAUR);
+        OPPONENT(SPECIES_WOBBUFFET);
+        OPPONENT(SPECIES_WOBBUFFET);
+    } WHEN {
+        TURN { MOVE(playerLeft, MOVE_SOAK, target: opponentLeft); }
+        TURN { MOVE(playerLeft, MOVE_SYNCHRONOISE); }
+    } SCENE {
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_SOAK, playerLeft);
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_SYNCHRONOISE, playerLeft);
+        NOT HP_BAR(opponentLeft);
+        HP_BAR(opponentRight);
+    } THEN {
+        EXPECT_EQ(opponentLeft->hp, opponentLeft->maxHP);
+        EXPECT_LT(opponentRight->hp, opponentRight->maxHP);
+    }
+}

@@ -592,6 +592,7 @@ is clean; keep it that way.
 | [`FalknerTmWording.lua`](#falknertmwordinglua) | fresh new game | Falkner's TM32 speech, given by real input, reads "It increases a POKéMON's evasion." |
 | [`SeamCornerCrossing.lua`](#seamcornercrossinglua) | fresh new game | Surfing over one map connection and straight into the next works where three maps meet: Olivine port to Olivine to Route 40, and Routes 128, 129 and 130 both ways round. |
 | [`SeamCrossingRedraw.lua`](#seamcrossingredrawlua) | fresh new game | After a map connection is crossed on foot, surfing or in flight, every tile in view is the one the new map's tilesets give for its cell: the Olivine port's sailboat, the Johto Safari Zone's entrance sign, Cherrygrove from Route 29. |
+| [`MoveAnimMonPosition.lua`](#moveanimmonpositionlua) | fresh new game | Accelerock, Quick Attack and Tackle, used by either side from eight starting frames, leave both Pokemon where they stood; a foe's Accelerock left it 6 pixels to the right. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -15444,3 +15445,14 @@ case takes off with the Sky Charm on Select) the suite reads the loaded grid and
 compares all 660 tile positions in view, on three layers, at the edge and three steps in, then loads the same
 spot afresh and compares the secondary metatiles in view. **21/31** before, **31/31** after. The pictures the
 tilesets hold are checked by `GenFlightSeams.py --check`.
+
+### `MoveAnimMonPosition.lua`
+
+Stress pass 24. Accelerock moved its user along an ellipse, a task that writes the sprite's x offset outright and
+zeroes it at the end, and lunged it twice at the same time, which adds to the offset and later takes the same
+amount away. The ellipse ended between the two halves, so a foe's Pokemon stayed 6 pixels to the right. Setup: two
+debug Pokemon, a warp to Route 101 and a wild battle; from one savestate at the action menu the suite writes the
+move under test into one side's slots and plays the turn with real input, for each side and eight waits. Quick
+Attack (the same animation without the lunges) and Tackle (a lunge alone) are controls. **Oracle:** both sprites'
+x2 and y2 after the turn equal those after Splash against Splash, and the user did move during the animation.
+**16/17** on the ROM before the fix (the foe's Accelerock, all eight turns), **17/17** after.

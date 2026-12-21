@@ -11,7 +11,7 @@
 -- real input: SURF from the party menu, the DexNav from the Start menu with R on the water species
 -- to register it, and in the field R to search and the D-pad to walk at the bubbles. Searches
 -- repeat until two moves have been seen, one of them onto a spot the window covered before the
--- move (at most PW_DMW_SEARCHES, default 24).
+-- move (at most PW_DMW_SEARCHES, default 96: few moves land there).
 --
 -- Oracle, read 40 frames after each move with no key held:
 --   arrow   the arrow cell of the window's own pixel buffer (x 196-223, rows 0-11, text colour 15)
@@ -20,7 +20,8 @@
 --   side    the window's tilemap top is 1 when the Pokemon is below the player, else 16.
 --   clear   the Pokemon's tile on the screen (the player's tile is drawn at x 112, y 72) does not
 --           meet the window's frame.
--- Each search ends with control back on the water.
+-- Each search ends with control back, on the mount over deep water or on foot where the chase left it
+-- for the shallows or the shore.
 --
 -- Run via: test/overworld/mgba-run.sh test/overworld/lua/DexNavMovedMonWindow.lua <rom.gba>
 
@@ -45,7 +46,7 @@ local UI_WATER, UI_ROW, UI_COL = 30, 46, 47
 -- struct DexNavSearch (src/dexnav.c): tileX 18, tileY 20, movementCount 24, windowId 25.
 local DN_TX, DN_TY, DN_MOVES, DN_WIN = 18, 20, 24, 25
 local ARROW_X0, ARROW_X1, ARROW_ROWS, INK = 196, 223, 12, 15
-local SEARCHES = tonumber(os.getenv("PW_DMW_SEARCHES") or "24")
+local SEARCHES = tonumber(os.getenv("PW_DMW_SEARCHES") or "96")
 
 local SPOT = { tag = "route124", g = 0, m = 39, shore = { 59, 45 }, species = 72 }
 
@@ -84,9 +85,24 @@ local function var(id) return F.r16(F.sb1() + S.SaveBlock1.vars + (id - 0x4000) 
 local function setVar(id, v) F.w16(F.sb1() + S.SaveBlock1.vars + (id - 0x4000) * 2, v) end
 local function repel() setVar(VAR_REPEL_STEP_COUNT, 250) end
 local function surfing() return (F.r8(S.gPlayerAvatar) & AVATAR_SURFING) ~= 0 end
+-- MB_DEEP_WATER and MB_OCEAN_WATER, the two kinds of this map's water that need SURF.
+local MB_DEEP_WATER, MB_OCEAN_WATER = 0x12, 0x15
+local function behaviorHere()
+  local x, y = F.pos()
+  local o, split = S.BackupMapLayout.mapOffset, S.Metatiles.inPrimary
+  local width, map = F.r32(S.gBackupMapLayout + S.BackupMapLayout.width), F.r32(S.gBackupMapLayout + S.BackupMapLayout.map)
+  local id = (F.r16(map + ((x + o) + (y + o) * width) * 2) >> S.Metatiles.idShift) & S.Metatiles.idMask
+  local layout = F.r32(S.gMapHeader)
+  local tileset = F.r32(layout + (id < split and S.MapLayout.primaryTileset or S.MapLayout.secondaryTileset))
+  return F.r16(F.r32(tileset + S.Tileset.metatileAttributes) + (id < split and id or id - split) * 2) & 0xFF
+end
+local function afloatMatchesTile()
+  local mb = behaviorHere()
+  return surfing() == (mb == MB_DEEP_WATER or mb == MB_OCEAN_WATER)
+end
 local function where()
   local x, y = F.pos()
-  return string.format("grp=%d map=%d (%d,%d) surfing=%s", F.grp(), F.mapn(), x, y, tostring(surfing()))
+  return string.format("grp=%d map=%d (%d,%d) behavior %02X surfing=%s", F.grp(), F.mapn(), x, y, behaviorHere(), tostring(surfing()))
 end
 local function waitFree(frames)
   for _ = 1, (frames or 120) do
@@ -299,7 +315,7 @@ local function chase(tag)
   end
   F.idle(20)
   if moves < 2 and not inBattle() then R.lost[#R.lost + 1] = tag .. ":" .. moves end
-  if not (settle() and surfing()) then R.stuck[#R.stuck + 1] = tag .. " " .. where() end
+  if not (settle() and afloatMatchesTile()) then R.stuck[#R.stuck + 1] = tag .. " " .. where() end
 end
 
 F.run(function()
@@ -333,7 +349,7 @@ F.run(function()
   end
   F.L(string.format("  %d searches, %d moves (%d onto the window's side, %d under it), %d steps read; got away or lost: %s",
     R.searches, R.moves, R.sideChanges, R.underOld, R.steps, table.concat(R.lost, " ")))
-  F.check("every search ends with control back on the water (" .. R.searches .. " searches)",
+  F.check("every search ends with control back, afloat only over deep water (" .. R.searches .. " searches)",
     R.searches > 0 and #R.stuck == 0, table.concat(R.stuck, "; "))
   F.check("the arrow reader agrees with the arrow the game draws after each step (" .. R.steps .. " steps)",
     R.steps >= 4 and #R.stepBad == 0, table.concat(R.stepBad, "; "))

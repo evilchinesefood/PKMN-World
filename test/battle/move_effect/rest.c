@@ -168,4 +168,116 @@ SINGLE_BATTLE_TEST("Rest fails and shows its user's own ability when that abilit
     }
 }
 
-TO_DO_BATTLE_TEST("TODO: Write Rest (Move Effect) test titles")
+SINGLE_BATTLE_TEST("Rest replaces an existing status and the user wakes up after missing two turns")
+{
+    u32 status;
+
+    PARAMETRIZE { status = STATUS1_NONE; }
+    PARAMETRIZE { status = STATUS1_POISON; }
+    PARAMETRIZE { status = STATUS1_TOXIC_POISON; }
+    PARAMETRIZE { status = STATUS1_BURN; }
+
+    GIVEN {
+        PLAYER(SPECIES_WOBBUFFET) { HP(1); MaxHP(100); Status1(status); }
+        OPPONENT(SPECIES_WOBBUFFET);
+    } WHEN {
+        TURN { MOVE(player, MOVE_REST); }
+        TURN { MOVE(player, MOVE_CELEBRATE); }
+        TURN { MOVE(player, MOVE_CELEBRATE); }
+        TURN { MOVE(player, MOVE_CELEBRATE); }
+    } SCENE {
+        // Turn 1
+        MESSAGE("Wobbuffet slept and restored its HP!");
+        STATUS_ICON(player, sleep: TRUE);
+        HP_BAR(player, hp: 100);
+        // Turns 2 and 3
+        NONE_OF {
+            ANIMATION(ANIM_TYPE_MOVE, MOVE_CELEBRATE, player);
+            HP_BAR(player);
+        }
+        MESSAGE("Wobbuffet is fast asleep.");
+        MESSAGE("Wobbuffet is fast asleep.");
+        // Turn 4
+        MESSAGE("Wobbuffet woke up!");
+        STATUS_ICON(player, none: TRUE);
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_CELEBRATE, player);
+    } THEN {
+        EXPECT_EQ(player->status1, STATUS1_NONE);
+        EXPECT_EQ(player->hp, 100);
+    }
+}
+
+SINGLE_BATTLE_TEST("Rest fails if Insomnia or Vital Spirit keeps the user awake")
+{
+    enum Species species;
+    enum Ability ability;
+    bool32 works;
+
+    PARAMETRIZE { species = SPECIES_HOOTHOOT; ability = ABILITY_INSOMNIA;     works = FALSE; }
+    PARAMETRIZE { species = SPECIES_HOOTHOOT; ability = ABILITY_KEEN_EYE;     works = TRUE; }
+    PARAMETRIZE { species = SPECIES_MANKEY;   ability = ABILITY_VITAL_SPIRIT; works = FALSE; }
+    PARAMETRIZE { species = SPECIES_MANKEY;   ability = ABILITY_ANGER_POINT;  works = TRUE; }
+
+    GIVEN {
+        PLAYER(species) { Ability(ability); HP(1); MaxHP(100); }
+        OPPONENT(SPECIES_WOBBUFFET);
+    } WHEN {
+        TURN { MOVE(player, MOVE_REST); }
+    } SCENE {
+        if (works) {
+            ANIMATION(ANIM_TYPE_MOVE, MOVE_REST, player);
+        } else {
+            NONE_OF {
+                ANIMATION(ANIM_TYPE_MOVE, MOVE_REST, player);
+                STATUS_ICON(player, sleep: TRUE);
+            }
+        }
+    } THEN {
+        EXPECT_EQ(player->hp, works ? 100 : 1);
+        EXPECT_EQ((player->status1 & STATUS1_SLEEP) != 0, works);
+    }
+}
+
+SINGLE_BATTLE_TEST("Rest fails while an Uproar is in progress")
+{
+    enum Move move;
+
+    PARAMETRIZE { move = MOVE_UPROAR; }
+    PARAMETRIZE { move = MOVE_HYPER_VOICE; }
+
+    GIVEN {
+        ASSUME(MoveHasAdditionalEffectSelf(MOVE_UPROAR, MOVE_EFFECT_UPROAR));
+        PLAYER(SPECIES_WOBBUFFET) { HP(300); MaxHP(400); }
+        OPPONENT(SPECIES_WOBBUFFET);
+    } WHEN {
+        TURN { MOVE(opponent, move); MOVE(player, MOVE_REST); }
+    } SCENE {
+        ANIMATION(ANIM_TYPE_MOVE, move, opponent);
+        if (move == MOVE_UPROAR)
+            NOT ANIMATION(ANIM_TYPE_MOVE, MOVE_REST, player);
+        else
+            ANIMATION(ANIM_TYPE_MOVE, MOVE_REST, player);
+    } THEN {
+        if (move == MOVE_UPROAR)
+            EXPECT_EQ(player->status1, STATUS1_NONE);
+        else
+            EXPECT(player->status1 & STATUS1_SLEEP);
+    }
+}
+
+SINGLE_BATTLE_TEST("Rest fails if called by Sleep Talk because the user is already asleep")
+{
+    GIVEN {
+        ASSUME(GetMoveEffect(MOVE_SLEEP_TALK) == EFFECT_SLEEP_TALK);
+        PLAYER(SPECIES_WOBBUFFET) { HP(1); MaxHP(100); Status1(STATUS1_SLEEP_TURN(3)); Moves(MOVE_SLEEP_TALK, MOVE_REST); }
+        OPPONENT(SPECIES_WOBBUFFET);
+    } WHEN {
+        TURN { MOVE(player, MOVE_SLEEP_TALK); }
+    } SCENE {
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_SLEEP_TALK, player);
+        MESSAGE("Wobbuffet is already asleep!");
+        NOT ANIMATION(ANIM_TYPE_MOVE, MOVE_REST, player);
+    } THEN {
+        EXPECT_EQ(player->hp, 1);
+    }
+}

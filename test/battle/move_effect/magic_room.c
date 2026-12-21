@@ -74,5 +74,3 @@ SINGLE_BATTLE_TEST("Magic Room: An item that can activate will activate once Mag
         ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_HELD_ITEM_EFFECT, player);
     }
 }
-
-TO_DO_BATTLE_TEST("TODO: Write Magic Room (Move Effect) test titles")

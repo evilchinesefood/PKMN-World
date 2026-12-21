@@ -777,6 +777,7 @@ BattleScript_RemoveGenericType::
 
 BattleScript_EffectPurify::
 	attackcanceler
+	jumpifsubstituteblocks BattleScript_ButItFailed
 	jumpifstatus BS_TARGET, STATUS1_ANY, BattleScript_PurifyWorks
 	goto BattleScript_ButItFailed
 BattleScript_PurifyWorks:
@@ -850,6 +851,7 @@ BattleScript_MoveEffectFeint::
 BattleScript_EffectThirdType::
 	attackcanceler
 	accuracycheck
+	jumpifsubstituteblocks BattleScript_ButItFailed
 	trythirdtype BattleScript_ButItFailed
 	attackanimation
 	waitanimation
@@ -910,7 +912,7 @@ BattleScript_EffectPsychoShift::
 BattleScript_EffectPsychoShiftCanWork:
 	jumpifsubstituteblocks BattleScript_ButItFailed
 	jumpifstatus BS_TARGET, STATUS1_ANY, BattleScript_ButItFailed
-	jumpifsafeguard BattleScript_SafeguardProtected
+	jumpifsafeguard BattleScript_SafeguardProtectedTarget
 	trypsychoshift BattleScript_ButItFailed, BattleScript_SleepClauseBlocked
 	attackanimation
 	waitanimation
@@ -1007,6 +1009,7 @@ BattleScript_EffectReflectType::
 BattleScript_EffectElectrify::
 	attackcanceler
 	accuracycheck
+	jumpifsubstituteblocks BattleScript_ButItFailed
 	tryelectrify BattleScript_ButItFailed
 	attackanimation
 	waitanimation
@@ -1030,6 +1033,7 @@ BattleScript_EffectPsychicTerrain::
 
 BattleScript_EffectTopsyTurvy::
 	attackcanceler
+	jumpifsubstituteblocks BattleScript_ButItFailed
 	jumpifstat BS_TARGET, CMP_NOT_EQUAL, STAT_ATK, 6, BattleScript_EffectTopsyTurvyWorks
 	jumpifstat BS_TARGET, CMP_NOT_EQUAL, STAT_DEF, 6, BattleScript_EffectTopsyTurvyWorks
 	jumpifstat BS_TARGET, CMP_NOT_EQUAL, STAT_SPATK, 6, BattleScript_EffectTopsyTurvyWorks
@@ -1058,6 +1062,7 @@ BattleScript_EffectIonDeluge::
 BattleScript_EffectQuash::
 	attackcanceler
 	accuracycheck
+	jumpifsubstituteblocks BattleScript_ButItFailed
 	tryquash BattleScript_ButItFailed
 	attackanimation
 	waitanimation
@@ -1082,6 +1087,7 @@ BattleScript_EffectHealPulse::
 BattleScript_EffectEntrainment::
 	attackcanceler
 	accuracycheck
+	jumpifsubstituteblocks BattleScript_ButItFailed
 	tryentrainment BattleScript_ButItFailed
 	attackanimation
 	waitanimation
@@ -1159,6 +1165,7 @@ BattleScript_EffectHealingWishRestore:
 BattleScript_EffectOverwriteAbility::
 	attackcanceler
 	accuracycheck
+	jumpifsubstituteblocks BattleScript_ButItFailed
 	tryoverwriteability BattleScript_ButItFailed
 	attackanimation
 	waitanimation
@@ -1175,6 +1182,7 @@ BattleScript_EffectOverwriteAbility::
 
 BattleScript_EffectPowerSplit::
 	attackcanceler
+	jumpifsubstituteblocks BattleScript_ButItFailed
 	averagestats STAT_ATK
 	averagestats STAT_SPATK
 	attackanimation
@@ -1185,6 +1193,7 @@ BattleScript_EffectPowerSplit::
 
 BattleScript_EffectGuardSplit::
 	attackcanceler
+	jumpifsubstituteblocks BattleScript_ButItFailed
 	averagestats STAT_DEF
 	averagestats STAT_SPDEF
 	attackanimation
@@ -1239,6 +1248,7 @@ BattleScript_EffectSpeedSwap::
 
 BattleScript_EffectTelekinesis::
 	attackcanceler
+	jumpifsubstituteblocks BattleScript_ButItFailed
 	settelekinesis BattleScript_ButItFailed
 	attackanimation
 	waitanimation
@@ -1267,6 +1277,7 @@ BattleScript_EffectStickyWeb::
 BattleScript_EffectGastroAcid::
 	attackcanceler
 	accuracycheck
+	jumpifsubstituteblocks BattleScript_ButItFailed
 	jumpifvolatile BS_TARGET, VOLATILE_GASTRO_ACID, BattleScript_ButItFailed
 	setgastroacid BattleScript_ButItFailed
 	attackanimation
@@ -1345,6 +1356,7 @@ BattleScript_EffectAquaRing::
 BattleScript_EffectEmbargo::
 	attackcanceler
 	accuracycheck
+	jumpifsubstituteblocks BattleScript_ButItFailed
 	setembargo BattleScript_ButItFailed
 	attackanimation
 	waitanimation
@@ -1422,6 +1434,7 @@ BattleScript_EffectRoost::
 BattleScript_EffectHealBlock::
 	attackcanceler
 	accuracycheck
+	jumpifsubstituteblocks BattleScript_ButItFailed
 	jumpifvolatile BS_TARGET, VOLATILE_HEAL_BLOCK, BattleScript_ButItFailed
 	jumpifability BS_TARGET_SIDE, ABILITY_AROMA_VEIL, BattleScript_AromaVeilProtects
 	setvolatile BS_TARGET, VOLATILE_HEAL_BLOCK, TRUE
@@ -1802,7 +1815,7 @@ BattleScript_EffectConfuse::
 	jumpifvolatile BS_TARGET, VOLATILE_CONFUSION, BattleScript_AlreadyConfused
 	jumpifterrainaffected BS_TARGET, STATUS_FIELD_MISTY_TERRAIN, BattleScript_MistyTerrainPrevents
 	accuracycheck
-	jumpifsafeguard BattleScript_SafeguardProtected
+	jumpifsafeguard BattleScript_SafeguardProtectedTarget
 	attackanimation
 	waitanimation
 	seteffectprimary BS_ATTACKER, BS_TARGET, MOVE_EFFECT_CONFUSION
@@ -3336,6 +3349,8 @@ BattleScript_GravityEnds::
 	waitmessage B_WAIT_TIME_LONG
 	return
 
+BattleScript_SafeguardProtectedTarget::
+	copybyte sBATTLER, gBattlerTarget
 BattleScript_SafeguardProtected::
 	pause B_WAIT_TIME_SHORT
 	printstring STRINGID_PKMNUSEDSAFEGUARD

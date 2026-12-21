@@ -1,5 +1,7 @@
 #include "global.h"
 #include "test/battle.h"
+#include "overworld.h"
+#include "rtc.h"
 
 ASSUMPTIONS
 {
@@ -50,14 +52,62 @@ SINGLE_BATTLE_TEST("Morning Sun recovers 1/4 of the user's max HP in Rain, Sands
     }
 }
 
-TO_DO_BATTLE_TEST("TODO: Morning Sun recovers 1/4 of the user's max HP while it is not morning (Gen2)")
+SINGLE_BATTLE_TEST("Morning Sun restores 1/4, 1/2 in sun or 1/8 in other weather outside the morning (Gen2)")
+{
+    u32 hour, heal;
+    enum Move weather;
+    PARAMETRIZE { hour = 14; weather = MOVE_CELEBRATE; heal = 200; }
+    PARAMETRIZE { hour = 14; weather = MOVE_SUNNY_DAY; heal = 400; }
+    PARAMETRIZE { hour = 14; weather = MOVE_RAIN_DANCE; heal = 100; }
+    PARAMETRIZE { hour = 14; weather = MOVE_SANDSTORM; heal = 100; }
+    PARAMETRIZE { hour = 14; weather = MOVE_HAIL; heal = 100; }
+    PARAMETRIZE { hour = 14; weather = MOVE_SNOWSCAPE; heal = 100; }
+    PARAMETRIZE { hour = 23; weather = MOVE_CELEBRATE; heal = 200; }
+    PARAMETRIZE { hour = 23; weather = MOVE_SUNNY_DAY; heal = 400; }
+    PARAMETRIZE { hour = 23; weather = MOVE_RAIN_DANCE; heal = 100; }
+    PARAMETRIZE { hour = 23; weather = MOVE_SANDSTORM; heal = 100; }
+    PARAMETRIZE { hour = 23; weather = MOVE_HAIL; heal = 100; }
+    PARAMETRIZE { hour = 23; weather = MOVE_SNOWSCAPE; heal = 100; }
 
-TO_DO_BATTLE_TEST("TODO: Morning Sun recovers 1/2 of the user's max HP in Sunlight while it is not morning (Gen2)")
+    GIVEN {
+        SetTimeOfDay(hour); // THEN clears the override again
+        WITH_CONFIG(B_TIME_OF_DAY_HEALING_MOVES, GEN_2);
+        PLAYER(SPECIES_WOBBUFFET) { HP(100); MaxHP(800); Speed(1); }
+        OPPONENT(SPECIES_WOBBUFFET) { Speed(2); }
+    } WHEN {
+        TURN { MOVE(opponent, weather); MOVE(player, MOVE_MORNING_SUN); }
+    } SCENE {
+        ANIMATION(ANIM_TYPE_MOVE, weather, opponent);
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_MORNING_SUN, player);
+        HP_BAR(player, damage: -heal);
+    } THEN {
+        SetTimeOfDay(0);
+    }
+}
 
-TO_DO_BATTLE_TEST("TODO: Morning Sun recovers 1/8 of the user's max HP in Rain, Sandstorm, Hail, and Snow while it is not morning (Gen2)")
+SINGLE_BATTLE_TEST("Morning Sun restores twice as much in the morning (Gen2)")
+{
+    u32 hour, heal;
+    enum Move weather;
+    PARAMETRIZE { hour = 8; weather = MOVE_CELEBRATE; heal = 400; }
+    PARAMETRIZE { hour = 8; weather = MOVE_SUNNY_DAY; heal = 700; }
+    PARAMETRIZE { hour = 8; weather = MOVE_RAIN_DANCE; heal = 200; }
+    PARAMETRIZE { hour = 8; weather = MOVE_SANDSTORM; heal = 200; }
+    PARAMETRIZE { hour = 8; weather = MOVE_HAIL; heal = 200; }
+    PARAMETRIZE { hour = 8; weather = MOVE_SNOWSCAPE; heal = 200; }
 
-TO_DO_BATTLE_TEST("TODO: Morning Sun recovers 2/4 of the user's max HP while it is morning (Gen2)")
-
-TO_DO_BATTLE_TEST("TODO: Morning Sun recovers 2/2 of the user's max HP in Sunlight while it is morning (Gen2)")
-
-TO_DO_BATTLE_TEST("TODO: Morning Sun recovers 2/8 of the user's max HP in Rain, Sandstorm, Hail, and Snow while it is morning (Gen2)")
+    GIVEN {
+        SetTimeOfDay(hour); // THEN clears the override again
+        WITH_CONFIG(B_TIME_OF_DAY_HEALING_MOVES, GEN_2);
+        PLAYER(SPECIES_WOBBUFFET) { HP(100); MaxHP(800); Speed(1); }
+        OPPONENT(SPECIES_WOBBUFFET) { Speed(2); }
+    } WHEN {
+        TURN { MOVE(opponent, weather); MOVE(player, MOVE_MORNING_SUN); }
+    } SCENE {
+        ANIMATION(ANIM_TYPE_MOVE, weather, opponent);
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_MORNING_SUN, player);
+        HP_BAR(player, damage: -heal);
+    } THEN {
+        SetTimeOfDay(0);
+    }
+}

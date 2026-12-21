@@ -590,6 +590,7 @@ is clean; keep it that way.
 | [`QuizLadyWordEntry.lua`](#quizladywordentrylua) | fresh new game | Lilycove's Quiz Lady: leaving her word screen half filled, her prize with a full Bag, and giving up the player's own quiz while choosing its prize or writing it. |
 | [`StoryDirectorOffice.lua`](#storydirectorofficelua) | fresh new game | Story's where line for the Radio Tower Director after the Rockets leave names the fifth floor office where he answers. |
 | [`FalknerTmWording.lua`](#falknertmwordinglua) | fresh new game | Falkner's TM32 speech, given by real input, reads "It increases a POKéMON's evasion." |
+| [`MatchCallOldSaveRepair.lua`](#matchcalloldsaverepairlua) | fresh new game | A save that lost Match Call to the old HUB PASS and Mr. Briney gets it on the next visit to Rustboro; a player who has not met Mr. Stone does not. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -15418,3 +15419,16 @@ the badge leaves. The player is warped in front of Falkner and talks to him by r
 the Bag and the DOUBLE TEAM speech is read from the message buffer as it prints.
 
 Before the fix the speech said "It increase a POKéMON's evasion." (5/6). Coverage: **6/6**.
+
+### `MatchCallOldSaveRepair.lua`
+
+A HUB PASS out of Devon used to skip the scientist (`HubPassPendingExitScenes`), and Mr. Briney's sail then set
+`VAR_RUSTBORO_CITY_STATE` 8, past the only scene that teaches Match Call. `RustboroCity_OnTransition` now sets
+`FLAG_HAS_MATCH_CALL` and `FLAG_ADDED_MATCH_CALL_TO_POKENAV` for state 8 with `FLAG_RECEIVED_POKENAV`. Every other
+road to state 8 has run the scientist's scene, so the flags are set already. It does not play that scene: that
+would leave state 7 and arm the rival's ambush on a player who has sailed.
+The suite walks into Rustboro at state 0 and at state 5 with Johto's PokeNav (nothing may be taught), plays Mr.
+Stone's scene, leaves by script warp in place of the old pass, sails with Mr. Briney and walks in again. The two
+state 5 flags and the warps are set; the scenes, the talk, the voyage and the walks are real input. Measured
+**18/18** with the repair and **17/18** without. A save written in game on the ROM that had the bug, played
+through the real pass, also gets Match Call back.

@@ -1527,7 +1527,9 @@ run writes `src/data/flight_pockets.h` (issue #1162): the landing cells on those
 reaches no warp, by walking, ledges, Surf, Waterfall, Dive, the connections the ROM loads and every
 terrain swap a map's scripts make, with Cut trees, boulders and Rock Smash rocks treated as gone, and
 from which some walk stands where the camera holds one of the wrong cells above, on whichever map the walk
-has reached. Harmless pockets stay landable. `--check` fails when either header is stale, so a map edit
+has reached. Harmless pockets stay landable. `--check` also fails when a neighbour's
+cell a walker can see draws as something else with the near map's tilesets, more than a change of shade (the
+Olivine port's sailboat, a Johto Safari Zone sign). `--check` fails when either header is stale, so a map edit
 that opens or seals a pocket fails until `make flightseams`, and when any other landing cell (an open one,
 through warps too) has a walk that shows a wrong cell; `--report` also lists each map's refused cells.
 `SkyCharmSealedPockets.lua` lands at the result.

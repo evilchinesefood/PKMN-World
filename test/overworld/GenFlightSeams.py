@@ -21,7 +21,8 @@ What this decides, from the data alone:
     flips, palette colours at 15-bit precision, top layer over bottom, colour 0 transparent over
     black, and night palettes swapped in as UpdateAltBgPalettes does);
   * which of those a walker can already see: any cell inside the camera of a cell the walker
-    flood of ValidateReachability.py reaches on that map. Those are fine by definition;
+    flood of ValidateReachability.py reaches on that map. No flight rule can hide those, so they
+    must draw as the same thing: other shades are allowed, another picture fails the run;
   * for every other wrong cell, the flier positions whose camera would show it. Each such set is
     a strip along one edge, so the table holds, per map and edge, runs of edge positions with the
     number of cells nearest that edge a flier may not enter;
@@ -72,6 +73,7 @@ VIEW_X, VIEW_Y = 7, 5        # camera reach from the player's cell; row 5 is hal
 MAP_OFFSET = 7               # include/fieldmap.h: rows and columns copied in from each neighbour
 # GetNumMetatilesInPrimary (= GetNumTilesInPrimary) and GetNumPalsInPrimary by layout_version.
 SPLIT = {"emerald": (512, 6), "frlg": (640, 7), "johto": (640, 7)}
+CLASH = 10                   # 15-bit colour steps two tilesets' takes on the same water or rock may differ by
 NUM_PALS_TOTAL = 13          # slots 13-15 hold the UI palettes, the same under any tileset
 EDGE = {"down": "CONNECTION_SOUTH", "up": "CONNECTION_NORTH",
         "left": "CONNECTION_WEST", "right": "CONNECTION_EAST"}
@@ -171,6 +173,12 @@ class Look:
                 night = self.ts.palette(owner, (pal + 9) % 16)
         return pixels, day, night
 
+    def same_design(self, a, b, metatile):
+        """Whether a metatile is one design in two primary tilesets that draw it their own way (the leaves
+        of Johto's two forests): the same tile entries, whose art and colours differ."""
+        return all(metatile < SPLIT[c[2]][0] for c in (a, b)) and \
+            self.ts.metatiles(a[0])[metatile] == self.ts.metatiles(b[0])[metatile]
+
     def draw(self, primary, secondary, version, natural, metatile):
         split, pal_split = SPLIT[version]
         half, local = (primary, metatile) if metatile < split else (secondary, metatile - split)
@@ -192,6 +200,15 @@ class Look:
                         break
                 out.append(colour)
         return tuple(out)
+
+
+def clashes(a, b):
+    """Whether two pictures of a cell show different things, not one thing in slightly different shades."""
+    if isinstance(a[0], str) or isinstance(b[0], str):
+        return a != b
+    return any(p != q and ("black" in (p, q) or any(isinstance(v, str) or isinstance(w, str) or abs(v - w) > CLASH
+                                                    for c, d in zip(p, q) for v, w in zip(c, d)))  # by day, by night
+               for p, q in zip(a, b))
 
 
 def build():
@@ -229,6 +246,7 @@ def build():
     margins = collections.defaultdict(dict)          # map -> {(edge, along): cells closed nearest that edge}
     seams = collections.defaultdict(lambda: [0, 0])  # (map, edge, neighbour) -> [wrong cells fliers see, margin]
     wrong = collections.defaultdict(set)             # map -> cells around it drawn wrongly that no walker sees
+    clash = []                                       # (map, x, y, neighbour, metatile) a walker sees drawn as something else
     for mid in sorted(fliers):
         w, h, _ = size(mid)
         # InitBackupMapLayoutConnections: later connections overwrite earlier ones.
@@ -262,7 +280,13 @@ def build():
 
         here = context(mid)
         for (x, y), (c, metatile) in around.items():
-            if c["map"] == mid or look(*here, metatile) == look(*context(c["map"]), metatile) or walker_sees(x, y):
+            there = context(c["map"])
+            seen, own = look(*here, metatile), look(*there, metatile)
+            if c["map"] == mid or seen == own:
+                continue
+            if walker_sees(x, y):
+                if clashes(seen, own) and not look.same_design(here, there, metatile):
+                    clash.append((mid, x, y, c["map"], metatile))
                 continue
             wrong[mid].add((x, y))
             d = c["direction"]
@@ -323,7 +347,7 @@ def build():
     for mid, m in world.maps.items():
         if m.get("connections_no_include"):
             reach.conn[mid] = []
-    return (rows, seams, crossings) + pockets(reach, fliers, wrong)
+    return (rows, seams, crossings, clash) + pockets(reach, fliers, wrong)
 
 
 def pockets(reach, fliers, wrong):
@@ -424,7 +448,7 @@ static const struct FlightPocket sFlightPockets[] =
 
 
 def main():
-    rows, seams, crossings, pockets, leaks = build()
+    rows, seams, crossings, clash, pockets, leaks = build()
     tables = ((OUT, render(rows, seams)), (POCKETS, render_pockets(pockets)))
     summary = "%d rows, %d seams blocked, %d crossing cells closed; %d pocket cells on %d maps" % (
         len(rows), len(seams), len(crossings), len(pockets), len({c[0] for c in pockets}))
@@ -437,6 +461,12 @@ def main():
             print("%-34s %4d landing cells refused" % (mid, n))
         print(summary)
         return 0
+    if clash:
+        print("FAIL: %d neighbour cells a walker can see draw as something else with the near map's tilesets:" % len(clash))
+        for mid, x, y, far, metatile in clash[:20]:
+            print("  %s shows metatile %d of %s wrongly at (%d,%d)" % (mid, metatile, far, x, y))
+        print("  Give the near map's tileset the same picture at that metatile id, or move the cell.")
+        return 1
     if leaks:
         print("FAIL: %d landing cells outside the pocket table have a walk that shows a wrong cell:" % len(leaks))
         for mid, x, y in sorted(leaks)[:20]:

@@ -1354,7 +1354,11 @@ static enum CancelerResult CancelerMoveFailure(struct BattleCalcValues *cv)
         else if (cv->abilities[cv->battlerAtk] == ABILITY_INSOMNIA
               || cv->abilities[cv->battlerAtk] == ABILITY_VITAL_SPIRIT
               || cv->abilities[cv->battlerAtk] == ABILITY_PURIFYING_SALT)
+        {
+            gBattlerAbility = cv->battlerAtk;
+            gLastUsedAbility = cv->abilities[cv->battlerAtk];
             battleScript = BattleScript_InsomniaProtects;
+        }
         break;
     case EFFECT_SNORE:
         if (!(gBattleMons[cv->battlerAtk].status1 & STATUS1_SLEEP)

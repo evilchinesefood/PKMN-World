@@ -149,4 +149,23 @@ DOUBLE_BATTLE_TEST("Rest doesn't fail if the user is protected by Flower Veil")
     }
 }
 
+SINGLE_BATTLE_TEST("Rest fails and shows its user's own ability when that ability prevents sleep")
+{
+    enum Species species;
+    enum Ability ability;
+    PARAMETRIZE { species = SPECIES_HYPNO;    ability = ABILITY_INSOMNIA; }
+    PARAMETRIZE { species = SPECIES_PRIMEAPE; ability = ABILITY_VITAL_SPIRIT; }
+    GIVEN {
+        PLAYER(SPECIES_WOBBUFFET);
+        OPPONENT(species) { Ability(ability); HP(1); }
+    } WHEN {
+        TURN { MOVE(opponent, MOVE_REST); }
+    } SCENE {
+        ABILITY_POPUP(opponent, ability);
+    } THEN {
+        EXPECT_EQ(opponent->hp, 1);
+        EXPECT_EQ(opponent->status1, STATUS1_NONE);
+    }
+}
+
 TO_DO_BATTLE_TEST("TODO: Write Rest (Move Effect) test titles")

@@ -574,6 +574,7 @@ is clean; keep it that way.
 | [`GroomingSaleChooserBoxes.lua`](#groomingsalechooserboxeslua) | fresh new game | The last plain-party-menu services open the R Boxes chooser (#1265): both haircut brothers, DAISY's grooming and the Lake of Rage Magikarp buyer serve a Pokemon withdrawn from the boxes, with party and box checksums; plus an Egg, a fainted Pokemon, a one-Pokemon party, the wrong species, B out of the boxes, a full party and Mail on a Magikarp sold. |
 | [`HubCuratorWhereabouts.lua`](#hubcuratorwhereaboutslua) | fresh new game | The World Transit tour's closing line names a place from which the Charm Curator is on screen, and he hands over the HUB PASS and the POKeVIAL there. |
 | [`StoryStevenBridge.lua`](#storystevenbridgelua) | fresh new game | Story's where line for Steven's hidden bridge names the side of Fortree that leads to Route 120, walked by real input as far as Steven. |
+| [`HubPassPendingExitScenes.lua`](#hubpasspendingexitsceneslua) | fresh new game | The HUB PASS is refused in Devon while its scientist waits outside with Match Call, and in Cinnabar Gym while Bill waits; both scenes then play at their own door. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -15273,3 +15274,15 @@ to Steven on his bridge, who must answer.
 
 Before the fix the line said "Bridge south of Fortree". Fortree has no way out to the south: the step past
 its last tile stays in Fortree (6/7). Coverage: **9/9**.
+
+### `HubPassPendingExitScenes.lua`
+
+Two scenes start as the player walks out of a building, and a HUB PASS used inside skipped the door.
+Devon: Mr. Stone's own 3F scene sends the scientist to the door (`VAR_RUSTBORO_CITY_STATE` 6), who alone sets
+`FLAG_HAS_MATCH_CALL`. The gate then leads to Littleroot, Mr. Briney's cottage is reached without entering
+Rustboro, and his sail to Dewford writes state 8 over the scientist: Match Call was lost for good. Cinnabar:
+Bill's walk to the boat counts tiles from the gym or Center door, so coming ashore from Route 21 played it
+over the gym roof and the open sea. `IsSceneWaitingOutside` in `src/item_use.c` now refuses the pass there.
+The suite uses the pass and follows whichever way out it gets, so an unfixed ROM fails on the lost Match Call
+and on the walk's path. Blaine's two vars are written; Devon's scene, the pass, the gate, Briney's voyage,
+Surf, both exit scenes and the PokeNav tutorial are real input. Measured **19/19** fixed and **17/19** before.

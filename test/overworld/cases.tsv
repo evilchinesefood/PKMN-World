@@ -871,3 +871,4 @@ TvPokemonTodayNickname	lua/TvPokemonTodayNickname.lua	fresh	0	required
 GroomingSaleChooserBoxes	lua/GroomingSaleChooserBoxes.lua	fresh	0	required
 HubCuratorWhereabouts	lua/HubCuratorWhereabouts.lua	fresh	0	required
 StoryStevenBridge	lua/StoryStevenBridge.lua	fresh	0	required
+HubPassPendingExitScenes	lua/HubPassPendingExitScenes.lua	fresh	0	required

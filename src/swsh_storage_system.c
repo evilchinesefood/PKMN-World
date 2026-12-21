@@ -5115,19 +5115,13 @@ static void SetBoxMonIconObjMode(u8 boxPosition, u8 objMode)
 
 static void CreatePartyMonsSprites(bool8 visible)
 {
-    u16 i, count;
-    enum Species species = GetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_SPECIES);
-    bool32 isEgg = GetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_IS_EGG);
-    u32 personality = GetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_PERSONALITY);
+    u16 i;
+    enum Species species;
+    bool32 isEgg;
+    u32 personality;
 
-    if (sStorage->partySprites[0] != NULL)
-    {
-        DestroyBoxMonIcon(sStorage->partySprites[0]);
-        sStorage->partySprites[0] = NULL;
-    }
-    sStorage->partySprites[0] = CreateMonIconSprite(species, personality, 40, 16, 1, GetPartyIconSubpriority(0), isEgg);
-    count = 1;
-    for (i = 1; i < PARTY_SIZE; i++)
+    // Slot 0 can be empty too: a hub gate boxes the whole party.
+    for (i = 0; i < PARTY_SIZE; i++)
     {
         if (sStorage->partySprites[i] != NULL)
         {
@@ -5141,7 +5135,6 @@ static void CreatePartyMonsSprites(bool8 visible)
         {
             personality = GetMonData(&gParties[B_TRAINER_PLAYER][i], MON_DATA_PERSONALITY);
             sStorage->partySprites[i] = CreateMonIconSprite(species, personality, 40,  24 * i + 16, 1, GetPartyIconSubpriority(i), isEgg);
-            count++;
         }
     }
 

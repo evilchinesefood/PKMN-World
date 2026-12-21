@@ -15375,3 +15375,14 @@ the badge leaves. The player is warped in front of Falkner and talks to him by r
 the Bag and the DOUBLE TEAM speech is read from the message buffer as it prints.
 
 Before the fix the speech said "It increase a POKéMON's evasion." (5/6). Coverage: **6/6**.
+
+### `StorageEmptyPartyIcon.lua`
+
+Stress pass 24, lane `newplayer`. A hub gate boxes the carried party, so the storage screen can open with
+nobody in it. Setup gives two Pokemon through the debug menu, copies them to Box 1, empties the party and
+warps to the Oldale PC. Withdraw and Move Pokemon are then real input, each from an empty party. **Oracle:**
+the 32x32 icons `gSprites` holds in the party column, against `gParties`.
+
+Before the fix the column showed a copy of Box 1's first Pokemon (11/15): Withdraw left it over the real
+icon, and a Pokemon placed by Move stayed in the second row while A on the phantom opened its menu.
+Coverage: **15/15**.

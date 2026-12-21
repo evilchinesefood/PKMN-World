@@ -900,3 +900,6 @@ RegionLeftMidway	lua/RegionLeftMidway.lua	fresh	0	required
 TalkTwiceSameFrames	lua/TalkTwiceSameFrames.lua	fresh	0	required
 FollowerFlyFieldMove	lua/FollowerFlyFieldMove.lua	fresh	0	required
 StorageEmptyPartyIcon	lua/StorageEmptyPartyIcon.lua	fresh	0	required
+BattleTentLosses	lua/BattleTentLosses.lua	fresh	0	required
+BattleTentLossesFallarbor	lua/BattleTentLossesFallarbor.lua	fresh	0	required
+BattleTentLossesSlateport	lua/BattleTentLossesSlateport.lua	fresh	0	required

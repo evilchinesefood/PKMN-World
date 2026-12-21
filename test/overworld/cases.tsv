@@ -892,3 +892,5 @@ StevenTagBattleLoss	lua/StevenTagBattleLoss.lua	fresh	0	required
 QuizLadyWordEntry	lua/QuizLadyWordEntry.lua	fresh	0	required
 StoryDirectorOffice	lua/StoryDirectorOffice.lua	fresh	0	required
 FalknerTmWording	lua/FalknerTmWording.lua	fresh	0	required
+SeamCornerCrossing	lua/SeamCornerCrossing.lua	fresh	0	required
+SeamCrossingRedraw	lua/SeamCrossingRedraw.lua	fresh	0	required

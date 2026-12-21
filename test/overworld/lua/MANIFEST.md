@@ -590,6 +590,8 @@ is clean; keep it that way.
 | [`QuizLadyWordEntry.lua`](#quizladywordentrylua) | fresh new game | Lilycove's Quiz Lady: leaving her word screen half filled, her prize with a full Bag, and giving up the player's own quiz while choosing its prize or writing it. |
 | [`StoryDirectorOffice.lua`](#storydirectorofficelua) | fresh new game | Story's where line for the Radio Tower Director after the Rockets leave names the fifth floor office where he answers. |
 | [`FalknerTmWording.lua`](#falknertmwordinglua) | fresh new game | Falkner's TM32 speech, given by real input, reads "It increases a POKéMON's evasion." |
+| [`SeamCornerCrossing.lua`](#seamcornercrossinglua) | fresh new game | Surfing over one map connection and straight into the next works where three maps meet: Olivine port to Olivine to Route 40, and Routes 128, 129 and 130 both ways round. |
+| [`SeamCrossingRedraw.lua`](#seamcrossingredrawlua) | fresh new game | After a map connection is crossed on foot, surfing or in flight, every tile in view is the one the new map's tilesets give for its cell: the Olivine port's sailboat, the Johto Safari Zone's entrance sign, Cherrygrove from Route 29. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -1545,7 +1547,9 @@ run writes `src/data/flight_pockets.h` (issue #1162): the landing cells on those
 reaches no warp, by walking, ledges, Surf, Waterfall, Dive, the connections the ROM loads and every
 terrain swap a map's scripts make, with Cut trees, boulders and Rock Smash rocks treated as gone, and
 from which some walk stands where the camera holds one of the wrong cells above, on whichever map the walk
-has reached. Harmless pockets stay landable. `--check` fails when either header is stale, so a map edit
+has reached. Harmless pockets stay landable. `--check` also fails when a neighbour's
+cell a walker can see draws as something else with the near map's tilesets, more than a change of shade (the
+Olivine port's sailboat, a Johto Safari Zone sign). `--check` fails when either header is stale, so a map edit
 that opens or seals a pocket fails until `make flightseams`, and when any other landing cell (an open one,
 through warps too) has a walk that shows a wrong cell; `--report` also lists each map's refused cells.
 `SkyCharmSealedPockets.lua` lands at the result.
@@ -15418,3 +15422,24 @@ the badge leaves. The player is warped in front of Falkner and talks to him by r
 the Bag and the DOUBLE TEAM speech is read from the message buffer as it prints.
 
 Before the fix the speech said "It increase a POKéMON's evasion." (5/6). Coverage: **6/6**.
+
+### `SeamCornerCrossing.lua`
+
+Stress pass 24, lane `visual`. Crossing a connection carries the 15x14 cells around the player into the new
+map's grid. Cells that no map owned before the crossing came along as "undefined", which nothing can enter,
+over the third map's first cells. Surfing out of the Olivine port and west met a wall in open water at the edge
+of Route 40 until the map was loaded again; so did Route 128 to 129 to 130 and back, as in the original games.
+The suite warps to a few cells from the first edge (setup), then crosses both edges with the D-pad. **6/9** on
+the ROM before the fix (each second edge refused), **9/9** after.
+
+### `SeamCrossingRedraw.lua`
+
+Stress pass 24, lane `visual`. A crossing loads the new map's secondary tileset but keeps the cells on screen,
+whose tile numbers belonged to the old one: north of the Olivine port the sailboat turned into scraps, and from
+the air so did Route 30's houses, seen past Cherrygrove City from Route 29. The camera now redraws the cells of
+a replaced tileset, and a crossing no longer keeps such cells of a map that is no neighbour of the new one: the
+border goes there, as when the map is loaded. After a real crossing (D-pad after a debug warp; the Cherrygrove
+case takes off with the Sky Charm on Select) the suite reads the loaded grid and the loaded map's metatiles and
+compares all 660 tile positions in view, on three layers, at the edge and three steps in, then loads the same
+spot afresh and compares the secondary metatiles in view. **21/31** before, **31/31** after. The pictures the
+tilesets hold are checked by `GenFlightSeams.py --check`.

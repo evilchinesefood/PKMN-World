@@ -28,6 +28,7 @@ Hoenn, and the hub, then saves, reboots, and Continues. Its companion host check
 | `mgba_shim.lua` | mGBA compatibility entry point. Loads the selected suite and immutable symbols. |
 | `glyphtext.lua` | Draws a string the way `src/text.c` prints it, from the ROM's font and keypad icons, and compares a window on the screen with it pixel for pixel; `G.find` searches an area for the string where a suite does not pin its place (optionally over a patterned background). |
 | `pokenavlabels.lua` | The letters of the PokeNav's map labels (HOENN MAP, JOHTO MAP, KANTO MAP, ORANGE IS.), found on the screen on the main menu's map option or the map's header plate. |
+| `save_fields.lua` | Every field of SaveBlock1, 2, 3 and the PC by name, decrypted, read from RAM or from a flash image, with a byte comparison. |
 
 ## Run a focused suite or sweep
 
@@ -225,10 +226,18 @@ is clean; keep it that way.
 | [`TrimmedJohtoScenes.lua`](#trimmedjohtosceneslua) | fresh new game | The hub Curator, Mr. Pokemon's egg scene, Olivine's ticket woman, the S.S. Aqua cabin bed and the Safari Zone Gate incense clerk under seeded mashes, after 5ac8745870 cut their dead branches. |
 | [`SaveGateStress.lua`](#savegatestresslua) | fresh new game | Forged flash images (older, newer, damaged) each get their own main menu verdict, and NEW GAME over a refused cart replaces it cleanly, power cuts included. |
 | [`BadSectorBootStress.lua`](#badsectorbootstresslua) | fresh new game | One bad byte in every sector, every footer field and every SaveBlock3 chunk of a real two-save flash, plus interleaved, exchanged and truncated images and a damaged newest slot over a refused or a newer backup: each boot's verdict, and every survivor Continues, saves again and boots cleanly. |
+| [`BadSectorBootOlderSlot.lua`](#badsectorbootstresslua) | fresh new game | The older slot damaged in each of its 14 sectors (the newest save must still load), and carts of nothing but 0x00 or 0xFF. |
+| [`SaveSectorCuts.lua`](#savesectorcutslua) | fresh new game | The power fails after every number of sector writes of a save, and once more with the next sector already erased; three more rows do it over a damaged cart and in both Hall of Fame inductions. |
+| [`SaveSlotRotation.lua`](#saveslotrotationlua) | fresh new game | 34 saves in a row checked in the flash itself, and the save counter's wrap past 0xFFFFFFFF. |
+| [`SaveEveryField.lua`](#saveeveryfieldlua) | fresh new game | A full game (Bag, item PC, 420 boxed Pokemon, records, flags and vars of the three regions) compared field by field across two saves, resets and CONTINUEs. |
+| [`ContinueOnDoorTile.lua`](#continueondoortilelua) | fresh new game | A save made standing on a door tile with no warp (Mahogany's shop, the Trainer Hill courtyard, the S.S. Aqua) continues on that tile. |
+| [`OldSaveSweep.lua`](#oldsavesweeplua) | tracked fixtures, swapped in | Every tracked format 14, 15 and 16 save continued, compared field by field with its file, walked, saved and continued again; formats 3 and 13 refused. |
+| [`SaveAfterBadgesKanto.lua`](#saveafterbadgeskantolua) | fresh new game | Save, soft reset and CONTINUE straight after each gym leader's first defeat, one row per region. |
 | [`SaveWriteFailStress.lua`](#savewritefailstresslua) | fresh new game | Flash sectors that will not verify, will not erase or cannot be wiped, in Start-menu saves: the save-failed screen's texts, an intact heap on every screen, and what the next boot loads. |
 | [`SaveWriteFailHofKanto.lua`](#savewritefailstresslua) | fresh new game | The same faults in the Kanto and Hoenn Hall of Fame inductions: the induction must reach its soft reset and keep its record. |
 | [`SaveWriteFailHofHoenn.lua`](#savewritefailstresslua) | fresh new game | A transient fault in the Hoenn induction after a clean Kanto one: the retry must keep both records. |
 | [`SaveWriteFailFrontier.lua`](#savewritefailstresslua) | fresh new game | The same faults in the Battle Tower lobby's SAVE_LINK save when a paused challenge resumes. |
+| [`SaveWriteFailDamagedNewest.lua`](#savewritefailstresslua) | fresh new game | A failing erase, and dead and unwipeable sectors, while a save replaces a damaged newest slot: the failure is reported and the older save loads whole. |
 | [`SpecialSectorDamage.lua`](#specialsectordamagelua) | fresh new game | The Hall of Fame, Trainer Hill and recorded battle sectors damaged one at a time, then both Hall of Fame viewers and the Frontier Pass's Battle Record with real input. |
 | [`RelearnerHeartsMash.lua`](#relearnerheartsmashlua) | fresh new game | The move relearner's contest hearts checked every frame under seeded mashes of the summary relearner (both pages, the forget-move screen) and the Fallarbor, Blackthorn and Two Island relearners: none on the battle page or under a Yes/No, all 16 for a contest-page move, never stale; two Bs leave the summary relearner, B at a scripted give-up keeps the list. |
 | [`DexNavHudFrames.lua`](#dexnavhudframeslua) | fresh new game | DexNav's search HUD on a Hoenn, Kanto and Johto route with five Options frame types and four weathers: its frame tiles (0x223..) and palette 13 hold the ROM art, the message box and selected-frame tiles and palettes 14/15 stay untouched, and a sign, a walk and the Start menu leave BG0 clean. |
@@ -720,7 +729,7 @@ All twenty frames pass on 5fac7e7f4d, 239 to 264 checks each.
 
 ### `EvolutionMashStress.lua`
 
-Adversarial mashing through the evolution flow. Each scenario arms a real evolution and drives the scene with a seeded pseudo-random mash of A, B, Start, Select, L, R and the D-pad, then requires that the scene ran (one `sEvoStructPtr` lifetime per evolution), no crash screen came up, the field came back walkable, every party slot still decrypts with a valid checksum, the count covers exactly the occupied slots, and the follower shows the lead's current species. **Arming:** the debug Give menu builds each mon at its level with matching EXP (the end-of-battle `CalculateMonStats` re-derives level from EXP, so a poked level byte would be undone); the suite keeps those raw bytes and writes them into the party once a debug battle is running, mirrors slot 0 into the player's battler (the battle writes the battler's moves and PP back into slot 0, so a mismatch would graft the debug Wobbuffet's moveset onto the evolving mon), then sets the slot's bit in `gLeveledUpInBattle` and forces `gBattleOutcome`. **Scenarios:** Bulbasaur 16 mashed (must become Ivysaur, never cancelling) and the same evolution held on B (must stay Bulbasaur, through the CANCEL branch); Ivysaur 32 into Venusaur with a full moveset, mashed and B-declined (forget-move prompt reached, moveset unique, PP sane, the learned Petal Blizzard at base PP with its slot's PP bonus cleared); Nincada with a full party, with five and a Poke Ball, and with five and none (never a seventh slot, Shedinja only when a ball was there to spend); three evolutions back to back behind the level-up summary box, and again with B allowed alone; an evolution followed by a whiteout; a Thunder Stone from the bag with an Egg Pikachu in front of a real one (the Egg is refused and never evolves, one stone spent); three Rare Candies across a move prompt into an evolution, one candy into Venusaur's evolution-move prompt from a bag-started scene, and one candy that adds Shedinja under the bag; and the A+B+Start+Select soft reset during the sprite cycle, then Continue (the saved party loads byte for byte). **Why B is never alone in the evolving mashes:** `Task_EvolutionScene` cancels when `gMain.heldKeys == B_BUTTON` exactly, so a lone B would make "the species changed" a coin toss; the B-held scenario is the control. `PW_EVO_SEED=<n>` reseeds the mash and `PW_EVO_ONLY=<text>` runs only matching scenarios.
+Adversarial mashing through the evolution flow. Each scenario arms a real evolution and drives the scene with a seeded pseudo-random mash of A, B, Start, Select, L, R and the D-pad, then requires that the scene ran (one `sEvoStructPtr` lifetime per evolution), no crash screen came up, the field came back walkable, every party slot still decrypts with a valid checksum, the count covers exactly the occupied slots, and the follower shows the lead's current species. **Arming:** the debug Give menu builds each mon at its level with matching EXP (the end-of-battle `CalculateMonStats` re-derives level from EXP, so a poked level byte would be undone); the suite keeps those raw bytes and writes them into the party once a debug battle is running, mirrors slot 0 into the player's battler (the battle writes the battler's moves and PP back into slot 0, so a mismatch would graft the debug Wobbuffet's moveset onto the evolving mon), then sets the slot's bit in `gLeveledUpInBattle` and forces `gBattleOutcome`. **Scenarios:** Bulbasaur 16 mashed (must become Ivysaur, never cancelling) and the same evolution held on B (must stay Bulbasaur, through the CANCEL branch); Ivysaur 32 into Venusaur with a full moveset, mashed and B-declined (forget-move prompt reached, moveset unique, PP sane, the learned Petal Blizzard at base PP with its slot's PP bonus cleared); Nincada with a full party, with five and a Poke Ball, and with five and none (never a seventh slot, Shedinja only when a ball was there to spend); three evolutions back to back behind the level-up summary box, and again with B allowed alone; an evolution followed by a whiteout; a Thunder Stone from the bag with an Egg Pikachu in front of a real one (the Egg is refused and never evolves, one stone spent); three Rare Candies across a move prompt into an evolution, one candy into Venusaur's evolution-move prompt from a bag-started scene, and one candy that adds Shedinja under the bag; and the A+B+Start+Select soft reset during the sprite cycle, then Continue (the saved party loads byte for byte); and a save on the first free frame after an evolution, soft reset and Continue (the evolved party loads byte for byte). **Why B is never alone in the evolving mashes:** `Task_EvolutionScene` cancels when `gMain.heldKeys == B_BUTTON` exactly, so a lone B would make "the species changed" a coin toss; the B-held scenario is the control. `PW_EVO_SEED=<n>` reseeds the mash and `PW_EVO_ONLY=<text>` runs only matching scenarios.
 
 ### `EconomyStress.lua`
 
@@ -1337,8 +1346,8 @@ every sector, it returns without programming, as success ("will not verify") or 
 erase"). A transient fault restores the pointer when `CB2_SaveFailedScreen` opens, so the screen's
 own retry writes normally. The screen is followed CB2 by CB2; each message that waits for A is shot,
 and the heap is walked as a ring of `MemBlock` headers (magic `0xA3A3`, back links, closure) while it
-waits. Four `cases.tsv` rows; `SaveWriteFailHofKanto.lua`, `SaveWriteFailHofHoenn.lua` and
-`SaveWriteFailFrontier.lua` are wrappers that set `PW_SWF_PART`, because the inventory names each
+waits. Five `cases.tsv` rows; `SaveWriteFailHofKanto.lua`, `SaveWriteFailHofHoenn.lua`,
+`SaveWriteFailFrontier.lua` and `SaveWriteFailDamagedNewest.lua` are wrappers that set `PW_SWF_PART`, because the inventory names each
 suite and fixture once:
 
 - `SaveWriteFailStress`: Start-menu saves. A sector that cannot be wiped (two waits, "cannot
@@ -3267,6 +3276,66 @@ others cut the power at eight offsets spread over the measured write plus its la
 load the second Start-menu save or the Frontier save, whole. Measured **23/23** fixed and **14/23**
 on the unfixed ROM, where all nine cuts (frames 0 to 336 of a 337-frame write) loaded the first
 save. `PW_FSP_OFFSETS=<n>` changes the number of spread offsets.
+
+### `SaveSectorCuts.lua`
+
+Stress pass 24, lane `saves`. `SaveWritePowerCut` cuts the power on sampled frames; this suite cuts
+it between sectors. The flash driver's `ProgramFlashSector` pointer is aimed at a Thumb stub that
+passes N sector writes through and then hangs, before the next sector is touched or after it was
+erased, so the cartridge holds exactly what a console that lost power there would hold. At the next
+main menu all 14 chunks of the save blocks and their SaveBlock3 pieces must be one save's, whole.
+Five `cases.tsv` rows, because the inventory names each suite once; the wrappers set `PW_SSC_PART`:
+
+- `SaveSectorCuts`: a healthy cart with two saves.
+- `SaveSectorCutsDamagedNewest`: one damaged byte in the newest slot. The boot falls back to the save
+  before it, so the next save reuses the damaged slot's counter and rotation.
+- `SaveSectorCutsBothDamaged`: a cart saved once and damaged, then a new game's first save.
+- `SaveSectorCutsHallOfFame` and `SaveSectorCutsHallOfFameHoenn`: the two inductions, which write the
+  slot and then the two Hall of Fame sectors. A cut after the slot loads the new save with the old
+  Hall, or with a Hall the game refuses when a sector was erased: the Hall has no second copy. Over a
+  full Hall of 50 teams a cut between the two sectors is viewed at the Viridian PC.
+
+Before `WriteSaveSectorOrSlot` erased the slot's last sector first, the two damaged-cart rows loaded
+a mix of the two saves with a clean status: the old sectors left in the slot carried the new save's
+counter. `PW_SSC_ONLY=<n>` runs the cuts after n sectors.
+
+### `SaveSlotRotation.lua`
+
+34 Start-menu saves, each with its own marks. After each the flash must hold the new counter in all
+14 sectors of the slot its parity names, ids turned one place, good checksums and the other slot
+untouched; every eighth save is continued. Then the footers are given the counters 0xFFFFFFFD and
+0xFFFFFFFE and four real saves carry the counter to 2, with a boot after each, and the wrapped save
+is damaged to check the fallback to 0xFFFFFFFF.
+
+### `SaveEveryField.lua`
+
+The save blocks are filled (six party Pokemon and all 420 box slots with every substruct field, box
+names, every Bag pocket and the item PC at capacity, wallet, coins, BP, options, Pokedex, records,
+Mail, daycare, regional team memory, and the trainer flags and vars of the three regions), saved,
+reset and continued twice. `save_fields.lua` names every byte of SaveBlock1, 2, 3 and the PC,
+decrypts what the key covers and compares field by field. The fields that move on their own, and the
+bytes CONTINUE changes on purpose, are listed there with the code that does it. The filling is a
+memory setup; the saves and CONTINUEs are real input.
+
+### `ContinueOnDoorTile.lua`
+
+`SetUpWarpExitTask` walks the player off a door tile after a warp. CONTINUE ran it too, so a save made
+on a door tile that no warp covers came back one tile further on: in the wall above the Trainer Hill
+courtyard's doorway, in the S.S. Aqua's stair rail, or a tile down in Mahogany's shop. Unfixed
+**19/25**. A case beside the courtyard's doorway is the control.
+
+### `OldSaveSweep.lua`
+
+Every tracked save of a supported format (`SAVES`) is swapped in, continued, compared with its own
+file field by field, walked a step, saved and continued again. A field that differs from the file
+must be named in `MOVES` with the migration that moves it. Formats 13 and 3 must be refused.
+`PW_OSS_ONLY=<text>` runs matching fixtures.
+
+### `SaveAfterBadgesKanto.lua`
+
+`GymLeaderBattles.lua` in its save mode (`PW_GLB_SAVE`), with `SaveAfterBadgesJohto.lua` and
+`SaveAfterBadgesHoenn.lua`. After each leader's first defeat the game is saved from the Start menu,
+soft reset and continued; every field must come back and the leader must still be beaten.
 
 ### `SaveWritePowerCut.lua`
 

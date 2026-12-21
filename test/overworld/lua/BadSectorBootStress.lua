@@ -12,6 +12,8 @@
 --     the slot's last and of an earlier physical sector;
 --   * the two slots interleaved (odd sectors swapped between them), and the slots exchanged whole;
 --   * truncated files (empty, 32 KiB, 64 KiB, both slots only, one byte short);
+--   * (BadSectorBootOlderSlot) one flipped byte in each sector of the older slot, where the newest save
+--     must still load, and files of nothing but 0x00 or 0xFF, which are empty carts;
 --   * the newest slot damaged over a backup one format below the layout floor, and a newest slot one
 --     format newer and damaged over an intact backup.
 -- Every surviving save must CONTINUE onto its own tile, take a step, save again from the Start menu
@@ -24,6 +26,7 @@ package.path = here .. "?.lua;" .. package.path
 local S = require("symbols")
 local F = require("lib").new(S, os.getenv("PW_CASE_NAME") or "BadSectorBootStress")
 
+local PART = os.getenv("PW_BSB_PART") or "newest"
 local HUB_GROUP = 100
 local USM_ICO_SAVE = 7
 local SENTINEL = 0xFFFF
@@ -231,6 +234,16 @@ F.run(function()
   local erased = { status = CORRUPT, counter = 0, menu = HAS_NO_SAVED_GAME, window = true }
   local intact = { status = OK, counter = 2, menu = HAS_SAVED_GAME, window = false, tile = tileNew }
 
+  if PART == "older" then
+    for id = 0, PER_SLOT - 1 do
+      local off = rnd(sizes[id])
+      add(string.format("older_s%02d_%d", id, off), edit(base, function(t) local n = phys(t, 1, id); t[n] = flip(t[n], off) end),
+        { status = ERROR, counter = 2, menu = HAS_SAVED_GAME, window = true, tile = tileNew })
+    end
+    local empty = { status = EMPTY, counter = 0, menu = HAS_NO_SAVED_GAME, window = false }
+    add("all_00", string.rep("\0", 0x20000), empty)
+    add("all_ff", string.rep("\255", 0x20000), empty)
+  else
   for id = 0, PER_SLOT - 1 do
     local off = rnd(sizes[id])
     add(string.format("data_s%02d_%d", id, off), edit(base, function(t) local n = phys(t, 0, id); t[n] = flip(t[n], off) end), backup)
@@ -284,11 +297,12 @@ F.run(function()
     local id, _, sig, ctr = foot(s); t[n] = setFoot(s, id, cksum(s, sizes[0]), sig, ctr)
     n = phys(t, 0, 9); t[n] = flip(t[n], 100)
   end), backup)
+  end
 
-  local resave = { data_s00 = true, data_s05 = true, data_s13 = true, sb3_s03 = true, foot_counter_early = true,
+  local resave = { older_s00 = true, older_s07 = true, older_s13 = true, data_s00 = true, data_s05 = true, data_s13 = true, sb3_s03 = true, foot_counter_early = true,
     interleaved_same_id = true, truncated_slots_only = true, truncated_one_short = true, newest_newer_damaged = true,
     newest_damaged_backup_region = true }
-  local pageAt = { data_s00 = true, sb3_s04 = true, both_s07 = true, newest_damaged_backup_v13 = true,
+  local pageAt = { older_s00 = true, data_s00 = true, sb3_s04 = true, both_s07 = true, newest_damaged_backup_v13 = true,
     newest_damaged_backup_region = true, truncated_64k = true }
 
   for _, c in ipairs(cases) do

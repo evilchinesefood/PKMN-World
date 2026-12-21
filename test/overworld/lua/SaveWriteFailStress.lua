@@ -12,8 +12,8 @@
 -- its window draws. While it waits, the heap must still be one intact ring of blocks: the screen's
 -- text window tiles live in a heap buffer, and one that is too small writes over the next block.
 --
--- Four cases.tsv rows; the wrappers SaveWriteFailHofKanto.lua, SaveWriteFailHofHoenn.lua and
--- SaveWriteFailFrontier.lua set PW_SWF_PART:
+-- Five cases.tsv rows; the wrappers SaveWriteFailHofKanto.lua, SaveWriteFailHofHoenn.lua,
+-- SaveWriteFailFrontier.lua and SaveWriteFailDamagedNewest.lua set PW_SWF_PART:
 --   SaveWriteFailStress    Start-menu saves: a sector that will not verify, will not erase, every
 --                          sector dead, a sector that cannot be wiped either, and two transient
 --                          faults. The next boot must load the save the fault left behind, and
@@ -26,6 +26,12 @@
 --                          sector must keep the Kanto team and the Hoenn one.
 --   SaveWriteFailFrontier  The Battle Tower lobby resuming a paused challenge through SAVE_LINK, with
 --                          a permanent and then a transient fault (see frontierSaves below).
+--   SaveWriteFailDamagedNewest  Start-menu saves over a cart whose newest slot has one damaged byte, so
+--                          the save rewrites a slot whose old sectors carry its own counter: the
+--                          erase ahead of the save failing alone (the save completes), and the last
+--                          and a middle sector dead, wipeable or not. The screen must report the
+--                          failure and the next boot must load the older save, never the new
+--                          sectors completed by the old one that could not be replaced.
 --
 -- Run via test/overworld/mgba-run.sh test/overworld/lua/SaveWriteFailStress.lua <rom>, or a wrapper.
 
@@ -264,6 +270,64 @@ local function startMenuSaves()
   end
 end
 
+-- ---- Start-menu saves over a damaged newest slot -----------------------------------------------
+local function damagedNewest()
+  local OUT = os.getenv("PW_OUT") or "./"
+  local function image(p) local f = assert(io.open(p, "rb")); local s = f:read("a"); f:close(); return s end
+  local tileOld = { F.pos() }
+  local a = startSave()
+  stepAside()
+  local b = startSave()
+  F.idle(200)
+  if not F.check("the hub game saves twice", a == "done" and b == "done" and F.r32(S.gSaveCounter) == 2, a .. "," .. b) then return end
+  local base = image(LIVE):sub(1, 32 * SECTOR)
+  -- Where each id sits in the newest slot (counter 2, sectors 0 to 13), and one bad byte in id 5.
+  local home = {}
+  for n = 0, 13 do home[string.unpack("<I2", base, n * SECTOR + 0xFF5)] = n end
+  local at = home[5] * SECTOR + 101
+  base = base:sub(1, at - 1) .. string.char(base:byte(at) ~ 0xFF) .. base:sub(at + 1)
+  local cases = {
+    { tag = "early_erase_fails", id = 13, eraseOnly = true },
+    { tag = "last_dead", id = 13 },
+    { tag = "last_unwipeable", id = 13, unwipeable = true },
+    { tag = "middle_dead", id = 7 },
+    { tag = "middle_unwipeable", id = 7, unwipeable = true },
+  }
+  for _, c in ipairs(cases) do
+    local p = OUT .. c.tag .. ".sav"
+    local f = assert(io.open(p, "wb")); f:write(base); f:close()
+    client.loadsave(p)
+    local v = toMenu(c.tag .. "_start")
+    if not F.check(c.tag .. ": the boot falls back to the older save", v and v.status == ERROR and v.counter == 1) then return end
+    if not continueTo(c.tag .. "_start", tileOld) then return end
+    local tileTry = stepAside()
+    install(S.EraseFlashSector, 2, home[c.id], 1)
+    if not c.eraseOnly then install(S.ProgramFlashSector, 0, home[c.id], 1) end
+    if c.unwipeable then install(S.ProgramFlashByte, 1, home[c.id], 0) end
+    local st = startSave()
+    if c.eraseOnly then
+      restore()
+      F.check(c.tag .. ": the save completes", st == "done", st)
+      v = toMenu(c.tag .. "_reboot")
+      F.check(c.tag .. ": the new save loads cleanly", v and v.status == OK and not v.err and v.counter == 2,
+        v and string.format("status=%s counter=%d", STATUS_NAME[v.status] or "?", v.counter))
+      if not v or not continueTo(c.tag, tileTry) then return end
+    else
+      if not F.check(c.tag .. ": the save opens the save-failed screen", st == "failscreen", st) then restore(); return end
+      local seen, damaged = followFailScreen(c.tag)
+      restore()
+      local want = c.unwipeable and "cannot_continue,return_to_title" or "return_to_title"
+      F.check(c.tag .. ": the screen reports the damaged sector", seen == want and damaged == 1 << home[c.id],
+        string.format("%s 0x%08X", seen, damaged))
+      v = toMenu(c.tag .. "_reboot")
+      F.check(c.tag .. ": the boot loads the older save and says so", v and v.status == ERROR and v.err and v.counter == 1,
+        v and string.format("status=%s window=%s counter=%d", STATUS_NAME[v.status] or "?", tostring(v.err), v.counter))
+      if v and v.counter ~= 1 then F.shot(c.tag .. "_mix") end
+      continueTo(c.tag, tileOld)
+    end
+  end
+end
+
 -- ---- Hall of Fame ----------------------------------------------------------------------------
 local SCRIPT_BUF = S.gStringVar4 + 960
 local function le16(t, v) t[#t + 1] = v & 0xFF; t[#t + 1] = (v >> 8) & 0xFF end
@@ -485,6 +549,8 @@ F.run(function()
     end
   elseif CASE == "SaveWriteFailFrontier" then
     frontierSaves()
+  elseif CASE == "SaveWriteFailDamagedNewest" then
+    damagedNewest()
   else
     startMenuSaves()
   end

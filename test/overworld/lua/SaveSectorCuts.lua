@@ -226,6 +226,7 @@ end
 -- chunks, a counter and the first boot's status; nil when only NEW GAME can be offered.
 local function cutEverySector(base, old, newGame, modes)
   local tally = { old = 0, new = 0 }
+  local lastSector
   for n = 0, PER_SLOT do
     for _, erased in ipairs(modes) do
       if (not ONLY or ONLY == n) and not (n == PER_SLOT and erased) then
@@ -243,6 +244,16 @@ local function cutEverySector(base, old, newGame, modes)
         -- What the game was writing, read back from RAM: the finished save's chunks.
         local new = ramChunks()
         if not F.check(tag .. ": the save stops there", st == (n < PER_SLOT and "cut" or "done"), st) then return end
+        -- With no sector written yet, only the one the save writes last may have changed: erased.
+        if n == 0 and not erased then
+          local changed = {}
+          for i = 0, 31 do if sector(torn, i) ~= sector(base, i) then changed[#changed + 1] = i end end
+          lastSector = changed[1]
+          F.check(tag .. ": one sector is erased ahead of the first write", #changed == 1
+            and sector(torn, changed[1]) == string.rep("\xFF", SECTOR), "changed " .. table.concat(changed, ","))
+        elseif n == PER_SLOT and lastSector then
+          F.check(tag .. ": the sector erased first is the one written last", footer(sector(torn, lastSector)) == PER_SLOT - 1, lastSector)
+        end
         v = toMenu(tag)
         if not F.check(tag .. ": the main menu opens", v ~= nil) then return end
         local loaded = v.menuType == HAS_SAVED_GAME

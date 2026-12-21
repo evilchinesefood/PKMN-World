@@ -26,6 +26,10 @@
 -- One row per region: GymLeaderBattles (Kanto), GymLeaderBattlesJohto.lua and GymLeaderBattlesHoenn.lua
 -- (cases.tsv names each suite once). Each leader's first win is played, then the region's
 -- championship is set for the rematch and cleared again before the next leader.
+--
+-- SaveAfterBadgesKanto/Johto/Hoenn.lua set PW_GLB_SAVE: each first win is saved from the Start menu as
+-- soon as the leader lets go, the console soft resets, and CONTINUE must bring back every field of the
+-- save blocks (save_fields.lua) with the leader still beaten; the rematches are left out.
 local here = (debug.getinfo(1, "S").source:sub(2)):match("^(.*[/\\])") or ""
 package.path = here .. "?.lua;" .. package.path
 local S = require("symbols")
@@ -457,6 +461,39 @@ local function check(l, index, lines, r, gained, rematch)
   F.check(tag .. ": the TM gift line names the move", tm ~= nil, "no TM line names a move")
 end
 
+-- The save mode: Start menu save, the soft reset chord, CONTINUE, and every field compared.
+local SF = PW_GLB_SAVE and require("save_fields").new(S, F)
+local function saveAndContinue(tag, opp)
+  local SENTINEL, saved, st = 0xFFFF, nil, "timeout"
+  F.w16(S.gSaveAttemptStatus, SENTINEL)
+  F.press("Start", 2); F.idle(60)
+  if not F.check(tag .. ": SAVE is on the Start menu", F.selectStartIcon(7)) then return end
+  for i = 1, 3000 do
+    if F.r16(S.gSaveAttemptStatus) ~= SENTINEL then st = F.r16(S.gSaveAttemptStatus); saved = SF.ram(); break end
+    if i % 20 == 1 then joypad.set({ A = true }) else joypad.set({}) end
+    emu.frameadvance()
+  end
+  F.idle(30)
+  for _ = 1, 6 do F.press("B", 2); F.idle(20) end
+  if not F.check(tag .. ": saves", st == 1, st) then return end
+  local at = where()
+  for _ = 1, 8 do joypad.set({ A = true, B = true, Start = true, Select = true }); emu.frameadvance() end
+  joypad.set({}); F.idle(60)
+  local ok = F.boot(nil, true)
+  for i = 1, 1200 do
+    if hasControl() then break end
+    if i % 30 == 0 then F.press("B", 2) else F.idle(1) end
+  end
+  if not F.check(tag .. ": CONTINUE reaches the gym with control", ok and hasControl() and where() == at, where() .. " want " .. at) then return end
+  local again, bad = SF.ram(), {}
+  for _, f in ipairs(SF.ORDER) do
+    local d = SF.LIVE[f] and "" or SF.diff(saved, again, f, SF.ON_CONTINUE[f])
+    if d ~= "" then bad[#bad + 1] = f .. " " .. d end
+  end
+  F.check(tag .. ": every field comes back", #bad == 0, table.concat(bad, "; "))
+  F.check(tag .. ": the leader is still beaten", opp ~= nil and trainerBeaten(opp), "opponent " .. tostring(opp))
+end
+
 local function play(l, index, rematch)
   local tag = l[1] .. (rematch and "_rematch" or "")
   local lines, r = {}, {}
@@ -468,6 +505,12 @@ local function play(l, index, rematch)
   F.L(string.format("  %s: opponent %s difficulty %s transition %s band %s (%s) picture x %s; money %d -> %d, at %s",
     tag, tostring(r.opp), tostring(r.diff), tostring(r.trans), tostring(r.band), tostring(r.bandBad), tostring(r.picX),
     before, after, where()))
+  if SF then
+    if F.check(tag .. ": the leader is beaten", r.opp ~= nil and trainerBeaten(r.opp) and hasControl(), where()) then
+      saveAndContinue(tag, r.opp)
+    end
+    return
+  end
   check(l, index, lines, r, after - before, rematch)
 end
 
@@ -500,13 +543,15 @@ F.run(function()
     if l[1] == "norman" then setVar(VAR_PETALBURG_GYM_STATE, NORMAN_BATTLE_STATE) end
     F.L("== " .. l[1])
     if F.check(l[1] .. ": reached the leader", warpTo(l[4], l[5], l[6], l[7], l[1]), where()) then play(l, index, false) end
-    F.L("== " .. l[1] .. " rematch")
-    setFlag(CHAMPION[REGION])
-    local y = l[1] == "norman" and 108 or l[7]
-    if F.check(l[1] .. "_rematch: reached the leader", warpTo(l[4], l[5], l[6], y, l[1] .. "_rematch"), where()) then
-      play(l, index, true)
+    if not SF then
+      F.L("== " .. l[1] .. " rematch")
+      setFlag(CHAMPION[REGION])
+      local y = l[1] == "norman" and 108 or l[7]
+      if F.check(l[1] .. "_rematch: reached the leader", warpTo(l[4], l[5], l[6], y, l[1] .. "_rematch"), where()) then
+        play(l, index, true)
+      end
+      flagClear(CHAMPION[REGION])
     end
-    flagClear(CHAMPION[REGION])
   end
   F.finish()
 end)

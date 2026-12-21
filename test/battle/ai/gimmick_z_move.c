@@ -170,7 +170,20 @@ AI_SINGLE_BATTLE_TEST("AI uses Z-Moves -- Z-Happy Hour")
     }
 }
 
-TO_DO_BATTLE_TEST("TODO: AI uses Z-Moves -- Z-Haze")
+AI_SINGLE_BATTLE_TEST("AI uses Z-Moves -- Z-Haze is saved until its user needs the healing")
+{
+    u32 currentHP;
+    PARAMETRIZE { currentHP = 500; }
+    PARAMETRIZE { currentHP = 100; }
+    GIVEN {
+        ASSUME(GetMoveZEffect(MOVE_HAZE) == Z_EFFECT_RECOVER_HP);
+        AI_FLAGS(AI_FLAG_CHECK_BAD_MOVE | AI_FLAG_CHECK_VIABILITY | AI_FLAG_TRY_TO_FAINT | AI_FLAG_OMNISCIENT);
+        PLAYER(SPECIES_WOBBUFFET) { Moves(MOVE_CELEBRATE); }
+        OPPONENT(SPECIES_WOBBUFFET) { MaxHP(500); HP(currentHP); Item(ITEM_ICIUM_Z); Moves(MOVE_HAZE); }
+    } WHEN {
+        TURN { EXPECT_MOVE(opponent, MOVE_HAZE, gimmick: currentHP == 500 ? GIMMICK_NONE : GIMMICK_Z_MOVE); }
+    }
+}
 
 TO_DO_BATTLE_TEST("TODO: AI uses Z-Moves -- Z-Mirror Move")
 
@@ -203,7 +216,18 @@ AI_SINGLE_BATTLE_TEST("AI uses Z-Moves -- Z-Splash")
     }
 }
 
-TO_DO_BATTLE_TEST("TODO: AI uses Z-Moves -- Z-Tailwind")
+AI_SINGLE_BATTLE_TEST("AI uses Z-Moves -- Z-Tailwind")
+{
+    GIVEN {
+        ASSUME(GetMoveZEffect(MOVE_TAILWIND) == Z_EFFECT_BOOST_CRITS);
+        AI_FLAGS(AI_FLAG_CHECK_BAD_MOVE | AI_FLAG_CHECK_VIABILITY | AI_FLAG_TRY_TO_FAINT | AI_FLAG_OMNISCIENT);
+        PLAYER(SPECIES_WOBBUFFET) { Speed(15); }
+        OPPONENT(SPECIES_WOBBUFFET) { Speed(10); Item(ITEM_FLYINIUM_Z); Moves(MOVE_TAILWIND, MOVE_POUND); }
+    } WHEN {
+        TURN { EXPECT_MOVE(opponent, MOVE_TAILWIND, gimmick: GIMMICK_Z_MOVE); }
+        TURN { EXPECT_MOVE(opponent, MOVE_POUND, gimmick: GIMMICK_NONE); }
+    }
+}
 
 AI_SINGLE_BATTLE_TEST("AI uses Z-Moves -- Z-Transform")
 {
@@ -237,4 +261,17 @@ AI_SINGLE_BATTLE_TEST("AI uses the best Z-Moves.")
     }
 }
 
-TO_DO_BATTLE_TEST("TODO: AI uses Z-Moves -- Z-Trick Room")
+AI_SINGLE_BATTLE_TEST("AI uses Z-Moves -- Z-Trick Room")
+{
+    GIVEN {
+        ASSUME(GetMoveZEffect(MOVE_TRICK_ROOM) == Z_EFFECT_ACC_UP_1);
+        AI_FLAGS(AI_FLAG_CHECK_BAD_MOVE | AI_FLAG_CHECK_VIABILITY | AI_FLAG_TRY_TO_FAINT | AI_FLAG_OMNISCIENT);
+        PLAYER(SPECIES_WOBBUFFET) { Speed(20); }
+        OPPONENT(SPECIES_WOBBUFFET) { Speed(10); Item(ITEM_PSYCHIUM_Z); Moves(MOVE_TRICK_ROOM, MOVE_POUND); }
+    } WHEN {
+        TURN { EXPECT_MOVE(opponent, MOVE_TRICK_ROOM, gimmick: GIMMICK_Z_MOVE); }
+        TURN { EXPECT_MOVE(opponent, MOVE_POUND, gimmick: GIMMICK_NONE); }
+    } THEN {
+        EXPECT_EQ(opponent->statStages[STAT_ACC], DEFAULT_STAT_STAGE + 1);
+    }
+}

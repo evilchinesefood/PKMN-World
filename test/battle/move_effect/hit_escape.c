@@ -237,3 +237,22 @@ SINGLE_BATTLE_TEST("Hit Escape: U-turn will switch if the target is behind a Sub
         ANIMATION(ANIM_TYPE_MOVE, MOVE_U_TURN, opponent);
     }
 }
+
+ONE_VS_TWO_BATTLE_TEST("Hit Escape: U-turn switches the user out after beating one trainer's last Pokemon while the other trainer still has some")
+{
+    GIVEN {
+        PLAYER(SPECIES_WOBBUFFET);
+        PLAYER(SPECIES_WYNAUT);
+        PLAYER(SPECIES_BULBASAUR);
+        OPPONENT_A(SPECIES_WOBBUFFET) { HP(1); }
+        OPPONENT_B(SPECIES_WYNAUT);
+    } WHEN {
+        TURN { MOVE(playerLeft, MOVE_U_TURN, target: opponentLeft); SEND_OUT(playerLeft, 2); }
+    } SCENE {
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_U_TURN, playerLeft);
+        HP_BAR(opponentLeft);
+        MESSAGE("The opposing Wobbuffet fainted!");
+    } THEN {
+        EXPECT_EQ(playerLeft->species, SPECIES_BULBASAUR);
+    }
+}

@@ -754,3 +754,22 @@ SINGLE_BATTLE_TEST("Full Heal, Heal Powder and Local Specialties heal a battler 
         EXPECT(player->volatiles.confusionTurns == 0);
     }
 }
+
+MULTI_BATTLE_TEST("Antidote used on a benched Pokemon does not cure the partner trainer's Pokemon in the same party slot")
+{
+    GIVEN {
+        PLAYER(SPECIES_WOBBUFFET);
+        PLAYER(SPECIES_WYNAUT) { Status1(STATUS1_POISON); }
+        PARTNER(SPECIES_WOBBUFFET);
+        PARTNER(SPECIES_CHARMANDER) { Status1(STATUS1_POISON); }
+        OPPONENT_A(SPECIES_WOBBUFFET);
+        OPPONENT_B(SPECIES_WOBBUFFET);
+    } WHEN {
+        TURN { SWITCH(playerRight, 1); }
+        TURN { USE_ITEM(playerLeft, ITEM_ANTIDOTE, partyIndex: 1); }
+    } THEN {
+        EXPECT_EQ(playerRight->species, SPECIES_CHARMANDER);
+        EXPECT_EQ(playerRight->status1, STATUS1_POISON);
+        EXPECT_EQ(GetMonData(&gParties[B_TRAINER_PLAYER][1], MON_DATA_STATUS), STATUS1_NONE);
+    }
+}

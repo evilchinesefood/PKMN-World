@@ -297,8 +297,67 @@ AI_DOUBLE_BATTLE_TEST("AI will not use a status move if partner already chose He
 
 TO_DO_BATTLE_TEST("AI understands Instruct")
 
-TO_DO_BATTLE_TEST("AI understands Quick Guard")
-TO_DO_BATTLE_TEST("AI understands Wide Guard")
+AI_DOUBLE_BATTLE_TEST("AI understands Quick Guard")
+{
+    enum Move move;
+    PARAMETRIZE { move = MOVE_QUICK_ATTACK; }
+    PARAMETRIZE { move = MOVE_SCRATCH; }
+
+    GIVEN {
+        ASSUME(GetMoveProtectMethod(MOVE_QUICK_GUARD) == PROTECT_QUICK_GUARD);
+        ASSUME(GetMovePriority(MOVE_QUICK_ATTACK) > 0);
+        ASSUME(GetMovePriority(MOVE_SCRATCH) == 0);
+        AI_FLAGS(AI_FLAG_CHECK_BAD_MOVE | AI_FLAG_CHECK_VIABILITY | AI_FLAG_TRY_TO_FAINT | AI_FLAG_OMNISCIENT | AI_FLAG_PREDICT_MOVE);
+        PLAYER(SPECIES_WOBBUFFET) { Moves(move); }
+        PLAYER(SPECIES_WOBBUFFET) { Moves(move); }
+        OPPONENT(SPECIES_WOBBUFFET) { Moves(MOVE_QUICK_GUARD, MOVE_SCRATCH); }
+        OPPONENT(SPECIES_WOBBUFFET) { Moves(MOVE_SCRATCH); }
+    } WHEN {
+        TURN {
+            MOVE(playerLeft, move, target: opponentLeft);
+            MOVE(playerRight, move, target: opponentLeft);
+            if (move == MOVE_QUICK_ATTACK)
+                EXPECT_MOVE(opponentLeft, MOVE_QUICK_GUARD);
+            else
+                EXPECT_MOVE(opponentLeft, MOVE_SCRATCH);
+        }
+    }
+}
+
+AI_DOUBLE_BATTLE_TEST("AI understands Wide Guard")
+{
+    enum Move move;
+    PARAMETRIZE { move = MOVE_ROCK_SLIDE; }
+    PARAMETRIZE { move = MOVE_EARTHQUAKE; }
+    PARAMETRIZE { move = MOVE_ROCK_THROW; }
+
+    GIVEN {
+        ASSUME(GetMoveProtectMethod(MOVE_WIDE_GUARD) == PROTECT_WIDE_GUARD);
+        ASSUME(GetMoveTarget(MOVE_ROCK_SLIDE) == TARGET_BOTH);
+        ASSUME(GetMoveTarget(MOVE_EARTHQUAKE) == TARGET_FOES_AND_ALLY);
+        ASSUME(!IsSpreadMove(GetMoveTarget(MOVE_ROCK_THROW)));
+        AI_FLAGS(AI_FLAG_CHECK_BAD_MOVE | AI_FLAG_CHECK_VIABILITY | AI_FLAG_TRY_TO_FAINT | AI_FLAG_OMNISCIENT | AI_FLAG_PREDICT_MOVE);
+        PLAYER(SPECIES_WOBBUFFET) { Moves(move); }
+        PLAYER(SPECIES_WOBBUFFET) { Moves(move); }
+        OPPONENT(SPECIES_WOBBUFFET) { Moves(MOVE_WIDE_GUARD, MOVE_SCRATCH); }
+        OPPONENT(SPECIES_WOBBUFFET) { Moves(MOVE_SCRATCH); }
+    } WHEN {
+        TURN {
+            if (move == MOVE_ROCK_THROW)
+            {
+                MOVE(playerLeft, move, target: opponentLeft);
+                MOVE(playerRight, move, target: opponentLeft);
+                EXPECT_MOVE(opponentLeft, MOVE_SCRATCH);
+            }
+            else
+            {
+                MOVE(playerLeft, move);
+                MOVE(playerRight, move);
+                EXPECT_MOVE(opponentLeft, MOVE_WIDE_GUARD);
+            }
+        }
+    }
+}
 
 AI_DOUBLE_BATTLE_TEST("AI won't use the same nondamaging move as its partner for no reason")
 {

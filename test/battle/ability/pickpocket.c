@@ -373,3 +373,25 @@ SINGLE_BATTLE_TEST("Pickpocket can steal the attacker's Air Balloon")
         EXPECT_EQ(opponent->item, ITEM_AIR_BALLOON);
     }
 }
+
+SINGLE_BATTLE_TEST("Pickpocket steals from the original U-turn user before it switches out")
+{
+    GIVEN {
+        ASSUME(MoveMakesContact(MOVE_U_TURN));
+        ASSUME(GetMoveEffect(MOVE_U_TURN) == EFFECT_HIT_ESCAPE);
+        PLAYER(SPECIES_WOBBUFFET) { Item(ITEM_POTION); }
+        PLAYER(SPECIES_WYNAUT) { Item(ITEM_POKE_BALL); }
+        OPPONENT(SPECIES_SNEASEL) { Ability(ABILITY_PICKPOCKET); }
+    } WHEN {
+        TURN { MOVE(player, MOVE_U_TURN); SEND_OUT(player, 1); }
+        TURN { SWITCH(player, 0); }
+    } SCENE {
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_U_TURN, player);
+        HP_BAR(opponent);
+        ABILITY_POPUP(opponent, ABILITY_PICKPOCKET);
+        MESSAGE("The opposing Sneasel stole Wobbuffet's Potion!");
+    } THEN {
+        EXPECT(opponent->item == ITEM_POTION);
+        EXPECT(player->item == ITEM_NONE);
+    }
+}

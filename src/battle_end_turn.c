@@ -229,16 +229,24 @@ static bool32 HandleEndTurnAffection(enum BattlerId battler)
     return effect;
 }
 
-static bool32 IsFutureSightAttackerInParty(enum BattlerId battlerAtk, enum BattlerId battlerDef)
+// The user is tracked by its party slot, because switches and Ally Switch can move it to the other position.
+// Returns FALSE and leaves the position it attacked from if it is no longer on the field.
+static bool32 FindFutureSightAttackerOnField(enum BattlerId battlerDef, enum BattlerId *battlerAtk)
 {
-    struct Pokemon *party = GetBattlerParty(battlerAtk);
-    if (IsDoubleBattle())
+    enum BattlerId original = gBattleStruct->futureSight[battlerDef].battlerIndex;
+
+    *battlerAtk = original;
+    for (enum BattlerId battler = 0; battler < gBattlersCount; battler++)
     {
-        return &party[gBattleStruct->futureSight[battlerDef].partyIndex] != &party[gBattlerPartyIndexes[battlerAtk]]
-            && &party[gBattleStruct->futureSight[battlerDef].partyIndex] != &party[gBattlerPartyIndexes[GetPartnerBattler(battlerAtk)]];
+        if (BattlersShareParty(original, battler)
+         && gBattlerPartyIndexes[battler] == gBattleStruct->futureSight[battlerDef].partyIndex)
+        {
+            *battlerAtk = battler;
+            return TRUE;
+        }
     }
 
-    return &party[gBattleStruct->futureSight[battlerDef].partyIndex] != &party[gBattlerPartyIndexes[battlerAtk]];
+    return FALSE;
 }
 
 // Note: Technically Future Sight, Doom Desire and Wish need a queue but
@@ -263,14 +271,14 @@ static bool32 HandleEndTurnFutureSight(enum BattlerId battler)
         PREPARE_MOVE_BUFFER(gBattleTextBuff1, gBattleStruct->futureSight[battler].move);
 
         gBattlerTarget = battler;
-        gBattlerAttacker = gBattleStruct->futureSight[battler].battlerIndex;
+        bool32 isOnField = FindFutureSightAttackerOnField(battler, &gBattlerAttacker);
         gCurrentMove = gBattleStruct->futureSight[battler].move;
         gBattleStruct->eventState.atkCanceler = CANCELER_TARGET_FAILURE;
 
-        if (IsFutureSightAttackerInParty(gBattlerAttacker, gBattlerTarget))
-            gSpecialStatuses[gBattlerAttacker].attackerInParty = TRUE;
-        else
+        if (isOnField)
             SetTypeBeforeUsingMove(gCurrentMove, gBattlerAttacker);
+        else
+            gSpecialStatuses[gBattlerAttacker].attackerInParty = TRUE;
 
         BattleScriptCall(BattleScript_MonTookFutureAttack);
         effect = TRUE;

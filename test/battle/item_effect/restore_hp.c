@@ -205,3 +205,23 @@ SINGLE_BATTLE_TEST("Items can restore a battler's HP by a percentage")
         HP_BAR(player, damage: -min(399, 400 * percentage / 100));
     }
 }
+
+MULTI_BATTLE_TEST("Potion used on a benched Pokemon does not heal the partner trainer's Pokemon in the same party slot")
+{
+    GIVEN {
+        ASSUME(gItemsInfo[ITEM_POTION].battleUsage == EFFECT_ITEM_RESTORE_HP);
+        PLAYER(SPECIES_WOBBUFFET);
+        PLAYER(SPECIES_WYNAUT) { HP(50); MaxHP(100); }
+        PARTNER(SPECIES_BULBASAUR);
+        PARTNER(SPECIES_CHARMANDER) { HP(50); MaxHP(100); }
+        OPPONENT_A(SPECIES_WOBBUFFET);
+        OPPONENT_B(SPECIES_WOBBUFFET);
+    } WHEN {
+        TURN { SWITCH(playerRight, 1); }
+        TURN { USE_ITEM(playerLeft, ITEM_POTION, partyIndex: 1); }
+    } THEN {
+        EXPECT_EQ(playerRight->species, SPECIES_CHARMANDER);
+        EXPECT_EQ(playerRight->hp, 50);
+        EXPECT_EQ(GetMonData(&gParties[B_TRAINER_PLAYER][1], MON_DATA_HP), 70);
+    }
+}

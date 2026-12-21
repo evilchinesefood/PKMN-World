@@ -350,3 +350,18 @@ AI_ONE_VS_TWO_BATTLE_TEST("Both opponent's Pokemon give experience in battle aga
         EXPECT_EQ(GetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_EXP), expectedXp);
     }
 }
+
+AI_TWO_VS_ONE_BATTLE_TEST("A level up in a battle beside a partner trainer plays on the player's own Pokemon")
+{
+    GIVEN {
+        PLAYER(SPECIES_METAPOD) { Level(1); }
+        PARTNER(SPECIES_DITTO) { Level(1); }
+        OPPONENT(SPECIES_BRELOOM) { Moves(MOVE_MEMENTO); }
+        OPPONENT(SPECIES_BRELOOM) { Moves(MOVE_CELEBRATE); }
+    } WHEN {
+        TURN { }
+    } SCENE {
+        NOT ANIMATION(ANIM_TYPE_SPECIAL, B_ANIM_LVL_UP, playerRight);
+        ANIMATION(ANIM_TYPE_SPECIAL, B_ANIM_LVL_UP, playerLeft);
+    }
+}

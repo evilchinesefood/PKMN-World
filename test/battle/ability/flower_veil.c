@@ -141,3 +141,24 @@ DOUBLE_BATTLE_TEST("Flower Veil does not prevent self-inflicted stat drops - abi
         EXPECT_EQ(playerLeft->statStages[STAT_SPEED], DEFAULT_STAT_STAGE + 2);
     }
 }
+
+DOUBLE_BATTLE_TEST("Flower Veil does not stop a Grass-type's own Flame Orb or Toxic Orb")
+{
+    enum Item item;
+    u32 status;
+    PARAMETRIZE { item = ITEM_FLAME_ORB; status = STATUS1_BURN; }
+    PARAMETRIZE { item = ITEM_TOXIC_ORB; status = STATUS1_TOXIC_POISON; }
+
+    GIVEN {
+        ASSUME(gItemsInfo[ITEM_FLAME_ORB].holdEffect == HOLD_EFFECT_FLAME_ORB);
+        ASSUME(gItemsInfo[ITEM_TOXIC_ORB].holdEffect == HOLD_EFFECT_TOXIC_ORB);
+        PLAYER(SPECIES_WOBBUFFET);
+        PLAYER(SPECIES_WYNAUT);
+        OPPONENT(SPECIES_COMFEY) { Ability(ABILITY_FLOWER_VEIL); }
+        OPPONENT(SPECIES_CHIKORITA) { Item(item); }
+    } WHEN {
+        TURN {}
+    } THEN {
+        EXPECT(opponentRight->status1 & status);
+    }
+}

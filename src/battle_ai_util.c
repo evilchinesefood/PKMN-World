@@ -2782,6 +2782,33 @@ bool32 HasBattlerSideMoveWithEffect(enum BattlerId battler, enum BattleMoveEffec
     return FALSE;
 }
 
+static bool32 HasDamagingMoveSuperEffectiveOnType(enum BattlerId battler, enum Type type)
+{
+    enum Move *moves = GetMovesArray(battler);
+
+    for (u32 moveIndex = 0; moveIndex < MAX_MON_MOVES; moveIndex++)
+    {
+        enum Move move = moves[moveIndex];
+
+        if (move == MOVE_NONE || move == MOVE_UNAVAILABLE || IsBattleMoveStatus(move))
+            continue;
+        if (GetTypeModifier(GetMoveType(move), type) >= UQ_4_12(2.0)
+         || (GetMoveEffect(move) == EFFECT_SUPER_EFFECTIVE_ON_ARG && GetMoveArgType(move) == type))
+            return TRUE;
+    }
+
+    return FALSE;
+}
+
+bool32 HasBattlerSideMoveSuperEffectiveOnType(enum BattlerId battler, enum Type type)
+{
+    if (HasDamagingMoveSuperEffectiveOnType(battler, type))
+        return TRUE;
+    if (HasPartnerIgnoreFlags(battler) && HasDamagingMoveSuperEffectiveOnType(GetPartnerBattler(battler), type))
+        return TRUE;
+    return FALSE;
+}
+
 bool32 HasBattlerSideMoveWithAIEffect(enum BattlerId battler, u32 aiEffect)
 {
     if (HasMoveWithAIEffect(battler, aiEffect))

@@ -266,3 +266,40 @@ DOUBLE_BATTLE_TEST("Magic Bounce will trigger after all valid targets have been 
         MESSAGE("Kadabra is switched out with the Eject Pack!");
     }
 }
+
+SINGLE_BATTLE_TEST("Magic Bounce does not stop its holder's own attack later in the turn")
+{
+    GIVEN {
+        ASSUME(GetMoveEffect(MOVE_SPORE) == EFFECT_NON_VOLATILE_STATUS);
+        ASSUME(GetMoveNonVolatileStatus(MOVE_SPORE) == MOVE_EFFECT_SLEEP);
+        PLAYER(SPECIES_WYNAUT) { Speed(2); }
+        OPPONENT(SPECIES_ESPEON) { Speed(1); Ability(ABILITY_MAGIC_BOUNCE); }
+    } WHEN {
+        TURN { MOVE(player, MOVE_SPORE); MOVE(opponent, MOVE_SCRATCH); }
+    } SCENE {
+        ABILITY_POPUP(opponent, ABILITY_MAGIC_BOUNCE);
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_SPORE, opponent);
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_SCRATCH, opponent);
+        HP_BAR(player);
+    }
+}
+
+SINGLE_BATTLE_TEST("Magic Bounce sends Encore back, and its holder still attacks")
+{
+    GIVEN {
+        ASSUME(GetMoveEffect(MOVE_ENCORE) == EFFECT_ENCORE);
+        PLAYER(SPECIES_WYNAUT) { Speed(1); Moves(MOVE_SCRATCH, MOVE_ENCORE, MOVE_CELEBRATE); }
+        OPPONENT(SPECIES_ESPEON) { Speed(2); Ability(ABILITY_MAGIC_BOUNCE); Moves(MOVE_SCRATCH, MOVE_CELEBRATE); }
+    } WHEN {
+        TURN { MOVE(opponent, MOVE_CELEBRATE); MOVE(player, MOVE_ENCORE); }
+        TURN { MOVE(opponent, MOVE_SCRATCH); MOVE(player, MOVE_SCRATCH); }
+    } SCENE {
+        ABILITY_POPUP(opponent, ABILITY_MAGIC_BOUNCE);
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_SCRATCH, opponent);
+        HP_BAR(player);
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_SCRATCH, player);
+        HP_BAR(opponent);
+    } THEN {
+        EXPECT(opponent->volatiles.encoredMove == MOVE_NONE);
+    }
+}

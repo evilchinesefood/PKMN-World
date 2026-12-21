@@ -95,3 +95,164 @@ SINGLE_BATTLE_TEST("Assurance doubles after recoil, crash damage, a confusion se
         EXPECT_EQ(before, after);
     }
 }
+
+SINGLE_BATTLE_TEST("Assurance does not double after HP spent on Belly Drum or shared by Pain Split")
+{
+    enum Move move;
+    s16 hits[2];
+    PARAMETRIZE { move = MOVE_BELLY_DRUM; }
+    PARAMETRIZE { move = MOVE_PAIN_SPLIT; }
+
+    GIVEN {
+        ASSUME(GetMoveEffect(MOVE_BELLY_DRUM) == EFFECT_BELLY_DRUM);
+        ASSUME(GetMoveEffect(MOVE_PAIN_SPLIT) == EFFECT_PAIN_SPLIT);
+        PLAYER(SPECIES_WOBBUFFET) { Speed(2); HP(900); MaxHP(1000); }
+        OPPONENT(SPECIES_WOBBUFFET) { Speed(1); HP(500); MaxHP(1000); }
+    } WHEN {
+        TURN { MOVE(player, MOVE_CELEBRATE); MOVE(opponent, MOVE_ASSURANCE); }
+        TURN { MOVE(player, move); MOVE(opponent, MOVE_ASSURANCE); }
+    } SCENE {
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_ASSURANCE, opponent);
+        HP_BAR(player, captureDamage: &hits[0]);
+        ANIMATION(ANIM_TYPE_MOVE, move, player);
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_ASSURANCE, opponent);
+        HP_BAR(player, captureDamage: &hits[1]);
+    } THEN {
+        EXPECT_EQ(hits[0], hits[1]);
+    }
+}
+
+SINGLE_BATTLE_TEST("Assurance does not double after the target made a Substitute")
+{
+    s16 hits[2];
+
+    GIVEN {
+        ASSUME(GetMoveEffect(MOVE_SUBSTITUTE) == EFFECT_SUBSTITUTE);
+        PLAYER(SPECIES_WOBBUFFET) { Speed(2); HP(1000); MaxHP(1000); }
+        OPPONENT(SPECIES_HOPPIP) { Speed(1); Ability(ABILITY_INFILTRATOR); }
+    } WHEN {
+        TURN { MOVE(player, MOVE_CELEBRATE); MOVE(opponent, MOVE_ASSURANCE); }
+        TURN { MOVE(player, MOVE_SUBSTITUTE); MOVE(opponent, MOVE_ASSURANCE); }
+    } SCENE {
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_ASSURANCE, opponent);
+        HP_BAR(player, captureDamage: &hits[0]);
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_SUBSTITUTE, player);
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_ASSURANCE, opponent);
+        HP_BAR(player, captureDamage: &hits[1]);
+    } THEN {
+        EXPECT_EQ(hits[0], hits[1]);
+    }
+}
+
+SINGLE_BATTLE_TEST("Assurance doubles after Liquid Ooze hurts the target, but not after a drain heals it")
+{
+    enum Ability ability;
+    s16 hits[2];
+    PARAMETRIZE { ability = ABILITY_CLEAR_BODY; }
+    PARAMETRIZE { ability = ABILITY_LIQUID_OOZE; }
+
+    GIVEN {
+        ASSUME(GetMoveEffect(MOVE_ABSORB) == EFFECT_ABSORB);
+        PLAYER(SPECIES_WOBBUFFET) { Speed(2); HP(500); MaxHP(1000); }
+        OPPONENT(SPECIES_TENTACRUEL) { Speed(1); Ability(ability); }
+    } WHEN {
+        TURN { MOVE(player, MOVE_CELEBRATE); MOVE(opponent, MOVE_ASSURANCE); }
+        TURN { MOVE(player, MOVE_ABSORB); MOVE(opponent, MOVE_ASSURANCE); }
+    } SCENE {
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_ASSURANCE, opponent);
+        HP_BAR(player, captureDamage: &hits[0]);
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_ABSORB, player);
+        HP_BAR(player);
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_ASSURANCE, opponent);
+        HP_BAR(player, captureDamage: &hits[1]);
+    } THEN {
+        if (ability == ABILITY_LIQUID_OOZE)
+            EXPECT_MUL_EQ(hits[0], Q_4_12(2.0), hits[1]);
+        else
+            EXPECT_EQ(hits[0], hits[1]);
+    }
+}
+
+SINGLE_BATTLE_TEST("Assurance doubles against a target hurt by hazards, even if the last move was Substitute")
+{
+    s16 hits[2];
+
+    GIVEN {
+        ASSUME(GetMoveEffect(MOVE_SUBSTITUTE) == EFFECT_SUBSTITUTE);
+        PLAYER(SPECIES_WOBBUFFET) { HP(1000); MaxHP(1000); }
+        PLAYER(SPECIES_WOBBUFFET) { HP(1000); MaxHP(1000); }
+        OPPONENT(SPECIES_WOBBUFFET);
+    } WHEN {
+        TURN { MOVE(opponent, MOVE_STEALTH_ROCK); }
+        TURN { MOVE(opponent, MOVE_SUBSTITUTE); }
+        TURN { SWITCH(player, 1); MOVE(opponent, MOVE_ASSURANCE); }
+        TURN { MOVE(opponent, MOVE_ASSURANCE); }
+    } SCENE {
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_SUBSTITUTE, opponent);
+        HP_BAR(player); // Stealth Rock
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_ASSURANCE, opponent);
+        HP_BAR(player, captureDamage: &hits[0]);
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_ASSURANCE, opponent);
+        HP_BAR(player, captureDamage: &hits[1]);
+    } THEN {
+        EXPECT_MUL_EQ(hits[1], Q_4_12(2.0), hits[0]);
+    }
+}
+
+SINGLE_BATTLE_TEST("Assurance ignores the HP paid for Shed Tail but not hazards that hurt the Pokemon switched in")
+{
+    u16 hits[2];
+    bool32 hazards;
+
+    PARAMETRIZE { hazards = FALSE; }
+    PARAMETRIZE { hazards = TRUE; }
+
+    GIVEN {
+        ASSUME(GetMoveEffect(MOVE_SHED_TAIL) == EFFECT_SHED_TAIL);
+        PLAYER(SPECIES_WOBBUFFET) { HP(1000); MaxHP(1000); Speed(2); }
+        PLAYER(SPECIES_WOBBUFFET) { HP(1000); MaxHP(1000); Speed(2); }
+        OPPONENT(SPECIES_WOBBUFFET) { Speed(1); }
+    } WHEN {
+        TURN { MOVE(opponent, hazards ? MOVE_STEALTH_ROCK : MOVE_CELEBRATE); }
+        TURN { MOVE(player, MOVE_SHED_TAIL); SEND_OUT(player, 1); MOVE(opponent, MOVE_ASSURANCE); }
+        TURN { MOVE(opponent, MOVE_ASSURANCE); }
+    } SCENE {
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_SHED_TAIL, player);
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_ASSURANCE, opponent);
+        SUB_HIT(player, captureDamage: &hits[0]);
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_ASSURANCE, opponent);
+        SUB_HIT(player, captureDamage: &hits[1]);
+    } THEN {
+        if (hazards)
+            EXPECT_MUL_EQ(hits[1], Q_4_12(2.0), hits[0]);
+        else
+            EXPECT_EQ(hits[0], hits[1]);
+    }
+}
+
+SINGLE_BATTLE_TEST("Assurance does not double after HP a Ghost-type spent on Curse or a Pokemon spent on Fillet Away")
+{
+    enum Move move;
+    s16 hits[2];
+    PARAMETRIZE { move = MOVE_CURSE; }
+    PARAMETRIZE { move = MOVE_FILLET_AWAY; }
+
+    GIVEN {
+        ASSUME(GetMoveEffect(MOVE_CURSE) == EFFECT_CURSE);
+        ASSUME(GetMoveEffect(MOVE_FILLET_AWAY) == EFFECT_STAT_CHANGE_HALF_HP);
+        ASSUME(GetSpeciesType(SPECIES_DUSKNOIR, 0) == TYPE_GHOST);
+        PLAYER(SPECIES_DUSKNOIR) { Speed(2); HP(1000); MaxHP(1000); }
+        OPPONENT(SPECIES_WOBBUFFET) { Speed(1); HP(1000); MaxHP(1000); }
+    } WHEN {
+        TURN { MOVE(player, MOVE_CELEBRATE); MOVE(opponent, MOVE_ASSURANCE); }
+        TURN { MOVE(player, move); MOVE(opponent, MOVE_ASSURANCE); }
+    } SCENE {
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_ASSURANCE, opponent);
+        HP_BAR(player, captureDamage: &hits[0]);
+        ANIMATION(ANIM_TYPE_MOVE, move, player);
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_ASSURANCE, opponent);
+        HP_BAR(player, captureDamage: &hits[1]);
+    } THEN {
+        EXPECT_EQ(hits[0], hits[1]);
+    }
+}

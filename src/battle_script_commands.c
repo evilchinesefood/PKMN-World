@@ -1554,6 +1554,25 @@ static void Cmd_healthbarupdate(void)
     gBattlescriptCurrInstr = cmd->nextInstr;
 }
 
+// HP a Pokemon pays for its own move or shares through Pain Split is not damage it took
+static bool32 IsHpChangePartOfMove(enum Move move)
+{
+    switch (GetMoveEffect(move))
+    {
+    case EFFECT_BELLY_DRUM:
+    case EFFECT_CLANGOROUS_SOUL:
+    case EFFECT_CURSE:
+    case EFFECT_PAIN_SPLIT:
+    case EFFECT_STAT_CHANGE_HALF_HP: // Fillet Away
+    case EFFECT_SUBSTITUTE:
+        return TRUE;
+    case EFFECT_SHED_TAIL:
+        return gBattleScripting.moveendState != MOVEEND_COUNT; // Later damage is to the Pokemon switched in
+    default:
+        return FALSE;
+    }
+}
+
 static void PassiveDataHpUpdate(enum BattlerId battler, const u8 *nextInstr)
 {
     if (gBattleStruct->passiveHpUpdate[battler] < 0)
@@ -1570,7 +1589,8 @@ static void PassiveDataHpUpdate(enum BattlerId battler, const u8 *nextInstr)
         else
             gBattleMons[battler].hp = 0;
         // Since this is reset for the next turn, it should be fine to set it here.
-        gProtectStructs[battler].assuranceDoubled = TRUE;
+        if (!IsHpChangePartOfMove(gCurrentMove))
+            gProtectStructs[battler].assuranceDoubled = TRUE;
     }
 
     // Send updated HP
@@ -2759,7 +2779,10 @@ void SetMoveEffect(enum BattlerId battlerAtk, enum BattlerId effectBattler, enum
     case MOVE_EFFECT_SECRET_POWER:
         if (IsBattlerAlive(battlerAtk))
         {
-            moveEffect = gBattleEnvironmentInfo[gBattleEnvironment].secretPowerEffect;
+            if (gFieldStatuses & STATUS_FIELD_TERRAIN_ANY)
+                moveEffect = MOVE_EFFECT_NONE; // The terrain decides, not the location
+            else
+                moveEffect = gBattleEnvironmentInfo[gBattleEnvironment].secretPowerEffect;
 
             bool32 statDown = FALSE;
             switch (moveEffect)
@@ -3499,6 +3522,9 @@ static void Cmd_setpreattackadditionaleffect(void)
 static bool32 CanApplyAdditionalEffect(const struct AdditionalEffect *additionalEffect)
 {
     if (additionalEffect->preAttackEffect)
+        return FALSE;
+
+    if (additionalEffect->moveEffect == MOVE_EFFECT_SECRET_POWER) // Waits for the end of the move, see MoveEndMoveBlock
         return FALSE;
 
     if (additionalEffect->pledgeCombo && gBattleStruct->pledgeState != PLEDGE_COMBO_ATTACK)
@@ -6279,7 +6305,13 @@ static void Cmd_removeitem(void)
     // Corroded items cannot be restored either.
     if (GetBattlerHoldEffect(battler) != HOLD_EFFECT_AIR_BALLOON
      && GetMoveEffect(gCurrentMove) != EFFECT_CORROSIVE_GAS)
+    {
         GetBattlerPartyState(battler)->usedHeldItem = itemId; // Remember if switched out
+
+        // Also for a Berry thrown with Fling
+        if (GetItemPocket(itemId) == POCKET_BERRIES && GetBattlerAbility(battler) == ABILITY_CUD_CHEW)
+            gBattleMons[battler].volatiles.cudChewTimer = 2;
+    }
 
     gBattleMons[battler].item = ITEM_NONE;
     gBattleStruct->battlerState[battler].canPickupItem = TRUE;
@@ -6819,6 +6851,8 @@ static bool32 DefogClearHazards(enum BattleSide side, bool32 clear)
 bool32 TryDefogClear(enum BattlerId battlerAtk, bool32 clear)
 {
     s32 i;
+    enum BattleSide atkSide = GetBattlerSide(battlerAtk);
+    enum BattleSide targetSide = GetBattlerSide(gBattlerTarget); // The user's own side if it is aimed at an ally
 
     for (i = 0; i < NUM_BATTLE_SIDES; i++)
     {
@@ -6826,7 +6860,7 @@ bool32 TryDefogClear(enum BattlerId battlerAtk, bool32 clear)
         u32 *sideStatuses = &gSideStatuses[i];
         gBattleScripting.battler = i;
 
-        if (GetBattlerSide(battlerAtk) != i)
+        if (targetSide == i)
         {
             DEFOG_CLEAR(SIDE_STATUS_REFLECT, reflectTimer, BattleScript_SideStatusWoreOff, MOVE_REFLECT);
             DEFOG_CLEAR(SIDE_STATUS_LIGHTSCREEN, lightscreenTimer, BattleScript_SideStatusWoreOff, MOVE_LIGHT_SCREEN);
@@ -6834,7 +6868,7 @@ bool32 TryDefogClear(enum BattlerId battlerAtk, bool32 clear)
             DEFOG_CLEAR(SIDE_STATUS_AURORA_VEIL, auroraVeilTimer, BattleScript_SideStatusWoreOff, MOVE_AURORA_VEIL);
             DEFOG_CLEAR(SIDE_STATUS_SAFEGUARD, safeguardTimer, BattleScript_SideStatusWoreOff, MOVE_SAFEGUARD);
         }
-        if (GetConfig(B_DEFOG_EFFECT_CLEARING) >= GEN_6)
+        if (GetConfig(B_DEFOG_EFFECT_CLEARING) >= GEN_6 && (atkSide == i || targetSide == i))
         {
             if (DefogClearHazards(i, clear))
                 return TRUE;

@@ -893,3 +893,6 @@ QuizLadyWordEntry	lua/QuizLadyWordEntry.lua	fresh	0	required
 StoryDirectorOffice	lua/StoryDirectorOffice.lua	fresh	0	required
 FalknerTmWording	lua/FalknerTmWording.lua	fresh	0	required
 MatchCallOldSaveRepair	lua/MatchCallOldSaveRepair.lua	fresh	0	required
+RegionLeftMidway	lua/RegionLeftMidway.lua	fresh	0	required
+TalkTwiceSameFrames	lua/TalkTwiceSameFrames.lua	fresh	0	required
+FollowerFlyFieldMove	lua/FollowerFlyFieldMove.lua	fresh	0	required

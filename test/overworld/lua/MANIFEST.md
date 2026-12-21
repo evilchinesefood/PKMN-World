@@ -591,6 +591,9 @@ is clean; keep it that way.
 | [`StoryDirectorOffice.lua`](#storydirectorofficelua) | fresh new game | Story's where line for the Radio Tower Director after the Rockets leave names the fifth floor office where he answers. |
 | [`FalknerTmWording.lua`](#falknertmwordinglua) | fresh new game | Falkner's TM32 speech, given by real input, reads "It increases a POKéMON's evasion." |
 | [`MatchCallOldSaveRepair.lua`](#matchcalloldsaverepairlua) | fresh new game | A save that lost Match Call to the old HUB PASS and Mr. Briney gets it on the next visit to Rustboro; a player who has not met Mr. Stone does not. |
+| [`RegionLeftMidway.lua`](#regionleftmidwaylua) | fresh new game | A HUB PASS out of a region in the middle of something, finished later: Oak's PARCEL and the MYSTERY EGG each carried through another region, Vermilion's trash cans and Mauville's floor switches left half done. |
+| [`TalkTwiceSameFrames.lua`](#talktwicesameframeslua) | fresh new game | A hammered in seven rhythms, two with a direction held, at three people who give something: one gift each time, control back, nobody frozen. |
+| [`FollowerFlyFieldMove.lua`](#followerflyfieldmovelua) | fresh new game | FLY from the party menu with a chosen Pokemon walking behind, carried by another Pokemon and by the follower itself, in all three regions: it lands in its ball and walks out behind on the first step, still the choice. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -15436,3 +15439,30 @@ Stone's scene, leaves by script warp in place of the old pass, sails with Mr. Br
 state 5 flags and the warps are set; the scenes, the talk, the voyage and the walks are real input. Measured
 **18/18** with the repair and **17/18** without. A save written in game on the ROM that had the bug, played
 through the real pass, also gets Match Call back.
+
+### `RegionLeftMidway.lua`
+
+Kanto, Kanto, Johto, Kanto, Johto, Hoenn, Hoenn, each crossing by the HUB PASS and the hub attendant. The Viridian
+clerk's PARCEL and Mr. Pokemon's MYSTERY EGG share the Bag across regions and must each be there once until Oak
+and Elm take their own. Vermilion's first lock is opened and the gym left: on the return both locks are shut with
+new cans, and they open the beams. Mauville's switch at (4,12) is pressed and the gym left: on the return the
+beams start over and the switch opens the way to Wattson. The story vars just before each scene, the gym trainers,
+a team after each first crossing and the warps to each door are set; the scenes, talks, cans, switches, passes
+and gates are real input. Coverage, no bug found: **48/48**; **47/48** with Mauville City's reset removed.
+
+### `TalkTwiceSameFrames.lua`
+
+Rustboro's Cutter (HM01), Route 1's clerk (Potion), who walks up and down, and Cherrygrove's fisherman (Mystic
+Water), who asks first. From one savestate in front of each, A is pressed as fast as every other frame through the
+gift and the talks that follow it. The walk up and every press are real input; a script warp shortens the road.
+`PW_TTF_ONLY=<cutter|clerk|fisherman>` runs one. Coverage, no bug found: **59/59**; **50/59** with the clerk's
+flag not kept (6 to 12 Potions).
+
+### `FollowerFlyFieldMove.lua`
+
+`FollowerChoiceOddMovement` covers the SKY CHARM's flight; this is the field move and its map. Pelipper is chosen
+with Follow; each region is flown once on Pidgeot and once back on Pelipper. As in pokeemerald-expansion, any
+arrival leaves the follower in its ball on the player's tile until the first step. The party, badges, region, the
+two Johto towns' visited flags and the warps to the first towns are set; Follow, the menus, the map cursor and the
+walks are real input. `PW_FFF_ONLY=<hoenn|kanto|johto>` runs one. Coverage, no bug found: **51/51**; **31/51**
+with the choice dropped on landing.

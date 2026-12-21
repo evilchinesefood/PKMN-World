@@ -572,6 +572,7 @@ is clean; keep it that way.
 | [`RankingHallTitleCase.lua`](#rankinghalltitlecaselua) | fresh new game | The Ranking Hall's ten boards title themselves in mixed case (#1307): each title row, both pages, is read from the screen in the ROM's font, "Battle Tower Single" ... "Lv. 50" to "Battle Pyramid" ... "Open Level". |
 | [`TvPokemonTodayNickname.lua`](#tvpokemontodaynicknamelua) | fresh new game | Pokemon Today (caught) keeps 10 letters of a 10-, 11- and 12-letter catch nickname and its ball byte (#1316): three real Master Ball catches named on the naming screen, the stored show read back. |
 | [`GroomingSaleChooserBoxes.lua`](#groomingsalechooserboxeslua) | fresh new game | The last plain-party-menu services open the R Boxes chooser (#1265): both haircut brothers, DAISY's grooming and the Lake of Rage Magikarp buyer serve a Pokemon withdrawn from the boxes, with party and box checksums; plus an Egg, a fainted Pokemon, a one-Pokemon party, the wrong species, B out of the boxes, a full party and Mail on a Magikarp sold. |
+| [`HubCuratorWhereabouts.lua`](#hubcuratorwhereaboutslua) | fresh new game | The World Transit tour's closing line names a place from which the Charm Curator is on screen, and he hands over the HUB PASS and the POKeVIAL there. |
 
 Every entry below is **`evidence`**: it asserts a real, load-bearing contract, and where a
 discrimination check was run it is recorded in the entry. (The other tier the harness
@@ -15248,3 +15249,15 @@ cue, R does nothing), **166/166** after, in about 20,500 frames.
 The Route 12 Magikarp measurer and the Water Path house's Heracross measurer stay on the plain party menu:
 each turns the player away before its chooser unless the party already holds the species
 (`DoesPlayerPartyContainSpecies`), so R Boxes could not reach a boxed one without a new party-and-boxes check.
+
+### `HubCuratorWhereabouts.lua`
+
+Stress pass 24, lane `newplayer`. A fresh game takes the World Transit tour on arrival by real input. The
+closing line is read from the message buffer and the player goes to the place it names (a gate, or the
+front-desk counter the tour itself shows). The Charm Curator, the only source of the POKeVIAL, must be on
+screen from there (objects load only near the camera, so an out-of-view Curator is not loaded at all).
+The player then walks up to him and must leave with the HUB PASS and the POKeVIAL. The one warp only
+returns the player to the arrival crest.
+
+Before the fix the line said "stop by my counter", but he stands on open floor at (22,7) and from the
+front desk he is not loaded (6/7). Coverage: **10/10**.

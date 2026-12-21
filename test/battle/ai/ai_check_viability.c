@@ -643,3 +643,39 @@ AI_SINGLE_BATTLE_TEST("AI uses speed lowering moves only if slower")
             TURN { NOT_EXPECT_MOVE(opponent, MOVE_SCARY_FACE); }
     }
 }
+
+AI_SINGLE_BATTLE_TEST("AI values Soak and Magic Powder only with a damaging move that the new type is weak to")
+{
+    enum Move typeMove, move;
+    s32 bonus;
+    PARAMETRIZE { typeMove = MOVE_SOAK;         move = MOVE_THUNDERBOLT;  bonus = DECENT_EFFECT; }
+    PARAMETRIZE { typeMove = MOVE_SOAK;         move = MOVE_ENERGY_BALL;  bonus = DECENT_EFFECT; }
+    PARAMETRIZE { typeMove = MOVE_SOAK;         move = MOVE_THUNDER_WAVE; bonus = 0; }
+    PARAMETRIZE { typeMove = MOVE_SOAK;         move = MOVE_LEECH_SEED;   bonus = 0; }
+    PARAMETRIZE { typeMove = MOVE_MAGIC_POWDER; move = MOVE_THUNDERBOLT;  bonus = 0; }
+    PARAMETRIZE { typeMove = MOVE_MAGIC_POWDER; move = MOVE_SHADOW_BALL;  bonus = DECENT_EFFECT; }
+
+    GIVEN {
+        ASSUME(GetMoveEffect(MOVE_SOAK) == EFFECT_SOAK);
+        ASSUME(GetMoveEffect(MOVE_MAGIC_POWDER) == EFFECT_SOAK);
+        AI_FLAGS(AI_FLAG_CHECK_BAD_MOVE | AI_FLAG_TRY_TO_FAINT | AI_FLAG_CHECK_VIABILITY);
+        PLAYER(SPECIES_SNORLAX) { Moves(MOVE_CELEBRATE); }
+        OPPONENT(SPECIES_SNORLAX) { Moves(typeMove, move); }
+    } WHEN {
+        TURN { SCORE_EQ_VAL(opponent, typeMove, AI_SCORE_DEFAULT + bonus); }
+    }
+}
+
+AI_SINGLE_BATTLE_TEST("AI does not use Soak on a target that is already pure Water-type")
+{
+    GIVEN {
+        ASSUME(GetMoveEffect(MOVE_SOAK) == EFFECT_SOAK);
+        ASSUME(GetSpeciesType(SPECIES_BLASTOISE, 0) == TYPE_WATER);
+        ASSUME(GetSpeciesType(SPECIES_BLASTOISE, 1) == TYPE_WATER);
+        AI_FLAGS(AI_FLAG_CHECK_BAD_MOVE | AI_FLAG_TRY_TO_FAINT | AI_FLAG_CHECK_VIABILITY);
+        PLAYER(SPECIES_BLASTOISE) { Moves(MOVE_CELEBRATE); }
+        OPPONENT(SPECIES_SNORLAX) { Moves(MOVE_SOAK, MOVE_THUNDER_SHOCK, MOVE_SPLASH); }
+    } WHEN {
+        TURN { SCORE_LT_VAL(opponent, MOVE_SOAK, AI_SCORE_DEFAULT); EXPECT_MOVE(opponent, MOVE_THUNDER_SHOCK); }
+    }
+}

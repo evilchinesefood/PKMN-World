@@ -283,3 +283,24 @@ SINGLE_BATTLE_TEST("Revive can only be selected for a fainted Pokemon, even at 1
         }
     }
 }
+
+MULTI_BATTLE_TEST("Revive used after the partner trainer has lost every Pokemon does not send one out in the partner's place")
+{
+    GIVEN {
+        PLAYER(SPECIES_WOBBUFFET);
+        PLAYER(SPECIES_WYNAUT) { HP(0); MaxHP(200); }
+        PARTNER(SPECIES_CHARMANDER) { HP(1); }
+        OPPONENT_A(SPECIES_WOBBUFFET);
+        OPPONENT_B(SPECIES_WOBBUFFET);
+    } WHEN {
+        TURN { MOVE(opponentLeft, MOVE_SCRATCH, target: playerRight); }
+        TURN { USE_ITEM(playerLeft, ITEM_REVIVE, partyIndex: 1); }
+        TURN { }
+    } SCENE {
+        MESSAGE("Charmander fainted!");
+        MESSAGE("Wynaut had its HP restored.");
+    } THEN {
+        EXPECT(gAbsentBattlerFlags & (1u << B_BATTLER_2));
+        EXPECT_EQ(GetMonData(&gParties[B_TRAINER_PLAYER][1], MON_DATA_HP), 100);
+    }
+}

@@ -11340,7 +11340,7 @@ void BS_ItemRestoreHP(void)
         {
             if (gBattleStruct->itemPartyIndex[gBattlerAttacker] == gBattlerPartyIndexes[gBattlerAttacker])
                 battler = gBattlerAttacker;
-            else if (IsDoubleBattle() && gBattleStruct->itemPartyIndex[gBattlerAttacker] == gBattlerPartyIndexes[GetPartnerBattler(gBattlerAttacker)])
+            else if (IsDoubleBattle() && !HasPartnerTrainer(gBattlerAttacker) && gBattleStruct->itemPartyIndex[gBattlerAttacker] == gBattlerPartyIndexes[GetPartnerBattler(gBattlerAttacker)])
                 battler = GetPartnerBattler(gBattlerAttacker);
         }
 
@@ -11379,7 +11379,8 @@ void BS_ItemRestoreHP(void)
 
             enum BattlerId partner = GetPartnerBattler(gBattlerAttacker);
             // Absent battlers on the field need to be replaced
-            if (IsDoubleBattle() && (gAbsentBattlerFlags & (1u << partner)))
+            if (IsDoubleBattle() && (gAbsentBattlerFlags & (1u << partner))
+             && GetBattlerParty(partner) == party)
             {
                 gAbsentBattlerFlags &= ~(1u << partner);
                 gBattleCommunication[MULTIUSE_STATE] = TRUE;
@@ -11420,6 +11421,7 @@ void BS_ItemCureStatus(void)
         targetBattler = gBattlerAttacker;
     }
     else if (IsDoubleBattle()
+     && !HasPartnerTrainer(gBattlerAttacker)
      && gBattleStruct->itemPartyIndex[gBattlerAttacker] == gBattlerPartyIndexes[GetPartnerBattler(gBattlerAttacker)])
     {
         statusChanged = ItemHealMonVolatile(GetPartnerBattler(gBattlerAttacker), gLastUsedItem);
@@ -11513,6 +11515,7 @@ void BS_ItemRestorePP(void)
     if (gBattleStruct->itemPartyIndex[gBattlerAttacker] == gBattlerPartyIndexes[gBattlerAttacker])
         battler = gBattlerAttacker;
     else if (IsDoubleBattle()
+                && !HasPartnerTrainer(gBattlerAttacker)
                 && gBattleStruct->itemPartyIndex[gBattlerAttacker] == gBattlerPartyIndexes[GetPartnerBattler(gBattlerAttacker)])
         battler = GetPartnerBattler(gBattlerAttacker);
 

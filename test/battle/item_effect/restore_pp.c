@@ -101,3 +101,22 @@ SINGLE_BATTLE_TEST("Ether requires missing PP on the selected move, Elixir accep
         EXPECT_EQ(CannotUseItemsInBattle(ITEM_MAX_ELIXIR, mon), depleted == MAX_MON_MOVES);
     }
 }
+
+MULTI_BATTLE_TEST("Elixir used on a benched Pokemon does not restore the partner trainer's Pokemon in the same party slot")
+{
+    GIVEN {
+        PLAYER(SPECIES_WOBBUFFET);
+        PLAYER(SPECIES_WYNAUT) { MovesWithPP({MOVE_SCRATCH, 5}); }
+        PARTNER(SPECIES_WOBBUFFET);
+        PARTNER(SPECIES_CHARMANDER) { MovesWithPP({MOVE_SCRATCH, 1}); }
+        OPPONENT_A(SPECIES_WOBBUFFET);
+        OPPONENT_B(SPECIES_WOBBUFFET);
+    } WHEN {
+        TURN { SWITCH(playerRight, 1); }
+        TURN { USE_ITEM(playerLeft, ITEM_ELIXIR, partyIndex: 1); }
+    } THEN {
+        EXPECT_EQ(playerRight->species, SPECIES_CHARMANDER);
+        EXPECT_EQ(playerRight->pp[0], 1);
+        EXPECT_EQ(GetMonData(&gParties[B_TRAINER_PLAYER][1], MON_DATA_PP1), 15);
+    }
+}

@@ -3769,8 +3769,10 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, enum BattlerId battler, enum
                 if (gBattleMons[battler].volatiles.cudChewTimer > 0 && --gBattleMons[battler].volatiles.cudChewTimer == 0)
                 {
                     gBattleScripting.battler = battler;
-                    gLastUsedItem = GetBattlerPartyState(battler)->usedHeldItem;
-                    GetBattlerPartyState(battler)->usedHeldItem = ITEM_NONE;
+                    // Recycle or another used item may have replaced usedHeldItem since the Berry was eaten
+                    gLastUsedItem = gBattleMons[battler].volatiles.cudChewBerry;
+                    if (GetBattlerPartyState(battler)->usedHeldItem == gLastUsedItem)
+                        GetBattlerPartyState(battler)->usedHeldItem = ITEM_NONE;
                     BattleScriptCall(BattleScript_CudChewActivates);
                     effect++;
                 }

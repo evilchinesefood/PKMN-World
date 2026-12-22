@@ -6310,7 +6310,10 @@ static void Cmd_removeitem(void)
 
         // Also for a Berry thrown with Fling
         if (GetItemPocket(itemId) == POCKET_BERRIES && GetBattlerAbility(battler) == ABILITY_CUD_CHEW)
+        {
             gBattleMons[battler].volatiles.cudChewTimer = 2;
+            gBattleMons[battler].volatiles.cudChewBerry = itemId;
+        }
     }
 
     gBattleMons[battler].item = ITEM_NONE;

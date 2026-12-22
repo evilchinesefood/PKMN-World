@@ -297,3 +297,54 @@ SINGLE_BATTLE_TEST("Cud Chew activates after a Jaboca or Rowap Berry but does no
         EXPECT_EQ(opponent->hp, 700);
     }
 }
+
+SINGLE_BATTLE_TEST("Cud Chew eats the Berry again after Recycle brought it back")
+{
+    GIVEN {
+        ASSUME(gItemsInfo[ITEM_LIECHI_BERRY].holdEffect == HOLD_EFFECT_ATTACK_UP);
+        ASSUME(GetMoveEffect(MOVE_STUFF_CHEEKS) == EFFECT_STUFF_CHEEKS);
+        ASSUME(GetMoveEffect(MOVE_RECYCLE) == EFFECT_RECYCLE);
+        PLAYER(SPECIES_FARIGIRAF) { Ability(ABILITY_CUD_CHEW); Item(ITEM_LIECHI_BERRY); }
+        OPPONENT(SPECIES_WOBBUFFET);
+    } WHEN {
+        TURN { MOVE(player, MOVE_STUFF_CHEEKS); }
+        TURN { MOVE(player, MOVE_RECYCLE); }
+    } SCENE {
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_STUFF_CHEEKS, player);
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_RECYCLE, player);
+        ABILITY_POPUP(player, ABILITY_CUD_CHEW);
+        ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_HELD_ITEM_BERRY, player);
+    } THEN {
+        EXPECT_EQ(player->item, ITEM_LIECHI_BERRY);
+        EXPECT_EQ(player->statStages[STAT_ATK], DEFAULT_STAT_STAGE + 2);
+    }
+}
+
+SINGLE_BATTLE_TEST("Cud Chew eats the Berry again when its holder used up another item in the meantime")
+{
+    GIVEN {
+        ASSUME(gItemsInfo[ITEM_LIECHI_BERRY].holdEffect == HOLD_EFFECT_ATTACK_UP);
+        ASSUME(gItemsInfo[ITEM_WHITE_HERB].holdEffect == HOLD_EFFECT_WHITE_HERB);
+        ASSUME(GetMoveEffect(MOVE_STUFF_CHEEKS) == EFFECT_STUFF_CHEEKS);
+        ASSUME(GetMoveEffect(MOVE_TRICK) == EFFECT_TRICK);
+        ASSUME(GetMoveEffect(MOVE_RECYCLE) == EFFECT_RECYCLE);
+        PLAYER(SPECIES_FARIGIRAF) { Ability(ABILITY_CUD_CHEW); Item(ITEM_LIECHI_BERRY); Speed(20); }
+        OPPONENT(SPECIES_WOBBUFFET) { Item(ITEM_WHITE_HERB); Speed(10); }
+    } WHEN {
+        TURN { MOVE(player, MOVE_STUFF_CHEEKS); MOVE(opponent, MOVE_TRICK); }
+        TURN { MOVE(player, MOVE_CELEBRATE); MOVE(opponent, MOVE_METAL_SOUND); }
+        TURN { MOVE(player, MOVE_RECYCLE); }
+    } SCENE {
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_STUFF_CHEEKS, player);
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_TRICK, opponent);
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_METAL_SOUND, opponent);
+        ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_HELD_ITEM_EFFECT, player);
+        ABILITY_POPUP(player, ABILITY_CUD_CHEW);
+        ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_HELD_ITEM_BERRY, player);
+        // The other item is still the last one it used up
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_RECYCLE, player);
+    } THEN {
+        EXPECT_EQ(player->item, ITEM_WHITE_HERB);
+        EXPECT_EQ(player->statStages[STAT_ATK], DEFAULT_STAT_STAGE + 2);
+    }
+}

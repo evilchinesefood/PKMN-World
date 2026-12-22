@@ -40,7 +40,7 @@ are in [INSTALL.md](INSTALL.md), and every Pokémon and item is in [POKEDEX.md](
 | Pokémon | 404 obtainable (383 of the 386 from Generations 1 to 3, plus 21 later relatives) |
 | Mega Evolutions | 39 |
 | Maps | 1,151 (Hoenn 501, Kanto and Sevii 399, Johto 249, hub 2) |
-| Save format | 14 |
+| Save format | 16 (loads 14 and 15) |
 
 ## The three campaigns
 
@@ -142,17 +142,22 @@ Press A to show the destination on the map. Details are in
 - **Catchable starters.** Each region's three starters appear on its first route (Route 1, Route
   29 and Route 101) at about 10% each.
 - **Both choices.** You can take both Mt. Moon fossils and both Saffron Dojo Pokémon.
+- **Spiky-eared Pichu.** Once you have caught the shrine Celebi, it leads a chase through Viridian
+  Forest and battles you at Lv. 35.
+- **Kurt's Balls.** Each of the seven also works well on its own set of types. Kurt names them
+  before he starts.
 - **Costume Pokémon.** Seven one-off costume forms (three Pikachu, two Squirtle, an Eevee and a
   Totodile) come from short errands in Kanto and Johto. Each knows a themed move, and a Special
   Pokémon screen tracks the set.
 - **Legendaries.** The static and roaming legendaries of all three regions are in, including the
-  ticket islands (Southern Island, Faraway Island, Navel Rock and Birth Island).
+  ticket islands (Southern Island, Faraway Island, Navel Rock and Birth Island). A roaming one
+  announces itself with a "?" and its cry when you enter its route.
 
 ### Evolution changes
 
 - **No trading needed.** Use a **Linking Cord** on Kadabra, Machoke, Graveler and Haunter. Metal
-  Coat, King's Rock, Dragon Scale, Up-Grade, Deep Sea Tooth and Deep Sea Scale are used from the
-  Bag like a stone.
+  Coat, King's Rock, Dragon Scale, Up-Grade, Deep Sea Tooth, Deep Sea Scale and Prism Scale are
+  used from the Bag like a stone.
 - **Level alternatives.** Friendship, move and partner evolutions also happen at a set level, for
   example Golbat at 32, Chansey at 40 and Piloswine at 45.
 - **Eevee** evolves by stone only: Thunder, Water, Fire, Sun (Espeon), Moon (Umbreon) and Leaf.
@@ -170,6 +175,8 @@ Press A to show the destination on the map. Details are in
 - **Hoenn Match Call.** Leaders still phone for rematches, and the champion rematch answers them.
 - **Kanto VS Seeker.** 85 trainer groups, with teams that step up at 3, 5 and 7 badges and again
   after the League. It recharges in 100 steps.
+- **Johto phone contacts.** Joey, Wade and Liz offer their numbers. Joey and Liz take one rematch a
+  day, and Wade hands over one Berry a day.
 
 ## Battle Net
 
@@ -221,6 +228,10 @@ Radio Tower and Route 118. Each is a one-time battle against both of them at onc
 - **Bug-Catching Contest** in the National Park.
 - **Pokémon Contests** in Lilycove, with Pokéblocks and berry blending.
 - **Game Corners** in Mauville, Celadon and Goldenrod, with prize Pokémon in the last two.
+  Goldenrod also has **Voltorb Flip**: no bet is taken and winnings go into your Coin Case.
+- **Mom's savings.** After the Johto introduction, Mom in New Bark Town can keep 25% of each trainer
+  prize. Talk to her to deposit, withdraw or stop saving.
+- **Detective trail.** A docent at the Pewter Museum sets three clues, with a certificate at the end.
 - **Day Cares**, move tutors, and move relearners in Fallarbor, Blackthorn and Two Island.
 
 ## Field moves and riding
@@ -260,6 +271,12 @@ Radio Tower and Route 118. Each is a one-time battle against both of them at onc
 - **Backgrounds** match the location and the time of day.
 - **Weather indicator.** A tab at the top of the screen shows the active battle weather while
   you choose an action.
+- **Battle Status.** Press L on the command menu to see stat changes, weather, terrain, screens and
+  other effects with their remaining turns. It does not use your turn.
+- **Ribbon titles.** Pick an earned title on a Pokémon's Info page to show it in battle
+  introductions.
+- **Victory Catch.** The Friday Lapras in Union Cave cannot be caught while it can fight. Beat it and
+  you may throw one Ball that always catches.
 - **Quiet level-ups.** No mid-battle level-up box. One "Your team grew stronger!" summary after
   the battle lists every level gained.
 - **Shared Exp** gives every party member the same base EXP as the one that fought.
@@ -278,15 +295,18 @@ Radio Tower and Route 118. Each is a one-time battle against both of them at onc
 | Auto Run | Off, On | Off |
 | Autosave | Off, On | Off |
 | Run Shortcut | Off, Cursor, Instant | Cursor |
+| Ride Music | Theme, Area | Theme |
 | Nicknames | On, Off | On |
 | Exp Rate | 0.5x, 1x, 1.5x, 2x | 1x |
 | Catch Rate | 0.5x, 1x, 1.5x, 2x | 1x |
 | Encounter Rate | 0.5x, 1x, 1.5x, 2x | 1x |
 | Money Loss | 0.5x, 1x, 1.5x, 2x | 1x |
 | Shared Exp | Off, On | Off |
+| Foe HP % | Off, On | Off |
 
 Encounter Rate covers ordinary walking and surfing encounters. Money Loss scales what you pay
-after a defeat.
+after a defeat. Ride Music set to Area keeps the map's own music while you bike or surf. Foe HP %
+shows the opposing Pokémon's HP as a percentage.
 
 ## Menus and presentation
 
@@ -294,7 +314,7 @@ after a defeat.
 - **Party, Bag, summary and PC** in the Sword/Shield style. The party menu reaches the PC, and the
   summary shows nature colours, IV grades and EVs, and can rename a Pokémon or relearn moves.
 - **Pokédex** in the HGSS style, with seen and caught counts for the current region and a total,
-  plus stats, evolution and area pages.
+  plus stats, evolution and area pages. A run of unseen Pokémon shows as one dashed row.
 - **Key-item wheel.** Register up to four key items to SELECT, one per direction.
 - **Pop-ups and message boxes.** Gen 8 style map names and speaker name boxes.
 - **Title screen and main menu** with Pokémon World artwork and a shared panel style across the
@@ -313,7 +333,7 @@ wardrobe.
 - **Reusable TMs.**
 - **Nature mints and feathers** at the hub, Lilycove and Goldenrod.
 - **Evolution items** on one shelf at the Celadon and Lilycove department stores and in Mahogany.
-- **Move relearner** in the summary screen, including TM moves.
+- **Move relearner** in the summary screen. SELECT switches between Level-up, Egg, TM and Tutor moves.
 - **Tutors and in-game trades** can pick a Pokémon from the PC.
 - **PC boxes** can sort items, page with L and R, and set a default box.
 - **Bag** holds 60 item stacks and 99 key items.
@@ -343,7 +363,7 @@ game gives them out.
 
 | Command | Covers |
 |---|---|
-| `make validate` | 44 host-side checks with no build: the Gen 1 to 3 rule, evolution routes, map events, warps, scripts, text width and more. |
+| `make validate` | 55 host-side checks with no build: the Gen 1 to 3 rule, evolution routes, map events, warps, scripts, text width and more. |
 | `make check` | The battle-engine test suite. |
 | `python3 test/verify.py smoke` or `full` | Builds, then runs startup, travel, save and gameplay checks. |
 | `test/overworld/run-all.sh` | The Lua overworld suites on a patched headless mGBA. |

@@ -3,6 +3,8 @@
 All notable player-facing changes. For the full feature reference see
 [FEATURES.md](FEATURES.md); for credits see [CREDITS.md](CREDITS.md).
 
+## Unreleased
+
 ## v1.9 — 2026-12-22
 
 > **v1.8 saves load.** Save format v16 also loads v14 and v15 saves. Existing Pokémon start with no ribbon title, and Pokémon already met on the late Johto maps keep SPECIAL AREA. Once you save in v1.9, that save no longer loads in v1.8, so back it up first. Saves from v1.7 or earlier are still refused.

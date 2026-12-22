@@ -5222,7 +5222,7 @@ static bool32 TryDoMoveEffectsBeforeMoves(void)
                 && !(gProtectStructs[battler].noValidMoves))
             {
                 gBattleStruct->battlerState[battler].focusPunchBattlers = TRUE;
-                gBattlerAttacker = battler;
+                gBattlerAttacker = gBattleScripting.battler = battler;
                 switch (GetMoveEffect(gChosenMoveByBattler[gBattlerAttacker]))
                 {
                 case EFFECT_FOCUS_PUNCH:

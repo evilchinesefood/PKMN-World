@@ -495,3 +495,29 @@ DOUBLE_BATTLE_TEST("Encore into Focus Punch uses the selected move's priority")
         ANIMATION(ANIM_TYPE_MOVE, MOVE_POUND, opponentRight);
     }
 }
+
+DOUBLE_BATTLE_TEST("Focus Punch lowers its user's Substitute, and no other, to show it tightening its focus")
+{
+    struct BattlePokemon *user = NULL;
+    PARAMETRIZE { user = playerLeft; }
+    PARAMETRIZE { user = playerRight; }
+
+    GIVEN {
+        ASSUME(GetMoveEffect(MOVE_SUBSTITUTE) == EFFECT_SUBSTITUTE);
+        PLAYER(SPECIES_WOBBUFFET);
+        PLAYER(SPECIES_WYNAUT);
+        OPPONENT(SPECIES_WOBBUFFET);
+        OPPONENT(SPECIES_WYNAUT);
+    } WHEN {
+        TURN { MOVE(user, MOVE_SUBSTITUTE); MOVE(opponentLeft, MOVE_SUBSTITUTE); }
+        TURN { MOVE(user, MOVE_FOCUS_PUNCH, target: opponentRight); }
+    } SCENE {
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_SUBSTITUTE, user);
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_SUBSTITUTE, opponentLeft);
+        NOT ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_SWAP_FROM_SUBSTITUTE, opponentLeft);
+        ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_SWAP_FROM_SUBSTITUTE, user);
+        ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_FOCUS_PUNCH_SETUP, user);
+        ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_SWAP_TO_SUBSTITUTE, user);
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_FOCUS_PUNCH, user);
+    }
+}

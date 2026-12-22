@@ -183,6 +183,20 @@ static void TestJohto(void)
     SetVar(VAR_GOLDENROD_CITY_STATE, 11);
     SetVar(VAR_MAHOGANY_TOWN_STATE, 17);
     Expect(REGION_JOHTO, "johto.clair");
+    // A full Bag refuses the Director's Wing, and the tower's scene still ends. Nothing later needs
+    // the Wing, so it stays an optional lead until the Bag holds the one he offers.
+    ExpectOptional(REGION_JOHTO, NULL);
+    SetVar(VAR_LUGIA_OR_HOOH, 1);
+    SetItem(ITEM_RAINBOW_WING);
+    ExpectOptional(REGION_JOHTO, "johto.radio-director");
+    Expect(REGION_JOHTO, "johto.clair");
+    SetItem(ITEM_SILVER_WING);
+    ExpectOptional(REGION_JOHTO, NULL);
+    items[ITEM_RAINBOW_WING] = 0;
+    SetVar(VAR_LUGIA_OR_HOOH, 2);
+    ExpectOptional(REGION_JOHTO, "johto.radio-director");
+    SetItem(ITEM_RAINBOW_WING);
+    ExpectOptional(REGION_JOHTO, NULL);
     SetVar(VAR_BLACKTHORN_CITY_STATE, 2);
     Expect(REGION_JOHTO, "johto.den");
     SetFlag(FLAG_JOHTO_BADGE_8);

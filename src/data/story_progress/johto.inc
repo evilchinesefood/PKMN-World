@@ -747,7 +747,13 @@ static const struct StoryObjective *ResolveJohto(void)
 static const struct StoryObjective *ResolveJohtoOptional(void)
 {
     u16 azalea = V(VAR_AZALEA_TOWN_STATE);
+    u16 legend = V(VAR_LUGIA_OR_HOOH);
 
+    // The Radio Tower scene ends even if the Bag had no room for the Director's Wing.
+    // He keeps offering it from his office.
+    if (V(VAR_GOLDENROD_CITY_STATE) >= 11
+        && ((legend == 1 && !I(ITEM_SILVER_WING)) || (legend == 2 && !I(ITEM_RAINBOW_WING))))
+        return &sJohtoRadioDirector;
     if (F(FLAG_CAUGHT_CELEBI))
         return NULL;
     // Item locations/hide flags and GS Ball ownership do not prove the chain

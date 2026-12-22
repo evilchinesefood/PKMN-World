@@ -3,19 +3,64 @@
 All notable player-facing changes. For the full feature reference see
 [FEATURES.md](FEATURES.md); for credits see [CREDITS.md](CREDITS.md).
 
-## Unreleased
+## v1.9 — 2026-12-22
 
-**Save format v16 loads v14 and v15 saves.** Existing Pokémon start with no ribbon title, and Pokémon already met on the late Johto maps keep SPECIAL AREA. Once saved in v16, that save requires a v16-compatible ROM.
+> **v1.8 saves load.** Save format v16 also loads v14 and v15 saves. Existing Pokémon start with no ribbon title, and Pokémon already met on the late Johto maps keep SPECIAL AREA. Once you save in v1.9, that save no longer loads in v1.8, so back it up first. Saves from v1.7 or earlier are still refused.
+
+A large polish release: new things to do in all three regions, clearer battle information, about a hundred signs and scenes that match the story, and fixes from repeated stress testing.
+
+### New things to do
+
+- **Voltorb Flip** has a table in the Goldenrod Game Corner. No bet is taken, and winnings go into your Coin Case.
+- **Mom can save a share of your winnings.** After the Johto introduction, she offers to keep 25% of each trainer prize. Talk to her to deposit, withdraw, or stop saving.
+- **Three Johto phone contacts.** Joey, Wade and Liz offer their numbers. Joey and Liz take one rematch a day, and Wade hands over one Berry a day.
+- **Spiky-eared Pichu** waits in Viridian Forest once you have caught the shrine Celebi.
+- **Victory Catch.** The Friday Lapras in Union Cave cannot be caught while it can fight. Beat it, and you may throw one Ball that always catches.
+- **A three-clue detective trail** at the Pewter Museum ends with a certificate.
+- **The Ice Path Strength puzzle** is back.
 
 ### Pokémon
 
 - **The late Johto maps are named where a Pokémon was met** (#1120). Pokémon caught, received or hatched on Route 46, Ice Path, Dragon's Den, Dark Cave, the S.S. Aqua, the Safari Zone Gate, Mt. Silver, Routes 26 to 28, Tohjo Falls, Johto's Victory Road and Indigo Plateau, or in the World Transit hub show that place on the Summary instead of SPECIAL AREA, and earn the met-location friendship bonus there.
+- **Kurt's Balls suit certain types.** Each of the seven works well on its own set of types as well as in its usual way. Kurt names the types before he starts.
+- **The Prism Scale can be used from the Bag**, so Feebas can evolve with it.
+- **The Move Relearner switches category.** Press SELECT for Level-up, Egg, TM and Tutor moves.
+- **The numerical Pokédex skips long gaps.** A run of unseen Pokémon shows as one dashed row.
+- **A roaming Pokémon on your route announces itself** with a "?" and its cry. Entei and Raikou can now double back onto a route you just left.
 
 ### Battles
 
 - **Choose an earned ribbon title** (#663). On the Info page of a party or boxed Pokémon’s Summary, press A to preview its titles. Select one to use it in battle introductions, or choose No title to use its nickname alone.
-
 - **Weather indicator** (#661). While you choose an action, a small tab at the top of the battle screen shows the active weather: rain, heavy rain, sun, harsh sun, sandstorm, hail, snow, fog or strong winds. It slides away when the turn starts and shows nothing when weather is absent or suppressed by Cloud Nine or Air Lock.
+- **Battle Status.** Press L on the command menu to see stat changes, weather, terrain, screens and other effects with their remaining turns. It does not use your turn.
+- **Opposing HP percentage** is a new option, off by default.
+- **Many moves, Abilities and items now follow the modern rules.** Among them: Substitute blocks the status moves it used to let through, King's Rock works with Sheer Force, Flame Orb and Toxic Orb work behind Safeguard, Acupressure respects Contrary and Simple, and Memento's user no longer faints when a Substitute blocks it.
+- **Double battles with a partner trainer** no longer send your level-ups or items to the partner's Pokémon in the same slot, and Roar and U-turn count every Pokémon on a side with two trainers.
+- **A caught wild Pokémon no longer keeps a copy of an item you stole from it.**
+- **Trainers judge moves better.** They no longer plan around a fainted partner or use Soak for no gain.
+- **The Battle Palace and the Verdanturf tent no longer crash** when Encore prevents the chosen move.
+
+### Exploring
+
+- **Ride Music** is a new option. Area keeps a map's own music while you bike or surf.
+- **Signs, displays and scenery match the story** in about a hundred places, such as fossil revival progress, ferry departures, Safari Zone steps left, shop services and named museum paintings.
+- **Map crossings are clean.** Moving between some maps left scrambled scenery on screen, and an invisible wall stood in the sea by Olivine City and Routes 128 to 130.
+- **Sky Charm flight** no longer shows wrongly drawn neighbouring maps, and its keeper accepts Johto's Storm Badge.
+- **The HUB PASS waits for scenes that need you.** Leaving Devon Corp with it could lose Match Call for good. Affected saves learn Match Call on their next visit to Rustboro.
+- **Safari Games no longer end when you use Honey.**
+- **The Story screen** points to the right place in more chapters, and new players get clearer directions in Pallet Town and New Bark Town.
+
+### Saves
+
+- **Losing power while saving is safer.** Saving over a damaged save could mix parts of two saves.
+- **Continuing on a door tile** keeps you on that tile. You used to come back one tile further, sometimes in a wall.
+- **Trick House stairs stay open once you solve a room**, even after you save and continue. You could be shut in.
+
+### Menus and text
+
+- **Menus agree with each other.** Party choosers for service characters also open your PC Boxes, numbers use commas from 1,000, and signs, names and capitals follow one style.
+- **The Bag keeps a TM or Berry sort** when you save.
+- **The PC no longer shows a phantom Pokémon** when your party is empty.
 
 ## v1.8 — 2026-11-19
 

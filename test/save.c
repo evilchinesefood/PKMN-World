@@ -1,6 +1,8 @@
 #include "global.h"
 #include "agb_flash.h"
+#include "gba/flash_internal.h"
 #include "load_save.h"
+#include "main.h"
 #include "pokemon_storage_system.h"
 #include "save.h"
 #include "constants/flags.h"
@@ -242,4 +244,74 @@ TEST("Ribbon titles set and clear on a boxed Pokemon across a flash reload")
     EXPECT_EQ(GetBoxMonData(pc, MON_DATA_ASSIGNED_TITLE), selected);
     SetBoxMonData(pc, MON_DATA_ASSIGNED_TITLE, &(u8){0});
     EXPECT_EQ(memcmp(pc, &mon.box, sizeof(mon.box)), 0);
+}
+
+static void MarkSave(u8 mark)
+{
+    gSaveBlock2Ptr->playerName[0] = mark;
+    gSaveBlock1Ptr->registeredItem = mark;
+    gSaveBlock3Ptr->region.johtoFlags[ARRAY_COUNT(gSaveBlock3Ptr->region.johtoFlags) - 1] = mark;
+    gPokemonStoragePtr->boxNames[0][0] = mark;
+    gPokemonStoragePtr->boxWallpapers[TOTAL_BOXES_COUNT - 1] = mark;
+}
+
+static void ExpectSaveMark(u8 mark)
+{
+    EXPECT_EQ(gSaveBlock2Ptr->playerName[0], mark);
+    EXPECT_EQ(gSaveBlock1Ptr->registeredItem, mark);
+    EXPECT_EQ(gSaveBlock3Ptr->region.johtoFlags[ARRAY_COUNT(gSaveBlock3Ptr->region.johtoFlags) - 1], mark);
+    EXPECT_EQ(gPokemonStoragePtr->boxNames[0][0], mark);
+    EXPECT_EQ(gPokemonStoragePtr->boxWallpapers[TOTAL_BOXES_COUNT - 1], mark);
+}
+
+// Saves 1 then 2. With damaged set, save 2 loses its first sector and the load falls back to save 1.
+static void WriteTwoSaves(bool32 damaged)
+{
+    if (!gFlashMemoryPresent)
+        CheckForFlashMemory();
+    ASSUME(gFlashMemoryPresent);
+    InitFlashTimer(); // The runner's clock shares this timer and would count flash waits as seconds.
+    ClearSaveData();
+    Save_ResetSaveCounters();
+    gSaveBlock2Ptr->saveVersion = SAVE_FORMAT_VERSION;
+    for (u32 mark = 1; mark <= 2; mark++)
+    {
+        MarkSave(mark);
+        ASSUME(TrySavingData(SAVE_NORMAL) == SAVE_STATUS_OK);
+    }
+    if (damaged)
+        EraseFlashSector(gLastWrittenSector + NUM_SECTORS_PER_SLOT * (gSaveCounter % NUM_SAVE_SLOTS));
+    ASSUME(LoadGameSave(SAVE_NORMAL) == (damaged ? SAVE_STATUS_ERROR : SAVE_STATUS_OK));
+    ExpectSaveMark(damaged ? 1 : 2);
+}
+
+// The link save writes one sector at a time. A power cut after any step must leave the save that
+// was loaded or the new one, whole.
+TEST("A link save cut short after any step loads one whole save")
+{
+    enum { STEP_REPLACE_LAST = NUM_SECTORS_PER_SLOT + 1, STEP_SIGN_LAST, STEP_COUNT };
+    u32 cut = 0;
+    bool32 damaged = FALSE;
+    for (u32 i = 0; i <= STEP_COUNT; i++)
+    {
+        PARAMETRIZE { cut = i; damaged = FALSE; }
+        PARAMETRIZE { cut = i; damaged = TRUE; }
+    }
+
+    WriteTwoSaves(damaged);
+    MarkSave(3);
+    for (u32 step = 0; step < cut; step++)
+    {
+        if (step == 0)
+            LinkFullSave_Init();
+        else if (step < STEP_REPLACE_LAST)
+            EXPECT_EQ(LinkFullSave_WriteSector(), step == NUM_SECTORS_PER_SLOT);
+        else if (step == STEP_REPLACE_LAST)
+            LinkFullSave_ReplaceLastSector();
+        else
+            LinkFullSave_SetLastSectorSignature();
+    }
+    MarkSave(0);
+    LoadGameSave(SAVE_NORMAL);
+    ExpectSaveMark(cut == STEP_COUNT ? 3 : damaged ? 1 : 2);
 }

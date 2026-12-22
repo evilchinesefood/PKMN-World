@@ -2774,7 +2774,7 @@ static bool8 LinkPlayAgainHandleSaving(void)
         }
         break;
     case 2:
-        WriteSaveBlock2();
+        LinkFullSave_Init();
         sBerryBlender->linkPlayAgainState++;
         sBerryBlender->framesToWait = 0;
         break;
@@ -2788,7 +2788,7 @@ static bool8 LinkPlayAgainHandleSaving(void)
     case 4:
         if (IsLinkTaskFinished())
         {
-            if (WriteSaveBlock1Sector())
+            if (LinkFullSave_WriteSector())
             {
                 sBerryBlender->linkPlayAgainState = 5;
             }
@@ -2800,12 +2800,14 @@ static bool8 LinkPlayAgainHandleSaving(void)
         }
         break;
     case 5:
+        LinkFullSave_ReplaceLastSector();
         sBerryBlender->linkPlayAgainState++;
         sBerryBlender->framesToWait = 0;
         break;
     case 6:
         if (++sBerryBlender->framesToWait > 5)
         {
+            LinkFullSave_SetLastSectorSignature();
             gSoftResetDisabled = FALSE;
             return TRUE;
         }

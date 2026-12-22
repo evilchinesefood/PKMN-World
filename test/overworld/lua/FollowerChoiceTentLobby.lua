@@ -214,6 +214,7 @@ local function pickMons(n)
   return not inPartyMenu()
 end
 
+local attackSlot = F.attackSlots()
 -- win: the foes held at 1 HP and ours at full; lose: the reverse.
 local function steerBattle(f, lose)
   for b = 0, math.min(F.r8(S.gBattlersCount), 4) - 1 do
@@ -234,7 +235,7 @@ local function steerBattle(f, lose)
     if (F.r32(S.gBattlerControllerFuncs + 4 * b) & ~1) == (S.HandleInputChooseMove & ~1) then choosing = true end
   end
   if inBattle() and choosing then
-    local slot = (f // 20) % 4
+    local slot = attackSlot(0) or (f // 20) % 4
     F.press("Up", 2); F.idle(4); F.press("Left", 2); F.idle(4)
     if slot % 2 == 1 then F.press("Right", 2); F.idle(4) end
     if slot >= 2 then F.press("Down", 2); F.idle(4) end

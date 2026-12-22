@@ -193,6 +193,23 @@ function M.new(S, name, opts)
     return nil
   end
 
+  -- Returns a function giving battler b's next damaging move slot (0-3) that has PP, taking each in
+  -- turn so one the foe is immune to cannot be picked forever; nil when it has none. A slot taken from
+  -- the frame count can land on status moves for a whole battle.
+  self.attackSlots = function()
+    local tries = 0
+    return function(b)
+      local mon, slots = S.gBattleMons + b * S.BattlePokemon.size, {}
+      for i = 0, 3 do
+        local move = r16(mon + S.BattlePokemon.moves + i * 2)
+        local power = r32(S.gMovesInfo + move * S.MoveInfo.size + S.MoveInfo.word2) >> S.MoveInfo.powerShift
+        if move ~= 0 and power > 0 and r8(mon + S.BattlePokemon.pp + i) > 0 then slots[#slots + 1] = i end
+      end
+      if #slots == 0 then return nil end
+      tries = tries + 1
+      return slots[(tries - 1) % #slots + 1]
+    end
+  end
   -- A key function for the in-battle party menu, made for the forced switch after a faint, which
   -- refuses B and opens on the fainted Pokemon. It steers gPartyMenu.slotId (struct PartyMenu +9)
   -- to the first live non-Egg member off the field (the menu holds gParties in battle order, so

@@ -277,6 +277,7 @@ local function pickMons(n)
   return not inPartyMenu()
 end
 
+local attackSlot = F.attackSlots()
 -- The foes are held at 1 HP so every battle is won by the player's own attacks.
 local function steerBattle(f)
   for b = 1, 3, 2 do
@@ -294,7 +295,7 @@ local function steerBattle(f)
     if (F.r32(S.gBattlerControllerFuncs + 4 * b) & ~1) == (S.HandleInputChooseMove & ~1) then choosing = true end
   end
   if cb(S.BattleMainCB2) and choosing then
-    local slot = (f // 20) % 4
+    local slot = attackSlot(0) or (f // 20) % 4
     F.press("Up", 2); F.idle(4); F.press("Left", 2); F.idle(4)
     if slot % 2 == 1 then F.press("Right", 2); F.idle(4) end
     if slot >= 2 then F.press("Down", 2); F.idle(4) end

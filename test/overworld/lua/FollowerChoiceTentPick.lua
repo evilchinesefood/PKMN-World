@@ -218,6 +218,7 @@ local function pickMons(n)
   end
   return not inPartyMenu()
 end
+local attackSlot = F.attackSlots()
 local function steerBattle(f)
   for b = 1, 3, 2 do
     local a = S.gBattleMons + b * S.BattlePokemon.size
@@ -234,7 +235,7 @@ local function steerBattle(f)
     if (F.r32(S.gBattlerControllerFuncs + 4 * b) & ~1) == (S.HandleInputChooseMove & ~1) then choosing = true end
   end
   if inBattle() and choosing then
-    local slot = (f // 20) % 4
+    local slot = attackSlot(0) or (f // 20) % 4
     F.press("Up", 2); F.idle(4); F.press("Left", 2); F.idle(4)
     if slot % 2 == 1 then F.press("Right", 2); F.idle(4) end
     if slot >= 2 then F.press("Down", 2); F.idle(4) end

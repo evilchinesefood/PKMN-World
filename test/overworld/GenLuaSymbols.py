@@ -93,7 +93,7 @@ WANT = [
     "gPaydayMoney",
     "gHealthboxSpriteIds", "gActionSelectionCursor",
     "gBattlerControllerFuncs", "gBattlescriptCurrInstr", "gBattleCommunication",
-    "PlayerHandleYesNoInput", "HandleInputChooseMove", "gMultiUsePlayerCursor", "gBattlerPartyIndexes", "gBattleScripting",
+    "PlayerHandleYesNoInput", "HandleInputChooseMove", "gMovesInfo", "gMultiUsePlayerCursor", "gBattlerPartyIndexes", "gBattleScripting",
     # Post-battle level-up summary. gLevelUpStartLevels is the u8[PARTY_SIZE] of pre-battle levels
     # that drives the box, and sLevelUpSummaryState is its stage machine — the only way a suite can
     # tell "the box is up and waiting for A" apart from "the box never appeared", since the whole
@@ -625,6 +625,7 @@ OFFSETS_LUA = """  -- struct offsets (ABI-fixed; verify with an offsetof probe i
   BoxPokemon   = { size = 80 },
   ProtectStruct= { size = 12, palaceUnableToUseMove = 0x4000 },
   BattlePokemon= { size = 140, attack = 2, spAttack = 8, moves = 12, pp = 37, hp = 42, level = 44, maxHP = 46, status1 = 80 },
+  MoveInfo     = { size = 68, word2 = 8, powerShift = 23 }, -- power is the top 9 bits of the word at 8
   BattleScripting = { battleStyle = 29 },
   BattlePresentation = { dayPalette = 16, tintWithTime = 22, time = 24 },
                                                             -- include/battle_presentation.h, offsetof

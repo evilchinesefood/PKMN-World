@@ -5,6 +5,13 @@ All notable player-facing changes. For the full feature reference see
 
 ## Unreleased
 
+### Fixes
+
+- **Battle Frontier Pokémon have the right natures.** 331 of the 882 sets were given a different nature from the one they are built for. The same set can now also appear with either gender and either regular ability. Battle Factory rentals stay the same when you resume a challenge.
+- **Cud Chew remembers its Berry.** It eats the Berry again even if Recycle brought the Berry back or the Pokémon used up another item first.
+- **Story mentions an unclaimed Wing.** If your Bag was full when the Radio Tower Director offered the Silver or Rainbow Wing, Story lists it as optional until you collect it from his office.
+- **Focus Punch lowers its user's Substitute** while the user tightens its focus, and leaves other Substitutes alone.
+
 ## v1.9 — 2026-12-22
 
 > **v1.8 saves load.** Save format v16 also loads v14 and v15 saves. Existing Pokémon start with no ribbon title, and Pokémon already met on the late Johto maps keep SPECIAL AREA. Once you save in v1.9, that save no longer loads in v1.8, so back it up first. Saves from v1.7 or earlier are still refused.

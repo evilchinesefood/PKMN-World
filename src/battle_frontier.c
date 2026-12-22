@@ -308,20 +308,24 @@ static void FillTrainerParty(u16 trainerId, enum BattleTrainer trainer, u8 monCo
 
 void CreateFacilityMon(const struct TrainerMon *fmon, u16 level, u8 fixedIV, u32 otID, u32 flags, struct Pokemon *dst)
 {
-    enum PokeBall ball = (fmon->ball == 0xFF) ? Random() % POKEBALL_COUNT : fmon->ball;
-    enum Move move;
-    u32 personality = 0, ability, friendship, j;
+    // Kept away from 0, where setting the nature could wrap around and give another one.
+    u32 personality = (Random32() & 0xFFFFDFFF) + 0x1000;
 
     if (fmon->gender == TRAINER_MON_MALE)
-    {
-        personality = GeneratePersonalityForGender(MON_MALE, fmon->species);
-    }
+        personality = (personality & 0xFFFFFF00) | GeneratePersonalityForGender(MON_MALE, fmon->species);
     else if (fmon->gender == TRAINER_MON_FEMALE)
-    {
-        personality = GeneratePersonalityForGender(MON_FEMALE, fmon->species);
-    }
+        personality = (personality & 0xFFFFFF00) | GeneratePersonalityForGender(MON_FEMALE, fmon->species);
 
     ModifyPersonalityForNature(&personality, fmon->nature);
+    CreateFacilityMonWithPersonality(fmon, level, fixedIV, otID, flags, personality, dst);
+}
+
+void CreateFacilityMonWithPersonality(const struct TrainerMon *fmon, u16 level, u8 fixedIV, u32 otID, u32 flags, u32 personality, struct Pokemon *dst)
+{
+    enum PokeBall ball = (fmon->ball == 0xFF) ? Random() % POKEBALL_COUNT : fmon->ball;
+    enum Move move;
+    u32 ability, friendship, j;
+
     CreateMonWithIVs(dst, fmon->species, level, personality, OTID_STRUCT_PRESET(otID), fixedIV);
 
     friendship = MAX_FRIENDSHIP;

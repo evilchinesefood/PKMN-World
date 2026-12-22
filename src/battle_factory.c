@@ -332,12 +332,16 @@ static void SetRentalsToOpponentParty(void)
     }
 }
 
+static void CreateRentalMon(const struct RentalMon *rental, u32 level, struct Pokemon *dst)
+{
+    CreateFacilityMonWithPersonality(&gFacilityTrainerMons[rental->monId], level, rental->ivs, READ_OTID_FROM_SAVE, FLAG_FRONTIER_MON_FACTORY, rental->personality, dst);
+    SetMonData(dst, MON_DATA_ABILITY_NUM, &rental->abilityNum);
+}
+
 static void SetPlayerAndOpponentParties(void)
 {
     int i;
     u8 monLevel;
-    u16 monId;
-    u8 ivs;
 
     if (gSaveBlock2Ptr->frontier.lvlMode == FRONTIER_LVL_TENT)
     {
@@ -358,10 +362,7 @@ static void SetPlayerAndOpponentParties(void)
         ZeroPlayerPartyMons();
         for (i = 0; i < FRONTIER_PARTY_SIZE; i++)
         {
-            monId = gSaveBlock2Ptr->frontier.rentalMons[i].monId;
-            ivs = gSaveBlock2Ptr->frontier.rentalMons[i].ivs;
-
-            CreateFacilityMon(&gFacilityTrainerMons[monId], monLevel, ivs, READ_OTID_FROM_SAVE, FLAG_FRONTIER_MON_FACTORY, &gParties[B_TRAINER_PLAYER][i]);
+            CreateRentalMon(&gSaveBlock2Ptr->frontier.rentalMons[i], monLevel, &gParties[B_TRAINER_PLAYER][i]);
         }
     }
 
@@ -371,9 +372,7 @@ static void SetPlayerAndOpponentParties(void)
     case 2:
         for (i = 0; i < FRONTIER_PARTY_SIZE; i++)
         {
-            monId = gSaveBlock2Ptr->frontier.rentalMons[i + FRONTIER_PARTY_SIZE].monId;
-            ivs = gSaveBlock2Ptr->frontier.rentalMons[i + FRONTIER_PARTY_SIZE].ivs;
-            CreateFacilityMon(&gFacilityTrainerMons[monId], monLevel, ivs, READ_OTID_FROM_SAVE, FLAG_FRONTIER_MON_FACTORY, &gParties[B_TRAINER_OPPONENT_A][i]);
+            CreateRentalMon(&gSaveBlock2Ptr->frontier.rentalMons[i + FRONTIER_PARTY_SIZE], monLevel, &gParties[B_TRAINER_OPPONENT_A][i]);
         }
         break;
     }
